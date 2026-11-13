@@ -616,7 +616,11 @@ public record BotConfig(
         /** ISH-01 fighting it when the hull is below the config's threshold (the reference bot «Use ISH») */
         USE_ISH,
         /** the pet in HP Link while it is fought (the reference bot «HP Link») */
-        HP_LINK
+        HP_LINK,
+        /** the Energy Leech tech ({@code tech_energy-leech}) fighting it, when ready (the reference bot «Use Energy Leech») */
+        USE_LEECH,
+        /** the ship's own fight ability fighting it, when ready (the reference bot «Use Ship Ability») */
+        USE_ABILITY
     }
 
     /**
