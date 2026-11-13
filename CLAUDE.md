@@ -8,6 +8,8 @@ Status: Stage 2 done; stage 3 in progress (login, game connection, vault, client
 
 ## Rules
 - the reference bot and other bots copied from the friend's test machine lie in `vps-copy/` (not in git, with `vps.txt`); they may be studied.
+  What is where and where to look per topic (the reference bot's full sources in `vps-copy/DarkOrbit BOTS/DB/src`, BL/behemoth/invoke
+  profiles, the reference bot logs, the reference bot configs): `docs/REFERENCE-BOTS.md`. Never copy credentials from those files.
 - the reference bot (GPL): take facts and logic, do not copy code wholesale.
 - Do not touch binaries in `../DO-files/lib` and `../DO-files/plugins`.
 - UI, logs, README in Russian; code and comments in English.
