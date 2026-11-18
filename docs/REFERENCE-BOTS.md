@@ -37,6 +37,7 @@ VoTPlugin. Код большинства закрыт или обфусциро�
 | BL-мобы (Impulse, Attend, Abide, Steadfast, Strokelight, Seeker Rocket) | таблицы `NPC_INFOS` в BL-профилях the reference bot; `npcList` в профилях the reference bot (там же номера NPC: Impulse 175, Attend 176, Invoke 177, Strokelight 266, Abide 268, Seeker Rocket 159) |
 | Квесты | `DarkOrbit BOTS/the reference bot/configs/quests.json` (DailyOps), профили the reference bot `QUESTS`, `MAP - Quest` |
 | Врата (ABG, EBG, LoW, GoP, Hades, VoT, Astral, QZ, Labyrinth) | одноимённые профили the reference bot и the reference bot; раздел ETERNAL_BLACKLIGHT в the reference bot; LoW целиком разобран в `docs/LOW.md` (the reference plugin `LowGate`, the reference plugin `LoWModule`, the reference bot `LOW`, логи заходов) |
+| Мимесис (эскорт EM Freighter) | `docs/MIMESIS.md`: the reference bot `StarManager`/`EscortProxy`, the reference plugin `MimesisMutinyGate`, the reference plugin `MimesisGateModule`, the reference plugin `PressKeyMimesis`, профили `*/configs/MIMESIS.json`, the reference bot `configs/mimesis.json` (раздел MIMESIS_MUTINY) и логи 11–12.11 |
 | Кубикон | `the reference bot*/configs/cubi 2-6.json`, раздел CUBIKON |
 | Настройки the reference bot целиком | любой `the reference bot*/configs/*.json` (разделы GENERAL, KILL, COLLECTOR, PET, BEHEMOTH, STROKELIGHT, ETERNAL_BLACKLIGHT, CUBIKON, QUEST_MODULE, GALAXY_GATES, ZONES…); дополняет `reference/astra-config.json` |
 
