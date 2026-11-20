@@ -1,6 +1,6 @@
 # Вечные врата Блэклайт (EBG, Eternal Blacklight Gate)
 
-Перенос «1 в 1 как the reference bot» (the reference plugin `EternalBlacklightGate`) с дополнениями пользователя (2026-11-16): число
+Перенос один в один, как в the reference bot (the reference plugin `EternalBlacklightGate`) с дополнениями пользователя (2026-11-16): число
 забегов, крафт CPU, выход из игры, когда всё кончилось, обогащённые лазеры перед забегом, способности на тяжёлых NPC.
 Источники: the reference plugin 0.12.10 (байткод), the reference bot `StarManager`/`EternalBlacklightProxy`, the reference plugin, клиент
 (`EternalBlacklight*`), профили друга `DB/configs/EBG.json`, `EBG_OnSterodis.json`, the reference bot GE3 (`ebg.json`, логи 07.11 и
