@@ -10,7 +10,7 @@ import javax.swing.JSpinner;
 import orbit.config.BotConfig;
 
 /**
- * «Мимесис» (docs/MIMESIS.md): the escort as the reference bot's the reference plugin plays it, the reference bot's automation round it — what
+ * Mimesis (docs/MIMESIS.md): the escort as the reference bot's the reference plugin plays it, the reference bot's automation round it — what
  * between the runs, when to fly to the entry, after the freighter, EMAA-20 and its craft, the abilities, the pet's HP
  * Link. Writes {@code modules.mimesis}.
  */
