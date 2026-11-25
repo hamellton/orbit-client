@@ -87,7 +87,8 @@ the reference plugin) и the reference bot. У нас модуля нет; сп�
   | SPC-C01 | +5 % точности лазеров и ракет | Citadel, Citadel Plus, C-Veteran, C-Elite |
   | DMG/HP/SHD/SPC-ZPVE | нестабильная прибавка (урон / HP / щит / точность, уклон, скорость или проницаемость щита) | «определённые корабли», чаще серии Spectrum и Mimesis |
 
-  Боты летают на Solace — им из этого годится DMG-SG01; бот сам его не собирает (крафт только EMAA-20).
+  Боты летают на Solace — им из этого годится DMG-SG01; рецепт `recipe_blueprint-dmg-sg01-mm` — раз за событие
+  (клиент: `USABLE_ONCE_PER_SCHEDULE`); бот сам его не собирает (крафт только EMAA-20). Все рецепты — `docs/CRAFT.md`.
 - Способности `ability_mimesis_hologram/_scramble/_phase-out` в панели — корабля Mimesis, не события (Scramble: +65 %
   уклонения, +25 % урона лазеров, +25 % скорости за 10 % щита в секунду; Phase Out: прыжок на 50 в случайную сторону,
   нельзя во вратах). Ни один бот их не использует; эффект `MIMESIS_PHASE_OUT(95)` в the reference bot только объявлен.
