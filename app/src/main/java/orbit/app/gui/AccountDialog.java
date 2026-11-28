@@ -49,6 +49,8 @@ final class AccountDialog {
     private final javax.swing.JSpinner clickHold = new javax.swing.JSpinner(
             new javax.swing.SpinnerNumberModel(1.0, 0.0, 30.0, 0.5));
     private final JCheckBox calendar = new JCheckBox("забирать награду календаря входа", true);
+    private final JCheckBox trinity = new JCheckBox("каждый день проходить Trinity Trials (бесплатные входы)");
+    private final ConfigBox trinityConfig = new ConfigBox();
     private final JLabel error = new JLabel(" ");
     private final JComboBox<ShipItem> collectShip = new JComboBox<>();
     private final JComboBox<ShipItem> sellShip = new JComboBox<>();
@@ -70,6 +72,9 @@ final class AccountDialog {
         error.setForeground(new java.awt.Color(0xff6b5b));
         showProxy.addActionListener(e -> proxy.setEchoChar(showProxy.isSelected() ? (char) 0 : echo));
         config.fill(java.util.List.of(NO_CONFIG), ConfigBox.folders(), NO_CONFIG);
+        trinityConfig.fill(java.util.List.of(), trinityFolders(), orbit.config.AccountSettings.Trinity.DEFAULT_CONFIG);
+        trinity.addActionListener(e -> trinityConfig.setEnabled(trinity.isSelected()));
+        trinityConfig.setEnabled(false);
 
         if (editing != null) {
             Account a = vault.get(editing);
@@ -88,6 +93,10 @@ final class AccountDialog {
                 fillShips(entry.ships(), entry.palladium());
                 clickHold.setValue(entry.clickHold() / 1000.0);
                 calendar.setSelected(entry.claimsCalendar());
+                AccountSettings.Trinity t = entry.trinityRun();
+                trinity.setSelected(t.on());
+                trinityConfig.setEnabled(t.on());
+                trinityConfig.setSelectedItem(t.configName());
             } catch (java.io.IOException ignored) {
                 // stays «—»
                 fillShips(java.util.List.of(), null);
@@ -121,6 +130,12 @@ final class AccountDialog {
                 "Корабль долетел, куда вы кликнули, — столько стоит, потом бот продолжает (по умолчанию 1 с)");
         row = row(form, row, "Календарь", calendar,
                 "Раз в игровые сутки бот отмечает вход на сайте (как the reference bot): пропущенный день — потерянная награда");
+        row = row(form, row, "Trinity Trials", trinity,
+                "После 00:00 по серверу бот сам переключается на конфиг Trinity, проходит бесплатные входы дня (ключи не"
+                        + " тратит) и возвращается к прежнему конфигу. Врата (Galaxy Gates, LoW, EBG) дожидается, остальное прерывает");
+        row = row(form, row, "Конфиг для Trinity", trinityConfig,
+                "Только конфиги модуля «Врата», где в списке одни Trinity Trials; по умолчанию — «"
+                        + orbit.config.AccountSettings.Trinity.DEFAULT_CONFIG + "» программы");
         JLabel start = new JLabel("Запуск");
         start.setFont(start.getFont().deriveFont(java.awt.Font.BOLD));
         row = row(form, row, "", start, null);
@@ -285,6 +300,13 @@ final class AccountDialog {
                 showError("Сервер: напр. int1 или ru1");
                 return;
             }
+            if (trinity.isSelected()) {
+                String why = trinityProblem(String.valueOf(trinityConfig.getSelectedItem()));
+                if (why != null) {
+                    showError("Конфиг для Trinity: " + why);
+                    return;
+                }
+            }
             if (editing == null && pw.length == 0) {
                 showError("Укажите пароль");
                 return;
@@ -330,12 +352,41 @@ final class AccountDialog {
             var entry = all.account(n);
             var next = entry.withConfig(cfg).withPalladium(pair).withServiceShip(idOf(serviceShip))
                     .withStartShip(idOf(startShip)).withCalendar(calendar.isSelected())
+                    .withTrinity(new AccountSettings.Trinity(trinity.isSelected(),
+                            trinity.isSelected() || entry.trinityRun().config() != null
+                                    ? String.valueOf(trinityConfig.getSelectedItem()) : null))
                     .withClickHold((int) Math.round(((Number) clickHold.getValue()).doubleValue() * 1000));
             if (!next.equals(entry) || !all.accounts().containsKey(n)) {
                 all.with(n, next).save(file);
             }
         } catch (java.io.IOException e) {
             showError("Конфиг не сохранён: " + e.getMessage());
+        }
+    }
+
+    /** The folders with only the configs that may run Trinity Trials (module «Врата», Trinity alone on the list). */
+    private static java.util.Map<String, java.util.List<String>> trinityFolders() {
+        java.util.Map<String, java.util.List<String>> out = new java.util.LinkedHashMap<>();
+        for (var e : ConfigBox.folders().entrySet()) {
+            java.util.List<String> fit = e.getValue().stream().filter(n -> trinityProblem(n) == null).toList();
+            if (!fit.isEmpty()) {
+                out.put(e.getKey(), fit);
+            }
+        }
+        return out;
+    }
+
+    /** {@code null}: the config may run Trinity Trials; else why not. */
+    private static String trinityProblem(String name) {
+        try {
+            var store = orbit.config.ConfigStore.openDefault();
+            if (name == null || !store.exists(name)) {
+                return "«" + name + "» нет";
+            }
+            String why = orbit.config.TrinityConfigs.problem(store.load(name));
+            return why == null ? null : "«" + name + "» — " + why;
+        } catch (java.io.IOException | RuntimeException e) {
+            return "«" + name + "» не читается";
         }
     }
 

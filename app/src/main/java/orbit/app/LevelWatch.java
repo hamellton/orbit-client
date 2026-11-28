@@ -296,6 +296,9 @@ final class LevelWatch {
         if (to == null || to.equals(cfg)) {
             return;
         }
+        if (TrinityDaily.holds(account)) {
+            return; // the daily Trinity run has the account; it switches back itself
+        }
         ConfigStore store = ConfigStore.openDefault();
         if (!ConfigStore.LEVELING_FOLDER.equals(store.folderOf(cfg)) || !store.exists(to)
                 || !ConfigStore.LEVELING_FOLDER.equals(store.folderOf(to))) {

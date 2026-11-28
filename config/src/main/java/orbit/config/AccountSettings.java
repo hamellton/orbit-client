@@ -24,6 +24,26 @@ public record AccountSettings(Map<String, Entry> accounts) {
     }
 
     /**
+     * Trinity Trials once a server day (docs/GALAXY-GATES.md §14): with {@code on} the bot leaves its config for
+     * {@code config} (none = the program's «Galaxy Gates Trinity»), passes the day's free entries and goes back.
+     */
+    public record Trinity(boolean on, String config) {
+
+        public static final Trinity OFF = new Trinity(false, null);
+        /** The program's own config for it (folder «Default»). */
+        public static final String DEFAULT_CONFIG = "Galaxy Gates Trinity";
+
+        public Trinity {
+            config = config == null || config.isBlank() || config.equals(DEFAULT_CONFIG) ? null : config;
+        }
+
+        /** The config to run it with. */
+        public String configName() {
+            return config == null ? DEFAULT_CONFIG : config;
+        }
+    }
+
+    /**
      * @param config    the config when no timetable is on (or between its windows, if {@code schedule} is off)
      * @param hangars   the account's ships as the site listed them at the last login (shown when picking ships)
      * @param palladium the ships of the two-ship palladium sale, {@code null} = not chosen
@@ -32,7 +52,8 @@ public record AccountSettings(Map<String, Entry> accounts) {
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Entry(String config, Schedule schedule, java.util.List<Ship> hangars, PalladiumShips palladium,
-                        Integer clickHoldMs, Integer serviceShipId, Integer startShipId, Boolean calendar) {
+                        Integer clickHoldMs, Integer serviceShipId, Integer startShipId, Boolean calendar,
+                        Trinity trinity) {
 
         /** One second by default (user's choice). */
         public static final int DEFAULT_CLICK_HOLD_MS = 1_000;
@@ -44,6 +65,12 @@ public record AccountSettings(Map<String, Entry> accounts) {
             serviceShipId = serviceShipId == null || serviceShipId <= 0 ? null : serviceShipId;
             startShipId = startShipId == null || startShipId <= 0 ? null : startShipId;
             calendar = calendar == null || calendar ? null : Boolean.FALSE; // on by default: only «off» is stored
+            trinity = trinity == null || trinity.equals(Trinity.OFF) ? null : trinity;
+        }
+
+        public Entry(String config, Schedule schedule, java.util.List<Ship> hangars, PalladiumShips palladium,
+                     Integer clickHoldMs, Integer serviceShipId, Integer startShipId, Boolean calendar) {
+            this(config, schedule, hangars, palladium, clickHoldMs, serviceShipId, startShipId, calendar, null);
         }
 
         public Entry(String config, Schedule schedule, java.util.List<Ship> hangars, PalladiumShips palladium,
@@ -70,23 +97,23 @@ public record AccountSettings(Map<String, Entry> accounts) {
         }
 
         public Entry withConfig(String c) {
-            return new Entry(c, schedule, hangars, palladium, clickHoldMs, serviceShipId, startShipId, calendar);
+            return new Entry(c, schedule, hangars, palladium, clickHoldMs, serviceShipId, startShipId, calendar, trinity);
         }
 
         public Entry withSchedule(Schedule s) {
-            return new Entry(config, s, hangars, palladium, clickHoldMs, serviceShipId, startShipId, calendar);
+            return new Entry(config, s, hangars, palladium, clickHoldMs, serviceShipId, startShipId, calendar, trinity);
         }
 
         public Entry withHangars(java.util.List<Ship> list) {
-            return new Entry(config, schedule, list, palladium, clickHoldMs, serviceShipId, startShipId, calendar);
+            return new Entry(config, schedule, list, palladium, clickHoldMs, serviceShipId, startShipId, calendar, trinity);
         }
 
         public Entry withPalladium(PalladiumShips p) {
-            return new Entry(config, schedule, hangars, p, clickHoldMs, serviceShipId, startShipId, calendar);
+            return new Entry(config, schedule, hangars, p, clickHoldMs, serviceShipId, startShipId, calendar, trinity);
         }
 
         public Entry withClickHold(int ms) {
-            return new Entry(config, schedule, hangars, palladium, ms, serviceShipId, startShipId, calendar);
+            return new Entry(config, schedule, hangars, palladium, ms, serviceShipId, startShipId, calendar, trinity);
         }
 
         /**
@@ -94,7 +121,7 @@ public record AccountSettings(Map<String, Entry> accounts) {
          * {@code 0} = none.
          */
         public Entry withServiceShip(int hangar) {
-            return new Entry(config, schedule, hangars, palladium, clickHoldMs, hangar, startShipId, calendar);
+            return new Entry(config, schedule, hangars, palladium, clickHoldMs, hangar, startShipId, calendar, trinity);
         }
 
         /**
@@ -103,12 +130,22 @@ public record AccountSettings(Map<String, Entry> accounts) {
          * (user's choice); {@code 0} = the ship active on the site.
          */
         public Entry withStartShip(int hangar) {
-            return new Entry(config, schedule, hangars, palladium, clickHoldMs, serviceShipId, hangar, calendar);
+            return new Entry(config, schedule, hangars, palladium, clickHoldMs, serviceShipId, hangar, calendar, trinity);
         }
 
         /** Whether the bot claims the daily login calendar's reward on the site (on by default). */
         public Entry withCalendar(boolean on) {
-            return new Entry(config, schedule, hangars, palladium, clickHoldMs, serviceShipId, startShipId, on);
+            return new Entry(config, schedule, hangars, palladium, clickHoldMs, serviceShipId, startShipId, on, trinity);
+        }
+
+        /** The daily Trinity Trials run (docs/GALAXY-GATES.md §14); {@code null} = off. */
+        public Entry withTrinity(Trinity t) {
+            return new Entry(config, schedule, hangars, palladium, clickHoldMs, serviceShipId, startShipId, calendar, t);
+        }
+
+        /** The daily Trinity Trials run, {@link Trinity#OFF} when not set. */
+        public Trinity trinityRun() {
+            return trinity == null ? Trinity.OFF : trinity;
         }
 
         /** The daily login calendar is claimed once a server day. */

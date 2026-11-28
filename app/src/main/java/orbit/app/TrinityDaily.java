@@ -1,0 +1,300 @@
+package orbit.app;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Properties;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import orbit.config.AccountSettings;
+import orbit.config.BotConfig;
+import orbit.config.ConfigStore;
+import orbit.config.GateCatalog;
+import orbit.config.TrinityConfigs;
+import orbit.world.WorldSnapshot;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Trinity Trials once a server day, whatever the account runs (docs/GALAXY-GATES.md §14; the account's setting, user's
+ * choice): after 00:00 server time, when the ship is in the game and in no gate (Galaxy Gates, LoW, EBG — those are waited
+ * for, anything else is left), the account switches to its Trinity config, passes the day's free entries and switches back
+ * to the config it ran before, the plan (schedule) leading again when nothing was chosen by hand. The state is kept in
+ * {@code local/trinity-<account>.properties}: a restart of the program finishes the day the same way.
+ */
+public final class TrinityDaily {
+
+    private static final Logger LOG = LoggerFactory.getLogger("orbit.app.TrinityDaily");
+
+    /** The server's day (as the site's daily login). */
+    static final ZoneId SERVER_ZONE = ZoneId.of("Europe/Berlin");
+    /** The window not come this long online out of any gate after the switch: no Trinity on the server. */
+    static final long NO_WINDOW_MS = 3 * 60_000L;
+    /** At most this long online on the Trinity config (a run is 5–6 min; on Sunday two). */
+    static final long LIMIT_MS = 45 * 60_000L;
+    static final long TICK_MS = 5_000;
+
+    private static final java.util.Map<String, Boolean> HOLDS = new ConcurrentHashMap<>();
+
+    private TrinityDaily() {
+    }
+
+    /** The account is on its Trinity run now: no other switch of its config (the leveling strategist waits). */
+    public static boolean holds(String account) {
+        return HOLDS.getOrDefault(account, false);
+    }
+
+    /** What the account did with Trinity: the day passed, or the run with what to go back to. */
+    record State(String day, boolean running, String before, String beforeChosen, String beforeAccount, String config) {
+
+        static final State NONE = new State("", false, null, null, null, null);
+
+        State done(String today) {
+            return new State(today, false, null, null, null, null);
+        }
+    }
+
+    /**
+     * Watches the account while its sessions run.
+     *
+     * @param playing  the config running now
+     * @param chosen   the config chosen by hand ({@code null} = the plan's), set back as it was after the run
+     * @param switchTo the header's live switch (also saved as the account's config)
+     */
+    static void start(String account, WorldFeed feed, Supplier<String> playing, AtomicReference<String> chosen,
+                      Consumer<String> switchTo, AtomicBoolean closed) {
+        java.util.Map<String, String> mdc = org.slf4j.MDC.getCopyOfContextMap();
+        Thread.ofPlatform().daemon().name("trinity-" + account).start(() -> {
+            if (mdc != null) {
+                org.slf4j.MDC.setContextMap(mdc);
+            }
+            new Watch(account, feed, playing, chosen, switchTo).loop(closed);
+        });
+    }
+
+    static final class Watch {
+        final String account;
+        final WorldFeed feed;
+        final Supplier<String> playing;
+        final AtomicReference<String> chosen;
+        final Consumer<String> switchTo;
+        State state;
+        long switchedNanos; // the world's clock at the switch: only a window after it counts
+        long onlineMs;
+        long outOfGateMs;
+        String warnedDay = "";
+
+        Watch(String account, WorldFeed feed, Supplier<String> playing, AtomicReference<String> chosen,
+              Consumer<String> switchTo) {
+            this.account = account;
+            this.feed = feed;
+            this.playing = playing;
+            this.chosen = chosen;
+            this.switchTo = switchTo;
+            this.state = load(file(account));
+            HOLDS.put(account, state.running());
+        }
+
+        void loop(AtomicBoolean closed) {
+            if (state.running()) {
+                LOG.info("Trinity: продолжаю проход после перезапуска (вернусь на «{}»)", state.before());
+            }
+            while (!closed.get()) {
+                try {
+                    Thread.sleep(TICK_MS);
+                    tick(LocalDate.now(SERVER_ZONE).toString(), TICK_MS);
+                } catch (InterruptedException e) {
+                    return;
+                } catch (RuntimeException e) {
+                    LOG.warn("Trinity: {}", e.toString());
+                }
+            }
+        }
+
+        boolean online() {
+            return feed.sessionStartNanos() != 0 && !feed.loggedOut();
+        }
+
+        void tick(String today, long stepMs) {
+            WorldSnapshot w = feed.snapshot();
+            boolean inGate = GateCatalog.byMap(w.hero().mapId()) != null;
+            if (state.running()) {
+                running(w, inGate, today, stepMs);
+                return;
+            }
+            AccountSettings.Trinity t = settings();
+            if (!t.on() || today.equals(state.day()) || !online() || inGate || PalladiumStage.holds(account)) {
+                return; // a gate (Galaxy Gates, LoW, EBG) is waited for; the palladium stage too
+            }
+            String cfg = config(t, today);
+            String now = playing.get();
+            if (cfg == null || cfg.equals(now)) {
+                state = state.done(today); // no config for it, or the account runs it already
+                save();
+                return;
+            }
+            String accountConfig;
+            try {
+                accountConfig = AccountSettings.load(AccountSettings.DEFAULT_FILE).account(account).config();
+            } catch (IOException e) {
+                return; // tried again next tick
+            }
+            state = new State(today, true, now, chosen.get(), accountConfig, cfg);
+            save();
+            HOLDS.put(account, true);
+            switchedNanos = w.nanos();
+            onlineMs = 0;
+            outOfGateMs = 0;
+            LOG.info("Trinity: новый день — переключаю «{}» → «{}», после прохода верну", now, cfg);
+            switchTo.accept(cfg);
+        }
+
+        private void running(WorldSnapshot w, boolean inGate, String today, long stepMs) {
+            String now = playing.get();
+            if (now != null && !now.equals(state.config())) {
+                LOG.info("Trinity: конфиг сменили на «{}» во время прохода — назад не переключаю", now);
+                finish(today, false);
+                return;
+            }
+            if (!online()) {
+                return; // a break or a relogin: the clocks wait
+            }
+            onlineMs += stepMs;
+            if (!inGate) {
+                outOfGateMs += stepMs;
+            }
+            WorldSnapshot.Trinity window = w.gates().trinity();
+            boolean fresh = window.nanos() != 0 && window.nanos() > switchedNanos;
+            if (fresh && !inGate && !anyFree(window)) {
+                LOG.info("Trinity: бесплатных входов на сегодня больше нет — возвращаю «{}»", state.before());
+                finish(today, true);
+            } else if (!fresh && outOfGateMs >= NO_WINDOW_MS && onlineMs >= NO_WINDOW_MS) {
+                LOG.warn("Trinity: окно не пришло за {} мин — Trinity на сервере нет? Возвращаю «{}»", NO_WINDOW_MS / 60_000,
+                        state.before());
+                finish(today, true);
+            } else if (onlineMs >= LIMIT_MS && !inGate) {
+                LOG.warn("Trinity: {} мин на конфиге Trinity — хватит, возвращаю «{}»", LIMIT_MS / 60_000, state.before());
+                finish(today, true);
+            }
+        }
+
+        static boolean anyFree(WorldSnapshot.Trinity t) {
+            return t.free() || t.offered().stream().anyMatch(o -> "1".equals(o[1]));
+        }
+
+        private void finish(String today, boolean back) {
+            State was = state;
+            state = state.done(today);
+            save();
+            HOLDS.put(account, false);
+            if (!back || was.before() == null) {
+                return;
+            }
+            switchTo.accept(was.before());
+            chosen.set(was.beforeChosen()); // null: the plan (schedule) leads again
+            try {
+                var file = AccountSettings.DEFAULT_FILE;
+                var all = AccountSettings.load(file);
+                all.with(account, all.account(account).withConfig(was.beforeAccount())).save(file);
+            } catch (IOException | RuntimeException e) {
+                LOG.warn("Trinity: конфиг аккаунта в настройки не вернуть ({})", e.getMessage());
+            }
+        }
+
+        AccountSettings.Trinity settings() {
+            try {
+                return AccountSettings.load(AccountSettings.DEFAULT_FILE).account(account).trinityRun();
+            } catch (IOException | RuntimeException e) {
+                return AccountSettings.Trinity.OFF;
+            }
+        }
+
+        /** The config to run, checked; the user's own one that no longer fits gives way to the program's. */
+        String config(AccountSettings.Trinity t, String today) {
+            ConfigStore store = ConfigStore.openDefault();
+            String name = t.configName();
+            String problem = problem(store, name);
+            if (problem == null) {
+                return name;
+            }
+            String fallback = AccountSettings.Trinity.DEFAULT_CONFIG;
+            boolean fallbackFits = !name.equals(fallback) && problem(store, fallback) == null;
+            if (!today.equals(warnedDay)) {
+                warnedDay = today;
+                LOG.warn("Trinity: конфиг «{}» не для Trinity ({}){}", name, problem,
+                        fallbackFits ? " — беру «" + fallback + "»" : " — сегодня не прохожу");
+            }
+            return fallbackFits ? fallback : null;
+        }
+
+        private void save() {
+            store(file(account), state);
+        }
+    }
+
+    static String problem(ConfigStore store, String name) {
+        if (name == null || !store.exists(name)) {
+            return "такого конфига нет";
+        }
+        try {
+            BotConfig c = store.load(name);
+            return TrinityConfigs.problem(c);
+        } catch (IOException e) {
+            return "не читается: " + e.getMessage();
+        }
+    }
+
+    static Path file(String account) {
+        return Path.of("local", "trinity-" + account.replaceAll("[^\\w.@-]", "_") + ".properties");
+    }
+
+    static State load(Path f) {
+        if (!Files.isRegularFile(f)) {
+            return State.NONE;
+        }
+        Properties p = new Properties();
+        try (InputStream in = Files.newInputStream(f)) {
+            p.load(in);
+        } catch (IOException e) {
+            return State.NONE;
+        }
+        return new State(p.getProperty("day", ""), Boolean.parseBoolean(p.getProperty("running", "false")),
+                blank(p.getProperty("before")), blank(p.getProperty("beforeChosen")), blank(p.getProperty("beforeAccount")),
+                blank(p.getProperty("config")));
+    }
+
+    static void store(Path f, State s) {
+        Properties p = new Properties();
+        p.setProperty("day", s.day());
+        p.setProperty("running", Boolean.toString(s.running()));
+        put(p, "before", s.before());
+        put(p, "beforeChosen", s.beforeChosen());
+        put(p, "beforeAccount", s.beforeAccount());
+        put(p, "config", s.config());
+        try {
+            Files.createDirectories(f.getParent());
+            try (OutputStream out = Files.newOutputStream(f)) {
+                p.store(out, "the daily Trinity Trials run (TrinityDaily)");
+            }
+        } catch (IOException e) {
+            LOG.warn("Trinity: не записал {} ({})", f.getFileName(), e.getMessage());
+        }
+    }
+
+    private static void put(Properties p, String key, String value) {
+        if (value != null) {
+            p.setProperty(key, value);
+        }
+    }
+
+    private static String blank(String s) {
+        return s == null || s.isBlank() ? null : s;
+    }
+}

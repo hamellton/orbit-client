@@ -4392,6 +4392,7 @@
       "trinityAttribute": 1,
       "trinityDifficulty": 1,
       "trinityMap": 1,
+      "trinityKeys": false,
       "npcAmmo": {},
       "hpLinkBelow": 0,
       "kamikaze": {
