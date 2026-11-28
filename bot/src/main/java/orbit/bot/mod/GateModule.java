@@ -580,12 +580,7 @@ public final class GateModule implements BotModule {
         if (!toRefinery || h.mapId() != workingMap()) {
             return false;
         }
-        WorldSnapshot.Asset base = w.assets().values().stream()
-                .filter(a -> "OreTrade".equalsIgnoreCase(a.name()) || "HQ".equalsIgnoreCase(a.name()))
-                .filter(a -> a.factionId() == 0 || a.factionId() == h.factionId())
-                .min(java.util.Comparator.<WorldSnapshot.Asset>comparingInt(a -> "OreTrade".equalsIgnoreCase(a.name()) ? 0 : 1)
-                        .thenComparingDouble(a -> Math.hypot(a.x() - h.x(), a.y() - h.y())))
-                .orElse(null);
+        WorldSnapshot.Asset base = ownBase(w);
         if (base == null) {
             return false; // not seen yet (just logged in): asked again next tick
         }
@@ -600,6 +595,17 @@ public final class GateModule implements BotModule {
         ctx.nav().tick();
         show("Врата: лечу на базу — постройка и выход к вратам оттуда (как DarkBot)");
         return true;
+    }
+
+    /** The company's station on this map (OreTrade first, else HQ), {@code null} not seen yet. */
+    private static WorldSnapshot.Asset ownBase(WorldSnapshot w) {
+        WorldSnapshot.Hero h = w.hero();
+        return w.assets().values().stream()
+                .filter(a -> "OreTrade".equalsIgnoreCase(a.name()) || "HQ".equalsIgnoreCase(a.name()))
+                .filter(a -> a.factionId() == 0 || a.factionId() == h.factionId())
+                .min(java.util.Comparator.<WorldSnapshot.Asset>comparingInt(a -> "OreTrade".equalsIgnoreCase(a.name()) ? 0 : 1)
+                        .thenComparingDouble(a -> Math.hypot(a.x() - h.x(), a.y() - h.y())))
+                .orElse(null);
     }
 
     private void outside(JsonNode s, WorldSnapshot w) {
@@ -1026,6 +1032,22 @@ public final class GateModule implements BotModule {
         WorldSnapshot.Trinity t = w.gates().trinity();
         boolean fresh = t.nanos() != 0 && ms(now - t.nanos()) < 60_000;
         if (!fresh) {
+            WorldSnapshot.Asset base = ownBase(w);
+            WorldSnapshot.Hero h = w.hero();
+            if (base == null || w.portals().isEmpty()
+                    || Math.hypot(base.x() - h.x(), base.y() - h.y()) > TRINITY_AT_BASE) {
+                // only at the base, the map's portals known (ru1 2026-11-28: the client at the base of 2-1; on Oracle a jump
+                // the moment the ship came out of the portal of 3-1, its portals not listed yet, took it back to 3-2)
+                trinityFirstAsk = 0;
+                if (base != null && (ctx.nav().idle() || ctx.nav().destination().x() != base.x()
+                        || ctx.nav().destination().y() != base.y())) {
+                    ctx.ship().want(config().general().run());
+                    ctx.nav().moveTo(base.x(), base.y(), true);
+                }
+                ctx.nav().tick();
+                show("Trinity: лечу на базу — окно просит прыжок у базы");
+                return true;
+            }
             if (trinityFirstAsk == 0) {
                 trinityFirstAsk = now;
             }
@@ -1078,6 +1100,9 @@ public final class GateModule implements BotModule {
         show("Trinity: вхожу");
         return true;
     }
+
+    /** This close to the company's station the jump asks for Trinity's window (the client: ~900 from it). */
+    public static final int TRINITY_AT_BASE = 1_000;
 
     /** No portal this close: a jump here only asks for Trinity's window. */
     static final int TRINITY_CLEAR = 1_500;
