@@ -894,6 +894,10 @@ public final class OrbitMain {
             }
         };
         switcher.set(switchConfig);
+        if (crewLeader == null) {
+            // Trinity Trials once a server day when the account's setting says so (docs/GALAXY-GATES.md §14)
+            TrinityDaily.start(accountName, feed, playing::get, chosen, switchConfig, closed);
+        }
         Runnable kill = () -> {
             closed.set(true);
             ModuleRun run = current.get();

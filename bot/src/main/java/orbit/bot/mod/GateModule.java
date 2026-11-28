@@ -1055,10 +1055,12 @@ public final class GateModule implements BotModule {
             return false;
         }
         boolean free = t.free() || trinityFree(t, attr);
-        if (t.keys() <= 0 && !free) {
+        // keys (Trinity Tokens, bought for money) only with trinityKeys on: off by default (user's choice)
+        boolean keys = t.keys() > 0 && s.path("trinityKeys").asBoolean(false);
+        if (!keys && !free) {
             // one free entry a day per arena, reset at 00:00 server time (the forum's FAQ): nothing to ask for before it
             long wait = msToServerMidnight(System.currentTimeMillis()) + 60_000;
-            log.info("Trinity: бесплатный вход на сегодня использован, ключей нет — жду сброса в 00:00 по серверу (через {})",
+            log.info("Trinity: бесплатный вход на сегодня использован (ключи не трачу) — жду сброса в 00:00 по серверу (через {})",
                     clockOf(wait / 1000));
             skipUntil.put(GateCatalog.byKey("trinity").key(), ctx.now() + wait * 1_000_000);
             return false;
