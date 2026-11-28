@@ -62,18 +62,9 @@ class GateModuleTest {
         sim.world.apply(c, sim.now);
     }
 
-    /** The company's HQ at (x, y) and a portal far off: where Trinity's window is asked by a jump. */
-    static void base(Sim sim, int x, int y) {
-        orbit.protocol.gen.AssetCreateCommand hq = new orbit.protocol.gen.AssetCreateCommand();
-        hq.assetId = 900;
-        hq.type = new orbit.protocol.gen.AssetTypeModule();
-        hq.type.typeValue = 46;
-        hq.factionId = 0;
-        hq.posX = x;
-        hq.posY = y;
-        hq.userName = "HQ";
-        sim.world.apply(hq, sim.now);
-        portal(sim, 777, 1, 2_000, 11_500);
+    /** Trinity's portal (type 304) at (x, y), as on 2-1 of ru1. */
+    static void trinityPortal(Sim sim, int x, int y) {
+        portal(sim, 783, 304, x, y);
     }
 
     static void portal(Sim sim, int id, int design, int x, int y) {
@@ -132,7 +123,7 @@ class GateModuleTest {
     void trinitysWindowComesForAJumpAwayFromPortalsAndTheOpenArenaIsEntered() throws Exception {
         Sim sim = new Sim(config("{\"gates\":[\"trinity\"],\"trinityAttribute\":1}"), home(), 10_000, 6_000);
         info(sim, 0);
-        base(sim, 10_300, 6_000);
+        trinityPortal(sim, 10_300, 6_000);
         GateModule m = new GateModule(sim.ctx);
         run(sim, m, 3_000);
         assertTrue(sim.sent.stream().anyMatch(p -> p instanceof orbit.protocol.gen.JumpRequest), "a jump asks for the window");
@@ -164,7 +155,7 @@ class GateModuleTest {
 
         Sim sim = new Sim(config("{\"gates\":[\"trinity\"]}"), home(), 10_000, 6_000);
         info(sim, 0);
-        base(sim, 10_300, 6_000);
+        trinityPortal(sim, 10_300, 6_000);
         GateModule m = new GateModule(sim.ctx);
         run(sim, m, 1_000);
         orbit.protocol.gen.TrinityTrialsGateWindowCommand c = new orbit.protocol.gen.TrinityTrialsGateWindowCommand();
@@ -184,20 +175,30 @@ class GateModuleTest {
     }
 
     @Test
-    void noJumpForTrinityBeforeThePortalsAreKnownNorAwayFromTheBase() throws Exception {
-        // Oracle 2026-11-28: out of the portal of 3-1, no portal listed yet, the jump took the ship back to 3-2
+    void trinityIsEnteredByItsOwnPortalNotByAJumpElsewhere() throws Exception {
+        // Oracle 2026-11-28: jumps at the base and out of another portal got no window; the client by hand jumped at
+        // portal 304 of 2-1 and had it
         Sim sim = new Sim(config("{\"gates\":[\"trinity\"]}"), home(), 2_000, 2_000);
         info(sim, 0);
         GateModule m = new GateModule(sim.ctx);
         run(sim, m, 3_000);
-        assertFalse(sim.sent.stream().anyMatch(p -> p instanceof JumpRequest), "the map not known: no jump");
-        base(sim, 18_000, 2_000);
-        run(sim, m, 3_000);
-        assertFalse(sim.sent.stream().anyMatch(p -> p instanceof JumpRequest), "far from the base: it flies there first");
+        assertFalse(sim.sent.stream().anyMatch(p -> p instanceof JumpRequest), "the map's portals not known: no jump");
+        portal(sim, 1, 1, 2_000, 2_000); // the portal it came out of
+        trinityPortal(sim, 10_700, 3_000);
         run(sim, m, 60_000);
-        assertTrue(sim.sent.stream().anyMatch(p -> p instanceof JumpRequest), "at the base: the jump for the window");
+        assertTrue(sim.sent.stream().anyMatch(p -> p instanceof JumpRequest), "at Trinity's portal: the jump");
         var h = sim.world.snapshot(sim.now).hero();
-        assertTrue(Math.hypot(h.x() - 18_000, h.y() - 2_000) <= GateModule.TRINITY_AT_BASE, h.x() + "/" + h.y());
+        assertTrue(Math.hypot(h.x() - 10_700, h.y() - 3_000) < 500, "at portal 304: " + h.x() + "/" + h.y());
+    }
+
+    @Test
+    void noTrinityPortalOnTheMapSkipsIt() throws Exception {
+        Sim sim = new Sim(config("{\"gates\":[\"trinity\"]}"), home(), 10_000, 6_000);
+        info(sim, 0);
+        portal(sim, 1, 1, 2_000, 2_000);
+        GateModule m = new GateModule(sim.ctx);
+        run(sim, m, 20_000);
+        assertFalse(sim.sent.stream().anyMatch(p -> p instanceof JumpRequest), "no event: no jump at all");
     }
 
     @Test

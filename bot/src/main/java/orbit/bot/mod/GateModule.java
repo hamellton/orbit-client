@@ -45,8 +45,6 @@ public final class GateModule implements BotModule {
     static final long QUIET_MS = 3_000;
     /** A completed gate with no portal home this long: a new login. */
     static final long OUT_WAIT_MS = 20_000;
-    /** Trinity: its window asked this often until it answers (AstraBot: every 5 s). */
-    static final long TRINITY_ASK_MS = 5_000;
     static final long TRINITY_ENTER_MS = 15_000;
     /** The jump is pressed this close to a portal (the server offers it up to ~500). */
     static final double JUMP_RANGE = 450;
@@ -86,7 +84,6 @@ public final class GateModule implements BotModule {
     private long placedAt;
     /** New logins made for {@link #placedPortalFor}'s missing portal. */
     private int portalLogins;
-    private long trinityAskedAt = Long.MIN_VALUE / 2;
     private long trinityEnterAt = Long.MIN_VALUE / 2;
 
     /** The gate the ship is in (its key), when it came in, and since when nothing is left to do there. */
@@ -577,8 +574,8 @@ public final class GateModule implements BotModule {
 
     private boolean toBase(WorldSnapshot w) {
         WorldSnapshot.Hero h = w.hero();
-        if (!toRefinery || h.mapId() != workingMap()) {
-            return false;
+        if (!toRefinery || h.mapId() != workingMap() || trinityOnly(settings())) {
+            return false; // Trinity alone: no builder to use at the base, straight to its portal
         }
         WorldSnapshot.Asset base = ownBase(w);
         if (base == null) {
@@ -1032,20 +1029,33 @@ public final class GateModule implements BotModule {
         WorldSnapshot.Trinity t = w.gates().trinity();
         boolean fresh = t.nanos() != 0 && ms(now - t.nanos()) < 60_000;
         if (!fresh) {
-            WorldSnapshot.Asset base = ownBase(w);
-            WorldSnapshot.Hero h = w.hero();
-            if (base == null || w.portals().isEmpty()
-                    || Math.hypot(base.x() - h.x(), base.y() - h.y()) > TRINITY_AT_BASE) {
-                // only at the base, the map's portals known (ru1 2026-11-28: the client at the base of 2-1; on Oracle a jump
-                // the moment the ship came out of the portal of 3-1, its portals not listed yet, took it back to 3-2)
+            GateCatalog.Gate g = GateCatalog.byKey("trinity");
+            WorldSnapshot.Portal portal = w.portals().isEmpty() ? null : entryPortal(g, w);
+            if (portal == null) {
                 trinityFirstAsk = 0;
-                if (base != null && (ctx.nav().idle() || ctx.nav().destination().x() != base.x()
-                        || ctx.nav().destination().y() != base.y())) {
-                    ctx.ship().want(config().general().run());
-                    ctx.nav().moveTo(base.x(), base.y(), true);
+                if (w.portals().isEmpty()) {
+                    show("Trinity: жду порталы карты");
+                    return true;
                 }
-                ctx.nav().tick();
-                show("Trinity: лечу на базу — окно просит прыжок у базы");
+                if (trinityNoPortalSince == 0) {
+                    trinityNoPortalSince = now;
+                }
+                if (ms(now - trinityNoPortalSince) > 10_000) {
+                    trinityNoPortalSince = 0;
+                    skip(g, "на карте нет портала Trinity (" + g.portal() + ") — события на сервере нет");
+                    return false;
+                }
+                show("Trinity: ищу портал");
+                return true;
+            }
+            trinityNoPortalSince = 0;
+            // the window is the server's answer to a jump at Trinity's own portal (ru1 2026-11-28, the client by hand:
+            // portal 304 at 10 700/3 000 of 2-1 offered, jump, the window 80 ms later); elsewhere a jump gets no answer
+            if (!w.activatable().containsKey(portal.id())) {
+                trinityFirstAsk = 0;
+                ctx.ship().want(config().general().run());
+                jumpInto(w, portal, now);
+                show("Trinity: лечу к порталу");
                 return true;
             }
             if (trinityFirstAsk == 0) {
@@ -1053,20 +1063,10 @@ public final class GateModule implements BotModule {
             }
             if (ms(now - trinityFirstAsk) > 30_000) {
                 trinityFirstAsk = 0;
-                skip(GateCatalog.byKey("trinity"), "окно Trinity не ответило");
+                skip(g, "окно Trinity не ответило");
                 return false;
             }
-            if (ms(now - trinityAskedAt) > TRINITY_ASK_MS) {
-                if (portalNear(w, TRINITY_CLEAR)) {
-                    trinityFirstAsk = now; // not here: a jump would take the portal; the base is reached first
-                    show("Trinity: рядом портал — прыгать за окном нельзя");
-                    return true;
-                }
-                // the window comes as the answer to a jump away from any portal (ru1, 2026-11-28, the client by hand at
-                // the base of 2-1); its own request (TrinityTrialsUIRequest 0) had no answer in 30 s
-                ctx.actions().jump();
-                trinityAskedAt = now;
-            }
+            jumpInto(w, portal, now); // presses again 3 s after the last press while no window comes
             show("Trinity: жду окно");
             return true;
         }
@@ -1099,17 +1099,6 @@ public final class GateModule implements BotModule {
         }
         show("Trinity: вхожу");
         return true;
-    }
-
-    /** This close to the company's station the jump asks for Trinity's window (the client: ~900 from it). */
-    public static final int TRINITY_AT_BASE = 1_000;
-
-    /** No portal this close: a jump here only asks for Trinity's window. */
-    static final int TRINITY_CLEAR = 1_500;
-
-    private static boolean portalNear(WorldSnapshot w, int radius) {
-        WorldSnapshot.Hero h = w.hero();
-        return w.portals().values().stream().anyMatch(p -> Math.hypot(p.x() - h.x(), p.y() - h.y()) < radius);
     }
 
     /**
@@ -1165,6 +1154,7 @@ public final class GateModule implements BotModule {
     }
 
     private long trinityFirstAsk;
+    private long trinityNoPortalSince;
 
     // ---- in a gate ----
 
