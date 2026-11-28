@@ -21,11 +21,11 @@ import orbit.protocol.gen.Packets;
  * Summary of recorded sessions using the generated protocol classes.
  *
  * <pre>
- *   session-report [--show Name1,Name2] [--upstream SECONDS] [recordings dir | *.dorec ...]
+ *   session-report [--show Name1,Name2] [--all] [--upstream SECONDS] [recordings dir | *.dorec ...]
  * </pre>
  * Prints the opening sequence and keep-alive timing per file, counts per packet type and
  * direction, and every packet that fails to decode. {@code --show} prints up to four decoded
- * examples of the named packets. {@code --upstream} prints every client→server packet of the
+ * examples of the named packets, {@code --all} every one of them, in order, with its time. {@code --upstream} prints every client→server packet of the
  * first SECONDS after the login answer, decoded, with the time since that answer.
  */
 public final class SessionReport {
@@ -36,10 +36,13 @@ public final class SessionReport {
     public static void main(String[] args) throws Exception {
         Set<String> show = new HashSet<>();
         double upstreamSeconds = 0;
+        boolean all = false;
         List<Path> inputs = new ArrayList<>();
         for (int i = 0; i < args.length; i++) {
             if (args[i].equals("--show")) {
                 show.addAll(List.of(args[++i].split(",")));
+            } else if (args[i].equals("--all")) {
+                all = true;
             } else if (args[i].equals("--upstream")) {
                 upstreamSeconds = Double.parseDouble(args[++i]);
             } else {
@@ -88,8 +91,9 @@ public final class SessionReport {
                 try {
                     Packet p = PacketCodec.decode(r.bytes());
                     String name = p.getClass().getSimpleName();
-                    if (show.contains(name) && shown.merge(name, 1, Integer::sum) <= 4) {
-                        System.out.println("  " + (r.up() ? "→ " : "← ") + p);
+                    if (show.contains(name) && (all || shown.merge(name, 1, Integer::sum) <= 4)) {
+                        System.out.println("  " + (all ? String.format("%9.3f ", (r.nanos() - packets.get(0).nanos()) / 1e9) : "")
+                                + (r.up() ? "→ " : "← ") + p);
                     }
                 } catch (RuntimeException e) {
                     failures.computeIfAbsent(key, k -> new long[1])[0]++;
