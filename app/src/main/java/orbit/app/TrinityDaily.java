@@ -42,6 +42,11 @@ public final class TrinityDaily {
     static final long TICK_MS = 5_000;
 
     private static final java.util.Map<String, Boolean> HOLDS = new ConcurrentHashMap<>();
+    /** Starters the leveling advisor found ready for Trinity (a Goliath, every laser for credits); kept in the state. */
+    private static final java.util.Map<String, Boolean> READY = new ConcurrentHashMap<>();
+
+    /** The leveling folder's Trinity config: a starter's daily run once it is {@link #markReady ready}. */
+    static final String LEVELING_CONFIG = "Leveling Trinity";
 
     private TrinityDaily() {
     }
@@ -51,13 +56,30 @@ public final class TrinityDaily {
         return HOLDS.getOrDefault(account, false);
     }
 
-    /** What the account did with Trinity: the day passed, or the run with what to go back to. */
-    record State(String day, boolean running, String before, String beforeChosen, String beforeAccount, String config) {
+    /**
+     * The leveling advisor saw the starter ready (docs/LEVELING.md «Trinity»): on a config of the leveling folder it runs
+     * Trinity every day from now on, without the account's setting. Stays true: a later ship with more slots does not stop it.
+     */
+    public static void markReady(String account) {
+        READY.put(account, true);
+    }
 
-        static final State NONE = new State("", false, null, null, null, null);
+    /**
+     * What the account did with Trinity: the day passed, or the run with what to go back to.
+     *
+     * @param ready the starter is ready for Trinity ({@link #markReady})
+     */
+    record State(String day, boolean running, String before, String beforeChosen, String beforeAccount, String config,
+                 boolean ready) {
+
+        static final State NONE = new State("", false, null, null, null, null, false);
 
         State done(String today) {
-            return new State(today, false, null, null, null, null);
+            return new State(today, false, null, null, null, null, ready);
+        }
+
+        State withReady() {
+            return new State(day, running, before, beforeChosen, beforeAccount, config, true);
         }
     }
 
@@ -100,6 +122,9 @@ public final class TrinityDaily {
             this.switchTo = switchTo;
             this.state = load(file(account));
             HOLDS.put(account, state.running());
+            if (state.ready()) {
+                READY.put(account, true);
+            }
         }
 
         void loop(AtomicBoolean closed) {
@@ -125,6 +150,11 @@ public final class TrinityDaily {
         void tick(String today, long stepMs) {
             WorldSnapshot w = feed.snapshot();
             boolean inGate = GateCatalog.byMap(w.hero().mapId()) != null;
+            if (!state.ready() && READY.getOrDefault(account, false)) {
+                state = state.withReady();
+                save();
+                LOG.info("Trinity: Goliath и все лазеры за кредиты — теперь каждый день прохожу Trinity Trials");
+            }
             if (state.running()) {
                 running(w, inGate, today, stepMs);
                 return;
@@ -146,7 +176,7 @@ public final class TrinityDaily {
             } catch (IOException e) {
                 return; // tried again next tick
             }
-            state = new State(today, true, now, chosen.get(), accountConfig, cfg);
+            state = new State(today, true, now, chosen.get(), accountConfig, cfg, state.ready());
             save();
             HOLDS.put(account, true);
             switchedNanos = w.nanos();
@@ -216,12 +246,22 @@ public final class TrinityDaily {
             }
         }
 
+        /** The account's setting; a ready starter on a leveling config runs {@link #LEVELING_CONFIG} without it. */
         AccountSettings.Trinity settings() {
+            AccountSettings.Trinity t;
             try {
-                return AccountSettings.load(AccountSettings.DEFAULT_FILE).account(account).trinityRun();
+                t = AccountSettings.load(AccountSettings.DEFAULT_FILE).account(account).trinityRun();
             } catch (IOException | RuntimeException e) {
-                return AccountSettings.Trinity.OFF;
+                t = AccountSettings.Trinity.OFF;
             }
+            if (!t.on() && state.ready() && leveling(playing.get())) {
+                return new AccountSettings.Trinity(true, LEVELING_CONFIG);
+            }
+            return t;
+        }
+
+        boolean leveling(String cfg) {
+            return cfg != null && ConfigStore.LEVELING_FOLDER.equals(ConfigStore.openDefault().folderOf(cfg));
         }
 
         /** The config to run, checked; the user's own one that no longer fits gives way to the program's. */
@@ -275,7 +315,7 @@ public final class TrinityDaily {
         }
         return new State(p.getProperty("day", ""), Boolean.parseBoolean(p.getProperty("running", "false")),
                 blank(p.getProperty("before")), blank(p.getProperty("beforeChosen")), blank(p.getProperty("beforeAccount")),
-                blank(p.getProperty("config")));
+                blank(p.getProperty("config")), Boolean.parseBoolean(p.getProperty("ready", "false")));
     }
 
     static void store(Path f, State s) {
@@ -286,6 +326,9 @@ public final class TrinityDaily {
         put(p, "beforeChosen", s.beforeChosen());
         put(p, "beforeAccount", s.beforeAccount());
         put(p, "config", s.config());
+        if (s.ready()) {
+            p.setProperty("ready", "true");
+        }
         try {
             Files.createDirectories(f.getParent());
             try (OutputStream out = Files.newOutputStream(f)) {

@@ -16,12 +16,17 @@ class TrinityDailyTest {
     void theRunIsKeptForARestartAndWhatToGoBackTo(@TempDir Path dir) {
         Path f = dir.resolve("trinity-a.properties");
         assertEquals(TrinityDaily.State.NONE, TrinityDaily.load(f), "nothing yet");
-        var run = new TrinityDaily.State("2026-11-29", true, "Cubikon RU1", null, "Cubikon RU1", "Galaxy Gates Trinity");
+        var run = new TrinityDaily.State("2026-11-29", true, "Cubikon RU1", null, "Cubikon RU1", "Galaxy Gates Trinity",
+                false);
         TrinityDaily.store(f, run);
         assertEquals(run, TrinityDaily.load(f));
         var done = run.done("2026-11-29");
         TrinityDaily.store(f, done);
-        assertEquals(new TrinityDaily.State("2026-11-29", false, null, null, null, null), TrinityDaily.load(f));
+        assertEquals(new TrinityDaily.State("2026-11-29", false, null, null, null, null, false), TrinityDaily.load(f));
+        var ready = done.withReady();
+        TrinityDaily.store(f, ready);
+        assertTrue(TrinityDaily.load(f).ready(), "a ready starter is kept");
+        assertTrue(ready.done("2026-11-30").ready(), "the next day keeps it");
     }
 
     @Test
