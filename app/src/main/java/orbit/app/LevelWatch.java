@@ -33,8 +33,24 @@ final class LevelWatch {
 
     /** Starts the advisor's thread for this game connection; it ends with the game thread. */
     static void start(AuthClient auth, GameConnection conn, WorldFeed feed, String account, Supplier<String> config,
-                      BooleanSupplier alive, Supplier<String> status, java.util.function.IntConsumer requestShip,
-                      Runnable refresh, Runnable requestRefit, java.util.function.Consumer<String> switchConfig) {
+                      BooleanSupplier alive, Supplier<String> status, java.util.function.IntConsumer requestShip0,
+                      Runnable refresh, Runnable requestRefit0, java.util.function.Consumer<String> switchConfig) {
+        // no re-login for gear and no ship switch inside a gate or on the day's Trinity run: it would end the run (ste4
+        // 2026-11-28 left the arena so); the gear waits and the next round asks again
+        Runnable requestRefit = () -> {
+            if (busy(account, feed)) {
+                LOG.info("раскладка: перезаход после врат/Trinity");
+            } else {
+                requestRefit0.run();
+            }
+        };
+        java.util.function.IntConsumer requestShip = h -> {
+            if (busy(account, feed)) {
+                LOG.info("пересадка: после врат/Trinity");
+            } else {
+                requestShip0.accept(h);
+            }
+        };
         java.util.Map<String, String> ctx = org.slf4j.MDC.getCopyOfContextMap();
         AuctionWatch.start(auth, conn, feed, account, config, alive); // the bids, only on leveling configs too
         Thread.ofVirtual().name("leveling").start(() -> {
@@ -276,6 +292,15 @@ final class LevelWatch {
 
     /** The last state the advisor read, per account: the auction's bids use it (with the game's money of the moment). */
     private static final java.util.Map<String, AccountState> LAST_STATE = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** In a gate (Galaxy Gates, LoW, EBG, Trinity's arena) or on the daily Trinity run: no re-login now. */
+    static boolean busy(String account, WorldFeed feed) {
+        if (TrinityDaily.holds(account)) {
+            return true;
+        }
+        var w = feed.snapshot();
+        return w != null && w.hero() != null && orbit.config.GateCatalog.byMap(w.hero().mapId()) != null;
+    }
 
     static AccountState lastState(String account) {
         return LAST_STATE.get(account);
