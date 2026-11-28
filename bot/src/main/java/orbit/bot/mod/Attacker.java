@@ -1433,6 +1433,7 @@ public final class Attacker {
     private long slugAt = Long.MIN_VALUE / 2;
     private long slugPressAt;
     private String slugMissing;
+    private int slugPresses;
 
     /**
      * The particle cannon's slug fired by hand, as a player would without the Auto Particle Cannon CPU (docs/CANNONS.md §4):
@@ -1467,6 +1468,10 @@ public final class Attacker {
             ctx.actions().useItem(slug);
             slugAt = now;
             slugPressAt = 0;
+            if (++slugPresses % 10 == 0) {
+                log.info("Пушка: нажатий {}, снарядов {} осталось {}", slugPresses, orbit.config.ItemCatalog.label(slug),
+                        orbit.world.Num.group(item.counter()));
+            }
         }
     }
 
