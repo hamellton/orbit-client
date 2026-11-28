@@ -90,6 +90,16 @@ class GateModuleTest {
     }
 
     @Test
+    void trinityAloneIsAskedForOnX8UnlessX1IsSet() throws Exception {
+        Sim sim = new Sim(config("{\"gates\":[\"trinity\"]}"), home(), 10_000, 6_000);
+        assertEquals(MapCatalog.bundled().byName("3-8").id(), new GateModule(sim.ctx).workingMap(), "as the reference bot on 2-8");
+        Sim one = new Sim(config("{\"gates\":[\"trinity\"],\"trinityMap\":1}"), home(), 10_000, 6_000);
+        assertEquals(home(), new GateModule(one.ctx).workingMap());
+        Sim both = new Sim(config("{\"gates\":[\"alpha\",\"trinity\"]}"), home(), 10_000, 6_000);
+        assertEquals(home(), new GateModule(both.ctx).workingMap(), "with portal gates: their x-1");
+    }
+
+    @Test
     void aPlacedGateIsEnteredByItsPortalOnX1() throws Exception {
         Sim sim = new Sim(config("{\"gates\":[\"alpha\",\"beta\"]}"), home(), 10_000, 6_000);
         info(sim, 0, new int[] {1, 5, -1}, new int[] {2, 0, 3});

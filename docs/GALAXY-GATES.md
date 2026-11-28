@@ -335,7 +335,10 @@ Devourer ниже 25 % HP без флага IGNORE_BOXES — собирать я
 Default «Galaxy Gates Trinity» (по просьбе пользователя): только `trinity` в списке врат, Hellfire (`trinityAttribute` 1),
 сложность 1 (`trinityDifficulty`; выше открытой сервер не пустит — берём открытую), без спинов, постановки и покупки жизней
 (у Trinity их нет); вход окном на x-1 (`TrinityTrialsUIRequest` → `TrinityTrialsGateWindowCommand` →
-`TrinityTrialsGateEnterRequest`), пока есть ключи или вход бесплатный, иначе врата пропускаются. NPC — таблица конфига и
+`TrinityTrialsGateEnterRequest`), пока есть ключи или вход бесплатный, иначе врата пропускаются. Карта запроса —
+`trinityMap` (8 по умолчанию, 1 — x-1; the reference bot `jumpingMap`): только Trinity в списке — рабочая карта модуля x-8. Первый
+заход 2026-11-28 на ru1: с 2-1 окно за 30 с не ответило (врата пропущены на 5 мин); the reference bot в живом логе спрашивает на 2-8 и
+получает ответ за 50 мс. NPC — таблица конфига и
 справочник `GateCatalog.trinity()`. Копия для теста — папка RU1, «Galaxy Gates Trinity RU1», аккаунт «1» (ru1), запуск на
 этом Mac. Что смотрим первым заходом: ответ окна (`attributeType`, `openAttributes`, `openDifficulty`, ключи, `isFree`), прыжок
 на 499–508, волны, `Gate completed`, возврат на x-1.
