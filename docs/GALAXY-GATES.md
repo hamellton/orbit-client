@@ -329,3 +329,13 @@ Devourer ниже 25 % HP без флага IGNORE_BOXES — собирать я
   (выкл), перевход, если портала домой нет 20 с после конца.
 - Копии дефолта «Galaxy Gates Zeta» лежат в папках конфигов GB2, INT1, INT7, RU5 («Galaxy Gates Zeta <папка>»).
 
+
+## 13. Trinity Trials: конфиг по умолчанию и первый тест на ru1 (2026-11-28)
+
+Default «Galaxy Gates Trinity» (по просьбе пользователя): только `trinity` в списке врат, Hellfire (`trinityAttribute` 1),
+сложность 1 (`trinityDifficulty`; выше открытой сервер не пустит — берём открытую), без спинов, постановки и покупки жизней
+(у Trinity их нет); вход окном на x-1 (`TrinityTrialsUIRequest` → `TrinityTrialsGateWindowCommand` →
+`TrinityTrialsGateEnterRequest`), пока есть ключи или вход бесплатный, иначе врата пропускаются. NPC — таблица конфига и
+справочник `GateCatalog.trinity()`. Копия для теста — папка RU1, «Galaxy Gates Trinity RU1», аккаунт «1» (ru1), запуск на
+этом Mac. Что смотрим первым заходом: ответ окна (`attributeType`, `openAttributes`, `openDifficulty`, ключи, `isFree`), прыжок
+на 499–508, волны, `Gate completed`, возврат на x-1.
