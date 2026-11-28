@@ -12,3 +12,4 @@ Leveling MMO Quests
 Leveling EIC Quests
 Leveling VRU Quests
 Leveling Palladium
+Leveling Trinity

@@ -1,6 +1,7 @@
 package orbit.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -98,7 +99,7 @@ class ConfigFoldersTest {
         ConfigStore store = new ConfigStore(dir);
         List<String> leveling = List.of("Leveling EIC Quests", "Leveling EIC x-1", "Leveling EIC x-2", "Leveling EIC x-3",
                 "Leveling MMO Quests", "Leveling MMO x-1", "Leveling MMO x-2", "Leveling MMO x-3", "Leveling Palladium",
-                "Leveling VRU Quests", "Leveling VRU x-1", "Leveling VRU x-2", "Leveling VRU x-3");
+                "Leveling Trinity", "Leveling VRU Quests", "Leveling VRU x-1", "Leveling VRU x-2", "Leveling VRU x-3");
         assertEquals(leveling, store.folders().get(ConfigStore.LEVELING_FOLDER));
         assertEquals(DEFAULTS, store.folders().get(ConfigStore.DEFAULT_FOLDER), "Default unchanged");
         assertEquals(List.of(ConfigStore.DEFAULT_FOLDER, ConfigStore.LEVELING_FOLDER),
@@ -109,11 +110,12 @@ class ConfigFoldersTest {
             BotConfig c = store.load(n);
             assertTrue(c.description().startsWith("[Leveling]"), n);
             assertEquals(n.endsWith("Quests") ? BotConfig.Module.QUESTS : n.endsWith("Palladium") ? BotConfig.Module.PALLADIUM
-                    : BotConfig.Module.KILL_COLLECT, c.module(), n);
+                    : n.endsWith("Trinity") ? BotConfig.Module.GALAXY_GATE : BotConfig.Module.KILL_COLLECT, c.module(), n);
             assertEquals("ammunition_laser_lcb-10", c.loot().ammo());
             assertEquals("PORTAL", c.safety().revive()); // as the other configs (a user's choice, 2026-11-26)
             assertThrows(IOException.class, () -> store.save(n, c), "read-only");
         }
+        assertNull(TrinityConfigs.problem(store.load("Leveling Trinity")), "the starters' daily Trinity: Trinity alone");
         assertEquals(93, store.load("Leveling Palladium").general().workingMap(), "5-3");
         assertEquals(Boolean.TRUE, store.load("Leveling Palladium").pet().buyFuel(), "the P.E.T.'s fuel bought on the stage");
         assertEquals(1, store.load("Leveling MMO x-1").general().workingMap());

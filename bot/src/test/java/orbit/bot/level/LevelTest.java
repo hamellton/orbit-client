@@ -176,4 +176,28 @@ class LevelTest {
         assertTrue(a.other().uridium());
         assertNull(Advisor.advise(SiteHangars.state(list, hangar, 3, 50_000, 1_000), plan).other(), "not enough uridium");
     }
+
+    @Test
+    void trinityOpensToAGoliathWithEveryLaserForCredits() {
+        LevelPlan plan = LevelPlan.bundled();
+        String sll = "equipment_weapon_laser_sll-02";
+        java.util.Map<Integer, java.util.Map<String, java.util.List<String>>> full = java.util.Map.of(
+                1, java.util.Map.of("lasers", java.util.List.of(sll, sll, sll)),
+                2, java.util.Map.of("lasers", java.util.List.of(sll, sll, sll)));
+        java.util.Map<Integer, java.util.Map<String, java.util.List<String>>> part = java.util.Map.of(
+                1, java.util.Map.of("lasers", java.util.List.of(sll, sll, sll)),
+                2, java.util.Map.of("lasers", java.util.List.of(sll, sll)));
+        AccountState goliath = new AccountState(12, 0, 0, 1, "ship_goliath", Set.of("ship_goliath"),
+                java.util.Map.of("lasers", 3), full, java.util.Map.of(), 4);
+        assertTrue(Advisor.trinityReady(goliath, plan));
+        AccountState design = new AccountState(12, 0, 0, 1, "ship_g-bastion", Set.of("ship_g-bastion"),
+                java.util.Map.of("lasers", 3), full, java.util.Map.of(), 4);
+        assertTrue(Advisor.trinityReady(design, plan), "a Goliath design counts");
+        AccountState nostromo = new AccountState(12, 0, 0, 1, "ship_nostromo", Set.of("ship_nostromo", "ship_goliath"),
+                java.util.Map.of("lasers", 3), full, java.util.Map.of(), 4);
+        assertFalse(Advisor.trinityReady(nostromo, plan), "a Goliath owned but not flown yet: its lasers not known");
+        AccountState missing = new AccountState(12, 0, 0, 1, "ship_goliath", Set.of("ship_goliath"),
+                java.util.Map.of("lasers", 3), part, java.util.Map.of(), 4);
+        assertFalse(Advisor.trinityReady(missing, plan), "a laser for credits still missing in config 2");
+    }
 }

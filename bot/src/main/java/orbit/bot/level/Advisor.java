@@ -108,6 +108,26 @@ public final class Advisor {
         return check(s, g).done();
     }
 
+    /** The goal whose ships open the daily Trinity Trials to a starter: a Goliath or better (user's choice). */
+    static final String TRINITY_SHIP = "Ц5";
+    /** The goal that must be done on that ship too: every laser for credits, enough damage for the arena. */
+    static final String TRINITY_LASERS = "Ц1";
+
+    /**
+     * The starter may run Trinity Trials every day (docs/LEVELING.md «Trinity»): the active ship is one of
+     * {@link #TRINITY_SHIP}'s and {@link #TRINITY_LASERS} is done on it. Once true it stays (TrinityDaily keeps it).
+     */
+    public static boolean trinityReady(AccountState s, LevelPlan plan) {
+        LevelPlan.Goal ship = goal(plan, TRINITY_SHIP);
+        LevelPlan.Goal lasers = goal(plan, TRINITY_LASERS);
+        return ship != null && lasers != null && s.activeShip() != null && ship.accepted().contains(s.activeShip())
+                && done(s, lasers);
+    }
+
+    private static LevelPlan.Goal goal(LevelPlan plan, String id) {
+        return plan.goals().stream().filter(g -> g.id().equals(id)).findFirst().orElse(null);
+    }
+
     /** The goal the parallel purchases wait for: all lasers for credits (the user's choice 2026-11-26). */
     static final String PARALLEL_AFTER = "Ц1";
 

@@ -655,7 +655,9 @@ final class LevelWatch {
                 notYet.add("уридий на топливо " + state.uridium() + " из " + kit.uridiumReserve());
             }
             if (PalladiumStage.phase(account) == PalladiumStage.Phase.NONE) {
-                if (notYet.isEmpty()) {
+                if (notYet.isEmpty() && TrinityDaily.holds(account)) {
+                    LOG.info("палладий: всё готово, начну после прохода Trinity");
+                } else if (notYet.isEmpty()) {
                     PalladiumStage.start(account, nh, vh, parkShip, feed, h -> { }, switchConfig);
                 } else {
                     LOG.info("палладий: этап ещё не готов — нет: {}", String.join("; ", notYet));
@@ -956,6 +958,9 @@ final class LevelWatch {
                     .mapToInt(c -> c.getOrDefault("lasers", java.util.List.of()).size()).max().orElse(0);
         }
         Advisor.Advice advice = Advisor.advise(state, plan);
+        if (Advisor.trinityReady(state, plan)) {
+            TrinityDaily.markReady(account); // the daily Trinity from now on (docs/LEVELING.md «Trinity»)
+        }
         LOG.info("снимок [{}, конфиг «{}», план v{}]: {}; премиум {}", account, cfg, plan.version(), state.describe(),
                 snap == null || snap.hero() == null ? "?" : snap.hero().premium() ? "да" : "нет");
         LOG.info("совет: выполнено {}; {}", advice.done(), advice.text());
