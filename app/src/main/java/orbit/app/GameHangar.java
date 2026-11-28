@@ -13,6 +13,8 @@ import orbit.protocol.gen.HangarShipsCommand;
  */
 final class GameHangar {
 
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("orbit.app.GameHangar");
+
     record Seen<T>(T packet, long nanos) {
     }
 
@@ -28,9 +30,12 @@ final class GameHangar {
             case HangarShipEquipmentCommand c -> equipment = new Seen<>(c, nanos);
             case HangarShipMoveItemsCommand c -> moved = new Seen<>(c, nanos);
             case CannonAttackCommand c when heroId != 0 && c.attackerId == heroId -> {
-                cannonShots.incrementAndGet();
+                int n = cannonShots.incrementAndGet();
                 if (c.hit) {
                     cannonHits.incrementAndGet();
+                }
+                if (n == 1 || n % 25 == 0) {
+                    LOG.info("Пушка: выстрел {} по серверу (попаданий {}, тип пушки {})", n, cannonHits.get(), c.cannonType);
                 }
             }
             default -> {
