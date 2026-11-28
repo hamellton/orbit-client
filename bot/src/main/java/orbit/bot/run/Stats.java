@@ -135,6 +135,11 @@ public final class Stats {
     public volatile String cargoMode;
     /** Lasers on the ship (the most of its two configs), told by the leveling watch from the site; 0 unknown. */
     public volatile int lasers;
+    /**
+     * The particle cannon in both configs of the active ship (loot id, docs/CANNONS.md), told by the leveling watch from the
+     * game's hangar; null none or unknown. Its slugs are bought and fired only with it.
+     */
+    public volatile String cannon;
     public final AtomicInteger deaths = new AtomicInteger();
     /** Trips to a portal to repair. */
     public final AtomicInteger repairs = new AtomicInteger();

@@ -986,6 +986,13 @@ final class LevelWatch {
         if (Advisor.trinityReady(state, plan)) {
             TrinityDaily.markReady(account); // the daily Trinity from now on (docs/LEVELING.md «Trinity»)
         }
+        if (!busy(account, feed)) {
+            try {
+                CannonCare.round(account, conn, feed); // the Nidhogg in both configs (docs/CANNONS.md)
+            } catch (RuntimeException e) {
+                LOG.warn("пушки: {}", e.toString());
+            }
+        }
         LOG.info("снимок [{}, конфиг «{}», план v{}]: {}; премиум {}", account, cfg, plan.version(), state.describe(),
                 snap == null || snap.hero() == null ? "?" : snap.hero().premium() ? "да" : "нет");
         LOG.info("совет: выполнено {}; {}", advice.done(), advice.text());

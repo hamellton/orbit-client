@@ -163,14 +163,24 @@ final class BuyWatch {
      */
     /**
      * {@code modules.buyNeeds} (the leveling configs, a user's choice 2026-11-26): {item: CPU item} — the item is bought only
-     * while that CPU is in the game and switched on (the launcher's ECO-10 only with the launcher CPU RLLB-X on).
+     * while that CPU is in the game and switched on (the launcher's ECO-10 only with the launcher CPU RLLB-X on); or
+     * {@code cannon:<name>} — only while that particle cannon is fitted ({@code Stats.cannon}).
      */
+    /** {@code buyNeeds} value {@code cannon:<name>}: the item only with that particle cannon fitted (Nidhogg's COS-D01). */
+    static final String CANNON_NEED = "cannon:";
+
     private boolean neededOn(WorldSnapshot w, String item) {
         com.fasterxml.jackson.databind.JsonNode n = ctx.config().get().modules().get("buyNeeds");
         if (n == null || !n.path(item).isTextual()) {
             return true;
         }
-        WorldSnapshot.Item cpu = w.items().get(n.path(item).asText());
+        String need = n.path(item).asText();
+        if (need.startsWith(CANNON_NEED)) {
+            // a particle cannon's slugs only while that cannon is fitted (docs/CANNONS.md; told by the leveling watch)
+            String fitted = ctx.stats() == null ? null : ctx.stats().cannon;
+            return fitted != null && fitted.contains(need.substring(CANNON_NEED.length()));
+        }
+        WorldSnapshot.Item cpu = w.items().get(need);
         return cpu != null && cpu.selected();
     }
 

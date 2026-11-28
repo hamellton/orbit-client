@@ -237,6 +237,12 @@ public final class WorldFeed {
     public static volatile boolean learnNpcMaps;
 
     private final DeluxeCalendar deluxe = new DeluxeCalendar();
+    /** The game's own hangar answers and our cannon's shots (docs/CANNONS.md). */
+    private final GameHangar hangar = new GameHangar();
+
+    GameHangar hangar() {
+        return hangar;
+    }
 
     /** The game's Monthly Deluxe calendar of this account, fed by its packets. */
     public DeluxeCalendar deluxe() {
@@ -284,6 +290,7 @@ public final class WorldFeed {
         WorldSnapshot.Hero before = world.snapshot(nanos).hero();
         int heroBefore = before.id();
         world.apply(p, nanos);
+        hangar.onPacket(p, nanos, heroBefore);
         if (learnNpcMaps && (p instanceof orbit.protocol.gen.QuestInitializationCommand
                 || p instanceof orbit.protocol.gen.QuestInfoCommand || p instanceof orbit.protocol.gen.QuestListCommand)) {
             orbit.world.QuestCatalog.shared().note(world.snapshot(nanos).quests()); // for the Quests tab

@@ -1056,6 +1056,7 @@ public final class Attacker {
         if (h.attackTargetId() == targetId) {
             rockets(c, w, t, dist, radius, now);
             launcher(c, w, t, dist, radius, now);
+            slug(c, w, t, dist, now);
             return true;
         }
         if (pressAt == 0) {
@@ -1423,6 +1424,50 @@ public final class Attacker {
             circleDir = diff < 0 ? -1 : 1;
         }
         return true;
+    }
+
+    /** A particle cannon's range (FAQ «Particle Weapon System»: 600 for every cannon). */
+    static final double CANNON_RANGE = 600;
+    /** The cannons' reload is 4 s, shared by all of them: a slug no sooner than this after the last one. */
+    static final long SLUG_EVERY_NS = 4_300_000_000L;
+    private long slugAt = Long.MIN_VALUE / 2;
+    private long slugPressAt;
+    private String slugMissing;
+
+    /**
+     * The particle cannon's slug fired by hand, as a player would without the Auto Particle Cannon CPU (docs/CANNONS.md §4):
+     * only with {@code modules.cannon.slug} in the config (the leveling configs) and the cannon fitted ({@code Stats.cannon},
+     * told by the leveling watch), within {@link #CANNON_RANGE}, once per {@link #SLUG_EVERY_NS}.
+     */
+    private void slug(BotConfig c, WorldSnapshot w, WorldSnapshot.Ship t, double dist, long now) {
+        com.fasterxml.jackson.databind.JsonNode m = c.modules().get("cannon");
+        String slug = m == null ? "" : m.path("slug").asText("");
+        if (slug.isEmpty() || ctx.stats() == null || ctx.stats().cannon == null || dist > CANNON_RANGE) {
+            return;
+        }
+        WorldSnapshot.Item item = w.items().get(slug);
+        if (item == null || item.counter() <= 0) {
+            if (!slug.equals(slugMissing)) {
+                slugMissing = slug;
+                log.info("Пушка: нет снарядов {} ({})", orbit.config.ItemCatalog.label(slug),
+                        item == null ? "нет в инвентаре" : "0 шт.");
+            }
+            return;
+        }
+        if (now - slugAt < SLUG_EVERY_NS || item.remainingMs(now) > 0) {
+            return;
+        }
+        if (slugPressAt == 0) {
+            slugPressAt = now + ctx.react(200, 700);
+        } else if (now >= slugPressAt) {
+            if (slugMissing != null || slugAt < 0) {
+                log.info("Пушка: стреляю {} ({} шт.)", orbit.config.ItemCatalog.label(slug), orbit.world.Num.group(item.counter()));
+                slugMissing = null;
+            }
+            ctx.actions().useItem(slug);
+            slugAt = now;
+            slugPressAt = 0;
+        }
     }
 
     /** Rockets are launched this close at most (a little beyond the laser radius). */
