@@ -139,12 +139,29 @@ final class CannonCare {
             var moved = await(h::moved, asked);
             int result = moved == null ? -1 : moved.packet().result;
             LOG.info("пушки: ставлю {} в конфигурацию {} — ответ игры {}", orbit.config.ItemCatalog.label(p.best().lootId),
-                    config, moved == null ? "не пришёл" : result == 1 ? "готово" : "отказ (" + result + ")");
+                    config, moved == null ? "не пришёл" : result == 1 ? "готово" : "отказ (" + result + why(moved.packet()) + ")");
             if (result != 1) {
                 REFUSED_AT.put(account, System.currentTimeMillis());
                 return;
             }
         }
+        if (!p.otherInSlot()) {
+            // every missing config answered «done»: fitted now, the slugs are bought and fired without waiting a round
+            tell(account, feed, p.best().lootId, new Plan(p.best(), List.of(), false));
+        }
+    }
+
+    /** The game's reason for a refused move (its text key and arguments), for the log. */
+    static String why(orbit.protocol.gen.HangarShipMoveItemsCommand c) {
+        var e = c.errorMessage;
+        if (e == null || (e.stringBasekey.isEmpty() && e.argsList.isEmpty())) {
+            return "";
+        }
+        StringBuilder b = new StringBuilder(", ").append(e.stringBasekey.isEmpty() ? "ключ " + e.enumBaseKey : e.stringBasekey);
+        for (var arg : e.argsList) {
+            b.append(' ').append(arg.value.isEmpty() ? String.valueOf(arg.key) : arg.value);
+        }
+        return b.toString();
     }
 
     private static void tell(String account, WorldFeed feed, String fitted, Plan p) {
