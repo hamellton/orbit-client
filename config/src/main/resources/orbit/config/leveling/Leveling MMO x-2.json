@@ -353,6 +353,11 @@
         "item": "ammunition_rocketlauncher_eco-10",
         "below": 50,
         "amount": 100
+      },
+      {
+        "item": "ammunition_slug_cos-d01",
+        "below": 50,
+        "amount": 200
       }
     ],
     "keepCredits": 0.0,
@@ -392,7 +397,8 @@
       }
     },
     "buyNeeds": {
-      "ammunition_rocketlauncher_eco-10": "equipment_extra_cpu_rllb-x"
+      "ammunition_rocketlauncher_eco-10": "equipment_extra_cpu_rllb-x",
+      "ammunition_slug_cos-d01": "cannon:nidhogg"
     },
     "buyScale": {
       "ammunition_laser_lcb-10": {
@@ -432,10 +438,10 @@
         }
       },
       "cargoRadius": 1200,
-    "cargoWhenLow": false,
+      "cargoWhenLow": false,
       "order": [
-      "drive"
-    ],
+        "drive"
+      ],
       "sellDuraniumAtBase": false
     },
     "dispatch": {
@@ -445,6 +451,9 @@
       "freeSlots": 0,
       "instant": false,
       "keepCredits": 330000
+    },
+    "cannon": {
+      "slug": "ammunition_slug_cos-d01"
     }
   }
 }

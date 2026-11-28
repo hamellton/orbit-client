@@ -502,6 +502,9 @@ LCB-10 по 3 000 при «меньше 1 000» кончались за мину
 `Actions.slotBarPut`, `WorldSnapshot.slotBars`, `Quests.VISIT_MAP_TYPE/PUT_ITEM_IN_SLOT_BAR` (новые данные, старые не меняются).
 `TrinityDaily` — отметка `ready` и конфиг «Leveling Trinity» только для конфигов папки «Leveling» (аккаунты с галочкой Trinity и
 все прочие — как раньше).
+Пушка Nidhogg (docs/CANNONS.md): `WorldFeed` хранит ответы ангара игры (`GameHangar`, только чтение), `Stats.cannon` (новое
+поле), `BuyWatch.neededOn` — новое значение `cannon:<имя>` в `modules.buyNeeds`, `Attacker.slug` — только с `modules.cannon.slug`
+в конфиге: оба ключа есть лишь в конфигах папки «Leveling», у прочих конфигов поведение прежнее.
 
 **Исправления ошибок для всех** (найдены на прокачке, общая логика была неверной):
 `Traveler` — портал без прыжка: после 12 нажатий перелёт сдаётся, карта помнится закрытой для уровня — **только на конфигах
