@@ -158,11 +158,11 @@ public final class GateModule implements BotModule {
     }
 
     /**
-     * The company map Trinity's window is asked on, {@code trinityMap} 1 or 8 (the reference bot's {@code jumpingMap} X-1|X-8); 8 when
-     * not set: the reference bot's live log asks it on 2-8 and has the answer in 50 ms, ours on 2-1 had none in 30 s (ru1, 2026-11-28).
+     * The company map Trinity's window is asked on, {@code trinityMap} 1 or 8 (the reference bot's {@code jumpingMap} X-1|X-8; the
+     * gate is on both); 1 when not set: the client by hand had the window at the base of 2-1 (ru1, 2026-11-28).
      */
     static int trinityMap(JsonNode s) {
-        return s.path("trinityMap").asInt(8) == 1 ? 1 : 8;
+        return s.path("trinityMap").asInt(1) == 8 ? 8 : 1;
     }
 
     @Override
@@ -1035,29 +1035,81 @@ public final class GateModule implements BotModule {
                 return false;
             }
             if (ms(now - trinityAskedAt) > TRINITY_ASK_MS) {
-                ctx.actions().trinityWindow(0);
+                if (portalNear(w, TRINITY_CLEAR)) {
+                    trinityFirstAsk = now; // not here: a jump would take the portal; the base is reached first
+                    show("Trinity: рядом портал — прыгать за окном нельзя");
+                    return true;
+                }
+                // the window comes as the answer to a jump away from any portal (ru1, 2026-11-28, the client by hand at
+                // the base of 2-1); its own request (TrinityTrialsUIRequest 0) had no answer in 30 s
+                ctx.actions().jump();
                 trinityAskedAt = now;
             }
             show("Trinity: жду окно");
             return true;
         }
         trinityFirstAsk = 0;
-        if (t.keys() <= 0 && !t.free()) {
-            tell("Trinity: ключей нет — пропускаю");
+        int attr = trinityArena(t, (int) num(s, "trinityAttribute", 1));
+        if (attr == 0) {
+            tell("Trinity: открытых арен нет — пропускаю");
             return false;
         }
-        int attr = Math.max(1, (int) num(s, "trinityAttribute", 1));
+        boolean free = t.free() || trinityFree(t, attr);
+        if (t.keys() <= 0 && !free) {
+            tell("Trinity: бесплатный вход использован, ключей нет — пропускаю");
+            return false;
+        }
         int diff = Math.max(1, Math.min(5, (int) num(s, "trinityDifficulty", 1)));
         if (t.openDifficulty() > 0 && diff > t.openDifficulty()) {
             diff = t.openDifficulty();
         }
         if (ms(now - trinityEnterAt) > TRINITY_ENTER_MS) {
-            log.info("Trinity: вхожу — атрибут {}, сложность {} (ключей {}{})", attr, diff, t.keys(), t.free() ? ", бесплатно" : "");
+            log.info("Trinity: вхожу — арена {}, сложность {} (ключей {}{})", attr == 1 ? "Hellfire" : "Genome", diff,
+                    t.keys(), free ? ", бесплатно" : "");
             ctx.actions().trinityEnter(attr, diff);
             trinityEnterAt = now;
         }
         show("Trinity: вхожу");
         return true;
+    }
+
+    /** No portal this close: a jump here only asks for Trinity's window. */
+    static final int TRINITY_CLEAR = 1_500;
+
+    private static boolean portalNear(WorldSnapshot w, int radius) {
+        WorldSnapshot.Hero h = w.hero();
+        return w.portals().values().stream().anyMatch(p -> Math.hypot(p.x() - h.x(), p.y() - h.y()) < radius);
+    }
+
+    /**
+     * The arena to enter: the wanted one when the window offers it, else the first offered (the arenas take turns by the
+     * day: Hellfire Mon/Wed/Fri, Genome Tue/Thu/Sat, both on Sunday); {@code 0} none offered.
+     */
+    public static int trinityArena(WorldSnapshot.Trinity t, int wanted) {
+        int first = 0;
+        for (String[] o : t.offered()) {
+            int a = parse(o[0]);
+            if (a == wanted) {
+                return a;
+            }
+            if (first == 0 && a > 0) {
+                first = a;
+            }
+        }
+        return first;
+    }
+
+    /** The arena's own free entry: {@code openAttributes} {arena, "1"} (ru1 2026-11-28: {"2","1"} with isFree false). */
+    public static boolean trinityFree(WorldSnapshot.Trinity t, int arena) {
+        return t.offered().stream().anyMatch(o -> parse(o[0]) == arena && "1".equals(o[1]));
+    }
+
+    private static int parse(String s) {
+        try {
+            return Integer.parseInt(s.trim());
+        } catch (RuntimeException e) {
+            return 0;
+        }
     }
 
     private long trinityFirstAsk;

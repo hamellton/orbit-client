@@ -332,13 +332,18 @@ Devourer ниже 25 % HP без флага IGNORE_BOXES — собирать я
 
 ## 13. Trinity Trials: конфиг по умолчанию и первый тест на ru1 (2026-11-28)
 
-Default «Galaxy Gates Trinity» (по просьбе пользователя): только `trinity` в списке врат, Hellfire (`trinityAttribute` 1),
-сложность 1 (`trinityDifficulty`; выше открытой сервер не пустит — берём открытую), без спинов, постановки и покупки жизней
-(у Trinity их нет); вход окном на x-1 (`TrinityTrialsUIRequest` → `TrinityTrialsGateWindowCommand` →
-`TrinityTrialsGateEnterRequest`), пока есть ключи или вход бесплатный, иначе врата пропускаются. Карта запроса —
-`trinityMap` (8 по умолчанию, 1 — x-1; the reference bot `jumpingMap`): только Trinity в списке — рабочая карта модуля x-8. Первый
-заход 2026-11-28 на ru1: с 2-1 окно за 30 с не ответило (врата пропущены на 5 мин); the reference bot в живом логе спрашивает на 2-8 и
-получает ответ за 50 мс. NPC — таблица конфига и
-справочник `GateCatalog.trinity()`. Копия для теста — папка RU1, «Galaxy Gates Trinity RU1», аккаунт «1» (ru1), запуск на
-этом Mac. Что смотрим первым заходом: ответ окна (`attributeType`, `openAttributes`, `openDifficulty`, ключи, `isFree`), прыжок
-на 499–508, волны, `Gate completed`, возврат на x-1.
+Default «Galaxy Gates Trinity» (по просьбе пользователя): только `trinity` в списке врат, без спинов, постановки и покупки
+жизней (у Trinity их нет); сложность `trinityDifficulty` 1 (не выше открытой); копия для теста — папка RU1, «Galaxy Gates
+Trinity RU1», аккаунт «1» (ru1), запуск на этом Mac.
+
+Как входит клиент (запись `recordings/hand-1-20261128-170001`, руками на ru1): у базы 2-1 (18 747/2 174), далеко от порталов,
+клиент шлёт `JumpRequest` — сервер сразу отвечает `TrinityTrialsGateWindowCommand{openAttributes [{"2","1"}], isFree false,
+curLootAmount 0, openDifficulty 1}`; клиент — `TrinityTrialsGateEnterRequest{2, 1}`, прыжок на 504 Genome I (10 500/6 700).
+Свой запрос окна (`TrinityTrialsUIRequest` 0) сервер не отвечает: бот так 30 с ждал на 2-1. Поэтому модуль:
+- просит окно прыжком, только если ближе 1 500 нет ни одного портала (иначе прыжок взял бы портал);
+- арена — `trinityAttribute`, если окно её предлагает, иначе первая предложенная (арены по дням: Hellfire пн/ср/пт, Genome
+  вт/чт/сб, обе в воскресенье — FAQ форума);
+- бесплатно — `openAttributes` {арена, "1"} (общий `isFree` был false при бесплатном входе) или `isFree`; иначе нужны ключи
+  (`curLootAmount`), нет — врата пропускаются на 5 мин;
+- карта — `trinityMap` 1 (x-1, по умолчанию) или 8 (the reference bot `jumpingMap` X-8; врата есть на обеих), только Trinity в списке.
+Внутри (волны, `Gate completed`, выход) — следующий заход.

@@ -90,13 +90,52 @@ class GateModuleTest {
     }
 
     @Test
-    void trinityAloneIsAskedForOnX8UnlessX1IsSet() throws Exception {
+    void trinityAloneIsAskedForOnX1UnlessX8IsSet() throws Exception {
         Sim sim = new Sim(config("{\"gates\":[\"trinity\"]}"), home(), 10_000, 6_000);
-        assertEquals(MapCatalog.bundled().byName("3-8").id(), new GateModule(sim.ctx).workingMap(), "as the reference bot on 2-8");
-        Sim one = new Sim(config("{\"gates\":[\"trinity\"],\"trinityMap\":1}"), home(), 10_000, 6_000);
-        assertEquals(home(), new GateModule(one.ctx).workingMap());
+        assertEquals(home(), new GateModule(sim.ctx).workingMap(), "the client by hand at the base of 2-1");
+        Sim eight = new Sim(config("{\"gates\":[\"trinity\"],\"trinityMap\":8}"), home(), 10_000, 6_000);
+        assertEquals(MapCatalog.bundled().byName("3-8").id(), new GateModule(eight.ctx).workingMap(), "AstraBot's X-8");
         Sim both = new Sim(config("{\"gates\":[\"alpha\",\"trinity\"]}"), home(), 10_000, 6_000);
         assertEquals(home(), new GateModule(both.ctx).workingMap(), "with portal gates: their x-1");
+    }
+
+    @Test
+    void trinityTakesTheArenaOpenTodayAndItsOwnFreeEntry() {
+        // ru1 2026-11-28 (a Saturday): Genome open and free, isFree false, no keys
+        var t = new orbit.world.WorldSnapshot.Trinity(0, java.util.List.<String[]>of(new String[] {"2", "1"}), 1,
+                "resource_collectable_trinity-token", 0, false, 1);
+        assertEquals(2, GateModule.trinityArena(t, 1), "Hellfire wanted, Genome open");
+        assertEquals(2, GateModule.trinityArena(t, 2));
+        assertTrue(GateModule.trinityFree(t, 2));
+        assertFalse(GateModule.trinityFree(t, 1));
+        var used = new orbit.world.WorldSnapshot.Trinity(0, java.util.List.<String[]>of(new String[] {"1", "0"}), 5, "", 0,
+                false, 1);
+        assertFalse(GateModule.trinityFree(used, 1), "GE3 2026-11-12: the free entry used");
+        assertEquals(0, GateModule.trinityArena(orbit.world.WorldSnapshot.Trinity.NONE, 1), "none open");
+    }
+
+    @Test
+    void trinitysWindowComesForAJumpAwayFromPortalsAndTheOpenArenaIsEntered() throws Exception {
+        Sim sim = new Sim(config("{\"gates\":[\"trinity\"],\"trinityAttribute\":1}"), home(), 10_000, 6_000);
+        info(sim, 0);
+        GateModule m = new GateModule(sim.ctx);
+        run(sim, m, 3_000);
+        assertTrue(sim.sent.stream().anyMatch(p -> p instanceof orbit.protocol.gen.JumpRequest), "a jump asks for the window");
+        assertFalse(sim.sent.stream().anyMatch(p -> p instanceof orbit.protocol.gen.TrinityTrialsUIRequest),
+                "its own request is never answered");
+        orbit.protocol.gen.TrinityTrialsGateWindowCommand c = new orbit.protocol.gen.TrinityTrialsGateWindowCommand();
+        c.lootId = "resource_collectable_trinity-token";
+        orbit.protocol.gen.TupleTwoModule genome = new orbit.protocol.gen.TupleTwoModule();
+        genome.param0 = "2";
+        genome.param1 = "1";
+        c.openAttributes = new ArrayList<>(List.of(genome));
+        c.openDifficulty = 1;
+        sim.world.apply(c, sim.now);
+        run(sim, m, 1_000);
+        var enter = sim.sent.stream().filter(p -> p instanceof orbit.protocol.gen.TrinityTrialsGateEnterRequest)
+                .map(p -> (orbit.protocol.gen.TrinityTrialsGateEnterRequest) p).findFirst().orElseThrow();
+        assertEquals(2, enter.attributeType, "Genome, the arena open today");
+        assertEquals(1, enter.difficulty);
     }
 
     @Test
