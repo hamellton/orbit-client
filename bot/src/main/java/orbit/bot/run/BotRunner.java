@@ -107,6 +107,7 @@ public final class BotRunner {
     private final DispatchCare dispatch;
     private final orbit.bot.mod.QuestsAlongside alongside;
     private final CloakCare cloak;
+    private final StationTrip station;
     private final Flee flee;
     private final GroupWatch groupWatch;
     private final PetCare pet;
@@ -167,6 +168,7 @@ public final class BotRunner {
         this.dispatch = new DispatchCare(ctx);
         this.alongside = new orbit.bot.mod.QuestsAlongside(ctx);
         this.cloak = new CloakCare(ctx);
+        this.station = new StationTrip(ctx);
         this.flee = new Flee(ctx);
         this.groupWatch = new GroupWatch(ctx);
         this.pet = new PetCare(ctx);
@@ -765,6 +767,12 @@ public final class BotRunner {
             module.pause();
             state = State.TRAVELLING;
             show(cloak.status());
+            return;
+        }
+        if (station.tick(module.busy(), module.freeFor(StationTrip.WINDOW_MS))) {
+            module.pause();
+            state = State.TRAVELLING;
+            show("К станции базы");
             return;
         }
         int map = module.workingMap();

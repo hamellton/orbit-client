@@ -1,0 +1,143 @@
+package orbit.bot.run;
+
+import java.util.Comparator;
+import orbit.world.WorldSnapshot;
+import orbit.world.maps.MapCatalog;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * A short stay by the own base's headquarters when the leveling watch asks for one ({@link Stats#stationWanted}, the
+ * game's in-client hangar fits a particle cannon only there — docs/CANNONS.md §8): in a free window the ship flies to the
+ * nearer of its company's x-1 and x-8, to the HQ, and waits there while the wish lasts; then the module takes it back.
+ * A trip that does not get there in {@link #TRIP_MS} is given up for {@link #RETRY_MS}.
+ */
+final class StationTrip {
+
+    private static final Logger log = LoggerFactory.getLogger(StationTrip.class);
+
+    static final long WINDOW_MS = 4 * 60_000L;
+    static final long TRIP_MS = 10 * 60_000L;
+    static final long RETRY_MS = 15 * 60_000L;
+    /** At the HQ this long at most (the watch fits within seconds of seeing the ship there). */
+    static final long STAY_MS = 3 * 60_000L;
+
+    private final BotContext ctx;
+    private int baseMap;
+    private boolean on;
+    private boolean there;
+    private long tripAt;
+    private long arrivedAt;
+    private long failedAt = Long.MIN_VALUE / 2;
+
+    StationTrip(BotContext ctx) {
+        this.ctx = ctx;
+    }
+
+    /** True while the trip has the ship (the module paused). */
+    boolean tick(boolean busy, boolean free) {
+        WorldSnapshot w = ctx.world().get();
+        long now = ctx.now();
+        Stats stats = ctx.stats();
+        boolean wanted = stats != null && stats.stationWanted > System.currentTimeMillis();
+        if (!on) {
+            if (!wanted || busy || !free || w == null || w.hero() == null || w.hero().id() == 0 || w.death() != null
+                    || w.jumpingTo() != 0 || ms(now - failedAt) < RETRY_MS) {
+                return false;
+            }
+            baseMap = nearestBase(w.hero());
+            if (baseMap == 0) {
+                return fail("нет пути на свою базу");
+            }
+            log.info("Станция базы: лечу к штабу на {} ({})", ctx.maps().info(baseMap).name(), stats.stationWhy);
+            on = true;
+            there = false;
+            tripAt = now;
+            ctx.traveler().travel(baseMap, Double.NaN, Double.NaN);
+        }
+        if (!wanted) {
+            log.info("Станция базы: дело сделано — назад к работе");
+            on = false;
+            return false;
+        }
+        if (w == null || w.hero() == null || w.death() != null) {
+            on = false;
+            return false;
+        }
+        WorldSnapshot.Hero h = w.hero();
+        if (!there && ms(now - tripAt) > TRIP_MS) {
+            return fail("за " + TRIP_MS / 60_000 + " мин не долетел");
+        }
+        if (h.mapId() != baseMap) {
+            there = false;
+            orbit.bot.nav.Traveler.State s = ctx.traveler().state();
+            if (s == orbit.bot.nav.Traveler.State.FAILED) {
+                return fail("нет пути на " + ctx.maps().info(baseMap).name());
+            }
+            if (s != orbit.bot.nav.Traveler.State.TRAVELLING) {
+                ctx.traveler().travel(baseMap, Double.NaN, Double.NaN);
+            }
+            ctx.ship().want(ctx.config().get().general().travel());
+            ctx.traveler().tick();
+            return true;
+        }
+        WorldSnapshot.Asset hq = w.assets().values().stream()
+                .filter(a -> (a.type() == CloakCare.HQ || "HQ".equalsIgnoreCase(a.name()))
+                        && (a.factionId() == 0 || a.factionId() == h.factionId()))
+                .min(Comparator.comparingDouble(a -> Math.hypot(a.x() - h.x(), a.y() - h.y()))).orElse(null);
+        if (hq == null) {
+            return ms(now - tripAt) > TRIP_MS ? fail("не видно штаба базы") : true;
+        }
+        if (Math.hypot(hq.x() - h.x(), hq.y() - h.y()) > SafePlaces.AT_BASE) {
+            if (ctx.nav().idle() || ctx.nav().destination().x() != hq.x()) {
+                ctx.nav().moveTo(hq.x(), hq.y(), true);
+            }
+            ctx.ship().want(ctx.config().get().general().travel());
+            ctx.nav().tick();
+            return true;
+        }
+        if (!there) {
+            there = true;
+            arrivedAt = now;
+            ctx.nav().stop();
+            log.info("Станция базы: у штаба — жду");
+        }
+        if (ms(now - arrivedAt) > STAY_MS) {
+            return fail("у штаба " + STAY_MS / 60_000 + " мин, а дело не сделано");
+        }
+        return true;
+    }
+
+    private boolean fail(String why) {
+        log.warn("Станция базы: {} — попробую через {} мин", why, RETRY_MS / 60_000);
+        failedAt = ctx.now();
+        on = false;
+        return false;
+    }
+
+    /** The nearer of the company's x-1 and x-8 (by portals on the way), 0 none reachable. */
+    private int nearestBase(WorldSnapshot.Hero h) {
+        int best = 0;
+        int hops = Integer.MAX_VALUE;
+        for (String n : new String[] {"-1", "-8"}) {
+            MapCatalog.MapInfo m = ctx.maps().byName(h.factionId() + n);
+            if (m == null) {
+                continue;
+            }
+            if (m.id() == h.mapId()) {
+                return m.id();
+            }
+            var route = orbit.bot.nav.Router.route(ctx.maps(), h.mapId(), h.x(), h.y(), m.id(), h.factionId(),
+                    h.level() > 0 ? h.level() : Integer.MAX_VALUE);
+            if (!route.isEmpty() && route.size() < hops) {
+                hops = route.size();
+                best = m.id();
+            }
+        }
+        return best;
+    }
+
+    private static long ms(long nanos) {
+        return nanos / 1_000_000;
+    }
+}
