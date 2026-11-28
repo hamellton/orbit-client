@@ -35,7 +35,7 @@ public final class TrinityDaily {
 
     /** The server's day (as the site's daily login). */
     static final ZoneId SERVER_ZONE = ZoneId.of("Europe/Berlin");
-    /** The window not come this long online out of any gate after the switch: no Trinity on the server. */
+    /** The window not come this long online on x-1/x-8 out of any gate after the switch: no Trinity on the server. */
     static final long NO_WINDOW_MS = 3 * 60_000L;
     /** At most this long online on the Trinity config (a run is 5–6 min; on Sunday two). */
     static final long LIMIT_MS = 45 * 60_000L;
@@ -167,8 +167,8 @@ public final class TrinityDaily {
                 return; // a break or a relogin: the clocks wait
             }
             onlineMs += stepMs;
-            if (!inGate) {
-                outOfGateMs += stepMs;
+            if (!inGate && atHome(w)) {
+                outOfGateMs += stepMs; // on its x-1/x-8, where the window is asked: the flight there does not count
             }
             WorldSnapshot.Trinity window = w.gates().trinity();
             boolean fresh = window.nanos() != 0 && window.nanos() > switchedNanos;
@@ -183,6 +183,14 @@ public final class TrinityDaily {
                 LOG.warn("Trinity: {} мин на конфиге Trinity — хватит, возвращаю «{}»", LIMIT_MS / 60_000, state.before());
                 finish(today, true);
             }
+        }
+
+        /** On the company's x-1 or x-8 (the Trinity gate's maps). */
+        static boolean atHome(WorldSnapshot w) {
+            var info = orbit.world.maps.MapCatalog.bundled().info(w.hero().mapId());
+            String name = info == null ? "" : info.name();
+            int faction = w.hero().factionId();
+            return faction > 0 && (name.equals(faction + "-1") || name.equals(faction + "-8"));
         }
 
         static boolean anyFree(WorldSnapshot.Trinity t) {
