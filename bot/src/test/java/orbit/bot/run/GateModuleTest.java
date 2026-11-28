@@ -139,6 +139,35 @@ class GateModuleTest {
     }
 
     @Test
+    void onSundayTheArenaStillFreeIsTakenAndAUsedDayWaitsForServerMidnight() throws Exception {
+        var sunday = new orbit.world.WorldSnapshot.Trinity(0,
+                java.util.List.<String[]>of(new String[] {"1", "0"}, new String[] {"2", "1"}), 1, "", 0, false, 1);
+        assertEquals(2, GateModule.trinityArena(sunday, 1), "Hellfire used, Genome still free");
+        long berlin2330 = java.time.ZonedDateTime.of(2026, 11, 28, 23, 30, 0, 0, java.time.ZoneId.of("Europe/Berlin"))
+                .toInstant().toEpochMilli();
+        assertEquals(30 * 60_000L, GateModule.msToServerMidnight(berlin2330));
+
+        Sim sim = new Sim(config("{\"gates\":[\"trinity\"]}"), home(), 10_000, 6_000);
+        info(sim, 0);
+        GateModule m = new GateModule(sim.ctx);
+        run(sim, m, 1_000);
+        orbit.protocol.gen.TrinityTrialsGateWindowCommand c = new orbit.protocol.gen.TrinityTrialsGateWindowCommand();
+        c.lootId = "resource_collectable_trinity-token";
+        orbit.protocol.gen.TupleTwoModule used = new orbit.protocol.gen.TupleTwoModule();
+        used.param0 = "2";
+        used.param1 = "0";
+        c.openAttributes = new ArrayList<>(List.of(used));
+        c.openDifficulty = 1;
+        sim.world.apply(c, sim.now);
+        run(sim, m, 1_000);
+        long jumps = sim.sent.stream().filter(p -> p instanceof orbit.protocol.gen.JumpRequest).count();
+        run(sim, m, 10 * 60_000);
+        assertEquals(jumps, sim.sent.stream().filter(p -> p instanceof orbit.protocol.gen.JumpRequest).count(),
+                "no more jumps for the window till the reset");
+        assertFalse(sim.sent.stream().anyMatch(p -> p instanceof orbit.protocol.gen.TrinityTrialsGateEnterRequest));
+    }
+
+    @Test
     void aPlacedGateIsEnteredByItsPortalOnX1() throws Exception {
         Sim sim = new Sim(config("{\"gates\":[\"alpha\",\"beta\"]}"), home(), 10_000, 6_000);
         info(sim, 0, new int[] {1, 5, -1}, new int[] {2, 0, 3});

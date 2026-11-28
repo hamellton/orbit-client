@@ -1056,7 +1056,11 @@ public final class GateModule implements BotModule {
         }
         boolean free = t.free() || trinityFree(t, attr);
         if (t.keys() <= 0 && !free) {
-            tell("Trinity: бесплатный вход использован, ключей нет — пропускаю");
+            // one free entry a day per arena, reset at 00:00 server time (the forum's FAQ): nothing to ask for before it
+            long wait = msToServerMidnight(System.currentTimeMillis()) + 60_000;
+            log.info("Trinity: бесплатный вход на сегодня использован, ключей нет — жду сброса в 00:00 по серверу (через {})",
+                    clockOf(wait / 1000));
+            skipUntil.put(GateCatalog.byKey("trinity").key(), ctx.now() + wait * 1_000_000);
             return false;
         }
         int diff = Math.max(1, Math.min(5, (int) num(s, "trinityDifficulty", 1)));
@@ -1087,16 +1091,37 @@ public final class GateModule implements BotModule {
      */
     public static int trinityArena(WorldSnapshot.Trinity t, int wanted) {
         int first = 0;
+        int firstFree = 0;
+        boolean wantedOffered = false;
         for (String[] o : t.offered()) {
             int a = parse(o[0]);
-            if (a == wanted) {
-                return a;
+            if (a <= 0) {
+                continue;
             }
-            if (first == 0 && a > 0) {
+            if (a == wanted && "1".equals(o[1])) {
+                return a; // wanted and free
+            }
+            wantedOffered |= a == wanted;
+            if (firstFree == 0 && "1".equals(o[1])) {
+                firstFree = a; // Sunday: both open, the other one's free entry still there
+            }
+            if (first == 0) {
                 first = a;
             }
         }
-        return first;
+        return firstFree != 0 ? firstFree : wantedOffered ? wanted : first;
+    }
+
+    /** Milliseconds from {@code wallMs} to the next 00:00 server time (Europe/Berlin, as the site's server day). */
+    public static long msToServerMidnight(long wallMs) {
+        java.time.ZoneId zone = java.time.ZoneId.of("Europe/Berlin");
+        java.time.ZonedDateTime now = java.time.Instant.ofEpochMilli(wallMs).atZone(zone);
+        java.time.ZonedDateTime next = now.toLocalDate().plusDays(1).atStartOfDay(zone);
+        return java.time.Duration.between(now, next).toMillis();
+    }
+
+    private static String clockOf(long seconds) {
+        return String.format("%d:%02d", seconds / 3600, seconds / 60 % 60);
     }
 
     /** The arena's own free entry: {@code openAttributes} {arena, "1"} (ru1 2026-11-28: {"2","1"} with isFree false). */
