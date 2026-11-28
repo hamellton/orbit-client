@@ -38,6 +38,37 @@
 (сборка, вкладка Restabilize); UL сильнее только на своём корабле. В клиенте также дизайн-варианты UL-Nidhogg
 (`ul-nidhogg-goliath-plus`, `-cyborg`, `-venom` …) и чертежи — не для стартеров.
 
+### Все Nidhogg в клиенте (22 предмета, `equipment_weapon_cannon_<…>`, имена — `reference/maps/item-names-ru.json`)
+
+| Вариант | id | Откуда (по клиенту, магазину и FAQ) |
+|---|---|---|
+| C-Nidhogg | `c-nidhogg` | Trinity Genome (выпадает чаще всех: 80% пушек на модуле ОС 1) |
+| UC-Nidhogg | `uc-nidhogg` | Trinity Genome (10% пушек на модуле ОС 1) |
+| R-Nidhogg | `r-nidhogg` | Trinity Genome (10% пушек на модуле ОС 1) |
+| EP-Nidhogg | `ep-nidhogg` | Trinity Genome с прокачанным модулем ОС (5,5% на уровне 40) |
+| MA-Nidhogg | `ma-nidhogg` | Trinity (2,5% на модуле 40); набор `package_event-deal-cannon-ma-nidhogg` — за деньги |
+| LEG-Nidhogg | `leg-nidhogg` | Trinity (0,7% на модуле 40); сборка по чертежу `recipe_blueprint-leg-nidhogg` (10 Ether Shard, вики) |
+| UL-Nidhogg | `ul-nidhogg` | Trinity (0,1% на модуле 40) |
+| Nidhogg — дизайн-варианты UL (15) | `ul-nidhogg-<корабль>`: citadel-plus, cyborg, diminisher, goliath-plus, hammerclaw-plus, hyperion, orcus, paladin, pusat-plus, retiarus-plus, solace-plus, solaris-plus, spearhead-plus, spectrum-plus, venom | под свой корабль; к каждому ресурс `resource_collectable_energy-nidhogg-<корабль>`, к Hyperion — чертёж `recipe_blueprint-nidhogg-hyperion`; сильнее только на своём корабле |
+
+Так же устроены Helios (22), Indra (23, ещё `indra-goliath-plus`) и **Midas** (22) — четвёртая пушка: в клиенте есть, на страницах
+FAQ и вики её нет, стихия неизвестна. Бот берёт только плоские C…UL Nidhogg (`CannonCare.rank`), дизайн-варианты — нет.
+
+### Как часто выпадает Nidhogg (Trinity, арена Genome)
+
+По FAQ Trinity (раздел 6): за каждые 5 волн — награда, за проход 4 награды; на сложности I предмет — 60%, из них пушка — 3%
+(остальное рефракторы); на II — 5%; качество — от модуля ОС. Расчёт (свой):
+
+| | любая Nidhogg | C-Nidhogg |
+|---|---|---|
+| за награду, сложность I | 3% | 2,4% |
+| за проход, сложность I | ≈11% | ≈9% |
+| за проход, сложность II | ≈18% | ≈15% |
+
+Genome — 4 дня в неделю (Вт, Чт, Сб, Вс): на сложности I ≈ 0,45 Nidhogg в неделю на аккаунт (примерно одна в 2 недели);
+на 14 аккаунтах — ≈ 6 в неделю. Наблюдение 2026-11-28: 14 аккаунтов × 4 награды = 56 наград, пушек 2 (3,6%) — как по FAQ.
+Чаще и лучше — с модулем ОС: уровень 6 открывает сложность II (пушки почти вдвое чаще), выше — больше пушек лучше C.
+
 ## 3. Снаряды (slugs)
 
 Снаряд стреляет только из пушки своей стихии: **COS** — коррозия (Nidhogg), THS — огонь (Helios), ELS — электричество (Indra);
