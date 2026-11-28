@@ -142,6 +142,11 @@ final class CannonCare {
                     config, moved == null ? "не пришёл" : result == 1 ? "готово" : "отказ (" + result + why(moved.packet()) + ")");
             if (result != 1) {
                 REFUSED_AT.put(account, System.currentTimeMillis());
+                var b = p.best();
+                LOG.info("пушки: отказ — послал hangarId {}, item {}, config {}; предмет: lootType «{}», hangarId {}, штук {}, корабли «{}»;"
+                        + " корабль {} (активный {}), конфигураций {}, пушки в них {}", m.hangarId, (long) b.itemid, config,
+                        b.lootType, (long) b.hangarId, (long) b.itemCount, b.ships, (long) eq.packet().shipId, (long) active.shipId,
+                        eq.packet().shipConfigs.size(), eq.packet().shipConfigs.stream().map(x -> x.cannon).toList());
                 return;
             }
         }
