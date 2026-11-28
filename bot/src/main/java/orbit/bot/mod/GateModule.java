@@ -24,7 +24,7 @@ import org.slf4j.LoggerFactory;
  *
  * <p>Settings ({@code modules.gate}): {@code gates} — the order, each {@code "alpha"} or {@code {gate, on, minLives}};
  * {@code build}, {@code spinAmount}, {@code multiplier}, {@code energyOnly}, {@code keepUridium}, {@code place};
- * {@code boxRadius}; {@code trinityAttribute} (1 Hellfire, 2 Genome), {@code trinityDifficulty} (1–5).
+ * {@code boxRadius}; {@code trinityAttribute} (1 Hellfire, 2 Genome), {@code trinityDifficulty} (1–5, 0 = the highest open).
  */
 public final class GateModule implements BotModule {
 
@@ -1087,10 +1087,7 @@ public final class GateModule implements BotModule {
             skipUntil.put(GateCatalog.byKey("trinity").key(), ctx.now() + wait * 1_000_000);
             return false;
         }
-        int diff = Math.max(1, Math.min(5, (int) num(s, "trinityDifficulty", 1)));
-        if (t.openDifficulty() > 0 && diff > t.openDifficulty()) {
-            diff = t.openDifficulty();
-        }
+        int diff = trinityDifficulty((int) num(s, "trinityDifficulty", 1), t.openDifficulty());
         if (ms(now - trinityEnterAt) > TRINITY_ENTER_MS) {
             log.info("Trinity: вхожу — арена {}, сложность {} (ключей {}{})", attr == 1 ? "Hellfire" : "Genome", diff,
                     t.keys(), free ? ", бесплатно" : "");
@@ -1141,6 +1138,16 @@ public final class GateModule implements BotModule {
     }
 
     /** The arena's own free entry: {@code openAttributes} {arena, "1"} (ru1 2026-11-28: {"2","1"} with isFree false). */
+    /**
+     * The difficulty to enter: {@code wanted} 0 = the highest the window says is open (the OS module's level opens them one
+     * by one: I at 1, II at 6, III at 11, IV at 21, V at 31 — the forum's FAQ and the wiki), else {@code wanted} 1–5 but
+     * never above the open one.
+     */
+    public static int trinityDifficulty(int wanted, int open) {
+        int top = open > 0 ? Math.min(5, open) : 1;
+        return wanted <= 0 ? top : Math.min(Math.min(5, wanted), top);
+    }
+
     public static boolean trinityFree(WorldSnapshot.Trinity t, int arena) {
         return t.offered().stream().anyMatch(o -> parse(o[0]) == arena && "1".equals(o[1]));
     }

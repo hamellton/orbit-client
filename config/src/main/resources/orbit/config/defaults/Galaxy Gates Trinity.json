@@ -4390,7 +4390,7 @@
       "spins10": 0.0,
       "spins5": 0.0,
       "trinityAttribute": 1,
-      "trinityDifficulty": 1,
+      "trinityDifficulty": 0,
       "trinityMap": 1,
       "trinityKeys": false,
       "npcAmmo": {},

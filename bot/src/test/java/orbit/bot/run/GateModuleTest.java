@@ -145,6 +145,15 @@ class GateModuleTest {
     }
 
     @Test
+    void theHighestOpenDifficultyIsTakenWhenAskedFor() {
+        assertEquals(3, GateModule.trinityDifficulty(0, 3), "0: what the OS module opened");
+        assertEquals(1, GateModule.trinityDifficulty(0, 0), "nothing said: the first");
+        assertEquals(2, GateModule.trinityDifficulty(2, 3));
+        assertEquals(3, GateModule.trinityDifficulty(5, 3), "never above the open one");
+        assertEquals(5, GateModule.trinityDifficulty(0, 7));
+    }
+
+    @Test
     void onSundayTheArenaStillFreeIsTakenAndAUsedDayWaitsForServerMidnight() throws Exception {
         var sunday = new orbit.world.WorldSnapshot.Trinity(0,
                 java.util.List.<String[]>of(new String[] {"1", "0"}, new String[] {"2", "1"}), 1, "", 0, false, 1);

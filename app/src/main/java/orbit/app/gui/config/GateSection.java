@@ -32,7 +32,7 @@ final class GateSection implements Section {
     static final String[] SPINS = {"1", "5", "10", "100", "По прогрессу (как the reference bot)"};
     static final String[] MULTI = {"Не использовать", "с x2", "с x3", "с x4", "с x5", "с x6"};
     static final String[] TRINITY = {"Hellfire", "Genome"};
-    static final String[] DIFFICULTY = {"1 (I)", "2 (II)", "3 (III)", "4 (IV)", "5 (V)"};
+    static final String[] DIFFICULTY = {"наивысшая открытая", "1 (I)", "2 (II)", "3 (III)", "4 (IV)", "5 (V)"};
 
     /** One row of the gate list. */
     static final class Row {
@@ -139,7 +139,7 @@ final class GateSection implements Section {
         maxLivesToBuy.setToolTipText("AstraBot «maxLifeToBuy»: не больше стольких покупок на одни врата; 0 — без лимита");
         boxRadius.setToolTipText("AstraBot «collectBoxRadius»: между волнами собирать ящики в этом радиусе от корабля");
         trinityAttribute.setToolTipText("AstraBot TRINITY «attributeType»: Hellfire (атрибут 1) или Genome (атрибут 2)");
-        trinityDifficulty.setToolTipText("AstraBot TRINITY «difficulty»: номер карты I–V; выше открытой — берётся открытая");
+        trinityDifficulty.setToolTipText("AstraBot TRINITY «difficulty»: номер карты I–V; выше открытой — берётся открытая; «наивысшая открытая» — сколько открыл модуль ОС");
 
         for (int i = 0; i < FORMATION_NPCS.size(); i++) {
             npcFormation.add(new ItemBox(orbit.config.ItemCatalog.FORMATIONS, true));
@@ -359,7 +359,7 @@ final class GateSection implements Section {
         Form.setFraction(chrominHold, m.path("chromin").path("holdHp").asDouble(0.1));
         Form.set(chrominWait, m.path("chromin").path("waitSec").asInt(10));
         trinityAttribute.setSelectedIndex(m.path("trinityAttribute").asInt(1) == 2 ? 1 : 0);
-        trinityDifficulty.setSelectedIndex(Math.max(0, Math.min(4, m.path("trinityDifficulty").asInt(1) - 1)));
+        trinityDifficulty.setSelectedIndex(Math.max(0, Math.min(5, m.path("trinityDifficulty").asInt(1))));
         fightModeInGate.setSelected(m.path("fightModeInGate").asBoolean(true));
         endGate.setSelected(m.path("useEndGateConfig").asBoolean(false));
         endGateConfig.setSelectedIndex(m.path("endGateConfig").asInt(2) == 1 ? 0 : 1);
@@ -445,7 +445,7 @@ final class GateSection implements Section {
         ch.put("holdHp", Form.fraction(chrominHold));
         ch.put("waitSec", Form.intOf(chrominWait));
         m.put("trinityAttribute", trinityAttribute.getSelectedIndex() + 1);
-        m.put("trinityDifficulty", trinityDifficulty.getSelectedIndex() + 1);
+        m.put("trinityDifficulty", trinityDifficulty.getSelectedIndex());
         m.put("fightModeInGate", fightModeInGate.isSelected());
         m.put("useEndGateConfig", endGate.isSelected());
         m.put("endGateConfig", endGateConfig.getSelectedIndex() + 1);
