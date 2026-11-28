@@ -140,6 +140,13 @@ public final class Stats {
      * game's hangar; null none or unknown. Its slugs are bought and fired only with it.
      */
     public volatile String cannon;
+    /**
+     * The leveling watch wants the ship by the own base's HQ till this time (epoch ms; 0 not): the game fits a particle
+     * cannon only there (docs/CANNONS.md §8). {@link StationTrip} flies there and waits; the watch clears it when done.
+     */
+    public volatile long stationWanted;
+    /** What the station is wanted for (the log). */
+    public volatile String stationWhy = "";
     public final AtomicInteger deaths = new AtomicInteger();
     /** Trips to a portal to repair. */
     public final AtomicInteger repairs = new AtomicInteger();

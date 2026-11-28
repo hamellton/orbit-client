@@ -33,6 +33,10 @@ final class CannonCare {
     static final long RETRY_MS = 10 * 60_000L;
     /** Out of a fight this long at most before a move (st1 fitted it by the quest giver, ste2 was refused fighting). */
     static final long CALM_WAIT_MS = 90_000;
+    /** The longest wait for the ship to reach the base station (the bot's trip gives up after 10 min). */
+    static final long STATION_WAIT_MS = 12 * 60_000L;
+    /** Refused by the station too: tried again after this, not every round. */
+    static final long REFUSED_AT_STATION_MS = 3 * 60 * 60_000L;
 
     private static final java.util.Map<String, Long> REFUSED_AT = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<String, String> TOLD = new java.util.concurrent.ConcurrentHashMap<>();
@@ -126,6 +130,40 @@ final class CannonCare {
         if (System.currentTimeMillis() - REFUSED_AT.getOrDefault(account, 0L) < RETRY_MS) {
             return;
         }
+        // the game fits a cannon only by the base station (ste2 refused far off, in a fight and calm, 2026-11-28; st1 fitted
+        // it by the HQ): the bot is called there (StationTrip) and the move sent once it is there
+        var stats = feed.stats();
+        if (!LevelWatch.atHomeStation(feed)) {
+            if (stats == null) {
+                return;
+            }
+            stats.stationWhy = "поставить " + orbit.config.ItemCatalog.label(p.best().lootId);
+            stats.stationWanted = System.currentTimeMillis() + STATION_WAIT_MS + 60_000;
+            LOG.info("пушки: ставится только у станции базы — зову корабль туда");
+            long by = System.currentTimeMillis() + STATION_WAIT_MS;
+            while (!LevelWatch.atHomeStation(feed) && System.currentTimeMillis() < by && !LevelWatch.busy(account, feed)) {
+                Thread.sleep(2_000);
+            }
+            if (!LevelWatch.atHomeStation(feed)) {
+                stats.stationWanted = 0;
+                LOG.info("пушки: корабль к станции базы не долетел за {} мин — в следующий раз", STATION_WAIT_MS / 60_000);
+                return;
+            }
+            Thread.sleep(3_000); // a moment by the HQ first, as a player opening the window
+        }
+        try {
+            fit(account, conn, feed, h, ships, eq, active, p);
+        } finally {
+            if (stats != null) {
+                stats.stationWanted = 0;
+            }
+        }
+    }
+
+    private static void fit(String account, GameConnection conn, WorldFeed feed, GameHangar h,
+                            GameHangar.Seen<HangarShipsCommand> ships, GameHangar.Seen<HangarShipEquipmentCommand> eq,
+                            HangarShipBriefCommand active, Plan p) throws InterruptedException {
+        long asked;
         long calmBy = System.currentTimeMillis() + CALM_WAIT_MS;
         while (!calm(feed) && System.currentTimeMillis() < calmBy) {
             Thread.sleep(1_000);
@@ -147,7 +185,9 @@ final class CannonCare {
             LOG.info("пушки: ставлю {} в конфигурацию {} — ответ игры {}", orbit.config.ItemCatalog.label(p.best().lootId),
                     config, moved == null ? "не пришёл" : result == 1 ? "готово" : "отказ (" + result + why(moved.packet()) + ")");
             if (result != 1) {
-                REFUSED_AT.put(account, System.currentTimeMillis());
+                // refused by the station too: not the place — no trip there every round, tried again in hours
+                REFUSED_AT.put(account, System.currentTimeMillis()
+                        - (LevelWatch.atHomeStation(feed) ? RETRY_MS - REFUSED_AT_STATION_MS : 0));
                 var b = p.best();
                 LOG.info("пушки: отказ на {}: {}, у станции базы {}", where(feed), calm(feed) ? "не в бою" : "в бою",
                         LevelWatch.atHomeStation(feed) ? "да" : "нет");
