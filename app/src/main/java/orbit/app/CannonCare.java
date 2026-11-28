@@ -30,7 +30,9 @@ final class CannonCare {
     static final List<String> TIERS = List.of("ul", "leg", "ma", "ep", "r", "uc", "c");
     static final long ANSWER_MS = 10_000;
     /** A refused move is tried again no sooner than this. */
-    static final long RETRY_MS = 60 * 60_000L;
+    static final long RETRY_MS = 10 * 60_000L;
+    /** Out of a fight this long at most before a move (st1 fitted it by the quest giver, ste2 was refused fighting). */
+    static final long CALM_WAIT_MS = 90_000;
 
     private static final java.util.Map<String, Long> REFUSED_AT = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<String, String> TOLD = new java.util.concurrent.ConcurrentHashMap<>();
@@ -124,6 +126,10 @@ final class CannonCare {
         if (System.currentTimeMillis() - REFUSED_AT.getOrDefault(account, 0L) < RETRY_MS) {
             return;
         }
+        long calmBy = System.currentTimeMillis() + CALM_WAIT_MS;
+        while (!calm(feed) && System.currentTimeMillis() < calmBy) {
+            Thread.sleep(1_000);
+        }
         for (int config : p.missing()) {
             HangarShipMoveItemsRequest m = new HangarShipMoveItemsRequest();
             m.hangarId = (int) eq.packet().hangarId;
@@ -143,6 +149,8 @@ final class CannonCare {
             if (result != 1) {
                 REFUSED_AT.put(account, System.currentTimeMillis());
                 var b = p.best();
+                LOG.info("пушки: отказ на {}: {}, у станции базы {}", where(feed), calm(feed) ? "не в бою" : "в бою",
+                        LevelWatch.atHomeStation(feed) ? "да" : "нет");
                 LOG.info("пушки: отказ — послал hangarId {}, item {}, config {}; предмет: lootType «{}», hangarId {}, штук {}, корабли «{}»;"
                         + " корабль {} (активный {}), конфигураций {}, пушки в них {}", m.hangarId, (long) b.itemid, config,
                         b.lootType, (long) b.hangarId, (long) b.itemCount, b.ships, (long) eq.packet().shipId, (long) active.shipId,
@@ -154,6 +162,18 @@ final class CannonCare {
             // every missing config answered «done»: fitted now, the slugs are bought and fired without waiting a round
             tell(account, feed, p.best().lootId, new Plan(p.best(), List.of(), false));
         }
+    }
+
+    /** Not shooting and not shot at. */
+    static boolean calm(WorldFeed feed) {
+        var w = feed.snapshot();
+        return w != null && w.hero() != null && w.hero().attackTargetId() == 0 && w.hero().attackers().isEmpty();
+    }
+
+    static String where(WorldFeed feed) {
+        var w = feed.snapshot();
+        var info = w == null || w.hero() == null ? null : orbit.world.maps.MapCatalog.bundled().info(w.hero().mapId());
+        return info == null ? "?" : info.name();
     }
 
     /** The game's reason for a refused move (its text key and arguments), for the log. */
