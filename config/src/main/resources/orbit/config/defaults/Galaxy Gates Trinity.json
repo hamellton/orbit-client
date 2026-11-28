@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Trinity Trials как AstraBot (TRINITY): вход окном на x-1 (без портала), Hellfire, сложность 1; 20 волн, жизней нет, в конце — назад на x-1 и снова; пока есть ключи или вход бесплатный; без спинов и покупок",
+  "description": "[Default] Trinity Trials как AstraBot (TRINITY): вход окном на x-8 (без портала, как AstraBot; trinityMap 1 — на x-1), Hellfire, сложность 1; 20 волн, жизней нет, в конце — назад на x-8 и снова; пока есть ключи или вход бесплатный; без спинов и покупок",
   "module": "GALAXY_GATE",
   "general": {
     "workingMap": 308,
@@ -4391,6 +4391,7 @@
       "spins5": 0.0,
       "trinityAttribute": 1,
       "trinityDifficulty": 1,
+      "trinityMap": 8,
       "npcAmmo": {},
       "hpLinkBelow": 0,
       "kamikaze": {

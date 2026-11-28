@@ -146,8 +146,23 @@ public final class GateModule implements BotModule {
         if (eternalMode()) {
             return ebgWanted != 0 ? ebgWanted : h.mapId(); // EBG: the BL map, or stay (lasers, crafting, over)
         }
-        orbit.world.maps.MapCatalog.MapInfo home = h.factionId() > 0 ? ctx.maps().byName(h.factionId() + "-1") : null;
+        int x = trinityOnly(settings()) ? trinityMap(settings()) : 1;
+        orbit.world.maps.MapCatalog.MapInfo home = h.factionId() > 0 ? ctx.maps().byName(h.factionId() + "-" + x) : null;
         return home != null ? home.id() : 0;
+    }
+
+    /** Only Trinity Trials on the list: no portal to fly to, its window is asked where {@link #trinityMap} says. */
+    boolean trinityOnly(JsonNode s) {
+        List<Entry> list = entries(s);
+        return !list.isEmpty() && list.stream().allMatch(e -> e.gate().builderId() == 0 && "trinity".equals(e.gate().key()));
+    }
+
+    /**
+     * The company map Trinity's window is asked on, {@code trinityMap} 1 or 8 (AstraBot's {@code jumpingMap} X-1|X-8); 8 when
+     * not set: AstraBot's live log asks it on 2-8 and has the answer in 50 ms, ours on 2-1 had none in 30 s (ru1, 2026-11-28).
+     */
+    static int trinityMap(JsonNode s) {
+        return s.path("trinityMap").asInt(8) == 1 ? 1 : 8;
     }
 
     @Override
