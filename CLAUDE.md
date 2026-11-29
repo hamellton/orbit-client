@@ -71,7 +71,8 @@ Status: Stage 2 done; stage 3 in progress (login, game connection, vault, client
   conditions, meta missions never rerolled; `QuestsAlongside` = `modules.quests.alongside`, passes and crafts beside
   another module); fights by `Attacker`). Behemoth stage,
   what is not done and what comes next (farming among trains like CARNAGE, groups): `docs/BLACKLIGHT.md`, stage D.
-  `GateModule` galaxy gates as DarkBot's SharedPlugin (`docs/GALAXY-GATES.md`; ζ as ZetaGate, κ/λ/Kronos as AnyGate,
+  `GateModule` galaxy gates as DarkBot's SharedPlugin (`docs/GALAXY-GATES.md`; the fast way as CARNAGE's GalaxyModule
+  `GateFast` by the tick `modules.gate.fast`, default «Galaxy Gates ABG Fast», §15; ζ as ZetaGate, κ/λ/Kronos as AnyGate,
   `ZetaChromin` AstraBot's Zeta chromin farmer, §12); `Enricher`, `SkylabCare`, `ServiceVisit`
   lab enrichment and Skylab ore, also by a visit to the account's service ship (`docs/SKYLAB.md`).
   `orbit.bot.level` the leveling mode (docs/LEVELING.md): `AccountState` from the site (`SiteHangars`), `LevelPlan` (bundled

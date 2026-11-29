@@ -243,7 +243,7 @@ public final class DarkBotImport {
 
     /** {@code com.github.manolo8.darkbot.config.NpcExtraPASSIVE} → {@code PASSIVE}. */
     static String flagName(String qualified) {
-        for (String marker : new String[] {"NpcExtra", "GateNpcFlag", "NpcFlag"}) {
+        for (String marker : new String[] {"NpcExtra", "GateNpcFlag", "NpcFlag", "GalaxyFlag"}) {
             int at = qualified.lastIndexOf(marker);
             if (at >= 0) {
                 return qualified.substring(at + marker.length());

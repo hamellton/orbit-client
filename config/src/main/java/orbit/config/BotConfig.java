@@ -658,7 +658,15 @@ public record BotConfig(
          * mode to it; EMP-01 with enemies about once it is nearer than {@code modules.kill.rushEmpWithin}; ISH-01 on a
          * fast loss of hull. All back as soon as it is dead.
          */
-        RUSH
+        RUSH,
+        /** the fast gates (CARNAGE GalaxyModule «Custom Rail 1»): the ship's circle drawn to rail 1 of {@code modules.gate.fast} */
+        CUSTOM_RAIL,
+        /** the fast gates («Custom Rail 2»): the circle drawn to rail 2 */
+        CUSTOM_RAIL_2,
+        /** the fast gates («No rush»): no hard lock, no tighter circle when it is nearly dead */
+        NO_RUSH,
+        /** the fast gates («Priority kill»): kept till it dies once it lost any HP (not while repairing) */
+        PRIORITY_KILL
     }
 
     /** {@code modules.kill.rushEmpWithin} unset: EMP-01 on a rush once the target is this near. */
