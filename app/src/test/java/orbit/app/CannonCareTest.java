@@ -85,4 +85,13 @@ class CannonCareTest {
         assertEquals(List.of(2), p.missing());
         assertTrue(p.otherInSlot(), "config 1 holds the C one: left for later");
     }
+
+    @Test
+    void ofTwoAlikeTheFittedOneStays() {
+        var p = CannonCare.plan(ships(item(8, "equipment_weapon_cannon_c-nidhogg", 0), item(7, "equipment_weapon_cannon_c-nidhogg", 5)),
+                equipment(5, List.of(7), List.of(7)));
+        assertEquals(7, (long) p.best().itemid, "the second C one lies free; the fitted one is kept");
+        assertTrue(p.missing().isEmpty());
+        assertFalse(p.otherInSlot());
+    }
 }

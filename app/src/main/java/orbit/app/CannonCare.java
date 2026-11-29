@@ -70,7 +70,10 @@ final class CannonCare {
                 if (r < 0 || (on > 0 && on != hangar)) {
                     continue; // not a Nidhogg, or fitted on another ship
                 }
-                if (best == null || r < rank(best.lootId)) {
+                // of two of a quality the one already on this ship (ste2 got a second C-Nidhogg 2026-11-29: the free one
+                // was taken for missing and fitted again each round)
+                if (best == null || r < rank(best.lootId)
+                        || r == rank(best.lootId) && on == hangar && (long) best.hangarId != hangar) {
                     best = i;
                 }
             }
