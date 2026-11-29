@@ -104,8 +104,26 @@ public final class ShipSetup {
         return wanted;
     }
 
+    /** A mode held on one map whatever is wanted ({@link #hold}); {@code null} none. */
+    private volatile BotConfig.ShipMode held;
+    private volatile int heldMap;
+
+    /**
+     * Holds {@code mode} while the ship is on {@code mapId}: every {@link #want} there takes it instead (the end of a
+     * galaxy gate: its formation kept through the waits, the repair and the kamikaze till the server sends the ship
+     * out). Another map — the hold has no effect; {@code null} ends it.
+     */
+    public void hold(BotConfig.ShipMode mode, int mapId) {
+        this.held = mode;
+        this.heldMap = mapId;
+    }
+
     /** The mode wanted now; call every tick. */
     public void want(BotConfig.ShipMode mode) {
+        BotConfig.ShipMode h0 = held;
+        if (h0 != null && world.get().hero().mapId() == heldMap) {
+            mode = h0;
+        }
         long now = clock.getAsLong();
         if (!mode.equals(wanted)) {
             wanted = mode;
