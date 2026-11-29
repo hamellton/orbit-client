@@ -71,6 +71,7 @@
       "equipment_extra_cpu_nc-rrb-x",
       "equipment_extra_cpu_rllb-x",
       "equipment_extra_cpu_arol-x",
+      "equipment_extra_cpu_rg-sl",
       "equipment_extra_cpu_g3x-crgo-x",
       "equipment_extra_cpu_rok-t01",
       "equipment_extra_cpu_jp-02",
@@ -339,6 +340,24 @@
         "item": "equipment_generator_shield_sg3n-a03",
         "price": 128000,
         "currency": "credits"
+      },
+      "side": true
+    },
+    {
+      "id": "П12",
+      "title": "Auto Particle Cannon CPU — пушка стреляет сама при атаке лазерами (только с Nidhogg и при уридии больше 300 000)",
+      "check": {
+        "kind": "has",
+        "min": 1,
+        "accepted": [
+          "equipment_extra_cpu_rg-sl"
+        ]
+      },
+      "buy": {
+        "item": "equipment_extra_cpu_rg-sl",
+        "price": 25000,
+        "currency": "uridium",
+        "minMoney": 300000
       },
       "side": true
     },

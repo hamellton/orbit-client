@@ -141,8 +141,13 @@ public final class Advisor {
             return null;
         }
         for (LevelPlan.Goal g : plan.goals()) {
-            // credits only: the uridium is the chain's (P.E.T., the gear, the Moth), LF-3 is won on the auction
-            if (!g.side() || g.buy() == null || g.buy().uridium()) {
+            // credits only: the uridium is the chain's (P.E.T., the gear, the Moth), LF-3 is won on the auction — but a goal
+            // with its own floor (minMoney: the Auto Particle Cannon CPU above 300 000 uridium, user's choice 2026-11-29)
+            // takes the uridium above it
+            if (!g.side() || g.buy() == null || g.buy().uridium() && g.buy().minMoney() <= 0) {
+                continue;
+            }
+            if (g.buy().minMoney() > 0 && (g.buy().uridium() ? s.uridium() : s.credits()) <= g.buy().minMoney()) {
                 continue;
             }
             if (g.buy().needs() != null && owned(s, java.util.Set.of(g.buy().needs())) == 0) {

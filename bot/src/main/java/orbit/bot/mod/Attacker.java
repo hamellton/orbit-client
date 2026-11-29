@@ -1446,6 +1446,7 @@ public final class Attacker {
         if (slug.isEmpty() || ctx.stats() == null || ctx.stats().cannon == null || dist > CANNON_RANGE) {
             return;
         }
+        cannonCpu(w);
         WorldSnapshot.Item item = w.items().get(slug);
         if (item == null || item.counter() <= 0) {
             if (!slug.equals(slugMissing)) {
@@ -1473,6 +1474,29 @@ public final class Attacker {
                         orbit.world.Num.group(item.counter()));
             }
         }
+    }
+
+    /** The Auto Particle Cannon CPU (docs/CANNONS.md §4): on, the cannon fires the selected slug with each laser attack. */
+    static final String CANNON_CPU = "equipment_extra_cpu_rg-sl";
+
+    /**
+     * Switches the Auto Particle Cannon CPU on from its bar button, once a session (a second press might switch it off):
+     * the item's state before is logged, to learn live how the game shows it on. The slug presses go on beside it — the
+     * reload is the cannons' one, so no slug is spent twice.
+     */
+    private void cannonCpu(WorldSnapshot w) {
+        WorldSnapshot.Item cpu = w.items().get(CANNON_CPU);
+        if (cpu == null || !cpu.available() || ctx.stats().cannonCpuPressed) {
+            return;
+        }
+        ctx.stats().cannonCpuPressed = true;
+        if (cpu.selected()) {
+            log.info("Пушка: процессор автострельбы уже включён");
+            return;
+        }
+        log.info("Пушка: включаю процессор автострельбы (состояние: выбран {}, включаемый {}, таймер {})", cpu.selected(),
+                cpu.activatable(), cpu.timerState());
+        ctx.actions().useItem(CANNON_CPU);
     }
 
     /** Rockets are launched this close at most (a little beyond the laser radius). */
