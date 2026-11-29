@@ -247,6 +247,59 @@ public final class GateModule implements BotModule {
     private void gateStyle(GateCatalog.Gate g, WorldSnapshot w) {
         attacker.gateStyle(centre(w), GateCatalog.anyGate(g) ? Double.POSITIVE_INFINITY : Attacker.CENTER_ON);
         attacker.fastStyle(fast(g));
+        attacker.forceLaser("trinity".equals(g.key()) ? trinityLaserNow(w) : null);
+    }
+
+    /** The difficulty entered on this Trinity run ({@code 0}: not seen — after a restart in the arena, worked out again). */
+    private int trinityDiff;
+    private String trinityLaserTold;
+
+    /** The laser ammunition Trinity's arena takes now by the run's difficulty and the config ({@link #trinityLaser}). */
+    private String trinityLaserNow(WorldSnapshot w) {
+        JsonNode s = settings();
+        int have = prometheus();
+        int diff = trinityDiff > 0 ? trinityDiff
+                : trinityDifficulty(trinityWanted(s, have), w.gates().trinity().openDifficulty());
+        String l = trinityLaser(s, diff, have);
+        if (!java.util.Objects.equals(l, trinityLaserTold)) {
+            trinityLaserTold = l;
+            if (l != null) {
+                log.info("Trinity: сложность {} — стреляю только {}", diff, orbit.config.ItemCatalog.label(l));
+            }
+        }
+        return l;
+    }
+
+    /** Prometheus lasers of the ship as the leveling watch saw them ({@code -1} unknown). */
+    private int prometheus() {
+        return ctx.stats() == null ? -1 : ctx.stats().prometheus;
+    }
+
+    /**
+     * Trinity's easy way ({@code trinityEasyUntil {prometheus, laser}}, the starters' config): fewer Prometheus lasers than
+     * that (or not known yet) — difficulty 1 and only its laser ammunition (user's choice, 2026-11-30).
+     */
+    public static boolean trinityEasy(JsonNode s, int prometheus) {
+        JsonNode u = s.path("trinityEasyUntil");
+        return u.isObject() && prometheus < u.path("prometheus").asInt(0);
+    }
+
+    /** The difficulty the config wants: 1 on the easy way, else {@code trinityDifficulty} (0 = the highest open). */
+    public static int trinityWanted(JsonNode s, int prometheus) {
+        return trinityEasy(s, prometheus) ? 1 : s.path("trinityDifficulty").asInt(1);
+    }
+
+    /**
+     * The laser ammunition every NPC of the arena gets, whatever the NPC table says: the easy way's, else
+     * {@code trinityHardLaser} from difficulty {@code trinityHardFrom} (2) up; {@code null} — the config's as for any fight.
+     */
+    public static String trinityLaser(JsonNode s, int difficulty, int prometheus) {
+        if (trinityEasy(s, prometheus)) {
+            String l = s.path("trinityEasyUntil").path("laser").asText("");
+            return l.isEmpty() ? null : l;
+        }
+        String hard = s.path("trinityHardLaser").asText("");
+        return !hard.isEmpty() && difficulty >= s.path("trinityHardFrom").asInt(2) ? hard : null;
     }
 
     /**
@@ -1147,6 +1200,9 @@ public final class GateModule implements BotModule {
             return true;
         }
         trinityFirstAsk = 0;
+        if (moduleCare(s, t, now)) {
+            return true;
+        }
         int attr = trinityArena(t, (int) num(s, "trinityAttribute", 1));
         if (attr == 0) {
             tell("Trinity: открытых арен нет — пропускаю");
@@ -1163,7 +1219,8 @@ public final class GateModule implements BotModule {
             skipUntil.put(GateCatalog.byKey("trinity").key(), ctx.now() + wait * 1_000_000);
             return false;
         }
-        int diff = trinityDifficulty((int) num(s, "trinityDifficulty", 1), t.openDifficulty());
+        int diff = trinityDifficulty(trinityWanted(s, prometheus()), t.openDifficulty());
+        trinityDiff = diff;
         if (ms(now - trinityEnterAt) > TRINITY_ENTER_MS) {
             log.info("Trinity: вхожу — арена {}, сложность {} (ключей {}{})", attr == 1 ? "Hellfire" : "Genome", diff,
                     t.keys(), free ? ", бесплатно" : "");
@@ -1236,6 +1293,79 @@ public final class GateModule implements BotModule {
         }
     }
 
+    /** A window of Trinity looked at for the OS module (its {@code nanos}); a new window — the module looked at again. */
+    private long moduleWindow = -1;
+    private boolean moduleDone;
+    private long moduleAskAt;
+    private long moduleActAt = Long.MIN_VALUE / 2;
+    private int moduleAsks;
+    private int moduleSteps;
+    static final int MODULE_STEPS = 10;
+
+    /**
+     * The OS module before the entry (docs/CANNONS.md §6, user's choice 2026-11-30: upgraded on every account, the upgrade
+     * skipped with Xyralith): once per window of Trinity it asks for the module's tab ({@code TrinityTrialsUIRequest} 2), pays
+     * what {@link TrinityModule#next} says, looks again, at most {@link #MODULE_STEPS} times; no answer twice — enters
+     * without it. {@code trinityUpgrade} / {@code trinitySkip} false turn either off.
+     *
+     * @return busy with the module this tick
+     */
+    private boolean moduleCare(JsonNode s, WorldSnapshot.Trinity t, long now) {
+        boolean up = s.path("trinityUpgrade").asBoolean(true);
+        boolean skip = s.path("trinitySkip").asBoolean(true);
+        if (!up && !skip) {
+            return false;
+        }
+        if (t.nanos() != moduleWindow) {
+            moduleWindow = t.nanos();
+            moduleDone = false;
+            moduleAskAt = 0;
+            moduleAsks = 0;
+            moduleSteps = 0;
+        }
+        if (moduleDone) {
+            return false;
+        }
+        if (ms(now - moduleActAt) < 3_000) {
+            show("Trinity: модуль ОС — жду ответа");
+            return true; // the server's answer to the last step first
+        }
+        WorldSnapshot.TrinityLevel l = t.level();
+        boolean fresh = moduleAskAt != 0 && l != null && l.nanos() > moduleAskAt;
+        if (!fresh) {
+            if (moduleAskAt != 0 && ms(now - moduleAskAt) < 6_000) {
+                show("Trinity: модуль ОС — жду");
+                return true;
+            }
+            if (moduleAsks >= 2) {
+                log.warn("Trinity: модуль ОС — вкладка не ответила, вхожу без улучшения");
+                moduleDone = true;
+                return false;
+            }
+            ctx.actions().trinityWindow(2);
+            moduleAskAt = now;
+            moduleAsks++;
+            show("Trinity: смотрю модуль ОС");
+            return true;
+        }
+        TrinityModule.Step step = TrinityModule.next(l, up, skip);
+        if (step == TrinityModule.Step.NONE || moduleSteps >= MODULE_STEPS) {
+            log.info("Trinity: модуль ОС — уровень {}{}", l.current(), l.max() ? ", последний"
+                    : l.building() ? ", улучшается ещё " + l.buildSeconds() / 60 + " мин" : "");
+            moduleDone = true;
+            return false;
+        }
+        log.info("Trinity: модуль ОС — {} уровня {} → {}: плачу {} {} (есть {})",
+                step == TrinityModule.Step.UPGRADE ? "улучшаю" : "ускоряю улучшение", l.current(), l.next(),
+                l.costLootAmount(), orbit.world.ItemNames.of(l.costLootId()), l.lootAmount());
+        ctx.actions().trinityLevelUp(l.costLootId(), l.costLootAmount());
+        moduleActAt = now;
+        moduleSteps++;
+        moduleAskAt = 0; // the module's tab again after the answer
+        moduleAsks = 0;
+        return true;
+    }
+
     private long trinityFirstAsk;
     private long trinityNoPortalSince;
 
@@ -1291,6 +1421,7 @@ public final class GateModule implements BotModule {
             eternal.fightCentre(ebg(), w);
             attacker.gateStyle(eternal.centre(), eternal.tolerance());
             attacker.fastStyle(null);
+            attacker.forceLaser(null);
         } else {
             gateStyle(g, w);
         }
@@ -1556,6 +1687,9 @@ public final class GateModule implements BotModule {
         toRefinery = true;
         attacker.gateStyle(null);
         attacker.fastStyle(null);
+        attacker.forceLaser(null);
+        trinityDiff = 0;
+        trinityLaserTold = null;
         stillSince = 0;
         stuckStep = 0;
         infoAskedAt = Long.MIN_VALUE / 2; // the builder's state again: lives, parts after it

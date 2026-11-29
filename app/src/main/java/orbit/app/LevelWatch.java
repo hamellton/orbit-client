@@ -595,6 +595,19 @@ final class LevelWatch {
      */
     static final String PET = "pet_pet10";
 
+    static final String PROMETHEUS = "equipment_weapon_laser_pr-l";
+
+    /** Prometheus lasers of the active ship, on the ship and in its drones, the more of its two configs. */
+    static int prometheus(AccountState state) {
+        int most = 0;
+        for (int c : new int[] {1, 2}) {
+            int n = state.fittedOf(c, "lasers", java.util.Set.of(PROMETHEUS))
+                    + state.fittedOf(c, orbit.bot.level.SiteHangars.DRONES, java.util.Set.of(PROMETHEUS));
+            most = Math.max(most, n);
+        }
+        return most;
+    }
+
     /** A P.E.T. is bought only when the game said the account has none (a second one is 50 000 uridium lost). */
     private static boolean petUnknown(Advisor.Purchase p, orbit.world.WorldSnapshot snap) {
         return PET.equals(p.item()) && (snap == null || snap.pet() == null || snap.pet().owned());
@@ -996,6 +1009,8 @@ final class LevelWatch {
             // the laser count for the laser ammunition bought by the ship's growth (BuyWatch, modules.buyScale)
             feed.stats().lasers = state.fitted().values().stream()
                     .mapToInt(c -> c.getOrDefault("lasers", java.util.List.of()).size()).max().orElse(0);
+            // Trinity's easy way holds till there are enough Prometheus lasers on the ship and in its drones (docs/CANNONS.md §6)
+            feed.stats().prometheus = prometheus(state);
         }
         Advisor.Advice advice = Advisor.advise(state, plan);
         if (Advisor.trinityReady(state, plan)) {
