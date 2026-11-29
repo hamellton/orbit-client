@@ -540,16 +540,30 @@ public final class GateModule implements BotModule {
         if (!s.path("useEndGateConfig").asBoolean(false) || gate.builderId() == 0 || gate.waves() <= 0) {
             return false;
         }
+        boolean here = gate.key().equals(inGate);
+        if (endHeld && here) {
+            return true; // once begun, the end lasts till the gate is left
+        }
         WorldSnapshot.Gate st = w.gates().gate(gate.builderId());
         int last = Math.max(1, s.path("endGateWaves").asInt(4));
         int from = gate.waves() - last + 1;
         // the server tells the wave once a stage, the last one done (live 2026-11-15 on gb2: wave 36 while α37–α40
         // were fought): that one done means the last stage; the NPCs' own numbers tell it at once
-        if (st != null && st.wave() >= from - 1) {
-            return true;
+        boolean end = st != null && st.wave() >= from - 1
+                || w.ships().values().stream().anyMatch(sh -> sh.npc() && GateCatalog.gateWave(sh.name()) >= from);
+        if (end && here) {
+            endHeld = true;
         }
-        return w.ships().values().stream().anyMatch(sh -> sh.npc() && GateCatalog.gateWave(sh.name()) >= from);
+        return end;
     }
+
+    /**
+     * The end of the gate begun in this entry: its mode held (ShipSetup.hold) through the waits between the waves, the
+     * repair and the kamikaze till the server sends the ship out — before, the waits' run mode put the formation back
+     * at once.
+     */
+    private boolean endHeld;
+    private BotConfig.ShipMode heldMode;
 
     /** The end of a gate's mode: {@code endGateConfig} (2) and {@code endGateFormation} (Veteran; the ship lacks it — the formation stays). */
     private static BotConfig.ShipMode endMode(JsonNode s, BotConfig base) {
@@ -1257,6 +1271,14 @@ public final class GateModule implements BotModule {
         }
         buyLives(settings(), g, w.gates(), now); // a life lost in the gate: the stock again (the request goes on aside)
         BotConfig c = config();
+        if (endHeld) {
+            BotConfig.ShipMode end = endMode(settings(), ctx.config().get());
+            if (!end.equals(heldMode)) {
+                heldMode = end;
+                log.info("Врата {}: держу {} до выхода из врат", g.name(), ItemCatalogLabel.of(end));
+            }
+            ctx.ship().hold(end, h.mapId());
+        }
         // DarkBot's SharedPlugin: the kamikaze first — gathering the flagged ones, the blast; the fight waits meanwhile
         if (kamikaze.tick(settings(), c, w, attacker)) {
             quietSince = 0;
@@ -1528,6 +1550,9 @@ public final class GateModule implements BotModule {
         }
         inGate = null;
         lastWave = -1;
+        endHeld = false;
+        heldMode = null;
+        ctx.ship().hold(null, 0); // out of the gate: the modes as the config says
         toRefinery = true;
         attacker.gateStyle(null);
         attacker.fastStyle(null);
