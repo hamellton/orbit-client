@@ -421,10 +421,22 @@ public final class World {
             case orbit.protocol.gen.TrinityTrialsGateWindowCommand p -> {
                 trinity = new WorldSnapshot.Trinity(p.attributeType, p.openAttributes.stream()
                         .map(t -> new String[] {t.param0, t.param1}).toList(), p.openDifficulty, p.lootId,
-                        p.curLootAmount, p.isFree, nanos);
+                        p.curLootAmount, p.isFree, nanos, trinity.level());
                 log.info("Trinity: окно — атрибут {}, сложность до {}, ключей {}{}", p.attributeType, p.openDifficulty,
                         p.curLootAmount, p.isFree ? ", бесплатно" : "");
             }
+            case orbit.protocol.gen.TrinityTrialsDropLevelCommand p -> {
+                WorldSnapshot.TrinityLevel l = new WorldSnapshot.TrinityLevel(p.currentLevel, p.nextLevel, p.max,
+                        p.costLootId == null ? "" : p.costLootId, p.costLootAmount, p.lootAmount, p.building, p.buildSeconds,
+                        p.totalBuildSeconds, p.skipConsume, nanos);
+                trinity = trinity.withLevel(l);
+                log.info("Trinity: модуль ОС — уровень {}{}; {}: нужно {} {}, есть {}", l.current(),
+                        l.max() ? " (последний)" : "",
+                        l.building() ? "улучшается, осталось " + l.buildSeconds() / 60 + " мин, ускорение" : "улучшение",
+                        l.costLootAmount(), orbit.world.ItemNames.of(l.costLootId()), l.lootAmount());
+            }
+            case orbit.protocol.gen.TrinityTrialsDropLevelOptionalCommand p ->
+                    log.info("Trinity: модуль ОС — сервер ответил на улучшение: {}", p.success ? "принято" : "отказ");
             case orbit.protocol.gen.GalaxyGateBuilderGateCompleteCommand p -> {
                 gates.put((int) p.gateId, gate(p.gateId).completed(p.currPart, nanos));
                 log.info("Врата {} пройдены (часть {})", p.gateId, p.currPart);

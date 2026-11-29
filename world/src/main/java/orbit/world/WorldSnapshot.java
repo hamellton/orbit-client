@@ -287,9 +287,30 @@ public record WorldSnapshot(long nanos, Hero hero, Map<Integer, Ship> ships, Map
      * and how many there are, a free entry; when it came ({@code 0} never).
      */
     public record Trinity(int attribute, List<String[]> offered, int openDifficulty, String lootId, int keys, boolean free,
-                          long nanos) {
+                          long nanos, TrinityLevel level) {
 
-        public static final Trinity NONE = new Trinity(0, List.of(), 0, "", 0, false, 0);
+        public static final Trinity NONE = new Trinity(0, List.of(), 0, "", 0, false, 0, null);
+
+        /** Without the OS module's state (older callers and tests). */
+        public Trinity(int attribute, List<String[]> offered, int openDifficulty, String lootId, int keys, boolean free,
+                       long nanos) {
+            this(attribute, offered, openDifficulty, lootId, keys, free, nanos, null);
+        }
+
+        /** The same window with the OS module's state the server sent last. */
+        public Trinity withLevel(TrinityLevel l) {
+            return new Trinity(attribute, offered, openDifficulty, lootId, keys, free, nanos, l);
+        }
+    }
+
+    /**
+     * Trinity Trials' OS module (Orbital Sweeper, {@code TrinityTrialsDropLevelCommand}, docs/CANNONS.md §6): its level, the
+     * next one and whether it is the last; what the next step costs ({@code costLootId} × {@code costLootAmount} — the
+     * upgrade's price while nothing is building, the skip's while it builds) and how much of it the account has
+     * ({@code lootAmount}); an upgrade under way with its seconds left of the whole; when it came.
+     */
+    public record TrinityLevel(int current, int next, boolean max, String costLootId, int costLootAmount, int lootAmount,
+                               boolean building, int buildSeconds, int totalBuildSeconds, int skipConsume, long nanos) {
     }
 
     /** Without the damage tally (older callers and tests). */

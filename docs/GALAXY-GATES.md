@@ -378,6 +378,10 @@ openDifficulty 1}`; клиент — `TrinityTrialsGateEnterRequest{2, 1}`, пр
   board-en «FAQ - Trinity Trials», вики darkorbitwiki.com; V есть только на вики). Сервер в окне шлёт `openDifficulty` —
   наивысшую открытую; `trinityDifficulty` 0 (в обоих конфигах программы) берёт её, 1–5 — не выше её (`GateModule.trinityDifficulty`);
   в окне конфига — «наивысшая открытая».
+- модуль ОС, сложность и патроны (2026-11-30, docs/CANNONS.md §6 «Сделано»): до входа — улучшение модуля призмами и
+  ускорение за Xyralith (`trinityUpgrade`, `trinitySkip`, по умолчанию включены); `trinityHardLaser` с `trinityHardFrom` — одни
+  патроны на арене от этой сложности; `trinityEasyUntil {prometheus, laser}` — сложность 1 и одни эти патроны, пока Прометеев
+  меньше.
 - стартеры прокачки — без галочки, с Goliath и всеми лазерами за кредиты, на конфиге «Leveling Trinity» (docs/LEVELING.md
   «Trinity у стартеров»).
 

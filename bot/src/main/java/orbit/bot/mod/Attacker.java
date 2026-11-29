@@ -196,6 +196,16 @@ public final class Attacker {
     /** The fast gates' way of circling (CARNAGE GalaxyModule, {@link GateFast}); {@code null} — the gate's usual way. */
     private GateFast fast;
 
+    /**
+     * The laser ammunition every target gets from now whatever the config's NPC table, RSB or SAB say (Trinity's arena by
+     * its difficulty, docs/CANNONS.md §6); {@code null} — the config's. An empty stock still falls back as usual.
+     */
+    private volatile String forcedLaser;
+
+    public void forceLaser(String ammo) {
+        this.forcedLaser = ammo;
+    }
+
     /** For the gate's fights from now: the fast way's circle, or {@code null} for the usual one. */
     public void fastStyle(GateFast f) {
         this.fast = f != null && f.enabled() ? f : null;
@@ -992,7 +1002,8 @@ public final class Attacker {
             }
             return true;
         }
-        String main = ammo(c, w, t);
+        String forced = forcedLaser;
+        String main = forced != null ? forced : ammo(c, w, t);
         String ammo = usable(c, w, main);
         if (ammo != null && !ammo.equals(main) && !ammo.equals(fallbackTold)) {
             fallbackTold = ammo;

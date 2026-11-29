@@ -290,6 +290,18 @@ public final class Actions {
         sender.accept(r);
     }
 
+    /**
+     * Upgrades Trinity's OS module, or skips the upgrade under way, paying {@code amount} of {@code lootId}
+     * ({@code TrinityTrialsDropLevelOptionalRequest}; the client's «build» and «skip» buttons send the cost the server's
+     * {@code TrinityTrialsDropLevelCommand} named, docs/CANNONS.md §6).
+     */
+    public void trinityLevelUp(String lootId, int amount) {
+        orbit.protocol.gen.TrinityTrialsDropLevelOptionalRequest r = new orbit.protocol.gen.TrinityTrialsDropLevelOptionalRequest();
+        r.costLootId = lootId;
+        r.costLootAmount = amount;
+        sender.accept(r);
+    }
+
     /** Enters Trinity Trials of an attribute (1 Hellfire, 2 Genome) at a difficulty 1–5 ({@code TrinityTrialsGateEnterRequest}). */
     public void trinityEnter(int attribute, int difficulty) {
         orbit.protocol.gen.TrinityTrialsGateEnterRequest r = new orbit.protocol.gen.TrinityTrialsGateEnterRequest();

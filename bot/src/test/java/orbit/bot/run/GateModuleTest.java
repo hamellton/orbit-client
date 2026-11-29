@@ -121,7 +121,7 @@ class GateModuleTest {
 
     @Test
     void trinitysWindowComesForAJumpAwayFromPortalsAndTheOpenArenaIsEntered() throws Exception {
-        Sim sim = new Sim(config("{\"gates\":[\"trinity\"],\"trinityAttribute\":1}"), home(), 10_000, 6_000);
+        Sim sim = new Sim(config("{\"gates\":[\"trinity\"],\"trinityAttribute\":1,\"trinityUpgrade\":false,\"trinitySkip\":false}"), home(), 10_000, 6_000);
         info(sim, 0);
         trinityPortal(sim, 10_300, 6_000);
         GateModule m = new GateModule(sim.ctx);

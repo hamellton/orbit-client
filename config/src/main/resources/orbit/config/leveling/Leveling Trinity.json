@@ -4473,6 +4473,14 @@
       "trinityDifficulty": 0,
       "trinityMap": 1,
       "trinityKeys": false,
+      "trinityUpgrade": true,
+      "trinitySkip": true,
+      "trinityHardLaser": "ammunition_laser_mcb-50",
+      "trinityHardFrom": 2,
+      "trinityEasyUntil": {
+        "prometheus": 20,
+        "laser": "ammunition_laser_lcb-10"
+      },
       "npcAmmo": {},
       "hpLinkBelow": 0,
       "kamikaze": {

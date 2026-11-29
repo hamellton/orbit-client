@@ -136,6 +136,11 @@ public final class Stats {
     /** Lasers on the ship (the most of its two configs), told by the leveling watch from the site; 0 unknown. */
     public volatile int lasers;
     /**
+     * Prometheus lasers of the active ship, on the ship and in its drones (the more of its two configs), told by the
+     * leveling watch from the site; -1 unknown. Trinity's easy way holds till there are enough (docs/CANNONS.md §6).
+     */
+    public volatile int prometheus = -1;
+    /**
      * The particle cannon in both configs of the active ship (loot id, docs/CANNONS.md), told by the leveling watch from the
      * game's hangar; null none or unknown. Its slugs are bought and fired only with it.
      */
