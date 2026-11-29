@@ -17,7 +17,7 @@ class ConfigFoldersTest {
 
     static final List<String> DEFAULTS = List.of("Behemoth", "Behemoth Avoid Trains v1", "Behemoth Avoid Trains v2", "Behemoth Train", "Blacklight Impulse", "Blacklight Invoke 1-BL",
             "Blacklight Invoke 2-BL", "Blacklight Invoke 3-BL",
-            "Blacklight Invoke Train 1-BL", "Blacklight Invoke Train 2-BL", "Blacklight Invoke Train 3-BL", "Cubikon", "EBG", "Galaxy Gates ABG", "Galaxy Gates Kappa",
+            "Blacklight Invoke Train 1-BL", "Blacklight Invoke Train 2-BL", "Blacklight Invoke Train 3-BL", "Cubikon", "EBG", "Galaxy Gates ABG", "Galaxy Gates ABG Fast", "Galaxy Gates Kappa",
             "Galaxy Gates Trinity", "Galaxy Gates Zeta", "Mimesis EIC 2-4", "Mimesis MMO 1-4",
             "Mimesis VRU 3-4", "Palladium");
 

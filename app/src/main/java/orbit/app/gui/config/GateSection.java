@@ -96,6 +96,26 @@ final class GateSection implements Section {
     private final JSpinner chrominHold = Form.percent();
     private final JSpinner chrominWait = Form.number(0, 300, 5);
     private final JComboBox<String> trinityAttribute = new JComboBox<>(TRINITY);
+    /** The fast way (the reference bot GalaxyModule, {@code modules.gate.fast}; docs/GALAXY-GATES.md §15). */
+    private final JCheckBox fast = new JCheckBox("Быстрое прохождение как the reference bot (дополнение к обычному, кроме EBG и Trinity)");
+    private final JSpinner fastStartX = Form.percent();
+    private final JSpinner fastStartY = Form.percent();
+    private final JSpinner fastHardLock = Form.percent();
+    private final JSpinner fastCommit = Form.percent();
+    private final JSpinner fastCooldown = Form.number(0, 10, 1);
+    private final JSpinner fastCorner = Form.number(0, 5_000, 100);
+    private final JCheckBox fastFloor = new JCheckBox("Не залетать внутрь радиуса глубже допуска");
+    private final JSpinner fastFloorTolerance = Form.number(0, 300, 5);
+    private final JSpinner fastFightBox = Form.number(0, 2_000, 50);
+    private final JSpinner fastAwayBox = Form.number(0, 10_000, 100);
+    private final JSpinner fastRailPull = Form.number(0, 10, 1);
+    private final JCheckBox[] railOn = {new JCheckBox("Кольцо 1 (NPC с флагом CUSTOM_RAIL)"),
+            new JCheckBox("Кольцо 2 (NPC с флагом CUSTOM_RAIL_2)")};
+    private final JCheckBox[] railApproach = {new JCheckBox("Кольцо 1: кружить в сторону его центра"),
+            new JCheckBox("Кольцо 2: кружить в сторону его центра")};
+    private final JSpinner[] railX = {Form.percent(), Form.percent()};
+    private final JSpinner[] railY = {Form.percent(), Form.percent()};
+    private final JSpinner[] railRadius = {Form.number(100, 10_000, 100), Form.number(100, 10_000, 100)};
     private final JComboBox<String> trinityDifficulty = new JComboBox<>(DIFFICULTY);
 
     private final JComponent view;
@@ -146,6 +166,23 @@ final class GateSection implements Section {
         }
         endGate.addActionListener(e -> sync());
         chromin.addActionListener(e -> sync());
+        fast.addActionListener(e -> sync());
+        fastFloor.addActionListener(e -> sync());
+        railOn[0].addActionListener(e -> sync());
+        railOn[1].addActionListener(e -> sync());
+        fast.setToolTipText("Модуль GalaxyModule из the reference bot (профиль ABG): стартовая точка, добивание, отказ от целей в углу,"
+                + " ящики только рядом. Выключено — врата проходятся как раньше");
+        fastStartX.setToolTipText("CARNAGE START_POSITION_X: где ждать волну, доля ширины карты (0 — левый край)");
+        fastStartY.setToolTipText("CARNAGE START_POSITION_Y: доля высоты карты (0 — верх)");
+        fastHardLock.setToolTipText("CARNAGE HARD_LOCK_PERCENT: цель с HP не больше этого не меняется до её гибели; 0 — выкл.");
+        fastCommit.setToolTipText("CARNAGE COMMIT_RADIUS_REDUCTION: ниже 25 % HP цели кружить на столько ближе (не больше 50 %)");
+        fastCooldown.setToolTipText("CARNAGE TARGET_SWITCH_COOLDOWN: не менять цель чаще (0 — как обычно)");
+        fastCorner.setToolTipText("CARNAGE CORNER_ABORT_DISTANCE: NPC так близко к левому верхнему или правому нижнему углу"
+                + " бросается ради другого вне угла (ломает добивание); 0 — выкл.");
+        fastFloor.setToolTipText("CARNAGE USE_FACTUAL_DISTANCE_FLOOR: издалека точка круга не глубже допуска внутри радиуса");
+        fastFightBox.setToolTipText("CARNAGE KILLING_COLLECT_RADIUS: в бою брать ящики только так близко к кораблю");
+        fastAwayBox.setToolTipText("CARNAGE NPC_AWAY_COLLECT_RADIUS: ни одного NPC так близко — сначала ящики в этом радиусе; 0 — выкл.");
+        fastRailPull.setToolTipText("CARNAGE RAIL_PULL: сила притяжения точки круга к кольцу");
         model.addTableModelListener(e -> sync());
         anyRadius.setToolTipText("SharedPlugin AnyGate «npcRadius»: один радиус для всех NPC этих врат (своих правил NPC"
                 + " это не меняет)");
@@ -219,6 +256,32 @@ final class GateSection implements Section {
                 .row("Ждать ящики, с", chrominWait)
                 .note("Работает только во время события Chromin Rush и только когда ζ включены в списке врат."
                         + " Нужны жизни: включите «Докупать жизни за уридий».")
+                .section("Быстрые врата (как the reference bot)")
+                .row("", fast)
+                .row("Ждать волну: X, % ширины карты", fastStartX)
+                .row("Ждать волну: Y, % высоты карты", fastStartY)
+                .row("Добивать цель с HP не больше, % (0 — нет)", fastHardLock)
+                .row("Ниже 25 % HP цели кружить ближе на, %", fastCommit)
+                .row("Не менять цель чаще, с", fastCooldown)
+                .row("Бросать NPC у угла карты ближе, чем (0 — нет)", fastCorner)
+                .row("", fastFloor)
+                .row("Допуск внутрь радиуса", fastFloorTolerance)
+                .row("Ящики в бою в радиусе", fastFightBox)
+                .row("NPC дальше — сначала ящики в радиусе (0 — нет)", fastAwayBox)
+                .row("Притяжение к кольцу", fastRailPull)
+                .row("", railOn[0])
+                .row("", railApproach[0])
+                .row("Кольцо 1: центр X, %", railX[0])
+                .row("Кольцо 1: центр Y, %", railY[0])
+                .row("Кольцо 1: радиус", railRadius[0])
+                .row("", railOn[1])
+                .row("", railApproach[1])
+                .row("Кольцо 2: центр X, %", railX[1])
+                .row("Кольцо 2: центр Y, %", railY[1])
+                .row("Кольцо 2: радиус", railRadius[1])
+                .note("Флаги NO_RUSH (не добивать) и PRIORITY_KILL (добивать сразу) — во вкладке NPC. Ремонт и"
+                        + " конфигурации — во вкладках «Безопасность» и «Общее». Сравнить скорость: «Итоги» → «Врата» →"
+                        + " «Проход, ср.».")
                 .section("Trinity Trials")
                 .row("Атрибут", trinityAttribute)
                 .row("Сложность", trinityDifficulty)
@@ -267,6 +330,19 @@ final class GateSection implements Section {
         chromin.setEnabled(zeta);
         chrominHold.setEnabled(zeta && chromin.isSelected());
         chrominWait.setEnabled(zeta && chromin.isSelected());
+        boolean fs = fast.isSelected();
+        for (JComponent c : new JComponent[] {fastStartX, fastStartY, fastHardLock, fastCommit, fastCooldown, fastCorner,
+                fastFloor, fastFightBox, fastAwayBox, fastRailPull, railOn[0], railOn[1]}) {
+            c.setEnabled(fs);
+        }
+        fastFloorTolerance.setEnabled(fs && fastFloor.isSelected());
+        for (int i = 0; i < 2; i++) {
+            boolean r = fs && railOn[i].isSelected();
+            railApproach[i].setEnabled(r);
+            railX[i].setEnabled(r);
+            railY[i].setEnabled(r);
+            railRadius[i].setEnabled(r);
+        }
     }
 
     @Override
@@ -361,6 +437,27 @@ final class GateSection implements Section {
         trinityAttribute.setSelectedIndex(m.path("trinityAttribute").asInt(1) == 2 ? 1 : 0);
         trinityDifficulty.setSelectedIndex(Math.max(0, Math.min(5, m.path("trinityDifficulty").asInt(1))));
         fightModeInGate.setSelected(m.path("fightModeInGate").asBoolean(true));
+        JsonNode fn = m.path("fast");
+        fast.setSelected(fn.path("enabled").asBoolean(false));
+        Form.setFraction(fastStartX, fn.path("startX").asDouble(0.33));
+        Form.setFraction(fastStartY, fn.path("startY").asDouble(0.28));
+        Form.setFraction(fastHardLock, fn.path("hardLock").asDouble(0.2));
+        Form.setFraction(fastCommit, fn.path("commitReduction").asDouble(0.05));
+        Form.set(fastCooldown, (int) Math.round(fn.path("switchCooldownSec").asDouble(0)));
+        Form.set(fastCorner, fn.path("cornerAbort").asInt(1_500));
+        fastFloor.setSelected(fn.path("factualFloor").asBoolean(true));
+        Form.set(fastFloorTolerance, fn.path("floorTolerance").asInt(10));
+        Form.set(fastFightBox, fn.path("fightBoxRadius").asInt(150));
+        Form.set(fastAwayBox, fn.path("awayBoxRadius").asInt(3_000));
+        Form.set(fastRailPull, (int) Math.round(fn.path("railPull").asDouble(3)));
+        for (int i = 0; i < 2; i++) {
+            JsonNode r = fn.path("rail" + (i + 1));
+            railOn[i].setSelected(r.path("on").asBoolean(i == 0));
+            railApproach[i].setSelected(r.path("approach").asBoolean(true));
+            Form.setFraction(railX[i], r.path("x").asDouble(0.5));
+            Form.setFraction(railY[i], r.path("y").asDouble(0.5));
+            Form.set(railRadius[i], r.path("radius").asInt(3_000));
+        }
         endGate.setSelected(m.path("useEndGateConfig").asBoolean(false));
         endGateConfig.setSelectedIndex(m.path("endGateConfig").asInt(2) == 1 ? 0 : 1);
         String ef = m.path("endGateFormation").asText("drone_formation_f-3d-vt");
@@ -447,6 +544,27 @@ final class GateSection implements Section {
         m.put("trinityAttribute", trinityAttribute.getSelectedIndex() + 1);
         m.put("trinityDifficulty", trinityDifficulty.getSelectedIndex());
         m.put("fightModeInGate", fightModeInGate.isSelected());
+        ObjectNode fn = m.putObject("fast");
+        fn.put("enabled", fast.isSelected());
+        fn.put("startX", Form.fraction(fastStartX));
+        fn.put("startY", Form.fraction(fastStartY));
+        fn.put("hardLock", Form.fraction(fastHardLock));
+        fn.put("commitReduction", Form.fraction(fastCommit));
+        fn.put("switchCooldownSec", Form.intOf(fastCooldown));
+        fn.put("cornerAbort", Form.intOf(fastCorner));
+        fn.put("factualFloor", fastFloor.isSelected());
+        fn.put("floorTolerance", Form.intOf(fastFloorTolerance));
+        fn.put("fightBoxRadius", Form.intOf(fastFightBox));
+        fn.put("awayBoxRadius", Form.intOf(fastAwayBox));
+        fn.put("railPull", Form.intOf(fastRailPull));
+        for (int i = 0; i < 2; i++) {
+            ObjectNode r = fn.putObject("rail" + (i + 1));
+            r.put("on", railOn[i].isSelected());
+            r.put("approach", railApproach[i].isSelected());
+            r.put("x", Form.fraction(railX[i]));
+            r.put("y", Form.fraction(railY[i]));
+            r.put("radius", Form.intOf(railRadius[i]));
+        }
         m.put("useEndGateConfig", endGate.isSelected());
         m.put("endGateConfig", endGateConfig.getSelectedIndex() + 1);
         m.put("endGateFormation", endGateFormation.get() != null ? endGateFormation.get() : "");

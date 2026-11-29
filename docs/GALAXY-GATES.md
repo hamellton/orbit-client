@@ -380,3 +380,88 @@ openDifficulty 1}`; клиент — `TrinityTrialsGateEnterRequest{2, 1}`, пр
   в окне конфига — «наивысшая открытая».
 - стартеры прокачки — без галочки, с Goliath и всеми лазерами за кредиты, на конфиге «Leveling Trinity» (docs/LEVELING.md
   «Trinity у стартеров»).
+
+## 15. Быстрое прохождение как the reference bot (`modules.gate.fast`, 2026-11-29)
+
+Задача пользователя: дополнительная логика быстрого прохождения ABG по примеру the reference bot, по галочке в конфиге, и свой
+дефолтный конфиг. Обычный путь модуля врат (§5, §10, §11) остаётся как был: без галочки ни одна строка его поведения не
+меняется (с согласия пользователя: текущая логика рабочая, новая — только дополнение).
+
+### Что в the reference bot
+
+Профиль `the reference bot/configs/ABG.json` играет не the reference plugin, а `eu.darkbot.carnagegalaxy.modules.galaxy.GalaxyModule` из
+платного `CarnagePluginPlus.jar`. Код зашифрован ZKM (имена классов `a`…`j`, строки зашифрованы), декомпилятора здесь нет —
+логика восстановлена по названиям и описаниям настроек (`eu/darkbot/carnageplus/lang/strings_en.properties` внутри jar),
+числовым константам классов и значениям профиля. Байт-в-байт повторить её нельзя; где формула не известна — сказано ниже.
+
+Настройки модуля (значения профиля ABG):
+
+| Раздел | Настройка | Значение | Смысл (из описания) |
+|---|---|---|---|
+| General | `REPAIR_BETWEEN` | 0,3–0,8 | ремонт от 30 % до 80 % |
+| | `ATTACK_MODE` / `ROAM_MODE` / `REPAIR_MODE` | конф. 1 + Moth | бой, полёт и ремонт в одном режиме |
+| | `END_GATE_MODE` | конф. 2 + Veteran | конец врат |
+| | `START_POSITION_X/Y` | 0,33 / 0,28 | куда встать до начала волны (доля карты: 0 — лево/верх) |
+| Collecting | `KILLING_COLLECT_RADIUS` | 150 | ящики в бою только так близко |
+| | `NPC_AWAY_COLLECT_RADIUS` | 3 000 | ящики, пока NPC дальше этого |
+| | `COLLECT_ODD_BOXES_WITH_PET` | нет | ящики «странного» приоритета питомцем |
+| Offensive | `HARD_LOCK_PERCENT` | 0,2 | цель с HP ≤ 20 % не меняется до гибели; ниже 25 % ещё и «commit chase»; 0 — выкл. |
+| | `COMMIT_RADIUS_REDUCTION` | 0,05 | при HP цели < 25 % круг уже на столько (не больше 50 %) |
+| | `TARGET_SWITCH_COOLDOWN` | 0 с | минимум между сменами цели |
+| | `CORNER_ABORT_DISTANCE` | 1 500 | NPC так близко к левому верхнему или правому нижнему углу — брать другого вне угла (ломает hard lock) |
+| | `USE_FACTUAL_DISTANCE_FLOOR`, `FACTUAL_DISTANCE_TOLERANCE` | да, 10 | точка движения не глубже радиуса круга минус допуск |
+| Other | `RAIL_PULL` | 3,0 | сила притяжения к кольцу |
+| | `CUSTOM_RAIL`, `CUSTOM_RAIL_X/Y/RADIUS`, `APPROACH_RAIL_1` | да, 0,5/0,5, 3 000, да | кольцо 1 для NPC с флагом R1; «approach» — направление круга к его центру |
+| | `CUSTOM_RAIL_2`… | нет | кольцо 2 для NPC с флагом R2 |
+| Gates | `JUMP_IN` / `PRIORITY` / `MINIMUM_LIVES` / `JUMP_OUT_WAVE` | α да/3, β да/2, γ да/−1; 0; 0 | вход, приоритет, жизни, выход на волне |
+| Dev Test | `prediction time`, `fixed NPC prediction speed` | — | упреждение по таблице максимальных скоростей NPC врат (класс `h`: 100–500) |
+
+Флаги NPC модуля: `CUSTOM_RAIL` (R1), `CUSTOM_RAIL_2` (R2), `NO_RUSH` (не добивать: ближний NPC, без погони за почти
+убитым), `PRIORITY_KILL` (hard lock, как только NPC потерял хоть сколько HP; не на ремонте; NO_RUSH и угол сильнее).
+Этапы модуля: `TRAVELING`, `WAITING`, `WAITING_IN_GATE`, `ATTACKING`, `ATTACKING_IN_CORNER`, `COLLECTING`,
+`COLLECTING_WITHOUT_NPC`, `REPAIRING`, `JUMPING`. Статистика `carnage-data/carnage_galaxy_gate_stats.properties` (число,
+провалы, быстрейший, медленнейший по вратам) на test machine пуста — доказательств скорости нет.
+
+Прочее в профиле: в таблице NPC ни у кого нет флагов GalaxyModule — кольца не работают; флаги `USE_KAMIKAZE` и
+`WAIT_CENTER` — плагина the reference plugin, а он в профиле выключен целиком (`PLUGIN_INFOS`: все функции the reference plugin в `DISABLED_FEATURES`), так
+что камикадзе в the reference bot ABG нет (как и сказано в §8). У NPC α стоит `kill: false` при включённом входе в α — вероятно, α там не
+проходят; радиусы β/γ совпадают с нашим каталогом. `attackKey 3` (RSB) — на Protegit β/γ и Kristallin, Sibelonit, Kristallon γ.
+
+### Как сделано у нас
+
+`GateFast` (`orbit.bot.mod`) — настройки `modules.gate.fast`, по умолчанию `enabled: false`; работает во всех вратах модуля,
+кроме EBG и Trinity (у них свои пути). Во вкладке «Врата» — раздел «Быстрые врата (как the reference bot)».
+
+| Настройка | По умолчанию | Что делает |
+|---|---|---|
+| `enabled` | нет | галочка; выключено — модуль как раньше |
+| `startX`, `startY` | 0,33, 0,28 | между волнами ждать здесь (доля карты; ABG 21 000 × 13 100 → 6 930 / 3 668), а не у (9 500, 5 500) |
+| `hardLock` | 0,2 | цель с HP ≤ 20 % держится до гибели: ни смена на ближнюю, ни `skipFar` её не снимают |
+| `commitReduction` | 0,05 | ниже 25 % HP цели радиус круга × 0,95 (не больше −50 %); у NO_RUSH и при `hardLock` 0 — нет |
+| `switchCooldownSec` | 0 | не менять цель чаще (0 — как обычно) |
+| `cornerAbort` | 1 500 | NPC в 1 500 от угла (0,0) или (ширина, высота) не берутся, пока есть другие вне угла; добивание такой цели снимается |
+| `factualFloor`, `floorTolerance` | да, 10 | круг the reference bot издалека целит в половину радиуса внутрь — здесь не глубже радиуса − 10 |
+| `fightBoxRadius` | 150 | в бою ящики только в 150 от корабля (обычно 400) |
+| `awayBoxRadius` | 3 000 | ни одного NPC для боя в 3 000 от корабля — сначала ящики в 3 000, огонь не прекращается |
+| `railPull` | 3 | притяжение к кольцу: точка круга сдвигается к ближней точке кольца на `pull / (pull + 1)` пути (формула наша: у the reference bot она не известна) |
+| `rail1`, `rail2` | {вкл., к центру, 0,5, 0,5, 3 000}; кольцо 2 выкл. | кольца для NPC с флагами `CUSTOM_RAIL` / `CUSTOM_RAIL_2`; «к центру» — из двух сторон круга та, что ближе к центру кольца |
+
+Флаги NPC `CUSTOM_RAIL`, `CUSTOM_RAIL_2`, `NO_RUSH`, `PRIORITY_KILL` добавлены в `BotConfig.NpcFlag` (окно флагов
+во вкладке NPC; импорт the reference bot узнаёт и `…GalaxyFlag<имя>`); действуют только при включённых быстрых вратах.
+
+Чего нет (не переносится настройкой модуля или не известно):
+- упреждение по таблице скоростей NPC: имена в таблице зашифрованы; у нас упреждение the reference bot 0,4 с по наблюдаемой скорости;
+- «commit chase» сверх сужения круга (что именно он делает ещё — не сказано); у нас есть `RUN_CONFIG_IN_CIRCLE` конфига;
+- `JUMP_OUT_WAVE` (выход на волне) и `COLLECT_ODD_BOXES_WITH_PET` — в профиле выключены;
+- `REPAIR_BETWEEN` и режимы `ATTACK/ROAM/REPAIR_MODE` — у нас это вкладки «Безопасность» и «Общее», они заданы в дефолтном
+  конфиге, галочкой не меняются.
+
+### Default «Galaxy Gates ABG Fast»
+
+Копия «Galaxy Gates ABG» с отличиями из профиля the reference bot: `fast.enabled` да (значения профиля); бой и полёт — конфиг. 1 Moth;
+ремонт 30 → 80 % в конфиг. 1 Moth; камикадзе выключен, флаги KAMIKAZE с NPC врат сняты; формации по NPC не заданы (все — Moth
+боя). Оставлено как в нашем ABG (правила пользователя): порядок α → β → γ, спины только за бесплатную энергию, жизни ≥ 3 за
+уридий, конец врат — конфиг. 1 Veteran (the reference bot: конфиг. 2 Veteran), HOLD_TARGET у NPC врат, патроны MCB-25 по NPC.
+
+Скорость сравнивать по «Итоги» → «Врата» → «Проход, ср.» (`Stats.gate` `seconds` / `done`, от входа до «пройдены»):
+несколько проходов на «Galaxy Gates ABG», затем столько же на «Galaxy Gates ABG Fast», на одном аккаунте.

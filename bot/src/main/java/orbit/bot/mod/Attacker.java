@@ -193,6 +193,14 @@ public final class Attacker {
 
     private double centerOn = CENTER_ON;
 
+    /** The fast gates' way of circling (the reference bot GalaxyModule, {@link GateFast}); {@code null} — the gate's usual way. */
+    private GateFast fast;
+
+    /** For the gate's fights from now: the fast way's circle, or {@code null} for the usual one. */
+    public void fastStyle(GateFast f) {
+        this.fast = f != null && f.enabled() ? f : null;
+    }
+
     /** For the next {@link #tick}: the repair's circle (the reference plugin: round the target at 2 000 in this mode). */
     public void repairCircle(BotConfig.ShipMode mode) {
         this.repairMode = mode;
@@ -1345,6 +1353,11 @@ public final class Attacker {
             } else if (!t.moving() || low) {
                 r = Math.min(600, r);
             }
+            if (gate != null && fast != null) {
+                // the reference bot's commit chase: below 25 % the circle tighter, unless the NPC is «no rush»
+                r = fast.commitRadius(r, t.health().known() ? t.health().hpPercent() : -1,
+                        rr0 != null && rr0.has(BotConfig.NpcFlag.NO_RUSH));
+            }
         }
         if (gate == null && fleeing(t, h)) {
             r *= 0.8; // one going away does not leave the radius while the ship goes round
@@ -1360,6 +1373,10 @@ public final class Attacker {
             // target — from afar half the radius off it, straight in (no step: the gap eats it); the NPC's speed at most
             // 200 (live 2026-11-15 on gb2, GG β: Sibelonits in a corner 6 600 off, the ship went round far from them)
             rr = Math.max(1, r + Math.max(-r / 2, Math.min(r / 2, r - dist)));
+            if (fast != null && !raw) {
+                // the reference bot's factual distance floor: from afar the point no deeper than the tolerance inside the radius
+                rr = fast.floor(rr, r);
+            }
             gap = Math.hypot(cx + Math.cos(angle) * rr - h.x(), cy + Math.sin(angle) * rr - h.y());
             step = Math.max(0, 0.625 * Math.max(1, h.speed()) + 0.625 * Math.min(200, Math.hypot(vx, vy)) - gap) / rr;
         }
@@ -1392,13 +1409,37 @@ public final class Attacker {
                 }
             }
         }
+        GateFast.Rail rail = gate != null && fast != null && !raw ? rail(t, h) : null;
+        orbit.world.maps.MapCatalog.MapInfo railMap = rail != null ? ctx.maps().info(h.mapId()) : null;
+        double[] railC = rail != null ? rail.centre(railMap.width(), railMap.height()) : null;
+        if (rail != null && rail.approach()) {
+            // the reference bot's «approach to center»: the way round that brings the ship nearer the rail's centre
+            double dPlus = Math.hypot(cx + Math.cos(angle + step) * rr - railC[0], cy + Math.sin(angle + step) * rr - railC[1]);
+            double dMinus = Math.hypot(cx + Math.cos(angle - step) * rr - railC[0], cy + Math.sin(angle - step) * rr - railC[1]);
+            circleDir = dMinus < dPlus ? -1 : 1;
+        }
         double a = angle + circleDir * step;
         double[] to = {cx + Math.cos(a) * rr, cy + Math.sin(a) * rr};
+        if (rail != null) {
+            to = GateFast.toRail(to[0], to[1], railC, rail.radius(), fast.railPull());
+        }
         if (th != null) {
             double[] ok = th.valid(cx, cy, to[0], to[1], circleDir);
             to = ok != null ? ok : new double[] {cx + Math.cos(angle) * 500, cy + Math.sin(angle) * 500};
         }
         ctx.nav().moveTo(to[0], to[1], false);
+    }
+
+    /** The fast gates' rail of the target: its flag {@code CUSTOM_RAIL} (rail 1) or {@code CUSTOM_RAIL_2}, when that rail is on. */
+    private GateFast.Rail rail(WorldSnapshot.Ship t, WorldSnapshot.Hero h) {
+        BotConfig.NpcRule r = Targets.rule(ctx.config().get(), t, h.mapId());
+        if (r == null) {
+            return null;
+        }
+        if (r.has(BotConfig.NpcFlag.CUSTOM_RAIL) && fast.rail1().on()) {
+            return fast.rail1();
+        }
+        return r.has(BotConfig.NpcFlag.CUSTOM_RAIL_2) && fast.rail2().on() ? fast.rail2() : null;
     }
 
     /**

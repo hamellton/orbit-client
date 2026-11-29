@@ -222,7 +222,7 @@ public final class GateModule implements BotModule {
             status = "Врата " + g.name() + ": ремонт, камикадзе";
             return true;
         }
-        WorldSnapshot.Ship t = pick(c, w);
+        WorldSnapshot.Ship t = pick(c, w, true);
         if (t != null) {
             attacker.target(t);
             attacker.repairCircle(ctx.config().get().safety().repairMode());
@@ -246,7 +246,39 @@ public final class GateModule implements BotModule {
      */
     private void gateStyle(GateCatalog.Gate g, WorldSnapshot w) {
         attacker.gateStyle(centre(w), GateCatalog.anyGate(g) ? Double.POSITIVE_INFINITY : Attacker.CENTER_ON);
+        attacker.fastStyle(fast(g));
     }
+
+    /**
+     * The fast way (the reference bot GalaxyModule, docs/GALAXY-GATES.md §15) for this gate: ticked in the config; not EBG and
+     * not Trinity, they keep their own ways. {@code null} — the gate module as before.
+     */
+    GateFast fast(GateCatalog.Gate g) {
+        if (g == null || "eternal".equals(g.key()) || "trinity".equals(g.key())) {
+            return null;
+        }
+        GateFast f = GateFast.of(settings());
+        return f.enabled() ? f : null;
+    }
+
+    /**
+     * The fast way's hard lock: a target at or below {@code hardLock} HP, or flagged PRIORITY_KILL and hurt at all (not
+     * while repairing), is kept till it dies; NO_RUSH never.
+     */
+    public static boolean hardLocked(GateFast f, BotConfig.NpcRule r, WorldSnapshot.Ship s, boolean repairing) {
+        if (r != null && r.has(BotConfig.NpcFlag.NO_RUSH) || !s.health().known()) {
+            return false;
+        }
+        double hp = s.health().hpPercent();
+        if (r != null && r.has(BotConfig.NpcFlag.PRIORITY_KILL) && !repairing && hp < 1) {
+            return true;
+        }
+        return f.hardLock() > 0 && hp <= f.hardLock();
+    }
+
+    /** The fast way's switch cooldown: the last target switch (its id, when). */
+    private int pickedId;
+    private long switchedAt;
 
     /** the reference plugin's AnyGateSettings ({@code anyGate}): {@code npcRadius} 560, {@code killAllNpcs}, {@code jumpToNextMap},
      *  {@code moveToCenter} — the reference plugin's own defaults 560, on, off, off. */
@@ -272,10 +304,10 @@ public final class GateModule implements BotModule {
     /** the reference plugin's collect.radius from the owner's profile: boxes this close are taken in a fight. */
     static final double FIGHT_BOX_RADIUS = 400;
 
-    /** A box within 400 of the ship lies inside the target's radius (the reference plugin leaves it for later). */
-    private static boolean boxNearTarget(WorldSnapshot w, WorldSnapshot.Ship t, double radius) {
+    /** A box within {@code near} of the ship lies inside the target's radius (the reference plugin leaves it for later). */
+    private static boolean boxNearTarget(WorldSnapshot w, WorldSnapshot.Ship t, double radius, double near) {
         WorldSnapshot.Hero h = w.hero();
-        return w.collectables().values().stream().filter(b -> Math.hypot(b.x() - h.x(), b.y() - h.y()) <= FIGHT_BOX_RADIUS)
+        return w.collectables().values().stream().filter(b -> Math.hypot(b.x() - h.x(), b.y() - h.y()) <= near)
                 .anyMatch(b -> Math.hypot(b.x() - t.x(), b.y() - t.y()) < radius);
     }
 
@@ -290,7 +322,16 @@ public final class GateModule implements BotModule {
      * the reference plugin's closestNpc: the best by priority, distance, HP; the current one kept while it is the best, or
      * shot at and not {@link #SWITCH_OFFSET} farther than the best — unless it is a far one to skip.
      */
-    private WorldSnapshot.Ship pick(BotConfig c, WorldSnapshot w) {
+    private WorldSnapshot.Ship pick(BotConfig c, WorldSnapshot w, boolean repairing) {
+        WorldSnapshot.Ship t = pickTarget(c, w, repairing);
+        if (t != null && t.id() != pickedId) {
+            pickedId = t.id();
+            switchedAt = ctx.now();
+        }
+        return t;
+    }
+
+    private WorldSnapshot.Ship pickTarget(BotConfig c, WorldSnapshot w, boolean repairing) {
         WorldSnapshot.Hero h = w.hero();
         GateCatalog.Gate here = GateCatalog.byMap(h.mapId());
         JsonNode gs = settings();
@@ -300,6 +341,27 @@ public final class GateModule implements BotModule {
                 .filter(s -> !farm || !chromin.held(gs, s)) // the chromin farmer keeps the Devourer alive
                 .filter(s -> !shieldedWhileOthers(w, s))
                 .toList();
+        GateFast fast = fast(here);
+        if (fast != null && !all.isEmpty()) {
+            // the reference bot's corner abort: NPCs by the top-left or bottom-right corner left while others are outside it
+            orbit.world.maps.MapCatalog.MapInfo m = ctx.maps().info(h.mapId());
+            List<WorldSnapshot.Ship> open = all.stream()
+                    .filter(s -> !fast.inCorner(s.x(), s.y(), m.width(), m.height())).toList();
+            if (!open.isEmpty()) {
+                all = open;
+            }
+            WorldSnapshot.Ship cur = w.ships().get(attacker.targetId());
+            if (cur != null && all.contains(cur)) {
+                // the reference bot's hard lock (and «priority kill»): the target kept till it dies
+                if (hardLocked(fast, Targets.rule(c, cur, h.mapId()), cur, repairing)) {
+                    return cur;
+                }
+                // the reference bot's target switch cooldown
+                if (fast.switchCooldownMs() > 0 && ms(ctx.now() - switchedAt) < fast.switchCooldownMs()) {
+                    return cur;
+                }
+            }
+        }
         WorldSnapshot.Ship best = all.stream().min(java.util.Comparator
                         .<WorldSnapshot.Ship>comparingInt(s -> Targets.rule(c, s, h.mapId()).priority())
                         .thenComparingDouble(s -> s.distanceTo(h.x(), h.y()))
@@ -1206,10 +1268,12 @@ public final class GateModule implements BotModule {
         if (ebgGate) {
             eternal.fightCentre(ebg(), w);
             attacker.gateStyle(eternal.centre(), eternal.tolerance());
+            attacker.fastStyle(null);
         } else {
             gateStyle(g, w);
         }
-        WorldSnapshot.Ship t = pick(c, w);
+        WorldSnapshot.Ship t = pick(c, w, false);
+        GateFast fast = fast(g);
         if (ebgGate && eternal.suicide(ebg(), w, t, attacker)) {
             status = "Вечные врата: волна " + eternal.wave(w) + " — тормоз «самоубийство», жду гибели";
             return;
@@ -1245,9 +1309,17 @@ public final class GateModule implements BotModule {
             }
             // the reference plugin's shouldCollectWhileAttacking: a box within the collect radius (400) of the ship, not inside
             // the target's radius — picked up, the attack going on
+            // the fast way (the reference bot): no NPC to fight within awayBoxRadius — the boxes about first, the attack going on
+            if (fast != null && fast.awayBoxRadius() > 0 && nearestNpc(c, w) > fast.awayBoxRadius()
+                    && boxes.tickNearInFight(h.x(), h.y(), fast.awayBoxRadius())) {
+                attacker.tick(false);
+                status = "Врата " + g.name() + ": NPC далеко, подбираю " + boxes.currentName() + wave(st);
+                return;
+            }
             double tr = Targets.radius(c, t, h.mapId());
-            if (boxes.busy() || !boxNearTarget(w, t, tr)) {
-                if (boxes.tickNearInFight(h.x(), h.y(), FIGHT_BOX_RADIUS)) {
+            double near = fast != null ? fast.fightBoxRadius() : FIGHT_BOX_RADIUS; // the reference bot: 150 in a fight
+            if (boxes.busy() || !boxNearTarget(w, t, tr, near)) {
+                if (boxes.tickNearInFight(h.x(), h.y(), near)) {
                     attacker.tick(false);
                     status = "Врата " + g.name() + ": бой, подбираю " + boxes.currentName() + (ebgGate ? ebgWave(w) : wave(st));
                     return;
@@ -1335,6 +1407,13 @@ public final class GateModule implements BotModule {
         double[] cc = ebgGate ? eternal.centre() : centre(w);
         double wx = cc[0] - WAIT_OFFSET;
         double wy = cc[1] - WAIT_OFFSET;
+        if (fast != null) {
+            // the reference bot's start position: the wave waited for at its share of the map (ABG 33 % / 28 % → 6 930, 3 668)
+            orbit.world.maps.MapCatalog.MapInfo m = ctx.maps().info(h.mapId());
+            double[] sp = fast.start(m.width(), m.height());
+            wx = sp[0];
+            wy = sp[1];
+        }
         ctx.ship().want(c.general().run());
         if (stuck(w, cc, now)) {
             status = "Врата " + g.name() + ": долго жду волну" + (ebgGate ? ebgWave(w) : wave(st));
@@ -1358,6 +1437,13 @@ public final class GateModule implements BotModule {
         }
         ctx.nav().tick();
         status = "Врата " + g.name() + ": жду волну" + (ebgGate ? ebgWave(w) : wave(st));
+    }
+
+    /** The distance from the ship to the nearest NPC it could fight, infinity when none. */
+    private static double nearestNpc(BotConfig c, WorldSnapshot w) {
+        WorldSnapshot.Hero h = w.hero();
+        return w.ships().values().stream().filter(s -> Targets.attackable(c, s, h.mapId()))
+                .mapToDouble(s -> s.distanceTo(h.x(), h.y())).min().orElse(Double.POSITIVE_INFINITY);
     }
 
     static final double WAIT_OFFSET = 500;
@@ -1444,6 +1530,7 @@ public final class GateModule implements BotModule {
         lastWave = -1;
         toRefinery = true;
         attacker.gateStyle(null);
+        attacker.fastStyle(null);
         stillSince = 0;
         stuckStep = 0;
         infoAskedAt = Long.MIN_VALUE / 2; // the builder's state again: lives, parts after it

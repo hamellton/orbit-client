@@ -2,6 +2,7 @@
 Cubikon
 Palladium
 Galaxy Gates ABG
+Galaxy Gates ABG Fast
 Galaxy Gates Zeta
 Galaxy Gates Kappa
 Galaxy Gates Trinity
