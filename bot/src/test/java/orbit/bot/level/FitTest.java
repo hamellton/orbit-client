@@ -112,6 +112,32 @@ class FitTest {
     }
 
     @Test
+    void theExtenderGetsAPlaceWhenTheShipsOwnAreFull() {
+        // a G-Veteran's 3 own places all taken; the SLE-04 owned spare adds 10, but needs one of the 3 itself
+        String rep4 = "equipment_extra_repbot_rep-4";
+        String nc = "equipment_extra_cpu_nc-rrb-x";
+        String rllb = "equipment_extra_cpu_rllb-x";
+        String sle4 = "equipment_extra_cpu_sle-04";
+        String jp = "equipment_extra_cpu_jp-01";
+        var on = Map.of("extras", List.of("e1", "e2", "e3"));
+        var h = view(List.of(own("e1", rep4, 7), own("e2", nc, 7), own("e3", rllb, 7), own("e4", sle4, 0), own("e5", jp, 0)),
+                on, on);
+        List<String> c1 = FitPlanner.plan(h, 7, Map.of("extras", 13), LevelPlan.bundled()).stream()
+                .filter(x -> x.config() == 1).map(FitPlanner.Move::describe).toList();
+        assertEquals(4, c1.size(), c1.toString());
+        assertTrue(c1.get(0).startsWith("снять "), c1.toString());
+        assertEquals("поставить " + sle4 + " (e4) в конфиг 1 extras", c1.get(1));
+        String back = c1.get(0).substring("снять ".length(), c1.get(0).indexOf(')') + 1);
+        assertEquals("поставить " + back + " в конфиг 1 extras", c1.get(3), "the one taken out goes back in last");
+        // a free own place: nothing taken out, the extender still first
+        var roomy = Map.of("extras", List.of("e1", "e2"));
+        List<String> r = FitPlanner.plan(view(List.of(own("e1", rep4, 7), own("e2", nc, 7), own("e4", sle4, 0),
+                own("e5", jp, 0)), roomy, roomy), 7, Map.of("extras", 13), LevelPlan.bundled()).stream()
+                .filter(x -> x.config() == 1).map(FitPlanner.Move::describe).toList();
+        assertEquals(List.of("поставить " + sle4 + " (e4) в конфиг 1 extras", "поставить " + jp + " (e5) в конфиг 1 extras"), r);
+    }
+
+    @Test
     void dronesTakeTheSpareLasersInConfigOneAndTheShieldsInConfigTwo() {
         String lf2 = "equipment_weapon_laser_lf-2";
         String b02 = "equipment_generator_shield_sg3n-b02";
