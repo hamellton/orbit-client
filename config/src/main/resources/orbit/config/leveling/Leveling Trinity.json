@@ -3007,7 +3007,7 @@
     "heal": {
       "hpBelow": 0.6,
       "shieldBelow": -1.0,
-      "hpPodBelow": -1.0
+      "hpPodBelow": 0.4
     },
     "maxDeaths": 1000,
     "revive": "PORTAL",
@@ -4502,6 +4502,10 @@
       "ammunition_slug_cos-d01": {
         "everyMin": 10
       }
+    },
+    "finishFirst": {
+      "floorHp": 0.15,
+      "margin": 2.0
     }
   }
 }
