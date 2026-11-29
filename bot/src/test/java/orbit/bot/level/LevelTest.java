@@ -200,4 +200,37 @@ class LevelTest {
                 java.util.Map.of("lasers", 3), part, java.util.Map.of(), 4);
         assertFalse(Advisor.trinityReady(missing, plan), "a laser for credits still missing in config 2");
     }
+
+    @Test
+    void emptyDronesWantCreditLasersAndShields() {
+        // st1 2026-11-29: 4 Flax and 3 Iris (10 places), all empty, the 15 ship lasers in both configs, nothing spare
+        LevelPlan plan = LevelPlan.bundled();
+        String sll = "equipment_weapon_laser_sll-02";
+        java.util.List<SiteHangars.Owned> items = new java.util.ArrayList<>();
+        java.util.List<String> ship = new java.util.ArrayList<>();
+        for (int i = 0; i < 15; i++) {
+            items.add(new SiteHangars.Owned("s" + i, sll, 5));
+            ship.add("s" + i);
+        }
+        items.add(new SiteHangars.Owned("x1", sll, 5)); // one laser already in a drone
+        var h = new SiteHangars.HangarInfo(java.util.Map.of(), java.util.Map.of(), 7, "", items,
+                java.util.Map.of(1, java.util.Map.of("lasers", ship), 2, java.util.Map.of("lasers", ship)));
+        java.util.List<SiteHangars.Drone> drones = new java.util.ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            drones.add(new SiteHangars.Drone("d" + i, i < 4 ? "drone_flax" : "drone_iris", i < 4 ? 1 : 2));
+        }
+        var v = new SiteHangars.DroneView(drones, java.util.Map.of(1, java.util.Map.of("d0", java.util.List.of("x1"))));
+        var lasers = java.util.Map.of(1, java.util.Map.of("lasers", java.util.Collections.nCopies(15, sll)),
+                2, java.util.Map.of("lasers", java.util.Collections.nCopies(15, sll)));
+        AccountState s = SiteHangars.withDrones(new AccountState(14, 15_000_000, 0, 5, "ship_g-bastion",
+                Set.of("ship_g-bastion", "ship_nostromo"), java.util.Map.of("lasers", 15), lasers, java.util.Map.of(), 7), h, v);
+        assertEquals(10, s.slots(SiteHangars.DRONES));
+        var goals = plan.goals().stream().collect(java.util.stream.Collectors.toMap(LevelPlan.Goal::id, g -> g));
+        var c = Advisor.check(s, goals.get("Ц4а"));
+        assertFalse(c.done());
+        assertEquals(9, c.missing(), "ten places, one SLL-02 in a drone already");
+        assertEquals(10, Advisor.check(s, goals.get("Ц4б")).missing(), "no shields in config 2's drones");
+        assertEquals(15, Advisor.check(s, goals.get("Ц1")).missing() + 15, "the ship's lasers untouched by the drones");
+        assertTrue(Advisor.check(s, goals.get("Ц1")).done());
+    }
 }

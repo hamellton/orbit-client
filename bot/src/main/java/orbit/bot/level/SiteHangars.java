@@ -314,6 +314,32 @@ public final class SiteHangars {
                 hangar == null ? Map.of() : hangar.spare(), hangar == null ? -1 : hangar.drones());
     }
 
+    /** The drones' places as a slotset of the state ({@code fill} goals Ц4а/Ц4б: lasers and shields for credits in them). */
+    public static final String DRONES = "drones";
+
+    /**
+     * The state with the drones' places: {@link #DRONES} slots = the places of all drones, and per config the loot ids in
+     * them (st1 2026-11-29: seven drones, all empty — the plan only counted the drones, nothing bought for them).
+     */
+    public static AccountState withDrones(AccountState s, HangarInfo hangar, DroneView v) {
+        if (hangar == null || v == null || v.drones().isEmpty()) {
+            return s;
+        }
+        Map<String, String> lootOf = new HashMap<>();
+        hangar.items().forEach(o -> lootOf.put(o.id(), o.loot()));
+        Map<String, Integer> slots = new LinkedHashMap<>(s.slots());
+        slots.put(DRONES, v.drones().stream().mapToInt(Drone::slots).sum());
+        Map<Integer, Map<String, List<String>>> fitted = new TreeMap<>();
+        s.fitted().forEach((c, sets) -> fitted.put(c, new TreeMap<>(sets)));
+        for (int c : new int[] {1, 2}) {
+            List<String> loots = new ArrayList<>();
+            v.fitted().getOrDefault(c, Map.of()).values().forEach(ids -> ids.forEach(id -> loots.add(lootOf.getOrDefault(id, "?" + id))));
+            fitted.computeIfAbsent(c, k -> new TreeMap<>()).put(DRONES, List.copyOf(loots));
+        }
+        return new AccountState(s.level(), s.credits(), s.uridium(), s.activeHangar(), s.activeShip(), s.ownedShips(), slots,
+                fitted, s.spare(), s.drones());
+    }
+
     static final String EXTENDER = "equipment_extra_cpu_sle-0";
     /** Places each slot extender frees for extras (the game's item texts: SLE-02 4, SLE-03 6, SLE-04 10). */
     static final Map<String, Integer> EXTENDER_SLOTS = Map.of(EXTENDER + "1", 2, EXTENDER + "2", 4, EXTENDER + "3", 6,

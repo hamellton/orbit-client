@@ -299,6 +299,50 @@
       "side": true
     },
     {
+      "id": "Ц4а",
+      "title": "Лазеры в дроны конфига 1 — Спектральный скальпель II за кредиты, по лазеру на место дрона",
+      "check": {
+        "kind": "fill",
+        "slotset": "drones",
+        "configs": [
+          1
+        ],
+        "accepted": [
+          "equipment_weapon_laser_lf-4",
+          "equipment_weapon_laser_lf-3",
+          "equipment_weapon_laser_sll-02"
+        ]
+      },
+      "buy": {
+        "item": "equipment_weapon_laser_sll-02",
+        "price": 300000,
+        "currency": "credits"
+      },
+      "side": true
+    },
+    {
+      "id": "Ц4б",
+      "title": "Щиты в дроны конфига 2 — SG3N-A03 за кредиты, по щиту на место дрона (лучше — SG3N-B02, П8)",
+      "check": {
+        "kind": "fill",
+        "slotset": "drones",
+        "configs": [
+          2
+        ],
+        "accepted": [
+          "equipment_generator_shield_sg3n-b02",
+          "equipment_generator_shield_sg3n-b01",
+          "equipment_generator_shield_sg3n-a03"
+        ]
+      },
+      "buy": {
+        "item": "equipment_generator_shield_sg3n-a03",
+        "price": 128000,
+        "currency": "credits"
+      },
+      "side": true
+    },
+    {
       "id": "Ц5",
       "title": "Goliath (с дизайном тоже; на аукционе первым Bastion)",
       "check": {
