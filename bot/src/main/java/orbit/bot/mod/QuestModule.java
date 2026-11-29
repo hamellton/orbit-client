@@ -931,14 +931,17 @@ public final class QuestModule implements BotModule {
         // stations and players shooting (live 2026-11-25 on int1: an MMO Liberator of level 1 sent to EIC's 2-2). The
         // companies' 1-x, 2-x, 3-x are alike: an NPC known only on another's x-N lives on the own x-N too (Aider Streuner,
         // seen on 2-2 by other accounts, was on 1-1 and 1-2 as well)
-        if (wk != null && ownMapsOnly() && wk.map() > 0 && !ownMap(wk.map(), w.hero().factionId())) {
+        // the quest names its maps («Mordon on 2-4 or 3-4»): kills count only there, another company's too (st1 2026-11-29
+        // was sent to 1-4 for it) — no twin, no own-maps rule; a portal closed to the level still holds
+        boolean named = !c.onMaps().isEmpty();
+        if (wk != null && ownMapsOnly() && !named && wk.map() > 0 && !ownMap(wk.map(), w.hero().factionId())) {
             int mirror = ownTwin(wk.map(), w.hero().factionId());
             if (mirror > 0) {
                 wk = new Work(wk.quest(), wk.condition(), wk.kind(), mirror, wk.names(), wk.x(), wk.y(), wk.ore(), wk.want(),
                         wk.npc());
             }
         }
-        if (wk != null && ownMapsOnly() && wk.map() > 0 && (!ownMap(wk.map(), w.hero().factionId())
+        if (wk != null && ownMapsOnly() && wk.map() > 0 && (!named && !ownMap(wk.map(), w.hero().factionId())
                 || orbit.bot.nav.Traveler.closed(wk.map(), w.hero().level())
                 || orbit.bot.nav.Traveler.blocked(ctx.maps(), w.hero().mapId(), wk.map(), w.hero().factionId(),
                         w.hero().level()))) {
