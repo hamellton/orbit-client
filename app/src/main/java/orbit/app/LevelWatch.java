@@ -209,6 +209,9 @@ final class LevelWatch {
     static final double STATION_RANGE = 1_500;
 
     /** The ship by its company's HQ station on this map (the base). */
+    /** The Auto Particle Cannon CPU (docs/CANNONS.md §4): bought only with a Nidhogg fitted. */
+    static final String AUTO_CANNON_CPU = "equipment_extra_cpu_rg-sl";
+
     static boolean atHomeStation(WorldFeed feed) {
         var w = feed.snapshot();
         if (w == null || w.hero() == null) {
@@ -1011,6 +1014,9 @@ final class LevelWatch {
                     advice.other().total(), advice.other().uridium() ? "уридия" : "кредитов");
             if (petUnknown(advice.other(), snap)) {
                 LOG.info("покупка P.E.T.: игра ещё не сказала, есть ли он — не покупаю");
+            } else if (AUTO_CANNON_CPU.equals(advice.other().item()) && (feed.stats() == null || feed.stats().cannon == null)) {
+                // the site lists no cannons: the game's hangar (CannonCare) says if a Nidhogg stands — without one the CPU fires nothing
+                LOG.info("процессор пушки: Nidhogg на корабле не стоит — не покупаю");
             } else {
                 buy(auth, session.host(), advice.other(), state.credits() - plan.reserveCredits());
             }

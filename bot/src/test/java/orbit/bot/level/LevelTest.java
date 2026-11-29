@@ -233,4 +233,20 @@ class LevelTest {
         assertEquals(15, Advisor.check(s, goals.get("Ц1")).missing() + 15, "the ship's lasers untouched by the drones");
         assertTrue(Advisor.check(s, goals.get("Ц1")).done());
     }
+
+    @Test
+    void theCannonCpuWaitsForMoreThan300kUridium() {
+        LevelPlan plan = LevelPlan.bundled();
+        var goal = plan.goals().stream().filter(g -> g.id().equals("П12")).findFirst().orElseThrow();
+        assertEquals("equipment_extra_cpu_rg-sl", goal.buy().item());
+        assertEquals(300_000, goal.buy().minMoney());
+        var lasers = java.util.Map.of(1, java.util.Map.of("lasers", java.util.Collections.nCopies(15, "equipment_weapon_laser_sll-02")),
+                2, java.util.Map.of("lasers", java.util.Collections.nCopies(15, "equipment_weapon_laser_sll-02")));
+        java.util.function.LongFunction<AccountState> at = uri -> new AccountState(14, 0, uri, 5, "ship_g-bastion",
+                Set.of("ship_g-bastion", "ship_nostromo"), java.util.Map.of("lasers", 15), lasers, java.util.Map.of(), 7);
+        assertNull(Advisor.sideBuy(at.apply(300_000), plan), "300 000 is not more than 300 000");
+        var p = Advisor.sideBuy(at.apply(300_001), plan);
+        assertEquals("equipment_extra_cpu_rg-sl", p == null ? null : p.item());
+        assertEquals(1, p.amount());
+    }
 }

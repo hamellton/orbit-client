@@ -145,6 +145,8 @@ public final class Stats {
      * cannon only there (docs/CANNONS.md §8). {@link StationTrip} flies there and waits; the watch clears it when done.
      */
     public volatile long stationWanted;
+    /** The Auto Particle Cannon CPU was pressed on in this session (Attacker; once — a second press might switch it off). */
+    public volatile boolean cannonCpuPressed;
     /** What the station is wanted for (the log). */
     public volatile String stationWhy = "";
     public final AtomicInteger deaths = new AtomicInteger();
