@@ -108,7 +108,10 @@ final class BuyWatch {
      * same on int7).
      */
     static boolean fired(String item) {
-        return item.startsWith("ammunition_rocket_") || item.startsWith("ammunition_rocketlauncher_");
+        // the cannon's slugs too: bought while firing, the count only fell (st1 2026-11-28 23:43) and the slugs were banned
+        // for a day — bought in a fight as well (user's choice), held back by modules.buyLimit instead
+        return item.startsWith("ammunition_rocket_") || item.startsWith("ammunition_rocketlauncher_")
+                || item.startsWith("ammunition_slug_");
     }
 
     /**
