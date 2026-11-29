@@ -968,7 +968,7 @@ final class LevelWatch {
             credits = (long) snap.hero().credits();
             uridium = (long) snap.hero().uridium();
         }
-        AccountState state = SiteHangars.state(list, hangar, level, credits, uridium);
+        AccountState state = SiteHangars.withDrones(SiteHangars.state(list, hangar, level, credits, uridium), hangar, drones);
         if (snap != null && snap.pet() != null && snap.pet().owned() && !state.spare().containsKey(PET)) {
             // the site lists no P.E.T. among the items: the game's word counts it as owned (never bought twice)
             java.util.Map<String, Integer> spare = new java.util.HashMap<>(state.spare());

@@ -50,9 +50,10 @@ public final class FitPlanner {
         if (v.drones().isEmpty()) {
             return out;
         }
-        Set<String> onShip = new HashSet<>();
-        h.fittedIds().values().forEach(m -> m.values().forEach(onShip::addAll));
         for (int config : new int[] {1, 2}) {
+            // a config's own ship items only: the same laser may stand on the ship in config 2 and in a drone in config 1
+            Set<String> onShip = new HashSet<>();
+            h.fittedIds().getOrDefault(config, Map.of()).values().forEach(onShip::addAll);
             List<String> order = plan.fit().get("drone" + config);
             if (order == null || order.isEmpty()) {
                 continue;
