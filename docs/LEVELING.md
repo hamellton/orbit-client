@@ -500,6 +500,15 @@ LCB-10 по 3 000 при «меньше 1 000» кончались за мину
   `orbit.bot.level`, `LevelWatch`, `AuctionWatch`, настройки модулей, выключенные по умолчанию). Правка общего кода — только как
   исправление ошибки, с причиной ниже.
 
+### Добить цель вместо ремонта, капсула ремонта (2026-11-29, с согласия пользователя)
+
+В конфигах прокачки (все, кроме «Leveling Palladium») включены две вещи:
+- `modules.finishFirst {floorHp 0.15, margin 2}`. Если HP ниже порога ремонта, бот всё равно добивает цель, когда по темпу
+  последних 20 с она умрёт хотя бы вдвое быстрее, чем HP упадёт до 15%. Ниже 15% ремонт идёт как всегда. В лог пишется
+  «сначала добиваю цель». Причина: 2026-11-29 ste2 ушёл на ремонт при HP 29%, а Boss Lordakium оставалось 6%. Пока бот
+  чинился, босс восстановился до 92%.
+- `safety.heal.hpPodBelow 0.4`: капсула ремонта (у Aegis — `ability_aegis_repair-pod`) при HP ниже 40%.
+
 ## Изоляция от старой логики
 
 Новое — в `orbit.bot.level`, `orbit.app.LevelWatch`, `AuctionWatch`, `SiteRecon`, `bot/run/Refiner`, конфигах папки «Leveling» и
@@ -509,7 +518,7 @@ LCB-10 по 3 000 при «меньше 1 000» кончались за мину
 `ConfigStore` (вторая закрытая папка), окно конфигов (замок на ней), `Hangars.listJson/hangarJson`, `Shop.byLoot/purchase/refused`,
 строки запуска `LevelWatch` и пересадки в `OrbitMain`, логгер прокачки в `logback-app.xml`; модуль квестов — `types: STARTER`,
 `do: GIVER/VISITMAPS/SLOTBAR`, `starterFirst`, `typeOrder`, `easyFirst`, `oreAsLoot`, `ownMapsOnly`, `craft` (всё — только если
-указано в конфиге); `BotRunner.requestShip` и вызов `Refiner` (без `modules.enrich.refine` ничего не делает); `CargoCare` и
+указано в конфиге); `Safety.finishFirst` (только при `modules.finishFirst`); `BotRunner.requestShip` и вызов `Refiner` (без `modules.enrich.refine` ничего не делает); `CargoCare` и
 `BoxPicker` — правила с `refine`/`cargoWhenLow` (только в конфигах прокачки); `Enricher.low` (вынесенная проверка);
 `Actions.slotBarPut`, `WorldSnapshot.slotBars`, `Quests.VISIT_MAP_TYPE/PUT_ITEM_IN_SLOT_BAR` (новые данные, старые не меняются).
 `TrinityDaily` — отметка `ready` и конфиг «Leveling Trinity» только для конфигов папки «Leveling» (аккаунты с галочкой Trinity и

@@ -142,6 +142,7 @@ public final class Safety {
         checkJump(w, h, now);
         heal(w, s, now, hp, attacked);
         noteHp(hp, now);
+        noteTarget(w, h, now);
         if (!repairing) {
             repairBestHp = -1; // each repair counts its own growth
         }
@@ -176,6 +177,9 @@ public final class Safety {
             // «repaired» already (a target not above the start, as the palladium profile: below 15 %, up to 0 %):
             // no trip — it would end at once, every tick (live 2026-11-12 on int1: 447 «repairs», the ship
             // stopped each 100 ms)
+            if (hp < limit && !repaired(h, s, hp) && finishFirst(w, h, now, hp)) {
+                return false;
+            }
             if (hp < limit && !repaired(h, s, hp)) {
                 repairing = true;
                 oneWayTold = false;
@@ -583,6 +587,74 @@ public final class Safety {
             ctx.actions().useItem(REPAIR_BOT);
             healedAt = now;
         }
+    }
+
+    /** The target's HP shares of the last seconds: {nanos, id, share}; another target starts it again. */
+    private final java.util.ArrayDeque<double[]> targetSeen = new java.util.ArrayDeque<>();
+    private int finishTold = -1;
+    static final double FINISH_WINDOW_NS = 20e9;
+    static final double FINISH_MIN_SECONDS = 5;
+
+    private void noteTarget(WorldSnapshot w, WorldSnapshot.Hero h, long now) {
+        double share = targetShare(w, h);
+        int id = h.attackTargetId();
+        if (share < 0 || !targetSeen.isEmpty() && (int) targetSeen.peekLast()[1] != id) {
+            targetSeen.clear();
+        }
+        if (share < 0) {
+            return;
+        }
+        targetSeen.addLast(new double[] {now, id, share});
+        while (now - targetSeen.peekFirst()[0] > FINISH_WINDOW_NS) {
+            targetSeen.removeFirst();
+        }
+    }
+
+    /** The attacked NPC's HP and shield share, {@code -1} with none or unknown. */
+    private static double targetShare(WorldSnapshot w, WorldSnapshot.Hero h) {
+        WorldSnapshot.Ship t = w.ships().get(h.attackTargetId());
+        if (t == null || !t.npc() || !t.health().known()) {
+            return -1;
+        }
+        double max = t.health().hpMax() + Math.max(0, t.health().shieldMax());
+        return max <= 0 ? -1 : (t.health().hp() + Math.max(0, t.health().shield())) / max;
+    }
+
+    /**
+     * {@code modules.finishFirst} (the leveling configs alone, user's choice 2026-11-29): below the repair threshold the
+     * target is finished first while, at the pace of the last seconds, it dies {@code margin} times sooner than the hull
+     * reaches {@code floorHp}; below {@code floorHp} the repair as always (live 2026-11-29 on ste2: Boss Lordakium left at
+     * 6 % for a repair at 29 %, healed back to 92 % by the return).
+     */
+    private boolean finishFirst(WorldSnapshot w, WorldSnapshot.Hero h, long now, double hp) {
+        com.fasterxml.jackson.databind.JsonNode n = ctx.config().get().modules().get("finishFirst");
+        if (n == null || !n.isObject() || targetSeen.size() < 2) {
+            return false;
+        }
+        double floor = n.path("floorHp").asDouble(0.15);
+        double margin = n.path("margin").asDouble(2);
+        if (hp < floor) {
+            return false;
+        }
+        double[] first = targetSeen.peekFirst();
+        double[] last = targetSeen.peekLast();
+        double secs = (last[0] - first[0]) / 1e9;
+        double killRate = secs < FINISH_MIN_SECONDS ? 0 : (first[2] - last[2]) / secs;
+        if (killRate <= 0) {
+            return false;
+        }
+        double toKill = last[2] / killRate;
+        double loss = hpLossPerSecond(now);
+        double toFloor = loss <= 0 ? Double.MAX_VALUE : (hp - floor) / loss;
+        if (toKill * margin > toFloor) {
+            return false;
+        }
+        if (finishTold != h.attackTargetId()) {
+            finishTold = h.attackTargetId();
+            log.info("HP {}% — сначала добиваю цель ({}%, ~{} с), ремонт после; до {}% ещё ~{} с", pct(hp), pct(last[2]),
+                    Math.round(toKill), pct(floor), toFloor == Double.MAX_VALUE ? "∞" : String.valueOf(Math.round(toFloor)));
+        }
+        return true;
     }
 
     /** The seconds of flight a fast loss of hull is allowed for, and the most the repair moves up for it. */

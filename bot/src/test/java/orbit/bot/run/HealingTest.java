@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import orbit.config.BotConfig;
 import orbit.protocol.gen.AttackHitCommand;
+import orbit.protocol.gen.AttackLaserRunCommand;
+import orbit.protocol.gen.ShipSelectionCommand;
 import orbit.protocol.gen.MenuActionRequest;
 import orbit.protocol.gen.MenuCategoryInitializationCommand;
 import orbit.protocol.gen.MenuInitializationCommand;
@@ -471,5 +473,47 @@ class HealingTest {
         }
         double[] to = Safety.gapAway(ring, 10_000, 6_500, orbit.world.maps.MapCatalog.bundled().info(52));
         assertTrue(to[0] > 12_000 && Math.abs(to[1] - 6_500) < 600, "out to the east: " + to[0] + "/" + to[1]);
+    }
+
+    /** Ticks a fight: the target loses 1 % a second from 20 %, the hull 0.2 % a second from 32 %; the first tick a repair starts. */
+    static long repairAt(BotConfig c) {
+        Sim sim = new Sim(c, 1, 5_000, 5_000);
+        sim.npc(50, "..::{ Boss Lordakium }::...", 5_300, 5_000);
+        AttackLaserRunCommand run = new AttackLaserRunCommand();
+        run.attackerId = 1;
+        run.targetId = 50;
+        sim.world.apply(run, sim.now);
+        Safety s = new Safety(sim.ctx);
+        for (int t = 0; t < 400; t++) {
+            if (t % 10 == 0) {
+                ShipSelectionCommand sel = new ShipSelectionCommand();
+                sel.userId = 50;
+                sel.hitpointsMax = 1_000_000;
+                sel.hitpoints = Math.max(0, 200_000 - t / 10 * 10_000);
+                sim.world.apply(sel, sim.now);
+                hurt(sim, 32_000 - t / 10 * 200, 0);
+            }
+            if (s.tick(true)) {
+                return t / 10;
+            }
+            sim.now += 100 * Sim.MS;
+        }
+        return -1;
+    }
+
+    @Test
+    void aNearlyDeadTargetIsFinishedBeforeTheRepair() throws Exception {
+        BotConfig plain = BotConfig.empty().withSafety(new BotConfig.Safety(0.3, 0.9, 0.3, 0, null,
+                new BotConfig.Heal(-1, -1, -1), 10, "PORTAL", 0, 0));
+        long without = repairAt(plain);
+        assertTrue(without >= 3 && without <= 12, "without the setting: off at 30 % of the hull, after ~10 s: " + without);
+        BotConfig finish = plain.withModuleSettings("finishFirst",
+                orbit.config.Json.MAPPER.readTree("{\"floorHp\": 0.15, \"margin\": 2.0}"));
+        long with = repairAt(finish);
+        assertTrue(with < 0 || with >= 20, "with it: the target (dead in 20 s) is finished, no repair before: " + with);
+        BotConfig low = plain.withModuleSettings("finishFirst",
+                orbit.config.Json.MAPPER.readTree("{\"floorHp\": 0.31, \"margin\": 2.0}"));
+        long floor = repairAt(low);
+        assertTrue(floor >= 3 && floor <= 12, "under the floor: the repair as always: " + floor);
     }
 }
