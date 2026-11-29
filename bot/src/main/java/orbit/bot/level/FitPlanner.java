@@ -141,8 +141,29 @@ public final class FitPlanner {
                 List<SiteHangars.Owned> worst = new ArrayList<>(twins);
                 fitted.stream().filter(o -> !wanted.contains(o.id()) && !twins.contains(o))
                         .sorted(best.reversed()).limit(outs).forEach(worst::add);
+                List<SiteHangars.Owned> ins = new ArrayList<>(in.stream().limit(free + worst.size() - twins.size()).toList());
+                // the slot extender needs one of the ship's own places itself, its places come after it: with the own ones
+                // full it never goes in (live 2026-11-29 on a G-Veteran, 3 own all taken: the site refused the SLE-04 and every
+                // CPU after it, «Данный предмет нельзя разместить в данном слоте») — the worst fitted extra steps out first
+                // and goes back in after the extender
+                SiteHangars.Owned back = null;
+                if ("extras".equals(set)) {
+                    ins.sort(Comparator.comparing((SiteHangars.Owned o) -> !"sle".equals(kind(o.loot()))));
+                    boolean sleIn = !ins.isEmpty() && "sle".equals(kind(ins.get(0).loot()));
+                    boolean sleOn = fitted.stream().anyMatch(o -> "sle".equals(kind(o.loot())) && !worst.contains(o));
+                    int ownPlaces = n - (sleIn ? SiteHangars.EXTENDER_SLOTS.getOrDefault(ins.get(0).loot(), 0) : 0);
+                    if (sleIn && !sleOn && fitted.size() - worst.size() >= ownPlaces) {
+                        back = fitted.stream().filter(o -> !worst.contains(o)).max(best).orElse(null);
+                    }
+                }
                 worst.forEach(o -> out.add(new Move(o.id(), o.loot(), config, false, set)));
-                in.stream().limit(free + worst.size() - twins.size()).forEach(o -> out.add(new Move(o.id(), o.loot(), config, true, set)));
+                if (back != null) {
+                    out.add(new Move(back.id(), back.loot(), config, false, set));
+                }
+                ins.forEach(o -> out.add(new Move(o.id(), o.loot(), config, true, set)));
+                if (back != null) {
+                    out.add(new Move(back.id(), back.loot(), config, true, set));
+                }
             }
         }
         return out;

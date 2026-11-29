@@ -179,7 +179,13 @@ final class LevelWatch {
             moves.addAll(orbit.bot.level.FitPlanner.drones(active, SiteHangars.droneView(activeJson, list.activeHangar()),
                     list.activeHangar(), plan));
             LOG.info("вне игры: раскладка на «{}» (ангар {}): {} перекладок", list.activeShip(), list.activeHangar(), moves.size());
-            return moved + fitMain(site, list, plan, moves, () -> true);
+            int done = fitMain(site, list, plan, moves, () -> true);
+            if (!moves.isEmpty() && done == 0) {
+                FUTILE_AT.put(account, System.currentTimeMillis());
+            } else {
+                FUTILE_AT.remove(account);
+            }
+            return moved + done;
         } catch (java.io.IOException | RuntimeException e) {
             LOG.warn("вне игры: раскладка не вышла ({})", e.getMessage());
             return 0;
@@ -291,6 +297,12 @@ final class LevelWatch {
     /** Gear moves waiting for the base station since when, per account. */
     private static final java.util.Map<String, Long> PENDING_SINCE = new java.util.concurrent.ConcurrentHashMap<>();
     static final long REFIT_AFTER_MS = 10 * 60_000L;
+    /**
+     * An out-of-game fitting that placed nothing, per account: no new re-login for it before {@link #FUTILE_PAUSE_MS} (live
+     * 2026-11-29: ste4 and ste5 re-logged every 4 min for 15 hours, the site refusing every move each time).
+     */
+    private static final java.util.Map<String, Long> FUTILE_AT = new java.util.concurrent.ConcurrentHashMap<>();
+    static final long FUTILE_PAUSE_MS = 3 * 3600_000L;
     static final long PENDING_LOOK_MS = 10 * 60_000L;
 
     /** The last state the advisor read, per account: the auction's bids use it (with the game's money of the moment). */
@@ -1067,7 +1079,11 @@ final class LevelWatch {
                 long since = PENDING_SINCE.computeIfAbsent(account,
                         k -> System.currentTimeMillis() - (first ? REFIT_AFTER_MS : 0));
                 long waited = System.currentTimeMillis() - since;
-                if (waited >= REFIT_AFTER_MS) {
+                long futile = FUTILE_AT.getOrDefault(account, 0L);
+                if (System.currentTimeMillis() - futile < FUTILE_PAUSE_MS) {
+                    LOG.info("раскладка: {} перекладок, но прошлый перезаход не поставил ничего — следующий не раньше чем через {} мин",
+                            moves.size(), (futile + FUTILE_PAUSE_MS - System.currentTimeMillis()) / 60_000 + 1);
+                } else if (waited >= REFIT_AFTER_MS) {
                     PENDING_SINCE.remove(account);
                     LOG.info("раскладка: {} перекладок ждут {} мин, база далеко — перезахожу, раскладка вне игры", moves.size(),
                             waited / 60_000);
