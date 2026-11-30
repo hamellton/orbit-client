@@ -286,6 +286,10 @@ Lordakia 450, Mordon и Saimon 500, Devolarium 536 (Recruit Streuner — как 
   `do: GIVER` — условие «к квестодателю» (тип 62): поход к квестодателю, не чаще раза в 3 мин; `starterFirst` — начальные раньше
   всех; `typeOrder` — свой порядок типов (STARTER, MISSION, DAILY, WEEKLY, EVENT); `easyFirst` — внутри типа сначала квест, где
   меньше всего осталось сделать (сумма открытых количеств).
+  `avoidUber` (выбор пользователя 2026-11-30, включён в трёх «Leveling … Quests»): квест, в невыполненном условии которого
+  есть Uber NPC (имя из `npcs.json` начинается с «Uber»), не берётся у квестодателя и не выбирается в работу, а уже
+  взятый — отменяется (`QuestModule.cancelMarked`, по одному, лог «Квест N отменяю — в нём Uber NPC (…)»). Корабли стартеров
+  Uber NPC не тянут.
   `highLevelFirst` (выбор пользователя 2026-11-25): у квестодателя предложения читаются и берутся от самого высокого требуемого
   уровня (`Offer.minLevel`, не выше уровня пилота) — места под миссии занимают квесты последнего уровня; из взятых внутри типа
   первым — квест более высокого уровня (уровень — из предложения, иначе `QuestCatalog`).
@@ -517,7 +521,7 @@ LCB-10 по 3 000 при «меньше 1 000» кончались за мину
 **Только добавления и настройки, по умолчанию выключенные** (у аккаунтов не на прокачке поведение прежнее):
 `ConfigStore` (вторая закрытая папка), окно конфигов (замок на ней), `Hangars.listJson/hangarJson`, `Shop.byLoot/purchase/refused`,
 строки запуска `LevelWatch` и пересадки в `OrbitMain`, логгер прокачки в `logback-app.xml`; модуль квестов — `types: STARTER`,
-`do: GIVER/VISITMAPS/SLOTBAR`, `starterFirst`, `typeOrder`, `easyFirst`, `oreAsLoot`, `ownMapsOnly`, `craft` (всё — только если
+`do: GIVER/VISITMAPS/SLOTBAR`, `starterFirst`, `avoidUber`, `typeOrder`, `easyFirst`, `oreAsLoot`, `ownMapsOnly`, `craft` (всё — только если
 указано в конфиге); `Safety.finishFirst` (только при `modules.finishFirst`); `BotRunner.requestShip` и вызов `Refiner` (без `modules.enrich.refine` ничего не делает); `CargoCare` и
 `BoxPicker` — правила с `refine`/`cargoWhenLow` (только в конфигах прокачки); `Enricher.low` (вынесенная проверка);
 `Actions.slotBarPut`, `WorldSnapshot.slotBars`, `Quests.VISIT_MAP_TYPE/PUT_ITEM_IN_SLOT_BAR` (новые данные, старые не меняются).

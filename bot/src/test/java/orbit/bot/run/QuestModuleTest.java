@@ -436,6 +436,37 @@ class QuestModuleTest {
         assertFalse(m.doable(active.get(122001)), "not taken either");
     }
 
+    @Test
+    void withAvoidUberAQuestOfUberNpcsIsCancelledAndNotTakenTheOthersStay() {
+        com.fasterxml.jackson.databind.node.ObjectNode q = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+        q.put("avoidUber", true);
+        int map = MapCatalog.bundled().byName("3-6").id();
+        Sim sim = new Sim(BotConfig.empty().withModuleSettings("quests", q), map, 10_000, 6_000);
+        take(sim, 122001, 2, 6, 35_000, "12"); // Protegit
+        take(sim, 130001, 2, 6, 20, "28"); // UberStreuner
+        QuestModule m = new QuestModule(sim.ctx, NpcMaps.shared(), orbit.world.maps.OreMaps.inMemory());
+        m.visited(sim.now);
+        sim.run(m::tick, 5_000);
+        assertTrue(sim.sent.stream().anyMatch(p -> p instanceof orbit.protocol.gen.QuestCancelRequest r && r.questId == 130001),
+                "the Uber one cancelled");
+        assertTrue(sim.sent.stream().noneMatch(p -> p instanceof orbit.protocol.gen.QuestCancelRequest r && r.questId == 122001));
+        var active = sim.world.snapshot(sim.now).quests().active();
+        assertFalse(m.doable(active.get(130001)), "nor taken again");
+        assertTrue(m.doable(active.get(122001)));
+        assertEquals("uberstreuner", QuestModule.uberOf(active.get(130001)));
+    }
+
+    @Test
+    void withoutTheSettingUberQuestsStayAsBefore() {
+        int map = MapCatalog.bundled().byName("3-6").id();
+        Sim sim = new Sim(BotConfig.empty(), map, 10_000, 6_000);
+        take(sim, 130001, 2, 6, 20, "28");
+        QuestModule m = new QuestModule(sim.ctx, NpcMaps.shared(), orbit.world.maps.OreMaps.inMemory());
+        m.visited(sim.now);
+        sim.run(m::tick, 3_000);
+        assertTrue(sim.sent.stream().noneMatch(p -> p instanceof orbit.protocol.gen.QuestCancelRequest));
+    }
+
     /** A kill condition bound to maps by a sub-condition «on these maps», as 117079 on ru1 (2026-11-12). */
     static void takeOnMaps(Sim sim, int id, int npc, double target, int... maps) {
         QuestDefinitionModule d = QuestGiverVisitTest.Giver.definition(id);

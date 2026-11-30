@@ -833,7 +833,21 @@ public final class QuestModule implements BotModule {
         if (now < nextCancelAt) {
             return;
         }
+        java.util.Map<Integer, String> why = new java.util.LinkedHashMap<>();
         for (int id : ids("cancel")) {
+            why.put(id, "отмечен «Отменить»");
+        }
+        if (avoidUber()) {
+            // taken before the rule (or by hand): Uber NPCs are not for the starters' ships (user's choice 2026-11-30)
+            q.active().values().forEach(x -> {
+                String uber = uberOf(x);
+                if (uber != null) {
+                    why.putIfAbsent(x.id(), "в нём Uber NPC (" + uber + ")");
+                }
+            });
+        }
+        for (java.util.Map.Entry<Integer, String> e : why.entrySet()) {
+            int id = e.getKey();
             if (!q.active().containsKey(id)) {
                 continue;
             }
@@ -841,7 +855,7 @@ public final class QuestModule implements BotModule {
             if (asked != null && now - asked < 30_000_000_000L) {
                 continue;
             }
-            log.info("Квест {} отменяю — отмечен «Отменить»", id);
+            log.info("Квест {} отменяю — {}", id, e.getValue());
             ctx.actions().questCancel(id);
             cancelAskedAt.put(id, now);
             nextCancelAt = now + ctx.pause(2_000, 4_000);
@@ -897,7 +911,7 @@ public final class QuestModule implements BotModule {
         // marked First go first, in the list's order; then by type, then by number; Skip/Cancel never
         List<Integer> first = ids("first");
         List<Quests.Quest> quests = w.quests().active().values().stream()
-                .filter(x -> !left(x.id()) && !setAside.contains(x.id()))
+                .filter(x -> !left(x.id()) && !uberLeft(x) && !setAside.contains(x.id()))
                 .sorted(Comparator.<Quests.Quest>comparingInt(x -> first.contains(x.id()) ? first.indexOf(x.id()) : first.size())
                         // «starterFirst» (the leveling configs): the tutorial chain before all else — its rewards are the
                         // first equipment; off by default
@@ -1557,7 +1571,7 @@ public final class QuestModule implements BotModule {
 
     /** A quest the bot can do: each of its open required conditions is one it does, or a limit it keeps. */
     public boolean doable(Quests.Quest quest) {
-        if (left(quest.id())) {
+        if (left(quest.id()) || uberLeft(quest)) {
             return false;
         }
         WorldSnapshot w = ctx.world().get();
@@ -1903,6 +1917,34 @@ public final class QuestModule implements BotModule {
     /** {@code starterFirst}: the starter quests before every other ({@code false} by default). */
     boolean starterFirst() {
         return settings().path("starterFirst").asBoolean(false);
+    }
+
+    /** {@code avoidUber} (the leveling configs, user's choice 2026-11-30): quests with Uber NPCs neither taken nor kept. */
+    boolean avoidUber() {
+        return settings().path("avoidUber").asBoolean(false);
+    }
+
+    /**
+     * The first Uber NPC an open condition of the quest asks for ({@link QuestTargets#wanted} names start «uber»), or
+     * {@code null} when none.
+     */
+    public static String uberOf(Quests.Quest quest) {
+        for (Quests.Condition c : quest.leaves()) {
+            if (c.completed()) {
+                continue;
+            }
+            for (String n : QuestTargets.wanted(c)) {
+                if (n.startsWith("uber")) {
+                    return n;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Left alone for its Uber NPCs ({@link #avoidUber}). */
+    private boolean uberLeft(Quests.Quest quest) {
+        return avoidUber() && uberOf(quest) != null;
     }
 
     private JsonNode settings() {
