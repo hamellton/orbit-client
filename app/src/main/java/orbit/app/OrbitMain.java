@@ -1554,6 +1554,7 @@ public final class OrbitMain {
         java.util.concurrent.atomic.AtomicBoolean stopRequested = new java.util.concurrent.atomic.AtomicBoolean();
         java.util.concurrent.atomic.AtomicBoolean commanded = new java.util.concurrent.atomic.AtomicBoolean();
         java.util.concurrent.atomic.AtomicBoolean connectionEnded = new java.util.concurrent.atomic.AtomicBoolean();
+        orbit.bot.run.BehemothBreaks breaks = orbit.bot.run.BehemothBreaks.of(watch, runner);
         CountDownLatch done = new CountDownLatch(1);
         long until = untilMillis;
         java.util.Map<String, String> logContext = org.slf4j.MDC.getCopyOfContextMap();
@@ -1602,6 +1603,8 @@ public final class OrbitMain {
                         if (watch.poll()) {
                             runner.configChanged();
                         }
+                        // another config while the behemoth is waited for, when its config names one (docs/BLACKLIGHT.md)
+                        breaks.tick();
                         // the account's ships changed in the account window while it runs (live 2026-11-16: the
                         // Skylab's ship set on a running account, the bot never switched): taken at once
                         long stamp = accountsStamp();

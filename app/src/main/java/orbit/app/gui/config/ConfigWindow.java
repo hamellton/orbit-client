@@ -99,7 +99,7 @@ public final class ConfigWindow {
         sections.add(new SafetySection());
         sections.add(new ZonesSection(maps));
         sections.add(new CubikonSection());
-        sections.add(new BehemothSection());
+        sections.add(new BehemothSection(this::configNames));
         sections.add(new PalladiumSection());
         sections.add(new QuestsSection());
         sections.add(new GateSection());

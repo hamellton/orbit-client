@@ -2262,6 +2262,23 @@ public final class BehemothModule implements BotModule {
         return best;
     }
 
+    /**
+     * When the soonest behemoth of the config's maps is due (wall ms), or 0 when any of them is not known — read only, for
+     * the breaks on another config while waiting ({@code orbit.bot.run.BehemothBreaks}).
+     */
+    public long soonestDue() {
+        long wall = wallMs();
+        long soonest = Long.MAX_VALUE;
+        for (int m : maps(settings())) {
+            long due = dueAt(m, wall);
+            if (due <= 0) {
+                return 0;
+            }
+            soonest = Math.min(soonest, due);
+        }
+        return soonest == Long.MAX_VALUE ? 0 : soonest;
+    }
+
     /** Unseen respawns a timer is rolled over at most (the reference bot's the reference bot: 3), then it is unknown. */
     static final int MAX_UNWATCHED = 3;
 

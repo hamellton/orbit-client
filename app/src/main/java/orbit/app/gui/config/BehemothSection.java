@@ -58,6 +58,9 @@ final class BehemothSection implements Section {
     private final JSpinner closeKeep = Form.number(300, 4_000, 100);
     private final JSpinner respawnSec = Form.number(0, 3_600, 5);
     private final JCheckBox waitFirst = new JCheckBox("Пока таймеров нет — ждать на первой карте, пока не придёт бегемот (до 17 мин)");
+    /** {@code breakConfig}: another config while the behemoth is waited for (BehemothBreaks); empty = none. */
+    private final JComboBox<String> breakConfig = new JComboBox<>();
+    private final java.util.function.Supplier<java.util.List<String>> configNames;
     private final JCheckBox waitUnknown = new JCheckBox("Время карты неизвестно — ждать на ней, пока не придёт бегемот (до 17 мин)");
     private final JCheckBox relearnTimers = new JCheckBox("Тайминги сбились (бегемота долго нет) — забыть и выучить заново:"
             + " на каждой карте ждать до появления");
@@ -113,6 +116,35 @@ final class BehemothSection implements Section {
     private final JComponent view;
 
     BehemothSection() {
+        this(java.util.List::of);
+    }
+
+    /** @param configNames the configs to choose the one run while the behemoth is waited for */
+    BehemothSection(java.util.function.Supplier<java.util.List<String>> configNames) {
+        this.configNames = configNames;
+        breakConfig.setEditable(true);
+        breakConfig.addPopupMenuListener(new javax.swing.event.PopupMenuListener() {
+            @Override
+            public void popupMenuWillBecomeVisible(javax.swing.event.PopupMenuEvent e) {
+                Object was = breakConfig.getEditor().getItem();
+                breakConfig.removeAllItems();
+                breakConfig.addItem("");
+                BehemothSection.this.configNames.get().forEach(breakConfig::addItem);
+                breakConfig.setSelectedItem(was);
+            }
+
+            @Override
+            public void popupMenuWillBecomeInvisible(javax.swing.event.PopupMenuEvent e) {
+            }
+
+            @Override
+            public void popupMenuCanceled(javax.swing.event.PopupMenuEvent e) {
+            }
+        });
+        breakConfig.setToolTipText("<html>Пока бегемот не скоро (время известно, до него 6 мин и больше, боя нет) — работать по"
+                + " этому конфигу,<br>например инвоки на той же карте. За 4 мин до бегемота — назад, если бой не идёт,"
+                + " за 2 мин — назад в любом случае.<br>Время бегемота неизвестно — ждать его, как без этой настройки."
+                + " Пусто — не переключаться.</html>");
         collect.addActionListener(e -> sync());
         emp.addActionListener(e -> sync());
         ish.addActionListener(e -> sync());
@@ -227,6 +259,7 @@ final class BehemothSection implements Section {
                 .row("", onTime)
                 .row("", waitFirst)
                 .row("", waitUnknown)
+                .row("Пока ждём бегемота — конфиг", breakConfig)
                 .row("", relearnTimers)
                 .row("Без бегемота столько минут — учить заново", relearnMinutes)
                 .row("", followTrain)
@@ -444,6 +477,7 @@ final class BehemothSection implements Section {
         locatorList.setSelected(m.path("locatorList").asBoolean(false));
         waitFirst.setSelected(m.path("waitFirst").asBoolean(false));
         waitUnknown.setSelected(m.path("waitUnknown").asBoolean(false));
+        breakConfig.setSelectedItem(m.path("breakConfig").asText(""));
         relearnTimers.setSelected(m.path("relearnTimers").asBoolean(false));
         Form.set(relearnMinutes, m.path("relearnMinutes").asInt(20));
         relearnMinutes.setEnabled(relearnTimers.isSelected());
@@ -560,6 +594,8 @@ final class BehemothSection implements Section {
         m.put("locatorList", locatorList.isSelected());
         m.put("waitFirst", waitFirst.isSelected());
         m.put("waitUnknown", waitUnknown.isSelected());
+        Object other = breakConfig.isEditable() ? breakConfig.getEditor().getItem() : breakConfig.getSelectedItem();
+        m.put("breakConfig", other == null ? "" : other.toString().trim());
         m.put("relearnTimers", relearnTimers.isSelected());
         m.put("relearnMinutes", Form.intOf(relearnMinutes));
         m.put("powersForBehemoth", powers.isSelected());
