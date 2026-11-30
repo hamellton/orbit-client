@@ -117,6 +117,10 @@ final class GateSection implements Section {
     private final JSpinner[] railY = {Form.percent(), Form.percent()};
     private final JSpinner[] railRadius = {Form.number(100, 10_000, 100), Form.number(100, 10_000, 100)};
     private final JComboBox<String> trinityDifficulty = new JComboBox<>(DIFFICULTY);
+    private final JCheckBox trinityUpgrade = new JCheckBox("Улучшать модуль ОС призмами");
+    private final JCheckBox trinitySkip = new JCheckBox("Ускорять улучшение модуля за ксиралит");
+    private final ItemBox trinityLaser = new ItemBox(orbit.config.ItemCatalog.LASERS, true);
+    private final JComboBox<String> trinityLaserFrom = new JComboBox<>(new String[] {"I", "II", "III", "IV", "V"});
 
     private final JComponent view;
 
@@ -160,6 +164,10 @@ final class GateSection implements Section {
         boxRadius.setToolTipText("AstraBot «collectBoxRadius»: между волнами собирать ящики в этом радиусе от корабля");
         trinityAttribute.setToolTipText("AstraBot TRINITY «attributeType»: Hellfire (атрибут 1) или Genome (атрибут 2)");
         trinityDifficulty.setToolTipText("AstraBot TRINITY «difficulty»: номер карты I–V; выше открытой — берётся открытая; «наивысшая открытая» — сколько открыл модуль ОС");
+        trinityLaser.setToolTipText("Лазерные патроны для всех NPC арены Trinity поверх таблицы NPC, RSB и SAB; не выбраны — как в остальном конфиге");
+        trinityLaserFrom.setToolTipText("С какой сложности арены стрелять выбранными патронами; ниже — патроны конфига");
+        trinityUpgrade.setToolTipText("До входа в Trinity улучшать модуль ОС (Orbital Sweeper) за квантовые призмы — от него качество пушек");
+        trinitySkip.setToolTipText("Пока модуль улучшается — ускорять за ксиралит; уридием бот не платит никогда");
 
         for (int i = 0; i < FORMATION_NPCS.size(); i++) {
             npcFormation.add(new ItemBox(orbit.config.ItemCatalog.FORMATIONS, true));
@@ -285,6 +293,10 @@ final class GateSection implements Section {
                 .section("Trinity Trials")
                 .row("Атрибут", trinityAttribute)
                 .row("Сложность", trinityDifficulty)
+                .row("Патроны на арене", trinityLaser)
+                .row("…со сложности", trinityLaserFrom)
+                .row("", trinityUpgrade)
+                .row("", trinitySkip)
                 .section("Формации по NPC во вратах (как AstraBot)")
                 .note("Не выбрана — формация боя из конфига. На последнем этапе — формация конца врат.");
         for (int i = 0; i < FORMATION_NPCS.size(); i++) {
@@ -436,6 +448,11 @@ final class GateSection implements Section {
         Form.set(chrominWait, m.path("chromin").path("waitSec").asInt(10));
         trinityAttribute.setSelectedIndex(m.path("trinityAttribute").asInt(1) == 2 ? 1 : 0);
         trinityDifficulty.setSelectedIndex(Math.max(0, Math.min(5, m.path("trinityDifficulty").asInt(1))));
+        String tl = m.path("trinityHardLaser").asText("");
+        trinityLaser.set(tl.isBlank() ? null : tl);
+        trinityLaserFrom.setSelectedIndex(Math.max(0, Math.min(4, m.path("trinityHardFrom").asInt(2) - 1)));
+        trinityUpgrade.setSelected(m.path("trinityUpgrade").asBoolean(true));
+        trinitySkip.setSelected(m.path("trinitySkip").asBoolean(true));
         fightModeInGate.setSelected(m.path("fightModeInGate").asBoolean(true));
         JsonNode fn = m.path("fast");
         fast.setSelected(fn.path("enabled").asBoolean(false));
@@ -543,6 +560,10 @@ final class GateSection implements Section {
         ch.put("waitSec", Form.intOf(chrominWait));
         m.put("trinityAttribute", trinityAttribute.getSelectedIndex() + 1);
         m.put("trinityDifficulty", trinityDifficulty.getSelectedIndex());
+        m.put("trinityHardLaser", trinityLaser.get() != null ? trinityLaser.get() : "");
+        m.put("trinityHardFrom", trinityLaserFrom.getSelectedIndex() + 1);
+        m.put("trinityUpgrade", trinityUpgrade.isSelected());
+        m.put("trinitySkip", trinitySkip.isSelected());
         m.put("fightModeInGate", fightModeInGate.isSelected());
         ObjectNode fn = m.putObject("fast");
         fn.put("enabled", fast.isSelected());
