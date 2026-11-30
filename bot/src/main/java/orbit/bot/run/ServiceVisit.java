@@ -540,7 +540,7 @@ public final class ServiceVisit {
         try {
             java.nio.file.Path dir = java.nio.file.Path.of("local", "debug");
             java.nio.file.Files.createDirectories(dir);
-            String clean = r.page().replaceAll("(?i)(dosid|sid|sessionid|session|reloadtoken|token|auth)([\"'=:\\s]+)[A-Za-z0-9%._\\-]{6,}",
+            String clean = r.page().replaceAll("(?i)(name=\"reloadToken\"\\s+value=\")[^\"]*", "$1…").replaceAll("(?i)(dosid|sid|sessionid|session|reloadtoken|token|auth)([\"'=:\\s]+)[A-Za-z0-9%._\\-]{6,}",
                     "$1$2…");
             java.nio.file.Path f = dir.resolve("skylab-refused-" + java.time.LocalDateTime.now().format(
                     java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + ".html");

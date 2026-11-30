@@ -50,4 +50,29 @@ class SkylabTest {
         assertEquals(8, i.ores().size(), i.ores().toString());
         assertTrue(i.ores().stream().allMatch(o -> o.amount() >= 0 && o.capacity() > 0), i.ores().toString());
     }
+
+    @Test
+    void theReportOfATransportTellsTimesAnswerStockAndUridium() {
+        Skylab.Info before = new Skylab.Info(java.util.List.of(), java.util.List.of(new Skylab.Ore("promerium", 62_122, 99_870)),
+                false, java.util.Map.of(), 0);
+        Skylab.Info after = new Skylab.Info(java.util.List.of(), java.util.List.of(new Skylab.Ore("promerium", 54_131, 99_870)),
+                false, java.util.Map.of(), 0);
+        HttpSession.Response sent = new HttpSession.Response(200,
+                java.net.URI.create("https://ex.example/indexInternal.es?action=internalSkylab"), java.util.Map.of(), "");
+        String r = Skylab.report(java.util.Map.of("promerium", 7_991L), true, 420, 3, 610, 17_000, sent, before, after,
+                1_000_000, 998_750);
+        assertEquals("{promerium=7991} срочно; чтение страницы 420 мс, до отправки 3 мс, отправка 610 мс; с прошлого заказа 17 с;"
+                + " ответ HTTP 200 /indexInternal.es?action=internalSkylab; транспорт в пути нет → нет;"
+                + " склад promerium 62122 → 54131; уридий 1000000 → 998750", r);
+        assertTrue(Skylab.report(java.util.Map.of(), false, 1, 1, 1, -1, sent, before, after, -1, -1)
+                .contains("с прошлого заказа — (первый с запуска)"));
+    }
+
+    @Test
+    void theUridiumAndTheCutTokens() {
+        assertEquals(1_525_699, Skylab.uridium("User.Parameters = {\"balance\":{\"uridium\":1525699,\"credits\":1};"));
+        assertEquals(-1, Skylab.uridium("<html></html>"));
+        String c = Skylab.clean("<input type=\"hidden\" name=\"reloadToken\" value=\"abcdef0123456789\">");
+        assertFalse(c.contains("abcdef0123456789"), c);
+    }
 }

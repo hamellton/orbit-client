@@ -52,8 +52,16 @@ public final class Skylab {
     private static final String MAXIMAL = "id=\"view_%s_maximal\">[\\s\\S]*?maximal_number[^\"]*\">\\s*([\\d,.\\s]+?)\\s*<";
     private static final Pattern ROBOTS = Pattern.compile("(\\w+)_skylabPendingRobots.>(\\d+)<");
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(Skylab.class);
+
+    /** The last transport sent per site (origin → wall ms), for «since the last order» in the report. */
+    private static final Map<String, Long> LAST_SENT = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Pattern URIDIUM = Pattern.compile("\"balance\":\\{\"uridium\":(\\d+)");
+
     private final HttpSession http;
     private final String origin;
+    /** Where the site's answer to each transport is kept ({@code null}: not kept). */
+    private java.nio.file.Path keepDir;
 
     public Skylab(HttpSession http, String origin) {
         this.http = http;
@@ -86,9 +94,17 @@ public final class Skylab {
      *
      * @return the page after the request
      */
+    /** Keeps the site's answer to each transport sent (taken and refused alike) in this folder, tokens cut out. */
+    public Skylab keepAnswersIn(java.nio.file.Path dir) {
+        this.keepDir = dir;
+        return this;
+    }
+
     public Info transport(Map<String, Long> amounts, boolean fast) throws IOException {
         String page = origin + "/indexInternal.es?action=internalSkylab";
+        long readAt = System.currentTimeMillis();
         HttpSession.Response r = http.get(page, origin + "/indexInternal.es?action=internalStart");
+        long readMs = System.currentTimeMillis() - readAt;
         Matcher t = TOKEN.matcher(r.body());
         if (!t.find()) {
             throw new IOException("Skylab: на странице нет токена формы");
@@ -105,22 +121,99 @@ public final class Skylab {
         for (String ore : TRANSPORT_ORES) {
             form.put("count_" + ore, String.valueOf(Math.max(0, amounts.getOrDefault(ore, 0L))));
         }
+        long postAt = System.currentTimeMillis();
+        Long last = LAST_SENT.put(origin, postAt);
         HttpSession.Response sent = http.postForm(origin + "/indexInternal.es", form, page);
+        long postMs = System.currentTimeMillis() - postAt;
         if (sent.status() >= 400) {
             throw new IOException("Skylab: HTTP " + sent.status() + " на отправку");
         }
         Info before = parse(r.body(), System.currentTimeMillis());
-        Info after = parse(http.get(page, page).body(), System.currentTimeMillis());
+        String afterBody = http.get(page, page).body();
+        Info after = parse(afterBody, System.currentTimeMillis());
         // the quick one lands at once, no transport on its way after it (live 2026-11-16 on gb2: 2 997 promerium came,
         // the visit took it for a refusal): taken when the ore left the storage
         boolean left = amounts.entrySet().stream().anyMatch(e -> e.getValue() > 0 && before.ore(e.getKey()) != null
                 && after.ore(e.getKey()) != null && after.ore(e.getKey()).amount() < before.ore(e.getKey()).amount());
-        if (!after.transporting() && !left) {
+        String report = report(amounts, fast, readMs, postAt - readAt - readMs, postMs, last == null ? -1 : postAt - last,
+                sent, before, after, uridium(r.body()), uridium(afterBody));
+        boolean taken = after.transporting() || left;
+        log.info("Skylab: заказ {} — {}", taken ? "принят" : "НЕ принят", report);
+        if (taken) { // a refused one's answer is kept by its caller (skylab-refused-*)
+            keep("sent", sent.body());
+        }
+        if (!taken) {
             String why = siteMessage(sent.body());
             throw new Refused("Skylab: после отправки транспорт не в пути — сайт не принял (" + amounts + ")"
                     + (why.isEmpty() ? "" : "; сайт: «" + why + "»"), sent.body());
         }
         return after;
+    }
+
+    /**
+     * One line on a transport sent, to tell the taken ones from the refused (2026-12-01: the site refused quick ones
+     * silently, with no word on the page): the times of the page read and the order, since the last order, the answer
+     * (status, the page it ended on after redirects), the transport and the stock before and after, the uridium.
+     */
+    static String report(Map<String, Long> amounts, boolean fast, long readMs, long thinkMs, long postMs, long sinceLastMs,
+                         HttpSession.Response sent, Info before, Info after, long uriBefore, long uriAfter) {
+        StringBuilder b = new StringBuilder();
+        b.append(amounts).append(fast ? " срочно" : " обычно");
+        b.append("; чтение страницы ").append(readMs).append(" мс, до отправки ").append(thinkMs).append(" мс, отправка ")
+                .append(postMs).append(" мс");
+        b.append("; с прошлого заказа ").append(sinceLastMs < 0 ? "— (первый с запуска)" : sinceLastMs / 1000 + " с");
+        String path = sent.url() == null ? "?" : sent.url().getRawPath()
+                + (sent.url().getRawQuery() == null ? "" : "?" + sent.url().getRawQuery());
+        b.append("; ответ HTTP ").append(sent.status()).append(" ").append(path);
+        b.append("; транспорт в пути ").append(before.transporting() ? "да" : "нет").append(" → ")
+                .append(after.transporting() ? "да" : "нет");
+        amounts.forEach((ore, n) -> {
+            if (n > 0) {
+                Ore o0 = before.ore(ore);
+                Ore o1 = after.ore(ore);
+                b.append("; склад ").append(ore).append(" ").append(o0 == null ? "?" : o0.amount()).append(" → ")
+                        .append(o1 == null ? "?" : o1.amount());
+            }
+        });
+        b.append("; уридий ").append(uriBefore < 0 ? "?" : uriBefore).append(" → ").append(uriAfter < 0 ? "?" : uriAfter);
+        return b.toString();
+    }
+
+    /** The account's uridium in the page's {@code User.Parameters}, {@code -1} when not found. */
+    static long uridium(String body) {
+        Matcher m = body == null ? null : URIDIUM.matcher(body);
+        return m != null && m.find() ? Long.parseLong(m.group(1)) : -1;
+    }
+
+    /** The page with its tokens cut out (form tokens, sessions), for keeping on disk. */
+    public static String clean(String page) {
+        return page.replaceAll("(?i)(name=\"reloadToken\"\\s+value=\")[^\"]*", "$1…")
+                .replaceAll("(?i)(dosid|sid|sessionid|session|reloadtoken|token|auth)([\"'=:\\s]+)[A-Za-z0-9%._\\-]{6,}",
+                        "$1$2…");
+    }
+
+    /** How many answers of taken transports are kept. */
+    static final int KEEP_ANSWERS = 30;
+
+    private void keep(String kind, String body) {
+        if (keepDir == null || body == null) {
+            return;
+        }
+        try {
+            java.nio.file.Files.createDirectories(keepDir);
+            java.nio.file.Path f = keepDir.resolve("skylab-" + kind + "-" + java.time.LocalDateTime.now().format(
+                    java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + ".html");
+            java.nio.file.Files.writeString(f, clean(body));
+            try (var files = java.nio.file.Files.list(keepDir)) { // the last KEEP_ANSWERS only
+                List<java.nio.file.Path> old = files.filter(x -> x.getFileName().toString().startsWith("skylab-" + kind + "-"))
+                        .sorted().toList();
+                for (int i = 0; i < old.size() - KEEP_ANSWERS; i++) {
+                    java.nio.file.Files.deleteIfExists(old.get(i));
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            // kept for comparing only: the log has the report
+        }
     }
 
     /** A transport the site did not take; {@code page} its answer to the request. */
