@@ -656,6 +656,63 @@ class QuestModuleTest {
     }
 
     @Test
+    void refiningThatDoesNotCountForALootNamedOreIsDroppedAndStaysDroppedOverARelogin() {
+        // st2's 108011 «collect resource_ore_promerium 20» (2026-11-30): the server does not count refined promerium
+        com.fasterxml.jackson.databind.node.ObjectNode q = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+        q.put("oreAsLoot", true);
+        Sim sim = new Sim(BotConfig.empty().withModuleSettings("quests", q), MapCatalog.bundled().byName("1-2").id(),
+                10_000, 6_000);
+        orbit.protocol.gen.AttributeOreCountUpdateCommand o = new orbit.protocol.gen.AttributeOreCountUpdateCommand();
+        o.oreCountList = List.of(CargoCareTest.ore(4, 30), CargoCareTest.ore(5, 30), CargoCareTest.ore(3, 5));
+        sim.world.apply(o, sim.now);
+        take(sim, 808, 2, orbit.world.Quests.COLLECT_LOOT, 20, "resource_ore_promerium");
+        QuestModule m = new QuestModule(sim.ctx, NpcMaps.shared(), orbit.world.maps.OreMaps.inMemory());
+        m.visited(sim.now);
+        sim.run(m::tick, 1_000);
+        assertEquals(1, promerium(sim), m.status());
+        // refined: the ingredients gone, promerium aboard, the counter still 0
+        o = new orbit.protocol.gen.AttributeOreCountUpdateCommand();
+        o.oreCountList = List.of(CargoCareTest.ore(4, 0), CargoCareTest.ore(5, 0), CargoCareTest.ore(3, 0),
+                CargoCareTest.ore(6, 3));
+        sim.world.apply(o, sim.now);
+        sim.run(m::tick, 30_000);
+        // a relogin: a new module, the account's session goes on; the ingredients aboard again
+        o = new orbit.protocol.gen.AttributeOreCountUpdateCommand();
+        o.oreCountList = List.of(CargoCareTest.ore(4, 30), CargoCareTest.ore(5, 30), CargoCareTest.ore(3, 5));
+        sim.world.apply(o, sim.now);
+        QuestModule again = new QuestModule(sim.ctx, NpcMaps.shared(), orbit.world.maps.OreMaps.inMemory());
+        again.visited(sim.now);
+        sim.run(again::tick, 10_000);
+        assertEquals(1, promerium(sim), "refining is not tried again: " + again.status());
+    }
+
+    @Test
+    void aQuestSetAsideStaysAsideOverARelogin() {
+        // ste3's «Космические бродяги» (2026-11-30): set aside after 30 min, taken up again after every relogin
+        com.fasterxml.jackson.databind.node.ObjectNode q = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+        q.put("stuckMinutes", 1);
+        int map = MapCatalog.bundled().byName("3-6").id();
+        Sim sim = new Sim(BotConfig.empty().withModuleSettings("quests", q), map, 10_000, 6_000);
+        take(sim, 122001, 2, 6, 35_000, "12");
+        take(sim, 122002, 2, 6, 35_000, "12");
+        QuestModule m = new QuestModule(sim.ctx, NpcMaps.shared(), orbit.world.maps.OreMaps.inMemory());
+        m.visited(sim.now);
+        sim.run(m::tick, 1_000);
+        sim.run(m::tick, 65_000);
+        assertTrue(sim.ctx.stats().questsAside.contains(122001), m.status());
+        QuestModule again = new QuestModule(sim.ctx, NpcMaps.shared(), orbit.world.maps.OreMaps.inMemory());
+        again.visited(sim.now);
+        sim.run(again::tick, 1_000);
+        String title = orbit.world.QuestTitles.of(122002);
+        assertTrue(again.status().contains(title), "the set-aside one waits: " + again.status());
+    }
+
+    static long promerium(Sim sim) {
+        return sim.sent.stream().filter(p -> p instanceof orbit.protocol.gen.LabRefinementRequest r
+                && r.toProduce.oreType.typeValue == 6).count();
+    }
+
+    @Test
     void killsBoundToAMapAreDoneOnlyThere() {
         // Saimon live on x-3 and x-4; the ship is on 3-4, but the quest counts them on 3-3 only
         int map34 = MapCatalog.bundled().byName("3-4").id();

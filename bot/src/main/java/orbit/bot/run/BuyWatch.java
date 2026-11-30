@@ -140,6 +140,9 @@ final class BuyWatch {
         com.fasterxml.jackson.databind.JsonNode l = n.path(item);
         long keep = l.path("keepCredits").asLong(0);
         double credits = credits(w);
+        if (keep > 0 && credits < 0) {
+            return "баланс кредитов неизвестен";
+        }
         if (keep > 0 && credits < keep) {
             return "кредитов " + orbit.world.Num.group(credits) + " — покупаю, когда будет от " + orbit.world.Num.group(keep);
         }
@@ -363,7 +366,7 @@ final class BuyWatch {
                 log.warn("Бустер {}: продаётся не за уридий — не покупаю", code);
                 return;
             }
-            if (uridium <= 0) {
+            if (uridium < 0) {
                 log.warn("Бустер {}: баланс уридия неизвестен — не покупаю", code);
                 return;
             }
@@ -390,12 +393,19 @@ final class BuyWatch {
     private volatile double gameCreditsThen = -1;
     private volatile double gameUridiumThen = -1;
 
+    /** The balance, -1 while the hero is not known yet (no login figures): a zero then means nothing. */
     private double credits(WorldSnapshot w) {
+        if (w.hero().id() == 0) {
+            return -1;
+        }
         double game = w.hero().credits();
         return shopCredits >= 0 && game == gameCreditsThen ? shopCredits : game;
     }
 
     private double uridium(WorldSnapshot w) {
+        if (w.hero().id() == 0) {
+            return -1;
+        }
         double game = w.hero().uridium();
         return shopUridium >= 0 && game == gameUridiumThen ? shopUridium : game;
     }
@@ -503,8 +513,13 @@ final class BuyWatch {
             double balance = o.uridium() ? uridium : credits;
             double keep = o.uridium() ? b.keepUridium() : b.keepCredits();
             String currency = o.uridium() ? "уридия" : "кредитов";
-            if (balance <= 0) {
+            if (balance < 0) {
                 log.warn("{}: баланс {} неизвестен — не покупаю", name, currency);
+                return;
+            }
+            if (balance == 0) {
+                // a known zero is not «unknown» (live 2026-11-30, ste3 spent its last credits on LCB-10)
+                log.warn("{}: {} нет (0) — не покупаю", name, currency);
                 return;
             }
             double spendable = balance - keep;
