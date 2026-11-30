@@ -173,6 +173,15 @@ public final class Stats {
      * 2026-11-12: 5-2 → 5-4, twice under fire). Kept for the run, the account's whole stay.
      */
     public final java.util.Set<String> closedPortals = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /**
+     * Quests the quest module set aside for the session (no progress, kills not counted). Kept here, not in the module: a
+     * relogin for the equipment makes a new module, and the set-aside boss quest was taken up again at once (live
+     * 2026-11-30: ste3's «Космические бродяги» 36 times over the night, 30 min each).
+     */
+    public final java.util.Set<Integer> questsAside = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** Quest conditions refining in the hold / the Skylab's ore did not count for (the quest module's verdicts). */
+    public final java.util.Set<Integer> refineNoCount = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    public final java.util.Set<Integer> skylabNoCount = java.util.concurrent.ConcurrentHashMap.newKeySet();
     /** Cubikons that died while the bot was shooting at them. */
     public final AtomicInteger cubesKilled = new AtomicInteger();
     /**

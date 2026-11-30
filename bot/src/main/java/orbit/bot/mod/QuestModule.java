@@ -165,6 +165,9 @@ public final class QuestModule implements BotModule {
         this.npcMaps = npcMaps;
         this.oreMaps = oreMaps;
         this.passes = new PassCare(ctx);
+        this.setAside = ctx.stats() != null ? ctx.stats().questsAside : new java.util.HashSet<>();
+        this.refineNoCount = ctx.stats() != null ? ctx.stats().refineNoCount : new java.util.HashSet<>();
+        this.skylabNoCount = ctx.stats() != null ? ctx.stats().skylabNoCount : new java.util.HashSet<>();
     }
 
     /** Tests: as if the giver was just visited. */
@@ -271,6 +274,7 @@ public final class QuestModule implements BotModule {
             visitedAt = now;
         }
         cancelMarked(q, now);
+        checkWay(q, now);
         if (!busy()) {
             passes.tick(w, settings(), this::doable); // not in the middle of a fight
         }
@@ -338,7 +342,6 @@ public final class QuestModule implements BotModule {
         if (work.kind() != Kind.SKYLAB && !ctx.stats().questOres.get().isEmpty()) {
             ctx.stats().questOres.set(Map.of());
         }
-        checkWay(w, c, now);
         switch (work.kind()) {
             case KILL, DAMAGE, SALVAGE, BOX, ORE -> {
                 if (notFound(w, now) || noCount(w, c) || killsNotCounted(c)) {
@@ -366,9 +369,9 @@ public final class QuestModule implements BotModule {
                             QuestTexts.ore(oldOre(work.ore())));
                     ctx.actions().labRefine(work.ore(), n);
                     refinedAt = now;
-                    if (work.ore() == QuestTargets.oreType(c.match(0))) {
-                        wayCheck = new double[] {c.id(), c.current(), -1};
-                        wayCheckAt = now;
+                    if (work.ore() == wantedOre(c)) {
+                        wayCheck = new double[] {c.id(), c.current(), -1, work.quest()};
+                        wayCheckAt = Math.max(1, now); // 0 is «not armed»
                     }
                 }
                 ctx.nav().tick();
@@ -380,7 +383,7 @@ public final class QuestModule implements BotModule {
                 ctx.stats().questOres.set(left > 0 && room > 0 ? Map.of(work.ore(), Math.min(left, room)) : Map.of());
                 double aboardNow = w.inventory().ores().getOrDefault(work.ore(), 0.0);
                 if (wayCheck == null || (int) wayCheck[0] != c.id()) {
-                    wayCheck = new double[] {c.id(), c.current(), aboardNow};
+                    wayCheck = new double[] {c.id(), c.current(), aboardNow, work.quest()};
                     wayCheckAt = 0; // armed when the ore lands
                 } else if (wayCheckAt == 0 && aboardNow > wayCheck[2]) {
                     wayCheckAt = now;
@@ -468,23 +471,36 @@ public final class QuestModule implements BotModule {
         }
     }
 
-    /** A refining or Skylab ore a while ago and the counter where it was: that way does not count for the condition. */
-    private void checkWay(WorldSnapshot w, Quests.Condition c, long now) {
+    /**
+     * A refining or Skylab ore a while ago and the counter where it was: that way does not count for the condition. Looked
+     * at every tick, whatever the work is now (live 2026-11-30, st2: after the refining the work went to collecting raw ore
+     * elsewhere and the check, run only with the condition as the work, never came).
+     */
+    private void checkWay(Quests q, long now) {
         if (wayCheck == null || wayCheckAt == 0 || now - wayCheckAt < WAY_CHECK_NS) {
             return;
         }
         double[] k = wayCheck;
         wayCheck = null;
-        if ((int) k[0] != c.id() || c.current() > k[1]) {
+        int quest = (int) k[3];
+        Quests.Quest held = q.active().get(quest);
+        Quests.Condition c = held == null ? null
+                : held.all().stream().filter(x -> x.id() == (int) k[0]).findFirst().orElse(null);
+        if (c == null || c.current() > k[1]) {
             return;
         }
         boolean skylab = k[2] >= 0;
         (skylab ? skylabNoCount : refineNoCount).add(c.id());
-        log.warn("Квест {}: {} не засчитывается ({}) — {}", named(work.quest()),
+        log.warn("Квест {}: {} не засчитывается ({}) — {}", named(quest),
                 skylab ? "руда со Скайлаба" : "переработка в трюме", QuestTexts.condition(c),
                 skylab ? "перерабатываю сам" : "везу со Скайлаба, если включён");
-        work = null;
-        worker = null;
+        if (work != null && work.quest() == quest) {
+            if (worker != null) {
+                worker.pause();
+            }
+            work = null;
+            worker = null;
+        }
     }
 
     /** The quest's old ore number of an {@code OreTypeModule} one (for the ore's Russian name). */
@@ -751,8 +767,8 @@ public final class QuestModule implements BotModule {
     private long killFrom = -1;
     private double killAt;
     private int killQuest;
-    /** Quests set aside for this session (their kills did not count). */
-    private final Set<Integer> setAside = new java.util.HashSet<>();
+    /** Quests set aside for this session (their kills did not count): the account's, kept over a relogin. */
+    private final Set<Integer> setAside;
 
     /** Cargo boxes picked with no progress before a map counts as the wrong one. */
     public static final int CARGO_TRIES = 10;
@@ -906,12 +922,30 @@ public final class QuestModule implements BotModule {
         told = "";
     }
 
-    /** The next condition to work on: by type order, then the quest's id; the first open condition the bot can do. */
+    /**
+     * The next condition to work on: by type order, then the quest's id; the first open condition the bot can do. The
+     * quests set aside only when nothing else is left — the bot works on rather than waits with its slots full of them.
+     */
     Work choose(WorldSnapshot w) {
+        Work wk = choose(w, false);
+        if (wk != null || setAside.isEmpty()) {
+            return wk;
+        }
+        wk = choose(w, true);
+        if (wk != null && asideTold.add(wk.quest())) {
+            log.info("Квесты: кроме отложенных делать нечего — снова беру {}", orbit.world.QuestTitles.label(wk.quest()));
+        }
+        return wk;
+    }
+
+    /** Set-aside quests told as taken up again (once each). */
+    private final Set<Integer> asideTold = new java.util.HashSet<>();
+
+    private Work choose(WorldSnapshot w, boolean aside) {
         // marked First go first, in the list's order; then by type, then by number; Skip/Cancel never
         List<Integer> first = ids("first");
         List<Quests.Quest> quests = w.quests().active().values().stream()
-                .filter(x -> !left(x.id()) && !uberLeft(x) && !setAside.contains(x.id()))
+                .filter(x -> !left(x.id()) && !uberLeft(x) && setAside.contains(x.id()) == aside)
                 .sorted(Comparator.<Quests.Quest>comparingInt(x -> first.contains(x.id()) ? first.indexOf(x.id()) : first.size())
                         // «starterFirst» (the leveling configs): the tutorial chain before all else — its rewards are the
                         // first equipment; off by default
@@ -1358,8 +1392,9 @@ public final class QuestModule implements BotModule {
     }
 
     /** Conditions whose counter did not move on a refining in the hold, or on ore brought from the Skylab. */
-    private final Set<Integer> refineNoCount = new java.util.HashSet<>();
-    private final Set<Integer> skylabNoCount = new java.util.HashSet<>();
+    /** Conditions whose refining / Skylab ore did not count: the account's, kept over a relogin as {@link #setAside}. */
+    private final Set<Integer> refineNoCount;
+    private final Set<Integer> skylabNoCount;
     /** The last refining or Skylab ore of the work: {condition, the counter before, the ore aboard before}, when. */
     private double[] wayCheck;
     private long wayCheckAt;
@@ -1878,6 +1913,14 @@ public final class QuestModule implements BotModule {
             "prometid", 4, "duranium", 5, "promerium", 6, "seprom", 7, "palladium", 8);
 
     /** The ore a «collect loot» condition names ({@code resource_ore_prometium} → 0); {@code -1} not an ore. */
+    /**
+     * The ore a collect condition counts: by number, or named as loot («resource_ore_promerium» — live 2026-11-30, st2's
+     * 108011: the refining check compared the number only, never ran, and the bot refined promerium for hours at 0/20).
+     */
+    static int wantedOre(Quests.Condition c) {
+        return c.type() == Quests.COLLECT_LOOT ? lootOre(c) : QuestTargets.oreType(c.match(0));
+    }
+
     static int lootOre(Quests.Condition c) {
         String id = c.matches().isEmpty() ? "" : c.matches().getFirst().toLowerCase(java.util.Locale.ROOT).strip();
         return id.startsWith("resource_ore_") ? ORE_LOOT.getOrDefault(id.substring("resource_ore_".length()), -1) : -1;
