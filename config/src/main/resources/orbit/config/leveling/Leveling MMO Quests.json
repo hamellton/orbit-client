@@ -532,6 +532,7 @@
       ],
       "skip": [],
       "starterFirst": true,
+      "avoidUber": true,
       "sellAtOnce": true,
       "stuckMinutes": 30,
       "sideAllQuests": true,
