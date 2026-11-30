@@ -76,4 +76,18 @@ class HourlyReportTest {
         assertEquals("Сводка 13:00–14:00 · в игре весь час · NPC 3 · подобрано: скрапиум 9 · Лог-диски +2"
                 + " · в трюме: скрапиум +7 · ремонтов 0 · смертей 0", line);
     }
+
+    @Test
+    void theAmmunitionFiredIsToldMostFirst() {
+        var a = new HourlyReport.Totals(0, 0, 0, 0, 0, 0, 0, 0, Map.of(), Map.of(), 0, 0,
+                Map.of("ammunition_laser_ucb-100", 1_000.0, "ammunition_laser_sab-50", 50.0), Map.of());
+        var b = new HourlyReport.Totals(0, 0, 0, 0, 0, 0, 0, 0, Map.of(), Map.of(), 0, 0,
+                Map.of("ammunition_laser_ucb-100", 31_000.0, "ammunition_laser_sab-50", 50.0,
+                        "ammunition_laser_mcb-25", 2_500.0), Map.of());
+        assertEquals("UCB-100 30 000, MCB-25 2 500", HourlyReport.burnt(a.ammo(), b.ammo()));
+        assertNull(HourlyReport.burnt(a.ammo(), a.ammo()));
+        HourlyReport r = new HourlyReport(() -> a, at(13, 0), Z);
+        assertEquals("Сводка 13:00–14:00 · в игре весь час · сожжено: UCB-100 30 000, MCB-25 2 500 · ремонтов 0 · смертей 0",
+                r.text(at(13, 0), at(14, 0), a, b, 3_600_000));
+    }
 }

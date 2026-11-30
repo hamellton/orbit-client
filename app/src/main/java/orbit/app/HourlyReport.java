@@ -147,6 +147,27 @@ public final class HourlyReport {
         return p.isEmpty() ? null : String.join(", ", p);
     }
 
+    /**
+     * The ammunition fired in the hour, most first ({@code UCB-100 12 345, SAB-50 …}), {@code null} when none: what a
+     * mode costs in rounds beside what it brings (cubes against the gates that pay in ammunition).
+     */
+    static String burnt(Map<String, Double> before, Map<String, Double> now) {
+        List<Map.Entry<String, Double>> fired = new ArrayList<>();
+        now.forEach((id, n) -> {
+            double d = diff(before.getOrDefault(id, 0.0), n);
+            if (d >= 1) {
+                fired.add(Map.entry(id, d));
+            }
+        });
+        if (fired.isEmpty()) {
+            return null;
+        }
+        fired.sort(Map.Entry.<String, Double>comparingByValue().reversed());
+        List<String> p = new ArrayList<>();
+        fired.forEach(e -> p.add(SessionSummary.itemName(e.getKey()) + " " + SessionSummary.num(e.getValue())));
+        return String.join(", ", p);
+    }
+
     private long nextHour(long millis) {
         LocalDateTime t = LocalDateTime.ofInstant(Instant.ofEpochMilli(millis), zone).truncatedTo(ChronoUnit.HOURS)
                 .plusHours(1);
@@ -171,6 +192,10 @@ public final class HourlyReport {
         String spent = spent(diff(a.spentUridium(), b.spentUridium()), diff(a.spentCredits(), b.spentCredits()));
         if (spent != null) {
             parts.add("потрачено " + spent);
+        }
+        String burnt = burnt(a.ammo(), b.ammo());
+        if (burnt != null) {
+            parts.add("сожжено: " + burnt);
         }
         int kills = (int) diff(a.kills(), b.kills());
         if (kills > 0) {
