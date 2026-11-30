@@ -726,6 +726,6 @@ VPS 19.11). Маршруты поездов «портал → бегемот» 
 Сделано отдельным классом `orbit.bot.run.BehemothBreaks` (тикает раз в секунду в цикле бота рядом с `ConfigWatch`); модули
 бегемота и инвоков не менялись, в `BehemothModule` добавлен только `soonestDue()` для чтения. Тесты `BehemothBreaksTest`.
 
-Конфиг «Behemoth + Invoke GB2» (папка GB2, `local/configs`, не в git) — копия «Behemoth Avoid Trains v2 GB2» с
+Конфиг «Behemoth Invoke GB2» (папка GB2, `local/configs`, не в git) — копия «Behemoth Avoid Trains v2 GB2» с
 `breakConfig: "Blacklight Invoke 3-BL GB2"`. Ожидание: при 15-минутном круге 8–10 мин на инвоков, ~5–6 инвоков в час сверху.
 - [ ] Проверить вживую на gb2 (Oracle): переключения в логе, бегемот не пропущен, инвоки между ними.
