@@ -382,6 +382,7 @@ openDifficulty 1}`; клиент — `TrinityTrialsGateEnterRequest{2, 1}`, пр
   ускорение за Xyralith (`trinityUpgrade`, `trinitySkip`, по умолчанию включены); `trinityHardLaser` с `trinityHardFrom` — одни
   патроны на арене от этой сложности; `trinityEasyUntil {prometheus, laser}` — сложность 1 и одни эти патроны, пока Прометеев
   меньше.
+  В окне конфига — раздел «Trinity Trials»: «Патроны на арене», «…со сложности», обе галочки модуля.
 - стартеры прокачки — без галочки, с Goliath и всеми лазерами за кредиты, на конфиге «Leveling Trinity» (docs/LEVELING.md
   «Trinity у стартеров»).
 
