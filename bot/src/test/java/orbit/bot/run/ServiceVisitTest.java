@@ -250,6 +250,76 @@ class ServiceVisitTest {
     }
 
     @Test
+    void aVisitCutByARefusedTransportIsMadeAgainInHalfAnHour() throws Exception {
+        // live 2026-11-30 on ru5: the second quick trip refused, the lasers half filled ran out long before 3 h
+        Sim sim = sim();
+        EnricherTest.lab(sim, new int[] {0, 6, 20_000});
+        ServiceVisit v = new ServiceVisit(sim.ctx);
+        v.refusedWaitMs = 0;
+        java.util.concurrent.atomic.AtomicInteger sends = new java.util.concurrent.atomic.AtomicInteger();
+        v.setSkylab(new SkylabAccess() {
+            @Override
+            public Stock stock() {
+                return new Stock(false, Map.of("promerium", 1_000_000L));
+            }
+
+            @Override
+            public void transport(Map<String, Long> amounts, boolean fast) throws java.io.IOException {
+                sends.incrementAndGet();
+                throw new java.io.IOException("Skylab: после отправки транспорт не в пути — сайт не принял (" + amounts + ")");
+            }
+        });
+        assertEquals(CITADEL, v.tick(WORK, true).switchTo());
+        sim.now += 60_000_000_000L;
+        v.tick(CITADEL, true);
+        EnricherTest.lab(sim, new int[] {0, 6, 19_990});
+        EnricherTest.hold(sim, new int[] {6, 0});
+        for (int i = 0; i < 200 && v.phase() != ServiceVisit.Phase.RETURNING; i++) {
+            v.tick(CITADEL, true);
+            Thread.sleep(5);
+        }
+        assertEquals(ServiceVisit.Phase.RETURNING, v.phase(), "refused three times: back");
+        assertEquals(3, sends.get());
+        v.tick(WORK, true);
+        assertEquals(ServiceVisit.Phase.IDLE, v.phase());
+        sim.now += 29 * 60_000_000_000L;
+        assertEquals(0, v.tick(WORK, true).switchTo(), "29 min: not yet");
+        sim.now += 2 * 60_000_000_000L;
+        assertEquals(CITADEL, v.tick(WORK, true).switchTo(), "31 min, the ore still lacking: the visit again, not after 3 h");
+    }
+
+    @Test
+    void aVisitEndedWithoutARefusalWaitsItsHours() throws Exception {
+        Sim sim = sim();
+        EnricherTest.lab(sim, new int[] {0, 6, 20_000});
+        ServiceVisit v = new ServiceVisit(sim.ctx);
+        v.refusedWaitMs = 0;
+        v.setSkylab(new SkylabAccess() {
+            @Override
+            public Stock stock() {
+                return new Stock(false, Map.of());
+            }
+
+            @Override
+            public void transport(Map<String, Long> amounts, boolean fast) {
+            }
+        });
+        v.tick(WORK, true);
+        sim.now += 60_000_000_000L;
+        v.tick(CITADEL, true);
+        EnricherTest.lab(sim, new int[] {0, 6, 19_990});
+        EnricherTest.hold(sim, new int[] {6, 0});
+        for (int i = 0; i < 200 && v.phase() != ServiceVisit.Phase.RETURNING; i++) {
+            v.tick(CITADEL, true);
+            Thread.sleep(5);
+        }
+        assertEquals(ServiceVisit.Phase.RETURNING, v.phase(), "nothing on the Skylab: back");
+        v.tick(WORK, true);
+        sim.now += 31 * 60_000_000_000L;
+        assertEquals(0, v.tick(WORK, true).switchTo(), "no refusal: visitEveryHours as before");
+    }
+
+    @Test
     void aSmallHoldGetsTheOreInSeveralTripsOfOneVisit() throws Exception {
         // live 2026-11-16 on gb2: 14 000 promerium wanted, an 8 000 hold with 5 000 in it — one trip of 2 997, back
         Sim sim = sim();

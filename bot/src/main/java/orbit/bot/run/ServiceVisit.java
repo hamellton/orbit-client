@@ -49,6 +49,13 @@ public final class ServiceVisit {
     private Phase phase = Phase.IDLE;
     private int returnTo;
     private long nextAt;
+    /** The visit ended on a transport the site refused: the next one sooner ({@link #REFUSED_VISIT_MS}). */
+    private boolean cutByRefusal;
+    /**
+     * After a visit cut by a refused transport, the next one no later than this (2026-11-30 on ru5: the second quick
+     * trip refused, the lasers filled to 80 000 of 190 000 ran out in 1.5 h and the next visit waited 3 h).
+     */
+    static final long REFUSED_VISIT_MS = 30 * 60_000L;
     private boolean disabled;
     /** «No service ship chosen» told once (2026-11-16: the visit set in the config, silently never made). */
     private boolean toldNoShip;
@@ -87,6 +94,7 @@ public final class ServiceVisit {
         phase = p.phase;
         returnTo = p.returnTo;
         nextAt = p.nextAt;
+        cutByRefusal = p.cutByRefusal;
         disabled = p.disabled;
         labBefore = p.labBefore;
         serviceSince = 0;
@@ -206,8 +214,16 @@ public final class ServiceVisit {
                 if (activeHangar == returnTo || activeHangar != 0 && activeHangar != service) {
                     phase = Phase.IDLE;
                     saveReturn(service, 0);
-                    nextAt = now + (long) (Math.max(0.5, s.path("visitEveryHours").asDouble(3)) * 3_600_000_000_000L);
-                    log.info("Обслуживание: снова на своём корабле (ангар {})", activeHangar);
+                    long every = (long) (Math.max(0.5, s.path("visitEveryHours").asDouble(3)) * 3_600_000L);
+                    if (cutByRefusal && every > REFUSED_VISIT_MS) {
+                        every = REFUSED_VISIT_MS;
+                        log.info("Обслуживание: снова на своём корабле (ангар {}); сайт не принял транспорт — следующий"
+                                + " визит через {} мин, если руды всё ещё не хватит", activeHangar, every / 60_000);
+                    } else {
+                        log.info("Обслуживание: снова на своём корабле (ангар {})", activeHangar);
+                    }
+                    cutByRefusal = false;
+                    nextAt = now + every * 1_000_000L;
                     return Step.NONE;
                 }
                 return activeHangar == 0 ? new Step(0, "Обслуживание: вход на свой корабль") : new Step(returnTo,
@@ -458,6 +474,7 @@ public final class ServiceVisit {
             }
             if (orderError != null) {
                 log.warn("Обслуживание: Скайлаб — {}; обратно", orderError);
+                cutByRefusal = orderError.contains("не принял");
                 return back(null);
             }
             ordered = true;
