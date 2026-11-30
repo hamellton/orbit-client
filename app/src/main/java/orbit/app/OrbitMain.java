@@ -967,7 +967,7 @@ public final class OrbitMain {
                 if (session == null || session.host() == null) {
                     throw new java.io.IOException("нет игровой сессии");
                 }
-                return new orbit.auth.Skylab(auth.http(), session.host());
+                return new orbit.auth.Skylab(auth.http(), session.host()).keepAnswersIn(Path.of("local", "debug"));
             }
 
             @Override
