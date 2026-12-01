@@ -136,6 +136,43 @@ class BuyWatchTest {
     }
 
     @Test
+    void aBoughtBoosterTheGameDoesNotShowIsNotBoughtAgainEveryTenMinutes() throws Exception {
+        // live 2026-12-01 on int7: DMG-B02 bought 12 times in a day, each time «0:00:00 left»
+        BotConfig.Buy buy = new BotConfig.Buy(true, List.of(), 0, 5_000, List.of("DMG-B01"), 0);
+        Sim sim = sim(buy, 0, 500_000);
+        boosters(sim, null, 0);
+        FakeShop shop = new FakeShop();
+        BuyWatch w = new BuyWatch(sim.ctx);
+        w.setShop(shop);
+        runFor(sim, w, 40_000);
+        assertEquals(List.of("3 x1"), shop.bought, "bought once");
+        runFor(sim, w, 120_000); // past the 2 min the game may take to show it
+        sim.now += 3 * 3_600_000L * Sim.MS;
+        runFor(sim, w, 30_000);
+        assertEquals(1, shop.bought.size(), "not again every 10 min while the game does not show it: " + shop.bought);
+        sim.now += 8 * 3_600_000L * Sim.MS;
+        runFor(sim, w, 30_000);
+        assertEquals(2, shop.bought.size(), "after 10 h a new one");
+    }
+
+    @Test
+    void aBoughtBoosterTheGameShowsRunsItsTimeAsBefore() throws Exception {
+        BotConfig.Buy buy = new BotConfig.Buy(true, List.of(), 0, 5_000, List.of("DMG-B01"), 0);
+        Sim sim = sim(buy, 0, 500_000);
+        boosters(sim, null, 0);
+        FakeShop shop = new FakeShop();
+        BuyWatch w = new BuyWatch(sim.ctx);
+        w.setShop(shop);
+        runFor(sim, w, 40_000);
+        boosters(sim, "booster_dmg-b01", 600); // the game shows it: 10 minutes
+        runFor(sim, w, 30_000);
+        assertEquals(1, shop.bought.size());
+        sim.now += 11 * 60_000L * Sim.MS; // it ran out
+        runFor(sim, w, 30_000);
+        assertEquals(2, shop.bought.size(), "ran out: bought again as before");
+    }
+
+    @Test
     void aLowerReserveInTheConfigBuysAtOnceNotAfterTheWait() throws Exception {
         // live 2026-11-19 on int7: the reserve lowered, the booster still waited for its 10 min
         BotConfig.Buy buy = new BotConfig.Buy(true, List.of(), 0, 45_000, List.of("DMG-B01"), 0);
