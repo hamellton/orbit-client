@@ -832,7 +832,7 @@
       "ship_v-avenger",
       "ship_v-adept"
     ],
-    "uridiumReserve": 200000,
+    "uridiumReserve": 50000,
     "energyTarget": 75000,
     "config": "Leveling Palladium",
     "sellMap": 92
