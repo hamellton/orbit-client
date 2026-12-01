@@ -384,9 +384,36 @@ public final class QuestGiverVisit {
             at = now;
             return true;
         }
+        bestRewardsFirst(w);
         step = Step.ACCEPTING;
         at = now + ctx.pause(1_500, 4_000);
         return true;
+    }
+
+    /**
+     * «bestRewardsFirst» (the leveling quests configs, user's rule 2026-12-01): of the quests read, the best rewards are taken
+     * first while the slots last — experience, then uridium; the quests marked First stay ahead.
+     */
+    private void bestRewardsFirst(WorldSnapshot w) {
+        com.fasterxml.jackson.databind.JsonNode qs = ctx.config().get().modules().get("quests");
+        if (qs == null || !qs.path("bestRewardsFirst").asBoolean(false) || toTake.size() < 2) {
+            return;
+        }
+        List<Integer> sorted = new ArrayList<>(toTake);
+        sorted.sort(java.util.Comparator.<Integer>comparingInt(id -> always.contains(id) ? 0 : 1)
+                .thenComparing(java.util.Comparator.<Integer>comparingLong(id -> reward(w, id, "currency_experience")).reversed())
+                .thenComparing(java.util.Comparator.<Integer>comparingLong(id -> reward(w, id, "currency_uridium")).reversed()));
+        if (!sorted.equals(new ArrayList<>(toTake))) {
+            log.info("Квесты: беру сначала с лучшей наградой — {}", sorted.stream().map(id -> id + " ("
+                    + orbit.world.Num.group(reward(w, id, "currency_experience")) + " опыта)").toList());
+        }
+        toTake.clear();
+        toTake.addAll(sorted);
+    }
+
+    private static long reward(WorldSnapshot w, int quest, String lootId) {
+        Quests.Quest d = w.quests().details().get(quest);
+        return d == null ? 0 : d.rewards().stream().filter(r -> lootId.equals(r.lootId())).mapToLong(Quests.Reward::amount).sum();
     }
 
     private boolean accepting(WorldSnapshot w, long now) {

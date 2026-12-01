@@ -782,6 +782,26 @@ class QuestModuleTest {
         assertFalse(m.doable(quest), "a step in LoW: not a quest for the bot");
     }
 
+    @Test
+    void withCancelUndoableAQuestTheBotCannotDoIsCancelledAfterTwoMinutes() {
+        com.fasterxml.jackson.databind.node.ObjectNode q = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+        q.put("cancelUndoable", true);
+        q.putArray("skip").add(105);
+        int map = MapCatalog.bundled().byName("3-6").id();
+        Sim sim = new Sim(BotConfig.empty().withModuleSettings("quests", q), map, 10_000, 6_000);
+        take(sim, 103, 2, 79, 2, "0", "51"); // a galaxy gate: the bot cannot
+        take(sim, 105, 2, 79, 2, "0", "51"); // the same, but the user set it to skip: kept
+        take(sim, 122001, 2, 6, 35_000, "12"); // Protegit: doable, kept
+        QuestModule m = new QuestModule(sim.ctx, NpcMaps.shared(), orbit.world.maps.OreMaps.inMemory());
+        m.visited(sim.now);
+        sim.run(m::tick, 60_000);
+        assertTrue(sim.sent.stream().noneMatch(p -> p instanceof orbit.protocol.gen.QuestCancelRequest), "not before 2 min");
+        sim.run(m::tick, 90_000);
+        assertTrue(sim.sent.stream().anyMatch(p -> p instanceof orbit.protocol.gen.QuestCancelRequest r && r.questId == 103));
+        assertTrue(sim.sent.stream().noneMatch(p -> p instanceof orbit.protocol.gen.QuestCancelRequest r
+                && (r.questId == 105 || r.questId == 122001)));
+    }
+
     static long promerium(Sim sim) {
         return sim.sent.stream().filter(p -> p instanceof orbit.protocol.gen.LabRefinementRequest r
                 && r.toProduce.oreType.typeValue == 6).count();
