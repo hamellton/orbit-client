@@ -331,6 +331,32 @@ class LowModuleTest {
     }
 
     @Test
+    void theBossFirstAsAstraBotWhenSoSet() throws Exception {
+        Sim sim = sim(config("{\"leader\":\"Lead\",\"members\":[\"A\",\"B\"],\"waitForAll\":false,"
+                + "\"leaveVagrants\":3,\"falconTarget\":\"boss\"}"), "Lead", GateCatalog.LOW_MAP, 10_000, 6_000);
+        sim.lasers("ammunition_laser_lcb-10");
+        sim.npc(60, "-=[ Century Falcon ]=-", 11_500, 6_000);
+        sim.npc(61, "-=[ Vagrant ]=-", 10_200, 6_000);
+        sim.npc(62, "-=[ Vagrant ]=-", 10_000, 6_200);
+        sim.npc(63, "-=[ Vagrant ]=-", 9_800, 6_000);
+        sim.npc(64, "-=[ Vagrant ]=-", 10_000, 5_800);
+        sim.npc(65, "-=[ Convict ]=-", 10_300, 6_100);
+        LowModule m = new LowModule(sim.ctx);
+        run(sim, m, 3_000);
+        int first = sim.sent.stream().filter(p -> p instanceof ShipSelectRequest).mapToInt(p -> ((ShipSelectRequest) p).targetId)
+                .findFirst().orElse(0);
+        assertEquals(60, first, "the Falcon first though the Vagrants and the Convict are nearer");
+        ShipRemoveCommand boss = new ShipRemoveCommand();
+        boss.userId = 60;
+        sim.world.apply(boss, sim.now);
+        int before = sim.sent.size();
+        run(sim, m, 3_000);
+        int next = sim.sent.subList(before, sim.sent.size()).stream().filter(p -> p instanceof ShipSelectRequest)
+                .mapToInt(p -> ((ShipSelectRequest) p).targetId).findFirst().orElse(0);
+        assertEquals(65, next, "out of sight: the Convict before the Vagrants");
+    }
+
+    @Test
     void aHelperLeavesTheGroupOnceTheGateIsOnThenGetsOutAndRests() throws Exception {
         Sim sim = sim(config("{\"leader\":\"Lead\",\"members\":[\"A\",\"B\"],\"mode\":\"solo\",\"between\":\"logout\"}"), "A",
                 GateCatalog.LOW_MAP, 1_000, 12_000);
