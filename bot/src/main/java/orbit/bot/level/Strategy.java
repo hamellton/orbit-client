@@ -36,9 +36,25 @@ public final class Strategy {
      */
     public static Decision decide(AccountState s, LevelPlan plan, Advisor.Advice a, int faction, String mapName,
                                   boolean questsIdle, Rates r) {
+        return decide(s, plan, a, faction, mapName, questsIdle, r, System.currentTimeMillis());
+    }
+
+    /** The farm stage's maps take turns this long each: x-6, then x-7. */
+    static final long FARM_TURN_MS = 2 * 60 * 60_000L;
+
+    /** @param nowMs the wall clock, for the farm stage's turns of x-6 and x-7 */
+    public static Decision decide(AccountState s, LevelPlan plan, Advisor.Advice a, int faction, String mapName,
+                                  boolean questsIdle, Rates r, long nowMs) {
         String tag = tag(faction);
         if (tag == null) {
             return new Decision(Mode.QUESTS, null, "фракция не известна — не решаю");
+        }
+        if (Advisor.farmStageMissing(s, plan) == null) {
+            // the farm stage (the user's choice 2026-12-01): the quests take too long once the kit is there
+            int x = (nowMs / FARM_TURN_MS) % 2 == 0 ? 6 : 7;
+            return new Decision(Mode.FARM, "Leveling " + tag + " x-" + x, "уровень " + s.level() + ", комплект собран"
+                    + " (8 Iris, лучшие кредитные лазеры в корабле и дронах, G3N) — Кристаллины и Кристаллоны на x-6/x-7"
+                    + " по очереди (по 2 ч), квесты не беру");
         }
         String quests = "Leveling " + tag + " Quests";
         String farm = "Leveling " + tag + " x-" + farmX(faction, mapName);

@@ -793,18 +793,33 @@ final class LevelWatch {
             LOG.info("механизм сбора: {}", all.stream().map(g -> g.id() + " уровень " + g.level()
                     + (g.hangar() == 0 ? " (в запасе)" : " (ангар " + g.hangar() + ")")).toList());
         }
+        // the best level there is (the 2nd at first, the 3rd once bought after the Moth — the user's choice 2026-12-01)
         var gear = all.stream().filter(g -> g.level() >= kit.collectorLevel() && (g.hangar() == 0 || g.hangar() == nh))
-                .findFirst().orElse(null);
+                .max(java.util.Comparator.comparingInt(SiteHangars.Gear::level)).orElse(null);
         if (gear == null) {
             return false;
         }
         var onPet = orbit.auth.Hangars.petItems(json, nh, "gears");
         boolean both = true;
         for (int config : new int[] {1, 2}) {
-            if (onPet.getOrDefault(config, java.util.List.of()).contains(gear.id())) {
+            java.util.List<String> there = onPet.getOrDefault(config, java.util.List.of());
+            if (there.contains(gear.id())) {
                 continue;
             }
             both = false;
+            // a lower collector on the P.E.T. makes room first: the 3rd in place of the 2nd
+            for (SiteHangars.Gear low : all) {
+                if (low.level() < gear.level() && there.contains(low.id())) {
+                    Thread.sleep(GAP_MS);
+                    try {
+                        site.move(nh, java.util.List.of(low.id()), config, false, "pet", "gears");
+                        LOG.info("механизм сбора: снял {} уровня {} с P.E.T. Nostromo, конфиг {} — ставлю уровень {}", low.id(),
+                                low.level(), config, gear.level());
+                    } catch (java.io.IOException | RuntimeException e) {
+                        LOG.warn("механизм сбора: {} с P.E.T. Nostromo, конфиг {} не снят ({})", low.id(), config, e.getMessage());
+                    }
+                }
+            }
             Thread.sleep(GAP_MS);
             try {
                 site.move(nh, java.util.List.of(gear.id()), config, true, "pet", "gears");
@@ -843,11 +858,17 @@ final class LevelWatch {
         }
     }
 
-    /** The level of a P.E.T. gear the leveling buys (the resource collector: the 3rd, from P.E.T. 8). */
+    /** The level of a P.E.T. gear the leveling buys when the plan's item names none («…@2» names it). */
     static final int GEAR_LEVEL = 3;
 
     /** @return true when the site took the purchase */
     private static boolean buy(AuthClient auth, String origin, Advisor.Purchase p, long freeCredits) throws InterruptedException {
+        // a P.E.T. gear's level in the plan's item («equipment_petgear_g-ar1@2»): the shop item is the one before «@»
+        int at = p.item().indexOf('@');
+        int wantLevel = at > 0 ? Integer.parseInt(p.item().substring(at + 1)) : GEAR_LEVEL;
+        if (at > 0) {
+            p = new Advisor.Purchase(p.item().substring(0, at), p.amount(), p.price(), p.uridium());
+        }
         String tab = orbit.auth.Shop.tabOf(p.item());
         if (tab == null) {
             LOG.warn("магазин: не знаю вкладку для {}", p.item());
@@ -862,11 +883,11 @@ final class LevelWatch {
                 return false;
             }
             String cur = item.uridium() ? "уридия" : "кредитов";
-            // a P.E.T. gear has levels; the leveling buys the 3rd only (the 1st and 2nd are no use — the user's choice
-            // 2026-11-26): the shop sells it once the P.E.T. allows ({@code maxLevel}, the 3rd from P.E.T. 8)
+            // a P.E.T. gear has levels; the plan names the one to buy (the resource collector: the 2nd at once, the 3rd
+            // after the Moth — the user's choice 2026-12-01): the shop sells it once the P.E.T. allows ({@code maxLevel})
             int level = 0;
             if (!item.levelPrices().isEmpty()) {
-                level = GEAR_LEVEL;
+                level = wantLevel;
                 if (item.maxLevel() < level) {
                     LOG.info("магазин: {} — в продаже только до уровня {} (нужен {}: P.E.T. ещё мал) — жду", p.item(),
                             item.maxLevel(), level);
@@ -1124,6 +1145,10 @@ final class LevelWatch {
         var decision = orbit.bot.level.Strategy.decide(state, plan, advice, faction, mapName, idle, rates);
         LOG.info("стратег: {} «{}» — {}; модуль: «{}»; карта {}; заработок в час: {}",
                 decision.mode(), decision.config(), decision.reason(), moduleStatus, mapName, meter.describe());
+        String farmLacking = orbit.bot.level.Advisor.farmStageMissing(state, plan);
+        if (farmLacking != null) {
+            LOG.info("этап фарма (x-6/x-7 без квестов): ещё нет — {}", farmLacking);
+        }
         if (PalladiumStage.holds(account)) {
             String own = orbit.bot.level.PalladiumKit.bundled().config();
             LOG.info("стратег: этап «Палладий» ({}) — конфиг не меняю", PalladiumStage.phase(account));

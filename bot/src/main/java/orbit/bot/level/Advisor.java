@@ -84,7 +84,7 @@ public final class Advisor {
             if (!after || g.buy() == null || g.buy().uridium() == waitsFor) {
                 continue;
             }
-            if (g.buy().needs() != null && owned(s, java.util.Set.of(g.buy().needs())) == 0) {
+            if (g.buy().needs() != null && owned(s, needs(g.buy().needs())) == 0) {
                 continue; // waits for another item first (the Moth after the resource collector gear)
             }
             Check c = check(s, g);
@@ -101,6 +101,17 @@ public final class Advisor {
             return can > 0 ? new Purchase(g.buy().item(), can, g.buy().price(), g.buy().uridium()) : null;
         }
         return null;
+    }
+
+    /** A purchase's {@code needs}: any one of the items, comma-separated («equipment_petgear_g-ar1@2,…@3»). */
+    static java.util.Set<String> needs(String list) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        for (String x : list.split(",")) {
+            if (!x.isBlank()) {
+                out.add(x.strip());
+            }
+        }
+        return out;
     }
 
     /** The goal is done for the account (its check passes). */
@@ -128,6 +139,33 @@ public final class Advisor {
         return plan.goals().stream().filter(g -> g.id().equals(id)).findFirst().orElse(null);
     }
 
+    /** The pilot's level from which the farm stage may begin (x-8 and the pirate maps open at 12). */
+    public static final int FARM_LEVEL = 12;
+    /**
+     * The kit the farm stage waits for (the user's choice 2026-12-01): every laser for credits on the ship (Ц1), the
+     * G3N-7900 in every generator (Ц3), a laser for credits in each drone (Ц4а) and 8 Iris (Ц6).
+     */
+    static final List<String> FARM_KIT = List.of("Ц1", "Ц3", "Ц4а", "Ц6");
+
+    /**
+     * What keeps the starter from the farm stage (docs/LEVELING.md «Этап фарма»): {@code null} once the pilot is
+     * {@link #FARM_LEVEL} or higher and every goal of {@link #FARM_KIT} is done — then no quests, Kristallin and Kristallon
+     * on x-6/x-7.
+     */
+    public static String farmStageMissing(AccountState s, LevelPlan plan) {
+        List<String> lacking = new ArrayList<>();
+        if (s.level() < FARM_LEVEL) {
+            lacking.add("уровень " + s.level() + " из " + FARM_LEVEL);
+        }
+        for (String id : FARM_KIT) {
+            LevelPlan.Goal g = goal(plan, id);
+            if (g != null && !done(s, g)) {
+                lacking.add(id);
+            }
+        }
+        return lacking.isEmpty() ? null : String.join(", ", lacking);
+    }
+
     /** The goal the parallel purchases wait for: all lasers for credits (the user's choice 2026-11-26). */
     static final String PARALLEL_AFTER = "Ц1";
 
@@ -150,7 +188,7 @@ public final class Advisor {
             if (g.buy().minMoney() > 0 && (g.buy().uridium() ? s.uridium() : s.credits()) <= g.buy().minMoney()) {
                 continue;
             }
-            if (g.buy().needs() != null && owned(s, java.util.Set.of(g.buy().needs())) == 0) {
+            if (g.buy().needs() != null && owned(s, needs(g.buy().needs())) == 0) {
                 continue;
             }
             Check c = check(s, g);

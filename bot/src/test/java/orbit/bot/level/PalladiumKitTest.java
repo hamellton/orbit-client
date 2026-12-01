@@ -84,7 +84,7 @@ class PalladiumKitTest {
                 new SiteHangars.Gear("g3", "equipment_petgear_g-ar1", 3, 20)), gears);
         var kit = PalladiumKit.bundled();
         assertEquals("equipment_petgear_g-ar1", kit.collector());
-        assertEquals(3, kit.collectorLevel());
+        assertEquals(2, kit.collectorLevel(), "the 2nd at once, the 3rd after the Moth");
     }
 
     @Test
