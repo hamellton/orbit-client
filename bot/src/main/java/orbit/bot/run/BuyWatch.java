@@ -37,6 +37,14 @@ final class BuyWatch {
     private final Map<String, double[]> bought = new java.util.concurrent.ConcurrentHashMap<>();
     private final Set<String> noEffect = new HashSet<>();
     static final long EFFECT_MS = 120_000;
+    /**
+     * Boosters bought this run: code → when (bot clock). One the game then does not list with a time left is not bought
+     * again for {@link #BOOSTER_HOLD_MS} (2026-12-01 on int7: DMG-B02 bought every 10 min, 12 times in a day — the game
+     * kept not listing it as the player's own timed booster).
+     */
+    private final Map<String, Long> boosterBought = new java.util.concurrent.ConcurrentHashMap<>();
+    /** A shop booster lasts 10 h: after a purchase the game does not show, no new one for as long. */
+    static final long BOOSTER_HOLD_MS = 10 * 3_600_000L;
     private final AtomicBoolean busy = new AtomicBoolean();
     private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "shop");
@@ -322,9 +330,30 @@ final class BuyWatch {
         for (String code : b.boosters()) {
             WorldSnapshot.Booster have = w.boosters().active().get(ItemCatalog.boosterLootId(code));
             long left = have == null ? 0 : Math.max(0, have.secondsLeftAt(now));
+            if (left > 0) {
+                boosterBought.remove(code);
+            }
             if (left > 0 && left >= b.boosterMinutes() * 60L) {
                 told.remove("b:" + code);
                 continue;
+            }
+            Long boughtAt = boosterBought.get(code);
+            if (left == 0 && boughtAt != null) {
+                long since = (now - boughtAt) / 1_000_000;
+                if (since < EFFECT_MS) {
+                    continue; // the game's update after the purchase may still come
+                }
+                if (since < BOOSTER_HOLD_MS) {
+                    if (told.add("held:" + code)) {
+                        log.warn("Бустер {} куплен, но игра не показывает его своим со временем ({}) — новый не покупаю {} ч",
+                                code, have == null ? "в списке бустеров его нет" : "есть как «" + have.kind() + "», "
+                                        + (have.secondsLeft() < 0 ? "без времени" : "осталось " + have.secondsLeft() + " с")
+                                        + ", количество " + have.amount(), BOOSTER_HOLD_MS / 3_600_000);
+                    }
+                    continue;
+                }
+                boosterBought.remove(code);
+                told.remove("held:" + code);
             }
             if (shop == null) {
                 if (told.add("b:" + code)) {
@@ -378,6 +407,7 @@ final class BuyWatch {
             log.info("Покупаю бустер {} за {} уридия (у бустера оставалось {}, уридия {})", code, orbit.world.Num.group(o.price()),
                     clock(left), orbit.world.Num.group(uridium));
             String answer = s.buy(o.item(), 1);
+            boosterBought.put(code, ctx.now());
             told(answer, -1, uridium);
         } catch (java.io.IOException | RuntimeException e) {
             log.warn("Бустер {}: покупка не удалась — {}", code, e.getMessage());
