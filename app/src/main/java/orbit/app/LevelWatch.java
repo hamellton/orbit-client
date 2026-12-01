@@ -657,26 +657,31 @@ final class LevelWatch {
             var moves = orbit.bot.level.PalladiumKit.moves(kit, view, drones, nh, slots, engines, mainKinds(anyView));
             // in the game the site changes a hangar only by the base station («Станция с ангаром…», live 2026-11-26 on
             // st2): there at once, else — waited as the main ship's moves — a re-login and the moves out of the game
+            // the collector: on the P.E.T. already, or fitted now by the base station; elsewhere the site refuses it in the
+            // game — it waits as the other moves do (a re-login, fitted out of the game)
+            boolean gearOn = collectorGear(site, json, nh, kit, false)
+                    || atHomeStation(feed) && collectorGear(site, json, nh, kit, true);
+            boolean gearWaits = !gearOn && hasCollector(json, nh, kit);
             int done = 0;
             boolean gaveBack = false;
             if (!moves.isEmpty() && atHomeStation(feed)) {
                 done = apply(site, nh, moves, () -> atHomeStation(feed));
                 gaveBack = done > 0 && moves.stream().anyMatch(m -> !m.toShip() && m.droneId() == null);
                 PENDING_SINCE.remove(account + ":n");
-            } else if (!moves.isEmpty()) {
+            } else if (!moves.isEmpty() || gearWaits) {
                 long since = PENDING_SINCE.computeIfAbsent(account + ":n", k -> System.currentTimeMillis());
                 // the main ship's own extras held by the Nostromo: back at once, not after the wait
                 boolean giveBack = moves.stream().anyMatch(m -> !m.toShip() && m.droneId() == null);
                 if (giveBack || System.currentTimeMillis() - since >= REFIT_AFTER_MS) {
                     PENDING_SINCE.remove(account + ":n");
-                    LOG.info("Nostromo: {} перекладок ждут станцию — перезахожу, раскладка вне игры", moves.size());
+                    LOG.info("Nostromo: {} перекладок{} ждут станцию — перезахожу, раскладка вне игры", moves.size(),
+                            gearWaits ? " и механизм сбора" : "");
                     requestRefit.run();
                 }
             } else {
                 PENDING_SINCE.remove(account + ":n");
             }
             int lacking = engines ? orbit.bot.level.PalladiumKit.enginesMissing(kit, view, nh, slots) : 0;
-            boolean gearOn = collectorGear(site, json, nh, kit);
             LOG.info("Nostromo: ангар {}, слоты {}; с аукциона ещё нужно {}; перекладок {} (сделано {}); двигателей не хватает {}{}",
                     nh, slots, missing.isEmpty() ? "ничего" : missing, moves.size(), done, lacking,
                     engines ? "" : " (двигатели — после P.E.T.)");
@@ -760,7 +765,15 @@ final class LevelWatch {
             var moves = orbit.bot.level.PalladiumKit.moves(kit, view, SiteHangars.droneView(json, nh), nh, slots, engines,
                     mainKinds(main));
             LOG.info("{}Nostromo (ангар {}): {} перекладок", prefix, nh, moves.size());
-            return moves.isEmpty() ? 0 : apply(site, nh, moves);
+            int done = moves.isEmpty() ? 0 : apply(site, nh, moves);
+            // the resource collector on its P.E.T. too: in the game the site fits nothing away from the base station
+            // (live 2026-12-01 on ste2/ste3 farming on 2-6: «Станция с ангаром на…»)
+            if (hasCollector(json, nh, kit) && !collectorGear(site, json, nh, kit, false)) {
+                Thread.sleep(GAP_MS);
+                collectorGear(site, site.hangarJson(nh), nh, kit, true);
+                done++;
+            }
+            return done;
         } catch (java.io.IOException | RuntimeException e) {
             LOG.warn("{}Nostromo: раскладка не вышла ({})", prefix, e.getMessage());
             return 0;
@@ -782,14 +795,20 @@ final class LevelWatch {
         }
     }
 
+    /** A collector of the stage's level the Nostromo's P.E.T. may take: spare, or in its hangar already. */
+    private static boolean hasCollector(com.fasterxml.jackson.databind.JsonNode json, int nh, orbit.bot.level.PalladiumKit.Kit kit) {
+        return kit.collector() != null && !kit.collector().isEmpty() && SiteHangars.gears(json, kit.collector()).stream()
+                .anyMatch(g -> g.level() >= kit.collectorLevel() && (g.hangar() == 0 || g.hangar() == nh));
+    }
+
     /** @return the collector is on the Nostromo's P.E.T. in both configs (after the moves of this call) */
     private static boolean collectorGear(orbit.auth.Hangars site, com.fasterxml.jackson.databind.JsonNode json, int nh,
-                                         orbit.bot.level.PalladiumKit.Kit kit) throws InterruptedException {
+                                         orbit.bot.level.PalladiumKit.Kit kit, boolean move) throws InterruptedException {
         if (kit.collector() == null || kit.collector().isEmpty()) {
             return true;
         }
         var all = SiteHangars.gears(json, kit.collector());
-        if (!all.isEmpty()) {
+        if (!all.isEmpty() && move) {
             LOG.info("механизм сбора: {}", all.stream().map(g -> g.id() + " уровень " + g.level()
                     + (g.hangar() == 0 ? " (в запасе)" : " (ангар " + g.hangar() + ")")).toList());
         }
@@ -807,6 +826,9 @@ final class LevelWatch {
                 continue;
             }
             both = false;
+            if (!move) {
+                continue; // only asked whether it is there
+            }
             // a lower collector on the P.E.T. makes room first: the 3rd in place of the 2nd
             for (SiteHangars.Gear low : all) {
                 if (low.level() < gear.level() && there.contains(low.id())) {
