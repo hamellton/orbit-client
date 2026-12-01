@@ -286,7 +286,10 @@ public final class QuestModule implements BotModule {
         boolean finishedOne = activeSeen >= 0 && q.active().size() < activeSeen;
         activeSeen = q.active().size();
         long revisit = (long) setting("revisitMinutes", DEFAULT_REVISIT_MIN) * 60_000_000_000L;
-        boolean due = !visitedOnce || finishedOne || now - visitedAt > revisit || next == null && now - visitedAt > revisit / 6;
+        Work farm = next == null ? idleFarm(w) : null;
+        // farming while no quest (idleFarm): the giver every quarter of the revisit time, not every sixth — it is far
+        boolean due = !visitedOnce || finishedOne || now - visitedAt > revisit
+                || next == null && now - visitedAt > (farm != null ? revisit / 4 : revisit / 6);
         if (due && visitedOnce && next != null && settings().path("finishFirst").asBoolean(false) && blocking(w) > 0) {
             // «finishFirst» (the leveling quests configs, a user's choice 2026-11-25): no new quests while a taken mission
             // or starter quest the bot can do is not finished — long ones and the passes' tasks aside
@@ -309,6 +312,28 @@ public final class QuestModule implements BotModule {
             visitedOnce = true;
             startVisit(finishedOne ? "квест сдан — за следующим" : next == null ? "нет квестов, которые бот умеет"
                     : "пора посмотреть новые квесты");
+            return;
+        }
+        if (next == null && farm != null) {
+            if (!farm.equals(work)) {
+                if (worker != null) {
+                    worker.pause();
+                }
+                worker = null;
+                work = farm;
+                log.info("Квесты: делать нечего — бью {} на {}, к квестодателю через {} мин", farm.names(),
+                        ctx.maps().info(farm.map()).name(), revisit / 4 / 60_000_000_000L);
+            }
+            if (w.hero().mapId() != farm.map()) {
+                status = "Квесты: делать нечего — лечу на " + ctx.maps().info(farm.map()).name();
+                return; // the runner flies to workingMap
+            }
+            if (worker == null) {
+                worker = new KillModule(questContext(farm), true, true);
+            }
+            worker.tick();
+            status = "Квесты: делать нечего — бью на " + ctx.maps().info(farm.map()).name()
+                    + (worker.status().isEmpty() ? "" : " · " + worker.status());
             return;
         }
         if (next == null) {
@@ -992,6 +1017,29 @@ public final class QuestModule implements BotModule {
             return false; // nothing active, or not a step-by-step quest (all its open steps count at once)
         }
         return open.stream().allMatch(c -> work(quest, c, w) == null);
+    }
+
+    /**
+     * «idleFarm» (the leveling quests configs, user's rule 2026-12-01): with no quest to work on, the company's x-N map
+     * ({@code map}, 7) and its NPCs ({@code npcs}: Kristallon, Kristallin) are fought for experience, uridium and credits,
+     * the pet out as always; the giver is looked at every quarter of the revisit time (live: st1 and st5 stood for an hour
+     * with nothing to do, 0 experience). {@code null} when off or the company unknown.
+     */
+    private Work idleFarm(WorldSnapshot w) {
+        JsonNode f = settings().path("idleFarm");
+        int n = f.path("map").asInt(0);
+        int faction = w.hero().factionId();
+        if (n <= 0 || !f.path("npcs").isArray() || f.path("npcs").isEmpty() || faction < 1 || faction > 3) {
+            return null;
+        }
+        orbit.world.maps.MapCatalog.MapInfo info = ctx.maps().byName(faction + "-" + n);
+        if (info == null) {
+            return null;
+        }
+        Set<String> names = new java.util.LinkedHashSet<>();
+        f.path("npcs").forEach(x -> names.add(x.asText()));
+        Work wk = new Work(0, 0, Kind.KILL, info.id(), Set.copyOf(names), Double.NaN, Double.NaN, -1);
+        return wk.equals(work) ? work : wk;
     }
 
     /** When the set-aside quests told of may be taken up again (bot clock): told once per wait. */
