@@ -672,7 +672,8 @@ final class LevelWatch {
                 long since = PENDING_SINCE.computeIfAbsent(account + ":n", k -> System.currentTimeMillis());
                 // the main ship's own extras held by the Nostromo: back at once, not after the wait
                 boolean giveBack = moves.stream().anyMatch(m -> !m.toShip() && m.droneId() == null);
-                if (giveBack || System.currentTimeMillis() - since >= REFIT_AFTER_MS) {
+                // the collector too: it holds the palladium stage back, and a farming ship is never by the base station
+                if (giveBack || gearWaits || System.currentTimeMillis() - since >= REFIT_AFTER_MS) {
                     PENDING_SINCE.remove(account + ":n");
                     LOG.info("Nostromo: {} перекладок{} ждут станцию — перезахожу, раскладка вне игры", moves.size(),
                             gearWaits ? " и механизм сбора" : "");
