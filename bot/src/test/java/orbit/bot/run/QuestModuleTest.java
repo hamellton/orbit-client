@@ -760,26 +760,26 @@ class QuestModuleTest {
     }
 
     @Test
-    void aQuestDoneStepByStepWorksTheActiveStepAndAPointIsOnTheShipsMap() {
-        // live 2026-12-01: st3's 408001 «fly to 170/65» (x, y, z 200, radius) was taken for a point in LoW and skipped,
-        // and the ship hit Saimon for the next, still inactive step — nothing counted
-        int map = MapCatalog.bundled().byName("1-2").id();
+    void aQuestDoneStepByStepWaitsOnAnActiveStepTheBotCannotDo() {
+        // live 2026-12-01: st3's 408001 waited on «fly to 170/65 in LoW» (starters do not go there) while the ship hit
+        // Saimon for the next, still inactive step — nothing counted
+        int map = MapCatalog.bundled().byName("3-6").id();
         Sim sim = new Sim(BotConfig.empty(), map, 10_000, 6_000);
         QuestDefinitionModule d = QuestGiverVisitTest.Giver.definition(408001);
         d.types.getFirst().type = 2;
-        // the Saimon step listed first but not active yet: it must wait
+        // the Protegit step listed first but not active yet: it waits for the point
         d.rootCase.modifier = List.of(step(40800102, 6, false, "12"),
                 step(40800101, 11, true, "17000", "6500", "200", "500"));
         orbit.protocol.gen.QuestInitializationCommand init = new orbit.protocol.gen.QuestInitializationCommand();
         init.quest = d;
         sim.world.apply(init, sim.now);
         var quest = sim.world.snapshot(sim.now).quests().active().get(408001);
-        assertEquals("долететь до 170/65", orbit.world.QuestTexts.condition(quest.leaves().get(1)), "no map 200 = LoW");
+        assertEquals("долететь до 170/65 (LoW)", orbit.world.QuestTexts.condition(quest.leaves().get(1)));
         QuestModule m = new QuestModule(sim.ctx, NpcMaps.shared(), orbit.world.maps.OreMaps.inMemory());
         m.visited(sim.now);
         sim.run(m::tick, 2_000);
-        assertEquals(map, m.workingMap());
-        assertTrue(m.status().contains("170/65"), "the active step, the point here: " + m.status());
+        assertFalse(m.status().contains("Protegit"), "the inactive step is not worked: " + m.status());
+        assertFalse(m.doable(quest), "a step in LoW: not a quest for the bot");
     }
 
     static long promerium(Sim sim) {
