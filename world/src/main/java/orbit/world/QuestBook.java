@@ -38,6 +38,7 @@ final class QuestBook {
     private final List<Quests.Offer> offers = new ArrayList<>();
     private final Map<Integer, Quests.Quest> details = new LinkedHashMap<>();
     private final Set<Integer> givers = new LinkedHashSet<>();
+    private final Set<Integer> failed = new LinkedHashSet<>();
     private int maxQuests;
     private int maxEventQuests;
     private boolean onlyStarter;
@@ -79,6 +80,7 @@ final class QuestBook {
             }
             case QuestFailedCommand f -> {
                 active.remove(f.id);
+                failed.add(f.id);
                 log.warn("Квест {} провален", QuestTitles.label(f.id));
             }
             case QuestCancelledCommand c -> {
@@ -249,7 +251,7 @@ final class QuestBook {
                     maxQuests, maxEventQuests, onlyStarter, offersNanos, privileged,
                     new Quests.Passes(seasonGold, seasonExtGold, seasonPoints, pointsCost,
                             seasonRewards.values().stream().map(int[]::clone).toList(), dailyLeft, weeklyLeft, bpPurchased,
-                            bpToCollect, trekSectors, diminishing, diminishingStatus));
+                            bpToCollect, trekSectors, diminishing, diminishingStatus), Set.copyOf(failed));
         }
         return snapshot;
     }

@@ -84,6 +84,14 @@ public final class QuestGiverVisit {
     private Set<Integer> givers = Set.of();
 
     /** The maps the bot saw a quest giver on, tried too. */
+    /** Offers never read nor taken (the quests failed this session), the rest as before. */
+    private Predicate<Integer> refused = id -> false;
+
+    public QuestGiverVisit withRefused(Predicate<Integer> refused) {
+        this.refused = refused;
+        return this;
+    }
+
     public QuestGiverVisit withGiverMaps(Set<Integer> maps) {
         givers = Set.copyOf(maps);
         return this;
@@ -301,7 +309,7 @@ public final class QuestGiverVisit {
         }
         for (Quests.Offer o : offers) {
             if (o.status() == Quests.ACCEPTABLE && (always.contains(o.questId()) || types.stream().anyMatch(o::is))
-                    && (level <= 0 || o.minLevel() <= level) && slotFor(o)) {
+                    && (level <= 0 || o.minLevel() <= level) && slotFor(o) && !refused.test(o.questId())) {
                 if (always.contains(o.questId())) {
                     toRead.addFirst(o.questId()); // marked First: read and taken before the rest
                 } else {

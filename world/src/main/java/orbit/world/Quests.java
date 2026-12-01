@@ -16,13 +16,14 @@ import java.util.Map;
  * @param givers    quest giver asset ids the server enabled now (the ship is close enough to open them)
  * @param maxQuests free slots for missions and challenges; {@code maxEventQuests} for event quests
  * @param privileged the quest shown in the HUD, 0 none
+ * @param failed     quests the server said failed ({@code QuestFailedCommand}) since the world was made
  */
 public record Quests(Map<Integer, Quest> active, List<Offer> offers, Map<Integer, Quest> details,
                      java.util.Set<Integer> givers, int maxQuests, int maxEventQuests, boolean onlyStarter,
-                     long offersNanos, int privileged, Passes passes) {
+                     long offersNanos, int privileged, Passes passes, java.util.Set<Integer> failed) {
 
     public static final Quests NONE = new Quests(Map.of(), List.of(), Map.of(), java.util.Set.of(), 0, 0, false, 0, 0,
-            Passes.NONE);
+            Passes.NONE, java.util.Set.of());
 
     /** Where a taken quest comes from: the giver, or a pass window (no accepting there, they run by themselves). */
     public static final String GIVER = "";

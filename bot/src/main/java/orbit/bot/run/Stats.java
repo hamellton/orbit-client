@@ -179,6 +179,13 @@ public final class Stats {
      * 2026-11-30: ste3's «Космические бродяги» 36 times over the night, 30 min each).
      */
     public final java.util.Set<Integer> questsAside = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** When each of {@link #questsAside} was set aside (bot clock, ns): taken up again only an hour later. */
+    public final java.util.Map<Integer, Long> questsAsideAt = new java.util.concurrent.ConcurrentHashMap<>();
+    /**
+     * Quests that failed this session (a timed one not done in time): not taken again from the giver till the session
+     * ends (live 2026-12-01: ste1 failed «Толпы Лордакий», 30 Lordakia in 5 min, 34 times in half a day).
+     */
+    public final java.util.Set<Integer> questsFailed = java.util.concurrent.ConcurrentHashMap.newKeySet();
     /** Quest conditions refining in the hold / the Skylab's ore did not count for (the quest module's verdicts). */
     public final java.util.Set<Integer> refineNoCount = java.util.concurrent.ConcurrentHashMap.newKeySet();
     public final java.util.Set<Integer> skylabNoCount = java.util.concurrent.ConcurrentHashMap.newKeySet();
