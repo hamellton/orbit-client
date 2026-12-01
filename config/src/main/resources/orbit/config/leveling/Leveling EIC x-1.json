@@ -375,7 +375,7 @@
     "buyLimit": {
       "ammunition_rocketlauncher_eco-10": {
         "keepCredits": 500000,
-        "everyMin": 60
+        "everyMin": 20
       },
       "ammunition_slug_cos-d01": {
         "everyMin": 10
