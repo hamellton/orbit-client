@@ -34,6 +34,10 @@ final class LowSection implements Section {
     static final String[] MINES_RU = {"DDM-01 (урон)", "ACM-01", "EMPM-01 (ЭМИ)", "SABM-01 (щит)", "SLM-01 (замедление)",
         "SMB-01"};
 
+    static final String[] ENTRIES = {"Лететь на x-3 и прыгнуть в портал",
+        "Прыжок CPU прямо во врата (как AstraBot друга): купоны, потом уридий"};
+    static final String[] ENTRY_KEYS = {"portal", "cpu"};
+
     static final String[] BETWEEN = {"Ждать на базе, в игре", "Выйти из игры и войти, когда лидер соберёт группу"};
     static final String[] BETWEEN_KEYS = {"base", "logout"};
 
@@ -42,6 +46,8 @@ final class LowSection implements Section {
     private final java.util.List<JCheckBox> helperBoxes = new java.util.ArrayList<>();
     private final JComboBox<String> between = new JComboBox<>(BETWEEN);
     private final JComboBox<String> mode = new JComboBox<>(MODES);
+    private final JComboBox<String> entry = new JComboBox<>(ENTRIES);
+    private final JSpinner jumpUridium = Form.number(0, 1_000_000, 500);
     private final JComboBox<String> exit = new JComboBox<>(EXITS);
     private final JSpinner restMinutes = Form.number(5, 600, 5);
     private final JSpinner minGroup = Form.number(1, 8, 1);
@@ -66,12 +72,17 @@ final class LowSection implements Section {
         Form f = new Form()
                 .section("Группа")
                 .note("Работает с модулем «LoW (групповые врата)» (выбирается в шапке). Во врата пускают группу от трёх:"
-                        + " лидер прыгает первым на x-3 в портал, помощники — за ним. Этот конфиг ставится только лидеру,"
+                        + " лидер входит первым (портал на x-3 или прыжок CPU), помощники — за ним. Этот конфиг ставится только лидеру,"
                         + " запускать нужно только его: помощников он запускает сам, если они не в работе. У помощника"
                         + " остаются свой конфиг (ремонт, покупки, питомец) и свой прокси. Остановили лидера — помощники"
                         + " тоже остановятся.")
                 .row("Помощники (аккаунты)", helpers)
                 .row("Как проходить", mode)
+                .row("Вход во врата", entry)
+                .row("Уридия на прыжки CPU в день (без купонов)", jumpUridium)
+                .note("Прыжок CPU — с портала или со своей станции, как у AstraBot друга: после прохода сразу назад, без"
+                        + " перелёта на x-3; группа собирается где угодно. Нет CPU, цены на LoW, купонов и уридия в лимите"
+                        + " или прыжок не вышел — 10 минут летаем к порталу на x-3.")
                 .row("Помощники после запуска", exit)
                 .row("Между заходами помощники", between)
                 .row("Вне игры не дольше, мин", restMinutes)
@@ -92,6 +103,7 @@ final class LowSection implements Section {
                 .row("", ability)
                 .section("Мины")
                 .row("", Form.inline(mines, minesNpcs, new JLabel("мина"), mineItem));
+        entry.addActionListener(e -> jumpUridium.setEnabled(entry.getSelectedIndex() == 1));
         view = f.build(true);
     }
 
@@ -152,6 +164,9 @@ final class LowSection implements Section {
         helpers.revalidate();
         between.setSelectedIndex(index(BETWEEN_KEYS, s.path("between").asText("base"), 0));
         mode.setSelectedIndex(index(MODE_KEYS, s.path("mode").asText("solo"), 0));
+        entry.setSelectedIndex(index(ENTRY_KEYS, s.path("entry").asText("portal"), 0));
+        Form.set(jumpUridium, s.path("jumpUridiumPerDay").asInt(0));
+        jumpUridium.setEnabled(entry.getSelectedIndex() == 1);
         String ex = s.path("helpersExit").asText("radiation");
         exit.setSelectedIndex(index(EXIT_KEYS, "exit".equalsIgnoreCase(ex) ? "radiation" : ex, 0));
         Form.set(restMinutes, s.path("restMinutes").asInt(60));
@@ -186,6 +201,8 @@ final class LowSection implements Section {
         }
         s.put("between", BETWEEN_KEYS[between.getSelectedIndex()]);
         s.put("mode", MODE_KEYS[mode.getSelectedIndex()]);
+        s.put("entry", ENTRY_KEYS[entry.getSelectedIndex()]);
+        s.put("jumpUridiumPerDay", Form.intOf(jumpUridium));
         s.put("helpersExit", EXIT_KEYS[exit.getSelectedIndex()]);
         s.put("restMinutes", Form.intOf(restMinutes));
         s.put("minGroup", Form.intOf(minGroup));
