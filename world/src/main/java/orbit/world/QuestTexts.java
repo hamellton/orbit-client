@@ -71,10 +71,10 @@ public final class QuestTexts {
                     + (c.match(2) > 0 ? ": " + npc(c.match(2)) : "");
             case Quests.VISIT_MAP -> "побывать на " + map(c.match(0));
             case Quests.MAP, Quests.ON_MAP -> "на карте " + String.join(" или ", maps(c));
-            // matches are x, y, z and the radius (the client's CoordinatesCondition) — no map; a map comes only from an
-            // «on map» bound of the condition (2026-12-01: z = 200 was read as map 200, every point showed «(LoW)»)
-            case Quests.COORDINATES -> "долететь до " + c.match(0) / 100 + "/" + c.match(1) / 100
-                    + (c.onMaps().isEmpty() ? "" : " (на " + String.join(" или ", c.onMaps().stream().map(QuestTexts::map).toList()) + ")");
+            // x, y and the map (the client's CoordinatesCondition calls it z: 200 is LoW, the point of 408001 and the other
+            // epic missions is there — the user's word 2026-12-01), then the radius
+            case Quests.COORDINATES -> "долететь до " + c.match(0) / 100 + "/" + c.match(1) / 100 + " ("
+                    + map(c.match(2)) + ")";
             case Quests.TRAVEL -> "пролететь";
             case Quests.KILL_PLAYERS, Quests.KILL_PLAYER -> "убить игроков";
             case Quests.DAMAGE_PLAYERS -> "урон по игрокам";

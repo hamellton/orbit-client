@@ -132,7 +132,7 @@ public final class QuestTargets {
         if (c.type() == Quests.VISIT_MAP) {
             out.add(c.match(0));
         } else if (c.type() == Quests.COORDINATES) {
-            out.addAll(c.onMaps()); // x, y, z, radius: the map only from an «on map» bound (empty: the map the ship is on)
+            out.add(c.match(2)); // x, y, map (the client's «z»), radius
         } else {
             for (int i = 0; i < c.matches().size(); i++) {
                 out.add(c.match(i));
