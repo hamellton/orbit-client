@@ -1445,6 +1445,25 @@ public final class LowModule implements BotModule {
         return out;
     }
 
+    /** The Energy Leech's recipes (docs/CRAFT.md): 1 000 000 credits, 500 Seprom, 5 log disks — or 6 500 uridium. */
+    static final String LEECH_CREDITS = "recipe_blueprint-tech-energyleech";
+    static final String LEECH_URIDIUM = "recipe_blueprint-tech-energyleech-uridium";
+
+    /**
+     * The Energy Leech crafted while the LoW config runs ({@code craftLeech {on, pay, below, amount}}, the reference bot's
+     * «craftLeechCredits / craftLeechUridium»: on, for credits, when fewer than 5, 1 at a time), else {@code null}.
+     */
+    public static BotConfig.CraftRule craftRule(BotConfig c) {
+        JsonNode s = c.modules().get(BotConfig.Module.LOW.key());
+        JsonNode cr = s == null ? com.fasterxml.jackson.databind.node.MissingNode.getInstance() : s.path("craftLeech");
+        if (!on(cr, "on", true)) {
+            return null;
+        }
+        String recipe = "uridium".equalsIgnoreCase(cr.path("pay").asText("credits")) ? LEECH_URIDIUM : LEECH_CREDITS;
+        return new BotConfig.CraftRule(recipe, Attacker.LEECH, Math.max(1, cr.path("below").asInt(5)),
+                Math.max(1, cr.path("amount").asInt(1)));
+    }
+
     /** The life saver on the Century Falcon (the reference plugin's FALCON_LIFE_SAVER, the reference bot's useEmp/useIsh): EMP and ISH by the hull. */
     Attacker.AbilityPlan falconPlan() {
         JsonNode l = settings().path("lifeSaver");
