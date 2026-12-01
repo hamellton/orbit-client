@@ -30,6 +30,8 @@ class QuestGiverVisitTest {
         final List<Integer> active = new ArrayList<>();
         int seen;
         int maxQuests = 1;
+        /** Experience each quest gives (none listed: no rewards). */
+        final java.util.Map<Integer, Integer> xp = new java.util.HashMap<>();
 
         Giver(Sim sim, int gx, int gy) {
             this.sim = sim;
@@ -70,6 +72,12 @@ class QuestGiverVisitTest {
                 if (p instanceof QuestInfoRequest r) {
                     orbit.protocol.gen.QuestInfoCommand c = new orbit.protocol.gen.QuestInfoCommand();
                     c.definition = definition(r.questId);
+                    if (xp.containsKey(r.questId)) {
+                        orbit.protocol.gen.LootModule l = new orbit.protocol.gen.LootModule();
+                        l.lootId = "currency_experience";
+                        l.amount = xp.get(r.questId);
+                        c.definition.rewards = List.of(l);
+                    }
                     sim.world.apply(c, sim.now);
                 } else if (p instanceof QuestAcceptRequest r) {
                     active.add(r.questId);
@@ -178,6 +186,26 @@ class QuestGiverVisitTest {
         assertEquals(QuestGiverVisit.Step.DONE, v.step(), v.status());
         assertEquals(List.of(122003, 317029), v.taken(), "the failed one left, the next mission taken in its slot");
         assertTrue(sim.sent.stream().noneMatch(p -> p instanceof QuestInfoRequest r && r.questId == 122004));
+    }
+
+    @Test
+    void withBestRewardsFirstTheMissionGivingMoreExperienceTakesTheSlot() {
+        int base = MapCatalog.bundled().byName("3-8").id();
+        var q = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+        q.put("bestRewardsFirst", true);
+        Sim sim = new Sim(BotConfig.empty().withModuleSettings("quests", q), base, 5_000, 5_000);
+        Giver giver = new Giver(sim, 9_736, 3_400);
+        giver.xp.put(122004, 1_000);
+        giver.xp.put(122003, 50_000);
+        QuestGiverVisit v = new QuestGiverVisit(sim.ctx, Set.of(Quests.MISSION, Quests.DAILY, Quests.WEEKLY),
+                x -> x.leaves().stream().allMatch(c -> c.type() == Quests.KILL_NPC));
+        for (int t = 0; t < 3_000 && !v.done(); t++) {
+            giver.tick();
+            v.tick();
+            sim.now += 100 * Sim.MS;
+        }
+        assertEquals(QuestGiverVisit.Step.DONE, v.step(), v.status());
+        assertEquals(List.of(122003, 317029), v.taken(), "one mission slot: the one with more experience");
     }
 
     @Test

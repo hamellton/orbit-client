@@ -860,6 +860,30 @@ public final class QuestModule implements BotModule {
         for (int id : ids("cancel")) {
             why.put(id, "отмечен «Отменить»");
         }
+        if (settings().path("cancelUndoable").asBoolean(false)) {
+            // «cancelUndoable» (the leveling quests configs, user's rule 2026-12-01): a giver's quest the bot cannot do is
+            // cancelled to free its slot for one it can (live: st3's 408001 «Операция «Алькатрас»» held a mission slot
+            // for a day on a step in LoW). Not the starter chain («first», STARTER), not the ones the user set to skip,
+            // and only after the bot has seen it undoable for UNDOABLE_MS (data after a login comes in pieces)
+            java.util.Set<Integer> seen = new java.util.HashSet<>();
+            List<Integer> skip = ids("skip");
+            List<Integer> first = ids("first");
+            for (Quests.Quest x : q.active().values()) {
+                if (!Quests.GIVER.equals(x.source()) || x.is(Quests.STARTER) || first.contains(x.id()) || skip.contains(x.id())
+                        || x.leaves().stream().allMatch(Quests.Condition::completed)) {
+                    continue;
+                }
+                if (doable(x)) {
+                    continue;
+                }
+                seen.add(x.id());
+                long since = undoableSince.computeIfAbsent(x.id(), k -> now);
+                if (now - since >= UNDOABLE_NS) {
+                    why.putIfAbsent(x.id(), "бот его выполнить не может, освобождаю место");
+                }
+            }
+            undoableSince.keySet().retainAll(seen);
+        }
         if (avoidUber()) {
             // taken before the rule (or by hand): Uber NPCs are not for the starters' ships (user's choice 2026-11-30)
             q.active().values().forEach(x -> {
@@ -944,6 +968,11 @@ public final class QuestModule implements BotModule {
         }
         return wk;
     }
+
+    /** A quest seen undoable this long is cancelled under «cancelUndoable». */
+    static final long UNDOABLE_NS = 120_000_000_000L;
+    /** Since when each taken quest has been seen undoable (bot clock). */
+    private final java.util.Map<Integer, Long> undoableSince = new java.util.HashMap<>();
 
     /** Set-aside quests told as taken up again (once each). */
     private final Set<Integer> asideTold = new java.util.HashSet<>();

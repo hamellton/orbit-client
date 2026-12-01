@@ -532,7 +532,9 @@
       "craft": false,
       "highLevelFirst": true,
       "killNoCount": true,
-      "finishFirst": true
+      "finishFirst": true,
+      "cancelUndoable": true,
+      "bestRewardsFirst": true
     },
     "enrich": {
       "enabled": true,
