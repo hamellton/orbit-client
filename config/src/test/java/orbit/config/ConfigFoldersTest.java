@@ -110,10 +110,10 @@ class ConfigFoldersTest {
     void theLevelingConfigsAreAProgramFolderOfTheirOwn(@TempDir Path dir) throws IOException {
         ConfigStore store = new ConfigStore(dir);
         List<String> leveling = List.of("Leveling EIC Quests", "Leveling EIC x-1", "Leveling EIC x-2", "Leveling EIC x-3",
-                "Leveling EIC x-6", "Leveling EIC x-7", "Leveling MMO Quests", "Leveling MMO x-1", "Leveling MMO x-2",
-                "Leveling MMO x-3", "Leveling MMO x-6", "Leveling MMO x-7", "Leveling Palladium", "Leveling Trinity",
+                "Leveling EIC x-6", "Leveling EIC x-7", "Leveling EIC Zeta", "Leveling MMO Quests", "Leveling MMO x-1", "Leveling MMO x-2",
+                "Leveling MMO x-3", "Leveling MMO x-6", "Leveling MMO x-7", "Leveling MMO Zeta", "Leveling Palladium", "Leveling Trinity",
                 "Leveling VRU Quests", "Leveling VRU x-1", "Leveling VRU x-2", "Leveling VRU x-3", "Leveling VRU x-6",
-                "Leveling VRU x-7");
+                "Leveling VRU x-7", "Leveling VRU Zeta");
         assertEquals(leveling, store.folders().get(ConfigStore.LEVELING_FOLDER));
         assertEquals(DEFAULTS, store.folders().get(ConfigStore.DEFAULT_FOLDER), "Default unchanged");
         assertEquals(List.of(ConfigStore.DEFAULT_FOLDER, ConfigStore.LEVELING_FOLDER),
@@ -124,7 +124,15 @@ class ConfigFoldersTest {
             BotConfig c = store.load(n);
             assertTrue(c.description().startsWith("[Leveling]"), n);
             assertEquals(n.endsWith("Quests") ? BotConfig.Module.QUESTS : n.endsWith("Palladium") ? BotConfig.Module.PALLADIUM
-                    : n.endsWith("Trinity") ? BotConfig.Module.GALAXY_GATE : BotConfig.Module.KILL_COLLECT, c.module(), n);
+                    : n.endsWith("Trinity") || n.endsWith("Zeta") ? BotConfig.Module.GALAXY_GATE : BotConfig.Module.KILL_COLLECT,
+                    c.module(), n);
+            if (n.endsWith("Zeta")) {
+                // the Sunday Zeta (a user's choice 2026-12-02): MCB-50, then MCB-25, then LCB-10; in a gate only the base revives
+                assertEquals("ammunition_laser_mcb-50", c.loot().ammo(), n);
+                assertEquals(List.of("ammunition_laser_mcb-25", "ammunition_laser_lcb-10"), c.loot().fallback(), n);
+                assertEquals("BASE", c.safety().revive(), n);
+                continue;
+            }
             assertEquals("ammunition_laser_lcb-10", c.loot().ammo());
             assertEquals("PORTAL", c.safety().revive()); // as the other configs (a user's choice, 2026-11-26)
             assertThrows(IOException.class, () -> store.save(n, c), "read-only");

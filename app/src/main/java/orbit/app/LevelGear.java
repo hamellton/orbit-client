@@ -39,7 +39,9 @@ final class LevelGear {
                     leveledName = name;
                     // the palladium stage's config keeps its own P.E.T. (the resource collector), not the passive one
                     var kit = orbit.bot.level.PalladiumKit.bundled();
-                    leveling = OrbitMain.levelingConfig(name) && (kit == null || !name.equals(kit.config()));
+                    // … and the Sunday Zeta's its guard P.E.T. (ZetaSunday)
+                    leveling = OrbitMain.levelingConfig(name) && (kit == null || !name.equals(kit.config()))
+                            && !ZetaSunday.isZetaConfig(name);
                 }
                 if (!leveling) {
                     return c;

@@ -17,5 +17,8 @@ Leveling VRU x-7
 Leveling MMO Quests
 Leveling EIC Quests
 Leveling VRU Quests
+Leveling MMO Zeta
+Leveling EIC Zeta
+Leveling VRU Zeta
 Leveling Palladium
 Leveling Trinity

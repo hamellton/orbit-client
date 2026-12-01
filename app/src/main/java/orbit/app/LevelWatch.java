@@ -1239,10 +1239,52 @@ final class LevelWatch {
             LOG.info("этап фарма (x-6/x-7 без квестов): ещё нет — {}", farmLacking);
         }
         if (PalladiumStage.holds(account)) {
-            String own = orbit.bot.level.PalladiumKit.bundled().config();
+            orbit.bot.level.PalladiumKit.Kit pk = orbit.bot.level.PalladiumKit.bundled();
+            String own = pk.config();
             LOG.info("стратег: этап «Палладий» ({}) — конфиг не меняю", PalladiumStage.phase(account));
-            if (PalladiumStage.phase(account) == PalladiumStage.Phase.RUN && !own.equals(cfg)) {
-                switchConfig.accept(own);
+            if (PalladiumStage.phase(account) == PalladiumStage.Phase.RUN) {
+                // Zeta on Sundays on the main ship (ZetaSunday): the energy of the week's palladium spent, then back
+                long nowMs = System.currentTimeMillis();
+                String zeta = ZetaSunday.config(faction);
+                boolean onZeta = zeta != null && zeta.equals(cfg);
+                boolean inGate = snap != null && snap.hero() != null && orbit.config.GateCatalog.instanced(snap.hero().mapId());
+                boolean energyOut = onZeta && moduleStatus != null && moduleStatus.contains(ZetaSunday.NO_ENERGY);
+                boolean sunday = ZetaSunday.sunday(nowMs);
+                var want = zeta == null || !ConfigStore.openDefault().exists(zeta) ? ZetaSunday.Want.NONE
+                        : ZetaSunday.decide(sunday, ZetaSunday.doneToday(account, nowMs), onZeta, inGate, energyOut);
+                String best = plan.bestShip(list.ownedShips());
+                int mh = best == null ? 0 : list.hangarOf(best);
+                int nh = list.hangarOf(pk.ship());
+                switch (want) {
+                    case ZETA -> {
+                        if (!onZeta) {
+                            LOG.info("Zeta: воскресенье — на основной корабль «{}» со всем снаряжением, конфиг «{}»", best, zeta);
+                            switchConfig.accept(zeta);
+                        }
+                        if (mh != 0 && mh != list.activeHangar()) {
+                            LOG.info("Zeta: пересаживаюсь на «{}» (ангар {})", best, mh);
+                            requestShip.accept(mh);
+                            return false;
+                        }
+                        LOG.info("Zeta: на «{}»{}", list.activeShip(), inGate ? ", во вратах" : "");
+                    }
+                    case BACK -> {
+                        if (sunday && energyOut) {
+                            ZetaSunday.markDone(account, nowMs);
+                        }
+                        LOG.info("Zeta: {} — назад на Nostromo, палладий", energyOut ? "доп. энергия кончилась" : "воскресенье прошло");
+                        switchConfig.accept(own);
+                        if (nh != 0 && nh != list.activeHangar()) {
+                            requestShip.accept(nh);
+                            return false;
+                        }
+                    }
+                    case NONE -> {
+                        if (!own.equals(cfg)) {
+                            switchConfig.accept(own);
+                        }
+                    }
+                }
             }
         } else {
             switchTo(account, decision, cfg, switchConfig);
