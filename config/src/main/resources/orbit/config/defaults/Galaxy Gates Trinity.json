@@ -4472,15 +4472,7 @@
     ],
     "keepCredits": 0.0,
     "keepUridium": 20000.0,
-    "boosters": [
-      "DMG-B01",
-      "DMG-B02",
-      "EP-B01",
-      "EP-B02",
-      "HON-B01",
-      "HON-B02",
-      "DMG-H01"
-    ],
+    "boosters" : [ ],
     "boosterMinutes": 0
   },
   "session": {
