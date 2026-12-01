@@ -95,6 +95,18 @@ class ConfigFoldersTest {
     }
 
     @Test
+    void allStartersFollowTheSameQuestRules(@TempDir Path dir) throws IOException {
+        // the starters of the three companies are kept the same (user's rule 2026-12-01): a quest rule, such as the boss
+        // quests skipped, goes into every «Leveling … Quests» config
+        ConfigStore store = new ConfigStore(dir);
+        var mmo = store.load("Leveling MMO Quests").modules().get("quests");
+        for (String n : List.of("Leveling EIC Quests", "Leveling VRU Quests")) {
+            assertEquals(mmo, store.load(n).modules().get("quests"), n);
+        }
+        assertTrue(mmo.path("skip").size() > 0, "boss quests skipped");
+    }
+
+    @Test
     void theLevelingConfigsAreAProgramFolderOfTheirOwn(@TempDir Path dir) throws IOException {
         ConfigStore store = new ConfigStore(dir);
         List<String> leveling = List.of("Leveling EIC Quests", "Leveling EIC x-1", "Leveling EIC x-2", "Leveling EIC x-3",
