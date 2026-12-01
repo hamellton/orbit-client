@@ -50,6 +50,8 @@ final class LowSection implements Section {
         "Босс первым, как the reference bot друга (остальные по расстоянию, Vagrant последними)"};
     static final String[] FALCON_TARGET_KEYS = {"nearest", "boss"};
 
+    static final String[] PRECISION_PAYS = {"за кредиты (20 000)", "за уридий (250)"};
+
     static final String[] BETWEEN = {"Ждать на базе, в игре", "Выйти из игры и войти, когда лидер соберёт группу"};
     static final String[] BETWEEN_KEYS = {"base", "logout"};
 
@@ -81,6 +83,11 @@ final class LowSection implements Section {
     private final JComboBox<String> leechPay = new JComboBox<>(PAYS);
     private final JSpinner leechBelow = Form.number(1, 1_000, 1);
     private final JSpinner leechAmount = Form.number(1, 100, 1);
+    private final JCheckBox precision = new JCheckBox("Ракетный прицел (Precision Targeter) в бою, когда готов");
+    private final JCheckBox craftPrecision = new JCheckBox("Крафтить прицел");
+    private final JComboBox<String> precisionPay = new JComboBox<>(PRECISION_PAYS);
+    private final JSpinner precisionBelow = Form.number(1, 1_000, 1);
+    private final JSpinner precisionAmount = Form.number(1, 100, 1);
     private final JCheckBox mines = new JCheckBox("Ставить мины, когда рядом с кораблём NPC не меньше");
     private final JSpinner minesNpcs = Form.number(1, 30, 1);
     private final JComboBox<String> mineItem = new JComboBox<>(MINES_RU);
@@ -123,8 +130,12 @@ final class LowSection implements Section {
                 .row("Энергетическая пиявка на", Form.inline(leechOn))
                 .row("", Form.inline(craftLeech, leechPay, new JLabel("когда меньше"), leechBelow, new JLabel("по"),
                         leechAmount))
+                .row("", precision)
+                .row("", Form.inline(craftPrecision, precisionPay, new JLabel("когда меньше"), precisionBelow,
+                        new JLabel("по"), precisionAmount))
                 .note("Как у the reference bot друга: способность — на Convict и Century Falcon, пиявка — на Century Falcon,"
-                        + " крафт пиявки за кредиты, когда их меньше 5, по одной."
+                        + " крафт пиявки за кредиты, когда их меньше 5, по одной; прицел (обычные ракеты бьют без"
+                        + " промахов на время) — жмётся, когда готов, крафт прицела выключен."
                         + " Жмутся, когда готовы и цель под огнём.")
                 .section("Мины")
                 .row("", Form.inline(mines, minesNpcs, new JLabel("мина"), mineItem));
@@ -240,6 +251,12 @@ final class LowSection implements Section {
         tick(abilityOn, s.path("abilityNpcs"), b(l, "ability", true) ? java.util.Set.of("convict", "century falcon")
                 : java.util.Set.of("convict"));
         tick(leechOn, s.path("leechNpcs"), java.util.Set.of("century falcon"));
+        precision.setSelected(b(s, "precisionTargeter", true));
+        JsonNode cp = s.path("craftPrecision");
+        craftPrecision.setSelected(b(cp, "on", false));
+        precisionPay.setSelectedIndex(index(PAY_KEYS, cp.path("pay").asText("credits"), 0));
+        Form.set(precisionBelow, cp.path("below").asInt(5));
+        Form.set(precisionAmount, cp.path("amount").asInt(1));
         JsonNode cl = s.path("craftLeech");
         craftLeech.setSelected(b(cl, "on", true));
         leechPay.setSelectedIndex(index(PAY_KEYS, cl.path("pay").asText("credits"), 0));
@@ -283,6 +300,12 @@ final class LowSection implements Section {
         l.put("ability", abilityOn[NPCS.length - 1].isSelected());
         put(s, "abilityNpcs", abilityOn);
         put(s, "leechNpcs", leechOn);
+        s.put("precisionTargeter", precision.isSelected());
+        ObjectNode cp = s.putObject("craftPrecision");
+        cp.put("on", craftPrecision.isSelected());
+        cp.put("pay", PAY_KEYS[precisionPay.getSelectedIndex()]);
+        cp.put("below", Form.intOf(precisionBelow));
+        cp.put("amount", Form.intOf(precisionAmount));
         ObjectNode cl = s.putObject("craftLeech");
         cl.put("on", craftLeech.isSelected());
         cl.put("pay", PAY_KEYS[leechPay.getSelectedIndex()]);

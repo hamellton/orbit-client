@@ -70,12 +70,10 @@ public final class CraftWatch {
                 rules.add(emaa);
             }
         }
-        // LoW: the Energy Leech for the Century Falcon (modules.low.craftLeech, the reference bot «craftLeechCredits»)
+        // LoW: the Energy Leech for the Century Falcon and the Precision Targeter (modules.low.craftLeech/craftPrecision,
+        // the reference bot «craftLeechCredits» / «craftPrecision»)
         if (cfg.module() == BotConfig.Module.LOW) {
-            BotConfig.CraftRule leech = orbit.bot.mod.LowModule.craftRule(cfg);
-            if (leech != null) {
-                rules.add(leech);
-            }
+            rules.addAll(orbit.bot.mod.LowModule.craftRules(cfg));
         }
         WorldSnapshot w = ctx.world().get();
         // a quest's «collect built recipes» (Season Pass 700030/700031): cheap batches one after another
