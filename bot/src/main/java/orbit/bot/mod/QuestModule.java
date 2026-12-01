@@ -316,11 +316,20 @@ public final class QuestModule implements BotModule {
             worker = null;
             status = "Квесты: нечего делать — жду";
             long asideLeft = asideLeftNs(q);
-            tell(asideLeft > 0
-                    ? "Квесты: остались только отложенные — снова возьму их через " + (asideLeft / 60_000_000_000L + 1)
-                            + " мин, к квестодателю через " + revisit / 6 / 60_000_000_000L + " мин"
-                    : "Квесты: среди взятых нет тех, что бот умеет — снова к квестодателю через "
-                            + revisit / 6 / 60_000_000_000L + " мин");
+            if (asideLeft > 0) {
+                status = "Квесты: остались только отложенные — снова возьму их через " + (asideLeft / 60_000_000_000L + 1) + " мин";
+                // once per wait, not every minute as the minutes change (the status shows them)
+                long until = now + asideLeft;
+                if (Math.abs(until - asideToldUntil) > 120_000_000_000L) {
+                    asideToldUntil = until;
+                    told = "";
+                    tell("Квесты: остались только отложенные — снова возьму их через " + (asideLeft / 60_000_000_000L + 1)
+                            + " мин, к квестодателю через " + revisit / 6 / 60_000_000_000L + " мин");
+                }
+            } else {
+                tell("Квесты: среди взятых нет тех, что бот умеет — снова к квестодателю через "
+                        + revisit / 6 / 60_000_000_000L + " мин");
+            }
             return;
         }
         if (!next.equals(work)) {
@@ -984,6 +993,9 @@ public final class QuestModule implements BotModule {
         }
         return open.stream().allMatch(c -> work(quest, c, w) == null);
     }
+
+    /** When the set-aside quests told of may be taken up again (bot clock): told once per wait. */
+    private long asideToldUntil;
 
     /** A quest seen undoable this long is cancelled under «cancelUndoable». */
     static final long UNDOABLE_NS = 120_000_000_000L;
