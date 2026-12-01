@@ -308,6 +308,27 @@ class PalladiumModuleTest {
     }
 
     @Test
+    void aHoldFullOfOtherOresGoesToTheSellShipWhenTheConfigSellsThem() throws Exception {
+        // live 2026-12-01 on st1: after the ship warp the Nostromo held the main ship's ores, free −329, no palladium
+        BotConfig sells = twoShips().withModuleSettings("palladium", orbit.config.Json.MAPPER.readTree(
+                "{\"goPortalChange\": false, \"sellOnDie\": true, \"aditionalWaitingTime\": 5, \"sellOres\": true}"));
+        for (boolean on : new boolean[] {false, true}) {
+            Sim sim = new Sim(on ? sells : twoShips(), 93, 10_000, 6_000);
+            sim.ctx.ships().setPalladium(500101, 500102);
+            orbit.protocol.gen.LegacyModule cap = new orbit.protocol.gen.LegacyModule();
+            cap.message = "0|A|c|1000";
+            sim.world.apply(cap, sim.now);
+            orbit.protocol.gen.AttributeOreCountUpdateCommand o = new orbit.protocol.gen.AttributeOreCountUpdateCommand();
+            o.oreCountList = List.of(ore(0, 400), ore(4, 300), ore(5, 300));
+            sim.world.apply(o, sim.now);
+            BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
+            r.setActiveHangar(500101);
+            sim.run(r::tick, 6_000);
+            assertEquals(on ? 500102 : 0, r.hangarRequest(), on ? "sells the other ores at 5-2" : "palladium only, as before");
+        }
+    }
+
+    @Test
     void theSellShipSellsThePalladiumThenAsksForTheCollectShip() throws Exception {
         Sim sim = new Sim(twoShips(), 92, 10_200, 6_200); // parked by the trader
         sim.ctx.ships().setPalladium(500101, 500102); // the account's pair

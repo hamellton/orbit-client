@@ -801,7 +801,8 @@
       "ignoreSID": false,
       "collectHangar": 0,
       "sellHangar": 0,
-      "aditionalWaitingTime": 5
+      "aditionalWaitingTime": 5,
+      "sellOres": true
     },
     "skylab": {
       "enabled": false,
