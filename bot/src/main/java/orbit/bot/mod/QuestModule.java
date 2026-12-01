@@ -168,6 +168,7 @@ public final class QuestModule implements BotModule {
         this.setAside = ctx.stats() != null ? ctx.stats().questsAside : new java.util.HashSet<>();
         this.asideAt = ctx.stats() != null ? ctx.stats().questsAsideAt : new java.util.HashMap<>();
         this.failed = ctx.stats() != null ? ctx.stats().questsFailed : new java.util.HashSet<>();
+        this.cancelled = ctx.stats() != null ? ctx.stats().questsCancelled : new java.util.HashSet<>();
         this.refineNoCount = ctx.stats() != null ? ctx.stats().refineNoCount : new java.util.HashSet<>();
         this.skylabNoCount = ctx.stats() != null ? ctx.stats().skylabNoCount : new java.util.HashSet<>();
     }
@@ -879,7 +880,8 @@ public final class QuestModule implements BotModule {
                 seen.add(x.id());
                 long since = undoableSince.computeIfAbsent(x.id(), k -> now);
                 if (now - since >= UNDOABLE_NS) {
-                    why.putIfAbsent(x.id(), "бот его выполнить не может, освобождаю место");
+                    why.putIfAbsent(x.id(), "бот его выполнить не может, освобождаю место; до конца сессии не беру");
+                    cancelled.add(x.id());
                 }
             }
             undoableSince.keySet().retainAll(seen);
@@ -948,7 +950,7 @@ public final class QuestModule implements BotModule {
         }
         worker = null;
         work = null;
-        visit = new QuestGiverVisit(ctx, types(), this::doable, java.util.Set.copyOf(ids("first"))).withRefused(failed::contains)
+        visit = new QuestGiverVisit(ctx, types(), this::doable, java.util.Set.copyOf(ids("first"))).withRefused(id -> failed.contains(id) || cancelled.contains(id))
                 .withGiverMaps(orbit.world.maps.GiverMaps.shared().all());
         told = "";
     }
@@ -997,6 +999,8 @@ public final class QuestModule implements BotModule {
     private final java.util.Map<Integer, Long> asideAt;
     /** Quests failed this session: not taken from the giver again (the account's, kept over a relogin). */
     private final Set<Integer> failed;
+    /** Quests cancelled as undoable this session: not taken from the giver again (the account's, kept over a relogin). */
+    private final Set<Integer> cancelled;
 
     /**
      * Sets the quest aside for the session; taken up again only when nothing else is left and an hour has gone by (live

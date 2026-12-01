@@ -821,6 +821,7 @@ class QuestModuleTest {
         m.visited(sim.now);
         sim.run(m::tick, 150_000);
         assertTrue(sim.sent.stream().anyMatch(p -> p instanceof orbit.protocol.gen.QuestCancelRequest r && r.questId == 408001));
+        assertTrue(sim.ctx.stats().questsCancelled.contains(408001), "not taken again this session");
     }
 
     static long promerium(Sim sim) {
