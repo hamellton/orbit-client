@@ -406,11 +406,6 @@
           "ship_a-veteran"
         ]
       },
-      "buy": {
-        "item": "ship_goliath",
-        "price": 50000,
-        "currency": "uridium"
-      },
       "auction": [
         "ship_g-bastion",
         "ship_goliath",
@@ -477,11 +472,6 @@
           "ship_aegis",
           "ship_a-veteran"
         ]
-      },
-      "buy": {
-        "item": "ship_aegis",
-        "price": 80000,
-        "currency": "uridium"
       },
       "auction": [
         "ship_a-elite",
