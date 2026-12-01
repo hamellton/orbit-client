@@ -245,6 +245,20 @@ class LowModuleTest {
         assertFalse(flags(m, "-=[ Century Falcon ]=-").contains(leech), "no leech when none is ticked");
     }
 
+    @Test
+    void theLeechIsCraftedForCreditsWhenFewerThanFiveAsAstraBot() throws Exception {
+        BotConfig.CraftRule r = LowModule.craftRule(config("{\"leader\":\"Lead\"}"));
+        assertEquals("recipe_blueprint-tech-energyleech", r.recipe());
+        assertEquals("tech_energy-leech", r.item());
+        assertEquals(5, r.below());
+        assertEquals(1, r.amount());
+        r = LowModule.craftRule(config("{\"craftLeech\":{\"on\":true,\"pay\":\"uridium\",\"below\":3,\"amount\":2}}"));
+        assertEquals("recipe_blueprint-tech-energyleech-uridium", r.recipe());
+        assertEquals(3, r.below());
+        assertEquals(2, r.amount());
+        assertNull(LowModule.craftRule(config("{\"craftLeech\":{\"on\":false}}")));
+    }
+
     static void setPhase(String leader, LowBoard.Phase p) throws Exception {
         var mth = LowBoard.class.getDeclaredMethod("set", LowBoard.Phase.class, long.class);
         mth.setAccessible(true);

@@ -42,6 +42,9 @@ final class LowSection implements Section {
     static final String[] NPCS = {"Vagrant", "Marauder", "Outcast", "Corsair", "Hooligan", "Ravager", "Convict",
         "Century Falcon"};
 
+    static final String[] PAYS = {"за кредиты (1 000 000 кр., 500 сепрома, 5 лог-дисков)", "за уридий (6 500)"};
+    static final String[] PAY_KEYS = {"credits", "uridium"};
+
     static final String[] BETWEEN = {"Ждать на базе, в игре", "Выйти из игры и войти, когда лидер соберёт группу"};
     static final String[] BETWEEN_KEYS = {"base", "logout"};
 
@@ -68,6 +71,10 @@ final class LowSection implements Section {
     private final JSpinner ishBelow = Form.number(1, 99, 5);
     private final JCheckBox[] abilityOn = boxes();
     private final JCheckBox[] leechOn = boxes();
+    private final JCheckBox craftLeech = new JCheckBox("Крафтить пиявку");
+    private final JComboBox<String> leechPay = new JComboBox<>(PAYS);
+    private final JSpinner leechBelow = Form.number(1, 1_000, 1);
+    private final JSpinner leechAmount = Form.number(1, 100, 1);
     private final JCheckBox mines = new JCheckBox("Ставить мины, когда рядом с кораблём NPC не меньше");
     private final JSpinner minesNpcs = Form.number(1, 30, 1);
     private final JComboBox<String> mineItem = new JComboBox<>(MINES_RU);
@@ -107,7 +114,10 @@ final class LowSection implements Section {
                 .row("", Form.inline(ish, ishBelow))
                 .row("Способность корабля (Orcus и др.) на", Form.inline(abilityOn))
                 .row("Энергетическая пиявка на", Form.inline(leechOn))
-                .note("Как у AstraBot друга: способность — на Convict и Century Falcon, пиявка — на Century Falcon."
+                .row("", Form.inline(craftLeech, leechPay, new JLabel("когда меньше"), leechBelow, new JLabel("по"),
+                        leechAmount))
+                .note("Как у AstraBot друга: способность — на Convict и Century Falcon, пиявка — на Century Falcon,"
+                        + " крафт пиявки за кредиты, когда их меньше 5, по одной."
                         + " Жмутся, когда готовы и цель под огнём.")
                 .section("Мины")
                 .row("", Form.inline(mines, minesNpcs, new JLabel("мина"), mineItem));
@@ -222,6 +232,11 @@ final class LowSection implements Section {
         tick(abilityOn, s.path("abilityNpcs"), b(l, "ability", true) ? java.util.Set.of("convict", "century falcon")
                 : java.util.Set.of("convict"));
         tick(leechOn, s.path("leechNpcs"), java.util.Set.of("century falcon"));
+        JsonNode cl = s.path("craftLeech");
+        craftLeech.setSelected(b(cl, "on", true));
+        leechPay.setSelectedIndex(index(PAY_KEYS, cl.path("pay").asText("credits"), 0));
+        Form.set(leechBelow, cl.path("below").asInt(5));
+        Form.set(leechAmount, cl.path("amount").asInt(1));
         JsonNode m = s.path("mines");
         mines.setSelected(b(m, "on", false));
         Form.set(minesNpcs, m.path("minNpcs").asInt(4));
@@ -259,6 +274,11 @@ final class LowSection implements Section {
         l.put("ability", abilityOn[NPCS.length - 1].isSelected());
         put(s, "abilityNpcs", abilityOn);
         put(s, "leechNpcs", leechOn);
+        ObjectNode cl = s.putObject("craftLeech");
+        cl.put("on", craftLeech.isSelected());
+        cl.put("pay", PAY_KEYS[leechPay.getSelectedIndex()]);
+        cl.put("below", Form.intOf(leechBelow));
+        cl.put("amount", Form.intOf(leechAmount));
         ObjectNode m = s.putObject("mines");
         m.put("on", mines.isSelected());
         m.put("minNpcs", Form.intOf(minesNpcs));
