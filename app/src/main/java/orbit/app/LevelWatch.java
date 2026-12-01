@@ -251,7 +251,28 @@ final class LevelWatch {
 
     /** The account's main ship's hangar ({@code 0} not known yet: no round since the start). */
     static int mainHangar(String account) {
-        return MAIN_HANGAR.getOrDefault(account, 0);
+        Integer known = MAIN_HANGAR.get(account);
+        if (known != null) {
+            return known;
+        }
+        // no round yet since the start: the ships the site listed at the last login (account settings), the plan's best
+        try {
+            var ships = orbit.config.AccountSettings.load(orbit.config.AccountSettings.DEFAULT_FILE).account(account).hangars();
+            if (ships == null) {
+                return 0;
+            }
+            java.util.Set<String> owned = new java.util.HashSet<>();
+            ships.forEach(s -> owned.add(s.ship()));
+            String best = LevelPlan.bundled().bestShip(owned);
+            var kit = orbit.bot.level.PalladiumKit.bundled();
+            if (best == null || kit != null && (best.equals(kit.ship()) || kit.park().contains(best))) {
+                return 0;
+            }
+            return ships.stream().filter(s -> best.equals(s.ship())).mapToInt(orbit.config.AccountSettings.Ship::id)
+                    .findFirst().orElse(0);
+        } catch (java.io.IOException | RuntimeException e) {
+            return 0;
+        }
     }
 
     /** Within this of an own HQ station the site lets the gear change in the game. */
