@@ -192,7 +192,7 @@ public final class TrinityDaily {
             LOG.info("Trinity: новый день — переключаю «{}» → «{}», после прохода верну", now, cfg);
             switchTo.accept(cfg);
             if (stage) {
-                shipToMain(w);
+                shipToMain(w, false);
             }
         }
 
@@ -203,21 +203,39 @@ public final class TrinityDaily {
          * 2026-12-02): the switch to it asked (the site, a re-login); after the run the palladium config's module takes
          * the account back to its collect ship itself (a third ship → the collect one).
          */
-        void shipToMain(WorldSnapshot w) {
+        private boolean pausedForShip;
+
+        /**
+         * @return true while the ship is a stage ship (the Nostromo, the Vengeance): the bot is held still meanwhile — the
+         *         empty Vengeance must not leave 5-2's station, the Nostromo not fly to x-1 (live 2026-12-02 on ste1–ste3)
+         */
+        boolean shipToMain(WorldSnapshot w, boolean inGate) {
             orbit.bot.level.PalladiumKit.Kit kit = orbit.bot.level.PalladiumKit.bundled();
             String ship = w.hero().shipType();
+            var runner = feed.runner();
             if (kit == null || ship == null || !(ship.equals(kit.ship()) || kit.park().contains(ship))) {
-                return;
+                if (pausedForShip && runner != null) {
+                    runner.setPaused(false); // on the main ship now: the run goes on
+                    pausedForShip = false;
+                }
+                return false;
+            }
+            if (inGate) {
+                return true; // in the arena already: no switch there (it would end the run)
+            }
+            if (runner != null && !runner.paused()) {
+                runner.setPaused(true);
+                pausedForShip = true;
             }
             int main = LevelWatch.mainHangar(account);
-            var runner = feed.runner();
             long now = System.currentTimeMillis();
             if (main == 0 || runner == null || now - shipAskedMs < 120_000) {
-                return;
+                return true;
             }
             shipAskedMs = now;
             LOG.info("Trinity: этап «Палладий» — на основной корабль (ангар {}), после прохода назад на палладий", main);
             runner.requestShip(main);
+            return true;
         }
 
         private void running(WorldSnapshot w, boolean inGate, String today, long stepMs) {
@@ -230,8 +248,8 @@ public final class TrinityDaily {
             if (!online()) {
                 return; // a break or a relogin: the clocks wait
             }
-            if (PalladiumStage.holds(account)) {
-                shipToMain(w); // still on a stage ship: asked again
+            if (PalladiumStage.holds(account) && shipToMain(w, inGate)) {
+                return; // still on a stage ship: held still, the switch asked; the clocks wait
             }
             onlineMs += stepMs;
             if (!inGate && atHome(w)) {
