@@ -1009,8 +1009,15 @@ public final class QuestModule implements BotModule {
                         .thenComparingDouble(x -> easyFirst() ? leftToDo(x) : 0)
                         .thenComparingInt(Quests.Quest::id)).toList();
         for (Quests.Quest quest : quests) {
+            // a quest done step by step: the server marks only the current step active, the others do not count yet (live
+            // 2026-12-01: st3 hit Saimon for 408001 while its step «fly to 170/65» waited; 179 Saimon for nothing on
+            // «Современное искусство») — the inactive ones wait; with no active open step at all, as before
+            boolean stepped = quest.leaves().stream().anyMatch(x -> !x.completed() && x.active());
             for (Quests.Condition c : quest.leaves()) {
                 if (c.completed() || QuestTargets.passive(c) || background(c)) {
+                    continue;
+                }
+                if (stepped && !c.active()) {
                     continue;
                 }
                 Work wk = work(quest, c, w);
@@ -1243,11 +1250,14 @@ public final class QuestModule implements BotModule {
             return best == null ? null : new Work(quest.id(), c.id(), Kind.MAP, best, Set.of(), Double.NaN, Double.NaN, -1);
         }
         if (QuestTargets.travelling(c) && doing.contains("MAP")) {
-            Integer best = nearest(QuestTargets.mapsOf(c), h);
+            boolean point = c.type() == Quests.COORDINATES;
+            List<Integer> maps = QuestTargets.mapsOf(c);
+            // a point with no «on map» bound: on the map the ship is on (live 2026-12-01: st3's 408001 «170/65» was taken
+            // for a point in LoW and skipped, and the quest's next steps did not count)
+            Integer best = point && maps.isEmpty() ? Integer.valueOf(h.mapId()) : nearest(maps, h);
             if (best == null) {
                 return null;
             }
-            boolean point = c.type() == Quests.COORDINATES;
             return new Work(quest.id(), c.id(), Kind.MAP, best, Set.of(), point ? c.match(0) : Double.NaN,
                     point ? c.match(1) : Double.NaN, -1);
         }
