@@ -824,6 +824,33 @@ class QuestModuleTest {
         assertTrue(sim.ctx.stats().questsCancelled.contains(408001), "not taken again this session");
     }
 
+    @Test
+    void withNothingToDoTheStarterFightsKristallonAndKristallinOnItsX7() {
+        // live 2026-12-01: st1 and st5 stood an hour with no quest they could do; the user's rule: x-7, Kristallon and
+        // Kristallin, the pet out — the Sim's ship is VRU (3): 3-7
+        com.fasterxml.jackson.databind.node.ObjectNode q = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+        q.putObject("idleFarm").put("map", 7).putArray("npcs").add("-=[ Kristallon ]=-").add("-=[ Kristallin ]=-");
+        int map37 = MapCatalog.bundled().byName("3-7").id();
+        Sim sim = new Sim(BotConfig.empty().withModuleSettings("quests", q), map37, 10_000, 6_000);
+        sim.lasers("ammunition_laser_ucb-100");
+        sim.npc(501, "-=[ Kristallon ]=-", 10_600, 6_200);
+        QuestModule m = new QuestModule(sim.ctx, NpcMaps.shared(), orbit.world.maps.OreMaps.inMemory());
+        m.visited(sim.now);
+        sim.run(m::tick, 3_000);
+        assertEquals(map37, m.workingMap());
+        assertTrue(m.status().startsWith("Квесты: делать нечего — бью на 3-7"), m.status());
+        assertEquals(501, sim.world.snapshot(sim.now).hero().selectedId(), "the Kristallon fought");
+    }
+
+    @Test
+    void withNothingToDoAndNoFarmSetTheModuleWaitsAsBefore() {
+        Sim sim = new Sim(BotConfig.empty(), MapCatalog.bundled().byName("3-7").id(), 10_000, 6_000);
+        QuestModule m = new QuestModule(sim.ctx, NpcMaps.shared(), orbit.world.maps.OreMaps.inMemory());
+        m.visited(sim.now);
+        sim.run(m::tick, 3_000);
+        assertEquals(0, m.workingMap());
+    }
+
     static long promerium(Sim sim) {
         return sim.sent.stream().filter(p -> p instanceof orbit.protocol.gen.LabRefinementRequest r
                 && r.toProduce.oreType.typeValue == 6).count();

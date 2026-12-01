@@ -554,7 +554,11 @@
       "killNoCount": true,
       "finishFirst": true,
       "cancelUndoable": true,
-      "bestRewardsFirst": true
+      "bestRewardsFirst": true,
+      "idleFarm": {
+        "map": 7,
+        "npcs": [ "-=[ Kristallon ]=-", "-=[ Kristallin ]=-" ]
+      }
     },
     "enrich": {
       "enabled": true,
