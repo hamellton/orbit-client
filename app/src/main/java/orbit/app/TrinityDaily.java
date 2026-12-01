@@ -133,8 +133,10 @@ public final class TrinityDaily {
             }
             while (!closed.get()) {
                 try {
-                    Thread.sleep(TICK_MS);
-                    tick(LocalDate.now(SERVER_ZONE).toString(), TICK_MS);
+                    // a stage starter's ship is held within a second of the login (the bot must not fly a stage ship)
+                    long step = PalladiumStage.holds(account) ? 1_000 : TICK_MS;
+                    Thread.sleep(step);
+                    tick(LocalDate.now(SERVER_ZONE).toString(), step);
                 } catch (InterruptedException e) {
                     return;
                 } catch (RuntimeException e) {
@@ -190,10 +192,10 @@ public final class TrinityDaily {
             onlineMs = 0;
             outOfGateMs = 0;
             LOG.info("Trinity: новый день — переключаю «{}» → «{}», после прохода верну", now, cfg);
-            switchTo.accept(cfg);
             if (stage) {
-                shipToMain(w, false);
+                shipToMain(w, false); // held still and the switch asked before the gate module gets the config
             }
+            switchTo.accept(cfg);
         }
 
         private long shipAskedMs;
@@ -210,32 +212,51 @@ public final class TrinityDaily {
          *         empty Vengeance must not leave 5-2's station, the Nostromo not fly to x-1 (live 2026-12-02 on ste1–ste3)
          */
         boolean shipToMain(WorldSnapshot w, boolean inGate) {
-            orbit.bot.level.PalladiumKit.Kit kit = orbit.bot.level.PalladiumKit.bundled();
-            String ship = w.hero().shipType();
             var runner = feed.runner();
-            if (kit == null || ship == null || !(ship.equals(kit.ship()) || kit.park().contains(ship))) {
+            int main = LevelWatch.mainHangar(account);
+            long now = System.currentTimeMillis();
+            ShipStep step = shipStep(w.hero().shipType(), inGate, main, now - shipAskedMs,
+                    orbit.bot.level.PalladiumKit.bundled());
+            if (step == ShipStep.GO) {
                 if (pausedForShip && runner != null) {
                     runner.setPaused(false); // on the main ship now: the run goes on
                     pausedForShip = false;
                 }
                 return false;
             }
-            if (inGate) {
+            if (step == ShipStep.IN_GATE) {
                 return true; // in the arena already: no switch there (it would end the run)
             }
             if (runner != null && !runner.paused()) {
                 runner.setPaused(true);
                 pausedForShip = true;
             }
-            int main = LevelWatch.mainHangar(account);
-            long now = System.currentTimeMillis();
-            if (main == 0 || runner == null || now - shipAskedMs < 120_000) {
+            if (step == ShipStep.HOLD || runner == null) {
                 return true;
             }
             shipAskedMs = now;
             LOG.info("Trinity: этап «Палладий» — на основной корабль (ангар {}), после прохода назад на палладий", main);
             runner.requestShip(main);
             return true;
+        }
+
+        /** What to do with the ship for a stage starter's Trinity. */
+        enum ShipStep { GO, IN_GATE, HOLD, ASK }
+
+        /**
+         * @param ship        the ship flown now
+         * @param mainHangar  the main ship's hangar ({@code 0} not known)
+         * @param sinceAskMs  since the switch was last asked
+         */
+        static ShipStep shipStep(String ship, boolean inGate, int mainHangar, long sinceAskMs,
+                                 orbit.bot.level.PalladiumKit.Kit kit) {
+            if (kit == null || ship == null || !(ship.equals(kit.ship()) || kit.park().contains(ship))) {
+                return ShipStep.GO;
+            }
+            if (inGate) {
+                return ShipStep.IN_GATE;
+            }
+            return mainHangar == 0 || sinceAskMs < 120_000 ? ShipStep.HOLD : ShipStep.ASK;
         }
 
         private void running(WorldSnapshot w, boolean inGate, String today, long stepMs) {

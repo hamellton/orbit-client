@@ -261,18 +261,24 @@ final class LevelWatch {
             if (ships == null) {
                 return 0;
             }
-            java.util.Set<String> owned = new java.util.HashSet<>();
-            ships.forEach(s -> owned.add(s.ship()));
-            String best = LevelPlan.bundled().bestShip(owned);
-            var kit = orbit.bot.level.PalladiumKit.bundled();
-            if (best == null || kit != null && (best.equals(kit.ship()) || kit.park().contains(best))) {
-                return 0;
-            }
-            return ships.stream().filter(s -> best.equals(s.ship())).mapToInt(orbit.config.AccountSettings.Ship::id)
-                    .findFirst().orElse(0);
+            return bestHangar(ships, LevelPlan.bundled(), orbit.bot.level.PalladiumKit.bundled());
         } catch (java.io.IOException | RuntimeException e) {
             return 0;
         }
+    }
+
+    /** The plan's best ship among the account's, never a palladium stage ship ({@code 0} none). */
+    static int bestHangar(java.util.List<orbit.config.AccountSettings.Ship> ships, LevelPlan plan,
+                          orbit.bot.level.PalladiumKit.Kit kit) {
+        java.util.Set<String> owned = new java.util.HashSet<>();
+        ships.forEach(s -> owned.add(s.ship()));
+        if (kit != null) {
+            owned.remove(kit.ship());
+            kit.park().forEach(owned::remove);
+        }
+        String best = plan.bestShip(owned);
+        return best == null ? 0 : ships.stream().filter(s -> best.equals(s.ship()))
+                .mapToInt(orbit.config.AccountSettings.Ship::id).findFirst().orElse(0);
     }
 
     /** Within this of an own HQ station the site lets the gear change in the game. */
