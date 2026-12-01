@@ -259,6 +259,14 @@ class LowModuleTest {
         assertNull(LowModule.craftRule(config("{\"craftLeech\":{\"on\":false}}")));
     }
 
+    @Test
+    void thePrecisionTargeterCraftIsOffByDefaultAsAstraBot() throws Exception {
+        assertEquals(1, LowModule.craftRules(config("{\"leader\":\"Lead\"}")).size(), "only the leech");
+        var rules = LowModule.craftRules(config("{\"craftPrecision\":{\"on\":true}}"));
+        assertTrue(rules.stream().anyMatch(r -> r.recipe().equals("recipe_blueprint-tech-precisiontargeter")
+                && r.item().equals("tech_precision-targeter") && r.below() == 5 && r.amount() == 1));
+    }
+
     static void setPhase(String leader, LowBoard.Phase p) throws Exception {
         var mth = LowBoard.class.getDeclaredMethod("set", LowBoard.Phase.class, long.class);
         mth.setAccessible(true);

@@ -1185,6 +1185,7 @@ public final class LowModule implements BotModule {
                 }
             }
             mines(w, t, now);
+            precision(w, t, now);
             attacker.tick(true);
             status = World.RELAY_NAME.equals(t.name()) ? "LoW: заряжаю реле " + relayNumber(t.id())
                     : "LoW: бой — " + t.name() + (falcon ? vagrantsNote(w) : "") + relaysNote(low);
@@ -1459,6 +1460,29 @@ public final class LowModule implements BotModule {
     static final String LEECH_CREDITS = "recipe_blueprint-tech-energyleech";
     static final String LEECH_URIDIUM = "recipe_blueprint-tech-energyleech-uridium";
 
+    /** The Precision Targeter: normal rockets hit 100 % for a while (the game's text); its recipes, 20 000 credits or 250 uridium. */
+    static final String PRECISION = "tech_precision-targeter";
+    static final String PRECISION_CREDITS = "recipe_blueprint-tech-precisiontargeter";
+    static final String PRECISION_URIDIUM = "recipe_blueprint-tech-precisiontargeter-uridium";
+
+    /** What the LoW config crafts: the Energy Leech and the Precision Targeter, each as its settings say. */
+    public static List<BotConfig.CraftRule> craftRules(BotConfig c) {
+        List<BotConfig.CraftRule> out = new ArrayList<>();
+        BotConfig.CraftRule leech = craftRule(c);
+        if (leech != null) {
+            out.add(leech);
+        }
+        JsonNode s = c.modules().get(BotConfig.Module.LOW.key());
+        JsonNode cp = s == null ? com.fasterxml.jackson.databind.node.MissingNode.getInstance() : s.path("craftPrecision");
+        if (on(cp, "on", false)) {
+            // AstraBot «craftPrecision» (off in the friend's config): when fewer than 5, 1 at a time
+            out.add(new BotConfig.CraftRule("uridium".equalsIgnoreCase(cp.path("pay").asText("credits"))
+                    ? PRECISION_URIDIUM : PRECISION_CREDITS, PRECISION, Math.max(1, cp.path("below").asInt(5)),
+                    Math.max(1, cp.path("amount").asInt(1))));
+        }
+        return out;
+    }
+
     /**
      * The Energy Leech crafted while the LoW config runs ({@code craftLeech {on, pay, below, amount}}, AstraBot's
      * «craftLeechCredits / craftLeechUridium»: on, for credits, when fewer than 5, 1 at a time), else {@code null}.
@@ -1485,6 +1509,26 @@ public final class LowModule implements BotModule {
         double empBelow = num(l, "empBelow", 45) / 100.0;
         double ishBelow = num(l, "ishBelow", 40) / 100.0;
         return new Attacker.AbilityPlan(emp, empBelow, ish, ishBelow, 0, 0, 0, false, false, 0);
+    }
+
+    private long precisionAskedAt = Long.MIN_VALUE / 2;
+
+    /**
+     * The Precision Targeter ({@code precisionTargeter}, AstraBot «usePrecisionTargeter», on in the friend's config — his
+     * bot pressed it whenever ready, every ~20 min): pressed when ready while an NPC (not a relay) is fought.
+     */
+    private void precision(WorldSnapshot w, WorldSnapshot.Ship t, long now) {
+        if (!on(settings(), "precisionTargeter", true) || World.RELAY_NAME.equals(t.name())
+                || ms(now - precisionAskedAt) < 10_000) {
+            return;
+        }
+        WorldSnapshot.Item i = w.items().get(PRECISION);
+        if (i == null || !i.available() || i.blocked() || i.remainingMs(now) != 0 || i.maxCounter() > 0 && i.counter() <= 0) {
+            return;
+        }
+        precisionAskedAt = now;
+        log.info("LoW: ракетный прицел (Precision Targeter) — по {}", t.name());
+        ctx.actions().useItem(PRECISION);
     }
 
     private long mineAt = Long.MIN_VALUE / 2;
