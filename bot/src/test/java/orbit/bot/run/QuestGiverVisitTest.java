@@ -163,6 +163,24 @@ class QuestGiverVisitTest {
     }
 
     @Test
+    void aRefusedQuestIsNeitherReadNorTaken() {
+        // live 2026-12-01: ste1 took «Толпы Лордакий» (30 Lordakia in 5 min) 34 times, failing it each time
+        int base = MapCatalog.bundled().byName("3-8").id();
+        Sim sim = new Sim(BotConfig.empty(), base, 5_000, 5_000);
+        Giver giver = new Giver(sim, 9_736, 3_400);
+        QuestGiverVisit v = new QuestGiverVisit(sim.ctx, Set.of(Quests.MISSION, Quests.DAILY, Quests.WEEKLY),
+                q -> q.leaves().stream().allMatch(c -> c.type() == Quests.KILL_NPC)).withRefused(id -> id == 122004);
+        for (int t = 0; t < 3_000 && !v.done(); t++) {
+            giver.tick();
+            v.tick();
+            sim.now += 100 * Sim.MS;
+        }
+        assertEquals(QuestGiverVisit.Step.DONE, v.step(), v.status());
+        assertEquals(List.of(122003, 317029), v.taken(), "the failed one left, the next mission taken in its slot");
+        assertTrue(sim.sent.stream().noneMatch(p -> p instanceof QuestInfoRequest r && r.questId == 122004));
+    }
+
+    @Test
     void theNearestOwnBaseIsVisited() {
         // live 2026-11-12 on ru1: EIC on 1-3 flew 6 jumps to 2-8 though 2-1 is three away (givers also on x-4, x-5:
         // 2-4 is as near from 1-3 as 2-1 — the order breaks the tie, x-1 before x-4)

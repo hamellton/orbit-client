@@ -707,6 +707,42 @@ class QuestModuleTest {
         assertTrue(again.status().contains(title), "the set-aside one waits: " + again.status());
     }
 
+    @Test
+    void aQuestSetAsideIsTakenUpAgainOnlyAnHourLater() {
+        // live 2026-12-01: st2 set «Приди на зов эха» aside (Boss Kristallon not coming) and took it up the same second
+        com.fasterxml.jackson.databind.node.ObjectNode q = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+        q.put("stuckMinutes", 1);
+        int map = MapCatalog.bundled().byName("3-6").id();
+        Sim sim = new Sim(BotConfig.empty().withModuleSettings("quests", q), map, 10_000, 6_000);
+        take(sim, 122001, 2, 6, 35_000, "12");
+        QuestModule m = new QuestModule(sim.ctx, NpcMaps.shared(), orbit.world.maps.OreMaps.inMemory());
+        m.visited(sim.now);
+        sim.run(m::tick, 1_000);
+        sim.run(m::tick, 65_000);
+        assertTrue(sim.ctx.stats().questsAside.contains(122001), m.status());
+        sim.run(m::tick, 5_000);
+        String title = orbit.world.QuestTitles.of(122001);
+        assertFalse(m.status().contains(title), "not again at once: " + m.status());
+        sim.ctx.stats().questsAsideAt.put(122001, sim.now - QuestModule.ASIDE_AGAIN_NS);
+        sim.run(m::tick, 1_000);
+        assertTrue(m.status().contains(title), "an hour later, nothing else left: " + m.status());
+    }
+
+    @Test
+    void aFailedQuestIsKeptForTheSessionOverARelogin() {
+        int map = MapCatalog.bundled().byName("3-6").id();
+        Sim sim = new Sim(BotConfig.empty(), map, 10_000, 6_000);
+        take(sim, 122001, 2, 6, 35_000, "12");
+        QuestModule m = new QuestModule(sim.ctx, NpcMaps.shared(), orbit.world.maps.OreMaps.inMemory());
+        m.visited(sim.now);
+        sim.run(m::tick, 1_000);
+        orbit.protocol.gen.QuestFailedCommand f = new orbit.protocol.gen.QuestFailedCommand();
+        f.id = 122001;
+        sim.world.apply(f, sim.now);
+        sim.run(m::tick, 1_000);
+        assertTrue(sim.ctx.stats().questsFailed.contains(122001), m.status());
+    }
+
     static long promerium(Sim sim) {
         return sim.sent.stream().filter(p -> p instanceof orbit.protocol.gen.LabRefinementRequest r
                 && r.toProduce.oreType.typeValue == 6).count();

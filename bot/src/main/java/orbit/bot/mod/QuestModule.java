@@ -166,6 +166,8 @@ public final class QuestModule implements BotModule {
         this.oreMaps = oreMaps;
         this.passes = new PassCare(ctx);
         this.setAside = ctx.stats() != null ? ctx.stats().questsAside : new java.util.HashSet<>();
+        this.asideAt = ctx.stats() != null ? ctx.stats().questsAsideAt : new java.util.HashMap<>();
+        this.failed = ctx.stats() != null ? ctx.stats().questsFailed : new java.util.HashSet<>();
         this.refineNoCount = ctx.stats() != null ? ctx.stats().refineNoCount : new java.util.HashSet<>();
         this.skylabNoCount = ctx.stats() != null ? ctx.stats().skylabNoCount : new java.util.HashSet<>();
     }
@@ -273,6 +275,7 @@ public final class QuestModule implements BotModule {
             visit = null;
             visitedAt = now;
         }
+        noteFailed(q);
         cancelMarked(q, now);
         checkWay(q, now);
         if (!busy()) {
@@ -311,8 +314,12 @@ public final class QuestModule implements BotModule {
             work = null;
             worker = null;
             status = "Квесты: нечего делать — жду";
-            tell("Квесты: среди взятых нет тех, что бот умеет — снова к квестодателю через "
-                    + revisit / 6 / 60_000_000_000L + " мин");
+            long asideLeft = asideLeftNs(q);
+            tell(asideLeft > 0
+                    ? "Квесты: остались только отложенные — снова возьму их через " + (asideLeft / 60_000_000_000L + 1)
+                            + " мин, к квестодателю через " + revisit / 6 / 60_000_000_000L + " мин"
+                    : "Квесты: среди взятых нет тех, что бот умеет — снова к квестодателю через "
+                            + revisit / 6 / 60_000_000_000L + " мин");
             return;
         }
         if (!next.equals(work)) {
@@ -427,7 +434,7 @@ public final class QuestModule implements BotModule {
                         gateSince = now;
                     } else if (now - gateSince > GATE_WAIT_NS) {
                         log.warn("Квест {}: портала стартовых врат на карте нет — откладываю квест", named(work.quest()));
-                        setAside.add(work.quest());
+                        aside(work.quest());
                         gateSince = 0;
                         work = null;
                         return;
@@ -445,7 +452,7 @@ public final class QuestModule implements BotModule {
                     if (gatePresses >= GATE_PRESSES) {
                         log.warn("Квест {}: портал стартовых врат не пускает после {} нажатий — откладываю квест",
                                 named(work.quest()), gatePresses);
-                        setAside.add(work.quest());
+                        aside(work.quest());
                         gatePresses = 0;
                         work = null;
                         return;
@@ -643,7 +650,7 @@ public final class QuestModule implements BotModule {
                 named(work.quest()), kills - killFrom, QuestTexts.condition(c), (long) c.current(), (long) c.target(),
                 quest == null ? "?" : quest.all().stream().map(x -> x.type() + ":" + x.matches()
                         + (x.mandatory() ? "" : "(необяз.)") + (x.active() ? "" : "(неакт.)")).toList());
-        setAside.add(work.quest());
+        aside(work.quest());
         killFrom = -1;
         if (worker != null) {
             worker.pause();
@@ -686,7 +693,7 @@ public final class QuestModule implements BotModule {
         }
         log.warn("Квест {}: «{}» не сдвинулось за {} мин ({}/{}) — откладываю до конца сессии, новые квесты он не держит",
                 named(work.quest()), QuestTexts.condition(c), minutes, (long) c.current(), (long) c.target());
-        setAside.add(work.quest());
+        aside(work.quest());
         stuckQuest = 0;
         if (worker != null) {
             worker.pause();
@@ -917,7 +924,7 @@ public final class QuestModule implements BotModule {
         }
         worker = null;
         work = null;
-        visit = new QuestGiverVisit(ctx, types(), this::doable, java.util.Set.copyOf(ids("first")))
+        visit = new QuestGiverVisit(ctx, types(), this::doable, java.util.Set.copyOf(ids("first"))).withRefused(failed::contains)
                 .withGiverMaps(orbit.world.maps.GiverMaps.shared().all());
         told = "";
     }
@@ -941,11 +948,56 @@ public final class QuestModule implements BotModule {
     /** Set-aside quests told as taken up again (once each). */
     private final Set<Integer> asideTold = new java.util.HashSet<>();
 
+    /** A set-aside quest is taken up again (nothing else left) only this long after it was set aside. */
+    public static final long ASIDE_AGAIN_NS = 60 * 60_000_000_000L;
+    /** When each set-aside quest was set aside (bot clock): the account's, kept over a relogin as {@link #setAside}. */
+    private final java.util.Map<Integer, Long> asideAt;
+    /** Quests failed this session: not taken from the giver again (the account's, kept over a relogin). */
+    private final Set<Integer> failed;
+
+    /**
+     * Sets the quest aside for the session; taken up again only when nothing else is left and an hour has gone by (live
+     * 2026-12-01: st2 set «Приди на зов эха» aside for Boss Kristallon not coming and took it up again the same second).
+     */
+    private void aside(int quest) {
+        setAside.add(quest);
+        asideAt.put(quest, ctx.now());
+    }
+
+    /** Time till the first taken set-aside quest may be taken up again, 0 when none waits. */
+    private long asideLeftNs(Quests q) {
+        long left = 0;
+        for (int id : q.active().keySet()) {
+            Long at = asideAt.get(id);
+            if (setAside.contains(id) && at != null && !asideOver(id)) {
+                long l = ASIDE_AGAIN_NS - (ctx.now() - at);
+                left = left == 0 ? l : Math.min(left, l);
+            }
+        }
+        return left;
+    }
+
+    /** The set-aside quest may be taken up again: an hour since it was set aside (unknown when: at once). */
+    private boolean asideOver(int quest) {
+        Long at = asideAt.get(quest);
+        return at == null || ctx.now() - at >= ASIDE_AGAIN_NS;
+    }
+
+    /** Notes the quests the server said failed: not taken again this session. */
+    private void noteFailed(Quests q) {
+        for (int id : q.failed()) {
+            if (failed.add(id)) {
+                log.info("Квест {} провален — до конца сессии его больше не беру", orbit.world.QuestTitles.label(id));
+            }
+        }
+    }
+
     private Work choose(WorldSnapshot w, boolean aside) {
         // marked First go first, in the list's order; then by type, then by number; Skip/Cancel never
         List<Integer> first = ids("first");
         List<Quests.Quest> quests = w.quests().active().values().stream()
-                .filter(x -> !left(x.id()) && !uberLeft(x) && setAside.contains(x.id()) == aside)
+                .filter(x -> !left(x.id()) && !uberLeft(x) && setAside.contains(x.id()) == aside
+                        && (!aside || asideOver(x.id())))
                 .sorted(Comparator.<Quests.Quest>comparingInt(x -> first.contains(x.id()) ? first.indexOf(x.id()) : first.size())
                         // «starterFirst» (the leveling configs): the tutorial chain before all else — its rewards are the
                         // first equipment; off by default
