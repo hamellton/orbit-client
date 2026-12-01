@@ -148,6 +148,9 @@ final class LevelWatch {
             SiteHangars.ListInfo list = SiteHangars.list(listJson);
             int moved = 0;
             orbit.bot.level.PalladiumKit.Kit kit = orbit.bot.level.PalladiumKit.bundled();
+            if (kit != null && PalladiumStage.holds(account)) {
+                return stageOffline(site, listJson, list, kit, plan);
+            }
             int kept = kit == null ? 0 : list.hangarOf(kit.ship());
             for (int other : list.hangars().keySet()) {
                 // the Nostromo keeps its own kit (palladium stage): never stripped for the main ship; on the stage the
@@ -190,6 +193,38 @@ final class LevelWatch {
             LOG.warn("вне игры: раскладка не вышла ({})", e.getMessage());
             return 0;
         }
+    }
+
+    /**
+     * Out of the game while the palladium stage holds the account (every switch between the collect and the sell ship):
+     * no fitting by the plan — it stripped the Nostromo and dressed the Vengeance at each sale, ~66 moves and ~5 min each
+     * way (live 2026-12-02 on st2: a sale took 11 min instead of one). The Vengeance stands empty (anything on it taken
+     * off), the Nostromo keeps or gets back its own kit.
+     */
+    static int stageOffline(orbit.auth.Hangars site, com.fasterxml.jackson.databind.JsonNode listJson, SiteHangars.ListInfo list,
+                            orbit.bot.level.PalladiumKit.Kit kit, LevelPlan plan) throws InterruptedException, java.io.IOException {
+        int moved = 0;
+        int nh = list.hangarOf(kit.ship());
+        int vh = kit.park().stream().mapToInt(list::hangarOf).filter(x -> x != 0).findFirst().orElse(0);
+        if (vh != 0) {
+            Thread.sleep(GAP_MS);
+            SiteHangars.HangarInfo park = SiteHangars.hangar(site.hangarJson(vh), vh);
+            if (park.fittedIds().values().stream().anyMatch(m -> m.values().stream().anyMatch(l -> !l.isEmpty()))) {
+                LOG.info("вне игры (палладий): снимаю всё с корабля продажи {} (ангар {}) — он стоит пустым",
+                        list.hangars().get(vh), vh);
+                moveOut(site, vh, park);
+                moved++;
+            }
+        }
+        String best = plan.bestShip(list.ownedShips());
+        int mh = best == null ? 0 : list.hangarOf(best);
+        if (nh != 0 && mh != 0 && mh != nh && mh != vh) {
+            Thread.sleep(GAP_MS);
+            SiteHangars.HangarInfo main = SiteHangars.hangar(site.hangarJson(mh), mh);
+            moved += nostromoMoves(site, listJson, list, main, nh, kit, false, "вне игры (палладий): ");
+        }
+        LOG.info("вне игры (палладий): раскладки по плану нет — перекладок {}", moved);
+        return moved;
     }
 
     /** Every laser, generator and extra of a hangar taken off to the inventory, config by config (before a ship change). */
@@ -1041,6 +1076,35 @@ final class LevelWatch {
             uridium = (long) snap.hero().uridium();
         }
         AccountState state = SiteHangars.withDrones(SiteHangars.state(list, hangar, level, credits, uridium), hangar, drones);
+        // the palladium stage's ships (the Nostromo collecting, the Vengeance selling) are not the plan's ship: the advice
+        // looks at the main ship — on the Vengeance's empty slots it bought seven scalpels for 2 100 000 credits at each
+        // sale (live 2026-12-02 on st1–st5, ste1–ste3)
+        orbit.bot.level.PalladiumKit.Kit stageKit = orbit.bot.level.PalladiumKit.bundled();
+        boolean stageShip = stageKit != null && list.activeShip() != null
+                && (list.activeShip().equals(stageKit.ship()) || stageKit.park().contains(list.activeShip()));
+        if (stageShip) {
+            String best = plan.bestShip(list.ownedShips());
+            int bh = best == null ? 0 : list.hangarOf(best);
+            if (bh == 0 || bh == list.activeHangar()) {
+                LOG.info("советчик: на корабле этапа «Палладий» ({}), основного корабля не нашёл — пропускаю", list.activeShip());
+                return false;
+            }
+            try {
+                Thread.sleep(GAP_MS);
+                var mainJson = site.hangarJson(bh);
+                SiteHangars.HangarInfo mainView = SiteHangars.hangar(mainJson, bh);
+                SiteHangars.DroneView mainDrones = SiteHangars.droneView(mainJson, bh);
+                AccountState m = SiteHangars.withDrones(SiteHangars.state(list, mainView, level, credits, uridium), mainView,
+                        mainDrones);
+                state = new AccountState(m.level(), m.credits(), m.uridium(), bh, best, m.ownedShips(),
+                        SiteHangars.withExtender(SiteHangars.slotsOf(listJson, best), mainView), m.fitted(), m.spare(), m.drones());
+                LOG.info("советчик: на корабле этапа «Палладий» ({}) — смотрю на основной «{}» (ангар {})", list.activeShip(),
+                        best, bh);
+            } catch (java.io.IOException | RuntimeException e) {
+                LOG.warn("советчик: основной корабль не прочитан ({}) — пропускаю", e.getMessage());
+                return false;
+            }
+        }
         if (snap != null && snap.pet() != null && snap.pet().owned() && !state.spare().containsKey(PET)) {
             // the site lists no P.E.T. among the items: the game's word counts it as owned (never bought twice)
             java.util.Map<String, Integer> spare = new java.util.HashMap<>(state.spare());
@@ -1104,7 +1168,9 @@ final class LevelWatch {
                 LOG.warn("раскладка: ангар после Nostromo не прочитан ({})", e.getMessage());
             }
         }
-        if (hangar != null) {
+        if (hangar != null && stageShip) {
+            LOG.info("раскладка: корабль этапа «Палладий» ({}) — по плану не раскладываю", list.activeShip());
+        } else if (hangar != null) {
             // a better ship owned (won on the auction, bought): its gear moved over and the bot sent there (user's consent
             // 2026-11-25); the fitting is done there after the login
             String best = plan.bestShip(list.ownedShips());
