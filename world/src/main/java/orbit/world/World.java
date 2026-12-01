@@ -771,7 +771,7 @@ public final class World {
                 new WorldSnapshot.Rewards(gainedCredits, gainedUridium, gainedHonor, gainedExperience, Map.copyOf(loot),
                         spentCredits, spentUridium),
                 List.copyOf(invitations), List.copyOf(contacts.values()), Map.copyOf(mines),
-                boostersKnown ? new WorldSnapshot.Boosters(true, Map.copyOf(boosters), Map.copyOf(boosterTotals))
+                boostersKnown ? new WorldSnapshot.Boosters(true, activeBoosters(), Map.copyOf(boosterTotals))
                         : WorldSnapshot.Boosters.NONE,
                 new WorldSnapshot.JumpCpu(jumpCpuEquipped, jumpVouchers, Map.copyOf(jumpPrices), jumpPricesNanos,
                         jumpConfirmedMap, jumpConfirmedPrice, jumpConfirmedNanos, jumpCountdownMap, jumpCountdownSeconds,
@@ -1682,9 +1682,27 @@ public final class World {
                 case orbit.protocol.gen.BoosterBattleStationDetailModule bs -> new WorldSnapshot.Booster(d.lootId, "station", -1, nanos, Math.round(bs.percentage));
                 default -> new WorldSnapshot.Booster(d.lootId, "other", -1, nanos, 1);
             };
-            boosters.put(d.lootId, b);
+            boosters.put(boosterKey(d), b);
         }
-        p.boostedDetailsRemove.forEach(d -> boosters.remove(d.lootId));
+        p.boostedDetailsRemove.forEach(d -> boosters.remove(boosterKey(d)));
+    }
+
+    /**
+     * Boosters are kept by loot id and kind: a group's shared DMG-B02 is another entry than the hero's own timed
+     * DMG-B02, and one does not overwrite or remove the other (2026-12-01 on int7 the shared one hid the own one, and
+     * the bot bought the booster again and again).
+     */
+    private static String boosterKey(orbit.protocol.gen.BoosterDetailModule d) {
+        return d.lootId + "|" + d.getClass().getSimpleName();
+    }
+
+    /** The active boosters by loot id; of several kinds under one id the hero's own timed one wins. */
+    private Map<String, WorldSnapshot.Booster> activeBoosters() {
+        Map<String, WorldSnapshot.Booster> out = new java.util.TreeMap<>();
+        for (WorldSnapshot.Booster b : boosters.values()) {
+            out.merge(b.lootId(), b, (a, c) -> "player".equals(c.kind()) && !"player".equals(a.kind()) ? c : a);
+        }
+        return Map.copyOf(out);
     }
 
     /** One contact list entry: its types (friend, clan member…) and attributes (name, clan, online). */
