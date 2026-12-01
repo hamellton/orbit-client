@@ -246,6 +246,14 @@ final class LevelWatch {
         }
     }
 
+    /** The main ship's hangar per account, as the last round saw it (the plan's best ship). */
+    private static final java.util.Map<String, Integer> MAIN_HANGAR = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** The account's main ship's hangar ({@code 0} not known yet: no round since the start). */
+    static int mainHangar(String account) {
+        return MAIN_HANGAR.getOrDefault(account, 0);
+    }
+
     /** Within this of an own HQ station the site lets the gear change in the game. */
     static final double STATION_RANGE = 1_500;
 
@@ -1082,6 +1090,13 @@ final class LevelWatch {
         orbit.bot.level.PalladiumKit.Kit stageKit = orbit.bot.level.PalladiumKit.bundled();
         boolean stageShip = stageKit != null && list.activeShip() != null
                 && (list.activeShip().equals(stageKit.ship()) || stageKit.park().contains(list.activeShip()));
+        if (stageKit != null) {
+            String best0 = plan.bestShip(list.ownedShips());
+            int bh0 = best0 == null ? 0 : list.hangarOf(best0);
+            if (bh0 != 0 && bh0 != list.hangarOf(stageKit.ship())) {
+                MAIN_HANGAR.put(account, bh0); // the daily Trinity on the palladium stage flies it
+            }
+        }
         if (stageShip) {
             String best = plan.bestShip(list.ownedShips());
             int bh = best == null ? 0 : list.hangarOf(best);
@@ -1242,7 +1257,9 @@ final class LevelWatch {
             orbit.bot.level.PalladiumKit.Kit pk = orbit.bot.level.PalladiumKit.bundled();
             String own = pk.config();
             LOG.info("стратег: этап «Палладий» ({}) — конфиг не меняю", PalladiumStage.phase(account));
-            if (PalladiumStage.phase(account) == PalladiumStage.Phase.RUN) {
+            if (TrinityDaily.holds(account)) {
+                LOG.info("палладий: идёт дневной Trinity на основном корабле — после него назад на Nostromo");
+            } else if (PalladiumStage.phase(account) == PalladiumStage.Phase.RUN) {
                 // Zeta on Sundays on the main ship (ZetaSunday): the energy of the week's palladium spent, then back
                 long nowMs = System.currentTimeMillis();
                 String zeta = ZetaSunday.config(faction);
