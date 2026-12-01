@@ -473,9 +473,17 @@ public final class LowModule implements BotModule {
             for (String n : names) {
                 BotConfig.NpcRule own = base.npc(n);
                 BotConfig.NpcRule r = own != null && own.appliesOn(map) ? own : GateCatalog.defaultRule(gate, n);
-                if ("century falcon".equals(BotConfig.bare(n)) && on(s.path("lifeSaver"), "ability", true)) {
+                String bare = BotConfig.bare(n);
+                boolean ability = abilityNpcs(s).contains(bare);
+                boolean leech = leechNpcs(s).contains(bare);
+                if (ability || leech) {
                     Set<String> f = new java.util.TreeSet<>(r.flags());
-                    f.add(BotConfig.NpcFlag.USE_ABILITY.name());
+                    if (ability) {
+                        f.add(BotConfig.NpcFlag.USE_ABILITY.name());
+                    }
+                    if (leech) {
+                        f.add(BotConfig.NpcFlag.USE_LEECH.name());
+                    }
                     r = new BotConfig.NpcRule(r.radius(), r.priority(), r.kill(), f, r.maps(), r.ammo(), r.sab(),
                             r.rocket(), r.launcher(), r.move(), r.formation());
                 }
@@ -1412,6 +1420,29 @@ public final class LowModule implements BotModule {
         ctx.nav().tick();
         status = "LoW: жду участников у реле " + n;
         return false;
+    }
+
+    /**
+     * The gate's NPCs the ship's ability is used on (the reference bot's «Use Ship Ability» per NPC: Convict and Century Falcon,
+     * docs/LOW.md 4.3.1), bare lower-case names; an older config without the list: Convict, and the Falcon unless
+     * {@code lifeSaver.ability} is off.
+     */
+    static Set<String> abilityNpcs(JsonNode s) {
+        if (s.path("abilityNpcs").isArray()) {
+            return names(s.path("abilityNpcs"));
+        }
+        return on(s.path("lifeSaver"), "ability", true) ? Set.of("convict", "century falcon") : Set.of("convict");
+    }
+
+    /** The gate's NPCs the Energy Leech is used on (the reference bot's «Use Energy Leech»: the Century Falcon), bare lower-case. */
+    static Set<String> leechNpcs(JsonNode s) {
+        return s.path("leechNpcs").isArray() ? names(s.path("leechNpcs")) : Set.of("century falcon");
+    }
+
+    private static Set<String> names(JsonNode a) {
+        Set<String> out = new java.util.HashSet<>();
+        a.forEach(x -> out.add(BotConfig.bare(x.asText())));
+        return out;
     }
 
     /** The life saver on the Century Falcon (the reference plugin's FALCON_LIFE_SAVER, the reference bot's useEmp/useIsh): EMP and ISH by the hull. */

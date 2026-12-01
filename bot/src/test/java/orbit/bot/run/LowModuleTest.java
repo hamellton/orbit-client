@@ -219,6 +219,32 @@ class LowModuleTest {
         assertTrue(sim.sent.stream().anyMatch(p -> p instanceof JumpRequest), "jumped into the portal instead");
     }
 
+    static java.util.Set<String> flags(LowModule m, String npc) {
+        return m.config().npc(npc).flags();
+    }
+
+    @Test
+    void theAbilityOnConvictAndFalconAndTheLeechOnTheFalconAsAstraBot() throws Exception {
+        Sim sim = sim(config("{\"leader\":\"Lead\",\"members\":[\"A\",\"B\"]}"), "Lead", GateCatalog.LOW_MAP,
+                10_000, 6_000);
+        sim.npc(50, "-=[ Convict ]=-", 11_000, 6_000);
+        sim.npc(51, "-=[ Century Falcon ]=-", 12_000, 6_000);
+        sim.npc(52, "-=[ Ravager ]=-", 13_000, 6_000);
+        LowModule m = new LowModule(sim.ctx);
+        String ability = BotConfig.NpcFlag.USE_ABILITY.name();
+        String leech = BotConfig.NpcFlag.USE_LEECH.name();
+        assertTrue(flags(m, "-=[ Convict ]=-").contains(ability));
+        assertFalse(flags(m, "-=[ Convict ]=-").contains(leech));
+        assertTrue(flags(m, "-=[ Century Falcon ]=-").containsAll(List.of(ability, leech)));
+        assertFalse(flags(m, "-=[ Ravager ]=-").contains(ability));
+
+        sim.config = (config("{\"leader\":\"Lead\",\"members\":[\"A\",\"B\"],\"abilityNpcs\":[\"Ravager\"],"
+                + "\"leechNpcs\":[]}"));
+        assertFalse(flags(m, "-=[ Convict ]=-").contains(ability), "the list as set");
+        assertTrue(flags(m, "-=[ Ravager ]=-").contains(ability));
+        assertFalse(flags(m, "-=[ Century Falcon ]=-").contains(leech), "no leech when none is ticked");
+    }
+
     static void setPhase(String leader, LowBoard.Phase p) throws Exception {
         var mth = LowBoard.class.getDeclaredMethod("set", LowBoard.Phase.class, long.class);
         mth.setAccessible(true);
