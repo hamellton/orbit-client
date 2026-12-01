@@ -186,6 +186,11 @@ public final class Stats {
      * ends (live 2026-12-01: ste1 failed «Толпы Лордакий», 30 Lordakia in 5 min, 34 times in half a day).
      */
     public final java.util.Set<Integer> questsFailed = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /**
+     * Quests cancelled as undoable this session («cancelUndoable»): not taken from the giver again, as {@link #questsFailed}
+     * (live 2026-12-01: st3's 408001 was cancelled, offered again, taken and cancelled again).
+     */
+    public final java.util.Set<Integer> questsCancelled = java.util.concurrent.ConcurrentHashMap.newKeySet();
     /** Quest conditions refining in the hold / the Skylab's ore did not count for (the quest module's verdicts). */
     public final java.util.Set<Integer> refineNoCount = java.util.concurrent.ConcurrentHashMap.newKeySet();
     public final java.util.Set<Integer> skylabNoCount = java.util.concurrent.ConcurrentHashMap.newKeySet();
