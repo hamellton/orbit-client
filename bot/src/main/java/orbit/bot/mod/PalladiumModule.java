@@ -71,6 +71,38 @@ public final class PalladiumModule implements BotModule {
         return w.inventory().ores().getOrDefault(PALLADIUM, 0.0) >= Math.max(1, rate);
     }
 
+    /**
+     * Other ores sold at 5-2 with the palladium ({@code sellOres}, the leveling's palladium config only; off by default):
+     * the hold is the pilot's, not the ship's — after the ship warp the Nostromo came with the main ship's ores and a
+     * full hold (live 2026-12-01 on st1: prometium 678, prometid 880, duranium 880, free −329) and took no palladium.
+     */
+    boolean sellsOthers() {
+        return settings().path("sellOres").asBoolean(false);
+    }
+
+    /** The other ores the config sells ({@code collect.sellOres}), palladium apart. */
+    private List<Integer> others() {
+        return ctx.config().get().collect().sellOres().stream().filter(o -> o != PALLADIUM).toList();
+    }
+
+    /**
+     * Another ore of the list aboard that 5-2's trader takes: its rate known there, or no rate of 5-2 seen yet (a window
+     * with the palladium's rate is 5-2's; an ore without a rate in it is not bought there).
+     */
+    private boolean hasOthers(orbit.world.WorldSnapshot w) {
+        if (!sellsOthers()) {
+            return false;
+        }
+        java.util.Map<Integer, Integer> prices = w.inventory().tradePrices();
+        boolean fiveTwo = prices.getOrDefault(PALLADIUM, 0) > 0;
+        for (int ore : others()) {
+            if (w.inventory().ores().getOrDefault(ore, 0.0) >= 1 && (!fiveTwo || prices.getOrDefault(ore, 0) > 0)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private int active;
 
     private boolean toldNoShips;
@@ -88,10 +120,11 @@ public final class PalladiumModule implements BotModule {
         if (active == collectHangar()) {
             BotConfig c = ctx.config().get();
             boolean full = w.hero().cargoMax() > 0 && w.cargoFree() <= c.collect().cargoFullAt();
-            return full && hasPalladium(w) ? sellHangar() : 0;
+            return full && (hasPalladium(w) || hasOthers(w)) ? sellHangar() : 0;
         }
         if (active == sellHangar()) {
-            return hasPalladium(w) || ctx.stats().selling ? 0 : collectHangar(); // sold: back to collecting
+            // sold: back to collecting
+            return hasPalladium(w) || hasOthers(w) || ctx.stats().selling ? 0 : collectHangar();
         }
         return collectHangar(); // a third ship: the collect one
     }
@@ -145,6 +178,10 @@ public final class PalladiumModule implements BotModule {
         if (twoShips() && active == collectHangar()) {
             return new CargoPlan(BotConfig.Collect.CARGO_STOP, 0, List.of(PALLADIUM));
         }
-        return new CargoPlan(BotConfig.Collect.CARGO_BASE, SELL_MAP, List.of(PALLADIUM), onSellShip(active));
+        List<Integer> ores = new java.util.ArrayList<>(List.of(PALLADIUM));
+        if (sellsOthers()) {
+            ores.addAll(others());
+        }
+        return new CargoPlan(BotConfig.Collect.CARGO_BASE, SELL_MAP, ores, onSellShip(active));
     }
 }
