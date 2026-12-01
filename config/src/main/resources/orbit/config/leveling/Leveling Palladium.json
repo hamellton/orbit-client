@@ -760,7 +760,7 @@
   },
   "modules": {
     "enrich": {
-      "enabled": false,
+      "enabled": true,
       "items": {
         "laser": {
           "on": false,
@@ -769,31 +769,35 @@
           "load": 10000
         },
         "rockets": {
-          "on": false,
+          "on": true,
           "ore": "SEPROM",
-          "below": 1000,
+          "below": 1000000000,
           "load": 100
         },
         "drive": {
           "on": true,
           "ore": "PROMERIUM",
-          "below": 6000,
-          "load": 1000
+          "below": 1000000000,
+          "load": 500
         },
         "shield": {
-          "on": true,
+          "on": false,
           "ore": "SEPROM",
           "below": 1,
           "load": 100
         }
       },
       "keepInCargo": 0,
-      "maxPerHour": 30,
+      "maxPerHour": 60,
       "visit": false,
       "visitFast": true,
       "visitWaitMinutes": 15,
       "visitEveryHours": 3,
-      "source": "service"
+      "source": "service",
+      "order": [
+        "drive",
+        "rockets"
+      ]
     },
     "palladium": {
       "goPortalChange": false,
