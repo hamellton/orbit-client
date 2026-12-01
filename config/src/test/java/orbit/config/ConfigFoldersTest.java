@@ -110,8 +110,10 @@ class ConfigFoldersTest {
     void theLevelingConfigsAreAProgramFolderOfTheirOwn(@TempDir Path dir) throws IOException {
         ConfigStore store = new ConfigStore(dir);
         List<String> leveling = List.of("Leveling EIC Quests", "Leveling EIC x-1", "Leveling EIC x-2", "Leveling EIC x-3",
-                "Leveling MMO Quests", "Leveling MMO x-1", "Leveling MMO x-2", "Leveling MMO x-3", "Leveling Palladium",
-                "Leveling Trinity", "Leveling VRU Quests", "Leveling VRU x-1", "Leveling VRU x-2", "Leveling VRU x-3");
+                "Leveling EIC x-6", "Leveling EIC x-7", "Leveling MMO Quests", "Leveling MMO x-1", "Leveling MMO x-2",
+                "Leveling MMO x-3", "Leveling MMO x-6", "Leveling MMO x-7", "Leveling Palladium", "Leveling Trinity",
+                "Leveling VRU Quests", "Leveling VRU x-1", "Leveling VRU x-2", "Leveling VRU x-3", "Leveling VRU x-6",
+                "Leveling VRU x-7");
         assertEquals(leveling, store.folders().get(ConfigStore.LEVELING_FOLDER));
         assertEquals(DEFAULTS, store.folders().get(ConfigStore.DEFAULT_FOLDER), "Default unchanged");
         assertEquals(List.of(ConfigStore.DEFAULT_FOLDER, ConfigStore.LEVELING_FOLDER),
@@ -134,6 +136,9 @@ class ConfigFoldersTest {
         assertEquals(5, store.load("Leveling EIC x-1").general().workingMap());
         assertEquals(9, store.load("Leveling VRU x-1").general().workingMap());
         assertEquals(3, store.load("Leveling MMO x-3").general().workingMap(), "1-3");
+        assertEquals(19, store.load("Leveling MMO x-7").general().workingMap(), "1-7");
+        assertEquals(22, store.load("Leveling EIC x-6").general().workingMap(), "2-6");
+        assertEquals(27, store.load("Leveling VRU x-7").general().workingMap(), "3-7");
         assertEquals(6, store.load("Leveling EIC x-2").general().workingMap(), "2-2");
         assertEquals("STARTER", store.load("Leveling VRU Quests").modules().get("quests").path("types").get(0).asText(),
                 "the tutorial first");

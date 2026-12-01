@@ -49,7 +49,7 @@ class LevelTest {
     static LevelPlan chainPlan() {
         LevelPlan p = LevelPlan.bundled();
         return new LevelPlan(p.version(), p.reserveCredits(), p.reserveUridium(), p.goals().stream()
-                .filter(g -> !java.util.Set.of("Ц0", "Ц3а", "Ц3б", "Ц3в").contains(g.id())).toList(), p.fit(), p.ships());
+                .filter(g -> !java.util.Set.of("Ц0", "Ц3а", "Ц3б", "Ц3в", "Ц3г").contains(g.id())).toList(), p.fit(), p.ships());
     }
 
     static AccountState newAccount(long credits) throws Exception {
