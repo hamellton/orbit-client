@@ -135,6 +135,32 @@ class BuyWatchTest {
         assertEquals(List.of("3 x1"), shop.bought);
     }
 
+    static void sharedBooster(Sim sim, String lootId, boolean remove) {
+        orbit.protocol.gen.AttributeBoosterUpdateCommand u = new orbit.protocol.gen.AttributeBoosterUpdateCommand();
+        orbit.protocol.gen.BoosterSharedDetailModule d = new orbit.protocol.gen.BoosterSharedDetailModule();
+        d.lootId = lootId;
+        d.numberOfBoosters = 1;
+        (remove ? u.boostedDetailsRemove : u.boostedDetailsUpdate).add(d);
+        sim.world.apply(u, sim.now);
+    }
+
+    @Test
+    void aGroupsSharedBoosterDoesNotHideTheOwnTimedOne() throws Exception {
+        // live 2026-12-01 on int7: a shared DMG-B02 (no time) overwrote the own one, the bot bought it every 10 min
+        BotConfig.Buy buy = new BotConfig.Buy(true, List.of(), 0, 5_000, List.of("DMG-B02"), 30);
+        Sim sim = sim(buy, 0, 50_000);
+        boosters(sim, "booster_dmg-b02", 36_000);
+        sharedBooster(sim, "booster_dmg-b02", false);
+        FakeShop shop = new FakeShop();
+        BuyWatch w = new BuyWatch(sim.ctx);
+        w.setShop(shop);
+        runFor(sim, w, 60_000);
+        sharedBooster(sim, "booster_dmg-b02", true); // the group's one goes, the own one stays
+        runFor(sim, w, 60_000);
+        assertTrue(shop.bought.isEmpty(), "own booster has 10 h left: " + shop.bought);
+        assertEquals("player", sim.world.snapshot(sim.now).boosters().active().get("booster_dmg-b02").kind());
+    }
+
     @Test
     void aBoughtBoosterTheGameDoesNotShowIsNotBoughtAgainEveryTenMinutes() throws Exception {
         // live 2026-12-01 on int7: DMG-B02 bought 12 times in a day, each time «0:00:00 left»
