@@ -173,6 +173,52 @@ class LowModuleTest {
         assertTrue(sim.sent.stream().anyMatch(p -> p instanceof JumpRequest), "followed the leader");
     }
 
+    static void legacy(Sim sim, String m) {
+        LegacyModule l = new LegacyModule();
+        l.message = m;
+        sim.world.apply(l, sim.now);
+    }
+
+    static boolean sentLegacy(Sim sim, String m) {
+        return sim.sent.stream().anyMatch(p -> p instanceof LegacyModule l && m.equals(l.message));
+    }
+
+    @Test
+    void byTheJumpCpuTheLeaderGathersAnywhereAndJumpsStraightIn() throws Exception {
+        MapCatalog.Portal at = MapCatalog.bundled().portals(X3).getFirst();
+        Sim sim = sim(config("{\"leader\":\"Lead\",\"members\":[\"A\",\"B\"],\"entry\":\"cpu\"}"), "Lead", X3,
+                at.x() + 100, at.y());
+        orbit.protocol.gen.CPUInitializationCommand cpu = new orbit.protocol.gen.CPUInitializationCommand();
+        cpu.advancedJumpCPUEquipped = true;
+        sim.world.apply(cpu, sim.now);
+        legacy(sim, "0|A|JV|5");
+        LowModule m = new LowModule(sim.ctx);
+        assertEquals(0, m.workingMap(), "by the CPU: no flight to the portal on x-3");
+        // the members are in the group but on other maps: enough for the CPU way
+        group(sim, new Object[] {1, "Lead", X3, at.x() + 100, at.y()}, new Object[] {2, "A", 26, 10_000, 10_000},
+                new Object[] {3, "B", 27, 5_000, 5_000});
+        run(sim, m, 5_000);
+        assertEquals(LowBoard.Phase.ENTERING, LowBoard.of("Lead").phase());
+        assertTrue(sentLegacy(sim, "JCPU|GET"), "asked the jump CPU's prices");
+        assertFalse(sim.sent.stream().anyMatch(p -> p instanceof JumpRequest), "no portal jump");
+    }
+
+    @Test
+    void withoutAJumpCpuTheLeaderFliesToThePortalAfterAll() throws Exception {
+        Sim sim = sim(config("{\"leader\":\"Lead\",\"members\":[\"A\",\"B\"],\"entry\":\"cpu\"}"), "Lead", X3,
+                5_000, 5_000);
+        GateModuleTest.portal(sim, 700, GateCatalog.LOW_PORTAL, 2_000, 2_000);
+        LowModule m = new LowModule(sim.ctx);
+        group(sim, new Object[] {1, "Lead", X3, 5_000, 5_000}, new Object[] {2, "A", 26, 10_000, 10_000},
+                new Object[] {3, "B", 27, 5_000, 5_000});
+        run(sim, m, 3_000);
+        assertEquals(X3, m.workingMap(), "no CPU on the ship: the portal on x-3 for a while");
+        group(sim, new Object[] {1, "Lead", X3, 2_500, 2_500}, new Object[] {2, "A", X3, 2_400, 2_300},
+                new Object[] {3, "B", X3, 2_600, 2_200});
+        run(sim, m, 20_000);
+        assertTrue(sim.sent.stream().anyMatch(p -> p instanceof JumpRequest), "jumped into the portal instead");
+    }
+
     static void setPhase(String leader, LowBoard.Phase p) throws Exception {
         var mth = LowBoard.class.getDeclaredMethod("set", LowBoard.Phase.class, long.class);
         mth.setAccessible(true);

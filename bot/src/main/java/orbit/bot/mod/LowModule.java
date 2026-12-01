@@ -9,6 +9,7 @@ import java.util.Set;
 import orbit.bot.run.BotContext;
 import orbit.bot.run.BotModule;
 import orbit.bot.run.GroupWatch;
+import orbit.bot.nav.CpuJumper;
 import orbit.config.BotConfig;
 import orbit.config.GateCatalog;
 import orbit.world.World;
@@ -89,6 +90,8 @@ public final class LowModule implements BotModule {
     private final Attacker attacker;
     private final BoxPicker boxes;
     private final GroupWatch group;
+    /** The way in by the jump CPU ({@code entry: "cpu"}); its uridium ledger is the runner's. */
+    private final CpuJumper jumper;
     private String status = "";
     private String told = "";
 
@@ -128,6 +131,8 @@ public final class LowModule implements BotModule {
         this.attacker = new Attacker(gctx);
         this.boxes = new BoxPicker(gctx);
         this.group = new GroupWatch(gctx);
+        this.jumper = new CpuJumper(ctx.world(), ctx.actions(), ctx.maps(), ctx.clock(), ctx.random(),
+                ctx.dataDir() == null ? null : ctx.dataDir().resolve("jump-uridium.json"));
     }
 
     // ---- settings ----
@@ -321,6 +326,16 @@ public final class LowModule implements BotModule {
         return (int) num(settings(), "leaveVagrants", 3);
     }
 
+    /**
+     * The way into the gate is the jump CPU straight onto its map ({@code entry: "cpu"}, as the friend's the reference bot,
+     * docs/LOW.md 4.3.1), not the portal on x-3; false without a jump CPU on the ship and for a while after a jump
+     * failed: the portal meanwhile.
+     */
+    boolean viaCpu() {
+        return "cpu".equalsIgnoreCase(settings().path("entry").asText("portal")) && ctx.world().get().jumpCpu().equipped()
+                && jumper.worthTrying(GateCatalog.LOW_MAP);
+    }
+
     /** The company's x-3, where the portal stands. */
     int portalMap(WorldSnapshot w) {
         int f = w.hero().factionId();
@@ -351,7 +366,7 @@ public final class LowModule implements BotModule {
         if (role(w) != Role.LEADER && !board().gathering() && !(board().gateActive(wall()) && w.group().exists())) {
             return 0; // nothing to do till the leader gathers: stay
         }
-        return portalMap(w);
+        return viaCpu() ? 0 : portalMap(w); // by the CPU: from where the ship is
     }
 
     @Override
@@ -599,6 +614,10 @@ public final class LowModule implements BotModule {
             if (reenterSince == 0) {
                 reenterSince = now;
             }
+            if (viaCpu()) {
+                cpuInto(w, "LoW: возвращаюсь во врата после гибели");
+                return;
+            }
             if (h.mapId() != portalMap(w)) {
                 show("LoW: погиб во вратах — лечу обратно на x-3");
                 ctx.nav().tick();
@@ -617,6 +636,22 @@ public final class LowModule implements BotModule {
             ctx.nav().tick();
             show(b.phase() == LowBoard.Phase.IDLE ? "LoW: жду лидера (" + leader() + " не собирает группу)"
                     : "LoW: жду, пока лидер пройдёт врата");
+            return;
+        }
+        if (viaCpu()) {
+            group.tick();
+            WorldSnapshot.Member lead = member(w, leader());
+            boolean leaderIn = lead != null && lead.mapId() == GateCatalog.LOW_MAP;
+            if (w.group().exists() && (leaderIn || b.phase() == LowBoard.Phase.ENTERING
+                    || b.phase() == LowBoard.Phase.STARTED && wall() - b.startedAt() < LATE_JUMP_MS)) {
+                b.helper(h.name(), "прыгаю CPU");
+                cpuInto(w, "LoW: лидер вошёл — прыгаю за ним");
+                return;
+            }
+            b.helper(h.name(), w.group().exists() ? "в группе, жду прыжка лидера" : "жду приглашения");
+            standForJump(w);
+            show(w.group().exists() ? "LoW: в группе, жду прыжка лидера (войду прыжком CPU)"
+                    : "LoW: жду приглашения в группу");
             return;
         }
         if (h.mapId() != portalMap(w)) {
@@ -656,6 +691,10 @@ public final class LowModule implements BotModule {
             if (reenterSince == 0) {
                 reenterSince = now;
             }
+            if (viaCpu()) {
+                cpuInto(w, "LoW: возвращаюсь во врата после гибели (" + onMap(w) + " в группе ещё там)");
+                return;
+            }
             if (h.mapId() != portalMap(w)) {
                 show("LoW: погиб во вратах — лечу обратно на x-3");
                 ctx.nav().tick();
@@ -670,14 +709,15 @@ public final class LowModule implements BotModule {
             gatherSince = now;
             gateLeftByDeath = false;
         }
-        if (h.mapId() != portalMap(w)) {
+        boolean cpu = viaCpu();
+        if (!cpu && h.mapId() != portalMap(w)) {
             show("LoW: лечу на x-3 собирать группу");
             ctx.nav().tick();
             return;
         }
         group.tick();
-        WorldSnapshot.Portal p = portal(w);
-        if (p == null) {
+        WorldSnapshot.Portal p = cpu ? null : portal(w);
+        if (!cpu && p == null) {
             show("LoW: портала (тип 34) на " + ctx.maps().info(h.mapId()).name() + " не видно");
             ctx.nav().tick();
             return;
@@ -697,8 +737,8 @@ public final class LowModule implements BotModule {
                 continue;
             }
             inGroup++;
-            if (m.mapId() == h.mapId() && Math.hypot(m.x() - p.x(), m.y() - p.y()) <= GATHER_RADIUS) {
-                present++;
+            if (cpu || m.mapId() == h.mapId() && Math.hypot(m.x() - p.x(), m.y() - p.y()) <= GATHER_RADIUS) {
+                present++; // by the CPU each jumps from where it is: being in the group is enough
             }
         }
         int size = g.exists() ? g.members().size() : 1;
@@ -708,16 +748,25 @@ public final class LowModule implements BotModule {
         boolean ready = g.exists() && size >= minGroup && (all || timeout);
         if (ready) {
             if (b.phase() != LowBoard.Phase.ENTERING) {
-                log.info("LoW: группа собрана ({} в группе, {} из {} у портала{}) — прыгаю первым", size, present,
-                        wanted.size(), timeout && !all ? ", ждать дольше не стал" : "");
+                log.info("LoW: группа собрана ({} в группе, {} из {} {}{}) — прыгаю первым", size, present,
+                        wanted.size(), cpu ? "готовы, вход прыжком CPU" : "у портала",
+                        timeout && !all ? ", ждать дольше не стал" : "");
                 b.set(LowBoard.Phase.ENTERING, wall());
+            }
+            if (cpu) {
+                cpuInto(w, "LoW: прыгаю во врата первым (группа " + size + ")");
+                return;
             }
             if (jumpInto(w, p, now)) {
                 show("LoW: прыгаю во врата первым (группа " + size + ")");
             }
             return;
         }
-        waitAt(w, p.x(), p.y());
+        if (cpu) {
+            standForJump(w);
+        } else {
+            waitAt(w, p.x(), p.y());
+        }
         if (now - waitTold > INVITE_LOG_MS * 1_000_000) {
             waitTold = now;
             if (g.exists() && size < minGroup) {
@@ -725,7 +774,9 @@ public final class LowModule implements BotModule {
                         inGroup, wanted.size());
             }
         }
-        show("LoW: собираю группу у портала — в группе " + (g.exists() ? size : 1) + ", у портала " + present + " из "
+        show(cpu ? "LoW: собираю группу (вход прыжком CPU) — в группе " + (g.exists() ? size : 1) + ", приглашены "
+                + inGroup + " из " + wanted.size()
+                : "LoW: собираю группу у портала — в группе " + (g.exists() ? size : 1) + ", у портала " + present + " из "
                 + wanted.size());
     }
 
@@ -831,6 +882,57 @@ public final class LowModule implements BotModule {
             }
         }
         if (dist > 100 && (ctx.nav().idle() || ctx.nav().destination().x() != p.x() || ctx.nav().destination().y() != p.y())) {
+            ctx.ship().want(ctx.config().get().general().travel());
+            ctx.nav().moveTo(p.x(), p.y(), true);
+        }
+        ctx.nav().tick();
+        return true;
+    }
+
+    /**
+     * Into the gate by the jump CPU (the price table must offer the gate's map; a voucher, else uridium within
+     * {@code jumpUridiumPerDay}): to a portal or our station first, where the CPU works, then the jump. A failed jump
+     * makes {@link #viaCpu} false for a while: the portal on x-3 then.
+     */
+    private void cpuInto(WorldSnapshot w, String what) {
+        if (!jumper.running() && !CpuJumper.placeForJump(w, ctx.maps())) {
+            if (standForJump(w)) {
+                show(what + " — лечу к порталу для прыжка CPU");
+                return;
+            }
+        }
+        int budget = (int) Math.max(0, num(settings(), "jumpUridiumPerDay", 0));
+        CpuJumper.Result r = jumper.tick(GateCatalog.LOW_MAP, budget);
+        if (r == CpuJumper.Result.FAILED) {
+            show("LoW: прыжок CPU не вышел (" + jumper.failure() + ") — лечу к порталу на x-3");
+            ctx.nav().tick();
+            return;
+        }
+        if (!ctx.nav().idle()) {
+            ctx.nav().stop();
+        }
+        ctx.nav().tick();
+        show(what + " — прыжок CPU");
+    }
+
+    /**
+     * Waits where the jump CPU works (at a portal or in our station), flying to the nearest portal when elsewhere;
+     * true while flying there.
+     */
+    private boolean standForJump(WorldSnapshot w) {
+        if (CpuJumper.placeForJump(w, ctx.maps())) {
+            if (!ctx.nav().idle()) {
+                ctx.nav().stop();
+            }
+            ctx.nav().tick();
+            return false;
+        }
+        orbit.world.maps.MapCatalog.Portal p = CpuJumper.nearestPortal(w, ctx.maps());
+        if (p == null) {
+            ctx.nav().tick();
+            return false;
+        }
+        if (ctx.nav().idle() || ctx.nav().destination().x() != p.x() || ctx.nav().destination().y() != p.y()) {
             ctx.ship().want(ctx.config().get().general().travel());
             ctx.nav().moveTo(p.x(), p.y(), true);
         }
