@@ -164,8 +164,11 @@ public final class TrinityDaily {
             boolean stage = PalladiumStage.holds(account);
             if (!t.on() || today.equals(state.day()) || !online() || inGate
                     || stage && (PalladiumStage.phase(account) != PalladiumStage.Phase.RUN
-                    || ZetaSunday.isZetaConfig(playing.get()))) {
-                return; // a gate (Galaxy Gates, LoW, EBG) is waited for; the stage's travel and switches too
+                    || ZetaSunday.isZetaConfig(playing.get())
+                    || LevelWatch.mainHangar(account) == 0)) {
+                // a gate (Galaxy Gates, LoW, EBG) is waited for; the stage's travel and switches too; and the main ship's
+                // hangar known first (the advisor's first round after a start) — ste1 2026-12-02 set off on the Vengeance
+                return;
             }
             String cfg = config(t, today);
             String now = playing.get();
