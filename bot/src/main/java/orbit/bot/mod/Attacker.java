@@ -294,7 +294,7 @@ public final class Attacker {
             "ability_solaris_incinerate", "ability_solaris-plus_incinerate-plus", "ability_zephyr_triple-barrage",
             "ability_berserker_berserk", "ability_citadel_fortify", "ability_liberator-plus_self-repair",
             "ability_tempest_volt-discharge", "ability_basilisk_heightened-valour", "ability_keres_spread",
-            "ability_goliath-x_frozen-claw", "ability_paladin_ripper");
+            "ability_goliath-x_frozen-claw", "ability_paladin_ripper", "ability_orcus_assimilate");
     /** Prismatic shielding (Spectrum, Spectrum+, Citadel+) — AstraBot «usePrismatic». */
     static final java.util.List<String> PRISMATIC = java.util.List.of("ability_spectrum",
             "ability_spectrum-plus_prismatic-reflecting", "ability_citadel-plus_prismatic-endurance");

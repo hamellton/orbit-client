@@ -38,6 +38,10 @@ final class LowSection implements Section {
         "Прыжок CPU прямо во врата (как AstraBot друга): купоны, потом уридий"};
     static final String[] ENTRY_KEYS = {"portal", "cpu"};
 
+    /** The gate's NPCs, weakest first, as the ability and leech lists name them. */
+    static final String[] NPCS = {"Vagrant", "Marauder", "Outcast", "Corsair", "Hooligan", "Ravager", "Convict",
+        "Century Falcon"};
+
     static final String[] BETWEEN = {"Ждать на базе, в игре", "Выйти из игры и войти, когда лидер соберёт группу"};
     static final String[] BETWEEN_KEYS = {"base", "logout"};
 
@@ -62,7 +66,8 @@ final class LowSection implements Section {
     private final JSpinner empBelow = Form.number(1, 99, 5);
     private final JCheckBox ish = new JCheckBox("ISH-01 на Century Falcon при HP ниже, %");
     private final JSpinner ishBelow = Form.number(1, 99, 5);
-    private final JCheckBox ability = new JCheckBox("Способность корабля (Orcus и др.) на Century Falcon");
+    private final JCheckBox[] abilityOn = boxes();
+    private final JCheckBox[] leechOn = boxes();
     private final JCheckBox mines = new JCheckBox("Ставить мины, когда рядом с кораблём NPC не меньше");
     private final JSpinner minesNpcs = Form.number(1, 30, 1);
     private final JComboBox<String> mineItem = new JComboBox<>(MINES_RU);
@@ -100,7 +105,10 @@ final class LowSection implements Section {
                 .section("Спасение жизни на боссе")
                 .row("", Form.inline(emp, empBelow))
                 .row("", Form.inline(ish, ishBelow))
-                .row("", ability)
+                .row("Способность корабля (Orcus и др.) на", Form.inline(abilityOn))
+                .row("Энергетическая пиявка на", Form.inline(leechOn))
+                .note("Как у AstraBot друга: способность — на Convict и Century Falcon, пиявка — на Century Falcon."
+                        + " Жмутся, когда готовы и цель под огнём.")
                 .section("Мины")
                 .row("", Form.inline(mines, minesNpcs, new JLabel("мина"), mineItem));
         entry.addActionListener(e -> jumpUridium.setEnabled(entry.getSelectedIndex() == 1));
@@ -125,6 +133,34 @@ final class LowSection implements Section {
     @Override
     public JComponent view() {
         return view;
+    }
+
+    private static JCheckBox[] boxes() {
+        JCheckBox[] out = new JCheckBox[NPCS.length];
+        for (int i = 0; i < NPCS.length; i++) {
+            out[i] = new JCheckBox(NPCS[i]);
+        }
+        return out;
+    }
+
+    private static void tick(JCheckBox[] boxes, JsonNode list, java.util.Set<String> def) {
+        java.util.Set<String> on = new java.util.HashSet<>(def);
+        if (list.isArray()) {
+            on.clear();
+            list.forEach(x -> on.add(x.asText().toLowerCase(java.util.Locale.ROOT)));
+        }
+        for (JCheckBox box : boxes) {
+            box.setSelected(on.contains(box.getText().toLowerCase(java.util.Locale.ROOT)));
+        }
+    }
+
+    private static void put(ObjectNode s, String key, JCheckBox[] boxes) {
+        ArrayNode a = s.putArray(key);
+        for (JCheckBox box : boxes) {
+            if (box.isSelected()) {
+                a.add(box.getText());
+            }
+        }
     }
 
     private static boolean b(JsonNode n, String k, boolean d) {
@@ -183,7 +219,9 @@ final class LowSection implements Section {
         Form.set(empBelow, l.path("empBelow").asInt(45));
         ish.setSelected(b(l, "ish", false));
         Form.set(ishBelow, l.path("ishBelow").asInt(40));
-        ability.setSelected(b(l, "ability", true));
+        tick(abilityOn, s.path("abilityNpcs"), b(l, "ability", true) ? java.util.Set.of("convict", "century falcon")
+                : java.util.Set.of("convict"));
+        tick(leechOn, s.path("leechNpcs"), java.util.Set.of("century falcon"));
         JsonNode m = s.path("mines");
         mines.setSelected(b(m, "on", false));
         Form.set(minesNpcs, m.path("minNpcs").asInt(4));
@@ -218,7 +256,9 @@ final class LowSection implements Section {
         l.put("empBelow", Form.intOf(empBelow));
         l.put("ish", ish.isSelected());
         l.put("ishBelow", Form.intOf(ishBelow));
-        l.put("ability", ability.isSelected());
+        l.put("ability", abilityOn[NPCS.length - 1].isSelected());
+        put(s, "abilityNpcs", abilityOn);
+        put(s, "leechNpcs", leechOn);
         ObjectNode m = s.putObject("mines");
         m.put("on", mines.isSelected());
         m.put("minNpcs", Form.intOf(minesNpcs));
