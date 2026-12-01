@@ -802,6 +802,27 @@ class QuestModuleTest {
                 && (r.questId == 105 || r.questId == 122001)));
     }
 
+    @Test
+    void withCancelUndoableAQuestWaitingOnAnActiveStepInLowIsCancelled() {
+        // st3's 408001: the step «fly to 170/65 in LoW» is not mandatory, the next one (Saimon) not active yet
+        com.fasterxml.jackson.databind.node.ObjectNode q = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+        q.put("cancelUndoable", true);
+        int map = MapCatalog.bundled().byName("3-6").id();
+        Sim sim = new Sim(BotConfig.empty().withModuleSettings("quests", q), map, 10_000, 6_000);
+        QuestDefinitionModule d = QuestGiverVisitTest.Giver.definition(408001);
+        d.types.getFirst().type = 2;
+        orbit.protocol.gen.QuestElementModule point = step(40800101, 11, true, "17000", "6500", "200", "500");
+        point.condition.mandatory = false;
+        d.rootCase.modifier = List.of(point, step(40800102, 6, false, "12"));
+        orbit.protocol.gen.QuestInitializationCommand init = new orbit.protocol.gen.QuestInitializationCommand();
+        init.quest = d;
+        sim.world.apply(init, sim.now);
+        QuestModule m = new QuestModule(sim.ctx, NpcMaps.shared(), orbit.world.maps.OreMaps.inMemory());
+        m.visited(sim.now);
+        sim.run(m::tick, 150_000);
+        assertTrue(sim.sent.stream().anyMatch(p -> p instanceof orbit.protocol.gen.QuestCancelRequest r && r.questId == 408001));
+    }
+
     static long promerium(Sim sim) {
         return sim.sent.stream().filter(p -> p instanceof orbit.protocol.gen.LabRefinementRequest r
                 && r.toProduce.oreType.typeValue == 6).count();

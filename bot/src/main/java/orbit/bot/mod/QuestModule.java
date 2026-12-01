@@ -873,7 +873,7 @@ public final class QuestModule implements BotModule {
                         || x.leaves().stream().allMatch(Quests.Condition::completed)) {
                     continue;
                 }
-                if (doable(x)) {
+                if (doable(x) && !stuckOnActiveStep(x)) {
                     continue;
                 }
                 seen.add(x.id());
@@ -967,6 +967,20 @@ public final class QuestModule implements BotModule {
             log.info("Квесты: кроме отложенных делать нечего — снова беру {}", orbit.world.QuestTitles.label(wk.quest()));
         }
         return wk;
+    }
+
+    /**
+     * A quest done step by step whose active open steps the bot cannot do (live 2026-12-01: st3's 408001 waited on «fly to
+     * 170/65 in LoW», a step the server marks not mandatory, and counted nothing else meanwhile).
+     */
+    private boolean stuckOnActiveStep(Quests.Quest quest) {
+        WorldSnapshot w = ctx.world().get();
+        List<Quests.Condition> open = quest.leaves().stream()
+                .filter(c -> !c.completed() && c.active() && !QuestTargets.passive(c) && !background(c)).toList();
+        if (open.isEmpty() || quest.leaves().stream().allMatch(c -> c.completed() || c.active())) {
+            return false; // nothing active, or not a step-by-step quest (all its open steps count at once)
+        }
+        return open.stream().allMatch(c -> work(quest, c, w) == null);
     }
 
     /** A quest seen undoable this long is cancelled under «cancelUndoable». */
