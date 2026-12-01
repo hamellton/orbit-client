@@ -45,6 +45,11 @@ final class LowSection implements Section {
     static final String[] PAYS = {"за кредиты (1 000 000 кр., 500 сепрома, 5 лог-дисков)", "за уридий (6 500)"};
     static final String[] PAY_KEYS = {"credits", "uridium"};
 
+    static final String[] FALCON_TARGETS = {
+        "Ближайшая цель, как Kekka (свиту бьём до N, босса между ними)",
+        "Босс первым, как AstraBot друга (остальные по расстоянию, Vagrant последними)"};
+    static final String[] FALCON_TARGET_KEYS = {"nearest", "boss"};
+
     static final String[] BETWEEN = {"Ждать на базе, в игре", "Выйти из игры и войти, когда лидер соберёт группу"};
     static final String[] BETWEEN_KEYS = {"base", "logout"};
 
@@ -62,6 +67,7 @@ final class LowSection implements Section {
     private final JCheckBox waitForAll = new JCheckBox("Не заряжать реле, пока не вошли все участники группы (как Kekka)");
     private final JComboBox<String> waitAtRelay = new JComboBox<>(RELAYS);
     private final JSpinner leaveVagrants = Form.number(0, 20, 1);
+    private final JComboBox<String> falconTarget = new JComboBox<>(FALCON_TARGETS);
     private final JSpinner chaseMax = Form.number(0, 10_000, 100);
     private final JCheckBox followLeader = new JCheckBox("Участники бьют ту же цель, что и лидер");
     private final JSpinner boxRadius = Form.number(0, 10_000, 100);
@@ -103,6 +109,7 @@ final class LowSection implements Section {
                 .section("Во вратах")
                 .row("", waitForAll)
                 .row("Ждать участников перед зарядом реле", waitAtRelay)
+                .row("Цель при живом Century Falcon", falconTarget)
                 .row("Оставлять Vagrant живыми при живом Century Falcon", leaveVagrants)
                 .note("Реле заряжаются по порядку DarkBot (4, 2, 3, 1) и только когда NPC нет. Пока жив босс и рядом"
                         + " осталось столько Vagrant или меньше, их не трогаем — иначе босс зовёт новую стаю.")
@@ -221,6 +228,7 @@ final class LowSection implements Section {
         waitForAll.setSelected(b(s, "waitForAll", true));
         waitAtRelay.setSelectedIndex(Math.max(0, Math.min(4, s.path("waitAtRelay").asInt(0))));
         Form.set(leaveVagrants, s.path("leaveVagrants").asInt(3));
+        falconTarget.setSelectedIndex(index(FALCON_TARGET_KEYS, s.path("falconTarget").asText("nearest"), 0));
         Form.set(chaseMax, s.path("chaseMax").asInt(1_500));
         followLeader.setSelected(b(s, "followLeaderTarget", true));
         Form.set(boxRadius, s.path("boxRadius").asInt(1_500));
@@ -263,6 +271,7 @@ final class LowSection implements Section {
         s.put("waitForAll", waitForAll.isSelected());
         s.put("waitAtRelay", waitAtRelay.getSelectedIndex());
         s.put("leaveVagrants", Form.intOf(leaveVagrants));
+        s.put("falconTarget", FALCON_TARGET_KEYS[falconTarget.getSelectedIndex()]);
         s.put("chaseMax", Form.intOf(chaseMax));
         s.put("followLeaderTarget", followLeader.isSelected());
         s.put("boxRadius", Form.intOf(boxRadius));

@@ -1326,6 +1326,16 @@ public final class LowModule implements BotModule {
                 return lt;
             }
         }
+        final WorldSnapshot.Ship held = cur;
+        if (falcon && "boss".equalsIgnoreCase(settings().path("falconTarget").asText("nearest"))) {
+            // AstraBot's priorities (the friend's LoW config, docs/LOW.md 4.3.1): the Century Falcon first whenever in
+            // sight, the rest by distance (the current 100 nearer), the Vagrants last; leaveVagrants still holds
+            return npcs.stream().min(java.util.Comparator.<WorldSnapshot.Ship>comparingInt(s -> {
+                String n = BotConfig.bare(s.name());
+                return "century falcon".equals(n) ? 0 : "vagrant".equals(n) ? 2 : 1;
+            }).thenComparingDouble(s -> s.distanceTo(h.x(), h.y()) + (held != null && s.id() == held.id() ? 0 : 100)))
+                    .orElse(null);
+        }
         if (falcon) {
             // Kekka's LoWModule with the boss about: the nearest (the current 100 nearer, the Falcon 400 nearer) — the
             // escort round the ship is thinned to {@code leaveVagrants}, the boss fought between
