@@ -234,6 +234,18 @@ public final class MainWindow {
         return overview(tabs, open, null);
     }
 
+    /**
+     * Shown and its window not minimized: {@code isShowing} stays true for a minimized window, so the maps went on being
+     * drawn ten times a second there (the load did not drop when the window was minimized, the user's note 2026-12-02).
+     */
+    static boolean onScreen(java.awt.Component c) {
+        if (!c.isShowing()) {
+            return false;
+        }
+        java.awt.Window w = javax.swing.SwingUtilities.getWindowAncestor(c);
+        return !(w instanceof java.awt.Frame f) || (f.getExtendedState() & java.awt.Frame.ICONIFIED) == 0;
+    }
+
     /** As above with {@code extra} (a group's start and stop) at the end of the top row. */
     static JComponent overview(List<Tab> tabs, java.util.function.IntConsumer open, JComponent extra) {
         JPanel grid = new JPanel(new Grid());
@@ -282,7 +294,7 @@ public final class MainWindow {
         boxes.forEach(b -> b.addActionListener(e -> relayout.run()));
         relayout.run();
         timers.add(new Timer(100, e -> {
-            if (grid.isShowing()) {
+            if (onScreen(grid)) {
                 grid.repaint();
             }
         }));
