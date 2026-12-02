@@ -42,4 +42,16 @@ class PirateRouteTest {
         assertEquals(6_300, Router.route(c, 29, 12_200, 13_000, 91, 2).getFirst().y());
         assertEquals(20_700, Router.route(c, 29, 25_000, 6_500, 91, 3).getFirst().y());
     }
+
+    @Test
+    void from53To52GoesOutThrough44(@TempDir Path dir) throws Exception {
+        // the laptop's learned file had a «portal» 5-3 → 5-2 at 382/66 too: refused, 5-2 then taken as closed
+        Path file = dir.resolve("portals-learned.json");
+        Files.writeString(file, """
+                {"maps": [{"id": 93, "name": "5-3", "portals": [{"x": 38200, "y": 6600, "to": "5-2", "toId": 92}]}]}
+                """);
+        MapCatalog c = MapCatalog.bundled();
+        c.useLearned(file);
+        assertEquals(16, Router.route(c, 93, 38_000, 6_600, 92, 2).getFirst().toId(), "out by 4-4");
+    }
 }
