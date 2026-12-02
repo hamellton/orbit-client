@@ -175,6 +175,21 @@ class BotRunnerTest {
     }
 
     @Test
+    void givesUpALogoutTheServerKeepsCancelling() throws Exception {
+        // live 2026-12-02: ste1 pressed logout for 6 h after Trinity's window, nobody shooting, the server never ended it
+        Sim sim = new Sim(CubikonModuleTest.config(90, false), 26, 10_000, 6_000);
+        BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
+        sim.run(r::tick, 2_000);
+        r.stop("тест");
+        sim.run(r::tick, 60_000);
+        assertEquals(BotRunner.State.STOPPING, r.state(), "a few presses first");
+        sim.run(r::tick, 400_000);
+        assertEquals(BotRunner.State.STOPPED, r.state());
+        assertEquals(BotRunner.LOGOUT_TRIES,
+                sim.sent.stream().filter(p -> p instanceof UIButtonTriggerRequest u && "logout".equals(u.itemId)).count());
+    }
+
+    @Test
     void aPlayerShootingTheShipHoldsTheLogoutTillHeStops() throws Exception {
         // on a battle map the server cancels the logout under a player's fire — DarkBot logs out
         // only once the escape is over; it used to stand still at the portal pressing it

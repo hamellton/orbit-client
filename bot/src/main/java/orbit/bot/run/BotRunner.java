@@ -148,6 +148,13 @@ public final class BotRunner {
     private long logoutPressedAt = Long.MIN_VALUE / 2;
     /** The game's logout countdown of the last press: 20 s, 5 s with premium. */
     private long logoutSeconds = 20;
+    /** Logout presses in a row nobody cancelled by shooting; {@link #LOGOUT_TRIES} and the connection is closed. */
+    private int logoutPresses;
+    /**
+     * Presses after which the logout is given up and the session ended by closing the connection: the server cancelled
+     * every one with nobody shooting (live 2026-12-02, ste1 after Trinity's window at its portal: 6 h of presses).
+     */
+    static final int LOGOUT_TRIES = 8;
     private String lastStatus = "";
 
     /**
@@ -1210,6 +1217,7 @@ public final class BotRunner {
         if (now - playerFireAt < PLAYER_QUIET_NS) {
             logoutAt = 0;
             logoutPressedAt = Long.MIN_VALUE / 2;
+            logoutPresses = 0;
             if (flee.tick()) {
                 show("Выход из игры: бегу от " + flee.threat());
                 return true;
@@ -1291,6 +1299,13 @@ public final class BotRunner {
         // pressed again once its countdown is over and the ship is still in (the server cancels it under fire or when
         // the ship moves; DarkBot waits 25 s) — not 30 s every time
         if (now >= logoutAt && !h.moving() && now - logoutPressedAt > (logoutSeconds + 8) * 1_000_000_000L) {
+            if (logoutPresses >= LOGOUT_TRIES && !underNpcFire(w)) {
+                state = State.STOPPED;
+                show("Вышел: " + stopReason);
+                log.warn("Выход из игры не проходит ({} раз подряд) — закрываю соединение", logoutPresses);
+                return true;
+            }
+            logoutPresses++;
             // the game's countdown: 20 s, 5 s with premium
             logoutSeconds = h.premium() ? 5 : 20;
             log.info("Выход из игры ({} с)", logoutSeconds);
