@@ -918,7 +918,8 @@ public final class BotRunner {
             } else {
                 ctx.traveler().tick();
                 Traveler.State ts = ctx.traveler().state();
-                if (ts == Traveler.State.FAILED) {
+                if (ts == Traveler.State.FAILED && holdUntil == 0) {
+                    // once: the hold after it ticks here ten times a second (live 2026-12-02, ste1: hundreds of lines)
                     log.warn("По клику: прыжок не вышел — {}", ctx.traveler().failure());
                 }
                 done = ts != Traveler.State.TRAVELLING;
