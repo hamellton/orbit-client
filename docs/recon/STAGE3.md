@@ -7,7 +7,7 @@
 ## Вход на сайт
 
 - Форма `bgcdw_login_form` → `sas.bpsecure.com/Sas/Authentication/Bigpoint` → `www.darkorbit.com/ProjectApi/Authentication`
-  → `<сервер>.darkorbit.com/ProjectApi/Authentication` (ставит `lastLogin`) → `indexInternal.es`.
+  → `<server>.darkorbit.com/ProjectApi/Authentication` (ставит `lastLogin`) → `indexInternal.es`.
 - `dosid` сайт выдаёт любому посетителю, в том числе без входа. Вход подтверждает только страница
   игры (`indexInternal.es?action=internalMapRevolution` с параметрами Flash). Отказ: переадресация
   на `index.es?…&loginError=95`.

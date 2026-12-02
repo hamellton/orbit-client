@@ -54,7 +54,7 @@
 ```sh
 scripts/sniff-session.sh                       # сниффер + клиент, лог в logs/sniffer.log
 sniffer/build/install/sniffer/bin/session-report --decode recordings
-sniffer/build/install/sniffer/bin/session-report --show MoveRequest,AddBoxCommand recordings/<файл>.dorec
+sniffer/build/install/sniffer/bin/session-report --show MoveRequest,AddBoxCommand recordings/<file>.dorec
 ```
 
 Записи — `recordings/*.dorec` (вне git: в них id аккаунта и ники других игроков; `sessionID`

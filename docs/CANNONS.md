@@ -62,12 +62,12 @@ MR-T03 ×2. Окно у всех — «сложность до 1»: модуль
 | MA-Nidhogg | `ma-nidhogg` | Trinity (2,5% на модуле 40); набор `package_event-deal-cannon-ma-nidhogg` — за деньги |
 | LEG-Nidhogg | `leg-nidhogg` | Trinity (0,7% на модуле 40); сборка по чертежу `recipe_blueprint-leg-nidhogg` (10 Ether Shard, вики) |
 | UL-Nidhogg | `ul-nidhogg` | Trinity (0,1% на модуле 40) |
-| Nidhogg — дизайн-варианты UL (15) | `ul-nidhogg-<корабль>`: citadel-plus, cyborg, diminisher, goliath-plus, hammerclaw-plus, hyperion, orcus, paladin, pusat-plus, retiarus-plus, solace-plus, solaris-plus, spearhead-plus, spectrum-plus, venom | под свой корабль; к каждому ресурс `resource_collectable_energy-nidhogg-<корабль>`, к Hyperion — чертёж `recipe_blueprint-nidhogg-hyperion`; сильнее только на своём корабле |
+| Nidhogg — дизайн-варианты UL (15) | `ul-nidhogg-<ship>`: citadel-plus, cyborg, diminisher, goliath-plus, hammerclaw-plus, hyperion, orcus, paladin, pusat-plus, retiarus-plus, solace-plus, solaris-plus, spearhead-plus, spectrum-plus, venom | под свой корабль; к каждому ресурс `resource_collectable_energy-nidhogg-<ship>`, к Hyperion — чертёж `recipe_blueprint-nidhogg-hyperion`; сильнее только на своём корабле |
 
 Так же устроены Helios (22), Indra (23, ещё `indra-goliath-plus`) и **Midas** (22) — четвёртая пушка: в клиенте есть, на страницах
 FAQ и вики её нет, стихия неизвестна. Бот берёт только плоские C…UL Nidhogg (`CannonCare.rank`), дизайн-варианты — нет.
 
-К каждому дизайн-варианту есть и набор в магазине событий `package_event-deal-s-n-<корабль>` («Energy Nidhogg <корабль>»).
+К каждому дизайн-варианту есть и набор в магазине событий `package_event-deal-s-n-<ship>` («Energy Nidhogg <ship>»).
 В текстах игры у `equipment_weapon_cannon_indra-goliath-plus` имя «Nidhogg -Venom» — ошибка самой игры: это Indra, не Nidhogg;
 по имени пушку не определять, только по id.
 
@@ -77,7 +77,7 @@ FAQ и вики её нет, стихия неизвестна. Бот берё�
 | Trinity Trials, арена Genome | C…UL, чаще всего C (таблица ниже) | бесплатный вход раз в сутки | события нет с 1.12; когда вернётся — боты проходят сами |
 | Armory Unlock — Lucky Draw | наборы «C/UC/R/EP/MA/LEG-Helios или -Nidhogg» (50 % на каждый вариант) | жетоны арсенала `armory-token`: ежедневные миссии (у нас в `quests-seen.json` награды по 10 жетонов) и Galaxy Trek | только пока идёт лотерея; прошлая — 3–9.12.2025 (форум «FAQ – Armory Unlock», правка 15.09.2026). На 1.12.2026 не объявлена |
 | Armory Unlock — Mega Draw | R за 10 вытягиваний, EP 200, MA 500, LEG 900, UL 1 200; UL под корабль | мега-жетоны — только за деньги | ограничено по времени, пул то Helios, то Nidhogg |
-| Синтез (Intensify) | 5 одинаковых → следующее: EP = 5 R + 1 000 уридия, MA = 5 EP + 2 000, LEG = 5 MA + 5 000; UL = 4 LEG (Diminisher 5) + 10 000 + Energy Nidhogg <корабль> | уридий; Energy — за деньги | постоянно (FAQ 22.12.2025) |
+| Синтез (Intensify) | 5 одинаковых → следующее: EP = 5 R + 1 000 уридия, MA = 5 EP + 2 000, LEG = 5 MA + 5 000; UL = 4 LEG (Diminisher 5) + 10 000 + Energy Nidhogg <ship> | уридий; Energy — за деньги | постоянно (FAQ 22.12.2025) |
 | Сборка: LEG-Nidhogg | `recipe_blueprint-leg-nidhogg`: 10 осколков эфира + 30 000 уридия (клиент, docs/CRAFT.md; вики пишет только осколки) | осколки эфира `ether-shard` | рецепт постоянный, но осколки давал Season Pass 1.08–25.10.2026; дают ли в Season Pass XV (1.11.2026–24.01.2027) — не известно |
 | Star Up | две одинаковые UL → одна со звездой (урон 120 → 200 %) | 10 000 уридия | не способ получить, только улучшить |
 

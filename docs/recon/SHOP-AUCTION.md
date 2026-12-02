@@ -12,7 +12,7 @@
 
 ## Страницы
 
-- Магазин: `indexInternal.es?action=internalDock&tpl=internalDock<Вкладка>`, вкладки `Ships`, `Laser`, `Generator`, `Drones`,
+- Магазин: `indexInternal.es?action=internalDock&tpl=internalDock<Tab>`, вкладки `Ships`, `Laser`, `Generator`, `Drones`,
   `Ammo`, `Booster`, `PetGear`, `PetProtocols`, `ShipModel`, `Customization`, `Specials`. Товары — объект `Shop.Parameters.itemData`
   (как у `orbit.auth.Shop`): `price`, `currency` (`virtual` = кредиты, `real` = уридий), `maxAmount`, `isBuyable`,
   `requiresShipInActiveHangar`; характеристики корабля — в HTML поля `description` («Скорость | 340 | Груз | 700 | Лазеры | 7 …»).
@@ -109,7 +109,7 @@ Leonov сильнее на родных картах (подсказка маг�
 
 ### Магазин
 
-- Вкладки `internalDock<Вкладка>`: Ships 48, Laser 19 (9 лазеров и 10 наборов), Generator 12, Drones 20 (Flax, Iris, формации),
+- Вкладки `internalDock<Tab>`: Ships 48, Laser 19 (9 лазеров и 10 наборов), Generator 12, Drones 20 (Flax, Iris, формации),
   Ammo 40, Booster 21, PetGear 12, PetProtocols 12, ShipModel 50, Customization 56, Specials 166. Вкладки `Extras` нет (сайт отдаёт Ships).
 - Товар: `category`, `code`, `name`, `description`, `price`, `currency` (`virtual` кредиты / `real` уридий / `null` у товаров за
   деньги, `isPaymentItem`), `maxAmount`, `amountsSelectable`, `dailyLimitMax`/`dailyLimitRemaining`, `isOwned`, `salePrice`,
@@ -185,9 +185,9 @@ Leonov сильнее на родных картах (подсказка маг�
 
 ## Скайлаб нового аккаунта (разведка 2026-11-25 21:18, `scripts/site-recon.sh 7 "indexInternal.es?action=internalSkylab"`)
 
-- Улучшение — ссылка `indexInternal.es?action=internalSkylab&subaction=upgrade&construction=<модуль>&reloadToken=…` (обычно),
+- Улучшение — ссылка `indexInternal.es?action=internalSkylab&subaction=upgrade&construction=<module>&reloadToken=…` (обычно),
   `subaction=instantUpgrade` (срочно, за уридий, с подтверждением). Цена следующего уровня — в разметке модуля
-  (`module_infobox_<модуль>_upgrade_large`: строки URI, кредитов, Время, Прометиум, Эндуриум, Тербиум; столбец «срочно» и
+  (`module_infobox_<module>_upgrade_large`: строки URI, кредитов, Время, Прометиум, Эндуриум, Тербиум; столбец «срочно» и
   «стандартно»).
 - Уровни: базовый, солнечный, склад, транспорт, сборщики — 1; ксено, очистители — 0 (по разбору бота ксено — 1, проверить).
 - Цены (обычно; срочно — те же + уридий): базовый, солнечный, склад 1→2 — 16 352 кр, по 707 руды, 2:18 (срочно +1 487 ури);
