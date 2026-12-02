@@ -100,6 +100,30 @@ public final class Skylab {
         return this;
     }
 
+    /** The pause between the page read and the order, ms (random within); 0 in tests. */
+    static volatile long thinkMinMs = 2_000;
+    static volatile long thinkMaxMs = 5_000;
+
+    /** For tests: no pause before the order. */
+    public static void noThinkPause() {
+        thinkMinMs = 0;
+        thinkMaxMs = 0;
+    }
+
+    private static void thinkPause() throws IOException {
+        long min = thinkMinMs;
+        long ms = min + (long) (java.util.concurrent.ThreadLocalRandom.current().nextDouble() * Math.max(0, thinkMaxMs - min));
+        if (ms <= 0) {
+            return;
+        }
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Skylab: прервано перед отправкой", e);
+        }
+    }
+
     public Info transport(Map<String, Long> amounts, boolean fast) throws IOException {
         String page = origin + "/indexInternal.es?action=internalSkylab";
         long readAt = System.currentTimeMillis();
@@ -121,6 +145,9 @@ public final class Skylab {
         for (String ore : TRANSPORT_ORES) {
             form.put("count_" + ore, String.valueOf(Math.max(0, amounts.getOrDefault(ore, 0L))));
         }
+        // a person reads the page before pressing «Send»: the order used to leave 0 ms after the page, and the site
+        // refused a visit's every order now and then (2026-12-02: 23 of 36 on gb2, no word why)
+        thinkPause();
         long postAt = System.currentTimeMillis();
         Long last = LAST_SENT.put(origin, postAt);
         HttpSession.Response sent = http.postForm(origin + "/indexInternal.es", form, page);
