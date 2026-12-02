@@ -2,9 +2,10 @@
  "source": "DarkBot StarManager (GPL), facts only",
  "repository": "https://github.com/darkbot-reloaded/DarkBot",
  "commit": "73487ac6bb9cb6061f61a32d331a645fa53c281f",
- "corrections": "5-2: the server shows no 5-4 portals; its right-hand portals lead to 5-1 (live ru1 2026-11-12, the user)",
+ "corrections": "5-2: the server shows no 5-4 portals; its right-hand portals lead to 5-1 (live ru1 2026-11-12, the user); 4-5: each company has its own portal to 5-1 — MMO 122/133, EIC 250/63 (live 2026-12-01, st1, ste1, ste5), VRU 250/207 by elimination; another company's is refused (st1 at 250/63, 2026-12-02)",
  "noWay": [
-  {"from": 91, "to": 29, "why": "5-1 has no portal to 4-5: the three 4-5 portals to 5-1 are one-way (seen live 2026-11-26)"}
+  {"from": 91, "to": 29, "why": "5-1 has no portal to 4-5: the three 4-5 portals to 5-1 are one-way (seen live 2026-11-26)"},
+  {"from": 16, "to": 93, "why": "4-4 has no portal to 5-3 (5-3's portals to 4-4 are one-way): one learned 2026-11-27 at 273/19 beside the 2-5 portal kept the starters standing on 4-4 after the 2026-12-02 maintenance"}
  ],
  "maps": [
   {
@@ -741,19 +742,22 @@
      "x": 12200,
      "y": 13300,
      "to": "5-1",
-     "toId": 91
+     "toId": 91,
+     "faction": 1
     },
     {
      "x": 25000,
      "y": 6300,
      "to": "5-1",
-     "toId": 91
+     "toId": 91,
+     "faction": 2
     },
     {
      "x": 25000,
      "y": 20700,
      "to": "5-1",
-     "toId": 91
+     "toId": 91,
+     "faction": 3
     }
    ]
   },
