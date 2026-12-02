@@ -363,6 +363,11 @@ public final class GameConnection implements AutoCloseable {
         send(k);
     }
 
+    /** Closed for good (a stop, not a reconnect between two tries). */
+    public boolean closed() {
+        return closed.get();
+    }
+
     @Override
     public void close() {
         if (closed.compareAndSet(false, true)) {

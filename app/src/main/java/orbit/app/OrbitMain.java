@@ -930,10 +930,13 @@ public final class OrbitMain {
                 org.slf4j.MDC.setContextMap(ctx);
             }
             try {
-                for (int i = 0; i < 120 && (conn.session() == null || conn.session().host() == null); i++) {
+                // as long as the login takes: a minute was the limit, and after the maintenance of 2026-12-02 the login
+                // came 9 min later — the hangars were never read, the two-ship palladium did not know its ship and flew
+                // the full hold to 5-2 itself (Oracle, account 4)
+                while (!conn.closed() && (conn.session() == null || conn.session().host() == null)) {
                     Thread.sleep(500);
                 }
-                if (conn.session() == null) {
+                if (conn.session() == null || conn.session().host() == null) {
                     return;
                 }
                 String host = conn.session().host();
