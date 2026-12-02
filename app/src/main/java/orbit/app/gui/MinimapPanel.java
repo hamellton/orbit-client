@@ -452,8 +452,12 @@ final class MinimapPanel extends JPanel {
         int bottom = (int) Math.round(vy + vh);
         int stripTop = bottom - 96; // over the ship's bars and the pet's
         boolean roomForBlocks = vh >= 260;
-        if (hero.id() != 0 && roomForBlocks) {
+        // the stats on smaller maps too (the «Все» tab's cells, the user's request 2026-12-02): squeezed to fit there
+        statsRight = 0;
+        if (hero.id() != 0 && vh >= STATS_MIN_HEIGHT) {
             dbStats(g, vx, vy, vh, stripTop, w);
+        }
+        if (hero.id() != 0 && roomForBlocks) {
             dbBoosters(g, vx + vw, vy, vh, stripTop, w);
         }
         if (hero.id() != 0) {
@@ -471,7 +475,8 @@ final class MinimapPanel extends JPanel {
         if (!overview) {
             menuHint(g, vx, statusBottom, vw); // the overview has no menu
         }
-        gameFeed(g, vx, (int) Math.round(vy) + 8, vw, FEED_LINES);
+        // the overview's cards: the game's lines under the status line, not over it (it spans the card's width there)
+        gameFeed(g, vx, overview ? statusBottom + 2 : (int) Math.round(vy) + 8, vw, FEED_LINES);
         cardsAt = java.util.Map.of();
         if (w.boxCheck() != null) {
             boxCheck(g, w, p, vx, vy, vw);
@@ -730,10 +735,21 @@ final class MinimapPanel extends JPanel {
      * thin line between groups; centred on the map's height like {@link #backgrounded}.
      */
     private void statsTable(Graphics2D g, java.util.List<String[]> rows, double edge, double vy, double vh, int bottom) {
-        g.setFont(hud.font(Font.PLAIN, 11f));
+        // room between the status line at the top and the bottom strip; a small map gets smaller lines, then loses the
+        // last groups of rows rather than the whole table
+        int room = bottom - 4 - ((int) Math.round(vy) + STATS_TOP_GAP);
+        boolean small = tableHeight(rows, 15, 7) > room;
+        g.setFont(hud.font(Font.PLAIN, small ? 9.5f : 11f));
         java.awt.FontMetrics fm = g.getFontMetrics();
-        int line = 15;
-        int gapRow = 7;
+        int line = small ? 12 : 15;
+        int gapRow = small ? 5 : 7;
+        if (small) {
+            rows = new java.util.ArrayList<>(rows);
+            while (tableHeight(rows, line, gapRow) > room && rows.size() > 1) {
+                int cut = rows.lastIndexOf(null);
+                rows = new java.util.ArrayList<>(cut > 0 ? rows.subList(0, cut) : rows.subList(0, rows.size() - 1));
+            }
+        }
         int pad = 4;
         int titles = 0;
         int values = 0;
@@ -749,8 +765,9 @@ final class MinimapPanel extends JPanel {
         }
         int width = pad + titles + 14 + values + pad;
         int top = (int) Math.round(vy + vh / 2 - height / 2.0);
-        top = Math.max((int) Math.round(vy) + 4, Math.min(top, bottom - height - 4)); // clear of the bottom strip
+        top = Math.max((int) Math.round(vy) + (small ? STATS_TOP_GAP : 4), Math.min(top, bottom - height - 4)); // clear of the bottom strip
         int left = (int) Math.round(edge);
+        statsRight = left + width;
         g.setColor(DB_BACK);
         g.fillRect(left, top, width, height);
         int y = top;
@@ -770,6 +787,20 @@ final class MinimapPanel extends JPanel {
     }
 
     private static final Color STATS_RULE = new Color(255, 255, 255, 40);
+    /** The stats table's right edge in this paint (0: none drawn): the overview's game lines keep right of it. */
+    private int statsRight;
+    /** Below this map height no stats at all. */
+    static final double STATS_MIN_HEIGHT = 150;
+    /** The status line at the top of the map: the stats table starts under it. */
+    static final int STATS_TOP_GAP = 34;
+
+    private static int tableHeight(java.util.List<String[]> rows, int line, int gapRow) {
+        int h = 4;
+        for (String[] row : rows) {
+            h += row == null ? gapRow : line;
+        }
+        return h;
+    }
 
     /** Booster kinds in the reference bot's short words, with a colour each (the reference bot colours them by kind). */
     record DbBoost(String small, String prefix, Color color) {
@@ -1049,6 +1080,9 @@ final class MinimapPanel extends JPanel {
             float a = age <= FEED_SHOW_NS ? 1f : Math.max(0f, 1f - (float) (age - FEED_SHOW_NS) / FEED_FADE_NS);
             String text = noteText(n);
             int tx = (int) Math.round(vx + (vw - fm.stringWidth(text)) / 2);
+            if (overview && statsRight > 0) {
+                tx = Math.max(tx, statsRight + 8); // clear of the stats on a small card
+            }
             g.setColor(new Color(0, 0, 0, (int) (170 * a)));
             g.drawString(text, tx + 1, y + 1);
             Color c = n.amount() < 0 ? MinimapPanel.ENEMY : Hud.TEXT;
