@@ -474,6 +474,10 @@ final class AccountView extends JPanel {
             moreMenu.add(item("Группа…", "Группа аккаунта (английское имя, например Starters) и отдельная вкладка — вкладки"
                     + " окна строятся по группам", () -> chooseGroup(more, groupAccount)));
         }
+        if (groupAccount != null) {
+            moreMenu.add(item("Имя в игре…", "Сменить имя пилота в игре (на сайте, в досье пилота; бесплатно, логин для входа"
+                    + " не меняется)", () -> renamePilot(more)));
+        }
         moreMenu.addSeparator();
         moreMenu.add(item("Сбросить статистику…", "Обнулить «за сессию»: добычу, кубы, NPC, смерти и время — с этого"
                 + " момента. Бот работает дальше; сводка за час и итог за сегодня не меняются", () -> {
@@ -642,6 +646,73 @@ final class AccountView extends JPanel {
     }
 
     /** A menu item with its tooltip and action. */
+    /**
+     * «Имя в игре…»: asks the new name, then changes it on the website as the pilot sheet does ({@link orbit.auth.PilotName})
+     * off the window's thread, and shows the site's answer.
+     */
+    private void renamePilot(Component parent) {
+        String account = tab.feed().account();
+        if (tab.feed().renamer() == null) {
+            javax.swing.JOptionPane.showMessageDialog(parent, "«" + account + "» не в игре — имя меняется, пока аккаунт"
+                    + " запущен и вошёл на сайт.", "Имя в игре", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        String now = tab.feed().snapshot().hero().name();
+        javax.swing.JTextField field = new javax.swing.JTextField(now == null ? "" : now, 20);
+        String name;
+        while (true) {
+            Object[] content = {"Новое имя пилота в игре для «" + account + "» (до " + orbit.auth.PilotName.MAX_LENGTH
+                    + " знаков).", "Логин для входа не меняется; сайт разрешает смену не чаще раза в ~48 ч.", field};
+            if (javax.swing.JOptionPane.showConfirmDialog(parent, content, "Имя в игре",
+                    javax.swing.JOptionPane.OK_CANCEL_OPTION) != javax.swing.JOptionPane.OK_OPTION) {
+                return;
+            }
+            name = field.getText();
+            String why = orbit.auth.PilotName.invalid(name);
+            if (why == null && name.equals(now)) {
+                why = "это и есть нынешнее имя";
+            }
+            if (why == null) {
+                break;
+            }
+            javax.swing.JOptionPane.showMessageDialog(parent, "Имя не подходит: " + why + ".", "Имя в игре",
+                    javax.swing.JOptionPane.WARNING_MESSAGE);
+        }
+        String wanted = name;
+        orbit.auth.PilotName renamer = tab.feed().renamer();
+        if (renamer == null) {
+            return;
+        }
+        Thread.ofVirtual().name("rename-" + account).start(() -> {
+            org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AccountView.class);
+            String text;
+            int type;
+            try (var mdc = org.slf4j.MDC.putCloseable("account", account)) {
+                log.info("Имя в игре: меняю «{}» на «{}» на сайте", now, wanted);
+                orbit.auth.PilotName.Result r = renamer.change(wanted);
+                if (r.ok()) {
+                    log.info("Имя в игре сменено на «{}»{}", wanted, r.message().isEmpty() ? "" : ": " + r.message());
+                    text = "Имя сменено на «" + wanted + "»." + (r.message().isEmpty() ? "" : "\n" + r.message());
+                    type = javax.swing.JOptionPane.INFORMATION_MESSAGE;
+                } else {
+                    log.warn("Имя в игре не сменилось: {}", r.message().isEmpty() ? "сайт отказал без объяснения" : r.message());
+                    text = "Сайт не сменил имя" + (r.message().isEmpty() ? "." : ": " + r.message());
+                    type = javax.swing.JOptionPane.WARNING_MESSAGE;
+                }
+            } catch (java.io.IOException | RuntimeException e) {
+                try (var mdc = org.slf4j.MDC.putCloseable("account", account)) {
+                    log.warn("Имя в игре: не вышло — {}", e.getMessage());
+                }
+                text = "Не вышло: " + e.getMessage();
+                type = javax.swing.JOptionPane.WARNING_MESSAGE;
+            }
+            String shown = text;
+            int kind = type;
+            javax.swing.SwingUtilities.invokeLater(() -> javax.swing.JOptionPane.showMessageDialog(parent, shown,
+                    "Имя в игре — " + account, kind));
+        });
+    }
+
     private static javax.swing.JMenuItem item(String text, String tip, Runnable action) {
         javax.swing.JMenuItem i = new javax.swing.JMenuItem(text);
         i.setToolTipText(tip);

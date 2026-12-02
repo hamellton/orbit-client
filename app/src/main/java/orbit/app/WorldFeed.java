@@ -456,6 +456,18 @@ public final class WorldFeed {
         this.refreshInfo = r;
     }
 
+    /** The pilot's name on the website ({@code null} or giving {@code null}: not logged in on the site yet). */
+    private volatile java.util.function.Supplier<orbit.auth.PilotName> renamer;
+
+    public orbit.auth.PilotName renamer() {
+        var r = renamer;
+        return r == null ? null : r.get();
+    }
+
+    public void setRenamer(java.util.function.Supplier<orbit.auth.PilotName> r) {
+        this.renamer = r;
+    }
+
     /** The account's Skylab as the website showed it last ({@code null} not read yet). */
     public orbit.auth.Skylab.Info skylab() {
         return skylab;

@@ -777,6 +777,8 @@ public final class OrbitMain {
                             }); // «Leveling» only
                     watchLab(conn, game);
                     feed.setRefreshInfo(() -> refreshInfo(auth, conn, feed));
+                    feed.setRenamer(() -> conn.closed() || conn.session() == null || conn.session().host() == null ? null
+                            : new orbit.auth.PilotName(auth.http(), conn.session().host()));
                     planRefresh(conn, run.runner(), game);
                     if (closed.get()) {
                         // stopped while logging in: the stop found no module to finish, so finish this one
