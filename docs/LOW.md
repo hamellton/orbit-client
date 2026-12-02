@@ -23,7 +23,7 @@ the reference bot (профили `MAP - Low.json`, `LoW Noob Acc.json`, игр�
   делится на участников (3 → ≈ 11 800 каждому). Босс — 15 000 ури, 3 M кредитов, 15 000 чести (в логе the reference bot они
   приходят одной строкой). Проход сильной группой 12–16 мин по логам, у the reference bot по логу ~10 мин.
 - Главная «хитрость» ботов: помощники выходят из группы сразу после запуска инстанса — основной проходит один и получает
-  весь котёл (the reference bot `leaveGroupAndStay`, в логе the reference bot «<помощник> left the group» сразу после «Instance found»;
+  весь котёл (the reference bot `leaveGroupAndStay`, в логе the reference bot «<helper> left the group» сразу после «Instance found»;
   основной получал за босса все 15 000 ури). По правилам игры соло «не разрешено», хотя технически работает.
 
 ## 1. Про «dope bot» и настройки со скриншота
@@ -195,7 +195,7 @@ useOrcusAssimilate true}`. Сайт: «LoW with chase distance, follow mode and 
 
 ### 4.4 Как это крутится на the reference bot (лог 2026-10-24)
 
-«Invite from <лидер>» → (помощник «<id> left the group», его приглашают снова — «No player exists with this name»)
+«Invite from <leader>» → (помощник «<id> left the group», его приглашают снова — «No player exists with this name»)
 → «Instance found - Beaming players to the instance ...» → через ~1 мин первые награды → «Relay station activated»
 14:33, 14:35 → «completed» 14:36 (≈ 4,5 мин от инстанса!) → перезаход → снова «Invite from» → «This player is already
 in a group» … Проход каждые ~10 мин; помощник выходит из группы сразу после запуска инстанса.

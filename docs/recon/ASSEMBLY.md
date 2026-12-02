@@ -18,7 +18,7 @@ assemblyItemFilters=[ammunition|weapons|extras|…]}` — только вид о
   `resource_collectable_rinusk`, `resource_collectable_blacklight-trace`…) и `AssemblyRecipeContentModule` со статусом
   `AssemblyRecipeBuildStatusModule{buildAmount=2, prevBuildCount=0, remainingTimeMillis=4831}`;
 - когда готово (~5 с) — статус `AssemblyRecipeReadyToCollectStatusModule{buildAmount=2}`;
-- после сбора — `InventoryItemUpdatedCommand{lootId="ammunition_laser_rsb-75", amount=<новый остаток>}` и статус
+- после сбора — `InventoryItemUpdatedCommand{lootId="ammunition_laser_rsb-75", amount=<new amount>}` и статус
   `AssemblyRecipeAvailableStatusModule{currentBuildCount=0}`.
 
 Рецепты из записи (`recipeLootId`):
@@ -40,7 +40,7 @@ assemblyItemFilters=[ammunition|weapons|extras|…]}` — только вид о
   (`AssemblyCollectRequest`, раз в минуту), игра отвечает новым статусом;
 - «Сепром (BL)» `recipe_blueprint-seprom-blacklight` (клиент `ItemDataProvider`): 5 с, на выходе 5000
   `resource_ore_seprom` за 10 000 уридия, 1250 Rinusk и 250 Blacklight Trace. Сепром ложится в трюм, и игра считает его
-  только как руду трюма (`AttributeOreCountUpdateCommand`), не как предмет: крафт считает `resource_ore_<руда>` по
+  только как руду трюма (`AttributeOreCountUpdateCommand`), не как предмет: крафт считает `resource_ore_<ore>` по
   трюму (иначе «игра не прислала количество resource_ore_seprom — не крафчу»). «Если меньше» у сепрома — порог в трюме;
   обогащение (`Enricher`) забирает сепром из трюма в лазеры, и следующая партия крафтится, когда его снова мало.
 
@@ -67,9 +67,9 @@ assemblyItemFilters=[ammunition|weapons|extras|…]}` — только вид о
 
 Окно ангара в игре у мини-клиента — только пушки (`hangarCannons`); процессоры ставятся на сайте. Страница инвентаря —
 Flash `swf_global/inventory/inventory.swf` (декомпилирован FFDec): все её вызовы — `POST flashAPI/inventory.php`,
-`action=<имя>`, `params` = base64 JSON всего объекта запроса, к нему добавляется `params.hi` = ангар.
+`action=<name>`, `params` = base64 JSON всего объекта запроса, к нему добавляется `params.hi` = ангар.
 
-- `getHangar`, `{"params":{"hi":<ангар>}}` → `data.ret.items[]` (`I` id, `L` индекс в `data.map.lootIds`, `EQH` ангар,
+- `getHangar`, `{"params":{"hi":<hangar>}}` → `data.ret.items[]` (`I` id, `L` индекс в `data.map.lootIds`, `EQH` ангар,
   где стоит, `null` = запасной, `EQC` конфиг, `CH` "Charges: N", `properties.durability`), `data.ret.hangars{…}.config
   {"1","2"}.ship.EQ.{lasers,generators,heavy_guns,extras,ship_upgrades}` — id по конфигам. Список включает предметы,
   стоящие в других ангарах. Один процессор может стоять сразу в обоих конфигах.
