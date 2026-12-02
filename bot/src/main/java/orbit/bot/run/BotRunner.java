@@ -150,6 +150,8 @@ public final class BotRunner {
     private long logoutSeconds = 20;
     /** Logout presses in a row nobody cancelled by shooting; {@link #LOGOUT_TRIES} and the connection is closed. */
     private int logoutPresses;
+    /** The hero's hull at the first of those presses (−1 none yet): an NPC that shoots but does no harm does not hold it. */
+    private double logoutHpStart = -1;
     /**
      * Presses after which the logout is given up and the session ended by closing the connection: the server cancelled
      * every one with nobody shooting (live 2026-12-02, ste1 after Trinity's window at its portal: 6 h of presses).
@@ -1140,6 +1142,16 @@ public final class BotRunner {
         return 0;
     }
 
+    /**
+     * The hull at 80 % or more and not lower than at the first logout press: an NPC shooting the ship (st3 on 1-1 after
+     * Trinity, 2026-12-02: 25 presses, every one cancelled) does it no harm, so the connection may be closed.
+     */
+    private boolean unharmed(WorldSnapshot.Hero h) {
+        orbit.world.Health hp = h.health();
+        return hp.known() && hp.hpMax() > 0 && hp.hp() >= 0.8 * hp.hpMax() && logoutHpStart >= 0
+                && hp.hp() >= logoutHpStart;
+    }
+
     private static boolean underNpcFire(WorldSnapshot w) {
         for (int id : w.hero().attackers()) {
             WorldSnapshot.Ship s = w.ships().get(id);
@@ -1235,6 +1247,7 @@ public final class BotRunner {
             logoutAt = 0;
             logoutPressedAt = Long.MIN_VALUE / 2;
             logoutPresses = 0;
+            logoutHpStart = -1;
             if (flee.tick()) {
                 show("Выход из игры: бегу от " + flee.threat());
                 return true;
@@ -1316,11 +1329,16 @@ public final class BotRunner {
         // pressed again once its countdown is over and the ship is still in (the server cancels it under fire or when
         // the ship moves; DarkBot waits 25 s) — not 30 s every time
         if (now >= logoutAt && !h.moving() && now - logoutPressedAt > (logoutSeconds + 8) * 1_000_000_000L) {
-            if (logoutPresses >= LOGOUT_TRIES && !underNpcFire(w)) {
+            boolean npc = underNpcFire(w);
+            if (logoutPresses >= LOGOUT_TRIES && (!npc || unharmed(h))) {
                 state = State.STOPPED;
                 show("Вышел: " + stopReason);
-                log.warn("Выход из игры не проходит ({} раз подряд) — закрываю соединение", logoutPresses);
+                log.warn("Выход из игры не проходит ({} раз подряд{}) — закрываю соединение", logoutPresses,
+                        npc ? "; бьёт NPC, но корпус цел" : "");
                 return true;
+            }
+            if (logoutPresses == 0) {
+                logoutHpStart = h.health().known() ? h.health().hp() : -1;
             }
             logoutPresses++;
             // the game's countdown: 20 s, 5 s with premium
