@@ -625,8 +625,11 @@ final class MinimapPanel extends JPanel {
         int y = (int) Math.round(vy) + 8;
         int h = fm.getHeight() + 6;
         int dot = 8;
-        String text = Hud.clip(g, st.label + (action == null || action.isBlank() ? "" : "  ·  " + action) + fightAmmo(),
-                (int) (vw * 0.45));
+        // the overview's cards: the account and its server first (the game's nick alone did not say which account it is,
+        // user's request 2026-12-02), the state by the dot's colour; the line gets most of the card's width
+        String who = overview ? accountLabel() : "";
+        String text = Hud.clip(g, (who.isEmpty() ? st.label : who) + (action == null || action.isBlank() ? "" : "  ·  " + action)
+                + fightAmmo(), (int) (vw * (overview ? 0.85 : 0.45)));
         int width = dot + 8 + fm.stringWidth(text) + 10;
         g.setColor(DB_BACK);
         g.fillRect(x, y, width, h);
@@ -635,6 +638,16 @@ final class MinimapPanel extends JPanel {
         g.setColor(Hud.TEXT);
         g.drawString(text, x + 6 + dot + 6, y + (h + fm.getAscent() - fm.getDescent()) / 2);
         return y + h;
+    }
+
+    /** «st1 · int1»: the account's name in the bot and its server; empty when the feed has no account. */
+    private String accountLabel() {
+        String a = feed.account();
+        if (a == null || a.isBlank()) {
+            return "";
+        }
+        String server = feed.server();
+        return server == null || server.isBlank() ? a : a + " · " + server;
     }
 
     /**
