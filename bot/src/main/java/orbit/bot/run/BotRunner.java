@@ -635,6 +635,23 @@ public final class BotRunner {
             }
             return;
         }
+        // a ship asked for while paused (the palladium stage held still for Trinity on the main ship): the pause returns
+        // before the usual request below, so it is taken here and out where the ship stands — the sale ship must not leave
+        // the 5-2 base (live 2026-12-02: st3, ste2, ste3, ste5 asked every 2 min and never changed ships); any map but a
+        // gate's — 5-2 and 5-3 are «pirate» maps, not the plain ones the request below waits for
+        if (paused && shipWanted != 0 && hangarRequest == 0 && module != null && activeHangar != 0
+                && !orbit.config.GateCatalog.instanced(h.mapId())) {
+            int to = shipWanted;
+            shipWanted = 0;
+            if (to != activeHangar) {
+                log.info("Пересаживаюсь на другой корабль: ангар {} → {} (на паузе: выход на месте, смена на сайте, вход)",
+                        activeHangar, to);
+                hangarRequest = to;
+                logoutHere = true;
+                stop("смена корабля");
+                return;
+            }
+        }
         if (manual(h)) {
             return;
         }
