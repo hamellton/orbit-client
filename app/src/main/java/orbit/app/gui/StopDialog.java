@@ -26,7 +26,7 @@ final class StopDialog {
                 : "В игре: " + String.join(", ", inGame);
         String text = "<html>" + who + ". Как остановить" + (action.isEmpty() ? "" : " " + action) + "?<br>"
                 + "<b>Закрыть сразу</b> — без выхода, корабль может побыть в космосе.</html>";
-        Object[] options = {"Выйти у портала", "Закрыть сразу", "Отмена"};
+        Object[] options = {"Выйти у портала или базы", "Закрыть сразу", "Отмена"};
         int r = JOptionPane.showOptionDialog(parent, text, title, JOptionPane.DEFAULT_OPTION,
                 JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
         return r == 0 ? Choice.PORTAL : r == 1 ? Choice.NOW : Choice.CANCEL;

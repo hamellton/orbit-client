@@ -264,7 +264,7 @@ final class AccountRunner implements ManagedAccount {
             phase = Phase.STOPPING;
             close = sessions.close();
         }
-        feed.setState("Выход у портала…");
+        feed.setState("Выход у портала или базы…");
         Thread.ofPlatform().name("stop-" + name).start(() -> {
             MDC.put("account", name);
             close.run();

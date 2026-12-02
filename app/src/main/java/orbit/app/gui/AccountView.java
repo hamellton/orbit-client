@@ -571,9 +571,9 @@ final class AccountView extends JPanel {
                 });
                 toggle.setToolTipText(switch (p) {
                     case STOPPED -> "Войти и работать по конфигу";
-                    case RUNNING -> a.inGame() ? "Выйти у портала или закрыть сразу"
+                    case RUNNING -> a.inGame() ? "Выйти у портала или базы, или закрыть сразу"
                             : "Не в игре — остановится сразу";
-                    case STOPPING -> "Не ждать выхода у портала";
+                    case STOPPING -> "Не ждать выхода у портала или базы";
                 });
             };
             show.run();
@@ -581,7 +581,7 @@ final class AccountView extends JPanel {
             actions.add(toggle);
         } else if (tab.stop() != null) {
             JButton stop = new JButton("Остановить");
-            stop.setToolTipText("Выйти у портала");
+            stop.setToolTipText("Выйти у портала или базы");
             stop.addActionListener(e -> {
                 stop.setEnabled(false);
                 stop.setText("Остановка…");
