@@ -67,4 +67,25 @@ class StartShipTest {
         assertEquals(700002, r.hangarRequest());
         assertEquals(BotRunner.State.STOPPING, r.state());
     }
+
+    @Test
+    void aLogoutCancelledByAHarmlessNpcIsGivenUp() {
+        // st3 on 1-1 after Trinity (2026-12-02): an NPC kept shooting, the hull never fell, every logout cancelled
+        Sim sim = new Sim(collect(), 93, 10_000, 6_000);
+        BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
+        r.setActiveHangar(700001);
+        sim.run(r::tick, 2_000);
+        sim.npc(77, "-=[ Streuner ]=-", 10_300, 6_000);
+        r.setPaused(true);
+        r.requestShip(700002);
+        for (long t = 0; t < 500_000 && r.state() != BotRunner.State.STOPPED; t += 100) {
+            if (t % 1_000 == 0) {
+                FleeTest.shoots(sim, 77);
+            }
+            r.tick();
+            sim.now += 100 * Sim.MS;
+        }
+        assertEquals(BotRunner.State.STOPPED, r.state());
+        assertEquals(700002, r.hangarRequest());
+    }
 }
