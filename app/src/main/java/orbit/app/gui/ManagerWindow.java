@@ -266,9 +266,9 @@ public final class ManagerWindow {
         JButton start = button("Запустить", this::start, "Войти и работать по конфигу");
         start.setBackground(new Color(0x0e4a66));
         bar.add(start);
-        bar.add(button("Остановить", this::stop, "Выйти у портала или закрыть сразу"));
+        bar.add(button("Остановить", this::stop, "Выйти у портала или базы, или закрыть сразу"));
         bar.add(button("Запустить отмеченные", this::startAll, "Аккаунты с галочкой, входы с паузой 15–45 с"));
-        bar.add(button("Остановить все", this::stopAll, "Выйти у портала или закрыть сразу"));
+        bar.add(button("Остановить все", this::stopAll, "Выйти у портала или базы, или закрыть сразу"));
         bar.add(gap());
         bar.add(button("Группа…", this::assignGroup, "Группа выбранного аккаунта и отдельная вкладка"));
         bar.add(button("Запустить группу", this::startGroup, "Аккаунты группы, выбранной в фильтре «Группа»"));
@@ -490,6 +490,7 @@ public final class ManagerWindow {
             return why;
         }
         ensureTab(a);
+        closingGroups.remove(groups.group(n));
         grouped.showGroup(groups.group(n));
         refresh();
         return null;
@@ -502,7 +503,7 @@ public final class ManagerWindow {
         }
         ManagedAccount a = account(n);
         if (a.phase() == ManagedAccount.Phase.STOPPING) {
-            if (JOptionPane.showConfirmDialog(frame, "«" + n + "» выходит у портала. Закрыть сразу?",
+            if (JOptionPane.showConfirmDialog(frame, "«" + n + "» выходит у портала или базы. Закрыть сразу?",
                     "Остановить", JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE) == JOptionPane.OK_OPTION) {
                 a.stopNow();
             }
@@ -638,8 +639,22 @@ public final class ManagerWindow {
         if (!running.isEmpty() && !StopDialog.stop(frame, "Закрыть группу «" + g + "»", running, "и закрыть вкладку группы")) {
             return;
         }
-        grouped.closeGroup(g);
+        closingGroups.add(g); // the tab goes once every account of it has stopped: the exits stay in sight till then
         refresh();
+    }
+
+    /** Group tabs to close as soon as all their accounts have stopped (the × with «exit at a portal»). */
+    private final java.util.Set<String> closingGroups = new java.util.LinkedHashSet<>();
+
+    /** Each refresh: a closing group whose accounts all stopped loses its tab. */
+    private void closeStoppedGroups() {
+        for (String g : List.copyOf(closingGroups)) {
+            List<ManagedAccount> in = inGroup(g).stream().map(this::account).toList();
+            if (in.stream().allMatch(a -> a.phase() == ManagedAccount.Phase.STOPPED)) {
+                closingGroups.remove(g);
+                grouped.closeGroup(g);
+            }
+        }
     }
 
     /** A removed or closed account: its view and tab gone. */
@@ -688,6 +703,7 @@ public final class ManagerWindow {
                 select(keep);
             }
         }
+        closeStoppedGroups();
         grouped.refresh();
         refreshFilters();
         pane.repaint();

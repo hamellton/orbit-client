@@ -214,7 +214,7 @@ final class GroupedTabs {
                 if (groupActions != null) {
                     view.putClientProperty("JTabbedPane.tabClosable", true);
                     view.putClientProperty("JTabbedPane.tabCloseToolTipText",
-                            "Закрыть вкладку группы (аккаунты в игре — выйти у портала или закрыть сразу)");
+                            "Закрыть вкладку группы (аккаунты в игре — выйти у портала или базы, или закрыть сразу)");
                 }
                 groupTabs.put(view, g);
                 pane.addTab(g + " · " + in.size(), AccountStatus.dot(() -> together(in)), view);
@@ -254,7 +254,7 @@ final class GroupedTabs {
         start.setToolTipText("Остановленные аккаунты группы «" + g + "», входы с паузой 15–45 с");
         start.addActionListener(e -> groupActions.accept(g, true));
         javax.swing.JButton stop = new javax.swing.JButton("Остановить группу");
-        stop.setToolTipText("Запущенные аккаунты группы «" + g + "»: выйти у портала или закрыть сразу");
+        stop.setToolTipText("Запущенные аккаунты группы «" + g + "»: выйти у портала или базы, или закрыть сразу");
         stop.addActionListener(e -> groupActions.accept(g, false));
         p.add(start);
         p.add(stop);
