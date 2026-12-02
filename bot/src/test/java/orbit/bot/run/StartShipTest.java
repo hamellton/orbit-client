@@ -52,4 +52,19 @@ class StartShipTest {
         sim.run(r::tick, 3_000);
         assertEquals(0, r.hangarRequest(), "on the collect ship, an empty hold: it stays");
     }
+
+    @Test
+    void aShipAskedForWhilePausedIsTakenAtOnce() {
+        // the palladium stage holds the ship still (paused) and asks for the main ship for Trinity (live 2026-12-02)
+        Sim sim = new Sim(collect(), 93, 10_000, 6_000);
+        BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
+        r.setActiveHangar(700001);
+        sim.run(r::tick, 2_000);
+        r.setPaused(true);
+        sim.run(r::tick, 2_000);
+        r.requestShip(700002);
+        sim.run(r::tick, 1_000);
+        assertEquals(700002, r.hangarRequest());
+        assertEquals(BotRunner.State.STOPPING, r.state());
+    }
 }
