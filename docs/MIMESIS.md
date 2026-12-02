@@ -3,8 +3,8 @@
 Разбор события 2026-11-18: как оно устроено, его NPC и как его делают the reference bot (ядро, the reference plugin, the reference plugin,
 the reference plugin) и the reference bot. У нас модуля нет; справочники и протокол готовы (см. «Что есть у нас»).
 Источники: форум DarkOrbit (анонс и FAQ ноября 2026, FAQ марта 2026, отзывы, статы NPC 2021), darkorbitwiki.com,
-гайд the reference bot ES; the reference bot `DB/src` и байткод плагинов (`javap`, декомпилятора нет); профили друга
-`DB|the reference bot|one/configs/MIMESIS.json`; the reference bot GE3 и killship (`configs/mimesis.json`, `backup/mimesis_backup.json`,
+гайд the reference bot ES; исходники ядра the reference bot и байткод плагинов (`javap`, декомпилятора нет); профили the reference bot/the reference bot
+`MIMESIS.json`; два профиля the reference bot (`mimesis.json`, `mimesis_backup.json`,
 логи 08.11–12.11, `deaths_*.txt`), строки из бинарника the reference bot.
 
 ## Событие
@@ -147,7 +147,7 @@ Remnant; элитный — Byte, EMAA-20, Extra Energy, Log Disk, PLT-2021, SAR
 
 ## the reference bot
 
-**Ядро** (`DB/src`): 30 карт эскорта и виртуальная −3 (`StarManager.java:39, 189-220`, все `addGG`, выход `exitBy(1)`,
+**Ядро** (исходники the reference bot): 30 карт эскорта и виртуальная −3 (`StarManager.java:39, 189-220`, все `addGG`, выход `exitBy(1)`,
 домой — −2 «Home Map»); `EscortProxy` (фасад `payload_escort`, `FacadeManager.java:78`) читает из клиента ключи и таймер
 (`EscortAPI.getKeys()/getTime()`). Модуля в ядре нет.
 
@@ -181,7 +181,7 @@ Remnant; элитный — Byte, EMAA-20, Extra Energy, Log Disk, PLT-2021, SAR
   часа (10–22) или до 10:00; старт за 20 с. Пока ждёт — к станции или в безопасную точку, «start in … (N keys)»; ждать
   > 60 с → останавливает бота (таймер 180 с при ожидании > 1 ч, иначе 60 с) и сам запускает за 60 с до старта.
 
-**the reference plugin `MimesisGateModule`** (наследник `LootCollectorModule`, для донатеров; выбран в профилях друга).
+**the reference plugin `MimesisGateModule`** (наследник `LootCollectorModule`, для донатеров; выбран в изученных профилях).
 - Настройки `config.mimesis`: `START_TRAVEL` (0–300 шагом 30, по умолчанию 30), `PAUSE_AND_WAIT` (да), «после смерти
   фрейтера» `AFTER`: `STAY_INSIDE` (% HP, 0,8), `IGNORE_NPC`, `IGNORE_BOXES` (нет).
 - Карты: вход −3, выход −2; «на эскорте» — имя карты начинается с `Escort`.
@@ -211,7 +211,7 @@ Mirror, Marker, Inspirit.
 - Питомец: HP Link, если у питомца есть, HP питомца ≥ 0,7, HP героя < 0,7, есть цель (≤ 600); иначе ремонт питомца
   при HP < 0,9.
 
-**Профиль друга** (`DB/configs/MIMESIS.json` = `the reference bot/...`; `one/...` с отличиями в скобках): модуль Donor, рабочая
+**Профиль the reference bot** (`MIMESIS.json`; второй вариант — с отличиями в скобках): модуль Donor, рабочая
 карта 14 (4); конфиг атаки 1 + формация 9, бег 2; RSB вкл. (выкл.); ремонт 0,3–0,6, воскрешение на месте; ящики
 AGATUS_BOX и TREASURE; питомец GUARD. Donor: `START_TRAVEL` 240, `PAUSE_AND_WAIT` нет, `STAY_INSIDE` 0,2, `IGNORE_NPC`
 да. Pika: клавиша 6 при HP < 0,7 (0,5), 5–31 NPC, раз в 10 с, если есть Hounding, Inspirit, Obscured, Mirror, Marker,
@@ -230,7 +230,7 @@ CustomTechs и SimpleItems, the reference plugin RepairPet и SimpleHealing. Т�
 | Hardy, Turret | 0 | 1 / — | RSB |
 | Raging, Kamikaze, Cloned | 1, 2, 3 | 1 | RSB |
 
-Не бить: EM Freighter, Assailant, Warhead, Seeker Rocket, Barrage Seeker Rocket, Marker (в `one` ещё Hounding и Mirror).
+Не бить: EM Freighter, Assailant, Warhead, Seeker Rocket, Barrage Seeker Rocket, Marker (во втором варианте ещё Hounding и Mirror).
 
 ## the reference bot
 
@@ -239,11 +239,11 @@ CustomTechs и SimpleItems, the reference plugin RepairPet и SimpleHealing. Т�
 «Deactivate deflector», «Min distance to npcs», «Use Solaris+ ability», «Energy leech percent», «Craft EMAA-20», «Craft
 booster», «Min npc to use ability», «Change target after seconds», «Back to gate after minutes».
 
-**Конфиг** `configs/mimesis.json` (GE3 и killship одинаковы в разделе MIMESIS_MUTINY): модуль «Mimesis Mutiny», рабочая
+**Конфиг** `mimesis.json` (оба профиля одинаковы в разделе MIMESIS_MUTINY): модуль «Mimesis Mutiny», рабочая
 карта 8 (2-4; у MMO — 4, 1-4); формации атака 15, бег/роум 18; HP 50/80 %; воскрешение у портала; не убегать при атаке.
 `backToGateAfterMinutes 3`, `changeTargetAfterSeconds 60`, `craftEmaa20` да, `craftBooster` нет, питомец, ISH 45 %, EMP
 50 %, leech 30 %, `minNpcToUseAbility 5`, `minDistanceToNpcs 580`, `goToWorkingMap` да, Solaris нет (в старом
-MMO-варианте да). Патроны по умолчанию UCB-100 (GE3) / LCB-10 (killship), ракеты PLT-2021, радиус NPC 590.
+MMO-варианте да). Патроны по умолчанию UCB-100 / LCB-10 (в разных профилях), ракеты PLT-2021, радиус NPC 590.
 
 | NPC | Бить | Приоритет | Патроны |
 |---|---|---|---|
@@ -253,10 +253,10 @@ MMO-варианте да). Патроны по умолчанию UCB-100 (GE3)
 | Inspirit (эскорт) | да | −100 | EMAA-20 |
 | Medic | да | −10 | EMAA-20 |
 | Hardy | да | 0 | EMAA-20 |
-| Raider, Turret | да | 0 | UCB (турель в killship MCB-50) |
+| Raider, Turret | да | 0 | UCB (турель в одном из профилей MCB-50) |
 | Assailant, Hounding, Mirror, Piercing, Obscured, EM Freighter, Warhead, Seeker Rocket | нет | | |
 
-**Ход по логам** (GE3, 11–12.11):
+**Ход по логам** (11–12.11):
 1. Между рейсами — Kill & Collect на 2-4 (ключи).
 2. За ~155 с до спавна летит 2-4 → 2-2 → 2-1 (MMO: 1-4 → 1-2 → 1-1).
 3. В XX:00:00,35 прыжок (`jump iniate 5 436`), ключ −1. Карты EIC 1/2/3 = 436/437/438, MMO 433–435; почему порой 2-я
@@ -265,8 +265,8 @@ MMO-варианте да). Патроны по умолчанию UCB-100 (GE3)
    (42 раза за лог).
 5. Выход порталом через 1–2 минуты после бонуса (XX:30–XX:38, `jump iniate 436 5`), обратно на 2-4. Не ушёл — сервер
    в XX:45 ставит на 2-1.
-6. Смерть — воскрешение на месте, на карте эскорта. killship: 34 из 38 и 36 из 40 смертей — на эскорте, больше всего от
-   Obscured (его не бьёт), дальше Inspirit, Medic, Assailant, Piercing. GE3 — 1–2 смерти в день.
+6. Смерть — воскрешение на месте, на карте эскорта. Один аккаунт: 34 из 38 и 36 из 40 смертей — на эскорте, больше всего от
+   Obscured (его не бьёт), дальше Inspirit, Medic, Assailant, Piercing. Другой — 1–2 смерти в день.
 
 **Беды**: на каждом эскорте `ArrayIndexOutOfBoundsException: Index 1 out of bounds for length 1` в чтении пакетов
 («readall while hata») и быстрый переход каждые 3–40 с — около 1000 переподключений за лог; очки всё же идут.
@@ -298,7 +298,7 @@ MMO-варианте да). Патроны по умолчанию UCB-100 (GE3)
   (или `ignoreNpc`) и ящиков (или `ignoreBoxes`). Фрейтер пропал из вида — к месту, где был.
 - **Таблица целей** для NPC, которых нет в конфиге: эскорт — the reference plugin (Medic −90, Obscured/Mirror/Marker −80, Sniper
   −70, Piercing −60, Hounding −50, Inspirit −30, Hardy −10, Raider/Assailant 0, Warhead 10, Seeker Rocket 20, Turret 50
-  без круга, фрейтер не бить; сложные — «держать цель»); обычные карты — профиль друга (Terror и Reflector −50, бить
+  без круга, фрейтер не бить; сложные — «держать цель»); обычные карты — профиль the reference bot (Terror и Reflector −50, бить
   чужих; Cloning −4; Hexor 0, Raging 1, Kamikaze 2, Cloned 3; радиус — рекомендуемый the reference bot). Имена с цифрами сводятся
   к буквам (`M1m3si5` → `mimesis`). Свои правила конфига главнее.
 - **Автоматизация** (the reference bot): EMAA-20 (`emaa.mode`: `heavy` по умолчанию — как the reference bot на Terror, Reflector, Cloning,
@@ -318,14 +318,14 @@ MMO-варианте да). Патроны по умолчанию UCB-100 (GE3)
   цель держится, пока жива и доступна (`KillModule.keepTarget`, the reference bot `LootModule`), — не бросается ради более
   важной; ремонт только ниже порога (`BotModule.earlyRepair` = false, the reference bot `SafetyFinder`: `REPAIR_HP_RANGE.min`, без
   цели — `REPAIR_HP_NO_NPC`), не раньше из-за быстрой потери HP (облако Reflector — 4 %/с сквозь щит); бой с Мимесисами
-  — всегда по кругу (`CIRCLE`, у the reference bot нет «держать дистанцию»). Default: ремонт 30 → 60 %, без NPC 25 % — профиль друга.
+  — всегда по кругу (`CIRCLE`, у the reference bot нет «держать дистанцию»). Default: ремонт 30 → 60 %, без NPC 25 % — профиль the reference bot.
   Пересадка на корабль обслуживания (Скайлаб) — только вне эскорта и не позже чем за 10 мин до вылета; длинный привоз
   может съесть один рейс (решение пользователя 2026-11-18: оставить так).
 
 - **Ящики как the reference bot** (первый рейс 2026-11-19 00:00–00:33 на Escort VRU 1: 58 ящиков, 7 раз долетел к уже взятому):
   только типы из списка конфига (Default: все `MIMESIS_AI_*` — the reference bot, `TREASURE` −10000 с ожиданием 1 с и
-  `AGATUS_BOX` — профиль друга), не те, к которым летит другой игрок (`ignoreContested`), в бою — в радиусе сбора конфига
-  (1 000, профиль друга); пока фрейтер жив — в 2 500 от него, после — любые в виду.
+  `AGATUS_BOX` — профиль the reference bot), не те, к которым летит другой игрок (`ignoreContested`), в бою — в радиусе сбора конфига
+  (1 000, профиль the reference bot); пока фрейтер жив — в 2 500 от него, после — любые в виду.
 - **Чужие NPC на эскорте**: сервер серит NPC за первым ударившим, а награда — по урону; the reference plugin владельца не
   спрашивает — у нас на картах эскорта всем правилам `IGNORE_OWNERSHIP` (было «чужая — бросаю» каждые 0,1 с).
 - Формации как the reference bot `mimesis.json`: бой — Drill (15), полёт и бегство — Wheel (18), ремонт — конфигурация 2 + Ring.
@@ -348,7 +348,7 @@ MMO-варианте да). Патроны по умолчанию UCB-100 (GE3)
   438 → 5 2 раза, `433/434/435 → 1` (MMO → 1-1) 20 раз. Тип портала — 1 (the reference bot `exitBy(1)`).
 - **Ящики**: у the reference bot в `COLLECTOR.boxList` (выучены им на эскорте и картах) — `MIMESIS_AI_TERROR_BOX`,
   `MIMESIS_AI_REFLECTOR_BOX`, `MIMESIS_AI_RAIDER_BOX`, `MIMESIS_AI_MEDIC_BOX`, `MIMESIS_AI_ASSAILANT_BOX`,
-  `MIMESIS_AI_HARDY_BOX`, `MIMESIS_AI_MINI_BOSS_BOX`, `MIMESIS_AI_BOSS_BOX`; у профиля друга the reference bot — только
+  `MIMESIS_AI_HARDY_BOX`, `MIMESIS_AI_MINI_BOSS_BOX`, `MIMESIS_AI_BOSS_BOX`; у профиля the reference bot — только
   `AGATUS_BOX` и `TREASURE` (событийный сундук). В Default «Mimesis …» все `MIMESIS_AI_*` включены (фарм ключей);
   на эскорте бот берёт любые ящики у фрейтера, кроме мин.
 - **Клон Mirror**: the reference plugin отличает — Mirror с макс. HP < 3 000 000 не «держать цель»; у нас так же

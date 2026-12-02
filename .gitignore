@@ -30,3 +30,6 @@ __pycache__/
 # A friend's test machine: credentials and the folder copied from it (never commit)
 vps.txt
 vps-copy/
+
+# Private notes for ourselves: where facts came from (accounts, machines, other bots) — docs stay source-neutral
+docs/private/

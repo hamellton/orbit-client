@@ -8,7 +8,7 @@
   2 — 2 000 уридия, 3 — 2 000 + Permit, 4 — 5 000 + Permit, 5 — 10 000 + Permit, 6 — 10 000 + Permit+ (H-03/04/05 —
   5/10/15 тыс. + Permit). Время: 3, 6, 6, 9, 12, 12 ч (H: 5, 7, 9 ч). Мгновенно — 1 Quick Coupon. Слотов до 5.
 - Пакеты: `DispatchGetRetrieverListRequest{statusType}` (официальный клиент спрашивает только 1 — в работе; список
-  доступных сервер не шлёт, они из определений клиента; с ответом приходит `DispatchSlotInfoCommand`; у gb2 — 2 слота,
+  доступных сервер не шлёт, они из определений клиента; с ответом приходит `DispatchSlotInfoCommand`; у одного аккаунта — 2 слота,
   записи 2026-11-12/14) → `DispatchGetRetrieverListCommand`
   (`DispatchModule{id, slotId, duration}`), `DispatchSlotInfoCommand{availableSlotCount, currentMaxSlotCount}`;
   `DispatchCollectRetrieverRequest{slotId}`, `DispatchSendRetrieverRequest{dispatchId}`, `DispatchInstantCompleteRequest`;
@@ -16,7 +16,7 @@
 
 ## Другие боты
 - the reference bot: в ядре только чтение окна из памяти и клики; автоматизация — the reference plugin `DispatchNew` (раз в 30 с: забрать
-  готовых, мгновенно по флагу, отправить отмеченных до `amount`, проверка цены; слоты не покупает). В профилях друга —
+  готовых, мгновенно по флагу, отправить отмеченных до `amount`, проверка цены; слоты не покупает). В изученных профилях —
   R-02 ×5 в 35 профилях, мгновенного нет, врата нет.
 - the reference bot: пакетами, без окна, раз в ~5 с; `DISPATCH {enable, instant, freeSlots, dispatchName, alpha…kuiper}`;
   основной конфиг R-04, профили R-02/R-01/R-04; по логам R-02 — 2 007 отправок, цикл ~6 ч.

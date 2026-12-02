@@ -3,7 +3,7 @@
 Перенос один в один, как в the reference bot (the reference plugin `EternalBlacklightGate`) с дополнениями пользователя (2026-11-16): число
 забегов, крафт CPU, выход из игры, когда всё кончилось, обогащённые лазеры перед забегом, способности на тяжёлых NPC.
 Источники: the reference plugin 0.12.10 (байткод), the reference bot `StarManager`/`EternalBlacklightProxy`, the reference plugin, клиент
-(`EternalBlacklight*`), профили друга `DB/configs/EBG.json`, `EBG_OnSterodis.json`, the reference bot GE3 (`ebg.json`, логи 07.11 и
+(`EternalBlacklight*`), профили the reference bot `EBG.json`, `EBG_OnSterodis.json`, the reference bot (`ebg.json`, логи 07.11 и
 10.11).
 
 ## Игра
@@ -38,7 +38,7 @@
     гибели (без ремонта); «выход» — между волнами в портал домой. Забег считается при выходе из врат.
   - способности (`ish`, `emp`, `ability` — имена NPC; `leech` с волны) — флаги USE_ISH/USE_EMP/USE_ABILITY/USE_LEECH
     правилам NPC; порог ISH — `loot.options.ishBelow`.
-- Конфиг: вкладка «Вечные врата» (`EbgSection`), `modules.gate.eternal`; Default «EBG» по профилю друга; карта —
+- Конфиг: вкладка «Вечные врата» (`EbgSection`), `modules.gate.eternal`; Default «EBG» по профилю the reference bot; карта —
   плашка «Вечные врата · волна · CPU»; журнал — «∞ забег начат/окончен, CPU, тормоз, бустер».
 
 ## Крафт CPU
@@ -49,7 +49,7 @@
   предупреждение с ценой рецепта и следующая попытка через 30 мин; EBG ждёт крафт не дольше 3 мин, затем
   «CPU нет» → как в `whenOut`.
 
-## Первый живой тест (2026-11-16, gb2, «EBG GB2»)
+## Первый живой тест (2026-11-16)
 - Аккаунт VRU не может попасть на 1-BL → `map: "own"` = BL своей компании (`factionId`-BL).
 - Порог лазеров пропускался, пока лаборатория неизвестна → бот ждёт `labInfo`.
 - Строку сервера «Eternal Blacklight Gate - Wave 1» бот принял за слова человека («признак беды») и остановил
@@ -58,7 +58,7 @@
 - «Выход из игры», когда CPU нет, снова входил по расписанию → флаг `BotRunner.finished`, аккаунт остаётся
   остановленным.
 - Бустеры: в Default «EBG» раздел покупок скопирован из ABG — бот купил 5 бустеров по 10 000 уридия
-  (EP-B01/B02, HON-B01/B02, DMG-H01), когда их время кончилось. Так и у профиля друга; решение пользователя —
+  (EP-B01/B02, HON-B01/B02, DMG-H01), когда их время кончилось. Так и в профиле the reference bot; решение пользователя —
   оставить или убрать.
 - Дальше: ресурсов на CPU у аккаунта нет — тест забега ждёт CPU.
 

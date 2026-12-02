@@ -1,8 +1,8 @@
 # LoW («Lord of War», групповые врата): как устроены, как проходят, как делают боты, как сделаем мы
 
-Разбор 2026-11-18 по задаче внедрить LoW в наш бот. Источники: the reference bot на test machine (`vps-copy/`: ядро, the reference plugin
-`LowGate`, the reference plugin `LoWModule` — байткод через `javap`, профили the reference bot/one `LoW.json`, лог the reference bot 2026-10-24),
-the reference bot (профили `MAP - Low.json`, `LoW Noob Acc.json`, логи killship/G1/dr srange 2026-08, GE1 2026-10), клиент
+Разбор 2026-11-18 по задаче внедрить LoW в наш бот. Источники: the reference bot (ядро, the reference plugin `LowGate`,
+the reference plugin `LoWModule` — байткод через `javap`, профили `LoW.json`, лог the reference bot 2026-10-24),
+the reference bot (профили `MAP - Low.json`, `LoW Noob Acc.json`, игровые логи 2026-08 и 2026-10), клиент
 (`reference/decompiled/2026-11-04`), наш протокол (`reference/protocol/packets-2026-11-18.json`), сеть (официальные
 форумы EN/DE/TR/ES, darkorbitwiki, исходники DOPE 2020 и Darkside 2026 на GitHub). Кода не копируем, только факты.
 
@@ -21,10 +21,10 @@ the reference bot (профили `MAP - Low.json`, `LoW Noob Acc.json`, лог�
   группа мертва — 5 минут на возврат. Камикадзе питомца запрещён правилами с 2015. Варп корабля внутрь убран в 2015.
 - Финальной награды нет — только за NPC, ×3 к обычным; «котёл» ≈ 35 400 ури, 7 M опыта, 26 400 чести на все врата, он
   делится на участников (3 → ≈ 11 800 каждому). Босс — 15 000 ури, 3 M кредитов, 15 000 чести (в логе the reference bot они
-  приходят одной строкой). Проход сильной группой 12–16 мин по логам, у the reference bot на test machine ~10 мин.
+  приходят одной строкой). Проход сильной группой 12–16 мин по логам, у the reference bot по логу ~10 мин.
 - Главная «хитрость» ботов: помощники выходят из группы сразу после запуска инстанса — основной проходит один и получает
-  весь котёл (the reference bot `leaveGroupAndStay`, в логе the reference bot «6313163 left the group» сразу после «Instance found»;
-  killship получал за босса все 15 000 ури). По правилам игры соло «не разрешено», хотя технически работает.
+  весь котёл (the reference bot `leaveGroupAndStay`, в логе the reference bot «<помощник> left the group» сразу после «Instance found»;
+  основной получал за босса все 15 000 ури). По правилам игры соло «не разрешено», хотя технически работает.
 
 ## 1. Про «dope bot» и настройки со скриншота
 
@@ -136,10 +136,10 @@ Outcast → Corsair → Hooligan → Ravager → Convict, местами сме�
   тег «LOW», открытые приглашения. Ремонт 25–65 %, бесконечные смерти, возрождение на базе, ждать 90 с. the reference plugin
   `RefreshGateComplete{low: true}` — перезаход после «completed».
 
-### 4.2 the reference plugin `com.punikekk.modules.LoWModule` (отдельный модуль, у друга настроен в том же профиле)
+### 4.2 the reference plugin `com.punikekk.modules.LoWModule` (отдельный модуль, настроен в том же профиле)
 
-Настройки: `REPAIR {min 0.5, max 0.9}`, `ATTACK_CONFIG/REPAIR_CONFIG/ROAM_CONFIG`, `WAIT_FOR_ALL_MEMBERS` (у друга да),
-`FALCON_LIFE_SAVER {USE_EMP_AT, USE_ISH_AT, USE_ORCUS_ABILITY_AT}` (доли HP, у друга 0 = выкл.). Логика по тику:
+Настройки: `REPAIR {min 0.5, max 0.9}`, `ATTACK_CONFIG/REPAIR_CONFIG/ROAM_CONFIG`, `WAIT_FOR_ALL_MEMBERS` (в профиле да),
+`FALCON_LIFE_SAVER {USE_EMP_AT, USE_ISH_AT, USE_ORCUS_ABILITY_AT}` (доли HP, в профиле 0 = выкл.). Логика по тику:
 1. Не на карте 200 → TRAVELING: питомец выкл., конфигурация roam, `MapModule` на карту 200 (сам через портал 34).
 2. На карте остались только `MapNpc` (реле) и `WAIT_FOR_ALL_MEMBERS`, а не у всех участников группы `mapId == 200` →
    WAITING_FOR_MEMBERS: конфигурация ремонта, реле **не трогает** (стоит).
@@ -151,27 +151,27 @@ Outcast → Corsair → Hooligan → Ravager → Convict, местами сме�
    1 с), ISH (`equipment_extra_cpu_ish-01`), EMP (`ammunition_specialammo_emp-01`), спецпредметы раз в 3 с.
 Группа: ждёт по `GroupMember.mapId`, целей лидера не копирует, реле «по номеру» не ждёт.
 
-### 4.3 the reference bot (модуль `LoW`, раздел `LOW`; у друга три аккаунта: killship, G1, dr srange)
+### 4.3 the reference bot (модуль `LoW`, раздел `LOW`; в логах — группа из трёх аккаунтов)
 
 `LOW {followEscapingNpc true, lockDiff 50, maxDistanceToChase 1000 (по умолчанию 1500), waitAllMembers false, followMode
-false, leaveGroupAndStay false, reloginAfterLowGate false, infectShip false, useIsh (killship да, 40 %), useEmp false (45 %),
+false, leaveGroupAndStay false, reloginAfterLowGate false, infectShip false, useIsh (в одном из профилей да, 40 %), useEmp false (45 %),
 useOrcusAssimilate true}`. Сайт: «LoW with chase distance, follow mode and leave-group for more uridium». NPC карты LoW:
 все 540, UCB-100, Moth, «Ignore Attacked», «Aggressive Follow», RSB (Hooligan — RCB), «Ignore Boxes»; Vagrant приоритет
 100, остальные 2, Century Falcon −1000 (первым) + HP Link, Energy Leech, EMP, ISH, Pet Locator, способность; Convict —
 способность. Питомец HP Link от 70 %. Рабочая карта 7 (2-3), конфигурации 1, формация Wheel везде.
-Группа (`INIVITATION`): лидер ×ĐEΔĐPØØL× (у остальных `accept` + `setLeader`), остальные друг друга приглашают
-(`invite true`, `acceptAny` у killship), `openInvite`. Есть профиль «LoW Noob Acc» — слабый аккаунт, которого
-проводят ради наград (в логе GE1 он гибнет от Falcon/Vagrant по 2–5 раз в час).
-Лог killship 2026-08-17 (73 прохода за несколько дней): 2-3 → `jump iniate 7 200` → через 3 мин «brought online» → через
+Группа (`INIVITATION`): лидер задан по имени (у остальных `accept` + `setLeader`), остальные друг друга приглашают
+(`invite true`, `acceptAny` у одного из них), `openInvite`. Есть профиль «LoW Noob Acc» — слабый аккаунт, которого
+проводят ради наград (в логе 2026-10 он гибнет от Falcon/Vagrant по 2–5 раз в час).
+Лог 2026-08-17 (73 прохода за несколько дней): 2-3 → `jump iniate 7 200` → через 3 мин «brought online» → через
 12–15 мин «completed» + 3 420 000 опыта, 20 315 чести, 3 000 000 кредитов, 15 000 ури → выброс на 2-1 → перезаход →
 прыжковый CPU прямо на карту 200 («CPU jump completed», см. 4.3.1) (весь цикл ≈ 15–17 мин). Заходы без «online» длятся ровно
 5,5 мин и кончаются выбросом — участники не собрались за 5 минут.
 
-### 4.3.1 Разбор игровых логов G1 (the reference bot, август и 2.11.2026)
+### 4.3.1 Как the reference bot проходит LoW (по игровым логам, август и 2.11.2026)
 
-Логи `the reference bot - G1/logs/ingameLogs_*` (награды и тексты игры), `deaths_*`, профиль `configs/MAP - Low.json`.
+Логи the reference bot `ingameLogs_*` (награды и тексты игры), `deaths_*`, профиль `MAP - Low.json`.
 
-- **Вход прыжковым CPU прямо на карту 200** (`GENERAL.useJumpCpu true`, в логе killship `jump iniate 7 200`): после
+- **Вход прыжковым CPU прямо на карту 200** (`GENERAL.useJumpCpu true`, в логе `jump iniate 7 200`): после
   «completed» его выбрасывает на x-1, через ~30 с «CPU jump completed. Map switched.», ещё через ~25 с идут награды за
   NPC LoW (45 000 / 90 000 кредитов) — он уже на карте 200, к порталу на x-3 не летает. «brought online» — через 2 мин
   (медиана, август) или 40 с (ноябрь) после прыжка; NPC бьются и до этого текста.
@@ -191,11 +191,11 @@ useOrcusAssimilate true}`. Сайт: «LoW with chase distance, follow mode and 
   пиявка за кредиты (`craftLeechCredits`: −1 000 000 кредитов → «1 Energy leech» каждые ~2 прохода). За 26 ч / 78 проходов
   274 000 ури (~3,5к на проход, ~10к/ч) при приходе 2,7 M.
 - **Гибели** редки: 1 за 26 ч (24.08), 2 за 14 ч (21.08); убивают Century Falcon, изредка Convict/Ravager/Outcast/Vagrant.
-- Группа (`INIVITATION`): приглашает TђєKιllєя и DR STRANGE, принимает любого, `waitAllMembers false`.
+- Группа (`INIVITATION`): приглашает двух других участников по имени, принимает любого, `waitAllMembers false`.
 
-### 4.4 Как это крутится у друга на the reference bot (лог `DB/logs/2026-10-24`)
+### 4.4 Как это крутится на the reference bot (лог 2026-10-24)
 
-«Invite from ×ĐEΔĐPØØL×» → (помощник «6313163 left the group», его приглашают снова — «No player exists with this name»)
+«Invite from <лидер>» → (помощник «<id> left the group», его приглашают снова — «No player exists with this name»)
 → «Instance found - Beaming players to the instance ...» → через ~1 мин первые награды → «Relay station activated»
 14:33, 14:35 → «completed» 14:36 (≈ 4,5 мин от инстанса!) → перезаход → снова «Invite from» → «This player is already
 in a group» … Проход каждые ~10 мин; помощник выходит из группы сразу после запуска инстанса.
@@ -219,7 +219,7 @@ the reference plugin «Sentinel»: идти за лидером, копиров�
 | Use mines (тип) | мины против стаи Vagrant вокруг босса / у реле (the reference bot FOLLOW `useDDM01`, `typeOfMine`) | the reference bot (в follow) | `useItem` мины (`mine_…`) из слот-бара, когда рядом ≥ K NPC и мина не на перезарядке; в гайдах игроков мин нет — польза под вопросом |
 | 2nd hangar | корабль/оснастка для LoW в другом ангаре (как the reference plugin `switchShip: ship_for_gate / ship_for_build`): переключиться перед вратами и обратно после | the reference plugin, the reference plugin, DOPE, Darkside (смена ангара на сайте) | у нас смены ангара пока нет (`HangarShipActivateShipRequest{shipId}` в протоколе есть) — **догадка**, нужны подсказки ⓘ |
 | Ship warp slot (0…) | варп корабля на карте (окно `ship_warp`: `ShipWarpWindowCommand{ships[] {shipId, hangarId, hangarName, mapId, uridiumPrice, voucherPrice}}` → `ShipWarpRequest{shipId}`, 200 ури или 1 ваучер, отсчёт 10 с, срывается движением/атакой); «slot» — скорее номер корабля в этом списке | — | варп на x-1/x-3 к кораблю для врат, не внутри (внутрь запрещено) — **догадка** |
-| Complete gate solo (optimizations) | помощники после «online» выходят из группы (или улетают), основной доигрывает один и получает весь котёл; «оптимизации» — вероятно, не ждать участников, не делить цели, не тратить время у реле | the reference bot `leaveGroupAndStay`, у друга в логах | роль аккаунта: «основной» / «помощник: войти, дождаться online, выйти из группы и ждать на x-1 следующего захода» |
+| Complete gate solo (optimizations) | помощники после «online» выходят из группы (или улетают), основной доигрывает один и получает весь котёл; «оптимизации» — вероятно, не ждать участников, не делить цели, не тратить время у реле | the reference bot `leaveGroupAndStay`, видно в логах ботов | роль аккаунта: «основной» / «помощник: войти, дождаться online, выйти из группы и ждать на x-1 следующего захода» |
 
 ## 6. Что уже есть у нас и чего не хватает
 
@@ -231,7 +231,7 @@ x, y…)` (тип 31 = реле); группа — `GroupInitializationCommand`/
 с боем во вратах по the reference plugin, `Attacker.gateStyle`, спасение жизни/ремонт `Safety`; перезаход; модель порталов.
 
 Не хватает (по порядку работы):
-1. **Запись** одного захода снифером с официальным клиентом (нужны 3 аккаунта или друг): пакеты очереди
+1. **Запись** одного захода снифером с официальным клиентом (нужны 3 аккаунта): пакеты очереди
    (`PlayerQueueRegistrationCommand`), перенос в инстанс, реле (актив 31 + корабль-сущность? id 100000101–104?), заряд
    реле (есть ли прогресс в пакетах), системные тексты «brought online»/«Relay station activated»/«completed», выброс на
    x-1 после босса, что приходит при смерти и возврате. Без записи модуль пишется вслепую.
@@ -253,16 +253,16 @@ x, y…)` (тип 31 = реле); группа — `GroupInitializationCommand`/
      возрождение, назад в портал, пока врата активны и мы в группе; «вся группа мертва» — вернуться за 5 минут;
    - статистика: проходов, ури за проход, время прохода (как `HourlyReport`).
 5. Аккаунты для LoW: в `AccountSettings` группа аккаунтов («группа LoW»: кто лидер, кто помощники); менеджер запускает
-   их вместе; помощникам достаточно минимальной оснастки — они только входят (пример друга «LoW Noob Acc»); основной
+   их вместе; помощникам достаточно минимальной оснастки — они только входят (пример — профиль the reference bot «LoW Noob Acc»); основной
    должен тянуть босса один (12 M HP + свита, ~15 мин у UFE). Прокси у каждого свои (как сейчас).
 
 ## 7. Вопросы пользователю
 
 1. Подсказки ⓘ у настроек dope bot (особенно «2nd hangar», «Ship warp slot», «Complete gate solo») — скриншоты.
-2. Сколько аккаунтов пойдёт в LoW и какие: один сильный + два слабых «для входа» (схема друга) или три равных?
+2. Сколько аккаунтов пойдёт в LoW и какие: один сильный + два слабых «для входа» (схема из логов the reference bot) или три равных?
 3. Схема наград: честно делить на троих или помощники выходят из группы после «online» (по правилам игры соло «не
-   разрешено»; у друга так работает месяцами)?
-4. Можно ли записать проход снифером с другом/тремя своими аккаунтами на gb2 или только на GE1?
+   разрешено»; у ботов так работает месяцами)?
+4. Можно ли записать проход снифером тремя своими аккаунтами на другом сервере или только на GE1?
 
 ## 8. Как сделано у нас (2026-11-18, первая версия, без живой проверки)
 
@@ -318,7 +318,7 @@ x, y…)` (тип 31 = реле); группа — `GroupInitializationCommand`/
 - форумы: board-de «Offensichtliches BOT-Using» (01.2026), «100 quest» (09.2025), board-en «LoW gate bug with IgniDrive
   weapon» (07.2026), board-tr «low kapısı» (02.2024), board-fr гайд JohnLocke (01.2026, только выдержки);
 - история `LowGate.java` в the reference plugin (03–07.2026, PR #95, #124, #125, #128, #146, #148, #190);
-- логи друга: the reference bot 08.2026 и 10.2026, the reference bot 24.10.2026.
+- игровые логи ботов: the reference bot 08.2026 и 10.2026, the reference bot 24.10.2026.
 Официальные синки и патчи 2024–2026 (board-de, board-en, Unity, Steam GE5) про LoW не пишут ничего: врата не менялись.
 
 ### Что знаем (подтверждено 2024–2026)
@@ -328,7 +328,7 @@ x, y…)` (тип 31 = реле); группа — `GroupInitializationCommand`/
   (вики 2024). Отсчёт в TR 2024 — с 294 секунд.
 - Врата включаются, когда трое внутри одновременно: таймер вверху останавливается (Kentachi 2025–2026). Остальным
   оставаться не нужно: «They also don't need to stay in the gate».
-- Перезарядки и лимита заходов нет: проходы идут подряд (Kentachi, логи друга, «клан ботов 24/7» на DE2 в 01.2026).
+- Перезарядки и лимита заходов нет: проходы идут подряд (Kentachi, логи ботов, «клан ботов 24/7» на DE2 в 01.2026).
 - Тексты клиента (дословно): «You must be part of a group to jump to this map.», «Your group is the wrong size (Min.:
   %MINSIZE%, Max.: %MAXSIZE%).», «No instance found - Creating instance for group leader ...», «Instance found - Beaming
   players to the instance ...», «Group leader must create an instance before you can jump to the map.», «Maximum number
@@ -368,7 +368,7 @@ x, y…)` (тип 31 = реле); группа — `GroupInitializationCommand`/
   альтов гибнуть в радиации, «so they don't steal any alien rewards». Уровень альтов не важен («level 5 or something»).
 - После включения врат можно выгнать всех из группы, лидер доигрывает один (Kentachi 2025–2026).
 - **В радиации гибнуть можно** — так делает Kentachi с альтами (подтверждено пользователем 2026-11-18).
-- Время и доход: 10–13 мин от «online» до «completed» (логи друга 10.2026), 15 мин ≈ 130k ури/ч, 17 мин на GE2, меньше
+- Время и доход: 10–13 мин от «online» до «completed» (логи ботов 10.2026), 15 мин ≈ 130k ури/ч, 17 мин на GE2, меньше
   10 мин — только для показа, патронов не напасёшься.
 - Конец: «You've completed the LoW Gate. Great job!», «Mission completed». Провал: «Mission failed - Get some better gear
   and try again!».
@@ -543,7 +543,7 @@ x, y…)` (тип 31 = реле); группа — `GroupInitializationCommand`/
 
 ## 12. Вход прыжковым CPU (2026-12-01, без живой проверки)
 
-С согласия пользователя, по образцу the reference bot друга (4.3.1): настройка `modules.low.entry`, в окне конфига «Вход во врата».
+С согласия пользователя, по образцу the reference bot (4.3.1): настройка `modules.low.entry`, в окне конфига «Вход во врата».
 - `portal` (по умолчанию, как было): лидер собирает группу у портала на x-3 и прыгает в портал, помощники — за ним.
 - `cpu`: на x-3 никто не летит (`workingMap` 0). Лидер собирает группу там, где стоит: готово, когда все из списка в группе,
   на карте они могут быть любой. Затем он прыгает CPU (`CpuJumper`, как перелёты: `JCPU|GET` → `JCPU|S|200` → `JCPU|J`)
@@ -553,23 +553,23 @@ x, y…)` (тип 31 = реле); группа — `GroupInitializationCommand`/
   дневной счёт с перелётами, `jump-uridium.json`).
 - Нет CPU на корабле — сразу портал. Нет LoW в таблице цен, нет купонов и уридия в лимите, сервер не подтвердил или
   отменил прыжок — 10 мин (под огнём — 30 с) летаем к порталу на x-3, потом снова CPU.
-- **Не проверено вживую:** даёт ли сервер прыжок на 200 в таблице цен (в записи ru1 2026-11-11 её нет — там цены
+- **Не проверено вживую:** даёт ли сервер прыжок на 200 в таблице цен (в записи 2026-11-11 её нет — там цены
   только на обычные карты), переносит ли прыжок в инстанс группы, есть ли очередь, как при входе порталом.
 
 ## 13. Способность корабля и пиявка по списку NPC (2026-12-01, без живой проверки)
 
-С согласия пользователя, точно как флаги the reference bot друга в таблице NPC (4.3.1): в окне конфига «Способность корабля
+С согласия пользователя, точно как флаги the reference bot в таблице NPC (4.3.1): в окне конфига «Способность корабля
 (Orcus и др.) на» и «Энергетическая пиявка на» — галочки по NPC врат (Vagrant … Century Falcon), настройки
-`modules.low.abilityNpcs` и `leechNpcs` (имена NPC). По умолчанию как у него: способность — Convict и Century Falcon, пиявка
+`modules.low.abilityNpcs` и `leechNpcs` (имена NPC). По умолчанию как в профиле the reference bot: способность — Convict и Century Falcon, пиявка
 (`tech_energy-leech`) — Century Falcon. Модуль ставит этим NPC флаги `USE_ABILITY` / `USE_LEECH`; `Attacker` жмёт их, когда
 предмет готов и цель под огнём в радиусе. Старый конфиг без списков: способность — Convict и Falcon (Falcon — если
 `lifeSaver.ability` не выключен), пиявка — Falcon; `lifeSaver.ability` пишется как «Falcon в списке способности».
 В общий список боевых способностей `Attacker.FIGHT_ABILITIES` добавлена Ассимиляция Orcus (`ability_orcus_assimilate`,
-корабль друга): её там не было, флаг «способность» на Orcus ничего не жал. Затрагивает любой модуль с флагом способности,
+корабль из профиля the reference bot): её там не было, флаг «способность» на Orcus ничего не жал. Затрагивает любой модуль с флагом способности,
 но только на Orcus.
 
-**Крафт пиявки** (с согласия пользователя, как `CRAFT.craftLeechCredits` у друга): `modules.low.craftLeech {on, pay, below,
-amount}`, в окне — «Крафтить пиявку … когда меньше … по …». По умолчанию как у него: включён, за кредиты
+**Крафт пиявки** (с согласия пользователя, как `CRAFT.craftLeechCredits` the reference bot): `modules.low.craftLeech {on, pay, below,
+amount}`, в окне — «Крафтить пиявку … когда меньше … по …». По умолчанию как у the reference bot: включён, за кредиты
 (`recipe_blueprint-tech-energyleech`: 1 000 000 кредитов, 500 сепрома, 5 лог-дисков), когда пиявок меньше 5, по одной;
 `pay: uridium` — рецепт за 6 500 уридия. Правило добавляет `CraftWatch`, пока у аккаунта модуль LoW (как EMAA-20 Мимесиса);
 нет ресурсов — в журнале «не хватает …», крафт ждёт.
@@ -579,16 +579,16 @@ amount}`, в окне — «Крафтить пиявку … когда мен�
 Выбор пользователя, по умолчанию прежний: `modules.low.falconTarget`, в окне «Цель при живом Century Falcon».
 - `nearest` (по умолчанию) — правило the reference plugin: ближайшая цель (текущая на 100 ближе, Falcon на 400 ближе), свита
   отстреливается, пока её больше `leaveVagrants` (3), босс — между ними.
-- `boss` — приоритеты the reference bot друга (4.3.1): Century Falcon первым всегда, когда виден; остальные по расстоянию
+- `boss` — приоритеты the reference bot (4.3.1): Century Falcon первым всегда, когда виден; остальные по расстоянию
   (текущая на 100 ближе); Vagrant последними. Порог `leaveVagrants` действует и здесь. Босс быстрее падает и не успевает
   отхилиться, зато по кораблю дольше бьёт стая.
 
 ## 15. Ракетный прицел (Precision Targeter) (2026-12-01, без живой проверки)
 
-С согласия пользователя, как у the reference bot друга. `tech_precision-targeter` — по тексту игры «повышает меткость обычных ракет
-до 100 % на определённое время» (обычные ракеты: PLT-2021, PLT-2026 и т. п.; у друга PLT-2021 с ECO-10). У друга
+С согласия пользователя, как у the reference bot. `tech_precision-targeter` — по тексту игры «повышает меткость обычных ракет
+до 100 % на определённое время» (обычные ракеты: PLT-2021, PLT-2026 и т. п.; в профиле PLT-2021 с ECO-10). В профиле
 `usePrecisionTargeter` включён: в логе 24.08 прицел жмётся ровно раз в ~20 мин, когда готов, вне зависимости от цели
-(первый раз ещё на 2-1), 18 раз — пока не кончился запас; крафт прицела (`craftPrecision`) у него выключен.
+(первый раз ещё на 2-1), 18 раз — пока не кончился запас; крафт прицела (`craftPrecision`) в профиле выключен.
 У нас: `modules.low.precisionTargeter` (по умолчанию да) — жмётся, когда готов, пока бьём NPC (не реле);
 `craftPrecision {on, pay, below, amount}` — по умолчанию выключен; за кредиты 20 000 (`recipe_blueprint-tech-precisiontargeter`)
 или за 250 уридия, когда меньше 5, по одному. Правила крафта LoW (пиявка и прицел) — `LowModule.craftRules`, их добавляет
