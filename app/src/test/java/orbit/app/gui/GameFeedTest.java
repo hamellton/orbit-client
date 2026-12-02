@@ -31,6 +31,29 @@ class GameFeedTest {
         assertEquals("-=- 5 -=-", notes.get(1).text());
     }
 
+    @Test
+    void oreIntoTheHoldIsALineOfTheFeedThoughTheGameLogsNone() {
+        World w = new World();
+        w.apply(ores(8, 100), 5); // the first list: the hold as it was, no line
+        w.apply(ores(8, 103), 6); // picked 3 palladium
+        w.apply(ores(8, 0), 7); // sold: no line
+        var notes = w.gameNotes();
+        assertEquals(1, notes.size(), notes.toString());
+        assertEquals("ore_8", notes.getFirst().item());
+        assertEquals(3, notes.getFirst().amount());
+        assertEquals("Вы получили " + orbit.config.LootNames.of("ore_8") + ": 3", MinimapPanel.noteText(notes.getFirst()));
+    }
+
+    private static orbit.protocol.gen.AttributeOreCountUpdateCommand ores(int type, double count) {
+        orbit.protocol.gen.AttributeOreCountUpdateCommand c = new orbit.protocol.gen.AttributeOreCountUpdateCommand();
+        orbit.protocol.gen.OreCountModule o = new orbit.protocol.gen.OreCountModule();
+        o.oreType = new orbit.protocol.gen.OreTypeModule();
+        o.oreType.typeValue = (short) type;
+        o.count = count;
+        c.oreCountList = java.util.List.of(o);
+        return c;
+    }
+
     private static java.awt.image.BufferedImage cell(int width, int height, boolean notes) {
         orbit.app.WorldFeed feed = new orbit.app.WorldFeed("тест");
         feed.setClock(() -> 2_000_000_000L);

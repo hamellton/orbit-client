@@ -620,10 +620,22 @@ public final class World {
                 lab = new WorldSnapshot.Lab(Map.copyOf(items), nanos);
             }
             case AttributeOreCountUpdateCommand p -> {
+                // the game logs no line for ore picked up (palladium…): the hold's growth is noted for the map's feed;
+                // not the first list after a login or a ship change (another hold), not what selling or refining takes
+                boolean same = !ores.isEmpty() && oresNanos >= loginNanos;
+                Map<Integer, Double> before = Map.copyOf(ores);
                 ores.clear();
                 oresNanos = nanos;
                 for (OreCountModule o : p.oreCountList) {
                     ores.put(o.oreType != null ? (int) o.oreType.typeValue : -1, o.count);
+                }
+                if (same) {
+                    ores.forEach((type, count) -> {
+                        double gained = count - before.getOrDefault(type, 0.0);
+                        if (type >= 0 && gained >= 1) {
+                            note(new GameNote(nanos, "ore_" + type, gained, null));
+                        }
+                    });
                 }
             }
             case orbit.protocol.gen.AssemblyRecipeContentModule p -> {

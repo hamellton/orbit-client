@@ -1063,6 +1063,10 @@ final class MinimapPanel extends JPanel {
         if (n.text() != null) {
             return n.text();
         }
+        if (n.item() != null && n.item().startsWith("ore_")) { // ore into the hold: the game logs no line of its own
+            return "Вы получили " + orbit.config.LootNames.of(n.item()) + ": "
+                    + String.format("%,.0f", n.amount()).replace(',', ' ').replace('\u00a0', ' ');
+        }
         String what = switch (n.item()) {
             case "uridium" -> "уридия";
             case "credits" -> "кредитов";
