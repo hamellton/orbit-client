@@ -72,6 +72,8 @@ public final class QuestGiverVisit {
     private final java.util.Set<Integer> askedAgain = new java.util.HashSet<>();
     /** Waited at the giver this long for the server to switch it on: closer, then give up. */
     static final long SWITCH_ON_MS = 20_000;
+    /** Taken away from the giver this long (the ship kept off a player…) and not back: the visit is given up. */
+    static final long BACK_MS = 120_000;
 
     enum Step { TO_BASE, FIND, TO_GIVER, WAIT_ON, CLICKED, OPENED, READING, ACCEPTING, CLOSING, DONE, FAILED }
 
@@ -115,6 +117,8 @@ public final class QuestGiverVisit {
     private int reading;
     private final Deque<Integer> toTake = new ArrayDeque<>();
     private int taking;
+    /** Since when the ship flies back to the giver before taking (0: by it). */
+    private long backSince;
     private int missionSlots;
     private int eventSlots;
     private final List<Integer> taken = new ArrayList<>();
@@ -416,6 +420,59 @@ public final class QuestGiverVisit {
         return d == null ? 0 : d.rewards().stream().filter(r -> lootId.equals(r.lootId())).mapToLong(Quests.Reward::amount).sum();
     }
 
+    /**
+     * Out of the giver's reach: the server switched it off or the ship is farther than it switches on. The quests are read
+     * from afar, but taken only by it (live 2026-12-02 on int2: the window opened, then a player came by, the ship kept
+     * off him and every quest after it went unanswered).
+     */
+    private boolean away(WorldSnapshot w) {
+        WorldSnapshot.Asset g = w.assets().get(giver);
+        return g == null || !w.quests().givers().contains(giver)
+                || Math.hypot(g.x() - w.hero().x(), g.y() - w.hero().y()) > SWITCHES_ON;
+    }
+
+    /** The server switched the giver on at 397 (recording). */
+    static final double SWITCHES_ON = 400;
+
+    /**
+     * Back to the giver before the next quest is taken; once by it again, it is clicked as at first.
+     *
+     * @return true while on the way back
+     */
+    private boolean back(WorldSnapshot w, long now) {
+        if (backSince == 0) {
+            if (!away(w)) {
+                return false;
+            }
+            WorldSnapshot.Asset g = w.assets().get(giver);
+            if (g == null) {
+                fail("квестодатель пропал из вида");
+                return true;
+            }
+            log.info("Квестодатель: корабль отнесло от него — возвращаюсь, потом беру квесты");
+            backSince = now;
+            ctx.nav().moveTo(g.x() + 60, g.y() + 40, false);
+            return true;
+        }
+        if (away(w) || w.hero().moving()) {
+            if (now - backSince > BACK_MS * 1_000_000) {
+                fail("не вернуться к квестодателю");
+                return true;
+            }
+            WorldSnapshot.Asset g = w.assets().get(giver);
+            if (g != null && ctx.nav().idle() && away(w)) {
+                ctx.nav().moveTo(g.x() + 60, g.y() + 40, false);
+            }
+            ctx.nav().tick();
+            return true;
+        }
+        backSince = 0;
+        ctx.actions().activateAsset(giver);
+        ctx.actions().questGiverApproached(giver);
+        at = now + ctx.pause(1_000, 2_000);
+        return true;
+    }
+
     private boolean accepting(WorldSnapshot w, long now) {
         Quests q = w.quests();
         if (taking != 0) {
@@ -432,10 +489,17 @@ public final class QuestGiverVisit {
                 taking = 0;
                 at = now + ctx.pause(1_800, 3_000);
             } else if (now - at > ANSWER_MS * 1_000_000) {
-                log.warn("Квест {} не взялся: сервер не ответил", taking);
+                if (away(w)) {
+                    toTake.addFirst(taking); // asked from afar: asked again by the giver
+                } else {
+                    log.warn("Квест {} не взялся: сервер не ответил", taking);
+                }
                 taking = 0;
             }
             return true;
+        }
+        if (step == Step.ACCEPTING && !toTake.isEmpty() && back(w, now)) {
+            return step != Step.FAILED;
         }
         if (now < at) {
             return true;
