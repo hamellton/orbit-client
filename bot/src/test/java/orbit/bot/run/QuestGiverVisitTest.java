@@ -29,6 +29,7 @@ class QuestGiverVisitTest {
         boolean on;
         final List<Integer> active = new ArrayList<>();
         int seen;
+        int ignored;
         int maxQuests = 1;
         /** Experience each quest gives (none listed: no rewards). */
         final java.util.Map<Integer, Integer> xp = new java.util.HashMap<>();
@@ -79,6 +80,8 @@ class QuestGiverVisitTest {
                         c.definition.rewards = List.of(l);
                     }
                     sim.world.apply(c, sim.now);
+                } else if (p instanceof QuestAcceptRequest r && !on) {
+                    ignored++; // out of reach: no answer (live 2026-12-02)
                 } else if (p instanceof QuestAcceptRequest r) {
                     active.add(r.questId);
                     if (r.questId / 100_000 == 1) {
@@ -168,6 +171,42 @@ class QuestGiverVisitTest {
         var h = sim.world.snapshot(sim.now).hero();
         assertTrue(Math.hypot(h.x() - 9_736, h.y() - 3_400) < 400, "by the giver");
         assertEquals(base, h.mapId(), "the giver of the base it is on");
+    }
+
+    @Test
+    void aShipTakenAwayFromTheGiverComesBackBeforeTakingTheQuests() {
+        // live 2026-12-02 on int2: the window opened, a player came by, the ship kept off him, 25 quests unanswered
+        int base = MapCatalog.bundled().byName("3-8").id();
+        Sim sim = new Sim(BotConfig.empty(), base, 5_000, 5_000);
+        Giver giver = new Giver(sim, 9_736, 3_400);
+        QuestGiverVisit v = new QuestGiverVisit(sim.ctx, Set.of(Quests.MISSION, Quests.DAILY, Quests.WEEKLY),
+                q -> q.leaves().stream().allMatch(c -> c.type() == Quests.KILL_NPC));
+        boolean moved = false;
+        for (int t = 0; t < 4_000 && !v.done(); t++) {
+            giver.tick();
+            if (!moved && v.step() == QuestGiverVisit.Step.READING) {
+                moved = true; // kept off a player: 1 500 away, the visit not ticked meanwhile
+                orbit.protocol.gen.MoveRequest m = new orbit.protocol.gen.MoveRequest();
+                var h = sim.world.snapshot(sim.now).hero();
+                m.positionX = h.x();
+                m.positionY = h.y();
+                m.targetX = 8_200;
+                m.targetY = 3_400;
+                sim.world.applyOutgoing(m, sim.now);
+                for (int i = 0; i < 60; i++) {
+                    sim.now += 100 * Sim.MS;
+                    giver.tick();
+                }
+            }
+            v.tick();
+            sim.now += 100 * Sim.MS;
+        }
+        assertTrue(moved);
+        assertEquals(QuestGiverVisit.Step.DONE, v.step(), v.status());
+        assertEquals(List.of(122004, 317029), v.taken());
+        assertEquals(0, giver.ignored, "nothing asked from afar");
+        var h = sim.world.snapshot(sim.now).hero();
+        assertTrue(Math.hypot(h.x() - 9_736, h.y() - 3_400) < 400, "back by the giver");
     }
 
     @Test
