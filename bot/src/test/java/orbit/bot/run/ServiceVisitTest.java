@@ -278,8 +278,8 @@ class ServiceVisitTest {
             v.tick(CITADEL, true);
             Thread.sleep(5);
         }
-        assertEquals(ServiceVisit.Phase.RETURNING, v.phase(), "refused three times: back");
-        assertEquals(3, sends.get());
+        assertEquals(ServiceVisit.Phase.RETURNING, v.phase(), "refused every time: back");
+        assertEquals(ServiceVisit.TRANSPORT_TRIES, sends.get());
         v.tick(WORK, true);
         assertEquals(ServiceVisit.Phase.IDLE, v.phase());
         sim.now += 29 * 60_000_000_000L;

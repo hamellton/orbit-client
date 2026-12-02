@@ -494,16 +494,21 @@ public final class ServiceVisit {
 
     /** The next order no sooner than this after a trip (the site refused quick ones sent 1–4 s after the last). */
     static final long TRIP_GAP_MS = 15_000;
-    /** A refused transport: the same again after this, at most {@link #TRANSPORT_TRIES} sends. */
-    static final long REFUSED_WAIT_MS = 25_000;
-    static final int TRANSPORT_TRIES = 3;
+    /**
+     * A refused transport: the same again after this, growing by itself each time (60, 120, 180, 240 s), at most
+     * {@link #TRANSPORT_TRIES} sends. Three sends 25 s apart were all refused on a bad visit while one a minute later went
+     * through (gb2 2026-12-01 11:05), and the next visit half an hour later always did — so a longer, patient wait
+     * inside the visit instead of two ship changes and half an hour.
+     */
+    static final long REFUSED_WAIT_MS = 60_000;
+    static final int TRANSPORT_TRIES = 5;
     private volatile long nextOrderAt = Long.MIN_VALUE / 2;
     /** For tests: the wait after a refusal. */
     long refusedWaitMs = REFUSED_WAIT_MS;
 
     /**
      * The transport, tried again when the site refuses: the same amounts and the same kind after
-     * {@link #REFUSED_WAIT_MS} — not half (the amount was never the cause), never the normal one in place of a quick one
+     * {@link #REFUSED_WAIT_MS} × the attempt — not half (the amount was never the cause), never the normal one in place of a quick one
      * (no automatic switch to the free transport; live on int1: the slow one held the
      * visit for minutes); each refusal's page is kept in {@code local/debug} for its reason, which the site sends only
      * by a later ajax call.
@@ -520,10 +525,11 @@ public final class ServiceVisit {
                 if (attempt >= TRANSPORT_TRIES || !String.valueOf(e.getMessage()).contains("не принял")) {
                     throw e;
                 }
-                log.warn("Обслуживание: {} — через {} с снова то же{}", e.getMessage(), refusedWaitMs / 1000,
-                        fast ? " (быстро)" : "");
+                long wait = refusedWaitMs * attempt;
+                log.warn("Обслуживание: {} — через {} с снова то же (попытка {} из {}){}", e.getMessage(), wait / 1000,
+                        attempt + 1, TRANSPORT_TRIES, fast ? " (быстро)" : "");
                 try {
-                    Thread.sleep(refusedWaitMs);
+                    Thread.sleep(wait);
                 } catch (InterruptedException ie) {
                     Thread.currentThread().interrupt();
                     throw e;
