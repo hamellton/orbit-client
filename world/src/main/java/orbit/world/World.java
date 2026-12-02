@@ -619,6 +619,14 @@ public final class World {
                 }
                 lab = new WorldSnapshot.Lab(Map.copyOf(items), nanos);
             }
+            case orbit.protocol.gen.NameChangeCommand p -> {
+                // the pilot renamed on the website: the game says so (the client's own command)
+                if (p.userId == hero.id && hero.id != 0 && p.newName != null && !p.newName.isBlank()) {
+                    hero.name = p.newName;
+                } else if (ships.containsKey(p.userId) && p.newName != null) {
+                    log.debug("Корабль {} теперь {}", p.userId, p.newName);
+                }
+            }
             case AttributeOreCountUpdateCommand p -> {
                 // the game logs no line for ore picked up (palladium…): the hold's growth is noted for the map's feed;
                 // not the first list after a login or a ship change (another hold), not what selling or refining takes
