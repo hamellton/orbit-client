@@ -1,13 +1,13 @@
 # Этап 3: вход на сайт и старт игровой сессии
 
-Наблюдения от 2026-11-09: официальный клиент (macOS, 2D), аккаунт на GE1. Шесть записей сниффера:
+Наблюдения от 2026-11-09: официальный клиент (macOS, 2D), один аккаунт. Шесть записей сниффера:
 `session-…-2` — холодный запуск клиента, `-4 … -9` — смены карты внутри одного процесса клиента
 (каждая предыдущая сессия кончается `ReloginCommand`).
 
 ## Вход на сайт
 
 - Форма `bgcdw_login_form` → `sas.bpsecure.com/Sas/Authentication/Bigpoint` → `www.darkorbit.com/ProjectApi/Authentication`
-  → `int1.darkorbit.com/ProjectApi/Authentication` (ставит `lastLogin`) → `indexInternal.es`.
+  → `<сервер>.darkorbit.com/ProjectApi/Authentication` (ставит `lastLogin`) → `indexInternal.es`.
 - `dosid` сайт выдаёт любому посетителю, в том числе без входа. Вход подтверждает только страница
   игры (`indexInternal.es?action=internalMapRevolution` с параметрами Flash). Отказ: переадресация
   на `index.es?…&loginError=95`.

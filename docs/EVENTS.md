@@ -55,7 +55,7 @@ Agatus Breach, коды DOSPOOKY и DOBOOST.
 - Kronos по субботам — части ×2: строить Kronos выгоднее в субботу.
 - Dispatch Day Пн/Пт: `DispatchCare` (docs/DISPATCH.md); «Gate Dispatch» не сделан.
 - Зимний лабиринт и Ice Meteoroids бот не умеет; у AstraBot — модуль `FROZEN_LAB` (рабочая карта, погоня за Synk, обход
-  Iceterion; конфиги в `vps-copy`, docs/REFERENCE-BOTS.md). Если фармить — начать до середины декабря.
+  Iceterion). Если фармить — начать до середины декабря.
 - Trinity в декабре не объявлена: боты проверяют каждую полночь сами (GALAXY-GATES §14).
 
 Источники: darkorbitwiki.com (главная, /events/, /galaxy-gates/galaxy-gates-events/); форум: «Happy Thanksgiving 2026»

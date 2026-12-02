@@ -138,11 +138,12 @@ def main(recon, root="."):
         sold.setdefault(loot, "аукцион")
         if sold[loot].startswith("магазин"):
             sold[loot] += "; аукцион"
-    date = os.path.basename(os.path.normpath(recon))
+    # the recon folder is <date>-<account>: only the date goes into the doc (docs name no account)
+    date = os.path.basename(os.path.normpath(recon))[:10]
 
     lines = ["# Предметы: магазин, аукцион, ангар", "",
              "Сгенерировано `scripts/update-items-doc.sh` из разведки сайта `%s` (`scripts/site-recon.sh`, только чтение) и текстов игры"
-             " (`reference/maps/item-names-ru.json`). Цены — как показал магазин этого аккаунта (сервер int1); «за деньги» — товар"
+             " (`reference/maps/item-names-ru.json`). Цены — как показал магазин одного аккаунта; «за деньги» — товар"
              " за реальные деньги. Полный каталог всех предметов игры — `docs/items/` (ниже)." % date, ""]
     lines += ["## Оглавление", ""]
     for tab, title in TABS:
