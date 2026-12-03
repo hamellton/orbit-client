@@ -43,6 +43,8 @@ final class CannonCare {
 
     private static final java.util.Map<String, Long> REFUSED_AT = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<String, String> TOLD = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Accounts whose main ship the game would not fit from another ship: fitted once it is flown (no trips for it). */
+    private static final java.util.Set<String> MAIN_REFUSED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private CannonCare() {
     }
@@ -126,7 +128,9 @@ final class CannonCare {
         if (active == null) {
             return;
         }
-        if (mainShip != null && !sameShip(active.lootId, mainShip)) {
+        if (mainShip == null || sameShip(active.lootId, mainShip)) {
+            MAIN_REFUSED.remove(account); // flying the main ship: fitted here as usual
+        } else {
             HangarShipBriefCommand main = ships.packet().ships.stream().filter(s -> sameShip(s.lootId, mainShip))
                     .findFirst().orElse(null);
             roundForMain(account, conn, feed, h, ships, active, main, mainShip);
@@ -243,7 +247,7 @@ final class CannonCare {
         if (!now.equals(TOLD.put(account, now))) {
             LOG.info("пушки: {} (летаю на {})", now, shipName(active.lootId));
         }
-        boolean fitMain = pm != null && pm.best() != null && !pm.missing().isEmpty();
+        boolean fitMain = pm != null && pm.best() != null && !pm.missing().isEmpty() && !MAIN_REFUSED.contains(account);
         if (off.isEmpty() && !fitMain) {
             return;
         }
@@ -279,12 +283,17 @@ final class CannonCare {
                 mainEq = ships == null ? null : equipment(conn, feed, h, main);
                 pm = mainEq == null ? null : plan(ships.packet(), mainEq.packet());
             }
-            if (pm == null || pm.best() == null || pm.missing().isEmpty()) {
+            if (pm == null || pm.best() == null || pm.missing().isEmpty() || MAIN_REFUSED.contains(account)) {
                 return;
             }
             for (int config : pm.missing()) {
                 if (!move(account, conn, feed, h, (int) mainEq.packet().hangarId, (long) pm.best().itemid, config, true,
                         "ставлю " + orbit.config.ItemCatalog.label(pm.best().lootId) + " на основной " + shipName(mainShip))) {
+                    // the game fits only the ship flown: no more trips for it, fitted when the main ship flies
+                    MAIN_REFUSED.add(account);
+                    REFUSED_AT.remove(account);
+                    LOG.info("пушки: на основной корабль с другого игра не ставит — поставлю, когда полечу на {}",
+                            shipName(mainShip));
                     return;
                 }
             }
