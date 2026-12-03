@@ -56,6 +56,28 @@ class GateSectionTest {
     }
 
     @Test
+    void theGateMovesAreReadAndWrittenAndTheirNpcListsKept() throws Exception {
+        GateSection s = new GateSection();
+        BotConfig c = gateConfig("""
+                {"gates":["eternal"],"follow":{"on":true,"radius":450,"npcs":["uberkristallon","attend ix"]},
+                 "noCorner":{"on":true,"margin":1500,"npcs":["sibelonit"]},"dragToCentre":true}""");
+        s.load(c);
+        assertEquals(c, s.apply(c), "untouched: the same");
+        s.load(c);
+        javax.swing.JCheckBox drag = field(s, "dragToCentre");
+        drag.setSelected(false);
+        javax.swing.JSpinner radius = field(s, "followRadius");
+        radius.setValue(500);
+        JsonNode m = s.apply(c).modules().get("gate");
+        assertFalse(m.path("dragToCentre").asBoolean(true));
+        assertTrue(m.path("follow").path("on").asBoolean());
+        assertEquals(500, m.path("follow").path("radius").asInt());
+        assertEquals(2, m.path("follow").path("npcs").size(), "the lists of the file kept");
+        assertEquals("sibelonit", m.path("noCorner").path("npcs").get(0).asText());
+        assertEquals(1500, m.path("noCorner").path("margin").asInt());
+    }
+
+    @Test
     void anotherModulesConfigGetsNoGateSection() {
         GateSection s = new GateSection();
         BotConfig c = BotConfig.empty();

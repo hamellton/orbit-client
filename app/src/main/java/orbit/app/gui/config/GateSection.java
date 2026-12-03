@@ -68,6 +68,13 @@ final class GateSection implements Section {
     private final JSpinner lifeMinUridium = Form.number(0, 1_000_000_000, 100_000);
     private final JSpinner maxLivesToBuy = Form.number(0, 100, 1);
 
+    private final JCheckBox follow = new JCheckBox("Преследование: бить NPC с флагом FOLLOW с радиуса ниже (как Aggressive Follow"
+            + " в the reference bot)");
+    private final JSpinner followRadius = Form.number(100, 2_000, 25);
+    private final JCheckBox noCorner = new JCheckBox("Не пускать в угол: NPC с флагом NO_CORNER у края карты — держаться с его"
+            + " стороны к центру врат");
+    private final JSpinner cornerMargin = Form.number(100, 6_000, 100);
+    private final JCheckBox dragToCentre = new JCheckBox("Тянуть к центру врат: кружить в сторону центра, NPC идут следом");
     private final JSpinner boxRadius = Form.number(0, 10_000, 100);
     private final JSpinner hpLinkBelow = Form.number(0, 100, 5);
     private final JCheckBox kamikaze = new JCheckBox("Камикадзе питомца как в the reference bot: собрать NPC с флагом KAMIKAZE в кучу,"
@@ -251,6 +258,14 @@ final class GateSection implements Section {
                 .row("Конец врат: конфигурация", endGateConfig)
                 .row("Конец врат: формация", endGateFormation)
                 .row("Конец врат: последние волны", endGateWaves)
+                .section("Движения во вратах (как the reference bot)")
+                .row("", follow)
+                .row("Радиус преследования", followRadius)
+                .row("", noCorner)
+                .row("Край карты ближе, чем", cornerMargin)
+                .row("", dragToCentre)
+                .note("Какие NPC преследовать и не пускать в угол — флаги FOLLOW и NO_CORNER во вкладке NPC (или списки в"
+                        + " файле конфига, как в Default «EBG Fast»). Всё выключено — как раньше.")
                 .note("NPC врат, которых нет в таблице NPC, бот бьёт с радиусом из профилей the reference bot/the reference bot;"
                         + " свои правила (радиус, патроны) — во вкладке NPC.")
                 .section("κ, λ, Kronos (как AnyGate the reference bot)")
@@ -428,6 +443,11 @@ final class GateSection implements Section {
         Form.set(keepLives, m.path("keepLives").asInt(3));
         Form.set(lifeMinUridium, m.path("lifeMinUridium").asInt(0));
         Form.set(maxLivesToBuy, m.path("maxLivesToBuy").asInt(0));
+        follow.setSelected(m.path("follow").path("on").asBoolean(false));
+        Form.set(followRadius, m.path("follow").path("radius").asInt(450));
+        noCorner.setSelected(m.path("noCorner").path("on").asBoolean(false));
+        Form.set(cornerMargin, m.path("noCorner").path("margin").asInt(1_500));
+        dragToCentre.setSelected(m.path("dragToCentre").asBoolean(false));
         Form.set(boxRadius, m.path("boxRadius").asInt(1_500));
         Form.set(hpLinkBelow, m.path("hpLinkBelow").asInt(0));
         kamikaze.setSelected(m.path("kamikaze").path("enabled").asBoolean(false));
@@ -538,6 +558,14 @@ final class GateSection implements Section {
         m.put("keepLives", Form.intOf(keepLives));
         m.put("lifeMinUridium", Form.intOf(lifeMinUridium));
         m.put("maxLivesToBuy", Form.intOf(maxLivesToBuy));
+        // the NPC lists in the file (follow.npcs, noCorner.npcs) are kept as they are
+        ObjectNode fo = m.get("follow") instanceof ObjectNode o ? o : m.putObject("follow");
+        fo.put("on", follow.isSelected());
+        fo.put("radius", Form.intOf(followRadius));
+        ObjectNode nc = m.get("noCorner") instanceof ObjectNode o ? o : m.putObject("noCorner");
+        nc.put("on", noCorner.isSelected());
+        nc.put("margin", Form.intOf(cornerMargin));
+        m.put("dragToCentre", dragToCentre.isSelected());
         m.put("boxRadius", Form.intOf(boxRadius));
         m.put("hpLinkBelow", Form.intOf(hpLinkBelow));
         ObjectNode kz = m.putObject("kamikaze");
