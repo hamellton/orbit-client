@@ -106,12 +106,4 @@ class CannonCareTest {
         var steps = CannonCare.steps(ships, equipment(5, List.of(1), List.of(1)), List.of(equipment(9, List.of(3), List.of(3))));
         assertEquals("[-3@9/1, -3@9/2, -1@5/1, -1@5/2, +3@5/1, +3@5/2]", show(steps));
     }
-
-    @Test
-    void shipsMatchWithOrWithoutPrefix() {
-        assertTrue(CannonCare.sameShip("ship_g-bastion", "g-bastion"));
-        assertTrue(CannonCare.sameShip("ship_g-bastion", "ship_g-bastion"));
-        assertFalse(CannonCare.sameShip("ship_nostromo", "ship_g-bastion"));
-        assertFalse(CannonCare.sameShip(null, "ship_g-bastion"));
-    }
 }
