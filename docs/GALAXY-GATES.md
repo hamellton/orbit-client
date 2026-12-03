@@ -222,8 +222,12 @@ shieldAbort}` модуля врат; флаг `KAMIKAZE` на Saimon, Kristallin
     … в угол».
   - `dragToCentre` — направление круга всегда то, что ведёт корабль ближе к центру врат (цель дальше 1 500 от центра);
     NPC тянутся за кораблём к центру. Лог «Врата: к центру врат». Без настройки — как раньше (`approachToCenter` дальше 4 000).
-  Имена в списках — «голые» имена врат (`uberkristallon`, `attend ix`, `boss sibelon`). Включено в Default «EBG Fast»
-  (docs/EBG.md). В окне конфига — вкладка «Врата», раздел «Движения во вратах (как AstraBot)»: галочки и радиус
+  Имена в списках — «голые» имена врат (`uberkristallon`, `attend ix`, `boss sibelon`). Необязательный `gates` (ключи врат:
+  `alpha`, `beta`, `gamma`…) ограничивает список этими вратами; без него — во всех. Включено в Default «EBG Fast»
+  (docs/EBG.md) и «Galaxy Gates ABG Fast» (с согласия пользователя, как ABG-профиль AstraBot): `follow` радиус 100 только в γ
+  на Streuner, Lordakia, Mordon, Saimon, Devolarium, Kristallin, Sibelon, Protegit (Sibelonit и Kristallon — нет, как там);
+  `noCorner` отступ 1 500 на всех NPC α/β/γ; `dragToCentre` выключен. У AstraBot это общий раздел врат, не только EBG:
+  в его общем профиле врат Aggressive Follow на всех NPC α/β/γ и «тянуть к центру» включено. В окне конфига — вкладка «Врата», раздел «Движения во вратах (как AstraBot)»: галочки и радиус
   преследования, отступ от края, «тянуть к центру»; списки NPC из файла окно сохраняет как есть, NPC отмечаются и флагами
   FOLLOW / NO_CORNER во вкладке NPC.
 

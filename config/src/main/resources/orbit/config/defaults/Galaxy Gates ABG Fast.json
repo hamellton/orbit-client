@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Быстрое прохождение ABG как CARNAGE (GalaxyModule): α → β → γ; ждать волну в 33 % / 28 % карты, добивать цель с 20 % HP, бросать NPC у углов, ящики в бою только в 150; ремонт 30–80 %; камикадзе нет; спины только за бесплатную энергию, жизни держать ≥ 3 за уридий",
+  "description": "[Default] Быстрое прохождение ABG как CARNAGE (GalaxyModule): α → β → γ; ждать волну в 33 % / 28 % карты, добивать цель с 20 % HP, бросать NPC у углов, ящики в бою только в 150; в γ преследование вплотную (100) и во всех вратах не пускать NPC в угол, как ABG у AstraBot; ремонт 30–80 %; камикадзе нет; спины только за бесплатную энергию, жизни держать ≥ 3 за уридий",
   "module": "GALAXY_GATE",
   "general": {
     "workingMap": 308,
@@ -3775,7 +3775,41 @@
           "y": 0.5,
           "radius": 3000
         }
-      }
+      },
+      "follow": {
+        "on": true,
+        "radius": 100,
+        "gates": [
+          "gamma"
+        ],
+        "npcs": [
+          "streuner",
+          "lordakia",
+          "mordon",
+          "saimon",
+          "devolarium",
+          "kristallin",
+          "sibelon",
+          "protegit"
+        ]
+      },
+      "noCorner": {
+        "on": true,
+        "margin": 1500,
+        "npcs": [
+          "streuner",
+          "lordakia",
+          "mordon",
+          "saimon",
+          "devolarium",
+          "kristallin",
+          "sibelon",
+          "sibelonit",
+          "kristallon",
+          "protegit"
+        ]
+      },
+      "dragToCentre": false
     }
   },
   "extra": {

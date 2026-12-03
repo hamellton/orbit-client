@@ -243,25 +243,39 @@ public final class GateModule implements BotModule {
     /**
      * The gate's own moves (AstraBot's gate settings, 2026-12-03): {@code follow {on, radius, npcs}} — the named NPCs get
      * {@link BotConfig.NpcFlag#FOLLOW}, {@code noCorner {on, margin, npcs}} — {@link BotConfig.NpcFlag#NO_CORNER}; names as
-     * the gate's bare names ({@code uberkristallon}, {@code attend ix}). Off or missing — nothing.
+     * the gate's bare names ({@code uberkristallon}, {@code attend ix}); an optional {@code gates} list (keys as
+     * {@code gamma}) keeps a list to those gates only (AstraBot's ABG profile follows in γ alone). Off or missing — nothing.
      */
     static java.util.Set<String> moveFlags(JsonNode s, String bare) {
+        return moveFlags(s, bare, null);
+    }
+
+    static java.util.Set<String> moveFlags(JsonNode s, String bare, String gateKey) {
         java.util.Set<String> out = new java.util.HashSet<>();
         if (bare == null) {
             return out;
         }
-        if (listed(s.path("follow"), bare)) {
+        if (listed(s.path("follow"), bare, gateKey)) {
             out.add(BotConfig.NpcFlag.FOLLOW.name());
         }
-        if (listed(s.path("noCorner"), bare)) {
+        if (listed(s.path("noCorner"), bare, gateKey)) {
             out.add(BotConfig.NpcFlag.NO_CORNER.name());
         }
         return out;
     }
 
-    private static boolean listed(JsonNode n, String bare) {
+    private static boolean listed(JsonNode n, String bare, String gateKey) {
         if (!n.path("on").asBoolean(false)) {
             return false;
+        }
+        if (n.path("gates").isArray() && !n.path("gates").isEmpty()) {
+            boolean in = false;
+            for (JsonNode g : n.path("gates")) {
+                in |= g.asText("").equalsIgnoreCase(gateKey == null ? "" : gateKey);
+            }
+            if (!in) {
+                return false;
+            }
         }
         for (JsonNode x : n.path("npcs")) {
             if (bare.equals(x.asText("").toLowerCase(java.util.Locale.ROOT))) {
@@ -582,7 +596,7 @@ public final class GateModule implements BotModule {
                     r = new BotConfig.NpcRule(r.radius(), r.priority(), r.kill(), f, r.maps(), r.ammo(), r.sab(),
                             r.rocket(), r.launcher(), r.move(), r.formation());
                 }
-                java.util.Set<String> mf = moveFlags(s, GateCatalog.gateNpc(n));
+                java.util.Set<String> mf = moveFlags(s, GateCatalog.gateNpc(n), gate.key());
                 if (!mf.isEmpty()) {
                     java.util.Set<String> f = new java.util.HashSet<>(r.flags());
                     f.addAll(mf);

@@ -26,6 +26,15 @@ class GateMovesTest {
     }
 
     @Test
+    void aListWithGatesWorksInThoseGatesOnly() throws Exception {
+        var s = new ObjectMapper().readTree("""
+                {"follow": {"on": true, "radius": 100, "gates": ["gamma"], "npcs": ["sibelon"]}}""");
+        assertEquals(Set.of(BotConfig.NpcFlag.FOLLOW.name()), GateModule.moveFlags(s, "sibelon", "gamma"));
+        assertTrue(GateModule.moveFlags(s, "sibelon", "alpha").isEmpty(), "not in α");
+        assertTrue(GateModule.moveFlags(s, "sibelon").isEmpty(), "no gate known: not listed");
+    }
+
+    @Test
     void nearTheEdgeTheShipGoesRoundToTheSideFacingTheCentreAndStays() {
         // the ship east of the target (angle 0), the centre straight north of it (π/2): a step at a time towards it
         assertEquals(0.3, Attacker.cornerAngle(0, Math.PI / 2, 0.3), 1e-9);
