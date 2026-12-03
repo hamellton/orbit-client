@@ -458,9 +458,12 @@ final class LevelWatch {
     }
 
     static final String ECO = "ammunition_rocketlauncher_eco-10";
-    /** ECO-10 bought when fewer than this are left, this many at a time (1 500 credits each). */
-    static final long ECO_BELOW = 50;
-    static final int ECO_AMOUNT = 100;
+    /**
+     * ECO-10 bought when fewer than this are left, this many at a time (1 500 credits each; 10 / 20 since 2026-12-03 at the
+     * user's request — 100 at 150 000 were too dear for a starter).
+     */
+    static final long ECO_BELOW = 10;
+    static final int ECO_AMOUNT = 20;
 
     /**
      * Rockets for a launcher on the ship (a user's choice, 2026-11-25): with a launcher fitted and fewer than {@link #ECO_BELOW}
