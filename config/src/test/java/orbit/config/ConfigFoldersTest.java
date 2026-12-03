@@ -107,6 +107,28 @@ class ConfigFoldersTest {
     }
 
     @Test
+    void theStartersTakeBonusBoxesOnlyTillLevelTwelve(@TempDir Path dir) throws IOException {
+        // the user's choice 2026-12-03: from level 12 no bonus boxes; every other box as it was
+        ConfigStore store = new ConfigStore(dir);
+        for (String f : List.of("EIC", "MMO", "VRU")) {
+            for (String m : List.of("Quests", "x-1", "x-2", "x-3", "x-6", "x-7")) {
+                String n = "Leveling " + f + " " + m;
+                var boxes = store.load(n).collect().boxes();
+                var bonus = boxes.get("BONUS_BOX");
+                assertEquals(12, bonus.untilLevel(), n);
+                assertTrue(bonus.takenAt(11) && !bonus.takenAt(12) && !bonus.takenAt(20) && bonus.takenAt(0), n);
+                boxes.forEach((type, r) -> {
+                    if (!type.equals("BONUS_BOX")) {
+                        assertEquals(null, r.untilLevel(), n + " " + type);
+                    }
+                });
+            }
+        }
+        assertTrue(new BotConfig.BoxRule(true, 0, 0).takenAt(30), "no limit: at any level");
+        assertTrue(!new BotConfig.BoxRule(false, 0, 0, 12).takenAt(5), "not collected at all stays so");
+    }
+
+    @Test
     void theLevelingConfigsAreAProgramFolderOfTheirOwn(@TempDir Path dir) throws IOException {
         ConfigStore store = new ConfigStore(dir);
         List<String> leveling = List.of("Leveling EIC Quests", "Leveling EIC x-1", "Leveling EIC x-2", "Leveling EIC x-3",

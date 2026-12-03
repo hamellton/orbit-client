@@ -899,8 +899,22 @@ public record BotConfig(
         public static final KeyLimit NONE = new KeyLimit(0, 0);
     }
 
-    /** @param waitMs wait on the box this long before the pickup (some boxes need it) */
-    public record BoxRule(boolean collect, int waitMs, int priority) {
+    /**
+     * @param waitMs     wait on the box this long before the pickup (some boxes need it)
+     * @param untilLevel taken only while the pilot's level is below this ({@code null} or 0: at any level; the starters'
+     *                   bonus boxes till level 12, the user's choice 2026-12-03)
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record BoxRule(boolean collect, int waitMs, int priority, Integer untilLevel) {
+
+        public BoxRule(boolean collect, int waitMs, int priority) {
+            this(collect, waitMs, priority, null);
+        }
+
+        /** Taken at this pilot's level ({@code 0} unknown: taken). */
+        public boolean takenAt(int level) {
+            return collect && (untilLevel == null || untilLevel <= 0 || level <= 0 || level < untilLevel);
+        }
     }
 
     /**

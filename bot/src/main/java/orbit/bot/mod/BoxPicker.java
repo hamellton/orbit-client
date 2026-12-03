@@ -408,7 +408,7 @@ public final class BoxPicker {
             return byKeys;
         }
         BotConfig.BoxRule r = rule(c, type);
-        return r != null && r.collect();
+        return r != null && r.takenAt(w.hero() == null ? 0 : w.hero().level());
     }
 
     /**

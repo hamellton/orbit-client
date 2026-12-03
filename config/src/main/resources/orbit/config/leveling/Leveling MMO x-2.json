@@ -129,7 +129,8 @@
       "BONUS_BOX": {
         "collect": true,
         "waitMs": 0,
-        "priority": 0
+        "priority": 0,
+        "untilLevel": 12
       },
       "BONUS_BOX_RED": {
         "collect": false,
