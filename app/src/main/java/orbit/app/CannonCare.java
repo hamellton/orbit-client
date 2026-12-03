@@ -66,11 +66,16 @@ final class CannonCare {
      * second C-Nidhogg 2026-11-29: the free one was taken and fitted again each round). Null none.
      */
     static HangarShipEquipmentInventoryItem best(HangarShipsCommand ships, long mainHangar) {
+        return best(ships, mainHangar, null);
+    }
+
+    /** As above among the items free or on the ships {@code reachable} (null: anywhere). */
+    static HangarShipEquipmentInventoryItem best(HangarShipsCommand ships, long mainHangar, java.util.Set<Long> reachable) {
         HangarShipEquipmentInventoryItem best = null;
         for (var pack : ships.items) {
             for (var i : pack.items) {
                 int r = rank(i.lootId);
-                if (r < 0) {
+                if (r < 0 || reachable != null && (long) i.hangarId != 0 && !reachable.contains((long) i.hangarId)) {
                     continue;
                 }
                 if (best == null || r < rank(best.lootId) || r == rank(best.lootId) && place(i, mainHangar) < place(best, mainHangar)) {
@@ -98,7 +103,12 @@ final class CannonCare {
      */
     static List<Step> steps(HangarShipsCommand ships, HangarShipEquipmentCommand main, List<HangarShipEquipmentCommand> others) {
         List<Step> out = new ArrayList<>();
-        var best = best(ships, (long) main.hangarId);
+        // only a Nidhogg that can be moved: free, on the main ship or on a ship known here (one on a ship the game does not
+        // reach would leave the main ship bare after its worse one came off)
+        java.util.Set<Long> reachable = new java.util.HashSet<>();
+        reachable.add((long) main.hangarId);
+        others.forEach(o -> reachable.add((long) o.hangarId));
+        var best = best(ships, (long) main.hangarId, reachable);
         if (best == null) {
             return out;
         }
@@ -190,8 +200,25 @@ final class CannonCare {
                 }
             }
             if (main == null) {
-                say(account, feed, "основной корабль (ангар " + mainHangarId + ") в ангаре игры не найден — пушку не трогаю; корабли игры: "
-                        + ships.packet().ships.stream().map(s -> s.lootId).toList());
+                // the game lists only the ship flown and the warp's favourites (live 2026-12-03: the ten starters on the
+                // Nostromo saw only «ship_nostromo»): the main ship is fitted when it is flown; a Nidhogg on this ship
+                // comes off now
+                if (feed.stats() != null) {
+                    feed.stats().cannon = null;
+                }
+                var off = fittedNidhoggs(ships.packet(), activeEq.packet());
+                long flown = (long) activeEq.packet().hangarId;
+                List<Step> offSteps = new ArrayList<>();
+                off.forEach((config, ids) -> ids.forEach(id ->
+                        offSteps.add(new Step(flown, id, lootOf(ships.packet(), id), config, false))));
+                String ship = shipName(active.lootId);
+                say(account, feed, (offSteps.isEmpty() ? "на " + ship + " Nidhogg нет" : "Nidhogg стоит на " + ship
+                        + " — снимаю, она только для основного") + "; основной корабль в игре сейчас не виден (только корабли ССД) —"
+                        + " Nidhogg на него поставлю, когда полечу на нём");
+                if (!offSteps.isEmpty()) {
+                    run(account, conn, feed, h, offSteps, flown, "снять Nidhogg с " + ship,
+                            st -> "снимаю " + orbit.config.ItemCatalog.label(st.loot()) + " с " + ship);
+                }
                 return;
             }
         }
@@ -244,12 +271,31 @@ final class CannonCare {
                 return;
             }
         }
+        String mainName = shipName(main.lootId);
+        String flownName = shipName(active.lootId);
+        boolean done = run(account, conn, feed, h, steps, flown,
+                "переставить " + orbit.config.ItemCatalog.label(best.lootId) + " на основной корабль",
+                st -> (st.on() ? "ставлю " : "снимаю ") + orbit.config.ItemCatalog.label(st.loot())
+                        + (st.hangar() == mainHangar ? (st.on() ? " на основной " : " с основного ") + mainName
+                        : st.hangar() == flown ? " с " + flownName : " с ангара " + st.hangar()));
+        if (done && flyingMain && steps.stream().anyMatch(Step::on) && feed.stats() != null) {
+            feed.stats().cannon = best.lootId; // fitted now: the slugs are bought and fired without waiting a round
+        }
+    }
+
+    /**
+     * The moves done by the base station, out of a fight: true when all went through. A refusal on a ship not flown stops
+     * such moves till that ship flies ({@link #OTHER_REFUSED}).
+     */
+    private static boolean run(String account, GameConnection conn, WorldFeed feed, GameHangar h, List<Step> steps,
+                               long flown, String why, java.util.function.Function<Step, String> label)
+            throws InterruptedException {
         if (System.currentTimeMillis() - REFUSED_AT.getOrDefault(account, 0L) < RETRY_MS) {
-            return;
+            return false;
         }
         var stats = feed.stats();
-        if (!toStation(account, feed, "переставить " + orbit.config.ItemCatalog.label(best.lootId) + " на основной корабль")) {
-            return;
+        if (!toStation(account, feed, why)) {
+            return false;
         }
         try {
             long calmBy = System.currentTimeMillis() + CALM_WAIT_MS;
@@ -257,23 +303,18 @@ final class CannonCare {
                 Thread.sleep(1_000);
             }
             for (Step s : steps) {
-                String what = (s.on() ? "ставлю " : "снимаю ") + orbit.config.ItemCatalog.label(s.loot())
-                        + (s.hangar() == mainHangar ? (s.on() ? " на основной " : " с основного ") + shipName(main.lootId)
-                        : s.hangar() == flown ? " с " + shipName(active.lootId) : " с ангара " + s.hangar());
-                if (!move(account, conn, feed, h, (int) s.hangar(), s.item(), s.config(), s.on(), what)) {
+                if (!move(account, conn, feed, h, (int) s.hangar(), s.item(), s.config(), s.on(), label.apply(s))) {
                     if (s.hangar() != flown) {
                         // the game reaches only the ship flown: no more trips for the others
                         OTHER_REFUSED.add(account);
                         REFUSED_AT.remove(account);
                         LOG.info("пушки: на корабле, на котором не лечу, игра пушку не двигает — сделаю, когда полечу на нём");
                     }
-                    return;
+                    return false;
                 }
             }
             TOLD.remove(account); // told again next round from the game's word
-            if (flyingMain && steps.stream().anyMatch(Step::on) && feed.stats() != null) {
-                feed.stats().cannon = best.lootId; // fitted now: the slugs are bought and fired without waiting a round
-            }
+            return true;
         } finally {
             if (stats != null) {
                 stats.stationWanted = 0;

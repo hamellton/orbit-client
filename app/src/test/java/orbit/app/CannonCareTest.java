@@ -106,4 +106,11 @@ class CannonCareTest {
         var steps = CannonCare.steps(ships, equipment(5, List.of(1), List.of(1)), List.of(equipment(9, List.of(3), List.of(3))));
         assertEquals("[-3@9/1, -3@9/2, -1@5/1, -1@5/2, +3@5/1, +3@5/2]", show(steps));
     }
+
+    @Test
+    void aBetterOneOnAShipOutOfReachLeavesTheMainShipAsItIs() {
+        // flying the main ship (5) with a C; an R on a ship the game does not list (9): the C stays
+        assertTrue(CannonCare.steps(ships(item(1, C, 5), item(3, R, 9)), equipment(5, List.of(1), List.of(1)), List.of())
+                .isEmpty());
+    }
 }
