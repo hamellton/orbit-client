@@ -132,6 +132,32 @@ class CpuJumperTest {
     }
 
     @Test
+    void aJumpThatLandedUntoldDoesNotSpoilTheNextOne() {
+        CpuJumper j = jumper(true, 481, 0);
+        // the jump goes, but the caller stops ticking once the ship is on 3-6 (it only ticks while travelling)
+        for (int i = 0; i < 40 && !sent.contains("JCPU|J"); i++) {
+            j.tick(26, 0);
+            now += 100 * MS;
+        }
+        assertTrue(j.running());
+        moveTo(26);
+        now += 18 * 60_000 * MS;
+        moveTo(22); // died and back on 2-6: the same jump wanted again
+        sent.clear();
+        assertEquals(CpuJumper.Result.DONE, run(j, 26, 0, 30_000), "a new jump, not the old countdown's failure");
+        assertEquals(List.of("JCPU|GET", "JCPU|S|26", "JCPU|J"), sent);
+    }
+
+    private void moveTo(int map) {
+        ShipInitializationCommand si = new ShipInitializationCommand();
+        si.userId = 1;
+        si.mapId = map;
+        si.hitPoints = 1;
+        si.hitMax = 1;
+        world.apply(si, now);
+    }
+
+    @Test
     void aCountdownCalledOffIsTriedAgainSoon() {
         CpuJumper j = jumper(true, 481, 0);
         countdown = -1; // as the server seems to answer a ship under fire

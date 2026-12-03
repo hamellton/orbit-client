@@ -41,6 +41,12 @@ public final class CpuJumper {
     static final long RETRY_MS = 10 * 60_000L;
     /** …and after the server called the countdown off (seen under fire, 2026-11-11): soon again. */
     static final long RETRY_CANCELLED_MS = 2 * 60_000L;
+    /**
+     * A jump not ticked this long is over: the callers tick only while the ship is not on the map, so a jump that landed
+     * is never told so; left as it was, the next jump to that map (after a death, 2026-12-03 on gb2) found the old
+     * countdown long past and flew by portals for ten minutes.
+     */
+    static final long STALE_MS = 5_000;
 
     private final Supplier<WorldSnapshot> world;
     private final Actions actions;
@@ -54,6 +60,7 @@ public final class CpuJumper {
     private Step step;
     private long since;
     private long jumpAt;
+    private long lastTick;
     private int price;
     private boolean paidWithUridium;
     private String failure;
@@ -120,6 +127,13 @@ public final class CpuJumper {
         WorldSnapshot.Hero h = w.hero();
         WorldSnapshot.JumpCpu cpu = w.jumpCpu();
         long now = clock.getAsLong();
+        if (step != null && now - lastTick > STALE_MS * 1_000_000) {
+            if (step == Step.JUMPING && paidWithUridium) {
+                spend(price); // the ship left by that jump most likely: counted as paid
+            }
+            reset();
+        }
+        lastTick = now;
         if (h.mapId() == map) {
             if (target == map && paidWithUridium) {
                 spend(price);
