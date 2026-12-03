@@ -200,7 +200,7 @@ final class LevelWatch {
      * no fitting by the plan — it stripped the Nostromo and dressed the Vengeance at each sale, ~66 moves and ~5 min each
      * way (live 2026-12-02 on st2: a sale took 11 min instead of one). The Vengeance stands empty (anything on it taken
      * off), the Nostromo keeps or gets back its own kit; the main ship, when it is the one flown next (Trinity, Zeta), is
-     * fitted by the plan from the free items.
+     * fitted by the plan, the other ships' gear (not the Nostromo's) taken off for it first.
      */
     static int stageOffline(orbit.auth.Hangars site, com.fasterxml.jackson.databind.JsonNode listJson, SiteHangars.ListInfo list,
                             orbit.bot.level.PalladiumKit.Kit kit, LevelPlan plan) throws InterruptedException, java.io.IOException {
@@ -227,8 +227,22 @@ final class LevelWatch {
         if (mh != 0 && mh == list.activeHangar() && mh != nh && mh != vh) {
             // the main ship flown off the stage (the daily Trinity, Sunday's Zeta) is fitted by the plan before it logs in:
             // a ship won at the auction became the main one bare and would have entered the gate empty (ste3's Aegis Elite,
-            // 2026-12-03 — in the game it is fitted only after the gate). Free items only: the Nostromo keeps its kit and
-            // the other ships theirs
+            // 2026-12-03 — in the game it is fitted only after the gate). The Nostromo keeps its kit; what the other ships
+            // hold (the old main Goliath's lasers, engines, extras) comes off first for the main ship to take, as off the
+            // stage (fitOffline)
+            for (int other : list.hangars().keySet()) {
+                if (other == mh || other == nh || other == vh) {
+                    continue;
+                }
+                Thread.sleep(GAP_MS);
+                SiteHangars.HangarInfo h = SiteHangars.hangar(site.hangarJson(other), other);
+                if (h.fittedIds().values().stream().anyMatch(m -> m.values().stream().anyMatch(l -> !l.isEmpty()))) {
+                    LOG.info("вне игры (палладий): снимаю снаряжение с ангара {} («{}») для основного корабля", other,
+                            list.hangars().get(other));
+                    moveOut(site, other, h);
+                    moved++;
+                }
+            }
             Thread.sleep(GAP_MS);
             var activeJson = site.hangarJson(mh);
             SiteHangars.HangarInfo active = SiteHangars.hangar(activeJson, mh);
