@@ -351,8 +351,8 @@
       },
       {
         "item": "ammunition_rocketlauncher_eco-10",
-        "below": 50,
-        "amount": 100
+        "below": 10,
+        "amount": 20
       },
       {
         "item": "ammunition_slug_cos-d01",
