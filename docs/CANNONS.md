@@ -313,3 +313,6 @@ MCB-50; стартеры — только LCB-10 и только сложнос�
   `hand-st4-20261203-130946`: `HangarShipMoveItemsRequest {slotSet "cannons", source "ship", hangarId 4460236, destination
   "inventory", items [id], index 0, configId 1}`, потом configId 2) прошёл — клиент перед каждым кликом шлёт
   `HangarListRequest` и `HangarShipEquipmentRequest`. Теперь и бот шлёт их прямо перед каждым перемещением.
+- **Где двигаются пушки** (со слов пользователя, 2026-12-03): у баз x-1 и x-8 своей компании и у станции 5-2. Полёт к станции
+  (`StationTrip`) выбирает ближайшую из трёх по порталам; на 5-2 — к станции OreTrade (99/66), с палладия 5-3 это соседняя
+  карта вместо 1-8 / 2-8 / 3-8. «У станции» для пушки — `CannonCare.atStation` (штаб своей базы в 1 500 или OreTrade на 5-2).

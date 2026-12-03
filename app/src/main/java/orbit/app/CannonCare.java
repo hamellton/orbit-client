@@ -349,7 +349,7 @@ final class CannonCare {
      */
     private static boolean toStation(String account, WorldFeed feed, String why) throws InterruptedException {
         var stats = feed.stats();
-        if (LevelWatch.atHomeStation(feed)) {
+        if (atStation(feed)) {
             return true;
         }
         if (stats == null) {
@@ -359,16 +359,34 @@ final class CannonCare {
         stats.stationWanted = System.currentTimeMillis() + STATION_WAIT_MS + 60_000;
         LOG.info("пушки: ставится и снимается только у станции базы — зову корабль туда");
         long by = System.currentTimeMillis() + STATION_WAIT_MS;
-        while (!LevelWatch.atHomeStation(feed) && System.currentTimeMillis() < by && !LevelWatch.busy(account, feed)) {
+        while (!atStation(feed) && System.currentTimeMillis() < by && !LevelWatch.busy(account, feed)) {
             Thread.sleep(2_000);
         }
-        if (!LevelWatch.atHomeStation(feed)) {
+        if (!atStation(feed)) {
             stats.stationWanted = 0;
             LOG.info("пушки: корабль к станции базы не долетел за {} мин — в следующий раз", STATION_WAIT_MS / 60_000);
             return false;
         }
         Thread.sleep(3_000); // a moment by the HQ first, as a player opening the window
         return true;
+    }
+
+    /**
+     * By a station where the game moves a cannon: the own base's HQ on x-1 / x-8, or the station of 5-2 (the user's word,
+     * 2026-12-03 — next door to the palladium of 5-3, the trip there is short).
+     */
+    static boolean atStation(WorldFeed feed) {
+        if (LevelWatch.atHomeStation(feed)) {
+            return true;
+        }
+        var w = feed.snapshot();
+        if (w == null || w.hero() == null) {
+            return false;
+        }
+        var info = orbit.world.maps.MapCatalog.bundled().info(w.hero().mapId());
+        return info != null && "5-2".equals(info.name()) && w.assets().values().stream()
+                .anyMatch(a -> "OreTrade".equalsIgnoreCase(a.name())
+                        && Math.hypot(a.x() - w.hero().x(), a.y() - w.hero().y()) <= LevelWatch.STATION_RANGE);
     }
 
     /** The equipment of a ship (fitted per config), asked from the game; null no answer. */
@@ -401,10 +419,10 @@ final class CannonCare {
                 moved == null ? "не пришёл" : result == 1 ? "готово" : "отказ (" + result + why(moved.packet()) + ")");
         if (result != 1) {
             LOG.info("пушки: отказ на {}: {}, у станции базы {}", where(feed), calm(feed) ? "не в бою" : "в бою",
-                    LevelWatch.atHomeStation(feed) ? "да" : "нет");
+                    atStation(feed) ? "да" : "нет");
             // refused by the station too: not the place — no trip there every round, tried again in hours
             REFUSED_AT.put(account, System.currentTimeMillis()
-                    - (LevelWatch.atHomeStation(feed) ? RETRY_MS - REFUSED_AT_STATION_MS : 0));
+                    - (atStation(feed) ? RETRY_MS - REFUSED_AT_STATION_MS : 0));
             return false;
         }
         return true;
