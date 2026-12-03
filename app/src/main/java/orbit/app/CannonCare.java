@@ -139,24 +139,21 @@ final class CannonCare {
         return out;
     }
 
-    /** One ship's loot id against another's, with or without the {@code ship_} prefix. */
-    static boolean sameShip(String a, String b) {
-        if (a == null || b == null) {
-            return false;
-        }
-        return a.replaceFirst("^ship_", "").equals(b.replaceFirst("^ship_", ""));
+    static void round(String account, GameConnection conn, WorldFeed feed) throws InterruptedException {
+        round(account, conn, feed, 0);
     }
 
-    static void round(String account, GameConnection conn, WorldFeed feed) throws InterruptedException {
-        round(account, conn, feed, null);
-    }
+    /** The game's ship id of each account's main ship, learned by its hangar (the game's loot ids differ from the site's). */
+    private static final java.util.Map<String, Double> MAIN_SHIP_ID = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
-     * One look (the leveling watch's round): asks the game's hangar, puts the best Nidhogg on the main ship {@code mainShip}
-     * (its loot id; null unknown: the ship flown) and tells {@code Stats.cannon}. Waits for each answer at most
-     * {@link #ANSWER_MS}; nothing is changed without the answers.
+     * One look (the leveling watch's round): asks the game's hangar, puts the best Nidhogg on the main ship — the site's
+     * hangar {@code mainHangarId} ({@code 0} unknown: the ship flown) — and tells {@code Stats.cannon}. Waits for each answer
+     * at most {@link #ANSWER_MS}; nothing is changed without the answers. The main ship is found by its hangar in the
+     * game's equipment answer: its loot id in the game's list is not the site's (live 2026-12-03: «ship_g-bastion» of the
+     * site not among the game's ships on all ten starters).
      */
-    static void round(String account, GameConnection conn, WorldFeed feed, String mainShip) throws InterruptedException {
+    static void round(String account, GameConnection conn, WorldFeed feed, int mainHangarId) throws InterruptedException {
         GameHangar h = feed.hangar();
         long asked = feed.nowNanos();
         conn.send(new HangarListRequest());
@@ -169,36 +166,49 @@ final class CannonCare {
         if (active == null) {
             return;
         }
-        HangarShipBriefCommand main = mainShip == null || sameShip(active.lootId, mainShip) ? active
-                : ships.packet().ships.stream().filter(s -> sameShip(s.lootId, mainShip)).findFirst().orElse(null);
-        if (main == null) {
-            say(account, feed, "основной корабль " + shipName(mainShip) + " в ангаре игры не найден — пушку не трогаю");
-            return;
-        }
-        boolean flyingMain = main == active;
-        GameHangar.Seen<HangarShipEquipmentCommand> mainEq = equipment(conn, feed, h, main);
-        if (mainEq == null) {
+        GameHangar.Seen<HangarShipEquipmentCommand> activeEq = equipment(conn, feed, h, active);
+        if (activeEq == null) {
             LOG.info("пушки: снаряжение корабля в игре не пришло");
             return;
         }
-        long mainHangar = (long) mainEq.packet().hangarId;
-        List<HangarShipEquipmentCommand> others = new ArrayList<>();
-        long activeHangar = mainHangar;
-        if (!flyingMain) {
-            var here = equipment(conn, feed, h, active);
-            if (here == null) {
-                LOG.info("пушки: снаряжение корабля в игре не пришло");
+        HangarShipBriefCommand main = active;
+        GameHangar.Seen<HangarShipEquipmentCommand> mainEq = activeEq;
+        if (mainHangarId != 0 && (long) activeEq.packet().hangarId != mainHangarId) {
+            main = null;
+            mainEq = null;
+            Double known = MAIN_SHIP_ID.get(account);
+            List<HangarShipBriefCommand> order = new ArrayList<>();
+            ships.packet().ships.stream().filter(s -> known != null && s.shipId == known).forEach(order::add);
+            ships.packet().ships.stream().filter(s -> s != active && !order.contains(s)).forEach(order::add);
+            for (var s : order) {
+                var e = equipment(conn, feed, h, s);
+                if (e != null && (long) e.packet().hangarId == mainHangarId) {
+                    main = s;
+                    mainEq = e;
+                    MAIN_SHIP_ID.put(account, s.shipId);
+                    break;
+                }
+            }
+            if (main == null) {
+                say(account, feed, "основной корабль (ангар " + mainHangarId + ") в ангаре игры не найден — пушку не трогаю; корабли игры: "
+                        + ships.packet().ships.stream().map(s -> s.lootId).toList());
                 return;
             }
-            others.add(here.packet());
-            activeHangar = (long) here.packet().hangarId;
+        }
+        boolean flyingMain = main == active;
+        final HangarShipBriefCommand mainShip = main;
+        long mainHangar = (long) mainEq.packet().hangarId;
+        List<HangarShipEquipmentCommand> others = new ArrayList<>();
+        long activeHangar = (long) activeEq.packet().hangarId;
+        if (!flyingMain) {
+            others.add(activeEq.packet());
         }
         var best = best(ships.packet(), mainHangar);
         long bestOn = best == null ? 0 : (long) best.hangarId;
         if (bestOn != 0 && bestOn != mainHangar && bestOn != activeHangar) {
             // the best one on a third ship (the old main Goliath): its configs, to take it off there
             for (var s : ships.packet().ships) {
-                if (s == main || s == active) {
+                if (s == mainShip || s == active) {
                     continue;
                 }
                 var e = equipment(conn, feed, h, s);
