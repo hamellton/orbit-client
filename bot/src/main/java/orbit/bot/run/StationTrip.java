@@ -9,7 +9,8 @@ import org.slf4j.LoggerFactory;
 /**
  * A short stay by the own base's headquarters when the leveling watch asks for one ({@link Stats#stationWanted}, the
  * game's in-client hangar fits a particle cannon only there — docs/CANNONS.md §8): in a free window the ship flies to the
- * nearer of its company's x-1 and x-8, to the HQ, and waits there while the wish lasts; then the module takes it back.
+ * nearest of its company's x-1 and x-8 (to the HQ) and of 5-2 (to its station), and waits there while the wish lasts;
+ * then the module takes it back.
  * A trip that does not get there in {@link #TRIP_MS} is given up for {@link #RETRY_MS}.
  */
 final class StationTrip {
@@ -81,8 +82,12 @@ final class StationTrip {
             ctx.traveler().tick();
             return true;
         }
+        // on 5-2 the neutral station (OreTrade) stands for the HQ: the game moves a cannon by it too (the user's word,
+        // 2026-12-03); next door to the palladium of 5-3
+        boolean upper = MIDDLE.equals(ctx.maps().info(h.mapId()).name());
         WorldSnapshot.Asset hq = w.assets().values().stream()
-                .filter(a -> (a.type() == CloakCare.HQ || "HQ".equalsIgnoreCase(a.name()))
+                .filter(a -> (upper ? MIDDLE_STATION.equalsIgnoreCase(a.name())
+                        : a.type() == CloakCare.HQ || "HQ".equalsIgnoreCase(a.name()))
                         && (a.factionId() == 0 || a.factionId() == h.factionId()))
                 .min(Comparator.comparingDouble(a -> Math.hypot(a.x() - h.x(), a.y() - h.y()))).orElse(null);
         if (hq == null) {
@@ -115,12 +120,16 @@ final class StationTrip {
         return false;
     }
 
-    /** The nearer of the company's x-1 and x-8 (by portals on the way), 0 none reachable. */
+    /** The map in the middle with a station where cannons are moved too, and that station's name. */
+    static final String MIDDLE = "5-2";
+    static final String MIDDLE_STATION = "OreTrade";
+
+    /** The nearest of the company's x-1 and x-8 and of 5-2 (by portals on the way), 0 none reachable. */
     private int nearestBase(WorldSnapshot.Hero h) {
         int best = 0;
         int hops = Integer.MAX_VALUE;
-        for (String n : new String[] {"-1", "-8"}) {
-            MapCatalog.MapInfo m = ctx.maps().byName(h.factionId() + n);
+        for (String n : new String[] {h.factionId() + "-1", h.factionId() + "-8", MIDDLE}) {
+            MapCatalog.MapInfo m = ctx.maps().byName(n);
             if (m == null) {
                 continue;
             }
