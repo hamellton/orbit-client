@@ -113,4 +113,15 @@ class PalladiumKitTest {
         assertTrue(moves.stream().noneMatch(m -> m.itemId().equals("l1") && m.toShip()), "RLLB-X left for the main: " + moves);
         assertTrue(moves.stream().anyMatch(m -> m.itemId().equals("r2") && m.toShip()), "REP-2 for the Nostromo: " + moves);
     }
+
+    @Test
+    void aNewEmptyMainShipTakesNothingFromTheNostromo() {
+        // a won ship became the main one and holds no extras yet: the Nostromo keeps its REP-4 and takes its spare RLLB-X
+        var view = new SiteHangars.HangarInfo(Map.of(), Map.of(), 0, "", List.of(own("r4", REP4, NOSTROMO),
+                own("l1", RLLB, 0)), Map.of(1, Map.of("extras", List.of("r4")), 2, Map.of("extras", List.of("r4"))));
+        var moves = PalladiumKit.moves(PalladiumKit.bundled(), view, null, NOSTROMO, Map.of("extras", 3), false,
+                java.util.Set.of());
+        assertTrue(moves.stream().noneMatch(m -> m.itemId().equals("r4") && !m.toShip()), "REP-4 stays: " + moves);
+        assertTrue(moves.stream().anyMatch(m -> m.itemId().equals("l1") && m.toShip()), "RLLB-X fitted: " + moves);
+    }
 }

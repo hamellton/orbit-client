@@ -125,13 +125,16 @@ public final class PalladiumKit {
      * FitPlanner#kind}) is not taken from the inventory — it is the main ship's, out for a moment (live 2026-11-26 on st2:
      * the SLE-03 taken off for the won SLE-04 dropped the places to 3, the site put AROL-X, RLLB-X, G3X-CRGO-X in the
      * inventory, and the Nostromo took them) — and one fitted on the Nostromo goes out for the main ship to take.
-     * {@code mainKinds} null: no main ship to mind.
+     * {@code mainKinds} null: no main ship to mind. Empty: the main ship holds no extras at all — a new ship not fitted yet
+     * (live 2026-12-03 on ste3: the won Aegis Elite became the main ship and the Nostromo gave away its whole kit, the
+     * repair robot too, while the main ship is fitted only when it flies) — nothing of its own is out for a moment, so the
+     * Nostromo keeps its kit.
      */
     public static List<FitPlanner.Move> moves(Kit kit, SiteHangars.HangarInfo view, SiteHangars.DroneView drones,
                                               int hangarId, Map<String, Integer> slots, boolean engines,
                                               Set<String> mainKinds) {
         List<FitPlanner.Move> back = new ArrayList<>();
-        if (mainKinds != null) {
+        if (mainKinds != null && !mainKinds.isEmpty()) {
             final SiteHangars.HangarInfo given = view;
             java.util.Set<String> here = new java.util.HashSet<>();
             given.fittedIds().forEach((config, sets) -> sets.getOrDefault("extras", List.of()).forEach(id -> {
