@@ -101,12 +101,13 @@ public final class ConfigStore {
 
     /** All config names (every folder and the defaults), sorted. */
     public List<String> list() throws IOException {
-        List<String> names = new ArrayList<>(defaults.keySet());
+        java.util.Set<String> names = new java.util.LinkedHashSet<>(defaults.keySet());
         for (List<String> in : byFolder().values()) {
             names.addAll(in);
         }
-        names.sort(String.CASE_INSENSITIVE_ORDER);
-        return names;
+        List<String> out = new ArrayList<>(names);
+        out.sort(String.CASE_INSENSITIVE_ORDER);
+        return out;
     }
 
     /**
@@ -118,7 +119,8 @@ public final class ConfigStore {
         for (String program : List.of(DEFAULT_FOLDER, LEVELING_FOLDER)) {
             List<String> d = new ArrayList<>();
             defaultFolder.forEach((n, f) -> {
-                if (f.equals(program)) {
+                // a user's config of the same name wins (isDefault): shown in its own folder only, not twice
+                if (f.equals(program) && find(n) == null) {
                     d.add(n);
                 }
             });

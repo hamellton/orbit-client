@@ -17,7 +17,7 @@ class ConfigFoldersTest {
 
     static final List<String> DEFAULTS = List.of("Behemoth", "Behemoth Avoid Trains v1", "Behemoth Avoid Trains v2", "Behemoth Train", "Blacklight Impulse", "Blacklight Invoke 1-BL",
             "Blacklight Invoke 2-BL", "Blacklight Invoke 3-BL",
-            "Blacklight Invoke Train 1-BL", "Blacklight Invoke Train 2-BL", "Blacklight Invoke Train 3-BL", "Cubikon", "EBG", "EBG Fast", "Galaxy Gates ABG", "Galaxy Gates ABG Fast", "Galaxy Gates Kappa",
+            "Blacklight Invoke Train 1-BL", "Blacklight Invoke Train 2-BL", "Blacklight Invoke Train 3-BL", "Cubikon", "EBG", "EBG 256", "EBG Fast", "Galaxy Gates ABG", "Galaxy Gates ABG Fast", "Galaxy Gates Kappa",
             "Galaxy Gates Trinity", "Galaxy Gates Zeta", "Mimesis EIC 2-4", "Mimesis MMO 1-4",
             "Mimesis VRU 3-4", "Palladium");
 
@@ -104,6 +104,19 @@ class ConfigFoldersTest {
             assertEquals(mmo, store.load(n).modules().get("quests"), n);
         }
         assertTrue(mmo.path("skip").size() > 0, "boss quests skipped");
+    }
+
+    @Test
+    void aUsersConfigNamedAsADefaultIsShownOnceInItsOwnFolder(@TempDir Path dir) throws IOException {
+        // «EBG 256» became a default while a user's «EBG 256» stays in its folder (2026-12-03): that one wins, listed once
+        Files.createDirectories(dir.resolve("256 EBG FAST"));
+        ConfigStore store = new ConfigStore(dir);
+        Files.writeString(dir.resolve("256 EBG FAST").resolve("EBG 256.json"), ConfigStore.bundled().get("EBG 256"));
+        assertTrue(!store.folders().get(ConfigStore.DEFAULT_FOLDER).contains("EBG 256"));
+        assertEquals(List.of("EBG 256"), store.folders().get("256 EBG FAST"));
+        assertEquals(1, store.list().stream().filter("EBG 256"::equals).count());
+        assertTrue(!store.isDefault("EBG 256"));
+        assertEquals("256 EBG FAST", store.folderOf("EBG 256"));
     }
 
     @Test

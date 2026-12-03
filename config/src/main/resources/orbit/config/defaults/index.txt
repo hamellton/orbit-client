@@ -18,6 +18,7 @@ Blacklight Invoke Train 2-BL
 Blacklight Invoke Train 3-BL
 Blacklight Impulse
 EBG
+EBG 256
 EBG Fast
 Mimesis EIC 2-4
 Mimesis MMO 1-4
