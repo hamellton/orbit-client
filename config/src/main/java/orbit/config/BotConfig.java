@@ -666,7 +666,18 @@ public record BotConfig(
         /** the fast gates («No rush»): no hard lock, no tighter circle when it is nearly dead */
         NO_RUSH,
         /** the fast gates («Priority kill»): kept till it dies once it lost any HP (not while repairing) */
-        PRIORITY_KILL
+        PRIORITY_KILL,
+        /**
+         * gates: fought from the gate's follow radius ({@code modules.gate.follow.radius}) instead of its own — closer, the
+         * ship after it at once (AstraBot «Aggressive Follow» with its {@code afRadius}; DarkBot's AGGRESSIVE_FOLLOW is
+         * the other flag)
+         */
+        FOLLOW,
+        /**
+         * gates: near the map's edge ({@code modules.gate.noCorner.margin}) the ship keeps on its side towards the gate's
+         * centre, so following the ship it comes out of the corner (AstraBot «Don't let to corner»)
+         */
+        NO_CORNER
     }
 
     /** {@code modules.kill.rushEmpWithin} unset: EMP-01 on a rush once the target is this near. */

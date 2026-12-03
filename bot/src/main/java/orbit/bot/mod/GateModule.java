@@ -241,11 +241,52 @@ public final class GateModule implements BotModule {
     }
 
     /**
+     * The gate's own moves (AstraBot's gate settings, 2026-12-03): {@code follow {on, radius, npcs}} — the named NPCs get
+     * {@link BotConfig.NpcFlag#FOLLOW}, {@code noCorner {on, margin, npcs}} — {@link BotConfig.NpcFlag#NO_CORNER}; names as
+     * the gate's bare names ({@code uberkristallon}, {@code attend ix}). Off or missing — nothing.
+     */
+    static java.util.Set<String> moveFlags(JsonNode s, String bare) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        if (bare == null) {
+            return out;
+        }
+        if (listed(s.path("follow"), bare)) {
+            out.add(BotConfig.NpcFlag.FOLLOW.name());
+        }
+        if (listed(s.path("noCorner"), bare)) {
+            out.add(BotConfig.NpcFlag.NO_CORNER.name());
+        }
+        return out;
+    }
+
+    private static boolean listed(JsonNode n, String bare) {
+        if (!n.path("on").asBoolean(false)) {
+            return false;
+        }
+        for (JsonNode x : n.path("npcs")) {
+            if (bare.equals(x.asText("").toLowerCase(java.util.Locale.ROOT))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The settings of the gate's own moves for the attacker: the follow radius, the corner's margin, the pull to the centre. */
+    private void gateMoves(JsonNode s) {
+        JsonNode f = s.path("follow");
+        JsonNode nc = s.path("noCorner");
+        attacker.gateMoves(f.path("on").asBoolean(false) ? f.path("radius").asDouble(450) : 0,
+                nc.path("on").asBoolean(false) ? nc.path("margin").asDouble(1_500) : 0,
+                s.path("dragToCentre").asBoolean(false));
+    }
+
+    /**
      * The gate's way of fighting (SharedPlugin GateHandler): round the centre with approachToCenter; AnyGate (κ, λ,
      * Kronos) has it off — no tolerance reached, no far target skipped.
      */
     private void gateStyle(GateCatalog.Gate g, WorldSnapshot w) {
         attacker.gateStyle(centre(w), GateCatalog.anyGate(g) ? Double.POSITIVE_INFINITY : Attacker.CENTER_ON);
+        gateMoves(settings());
         attacker.fastStyle(fast(g));
         attacker.forceLaser("trinity".equals(g.key()) ? trinityLaserNow(w) : null);
     }
@@ -538,6 +579,13 @@ public final class GateModule implements BotModule {
                 if ("eternal".equals(gate.key())) {
                     java.util.Set<String> f = new java.util.HashSet<>(r.flags());
                     f.addAll(eternal.abilityFlags(eternal.settings(s), GateCatalog.gateNpc(n), eternal.wave(w)));
+                    r = new BotConfig.NpcRule(r.radius(), r.priority(), r.kill(), f, r.maps(), r.ammo(), r.sab(),
+                            r.rocket(), r.launcher(), r.move(), r.formation());
+                }
+                java.util.Set<String> mf = moveFlags(s, GateCatalog.gateNpc(n));
+                if (!mf.isEmpty()) {
+                    java.util.Set<String> f = new java.util.HashSet<>(r.flags());
+                    f.addAll(mf);
                     r = new BotConfig.NpcRule(r.radius(), r.priority(), r.kill(), f, r.maps(), r.ammo(), r.sab(),
                             r.rocket(), r.launcher(), r.move(), r.formation());
                 }
@@ -1420,6 +1468,7 @@ public final class GateModule implements BotModule {
         if (ebgGate) {
             eternal.fightCentre(ebg(), w);
             attacker.gateStyle(eternal.centre(), eternal.tolerance());
+            gateMoves(settings());
             attacker.fastStyle(null);
             attacker.forceLaser(null);
         } else {

@@ -189,6 +189,41 @@ public final class Attacker {
     public void gateStyle(double[] centre, double tolerance) {
         this.gate = centre;
         this.centerOn = tolerance;
+        if (centre == null) {
+            gateMoves(0, 0, false);
+        }
+    }
+
+    /** The gate's follow radius for {@code FOLLOW} NPCs ({@code 0} off). */
+    private double followRadius;
+    /** The edge distance below which a {@code NO_CORNER} NPC is kept from the corner ({@code 0} off). */
+    private double cornerMargin;
+    /** The circle's way always towards the gate's centre (AstraBot «drag ship to center»). */
+    private boolean dragToCentre;
+    private String movesTold;
+
+    /**
+     * The gate's own moves (AstraBot's settings, docs/EBG.md): the follow radius of {@code FOLLOW} NPCs, the edge margin of
+     * {@code NO_CORNER} ones, the pull to the gate's centre; zeros and false — off (as before).
+     */
+    public void gateMoves(double followRadius, double cornerMargin, boolean dragToCentre) {
+        this.followRadius = Math.max(0, followRadius);
+        this.cornerMargin = Math.max(0, cornerMargin);
+        this.dragToCentre = dragToCentre;
+    }
+
+    /**
+     * The angle of the next point round a target near the edge ({@code NO_CORNER}): the ship goes round towards the side
+     * facing the gate's centre and stays there (at most {@code step} a move), so the NPC following it leaves the corner.
+     */
+    static double cornerAngle(double angle, double toCentre, double step) {
+        double diff = Math.atan2(Math.sin(toCentre - angle), Math.cos(toCentre - angle));
+        return Math.abs(diff) <= step ? toCentre : angle + Math.signum(diff) * step;
+    }
+
+    /** How near the map's edge a point is (its least distance to any of the four sides). */
+    static double edgeDistance(double x, double y, double width, double height) {
+        return Math.min(Math.min(x, width - x), Math.min(y, height - y));
     }
 
     private double centerOn = CENTER_ON;
@@ -1356,6 +1391,9 @@ public final class Attacker {
             // shot reaches; a still or nearly dead one — 600; a nearly dead follower ×0.75 (the repair's 2 000 is raw)
             boolean low = t.health().known() && t.health().hpPercent() < 0.25;
             BotConfig.NpcRule rr0 = Targets.rule(ctx.config().get(), t, h.mapId());
+            if (gate != null && followRadius > 0 && rr0 != null && rr0.has(BotConfig.NpcFlag.FOLLOW)) {
+                r = Math.min(r, followRadius); // AstraBot «Aggressive Follow»: its afRadius, closer than the NPC's own
+            }
             if (low && rr0 != null && rr0.has(BotConfig.NpcFlag.AGGRESSIVE_FOLLOW)) {
                 r *= 0.75;
             }
@@ -1391,8 +1429,27 @@ public final class Attacker {
             gap = Math.hypot(cx + Math.cos(angle) * rr - h.x(), cy + Math.sin(angle) * rr - h.y());
             step = Math.max(0, 0.625 * Math.max(1, h.speed()) + 0.625 * Math.min(200, Math.hypot(vx, vy)) - gap) / rr;
         }
+        // AstraBot «Don't let to corner»: a flagged NPC near the map's edge — the ship to its side facing the gate's centre
+        double[] corner = gate != null && !raw && cornerMargin > 0 ? cornerPoint(h, t, cx, cy, angle, rr, step) : null;
+        if (corner != null) {
+            if (th != null) {
+                double[] ok = th.valid(cx, cy, corner[0], corner[1], circleDir);
+                corner = ok != null ? ok : corner;
+            }
+            ctx.nav().moveTo(corner[0], corner[1], false);
+            return;
+        }
         // approachToCenter: the way fixed, no scoring (the point is still searched valid)
         boolean fixedWay = gate != null && towardCentre(h, t);
+        if (gate != null && !raw && dragToCentre && !fixedWay && Math.hypot(cx - gate[0], cy - gate[1]) > DRAG_FROM) {
+            // AstraBot «drag ship to center»: the way round that brings the ship nearer the gate's centre — the NPCs
+            // following the ship come along out of the edges
+            double dPlus = Math.hypot(cx + Math.cos(angle + step) * rr - gate[0], cy + Math.sin(angle + step) * rr - gate[1]);
+            double dMinus = Math.hypot(cx + Math.cos(angle - step) * rr - gate[0], cy + Math.sin(angle - step) * rr - gate[1]);
+            circleDir = dMinus < dPlus ? -1 : 1;
+            fixedWay = true;
+            tellMoves("к центру врат");
+        }
         if (th != null && !fixedWay) {
             // DarkBot's getBestDir (as in DarkBot): up to N points each way (the config's
             // «smart circling», DarkBot's MAX_CIRCLE_ITERATIONS, 0 = never turn); stop as soon as one side is clear and
@@ -1439,6 +1496,32 @@ public final class Attacker {
             to = ok != null ? ok : new double[] {cx + Math.cos(angle) * 500, cy + Math.sin(angle) * 500};
         }
         ctx.nav().moveTo(to[0], to[1], false);
+    }
+
+    /** «Drag to the centre» only with the target farther than this from the gate's centre (no turning about at the middle). */
+    static final double DRAG_FROM = 1_500;
+
+    /** The point round a {@code NO_CORNER} target near the edge ({@link #cornerAngle}), {@code null} when not that case. */
+    private double[] cornerPoint(WorldSnapshot.Hero h, WorldSnapshot.Ship t, double cx, double cy, double angle, double rr,
+                                 double step) {
+        BotConfig.NpcRule rule = Targets.rule(ctx.config().get(), t, h.mapId());
+        if (rule == null || !rule.has(BotConfig.NpcFlag.NO_CORNER)) {
+            return null;
+        }
+        orbit.world.maps.MapCatalog.MapInfo m = ctx.maps().info(h.mapId());
+        if (m == null || edgeDistance(cx, cy, m.width(), m.height()) >= cornerMargin) {
+            return null;
+        }
+        double a = cornerAngle(angle, Math.atan2(gate[1] - cy, gate[0] - cx), Math.max(step, 0.15));
+        tellMoves("не пускаю " + t.name() + " в угол");
+        return new double[] {cx + Math.cos(a) * rr, cy + Math.sin(a) * rr};
+    }
+
+    private void tellMoves(String what) {
+        if (!what.equals(movesTold)) {
+            movesTold = what;
+            log.info("Врата: {}", what);
+        }
     }
 
     /** The fast gates' rail of the target: its flag {@code CUSTOM_RAIL} (rail 1) or {@code CUSTOM_RAIL_2}, when that rail is on. */
