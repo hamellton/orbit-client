@@ -216,7 +216,7 @@ final class CannonCare {
                         + " — снимаю, она только для основного") + "; основной корабль в игре сейчас не виден (только корабли ССД) —"
                         + " Nidhogg на него поставлю, когда полечу на нём");
                 if (!offSteps.isEmpty()) {
-                    run(account, conn, feed, h, offSteps, flown, "снять Nidhogg с " + ship,
+                    run(account, conn, feed, h, offSteps, flown, active, "снять Nidhogg с " + ship,
                             st -> "снимаю " + orbit.config.ItemCatalog.label(st.loot()) + " с " + ship);
                 }
                 return;
@@ -273,7 +273,7 @@ final class CannonCare {
         }
         String mainName = shipName(main.lootId);
         String flownName = shipName(active.lootId);
-        boolean done = run(account, conn, feed, h, steps, flown,
+        boolean done = run(account, conn, feed, h, steps, flown, active,
                 "переставить " + orbit.config.ItemCatalog.label(best.lootId) + " на основной корабль",
                 st -> (st.on() ? "ставлю " : "снимаю ") + orbit.config.ItemCatalog.label(st.loot())
                         + (st.hangar() == mainHangar ? (st.on() ? " на основной " : " с основного ") + mainName
@@ -288,8 +288,8 @@ final class CannonCare {
      * such moves till that ship flies ({@link #OTHER_REFUSED}).
      */
     private static boolean run(String account, GameConnection conn, WorldFeed feed, GameHangar h, List<Step> steps,
-                               long flown, String why, java.util.function.Function<Step, String> label)
-            throws InterruptedException {
+                               long flown, HangarShipBriefCommand flownShip, String why,
+                               java.util.function.Function<Step, String> label) throws InterruptedException {
         if (System.currentTimeMillis() - REFUSED_AT.getOrDefault(account, 0L) < RETRY_MS) {
             return false;
         }
@@ -303,6 +303,13 @@ final class CannonCare {
                 Thread.sleep(1_000);
             }
             for (Step s : steps) {
+                // as the window does before each click: the list and the flown ship's equipment asked afresh — the game
+                // refused the move sent minutes after the first look (live 2026-12-03 on st4 at 1-8, «отказ (0)»; the
+                // client's same move right after its asks went through)
+                long asked = feed.nowNanos();
+                conn.send(new HangarListRequest());
+                await(h::ships, asked);
+                equipment(conn, feed, h, flownShip);
                 if (!move(account, conn, feed, h, (int) s.hangar(), s.item(), s.config(), s.on(), label.apply(s))) {
                     if (s.hangar() != flown) {
                         // the game reaches only the ship flown: no more trips for the others
