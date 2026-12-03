@@ -199,7 +199,8 @@ final class LevelWatch {
      * Out of the game while the palladium stage holds the account (every switch between the collect and the sell ship):
      * no fitting by the plan — it stripped the Nostromo and dressed the Vengeance at each sale, ~66 moves and ~5 min each
      * way (live 2026-12-02 on st2: a sale took 11 min instead of one). The Vengeance stands empty (anything on it taken
-     * off), the Nostromo keeps or gets back its own kit.
+     * off), the Nostromo keeps or gets back its own kit; the main ship, when it is the one flown next (Trinity, Zeta), is
+     * fitted by the plan from the free items.
      */
     static int stageOffline(orbit.auth.Hangars site, com.fasterxml.jackson.databind.JsonNode listJson, SiteHangars.ListInfo list,
                             orbit.bot.level.PalladiumKit.Kit kit, LevelPlan plan) throws InterruptedException, java.io.IOException {
@@ -222,6 +223,22 @@ final class LevelWatch {
             Thread.sleep(GAP_MS);
             SiteHangars.HangarInfo main = SiteHangars.hangar(site.hangarJson(mh), mh);
             moved += nostromoMoves(site, listJson, list, main, nh, kit, false, "вне игры (палладий): ");
+        }
+        if (mh != 0 && mh == list.activeHangar() && mh != nh && mh != vh) {
+            // the main ship flown off the stage (the daily Trinity, Sunday's Zeta) is fitted by the plan before it logs in:
+            // a ship won at the auction became the main one bare and would have entered the gate empty (ste3's Aegis Elite,
+            // 2026-12-03 — in the game it is fitted only after the gate). Free items only: the Nostromo keeps its kit and
+            // the other ships theirs
+            Thread.sleep(GAP_MS);
+            var activeJson = site.hangarJson(mh);
+            SiteHangars.HangarInfo active = SiteHangars.hangar(activeJson, mh);
+            var moves = new java.util.ArrayList<>(orbit.bot.level.FitPlanner.plan(active, mh,
+                    SiteHangars.withExtender(list.slots(), active), plan));
+            moves.addAll(orbit.bot.level.FitPlanner.drones(active, SiteHangars.droneView(activeJson, mh), mh, plan));
+            LOG.info("вне игры (палладий): основной корабль «{}» (ангар {}) перед входом — раскладка по плану: {} перекладок",
+                    list.activeShip(), mh, moves.size());
+            moved += fitMain(site, list, plan, moves, () -> true);
+            return moved;
         }
         LOG.info("вне игры (палладий): раскладки по плану нет — перекладок {}", moved);
         return moved;
