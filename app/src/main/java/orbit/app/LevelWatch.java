@@ -1168,7 +1168,8 @@ final class LevelWatch {
         }
         if (!busy(account, feed)) {
             try {
-                CannonCare.round(account, conn, feed); // the Nidhogg in both configs (docs/CANNONS.md)
+                // the Nidhogg in both configs of the main ship only (docs/CANNONS.md §8)
+                CannonCare.round(account, conn, feed, plan.bestShip(list.ownedShips()));
             } catch (RuntimeException e) {
                 LOG.warn("пушки: {}", e.toString());
             }

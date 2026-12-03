@@ -19,6 +19,9 @@ import org.slf4j.LoggerFactory;
  * config fits); the best Nidhogg the account has goes into the cannon slots of configs 1 and 2 by
  * {@code HangarShipMoveItemsRequest} (inventory → ship, slot set {@code cannons}), as a click in that window. Only Nidhogg:
  * other cannons and the refractors are left as they are. Leveling configs only (it runs in the leveling watch's round).
+ * <p>Only the main ship holds it (the user's rule 2026-12-03; st4's UC-Nidhogg came after Trinity, on the Nostromo, and was
+ * fitted there): flying another ship (the palladium stage's Nostromo), a Nidhogg on it goes back to the inventory and the
+ * main ship's configs are fitted through the window as for a ship chosen in it ({@code hangarId} of that ship).
  */
 final class CannonCare {
 
@@ -103,6 +106,14 @@ final class CannonCare {
      * {@code Stats.cannon}. Waits for each answer at most {@link #ANSWER_MS}; nothing is changed without both answers.
      */
     static void round(String account, GameConnection conn, WorldFeed feed) throws InterruptedException {
+        round(account, conn, feed, null);
+    }
+
+    /**
+     * As above for the main ship {@code mainShip} (its loot id, null unknown: the active ship). Flying another one, a Nidhogg
+     * fitted on it is taken off and the main ship is fitted from the window ({@link #roundForMain}).
+     */
+    static void round(String account, GameConnection conn, WorldFeed feed, String mainShip) throws InterruptedException {
         GameHangar h = feed.hangar();
         long asked = feed.nowNanos();
         conn.send(new HangarListRequest());
@@ -113,6 +124,12 @@ final class CannonCare {
         }
         HangarShipBriefCommand active = ships.packet().ships.stream().filter(s -> s.isActive).findFirst().orElse(null);
         if (active == null) {
+            return;
+        }
+        if (mainShip != null && !sameShip(active.lootId, mainShip)) {
+            HangarShipBriefCommand main = ships.packet().ships.stream().filter(s -> sameShip(s.lootId, mainShip))
+                    .findFirst().orElse(null);
+            roundForMain(account, conn, feed, h, ships, active, main, mainShip);
             return;
         }
         HangarShipEquipmentRequest er = new HangarShipEquipmentRequest();
@@ -136,23 +153,8 @@ final class CannonCare {
         // the game fits a cannon only by the base station (ste2 refused far off, in a fight and calm, 2026-11-28; st1 fitted
         // it by the HQ): the bot is called there (StationTrip) and the move sent once it is there
         var stats = feed.stats();
-        if (!LevelWatch.atHomeStation(feed)) {
-            if (stats == null) {
-                return;
-            }
-            stats.stationWhy = "поставить " + orbit.config.ItemCatalog.label(p.best().lootId);
-            stats.stationWanted = System.currentTimeMillis() + STATION_WAIT_MS + 60_000;
-            LOG.info("пушки: ставится только у станции базы — зову корабль туда");
-            long by = System.currentTimeMillis() + STATION_WAIT_MS;
-            while (!LevelWatch.atHomeStation(feed) && System.currentTimeMillis() < by && !LevelWatch.busy(account, feed)) {
-                Thread.sleep(2_000);
-            }
-            if (!LevelWatch.atHomeStation(feed)) {
-                stats.stationWanted = 0;
-                LOG.info("пушки: корабль к станции базы не долетел за {} мин — в следующий раз", STATION_WAIT_MS / 60_000);
-                return;
-            }
-            Thread.sleep(3_000); // a moment by the HQ first, as a player opening the window
+        if (!toStation(account, feed, "поставить " + orbit.config.ItemCatalog.label(p.best().lootId))) {
+            return;
         }
         try {
             fit(account, conn, feed, h, ships, eq, active, p);
@@ -161,6 +163,177 @@ final class CannonCare {
                 stats.stationWanted = 0;
             }
         }
+    }
+
+    /**
+     * The game moves a cannon only by the base station (ste2 refused far off, in a fight and calm, 2026-11-28; st1 fitted it
+     * by the HQ): the bot is called there (StationTrip). True once there; the caller clears {@code stationWanted}.
+     */
+    private static boolean toStation(String account, WorldFeed feed, String why) throws InterruptedException {
+        var stats = feed.stats();
+        if (LevelWatch.atHomeStation(feed)) {
+            return true;
+        }
+        if (stats == null) {
+            return false;
+        }
+        stats.stationWhy = why;
+        stats.stationWanted = System.currentTimeMillis() + STATION_WAIT_MS + 60_000;
+        LOG.info("пушки: ставится и снимается только у станции базы — зову корабль туда");
+        long by = System.currentTimeMillis() + STATION_WAIT_MS;
+        while (!LevelWatch.atHomeStation(feed) && System.currentTimeMillis() < by && !LevelWatch.busy(account, feed)) {
+            Thread.sleep(2_000);
+        }
+        if (!LevelWatch.atHomeStation(feed)) {
+            stats.stationWanted = 0;
+            LOG.info("пушки: корабль к станции базы не долетел за {} мин — в следующий раз", STATION_WAIT_MS / 60_000);
+            return false;
+        }
+        Thread.sleep(3_000); // a moment by the HQ first, as a player opening the window
+        return true;
+    }
+
+    /** One ship's loot id against another's, with or without the {@code ship_} prefix. */
+    static boolean sameShip(String a, String b) {
+        if (a == null || b == null) {
+            return false;
+        }
+        return a.replaceFirst("^ship_", "").equals(b.replaceFirst("^ship_", ""));
+    }
+
+    /** The Nidhoggs fitted on this ship: config (1, 2) → their item ids. */
+    static java.util.Map<Integer, List<Long>> fittedNidhoggs(HangarShipsCommand ships, HangarShipEquipmentCommand eq) {
+        java.util.Map<Integer, List<Long>> out = new java.util.TreeMap<>();
+        for (int c = 1; c <= 2 && c <= eq.shipConfigs.size(); c++) {
+            List<Integer> cannons = eq.shipConfigs.get(c - 1).cannon;
+            List<Long> ids = ships.items.stream().flatMap(pk -> pk.items.stream())
+                    .filter(i -> rank(i.lootId) >= 0 && cannons.contains((int) i.itemid)).map(i -> (long) i.itemid)
+                    .distinct().toList();
+            if (!ids.isEmpty()) {
+                out.put(c, ids);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Flying another ship than the main one: a Nidhogg on this ship goes back to the inventory, then the main ship's configs
+     * get the best Nidhogg as the window does for a ship chosen in it. Nothing is fitted on this ship.
+     */
+    private static void roundForMain(String account, GameConnection conn, WorldFeed feed, GameHangar h,
+                                     GameHangar.Seen<HangarShipsCommand> ships, HangarShipBriefCommand active,
+                                     HangarShipBriefCommand main, String mainShip) throws InterruptedException {
+        GameHangar.Seen<HangarShipEquipmentCommand> here = equipment(conn, feed, h, active);
+        if (here == null) {
+            LOG.info("пушки: снаряжение корабля в игре не пришло");
+            return;
+        }
+        var off = fittedNidhoggs(ships.packet(), here.packet());
+        GameHangar.Seen<HangarShipEquipmentCommand> mainEq = main == null ? null : equipment(conn, feed, h, main);
+        Plan pm = mainEq == null ? null : plan(ships.packet(), mainEq.packet());
+        if (feed.stats() != null) {
+            feed.stats().cannon = null; // none on the ship flown: no slugs, no shots
+        }
+        String now = off.isEmpty() ? "" : "Nidhogg стоит на " + shipName(active.lootId) + " — снимаю, она только для основного; ";
+        now += pm == null ? "основной корабль " + shipName(mainShip) + " в ангаре игры не найден"
+                : pm.best() == null ? (off.isEmpty() ? "нет Nidhogg" : "")
+                : orbit.config.ItemCatalog.label(pm.best().lootId) + " на основном " + shipName(mainShip)
+                        + (pm.missing().isEmpty() && !pm.otherInSlot() ? ": стоит в обеих конфигурациях"
+                        : pm.otherInSlot() ? ": в слоте другая Nidhogg, не меняю" : ": не стоит в конфигурациях " + pm.missing());
+        if (!now.equals(TOLD.put(account, now))) {
+            LOG.info("пушки: {} (летаю на {})", now, shipName(active.lootId));
+        }
+        boolean fitMain = pm != null && pm.best() != null && !pm.missing().isEmpty();
+        if (off.isEmpty() && !fitMain) {
+            return;
+        }
+        if (System.currentTimeMillis() - REFUSED_AT.getOrDefault(account, 0L) < RETRY_MS) {
+            return;
+        }
+        var stats = feed.stats();
+        if (!toStation(account, feed, off.isEmpty() ? "поставить Nidhogg на основной корабль" : "снять Nidhogg с "
+                + shipName(active.lootId))) {
+            return;
+        }
+        try {
+            long calmBy = System.currentTimeMillis() + CALM_WAIT_MS;
+            while (!calm(feed) && System.currentTimeMillis() < calmBy) {
+                Thread.sleep(1_000);
+            }
+            for (var e : off.entrySet()) {
+                for (long id : e.getValue()) {
+                    if (!move(account, conn, feed, h, (int) here.packet().hangarId, id, e.getKey(), false,
+                            "снимаю Nidhogg с " + shipName(active.lootId))) {
+                        return;
+                    }
+                }
+            }
+            if (main == null) {
+                return;
+            }
+            if (!off.isEmpty()) {
+                // what is free now: the list and the main ship's configs again
+                long asked = feed.nowNanos();
+                conn.send(new HangarListRequest());
+                ships = await(h::ships, asked);
+                mainEq = ships == null ? null : equipment(conn, feed, h, main);
+                pm = mainEq == null ? null : plan(ships.packet(), mainEq.packet());
+            }
+            if (pm == null || pm.best() == null || pm.missing().isEmpty()) {
+                return;
+            }
+            for (int config : pm.missing()) {
+                if (!move(account, conn, feed, h, (int) mainEq.packet().hangarId, (long) pm.best().itemid, config, true,
+                        "ставлю " + orbit.config.ItemCatalog.label(pm.best().lootId) + " на основной " + shipName(mainShip))) {
+                    return;
+                }
+            }
+            TOLD.remove(account); // told again next round from the game's word
+        } finally {
+            if (stats != null) {
+                stats.stationWanted = 0;
+            }
+        }
+    }
+
+    /** The equipment of a ship (fitted per config), asked from the game; null no answer. */
+    private static GameHangar.Seen<HangarShipEquipmentCommand> equipment(GameConnection conn, WorldFeed feed, GameHangar h,
+                                                                         HangarShipBriefCommand ship) throws InterruptedException {
+        HangarShipEquipmentRequest er = new HangarShipEquipmentRequest();
+        er.shipId = ship.shipId;
+        long asked = feed.nowNanos();
+        conn.send(er);
+        return await(h::equipment, asked);
+    }
+
+    /** One move of a cannon: inventory → ship ({@code on}) or ship → inventory, as a click in the window. True done. */
+    private static boolean move(String account, GameConnection conn, WorldFeed feed, GameHangar h, int hangarId, long item,
+                                int config, boolean on, String what) throws InterruptedException {
+        HangarShipMoveItemsRequest m = new HangarShipMoveItemsRequest();
+        m.hangarId = hangarId;
+        m.items = new ArrayList<>(List.of((double) item));
+        m.source = on ? "inventory" : "ship";
+        m.destination = on ? "ship" : "inventory";
+        m.index = 0;
+        m.configId = config;
+        m.slotSet = SLOT_SET;
+        m.droneId = 0;
+        long asked = feed.nowNanos();
+        conn.send(m);
+        var moved = await(h::moved, asked);
+        int result = moved == null ? -1 : moved.packet().result;
+        LOG.info("пушки: {} (конфигурация {}) — ответ игры {}", what, config,
+                moved == null ? "не пришёл" : result == 1 ? "готово" : "отказ (" + result + why(moved.packet()) + ")");
+        if (result != 1) {
+            REFUSED_AT.put(account, System.currentTimeMillis()
+                    - (LevelWatch.atHomeStation(feed) ? RETRY_MS - REFUSED_AT_STATION_MS : 0));
+            return false;
+        }
+        return true;
+    }
+
+    static String shipName(String loot) {
+        return loot == null ? "?" : orbit.config.ItemCatalog.label(loot.startsWith("ship_") ? loot : "ship_" + loot);
     }
 
     private static void fit(String account, GameConnection conn, WorldFeed feed, GameHangar h,

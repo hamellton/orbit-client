@@ -94,4 +94,17 @@ class CannonCareTest {
         assertTrue(p.missing().isEmpty());
         assertFalse(p.otherInSlot());
     }
+
+    @Test
+    void aNidhoggOnTheShipFlownIsFoundToGoBackAndShipsMatchWithOrWithoutPrefix() {
+        // st4 2026-12-03: the UC-Nidhogg fitted on the Nostromo (hangar 20) in both configs, a Helios beside it
+        var ships = ships(item(5, "equipment_weapon_cannon_uc-nidhogg", 20), item(6, "equipment_weapon_cannon_c-helios", 20));
+        var off = CannonCare.fittedNidhoggs(ships, equipment(20, List.of(5, 6), List.of(5)));
+        assertEquals(java.util.Map.of(1, List.of(5L), 2, List.of(5L)), off, "only the Nidhogg, not the Helios");
+        assertTrue(CannonCare.fittedNidhoggs(ships, equipment(20, List.of(6), List.of())).isEmpty());
+        assertTrue(CannonCare.sameShip("ship_g-bastion", "g-bastion"));
+        assertTrue(CannonCare.sameShip("ship_g-bastion", "ship_g-bastion"));
+        assertFalse(CannonCare.sameShip("ship_nostromo", "ship_g-bastion"));
+        assertFalse(CannonCare.sameShip(null, "ship_g-bastion"));
+    }
 }
