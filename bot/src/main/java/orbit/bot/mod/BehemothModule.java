@@ -571,6 +571,13 @@ public final class BehemothModule implements BotModule {
             if (attacker.targetId() != b.id()) {
                 attacker.target(b);
             }
+            // v2: an earlier behemoth's boxes by it are picked up in the fight even with others there — the boxes are
+            // personal, the ship flies straight through trains anyway (user's choice 2026-12-04; live that day on gb2,
+            // 3-BL 11:55: a box at 46/39, «чужие: 10 — стою с другой стороны», picked up only after the fight); v1 as
+            // the restore point: the strangers' side first
+            if (newStyle(s) && fightBoxes(s, w, h, b)) {
+                return;
+            }
             if (train(c, s, w, b)) {
                 return;
             }
