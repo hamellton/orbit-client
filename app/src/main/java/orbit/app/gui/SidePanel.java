@@ -125,6 +125,8 @@ final class SidePanel extends JPanel implements Scrollable {
 
     private final java.util.EnumMap<ViewSettings.Block, Slot> slots = new java.util.EnumMap<>(ViewSettings.Block.class);
     private int slotColumns;
+    /** The column width the slots' heights were measured at. */
+    private int slotWidth = -1;
 
     /** One laid-out card: where it goes and its slot's height ({@code card} null for a place kept empty). */
     private record Placed(ViewSettings.Block block, Hud.Card card, int column, int y, int height) {
@@ -137,6 +139,16 @@ final class SidePanel extends JPanel implements Scrollable {
         if (n != slotColumns) {
             slotColumns = n;
             slots.values().forEach(sl -> sl.column = -1);
+        }
+        if (cw != slotWidth) {
+            // another width (the panel shown again, the window built again): the heights held were measured at the
+            // old one — a card laid out once in a narrow column kept its tall place for 10 s, big gaps between the
+            // cards after «Show all» (live 2026-12-05); the steady hold is for data that changes, not for a resize
+            slotWidth = cw;
+            slots.values().forEach(sl -> {
+                sl.height = 0;
+                sl.smallerSince = 0;
+            });
         }
         java.util.Map<ViewSettings.Block, Hud.Card> here = new java.util.EnumMap<>(ViewSettings.Block.class);
         for (var e : hud.blocks(feed.snapshot(), feed, config.get()).entrySet()) {
