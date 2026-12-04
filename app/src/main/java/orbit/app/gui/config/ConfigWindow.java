@@ -136,7 +136,7 @@ public final class ConfigWindow {
         buttons.add(button("Новая папка", this::createFolder));
         buttons.add(button("Переименовать", this::rename));
         buttons.add(button("Удалить", this::delete));
-        buttons.add(button("Импорт профилей (.json)…", this::importDarkBot));
+        // the import of a profile (importDarkBot) stays, its button not shown (user's choice 2026-12-04); the configs CLI imports too
         JPanel left = new JPanel(new BorderLayout(0, 8));
         left.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 0));
         left.add(new JLabel("Конфиги"), BorderLayout.NORTH);
