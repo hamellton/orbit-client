@@ -135,6 +135,24 @@ class SectionsTest {
     }
 
     @Test
+    void theEbgTabGivesBackTheDefaultsEternalSettings() throws Exception {
+        orbit.config.ConfigStore store = new orbit.config.ConfigStore(
+                java.nio.file.Files.createTempDirectory("ebg-tab"));
+        for (String name : List.of("EBG", "EBG 256", "EBG Fast")) {
+            BotConfig c = store.load(name);
+            EbgSection s = new EbgSection();
+            s.load(c);
+            s.showFine(true);
+            BotConfig out = s.apply(c);
+            assertEquals(c.moduleSettings("gate").path("gates"), out.moduleSettings("gate").path("gates"), name);
+            for (String k : List.of("runs", "map", "craft", "brakeOnWave", "brakeAction", "splitUberKristallon")) {
+                assertEquals(c.moduleSettings("gate").path("eternal").path(k).asText(),
+                        out.moduleSettings("gate").path("eternal").path(k).asText(), name + ": " + k);
+            }
+        }
+    }
+
+    @Test
     void emptyConfigStaysEmpty() {
         BotConfig c = BotConfig.empty();
         assertEquals(c, roundTrip(c));
