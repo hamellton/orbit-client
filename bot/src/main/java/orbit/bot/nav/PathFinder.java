@@ -68,6 +68,8 @@ public final class PathFinder {
     private orbit.config.BotConfig.ZoneGrid grid;
     /** What the obstacles are, for the «no way» message. */
     private String summary = "";
+    /** The server's walls (no-access zones, grown and exact): a way out of a soft zone never crosses them. */
+    List<Obstacle> walls = List.of();
 
     PathFinder(List<Obstacle> obstacles, double width, double height) {
         this(obstacles, List.of(), width, height);
@@ -157,6 +159,7 @@ public final class PathFinder {
                                 orbit.config.BotConfig.ZoneGrid preferred, List<double[]> players) {
         MapCatalog.MapInfo map = catalog.info(w.hero().mapId());
         List<Obstacle> list = new ArrayList<>();
+        List<Obstacle> wallList = new ArrayList<>();
         List<Obstacle> bases = new ArrayList<>();
         for (double[] p : players) {
             if (Math.hypot(p[0] - w.hero().x(), p[1] - w.hero().y()) > p[2]) {
@@ -203,10 +206,21 @@ public final class PathFinder {
                 Obstacle o = polygon(z);
                 if (o != null && !(danger && overlaps(o, preferred, map.width(), map.height()))) {
                     list.add(o);
+                    Obstacle exact = blocking ? exact(z) : null;
+                    if (exact != null) {
+                        list.add(exact); // whatever the margin does with an odd shape, the wall itself is never crossed
+                    }
+                    if (blocking) {
+                        wallList.add(o);
+                        if (exact != null) {
+                            wallList.add(exact);
+                        }
+                    }
                 }
             }
         }
         PathFinder pf = new PathFinder(List.copyOf(list), List.copyOf(bases), map.width(), map.height());
+        pf.walls = List.copyOf(wallList);
         if (avoided != null && !avoided.isEmpty()) {
             pf.grid = avoided;
         }
@@ -347,26 +361,75 @@ public final class PathFinder {
         if (n < 3) {
             return null;
         }
-        double cx = 0;
-        double cy = 0;
+        double[] px = new double[n];
+        double[] py = new double[n];
+        double area = 0;
         for (int i = 0; i < n; i++) {
-            cx += c.get(2 * i);
-            cy += c.get(2 * i + 1);
+            px[i] = c.get(2 * i);
+            py[i] = c.get(2 * i + 1);
         }
-        cx /= n;
-        cy /= n;
+        for (int i = 0, j = n - 1; i < n; j = i++) {
+            area += px[j] * py[i] - px[i] * py[j];
+        }
+        // each corner moved out along the bisector of its two edges' outward normals, by the margin over the half
+        // angle's cosine (a mitre, capped at sharp spikes). Pushing corners away from the centre, as before, only
+        // works for convex zones: 3-BL's long bent wall has its centre far off, so both sides of the thin wall moved
+        // the same way, the wall slid instead of growing, and a strip of it was left outside — the way was planned
+        // through it (live 2026-12-04 on gb2, the same spot several times)
+        double sign = area > 0 ? 1 : -1; // outward normal of edge (dx, dy): (dy, -dx) for a counter-clockwise ring
         double[] xs = new double[n];
         double[] ys = new double[n];
         for (int i = 0; i < n; i++) {
-            // push each corner away from the centre (enough for the convex-ish zones of the game)
-            double dx = c.get(2 * i) - cx;
-            double dy = c.get(2 * i + 1) - cy;
-            double len = Math.max(1, Math.hypot(dx, dy));
-            double push = grow * Math.sqrt(2);
-            xs[i] = c.get(2 * i) + dx / len * push;
-            ys[i] = c.get(2 * i + 1) + dy / len * push;
+            int prev = (i + n - 1) % n;
+            int next = (i + 1) % n;
+            double[] n1 = normal(px[prev], py[prev], px[i], py[i], sign);
+            double[] n2 = normal(px[i], py[i], px[next], py[next], sign);
+            double bx = n1[0] + n2[0];
+            double by = n1[1] + n2[1];
+            double bl = Math.hypot(bx, by);
+            if (bl < 1e-9) {
+                bx = n1[0];
+                by = n1[1];
+                bl = 1;
+            }
+            bx /= bl;
+            by /= bl;
+            double cos = Math.max(0.25, bx * n1[0] + by * n1[1]); // mitre at most 4 margins long
+            xs[i] = px[i] + bx * grow / cos;
+            ys[i] = py[i] + by * grow / cos;
         }
         return new Obstacle(xs, ys, z.inverted());
+    }
+
+    /** The unit normal of edge a→b pointing out of a ring of the given orientation. */
+    private static double[] normal(double ax, double ay, double bx, double by, double sign) {
+        double dx = bx - ax;
+        double dy = by - ay;
+        double len = Math.max(1e-9, Math.hypot(dx, dy));
+        return new double[] {sign * dy / len, -sign * dx / len};
+    }
+
+    /** A wall exactly as the server draws it, without the margin: kept beside the grown one as a last guard. */
+    static Obstacle exact(WorldSnapshot.Zone z) {
+        List<Integer> c = z.coords();
+        int n = c.size() / 2;
+        if (z.inverted()) {
+            return null;
+        }
+        if (z.shape() != MapAddPOICommand.SHAPETYPE_POLYGON) {
+            // a rectangle or a circle grows evenly: its grown shape holds the wall; only the polygon needs the guard
+            return null;
+        }
+        if (n < 3) {
+            return null;
+        }
+        double[] xs = new double[n];
+        double[] ys = new double[n];
+        for (int i = 0; i < n; i++) {
+            xs[i] = c.get(2 * i);
+            ys[i] = c.get(2 * i + 1);
+        }
+        return new Obstacle(xs, ys, false);
     }
 
     /** Why there may be no way: the start's and the goal's freedom and the obstacles. */
@@ -425,7 +488,7 @@ public final class PathFinder {
         if (!free(sx, sy)) {
             // already inside a zone (a mine dropped next to the ship, a zone that appeared): every line from
             // here crosses it, so first the shortest way out, then the usual path
-            double[] exit = nearestFree(sx, sy);
+            double[] exit = nearestExit(sx, sy);
             if (exit == null) {
                 return List.of();
             }
@@ -436,7 +499,7 @@ public final class PathFinder {
             double len = Math.hypot(ex, ey);
             if (len > 1) {
                 double[] farther = {exit[0] + ex / len * EXIT_EXTRA, exit[1] + ey / len * EXIT_EXTRA};
-                if (free(farther[0], farther[1])) {
+                if (free(farther[0], farther[1]) && !throughWall(sx, sy, farther[0], farther[1])) {
                     exit = farther;
                 }
             }
@@ -641,6 +704,41 @@ public final class PathFinder {
             }
         }
         return null;
+    }
+
+    /**
+     * The nearest free point the ship can fly straight to from inside a soft zone (the config's avoided zone, a base's
+     * circle): never across a wall. The plain nearest one went through 3-BL's long wall when the avoided zone was
+     * drawn over both its sides (live 2026-12-04 on gb2: «61/45 → 74/53, straight line through a wall», the same spot
+     * again and again).
+     */
+    double[] nearestExit(double x, double y) {
+        double cx = Math.max(0, Math.min(width, x));
+        double cy = Math.max(0, Math.min(height, y));
+        for (double r = 10; r < Math.max(width, height); r += r < 200 ? 10 : 50) {
+            for (int i = 0; i < 32; i++) {
+                double a = 2 * Math.PI * i / 32;
+                double px = cx + r * Math.cos(a);
+                double py = cy + r * Math.sin(a);
+                if (free(px, py) && !throughWall(x, y, px, py)) {
+                    return new double[] {px, py};
+                }
+            }
+        }
+        return nearestFree(x, y); // walled in all round: as before
+    }
+
+    /** The straight line crosses a wall the start is not already in. */
+    boolean throughWall(double ax, double ay, double bx, double by) {
+        for (Obstacle o : walls) {
+            if (o.contains(ax, ay)) {
+                continue; // the ship is in this one's margin: its way out goes through it
+            }
+            if (o.crosses(ax, ay, bx, by)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     int obstacleCount() {
