@@ -1514,6 +1514,7 @@ public final class OrbitMain {
         orbit.world.maps.MapCatalog catalog = orbit.world.maps.MapCatalog.bundled();
         java.util.Random random = new java.util.Random();
         orbit.bot.nav.Navigator nav = new orbit.bot.nav.Navigator(feed::snapshot, conn::send, catalog, random, System::nanoTime);
+        nav.setMapZones(feed::zonesReady, m -> MapFeatures.shared().zones(m));
         orbit.bot.nav.Traveler traveler = new orbit.bot.nav.Traveler(feed::snapshot, conn::send, nav, catalog, random,
                 System::nanoTime);
         orbit.bot.act.Actions actions = new orbit.bot.act.Actions(feed::snapshot, conn::send, () -> {
@@ -1699,6 +1700,7 @@ public final class OrbitMain {
         java.util.Random random = new java.util.Random();
         orbit.bot.nav.Navigator nav = new orbit.bot.nav.Navigator(feed::snapshot, conn::send,
                 orbit.world.maps.MapCatalog.bundled(), random, System::nanoTime);
+        nav.setMapZones(feed::zonesReady, m -> MapFeatures.shared().zones(m));
         Thread.ofPlatform().name("bot-loop").daemon().start(() -> {
             try {
                 while (feed.snapshot().hero().id() == 0) {
@@ -1770,6 +1772,7 @@ public final class OrbitMain {
         orbit.world.maps.MapCatalog catalog = orbit.world.maps.MapCatalog.bundled();
         java.util.Random random = new java.util.Random();
         orbit.bot.nav.Navigator nav = new orbit.bot.nav.Navigator(feed::snapshot, conn::send, catalog, random, System::nanoTime);
+        nav.setMapZones(feed::zonesReady, m -> MapFeatures.shared().zones(m));
         orbit.bot.nav.Traveler traveler = new orbit.bot.nav.Traveler(feed::snapshot, conn::send, nav, catalog, random,
                 System::nanoTime);
         orbit.bot.act.Actions actions = new orbit.bot.act.Actions(feed::snapshot, conn::send, () -> {

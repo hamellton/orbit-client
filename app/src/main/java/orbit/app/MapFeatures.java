@@ -130,6 +130,23 @@ public final class MapFeatures {
         return List.copyOf(obstacles.getOrDefault(map, Map.of()).values());
     }
 
+    /**
+     * The map's remembered zones as the server's would be, for the navigator before the server has sent them; {@code null}
+     * when the bot has not been on the map (no entry learned yet): then it waits for the server's.
+     */
+    public synchronized List<WorldSnapshot.Zone> zones(int map) {
+        Map<String, Obstacle> os = obstacles.get(map);
+        if (os == null && !stations.containsKey(map)) {
+            return null;
+        }
+        List<WorldSnapshot.Zone> out = new java.util.ArrayList<>();
+        int i = 0;
+        for (Obstacle o : os == null ? List.<Obstacle>of() : os.values()) {
+            out.add(new WorldSnapshot.Zone("known-" + i++, o.type(), o.shape(), o.coords(), o.inverted(), true));
+        }
+        return List.copyOf(out);
+    }
+
     public synchronized List<Station> stations(int map) {
         return List.copyOf(stations.getOrDefault(map, Map.of()).values());
     }

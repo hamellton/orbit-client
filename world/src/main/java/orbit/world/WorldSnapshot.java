@@ -23,6 +23,13 @@ public record WorldSnapshot(long nanos, Hero hero, Map<Integer, Ship> ships, Map
                             Boosters boosters, JumpCpu jumpCpu, BoxCheck boxCheck, Quests quests, Damage damage,
                             Gates gates, Map<String, Map<Integer, String>> slotBars) {
 
+    /** The same snapshot with other zones (the navigator's walls remembered from earlier visits, before the server's). */
+    public WorldSnapshot withZones(Map<String, Zone> other) {
+        return new WorldSnapshot(nanos, hero, ships, collectables, portals, assets, other, group, items, inventory, pet,
+                activatable, jumpingTo, death, slotItems, destroyed, rewards, invitations, contacts, mines, boosters, jumpCpu,
+                boxCheck, quests, damage, gates, slotBars);
+    }
+
     /** Without the slot bars' slots (older callers and tests). */
     public WorldSnapshot(long nanos, Hero hero, Map<Integer, Ship> ships, Map<String, Collectable> collectables,
                          Map<Integer, Portal> portals, Map<Integer, Asset> assets, Map<String, Zone> zones,
