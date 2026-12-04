@@ -670,6 +670,8 @@ SAFETY в нужном кубам объёме → KILL для кубов → 5�
         - Battle Pass «Забрать» (`BattlePassCollectRequest`) — только если пропуск куплен (`purchased`);
         - Galaxy Trek: награды за секторы (`SpaceSearchRequest(3, range)`, `unlock && !received`); поиск (action 1)
           тратит FTL-ключи — никогда (пользователь);
+        - Galaxy Trek, ежедневные миссии: список приходит только на `SpaceSearchRequest(4)`, а мы его не шлём — миссий
+          бот не видит; разбор и план (виды миссий, как их делать) — `docs/GALAXY-TREK.md` (2026-12-04);
         - убывающий квест: «Принять» (`DiminishingQuestAcceptQuestRequest`), если бот его умеет;
         - никогда сам: покупка уровней сезона, перевыбор за уридий, пропуска, обмен ключей Battle Pass (пользователь сам);
         - галочки во вкладке «Квесты» (`season`, `seasonReroll`, `battlepass`, `trek`, `diminishing`, вкл.);
