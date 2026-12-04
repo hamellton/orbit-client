@@ -722,7 +722,7 @@ final class MinimapPanel extends JPanel {
             rows.add(new String[] {orbit.app.I18n.t("ship"), Hud.shipName(hero.shipType().replaceFirst("_design_.*$", ""))});
         }
         String formation = Hud.formation(w.items()).replaceFirst(" \\(.*$", "");
-        rows.add(new String[] {"config", hero.config() + (formation.equals("—") ? "" : " | " + formation)});
+        rows.add(new String[] {orbit.app.I18n.t("config"), hero.config() + (formation.equals("—") ? "" : " | " + formation)});
         if (hero.speed() > 0) {
             rows.add(new String[] {orbit.app.I18n.t("speed"), String.valueOf(hero.speed())});
         }
