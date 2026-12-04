@@ -65,6 +65,46 @@ class PathFinderTest {
     }
 
     @Test
+    void theWayOutOfAnAvoidedZoneNeverCrossesAWall() {
+        // live 2026-12-04 on gb2, 3-BL: the config's avoided zone drawn over both sides of the long wall; from inside it
+        // the nearest free point lay beyond the wall and the ship flew straight through it, at the same spot again
+        WorldSnapshot.Zone wall = zone(MapAddPOICommand.SHAPETYPE_RECTANGLE, false, 6275, 2287, 7275, 2287, 7275, 11060,
+                6275, 11060);
+        PathFinder.Obstacle grown = PathFinder.polygon(wall);
+        // the config's avoided zone of 3-BL as it was drawn (grid of 30): a blob over the wall's left side and beyond
+        orbit.config.BotConfig.ZoneGrid grid = new orbit.config.BotConfig.ZoneGrid(30, List.of(
+                "..............................", "..............................", ".....###......................",
+                "....#####.....................", "...#######....................", "...#######....................",
+                "...########...................", "...########...................", "..#########...................",
+                "..#########...................", "...########...................", "...########...................",
+                "...#######....................", "....######....................", "....#####.....................",
+                ".....###......................", "..............................", ".............................."));
+        List<PathFinder.Obstacle> soft = PathFinder.rects(grid, 21000, 13100);
+        List<PathFinder.Obstacle> all = new ArrayList<>(soft);
+        all.add(grown);
+        PathFinder f = new PathFinder(all, soft, 21000, 13100);
+        f.walls = List.of(grown);
+        List<double[]> path = f.path(6100, 4500, 14000, 3100);
+        assertFalse(path.isEmpty());
+        assertAvoids(path, 6100, 4500, wall);
+        assertTrue(path.getFirst()[0] < 6275, "out on the ship's own side of the wall: " + (int) path.getFirst()[0]);
+        double[] old = f.nearestFree(6100, 4500);
+        assertTrue(old[0] > 7275, "the plain nearest free point lies beyond the wall: " + (int) old[0]);
+    }
+
+    @Test
+    void aBentWallGrowsOnEverySide() {
+        // a long L-shaped wall: its centre lies off the wall, so pushing corners away from it slid the thin arm
+        WorldSnapshot.Zone bent = zone(MapAddPOICommand.SHAPETYPE_POLYGON, false, 1000, 1000, 9000, 1000, 9000, 1300,
+                1300, 1300, 1300, 9000, 1000, 9000);
+        PathFinder.Obstacle o = PathFinder.polygon(bent);
+        for (int[] p : new int[][] {{5000, 1000 - 40}, {5000, 1300 + 40}, {1000 - 40, 5000}, {1300 + 40, 5000},
+                {1150, 1150}, {8000, 1150}, {1150, 8000}}) {
+            assertTrue(o.contains(p[0], p[1]), "inside the margin at " + p[0] + "," + p[1]);
+        }
+    }
+
+    @Test
     void goesAroundACircle() {
         WorldSnapshot.Zone c = zone(MapAddPOICommand.SHAPETYPE_CIRCLE, false, 10000, 6000, 1500);
         PathFinder f = finder(c);
