@@ -7,7 +7,7 @@ import javax.swing.JLabel;
 import javax.swing.JSpinner;
 import orbit.config.BotConfig;
 
-/** The Safety section: repair thresholds, healing, deaths. */
+/** The Safety section: repair thresholds, healing, deaths; simple on top, the rest under «Тонкая настройка». */
 final class SafetySection implements Section {
 
     private static final String[] REVIVE = {"BASE", "PORTAL", "SPOT"};
@@ -40,23 +40,28 @@ final class SafetySection implements Section {
     private final JSpinner fleeRemember = Form.number(5, 3_600, 5);
     private final JCheckBox fleeJump = new JCheckBox("Прыгать, если догоняют или бьют у портала");
     private final JSpinner fleeWait = Form.number(0, 3_600, 10);
-    private final JCheckBox avoid = new JCheckBox("Обходить тех, кто стрелял или убил (за сессию)");
+    private final JCheckBox avoid = new JCheckBox("Обходить тех, кто стрелял или убил (за сессию), дальше чем");
     private final JSpinner avoidRadius = Form.number(500, 10_000, 100);
     private final JCheckBox stations = new JCheckBox("Держаться дальше от чужих станций кланов, на");
     private final JSpinner stationRadius = Form.number(500, 5_000, 100);
+    private final TwoLevel levels;
     private final JComponent view;
 
     SafetySection() {
         maxDeathsPerPlayer.setToolTipText("Сколько раз один игрок может уничтожить корабль за запуск, потом бот "
-                + "останавливается; 0 — без лимита. Как maxDeathsPerPlayer в the reference bot");
+                + "останавливается; 0 — без лимита");
         honorBreak.setToolTipText("Игра написала минус честь за убийство — бот выходит из игры на столько минут, потом"
-                + " заходит снова; 0 — не выходить. В the reference bot за это бот останавливается совсем");
+                + " заходит снова; 0 — не выходить");
         stations.addActionListener(e -> stationRadius.setEnabled(stations.isSelected()));
-        view = new Form()
-                .section("Ремонт")
+        Form top = new Form()
                 .row("На ремонт при HP ниже, %", repairMin)
                 .row("Ремонт до HP, %", repairMax)
-                .row("Без целей — при HP ниже, %", repairNoNpc)
+                .row("Возрождение", revive)
+                .row("Стоп после смертей (0 — без лимита)", maxDeaths)
+                .row("От кого убегать", fleeMode);
+        Form fine = new Form()
+                .section("Ремонт")
+                .row("Без целей — на ремонт при HP ниже, %", repairNoNpc)
                 .row("Ждать щит до, %", repairShield)
                 .row("Конфиг при ремонте", repairMode.view())
                 .row("", escape.view())
@@ -68,7 +73,6 @@ final class SafetySection implements Section {
                 .row("", healPod.view())
                 .note("Жмёт то, что есть на корабле; вне боя — и ремробот.")
                 .section("Бегство от игроков")
-                .row("От кого убегать", fleeMode)
                 .row("Список", PlayerPicker.withButton(fleePlayers))
                 .row("Не убегать от", PlayerPicker.withButton(fleeNever))
                 .note("Ник или [TAG], по строке или через запятую. Группа и союзники — не враги.")
@@ -77,25 +81,22 @@ final class SafetySection implements Section {
                 .row("", fleeJump)
                 .row("После прыжка ждать, с", fleeWait)
                 .note("Летит к порталу, куда успеет первым, потом возвращается.")
-                .row("", avoid)
-                .row("Держаться от них дальше, чем", avoidRadius)
-                .note("Не убегает на портал: работает дальше, но на другом краю карты. Работает и при «Не убегать».")
+                .row("", Form.inline(avoid, avoidRadius))
+                .note("Не убегает на портал: работает дальше, но на другом краю карты. Работает и при «Не убегать»."
+                        + " Выключено — бьёт свою цель, а от остальных только кружит в стороне.")
                 .row("", Form.inline(stations, stationRadius))
                 .note("Станции чужих компаний стреляют (Blacklight): цели и ящики под ними не берёт, облетает.")
-                .note("Выключено — как в the reference bot: бьёт свою цель, а от остальных только кружит в стороне.")
                 .section("Гибель")
-                .row("Стоп после смертей", maxDeaths)
-                .row("…из них от одного игрока", maxDeathsPerPlayer)
+                .row("…из них от одного игрока (0 — без лимита)", maxDeathsPerPlayer)
                 .row("Минус честь — перерыв, мин (0 — нет)", honorBreak)
-                .note("0 — без ограничения.")
-                .row("Возрождение", revive)
-                .note("Любой ценой; не хватит средств — на базе.")
+                .note("Возрождение — любой ценой; не хватит средств — на базе.")
                 .row("Платно подряд, раз", paidRevives)
                 .row("«Подряд» — убит за, мин", paidMinutes)
                 .note("Потом раз на базе, счёт заново. 0 — без лимита.")
                 .row("Ждать до возрождения, с", waitBefore)
-                .row("Ждать после возрождения, с", waitAfter)
-                .build(true);
+                .row("Ждать после возрождения, с", waitAfter);
+        levels = new TwoLevel(top, fine);
+        view = levels.view();
     }
 
     @Override

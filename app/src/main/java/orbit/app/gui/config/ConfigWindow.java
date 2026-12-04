@@ -136,7 +136,7 @@ public final class ConfigWindow {
         buttons.add(button("Новая папка", this::createFolder));
         buttons.add(button("Переименовать", this::rename));
         buttons.add(button("Удалить", this::delete));
-        buttons.add(button("Импорт the reference bot…", this::importDarkBot));
+        buttons.add(button("Импорт профилей (.json)…", this::importDarkBot));
         JPanel left = new JPanel(new BorderLayout(0, 8));
         left.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 0));
         left.add(new JLabel("Конфиги"), BorderLayout.NORTH);
@@ -907,7 +907,7 @@ public final class ConfigWindow {
         }
         JFileChooser ch = new JFileChooser();
         ch.setFileSelectionMode(JFileChooser.FILES_AND_DIRECTORIES);
-        ch.setDialogTitle("Папка the reference bot или файл профиля (.json)");
+        ch.setDialogTitle("Папка с профилями или файл профиля (.json)");
         if (ch.showOpenDialog(frame) != JFileChooser.APPROVE_OPTION) {
             return;
         }
@@ -917,7 +917,7 @@ public final class ConfigWindow {
         try {
             List<Path> files = java.nio.file.Files.isDirectory(source) ? DarkBotImport.profiles(source) : List.of(source);
             if (files.isEmpty()) {
-                JOptionPane.showMessageDialog(frame, "Профилей нет: выберите папку the reference bot или configs");
+                JOptionPane.showMessageDialog(frame, "Профилей нет: выберите папку с профилями или configs");
                 return;
             }
             Boolean overwrite = null;
@@ -946,6 +946,6 @@ public final class ConfigWindow {
         reloadList(last);
         javax.swing.JTextArea text = new javax.swing.JTextArea(report.toString(), 20, 80);
         text.setEditable(false);
-        JOptionPane.showMessageDialog(frame, new JScrollPane(text), "Импорт из the reference bot", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(frame, new JScrollPane(text), "Импорт профилей", JOptionPane.INFORMATION_MESSAGE);
     }
 }

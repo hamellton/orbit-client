@@ -56,7 +56,7 @@ final class PetSection implements Section {
         combo.addActionListener(e -> sync());
         kamikaze.addActionListener(e -> sync());
         kamikazeNpcs.setToolTipText("0 — не считать NPC; удобно во вратах");
-        buyFuel.setToolTipText("Клавиша игры «купить топливо»; цену игра берёт сама. Как buyFuel в the reference bot");
+        buyFuel.setToolTipText("Клавиша игры «купить топливо»; цену игра берёт сама");
         combo.setToolTipText("Сервер чинит, только если по кораблю ~11 с не стреляли; потом бот вернёт режим");
         view = new Form()
                 .section("Питомец")
@@ -67,8 +67,8 @@ final class PetSection implements Section {
                 .row("", buyFuel)
                 .row("", Form.inline(combo, comboBelow, new javax.swing.JLabel("%")))
                 .row("", Form.inline(hpLink, hpLinkBelow, new javax.swing.JLabel("%")))
-                .note("HP Link как в the reference bot: идущий не прерывается, на перезарядке не просится; сначала чинится питомец,"
-                        + " если у него меньше 97,5 % HP. Флаг HP_LINK у NPC просит его и без порога.")
+                .note("HP Link: идущий не прерывается, на перезарядке не просится; сначала чинится питомец,"
+                        + " если у него меньше 97,5 % HP. Галочка HP Link в строке NPC просит его и без порога.")
                 .note("Комбо-ремонт — когда по кораблю ~11 с не стреляли.")
                 .section("Камикадзе")
                 .row("", kamikaze)

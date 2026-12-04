@@ -133,7 +133,7 @@ public final class ConfigCheck {
         if (m == null || !m.path("trainMode").asBoolean(false)) {
             return;
         }
-        String fix = " (как надо — кнопка «Поставить как в the reference bot» во вкладке «Бегемот»)";
+        String fix = " (проверенные значения — во вкладке «Бегемот», тонкая настройка, «Бой»)";
         int limit = m.path("trainEnemyLimit").asInt(BehemothProven.TRAIN_LIMIT);
         if (limit == 0) {
             out.add(warning("бегемот среди поезда: от толпы не уходит — при 13–15 врагах смерть без награды" + fix));

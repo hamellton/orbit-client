@@ -90,7 +90,7 @@ final class GeneralSection implements Section {
             case BEHEMOTH -> "Mindfire Behemoth на BL-картах. Настройки — раздел «Бегемот».";
             case LOW -> "Групповые врата LoW своими аккаунтами. Настройки — раздел «LoW».";
             case MIMESIS -> "Эскорт EM Freighter, между рейсами фарм ключей на рабочей карте. Настройки — раздел «Мимесис».";
-            case UNSUPPORTED -> "Модуль из the reference bot, которого в программе нет — выберите другой.";
+            case UNSUPPORTED -> "Модуль из импортированного профиля, которого в программе нет — выберите другой.";
         };
     }
 

@@ -160,7 +160,7 @@ public final class Safety {
             oneWayTold = false;
             ctx.stats().repairs.incrementAndGet();
             repairMap = h.mapId();
-            log.info("HP {}% — во вратах: чинюсь, кружа вокруг цели на 2000 (как the reference plugin)", pct(hp));
+            log.info("HP {}% — во вратах: чинюсь, кружа вокруг цели на 2000", pct(hp));
         }
         if (!repairing) {
             double limit = attacked || fighting ? s.repairHpMin() : s.repairHpNoNpc();
@@ -262,7 +262,7 @@ public final class Safety {
                 jumpAt = now + ctx.react(200, 700);
             } else if (now >= jumpAt) {
                 log.warn("На портале под огнём, HP {}% — прыгаю на {}{}", pct(hp), portal.toName(),
-                        bl ? " и сразу обратно (как the reference bot)" : "");
+                        bl ? " и сразу обратно" : "");
                 ctx.actions().jump();
                 jumpedAt = now;
                 jumpAt = 0;
@@ -369,7 +369,7 @@ public final class Safety {
             return true;
         }
         if (now - jumpedAt > BL_BACK_NS) {
-            log.info("Прыгаю обратно на {} — ремонт у портала там (как the reference bot)", back.toName());
+            log.info("Прыгаю обратно на {} — ремонт у портала там", back.toName());
             ctx.actions().jump();
             jumpedAt = now;
             jumpedFrom = h.mapId();
