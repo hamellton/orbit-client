@@ -3574,5 +3574,10 @@
  "#from-": "з",
  "#to-": "на",
  "#in-": "на",
- "#at-": "на"
+ "#at-": "на",
+ "seprom": "сепром",
+ "xenomit": "ксеноміт",
+ "Read timed out": "Read timed out",
+ "Connect timed out": "Connect timed out",
+ "connect timed out": "connect timed out"
 }
