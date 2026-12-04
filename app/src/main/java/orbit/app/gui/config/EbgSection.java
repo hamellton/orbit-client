@@ -13,9 +13,10 @@ import javax.swing.JTextField;
 import orbit.config.BotConfig;
 
 /**
- * The Eternal Gate section (EBG, docs/EBG.md; everything through the config, plain enough that nobody gets lost):
- * on or off, how many runs, the CPU and its craft, what then, the lasers enriched before a run, the brake,
- * the Uber Kristallons, the boosters and the abilities. Writes {@code modules.gate.eternal} and the gate list.
+ * The Eternal Gate section (EBG, docs/EBG.md). Two levels (user's choice 2026-12-04): on top on or off, how many runs,
+ * the map, the wave to stop on, the CPU craft and what then; under «Тонкая настройка» (closed at first) the CPU stock, the
+ * lasers enriched before a run, the Uber Kristallons, the boosters and the abilities. Writes {@code modules.gate.eternal}
+ * and the gate list, the keys as before.
  */
 final class EbgSection implements Section {
 
@@ -33,7 +34,7 @@ final class EbgSection implements Section {
     private final JCheckBox on = new JCheckBox("Проходить Вечные врата (EBG)");
     private final JSpinner runs = Form.number(0, 10_000, 1);
     private final JComboBox<String> map = new JComboBox<>(MAPS);
-    private final JCheckBox craft = new JCheckBox("Крафтить CPU в сборке, если они кончились (пока хватает ресурсов)");
+    private final JCheckBox craft = new JCheckBox("Крафтить CPU, когда кончились (пока хватает ресурсов)");
     private final JSpinner craftKeep = Form.number(1, 50, 1);
     private final JComboBox<String> whenOut = new JComboBox<>(OUT);
     private final JSpinner lasersMin = Form.number(0, 100_000_000, 10_000);
@@ -54,33 +55,36 @@ final class EbgSection implements Section {
     private final JSpinner leechWave = Form.number(1, 999, 1);
     private final JComponent view;
 
+    private final javax.swing.JButton fineToggle = new javax.swing.JButton();
+    private final JComponent fine;
+
     EbgSection() {
-        Form f = new Form()
+        craft.addActionListener(e -> craftKeep.setEnabled(craft.isSelected()));
+        JComponent top = new Form()
                 .section("Вечные врата Блэклайт")
                 .row("", on)
-                .note("Работает с модулем «Галактические врата» (выбирается в шапке). Вход: на BL-карте бот использует CPU,"
-                        + " открывается портал, бот прыгает. Жизнь одна: смерть — забег окончен, следующий снова с 1-й"
-                        + " волны. Бьёт всех NPC, кроме Abide I и Steadfast III на волне босса, как DarkBot: волна не"
-                        + " кончится, пока живы её NPC.")
-                .row("Сколько забегов сделать (0 — без конца)", runs)
+                .note("Работает с модулем «Галактические врата» (выбирается в шапке). На BL-карте бот использует CPU,"
+                        + " прыгает в портал и бьёт волны. Жизнь одна: погиб — забег окончен, следующий снова с 1-й волны.")
+                .row("Сколько забегов (0 — без конца)", runs)
                 .row("BL-карта для входа", map)
-                .section("CPU")
+                .row("Закончить забег на волне (0 — нет)", Form.inline(brakeWave, brakeAction))
                 .row("", craft)
+                .row("CPU нет и скрафтить не из чего", whenOut)
+                .row("", fineToggle)
+                .build(false);
+        Form f = new Form()
+                .section("CPU")
                 .row("Держать CPU не меньше", craftKeep)
-                .row("Когда CPU нет и скрафтить не из чего", whenOut)
                 .section("Лазеры перед забегом")
                 .row("Не входить, пока на лазерах меньше, выстрелов (0 — не проверять)", lasersMin)
                 .row("Ждать обогащения не дольше, мин", lasersWait)
                 .row("", lasersGo)
-                .note("Обогащает вкладка «Обогащение» (из трюма, со Скайлаба или пересадкой на корабль для Скайлаба)."
-                        + " Здесь только порог: бот ждёт, пока лазеры наберут нужное, и только потом летит в портал.")
-                .section("Тормоз — закончить забег на волне")
-                .row("Волна (0 — не заканчивать)", brakeWave)
-                .row("Как закончить", brakeAction)
-                .note("Дальше волны идут всё сильнее. Самоубийство — корабль перестаёт стрелять, подлетает к NPC и"
-                        + " ждёт гибели (ремонт на базе бесплатный). Выход — между волнами в портал домой.")
+                .note("Обогащает вкладка «Обогащение». Здесь только порог: бот ждёт, пока лазеры наберут нужное, и"
+                        + " только потом летит в портал.")
                 .section("Бой")
                 .row("", split)
+                .note("Бот бьёт всех NPC, кроме Abide I и Steadfast III на волне босса: волна не кончится, пока живы её"
+                        + " NPC. Как кружить (преследовать, не пускать в угол, тянуть к центру) — вкладка «Врата».")
                 .section("Бустеры (меньше число — важнее, 0–10)")
                 .row("", boostAuto);
         for (int i = 0; i < BOOSTERS.size(); i++) {
@@ -93,7 +97,36 @@ final class EbgSection implements Section {
                 .row("", Form.inline(ability, abilityNpcs))
                 .row("", Form.inline(leech, new JLabel("с волны"), leechWave))
                 .note("Порог HP для ISH — на вкладке «Атака». По умолчанию тяжёлые: " + HARD_NPCS + ".");
-        view = f.build(true);
+        brakeWave.setToolTipText("Дальше волны идут всё сильнее: на этой волне забег заканчивается");
+        brakeAction.setToolTipText("Самоубийство — корабль перестаёт стрелять, подлетает к NPC и ждёт гибели (ремонт на базе"
+                + " бесплатный). Выход — между волнами в портал домой");
+        fine = f.build(false);
+        fineToggle.setBorderPainted(false);
+        fineToggle.setContentAreaFilled(false);
+        fineToggle.setForeground(new java.awt.Color(0x3A7BD5));
+        fineToggle.setFont(fineToggle.getFont().deriveFont(java.awt.Font.BOLD));
+        fineToggle.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        fineToggle.addActionListener(e -> showFine(!fine.isVisible()));
+        javax.swing.JPanel all = new javax.swing.JPanel();
+        all.setLayout(new javax.swing.BoxLayout(all, javax.swing.BoxLayout.Y_AXIS));
+        top.setAlignmentX(0);
+        fine.setAlignmentX(0);
+        all.add(top);
+        all.add(fine);
+        showFine(false);
+        javax.swing.JPanel north = new javax.swing.JPanel(new java.awt.BorderLayout());
+        north.add(all, java.awt.BorderLayout.NORTH);
+        view = Fit.of(north);
+    }
+
+    /** Opens or closes the fine settings. */
+    void showFine(boolean open) {
+        fine.setVisible(open);
+        fineToggle.setText((open ? "▾ " : "▸ ") + "Тонкая настройка — все параметры" + (open ? " (свернуть)" : ""));
+        if (fine.getParent() != null) {
+            fine.getParent().revalidate();
+            fine.getParent().repaint();
+        }
     }
 
     @Override
@@ -162,6 +195,7 @@ final class EbgSection implements Section {
         abilityNpcs.setText(npcs(e.path("ability")));
         leech.setSelected(b(e.path("leech"), "on", false));
         Form.set(leechWave, e.path("leech").path("fromWave").asInt(123));
+        craftKeep.setEnabled(craft.isSelected());
     }
 
     private static void npcs(ObjectNode n, boolean on, String text) {
