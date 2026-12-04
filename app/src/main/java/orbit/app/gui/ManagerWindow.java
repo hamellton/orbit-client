@@ -69,11 +69,11 @@ public final class ManagerWindow {
     private final javax.swing.JTextField search = new javax.swing.JTextField(16);
     private final javax.swing.JComboBox<String> groupFilter = new javax.swing.JComboBox<>();
     private final javax.swing.JComboBox<String> stateFilter = new javax.swing.JComboBox<>(
-            new String[] {"Все", "Запущенные", "Остановленные", "С проблемами"});
+            new String[] {orbit.app.I18n.t("Все"), orbit.app.I18n.t("Запущенные"), orbit.app.I18n.t("Остановленные"), orbit.app.I18n.t("С проблемами")});
     private final javax.swing.JComboBox<String> serverFilter = new javax.swing.JComboBox<>();
     private final javax.swing.JComboBox<String> moduleFilter = new javax.swing.JComboBox<>();
-    static final String ANY = "Все";
-    static final String NO_GROUP = "Без группы";
+    static final String ANY = orbit.app.I18n.t("Все");
+    static final String NO_GROUP = orbit.app.I18n.t("Без группы");
     /** The config → module names, read again every half minute (the list refreshes each second). */
     private final Map<String, String> moduleOf = new java.util.HashMap<>();
     private long modulesAt;
@@ -91,7 +91,7 @@ public final class ManagerWindow {
         pane.putClientProperty("JTabbedPane.tabType", "card");
         pane.putClientProperty("JTabbedPane.scrollButtonsPolicy", "asNeeded");
         pane.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
-        pane.addTab("Аккаунты", accountsPage());
+        pane.addTab(orbit.app.I18n.t("Аккаунты"), accountsPage());
         grouped = new GroupedTabs(pane, 1, groups, true);
         grouped.groupActions = (g, start) -> {
             if (start) {
@@ -178,7 +178,7 @@ public final class ManagerWindow {
             }
             String why = startOne(n, delay, false);
             org.slf4j.LoggerFactory.getLogger(ManagerWindow.class).info("Запуск при старте: «{}» через {} с — {}", n,
-                    delay / 1000, why == null ? "запущен" : why);
+                    delay / 1000, why == null ? orbit.app.I18n.t("запущен") : why);
             if (why == null) {
                 delay += 15_000 + random.nextInt(30_000);
             }
@@ -231,7 +231,7 @@ public final class ManagerWindow {
             table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
         }
         table.getColumnModel().getColumn(0).setMaxWidth(36);
-        table.getTableHeader().setToolTipText("Отмеченные запускает «Запустить отмеченные»; щелчок по ✓ — отметить все или снять");
+        table.getTableHeader().setToolTipText(orbit.app.I18n.t("Отмеченные запускает «Запустить отмеченные»; щелчок по ✓ — отметить все или снять"));
         table.getTableHeader().addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
@@ -261,34 +261,45 @@ public final class ManagerWindow {
         JLabel brand = AppIcon.brand();
         if (brand != null) {
             bar.add(brand);
-            bar.add(gap());
         }
-        bar.add(button("Добавить…", this::add, "Новый аккаунт"));
-        bar.add(button("Изменить…", this::edit, "Настройки выбранного аккаунта"));
-        bar.add(button("Удалить", this::remove, "Удалить аккаунт с логином и паролем"));
+        // the window's language (user's choice 2026-12-04): remembered on this machine, taken at the next start
+        javax.swing.JComboBox<orbit.app.I18n.Lang> lang = new javax.swing.JComboBox<>(orbit.app.I18n.Lang.values());
+        lang.setSelectedItem(orbit.app.I18n.chosen());
+        lang.setToolTipText("Language · Мова · Язык");
+        lang.addActionListener(e -> {
+            if (lang.getSelectedItem() instanceof orbit.app.I18n.Lang l && l != orbit.app.I18n.chosen()) {
+                orbit.app.I18n.choose(l);
+                JOptionPane.showMessageDialog(frame, l.restartNote(), l.label, JOptionPane.INFORMATION_MESSAGE);
+            }
+        });
+        bar.add(lang);
         bar.add(gap());
-        bar.add(button("Проверить прокси", this::checkProxy, "Связь с сайтом и внешний IP, без входа"));
+        bar.add(button(orbit.app.I18n.t("Добавить…"), this::add, orbit.app.I18n.t("Новый аккаунт")));
+        bar.add(button(orbit.app.I18n.t("Изменить…"), this::edit, orbit.app.I18n.t("Настройки выбранного аккаунта")));
+        bar.add(button(orbit.app.I18n.t("Удалить"), this::remove, orbit.app.I18n.t("Удалить аккаунт с логином и паролем")));
         bar.add(gap());
-        JButton start = button("Запустить", this::start, "Войти и работать по конфигу");
+        bar.add(button(orbit.app.I18n.t("Проверить прокси"), this::checkProxy, orbit.app.I18n.t("Связь с сайтом и внешний IP, без входа")));
+        bar.add(gap());
+        JButton start = button(orbit.app.I18n.t("Запустить"), this::start, orbit.app.I18n.t("Войти и работать по конфигу"));
         start.setBackground(new Color(0x0e4a66));
         bar.add(start);
-        bar.add(button("Остановить", this::stop, "Выйти у портала или базы, или закрыть сразу"));
-        bar.add(button("Запустить отмеченные", this::startAll, "Аккаунты с галочкой, входы с паузой 15–45 с"));
-        bar.add(button("Остановить все", this::stopAll, "Выйти у портала или базы, или закрыть сразу"));
+        bar.add(button(orbit.app.I18n.t("Остановить"), this::stop, orbit.app.I18n.t("Выйти у портала или базы, или закрыть сразу")));
+        bar.add(button(orbit.app.I18n.t("Запустить отмеченные"), this::startAll, orbit.app.I18n.t("Аккаунты с галочкой, входы с паузой 15–45 с")));
+        bar.add(button(orbit.app.I18n.t("Остановить все"), this::stopAll, orbit.app.I18n.t("Выйти у портала или базы, или закрыть сразу")));
         bar.add(gap());
-        bar.add(button("Группа…", this::assignGroup, "Группа выбранного аккаунта и отдельная вкладка"));
-        bar.add(button("Запустить группу", this::startGroup, "Аккаунты группы, выбранной в фильтре «Группа»"));
-        bar.add(button("Остановить группу", this::stopGroup, "Аккаунты группы, выбранной в фильтре «Группа»"));
-        JButton sets = new JButton("Наборы ▾");
-        sets.setToolTipText("Сохранённые наборы аккаунтов с конфигом — запуск одним щелчком");
+        bar.add(button(orbit.app.I18n.t("Группа…"), this::assignGroup, orbit.app.I18n.t("Группа выбранного аккаунта и отдельная вкладка")));
+        bar.add(button(orbit.app.I18n.t("Запустить группу"), this::startGroup, orbit.app.I18n.t("Аккаунты группы, выбранной в фильтре «Группа»")));
+        bar.add(button(orbit.app.I18n.t("Остановить группу"), this::stopGroup, orbit.app.I18n.t("Аккаунты группы, выбранной в фильтре «Группа»")));
+        JButton sets = new JButton(orbit.app.I18n.t("Наборы ▾"));
+        sets.setToolTipText(orbit.app.I18n.t("Сохранённые наборы аккаунтов с конфигом — запуск одним щелчком"));
         sets.addActionListener(e -> presetsMenu().show(sets, 0, sets.getHeight()));
         bar.add(sets);
         bar.add(gap());
-        bar.add(button("Конфиги…", () -> orbit.app.gui.config.ConfigWindow.open(
+        bar.add(button(orbit.app.I18n.t("Конфиги…"), () -> orbit.app.gui.config.ConfigWindow.open(
                 orbit.config.ConfigStore.openDefault(), AccountSettings.DEFAULT_FILE, null),
-                "Конфиги и расписание"));
-        bar.add(button("Группа LoW…", () -> LowGroupDialog.show(frame, new ArrayList<>(vault.accounts().keySet()),
-                selected()), "Лидер LoW и аккаунты-помощники, которых он запускает сам"));
+                orbit.app.I18n.t("Конфиги и расписание")));
+        bar.add(button(orbit.app.I18n.t("Группа LoW…"), () -> LowGroupDialog.show(frame, new ArrayList<>(vault.accounts().keySet()),
+                selected()), orbit.app.I18n.t("Лидер LoW и аккаунты-помощники, которых он запускает сам")));
 
         hint.setForeground(Hud.DIM);
         hint.setBorder(BorderFactory.createEmptyBorder(6, 10, 8, 10));
@@ -298,7 +309,7 @@ public final class ManagerWindow {
         JPanel filters = new JPanel(new WrapLayout(FlowLayout.LEFT, 8, 4));
         filters.setBackground(Theme.SURFACE);
         filters.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
-        search.putClientProperty("JTextField.placeholderText", "поиск: имя, сервер, конфиг, цель");
+        search.putClientProperty("JTextField.placeholderText", orbit.app.I18n.t("поиск: имя, сервер, конфиг, цель"));
         search.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             @Override
             public void insertUpdate(javax.swing.event.DocumentEvent e) {
@@ -316,10 +327,10 @@ public final class ManagerWindow {
             }
         });
         filters.add(search);
-        filters.add(filterGroup("Группа", groupFilter));
-        filters.add(filterGroup("Показать", stateFilter));
-        filters.add(filterGroup("Сервер", serverFilter));
-        filters.add(filterGroup("Модуль", moduleFilter));
+        filters.add(filterGroup(orbit.app.I18n.t("Группа"), groupFilter));
+        filters.add(filterGroup(orbit.app.I18n.t("Показать"), stateFilter));
+        filters.add(filterGroup(orbit.app.I18n.t("Сервер"), serverFilter));
+        filters.add(filterGroup(orbit.app.I18n.t("Модуль"), moduleFilter));
         for (var c : List.of(groupFilter, stateFilter, serverFilter, moduleFilter)) {
             c.addActionListener(e -> sorter.sort());
         }
@@ -363,7 +374,7 @@ public final class ManagerWindow {
     private String needSelected() {
         String n = selected();
         if (n == null) {
-            JOptionPane.showMessageDialog(frame, "Выберите аккаунт", "Аккаунты", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("Выберите аккаунт"), orbit.app.I18n.t("Аккаунты"), JOptionPane.INFORMATION_MESSAGE);
         }
         return n;
     }
@@ -391,10 +402,10 @@ public final class ManagerWindow {
             return;
         }
         if (account(n).phase() != ManagedAccount.Phase.STOPPED) {
-            JOptionPane.showMessageDialog(frame, "Сначала остановите «" + n + "»", "Аккаунты", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("Сначала остановите «") + n + "»", orbit.app.I18n.t("Аккаунты"), JOptionPane.WARNING_MESSAGE);
             return;
         }
-        if (JOptionPane.showConfirmDialog(frame, "<html>Удалить «" + n + "»?<br>Логин, пароль, прокси и расписание удалятся.</html>", "Удалить", JOptionPane.OK_CANCEL_OPTION,
+        if (JOptionPane.showConfirmDialog(frame, orbit.app.I18n.t("<html>Удалить «") + n + orbit.app.I18n.t("»?<br>Логин, пароль, прокси и расписание удалятся.</html>"), orbit.app.I18n.t("Удалить"), JOptionPane.OK_CANCEL_OPTION,
                 JOptionPane.WARNING_MESSAGE) != JOptionPane.OK_OPTION) {
             return;
         }
@@ -405,7 +416,7 @@ public final class ManagerWindow {
             AccountSettings.load(file).with(n, null).save(file);
             orbit.app.IpHistory.shared().remove(n);
         } catch (VaultException | java.io.IOException e) {
-            JOptionPane.showMessageDialog(frame, "Не удалось: " + e.getMessage(), "Аккаунты", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("Не удалось: ") + e.getMessage(), orbit.app.I18n.t("Аккаунты"), JOptionPane.ERROR_MESSAGE);
         }
         dropAccount(n);
         groups.forget(n);
@@ -423,15 +434,15 @@ public final class ManagerWindow {
         try {
             spec = a.proxySpec();
         } catch (IllegalArgumentException e) {
-            JOptionPane.showMessageDialog(frame, "Неверный прокси: " + e.getMessage(), n, JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("Неверный прокси: ") + e.getMessage(), n, JOptionPane.WARNING_MESSAGE);
             return;
         }
         if (spec.direct()) {
-            JOptionPane.showMessageDialog(frame, "Без прокси — напрямую", n,
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("Без прокси — напрямую"), n,
                     JOptionPane.INFORMATION_MESSAGE);
             return;
         }
-        hint.setText("Проверяю прокси…");
+        hint.setText(orbit.app.I18n.t("Проверяю прокси…"));
         new SwingWorker<String, Void>() {
             private boolean good;
 
@@ -442,7 +453,7 @@ public final class ManagerWindow {
                     String text = c.describe();
                     String before = orbit.app.IpHistory.shared().record(n, c.ip(), c.country());
                     if (before != null) {
-                        text += ". Страна сменилась: в прошлый раз была " + before + ".";
+                        text += orbit.app.I18n.t(". Страна сменилась: в прошлый раз была ") + before + ".";
                     }
                     good = true;
                     return text;
@@ -460,7 +471,7 @@ public final class ManagerWindow {
                 } catch (Exception e) {
                     text = String.valueOf(e.getMessage());
                 }
-                JOptionPane.showMessageDialog(frame, Theme.wrapped(text, 420), "Прокси «" + n + "»",
+                JOptionPane.showMessageDialog(frame, Theme.wrapped(text, 420), orbit.app.I18n.t("Прокси «") + n + "»",
                         good ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
             }
         }.execute();
@@ -477,20 +488,20 @@ public final class ManagerWindow {
     String startOne(String n, long delayMs, boolean tell) {
         ManagedAccount a = account(n);
         if (a.heldBy() != null) {
-            String why = "Занят: помощник LoW для «" + a.heldBy() + "». Он остановится вместе с лидером.";
+            String why = orbit.app.I18n.t("Занят: помощник LoW для «") + a.heldBy() + orbit.app.I18n.t("». Он остановится вместе с лидером.");
             if (tell) {
-                JOptionPane.showMessageDialog(frame, Theme.wrapped(why, 420), "«" + n + "» уже в работе",
+                JOptionPane.showMessageDialog(frame, Theme.wrapped(why, 420), "«" + n + orbit.app.I18n.t("» уже в работе"),
                         JOptionPane.INFORMATION_MESSAGE);
             }
             return why;
         }
         if (a.phase() != ManagedAccount.Phase.STOPPED) {
-            return "Уже запущен";
+            return orbit.app.I18n.t("Уже запущен");
         }
         String why = a.start(delayMs);
         if (why != null) {
             if (tell) {
-                JOptionPane.showMessageDialog(frame, Theme.wrapped(why, 420), "«" + n + "» не запущен",
+                JOptionPane.showMessageDialog(frame, Theme.wrapped(why, 420), "«" + n + orbit.app.I18n.t("» не запущен"),
                         JOptionPane.WARNING_MESSAGE);
             }
             return why;
@@ -509,12 +520,12 @@ public final class ManagerWindow {
         }
         ManagedAccount a = account(n);
         if (a.phase() == ManagedAccount.Phase.STOPPING) {
-            if (JOptionPane.showConfirmDialog(frame, "«" + n + "» выходит у портала или базы. Закрыть сразу?",
-                    "Остановить", JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE) == JOptionPane.OK_OPTION) {
+            if (JOptionPane.showConfirmDialog(frame, "«" + n + orbit.app.I18n.t("» выходит у портала или базы. Закрыть сразу?"),
+                    orbit.app.I18n.t("Остановить"), JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE) == JOptionPane.OK_OPTION) {
                 a.stopNow();
             }
         } else {
-            StopDialog.stop(frame, "Остановить «" + n + "»", List.of(a), "");
+            StopDialog.stop(frame, orbit.app.I18n.t("Остановить «") + n + "»", List.of(a), "");
         }
         refresh();
     }
@@ -522,8 +533,8 @@ public final class ManagerWindow {
     void startAll() {
         List<String> picked = model.names.stream().filter(model::picked).toList();
         if (picked.isEmpty()) {
-            JOptionPane.showMessageDialog(frame, "Ни один аккаунт не отмечен — поставьте галочки в первом столбце.",
-                    "Запустить отмеченные", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("Ни один аккаунт не отмечен — поставьте галочки в первом столбце."),
+                    orbit.app.I18n.t("Запустить отмеченные"), JOptionPane.INFORMATION_MESSAGE);
             return;
         }
         startEach(picked);
@@ -549,8 +560,8 @@ public final class ManagerWindow {
             }
         }
         if (!failed.isEmpty()) {
-            JOptionPane.showMessageDialog(frame, "Запущено: " + started + ". Не запущены:\n" + String.join("\n", failed),
-                    "Запустить отмеченные", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("Запущено: ") + started + orbit.app.I18n.t(". Не запущены:\n") + String.join("\n", failed),
+                    orbit.app.I18n.t("Запустить отмеченные"), JOptionPane.WARNING_MESSAGE);
         }
     }
 
@@ -588,7 +599,7 @@ public final class ManagerWindow {
     }
 
     private void stopAll() {
-        StopDialog.stop(frame, "Остановить все", List.copyOf(managed.values()), "");
+        StopDialog.stop(frame, orbit.app.I18n.t("Остановить все"), List.copyOf(managed.values()), "");
         refresh();
     }
 
@@ -628,7 +639,7 @@ public final class ManagerWindow {
         }
         ManagedAccount a = account(name);
         if (a.phase() == ManagedAccount.Phase.RUNNING
-                && !StopDialog.stop(frame, "Закрыть вкладку", List.of(a), "и закрыть вкладку")) {
+                && !StopDialog.stop(frame, orbit.app.I18n.t("Закрыть вкладку"), List.of(a), orbit.app.I18n.t("и закрыть вкладку"))) {
             return; // in game and cancelled; not in game: stopped at once without a question
         }
         dropAccount(name);
@@ -642,7 +653,7 @@ public final class ManagerWindow {
     private void closeGroupTab(String g) {
         List<ManagedAccount> running = inGroup(g).stream().map(this::account)
                 .filter(a -> a.phase() != ManagedAccount.Phase.STOPPED).toList();
-        if (!running.isEmpty() && !StopDialog.stop(frame, "Закрыть группу «" + g + "»", running, "и закрыть вкладку группы")) {
+        if (!running.isEmpty() && !StopDialog.stop(frame, orbit.app.I18n.t("Закрыть группу «") + g + "»", running, orbit.app.I18n.t("и закрыть вкладку группы"))) {
             return;
         }
         closingGroups.add(g); // the tab goes once every account of it has stopped: the exits stay in sight till then
@@ -719,12 +730,12 @@ public final class ManagerWindow {
     private void refreshTitle() {
         long playing = managed.values().stream().filter(a -> a.phase() != ManagedAccount.Phase.STOPPED).count();
         int all = model.names.size();
-        frame.setTitle(playing == 0 ? "iBot — аккаунтов: " + all : "iBot — запущено " + playing + " из " + all);
+        frame.setTitle(playing == 0 ? orbit.app.I18n.t("iBot — аккаунтов: ") + all : orbit.app.I18n.t("iBot — запущено ") + playing + orbit.app.I18n.t(" из ") + all);
     }
 
     private void updateHint() {
-        hint.setText(model.names.isEmpty() ? "Нет аккаунтов — «Добавить…»"
-                : "Двойной щелчок — вкладка или настройки аккаунта");
+        hint.setText(model.names.isEmpty() ? orbit.app.I18n.t("Нет аккаунтов — «Добавить…»")
+                : orbit.app.I18n.t("Двойной щелчок — вкладка или настройки аккаунта"));
     }
 
     /** What links each account to others by its address, as of the last {@link #refresh}. */
@@ -757,11 +768,11 @@ public final class ManagerWindow {
             return;
         }
         String text = !l.sameProxy().isEmpty()
-                ? (direct ? "«" + n + "» без прокси, как и " + names(l.sameProxy()) + ": у них один IP — этого компьютера."
-                        : "Этот прокси уже стоит у " + names(l.sameProxy()) + ": у аккаунтов будет один IP.")
-                : "Через этот прокси в прошлый раз был тот же IP, что у " + names(l.sameIp()) + ".";
-        JOptionPane.showMessageDialog(frame, Theme.wrapped(text + " Игра может связать такие аккаунты.", 420),
-                "«" + n + "»: общий адрес", JOptionPane.WARNING_MESSAGE);
+                ? (direct ? "«" + n + orbit.app.I18n.t("» без прокси, как и ") + names(l.sameProxy()) + orbit.app.I18n.t(": у них один IP — этого компьютера.")
+                        : orbit.app.I18n.t("Этот прокси уже стоит у ") + names(l.sameProxy()) + orbit.app.I18n.t(": у аккаунтов будет один IP."))
+                : orbit.app.I18n.t("Через этот прокси в прошлый раз был тот же IP, что у ") + names(l.sameIp()) + ".";
+        JOptionPane.showMessageDialog(frame, Theme.wrapped(text + orbit.app.I18n.t(" Игра может связать такие аккаунты."), 420),
+                "«" + n + orbit.app.I18n.t("»: общий адрес"), JOptionPane.WARNING_MESSAGE);
     }
 
     private static String names(List<String> names) {
@@ -783,11 +794,11 @@ public final class ManagerWindow {
         }
         Toolkit.getDefaultToolkit().beep();
         boolean stopped = a.feed().alertStopped();
-        String text = stopped ? "«" + a.name() + "» остановлен: " + a.feed().alertText()
-                + ". Повторов входа не будет. Проверьте аккаунт, прежде чем запускать снова."
-                : "«" + a.name() + "»: " + a.feed().alertText() + ". Бот работает дальше.";
+        String text = stopped ? "«" + a.name() + orbit.app.I18n.t("» остановлен: ") + a.feed().alertText()
+                + orbit.app.I18n.t(". Повторов входа не будет. Проверьте аккаунт, прежде чем запускать снова.")
+                : "«" + a.name() + "»: " + a.feed().alertText() + orbit.app.I18n.t(". Бот работает дальше.");
         JOptionPane pane = new JOptionPane(Theme.wrapped(text, 420), JOptionPane.WARNING_MESSAGE);
-        javax.swing.JDialog d = pane.createDialog(frame, (stopped ? "Признак беды" : "Внимание") + " — «" + a.name() + "»");
+        javax.swing.JDialog d = pane.createDialog(frame, (stopped ? orbit.app.I18n.t("Признак беды") : orbit.app.I18n.t("Внимание")) + " — «" + a.name() + "»");
         d.setModal(false);
         d.setVisible(true);
     }
@@ -801,14 +812,14 @@ public final class ManagerWindow {
             ProxySpec spec = acc.proxySpec();
             proxy = orbit.app.ProxySharing.describe(spec, orbit.app.IpHistory.shared().get(n), links.get(n));
         } catch (IllegalArgumentException e) {
-            proxy = "ошибка: " + e.getMessage();
+            proxy = orbit.app.I18n.t("ошибка: ") + e.getMessage();
         }
         String config = a.config();
         String schedule = "—";
         if (entry.schedule().enabled() && !entry.schedule().entries().isEmpty()) {
             var d = entry.decide(java.time.LocalDateTime.now(), n.hashCode());
-            String until = d.until() == null ? "" : " до " + d.until().toLocalTime().withNano(0);
-            schedule = d.online() ? d.config() + until : "Перерыв" + until;
+            String until = d.until() == null ? "" : orbit.app.I18n.t(" до ") + d.until().toLocalTime().withNano(0);
+            schedule = d.online() ? d.config() + until : orbit.app.I18n.t("Перерыв") + until;
         }
         WorldFeed feed = a.feed();
         String session = "";
@@ -817,7 +828,7 @@ public final class ManagerWindow {
             session = Hud.clock(java.time.Duration.ofNanos(feed.sessionNanos()));
             WorldSnapshot.Rewards r = feed.sessionRewards();
             double hours = feed.sessionHours();
-            results = money(r.credits(), hours) + " кр · " + money(r.uridium(), hours) + " ур";
+            results = money(r.credits(), hours) + orbit.app.I18n.t(" кр · ") + money(r.uridium(), hours) + orbit.app.I18n.t(" ур");
         }
         String group = groups.group(n);
         String goal = orbit.app.LevelGoals.of(n);
@@ -963,10 +974,10 @@ public final class ManagerWindow {
         box.setSelectedItem(groups.group(n) == null ? "" : groups.group(n));
         javax.swing.JCheckBox pin = new javax.swing.JCheckBox("Отдельная вкладка (кроме вкладки группы)", groups.pinned.contains(n));
         JPanel p = new JPanel(new java.awt.GridLayout(0, 1, 4, 4));
-        p.add(new JLabel("Группа «" + n + "» (новое имя — новая группа, пусто — без группы):"));
+        p.add(new JLabel(orbit.app.I18n.t("Группа «") + n + orbit.app.I18n.t("» (новое имя — новая группа, пусто — без группы):")));
         p.add(box);
         p.add(pin);
-        if (JOptionPane.showConfirmDialog(frame, p, "Группа", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE)
+        if (JOptionPane.showConfirmDialog(frame, p, orbit.app.I18n.t("Группа"), JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE)
                 != JOptionPane.OK_OPTION) {
             return;
         }
@@ -980,7 +991,7 @@ public final class ManagerWindow {
     private List<String> chosenGroup(String what) {
         String g = (String) groupFilter.getSelectedItem();
         if (g == null || ANY.equals(g)) {
-            JOptionPane.showMessageDialog(frame, "Выберите группу в фильтре «Группа».", what, JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("Выберите группу в фильтре «Группа»."), what, JOptionPane.INFORMATION_MESSAGE);
             return null;
         }
         return model.names.stream().filter(n -> NO_GROUP.equals(g) ? groups.group(n) == null : g.equals(groups.group(n)))
@@ -1002,27 +1013,27 @@ public final class ManagerWindow {
         List<ManagedAccount> running = inGroup(g).stream().map(this::account)
                 .filter(a -> a.phase() != ManagedAccount.Phase.STOPPED).toList();
         if (!running.isEmpty()) {
-            StopDialog.stop(frame, "Остановить группу «" + g + "»", running, "");
+            StopDialog.stop(frame, orbit.app.I18n.t("Остановить группу «") + g + "»", running, "");
         }
         refresh();
     }
 
     private void startGroup() {
-        List<String> in = chosenGroup("Запустить группу");
+        List<String> in = chosenGroup(orbit.app.I18n.t("Запустить группу"));
         if (in != null) {
             startEach(in);
         }
     }
 
     private void stopGroup() {
-        List<String> in = chosenGroup("Остановить группу");
+        List<String> in = chosenGroup(orbit.app.I18n.t("Остановить группу"));
         if (in == null) {
             return;
         }
         List<ManagedAccount> running = in.stream().map(this::account)
                 .filter(a -> a.phase() != ManagedAccount.Phase.STOPPED).toList();
         if (!running.isEmpty()) {
-            StopDialog.stop(frame, "Остановить группу «" + groupFilter.getSelectedItem() + "»", running, "");
+            StopDialog.stop(frame, orbit.app.I18n.t("Остановить группу «") + groupFilter.getSelectedItem() + "»", running, "");
         }
         refresh();
     }
@@ -1031,8 +1042,8 @@ public final class ManagerWindow {
     private javax.swing.JPopupMenu presetsMenu() {
         javax.swing.JPopupMenu menu = new javax.swing.JPopupMenu();
         for (ManagerGroups.Preset p : groups.presets) {
-            javax.swing.JMenuItem item = new javax.swing.JMenuItem("Запустить «" + p.name() + "» — " + p.accounts().size()
-                    + " акк." + (p.config() == null ? "" : ", конфиг «" + p.config() + "»"));
+            javax.swing.JMenuItem item = new javax.swing.JMenuItem(orbit.app.I18n.t("Запустить «") + p.name() + "» — " + p.accounts().size()
+                    + orbit.app.I18n.t(" акк.") + (p.config() == null ? "" : orbit.app.I18n.t(", конфиг «") + p.config() + "»"));
             item.setToolTipText(String.join(", ", p.accounts()));
             item.addActionListener(e -> startPreset(p));
             menu.add(item);
@@ -1040,14 +1051,14 @@ public final class ManagerWindow {
         if (!groups.presets.isEmpty()) {
             menu.addSeparator();
         }
-        javax.swing.JMenuItem save = new javax.swing.JMenuItem("Сохранить отмеченные как набор…");
+        javax.swing.JMenuItem save = new javax.swing.JMenuItem(orbit.app.I18n.t("Сохранить отмеченные как набор…"));
         save.addActionListener(e -> savePreset());
         menu.add(save);
         if (!groups.presets.isEmpty()) {
-            javax.swing.JMenuItem del = new javax.swing.JMenuItem("Удалить набор…");
+            javax.swing.JMenuItem del = new javax.swing.JMenuItem(orbit.app.I18n.t("Удалить набор…"));
             del.addActionListener(e -> {
                 Object[] names = groups.presets.stream().map(ManagerGroups.Preset::name).toArray();
-                Object pick = JOptionPane.showInputDialog(frame, "Какой набор удалить?", "Наборы", JOptionPane.PLAIN_MESSAGE,
+                Object pick = JOptionPane.showInputDialog(frame, orbit.app.I18n.t("Какой набор удалить?"), orbit.app.I18n.t("Наборы"), JOptionPane.PLAIN_MESSAGE,
                         null, names, names[0]);
                 if (pick != null) {
                     groups.removePreset(pick.toString());
@@ -1061,23 +1072,23 @@ public final class ManagerWindow {
     private void savePreset() {
         List<String> picked = model.names.stream().filter(model::picked).toList();
         if (picked.isEmpty()) {
-            JOptionPane.showMessageDialog(frame, "Отметьте аккаунты галочками.", "Набор", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("Отметьте аккаунты галочками."), orbit.app.I18n.t("Набор"), JOptionPane.INFORMATION_MESSAGE);
             return;
         }
         javax.swing.JTextField name = new javax.swing.JTextField(20);
         javax.swing.JComboBox<String> config = new javax.swing.JComboBox<>();
-        config.addItem("(свой конфиг у каждого)");
+        config.addItem(orbit.app.I18n.t("(свой конфиг у каждого)"));
         try {
             orbit.config.ConfigStore.openDefault().list().forEach(config::addItem);
         } catch (java.io.IOException | RuntimeException e) {
             // no configs listed: own ones
         }
         JPanel p = new JPanel(new java.awt.GridLayout(0, 1, 4, 4));
-        p.add(new JLabel("Набор из " + picked.size() + " отмеченных: имя"));
+        p.add(new JLabel(orbit.app.I18n.t("Набор из ") + picked.size() + orbit.app.I18n.t(" отмеченных: имя")));
         p.add(name);
-        p.add(new JLabel("Конфиг при запуске набора"));
+        p.add(new JLabel(orbit.app.I18n.t("Конфиг при запуске набора")));
         p.add(config);
-        if (JOptionPane.showConfirmDialog(frame, p, "Сохранить набор", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE)
+        if (JOptionPane.showConfirmDialog(frame, p, orbit.app.I18n.t("Сохранить набор"), JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE)
                 != JOptionPane.OK_OPTION || name.getText().isBlank()) {
             return;
         }
@@ -1101,7 +1112,7 @@ public final class ManagerWindow {
                 }
                 all.save(file);
             } catch (java.io.IOException | RuntimeException e) {
-                JOptionPane.showMessageDialog(frame, "Конфиг набора не задан: " + e.getMessage(), "Набор", JOptionPane.WARNING_MESSAGE);
+                JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("Конфиг набора не задан: ") + e.getMessage(), orbit.app.I18n.t("Набор"), JOptionPane.WARNING_MESSAGE);
             }
         }
         startEach(p.accounts().stream().filter(model.names::contains).toList());
@@ -1110,18 +1121,18 @@ public final class ManagerWindow {
 
     private static String money(double v, double hours) {
         String total = String.format("%,.0f", v).replace(' ', ' ');
-        return hours >= 1.0 / 60 && v != 0 ? total + " (" + String.format("%,.0f", v / hours).replace(' ', ' ') + "/ч)" : total;
+        return hours >= 1.0 / 60 && v != 0 ? total + " (" + String.format("%,.0f", v / hours).replace(' ', ' ') + orbit.app.I18n.t("/ч)") : total;
     }
 
     private static String stateText(ManagedAccount a) {
         String held = a.heldBy();
         String text = stateOnly(a);
-        return held == null ? text : "LoW для «" + held + "»: " + text;
+        return held == null ? text : orbit.app.I18n.t("LoW для «") + held + "»: " + text;
     }
 
     private static String stateOnly(ManagedAccount a) {
         return switch (a.phase()) {
-            case STOPPED -> a.problem() != null ? "Остановлен — " + a.problem() : "Остановлен";
+            case STOPPED -> a.problem() != null ? orbit.app.I18n.t("Остановлен — ") + a.problem() : orbit.app.I18n.t("Остановлен");
             case STOPPING -> a.feed().state();
             case RUNNING -> {
                 AccountStatus s = AccountStatus.of(a.feed());
@@ -1151,11 +1162,11 @@ public final class ManagerWindow {
             onClosed.run();
             return;
         }
-        if (!StopDialog.stop(frame, "Закрыть бота", running, "и закрыть бота")) {
+        if (!StopDialog.stop(frame, orbit.app.I18n.t("Закрыть бота"), running, orbit.app.I18n.t("и закрыть бота"))) {
             return;
         }
-        JDialog wait = new JDialog(frame, "Закрытие", false);
-        JLabel text = new JLabel("Остановка…");
+        JDialog wait = new JDialog(frame, orbit.app.I18n.t("Закрытие"), false);
+        JLabel text = new JLabel(orbit.app.I18n.t("Остановка…"));
         text.setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
         wait.setContentPane(text);
         wait.pack();
@@ -1164,7 +1175,7 @@ public final class ManagerWindow {
         long giveUp = System.currentTimeMillis() + 150_000; // a logout waits two minutes at most
         new Timer(500, e -> {
             long left = running.stream().filter(a -> a.phase() != ManagedAccount.Phase.STOPPED).count();
-            text.setText("Остановка… осталось " + left);
+            text.setText(orbit.app.I18n.t("Остановка… осталось ") + left);
             wait.pack();
             if (left == 0 || System.currentTimeMillis() > giveUp) {
                 ((Timer) e.getSource()).stop();
@@ -1186,8 +1197,8 @@ public final class ManagerWindow {
     }
 
     static final class Model extends AbstractTableModel {
-        private static final String[] COLUMNS = {"✓", "Аккаунт", "Группа", "Логин", "Сервер", "Прокси", "Конфиг", "Модуль",
-            "Цель / сейчас", "Расписание", "Состояние", "Сессия", "Итоги"};
+        private static final String[] COLUMNS = {"✓", orbit.app.I18n.t("Аккаунт"), orbit.app.I18n.t("Группа"), orbit.app.I18n.t("Логин"), orbit.app.I18n.t("Сервер"), orbit.app.I18n.t("Прокси"), orbit.app.I18n.t("Конфиг"), orbit.app.I18n.t("Модуль"),
+            orbit.app.I18n.t("Цель / сейчас"), orbit.app.I18n.t("Расписание"), orbit.app.I18n.t("Состояние"), orbit.app.I18n.t("Сессия"), orbit.app.I18n.t("Итоги")};
         List<String> names = List.of();
         List<Object[]> rows = List.of();
         /** Names without a tick; everything else is ticked (so new accounts are). */

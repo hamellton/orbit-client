@@ -12,8 +12,10 @@ Status: Stage 2 done; stage 3 in progress (login, game connection, vault, client
   profiles, BLCycle logs, AstraBot configs): `docs/private/REFERENCE-BOTS.md` (not in git). Never copy credentials from those files.
 - DarkBot (GPL): take facts and logic, do not copy code wholesale.
 - Do not touch binaries in `../DO-files/lib` and `../DO-files/plugins`.
-- UI, logs, README in Russian; everything in code in English: names, comments, javadoc. Russian stays only in texts
-  the user sees (UI labels, log messages) and in tests that match those texts.
+- UI texts in the code in Russian (they are the translation keys: `orbit.app.I18n`, `docs/I18N.md`; the windows show
+  English by default, Ukrainian or Russian by the user's choice); logs and README in Russian; everything in code in English:
+  names, comments, javadoc. Russian stays only in texts the user sees (UI labels, log messages) and in tests that match
+  those texts.
 - Never paste the user's words as quotes into code or docs (no «the user, <date>: «…»», no «Пользователь: «…»»).
   Write the fact and the reason in your own words. A decision the user made or approved is noted in one short phrase
   without a quote («выбор пользователя», «с согласия пользователя»), so it is not changed without asking.
