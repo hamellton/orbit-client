@@ -1,7 +1,8 @@
-package orbit.app;
+package orbit.world;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,16 @@ class I18nTest {
             assertFalse(I18n.load(l).isEmpty(), l + " file");
             assertEquals(I18n.load(I18n.Lang.EN).keySet(), I18n.load(l).keySet(), l + ": the same texts as English");
         }
+    }
+
+    @Test
+    void aLineBuiltFromPiecesIsTranslatedPieceByPieceAndRussianStaysForTheLog() {
+        I18n.use(I18n.Lang.RU);
+        assertEquals("Очередь входа до 12:05", I18n.phrase("Очередь входа до 12:05"), "Russian as it is");
+        I18n.use(I18n.Lang.EN);
+        String en = I18n.phrase("Очередь входа до 12:05");
+        assertFalse(en.contains("Очередь входа"), en);
+        assertTrue(en.contains("12:05"), "the numbers stay: " + en);
     }
 
     @Test

@@ -263,11 +263,11 @@ public final class ManagerWindow {
             bar.add(brand);
         }
         // the window's language (user's choice 2026-12-04): remembered on this machine, taken at the next start
-        javax.swing.JComboBox<orbit.app.I18n.Lang> lang = new javax.swing.JComboBox<>(orbit.app.I18n.Lang.values());
+        javax.swing.JComboBox<orbit.world.I18n.Lang> lang = new javax.swing.JComboBox<>(orbit.world.I18n.Lang.values());
         lang.setSelectedItem(orbit.app.I18n.chosen());
         lang.setToolTipText("Language · Мова · Язык");
         lang.addActionListener(e -> {
-            if (lang.getSelectedItem() instanceof orbit.app.I18n.Lang l && l != orbit.app.I18n.chosen()) {
+            if (lang.getSelectedItem() instanceof orbit.world.I18n.Lang l && l != orbit.app.I18n.chosen()) {
                 orbit.app.I18n.choose(l);
                 JOptionPane.showMessageDialog(frame, l.restartNote(), l.label, JOptionPane.INFORMATION_MESSAGE);
             }
@@ -833,7 +833,7 @@ public final class ManagerWindow {
         String group = groups.group(n);
         String goal = orbit.app.LevelGoals.of(n);
         if (goal == null && a.phase() == ManagedAccount.Phase.RUNNING && feed.runner() != null) {
-            goal = feed.runner().status();
+            goal = orbit.world.I18n.phrase(feed.runner().status());
         }
         return new Object[] {model.picked(n), n, group == null ? "" : group, acc.username(), acc.home(), proxy,
             config == null ? "—" : config, module(config), goal == null ? "" : goal, schedule,
@@ -1133,10 +1133,10 @@ public final class ManagerWindow {
     private static String stateOnly(ManagedAccount a) {
         return switch (a.phase()) {
             case STOPPED -> a.problem() != null ? orbit.app.I18n.t("Остановлен — ") + a.problem() : orbit.app.I18n.t("Остановлен");
-            case STOPPING -> a.feed().state();
+            case STOPPING -> orbit.world.I18n.phrase(a.feed().state());
             case RUNNING -> {
                 AccountStatus s = AccountStatus.of(a.feed());
-                yield s == AccountStatus.OFFLINE ? a.feed().state() : s.label;
+                yield s == AccountStatus.OFFLINE ? orbit.world.I18n.phrase(a.feed().state()) : s.label;
             }
         };
     }

@@ -80,7 +80,7 @@ final class GroupedTabs {
         sb.append(orbit.app.I18n.t("<br>Конфиг: ")).append(config == null ? "—" : escape(config));
         String goal = orbit.app.LevelGoals.of(name);
         if (goal == null && t.feed().runner() != null) {
-            goal = t.feed().runner().status();
+            goal = orbit.world.I18n.phrase(t.feed().runner().status());
         }
         if (goal != null && !goal.isBlank()) {
             sb.append(orbit.app.I18n.t("<br>Сейчас: ")).append(escape(goal));

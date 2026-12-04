@@ -157,7 +157,7 @@ final class CollectSection implements Section {
 
     /** The type, its Russian name with colour and its collect time (e.g. PIRATE_BOOTY, 5500 ms) for the picker. */
     static String label(orbit.config.BoxCatalog.Box b) {
-        return b.type() + " — " + b.name() + (b.waitMs() > 0 ? ", " + b.waitMs() + orbit.app.I18n.t(" мс") : "");
+        return b.type() + " — " + orbit.app.I18n.t(b.name()) + (b.waitMs() > 0 ? ", " + b.waitMs() + orbit.app.I18n.t(" мс") : "");
     }
 
     /** One row a booty key: its name, its chest, watched, reserve, the session's limit. */
@@ -232,7 +232,7 @@ final class CollectSection implements Section {
                 case 0 -> k.title();
                 case 1 -> {
                     orbit.config.BoxCatalog.Box b = orbit.config.BoxCatalog.of(k.box());
-                    yield b == null ? k.box() : b.name();
+                    yield b == null ? k.box() : orbit.app.I18n.t(b.name());
                 }
                 case 2 -> on[r];
                 case 3 -> keep[r];
@@ -325,7 +325,8 @@ final class CollectSection implements Section {
             if (c == 1) {
                 String type = String.valueOf(rows.get(r)[0]);
                 orbit.config.BoxCatalog.Box b = orbit.config.BoxCatalog.of(type);
-                return b == null ? orbit.config.LootNames.of(type) : b.collectable() ? b.name() : b.name() + orbit.app.I18n.t(" — не собирается");
+                return b == null ? orbit.app.I18n.t(orbit.config.LootNames.of(type)) : b.collectable() ? orbit.app.I18n.t(b.name())
+                        : orbit.app.I18n.t(b.name()) + orbit.app.I18n.t(" — не собирается");
             }
             return rows.get(r)[c == 0 ? 0 : c - 1];
         }

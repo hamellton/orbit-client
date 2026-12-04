@@ -468,7 +468,7 @@ final class MinimapPanel extends JPanel {
         } else {
             g.setFont(hud.font(Font.PLAIN, 12f));
             g.setColor(Hud.DIM);
-            String state = Hud.clip(g, feed.title() + "  ·  " + feed.action(), (int) vw - 20);
+            String state = Hud.clip(g, feed.title() + "  ·  " + orbit.world.I18n.phrase(feed.action()), (int) vw - 20);
             g.drawString(state, (float) (vx + 10), bottom - 12);
         }
         int statusBottom = mapStatus(g, vx, vy, vw);
@@ -623,7 +623,7 @@ final class MinimapPanel extends JPanel {
      */
     private int mapStatus(Graphics2D g, double vx, double vy, double vw) {
         AccountStatus st = AccountStatus.of(feed);
-        String action = feed.action();
+        String action = orbit.world.I18n.phrase(feed.action());
         g.setFont(hud.font(Font.PLAIN, 12f));
         java.awt.FontMetrics fm = g.getFontMetrics();
         int x = (int) Math.round(vx) + 8;
@@ -1098,7 +1098,7 @@ final class MinimapPanel extends JPanel {
             return n.text();
         }
         if (n.item() != null && n.item().startsWith("ore_")) { // ore into the hold: the game logs no line of its own
-            return orbit.app.I18n.t("Вы получили ") + orbit.config.LootNames.of(n.item()) + ": "
+            return orbit.app.I18n.t("Вы получили ") + orbit.app.I18n.t(orbit.config.LootNames.of(n.item())) + ": "
                     + String.format("%,.0f", n.amount()).replace(',', ' ').replace('\u00a0', ' ');
         }
         String what = switch (n.item()) {
