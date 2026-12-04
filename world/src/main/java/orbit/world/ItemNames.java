@@ -84,8 +84,30 @@ public final class ItemNames {
         return n != null ? n : ru;
     }
 
+    private static Map<String, String> byRussian;
+
+    /** A Russian item name in the window's language ({@code null} if it is no name the texts know). */
+    public static synchronized String shownFor(String russian) {
+        if (I18n.current() == I18n.Lang.RU) {
+            return null;
+        }
+        if (byRussian == null) {
+            Map<String, String> m = new HashMap<>();
+            Map<String, String> shown = shownTexts();
+            names().forEach((id, ru) -> {
+                String t = shown.get(id);
+                if (t != null) {
+                    m.putIfAbsent(ru, t);
+                }
+            });
+            byRussian = m;
+        }
+        return byRussian.get(russian);
+    }
+
     /** Forgets the texts of the window's language (tests switch the language). */
     static synchronized void reset() {
         shownTexts = null;
+        byRussian = null;
     }
 }

@@ -972,7 +972,7 @@ public final class ManagerWindow {
         box.addItem("");
         groups.groups().forEach(box::addItem);
         box.setSelectedItem(groups.group(n) == null ? "" : groups.group(n));
-        javax.swing.JCheckBox pin = new javax.swing.JCheckBox("Отдельная вкладка (кроме вкладки группы)", groups.pinned.contains(n));
+        javax.swing.JCheckBox pin = new javax.swing.JCheckBox(orbit.app.I18n.t("Отдельная вкладка (кроме вкладки группы)"), groups.pinned.contains(n));
         JPanel p = new JPanel(new java.awt.GridLayout(0, 1, 4, 4));
         p.add(new JLabel(orbit.app.I18n.t("Группа «") + n + orbit.app.I18n.t("» (новое имя — новая группа, пусто — без группы):")));
         p.add(box);
