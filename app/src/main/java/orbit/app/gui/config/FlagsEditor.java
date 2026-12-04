@@ -35,7 +35,7 @@ final class FlagsEditor extends AbstractCellEditor implements TableCellEditor {
             case AGGRESSIVE_FOLLOW -> "почти убитого (< 25 %) бить ближе — радиус × 0,75";
             case NO_CIRCLE -> "не кружить вокруг";
             case KAMIKAZE -> "камикадзе питомца рядом с ним";
-            case PASSIVE -> "бить, только если он стреляет в нас (как Passive в the reference bot)";
+            case PASSIVE -> "бить, только если он стреляет в нас";
             case IGNORE_BOXES -> "в бою с ним — только ящики рядом с ним";
             case ATTACK_SECOND -> "второй целью в группе — пока не работает";
             case PET_LOCATOR -> "искать пеленгатором питомца, когда его не видно";
@@ -51,8 +51,8 @@ final class FlagsEditor extends AbstractCellEditor implements TableCellEditor {
             case CUSTOM_RAIL_2 -> "быстрые врата: кружить с притяжением к кольцу 2 (вкладка «Врата»)";
             case NO_RUSH -> "быстрые врата: не добивать — не держать цель и не сужать круг, когда он почти убит";
             case PRIORITY_KILL -> "быстрые врата: держать цель до смерти, как только он потерял хоть сколько HP (не на ремонте)";
-            case FOLLOW -> "врата: бить с радиуса преследования (вкладка «Врата»), ближе своего, сразу за ним (как Aggressive Follow в the reference bot)";
-            case NO_CORNER -> "врата: у края карты держаться с его стороны к центру врат, чтобы он шёл за кораблём из угла";
+            case FOLLOW -> "врата: преследовать — бить с радиуса преследования (вкладка «Врата»), ближе своего, сразу за ним";
+            case NO_CORNER -> "врата: не пускать в угол — у края карты держаться с его стороны к центру врат";
         };
     }
 
