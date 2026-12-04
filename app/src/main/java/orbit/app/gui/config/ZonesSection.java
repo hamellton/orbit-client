@@ -92,7 +92,7 @@ final class ZonesSection implements Section {
         // never scrolls: the controls in one line (wrapping when narrow), the whole map in the rest of the tab
         javax.swing.JLabel help = new javax.swing.JLabel("ⓘ");
         help.setForeground(Color.GRAY);
-        help.setToolTipText("<html>Как в DarkBot: выделите рамкой (или кликните клетку).<br>Одинаковые клетки — "
+        help.setToolTipText("<html>Выделите рамкой (или кликните клетку).<br>Одинаковые клетки — "
                 + "переключатся; разные — ЛКМ закрасит, ПКМ сотрёт;<br>колесо — каждую наоборот. Зоны свои для каждой карты.</html>");
         canvas.setToolTipText(null);
         preferred.setText("Предпочтительная");
@@ -107,7 +107,7 @@ final class ZonesSection implements Section {
         controls.add(clear);
         controls.add(new javax.swing.JLabel("   Сетка"));
         controls.add(resBox);
-        resBox.setToolTipText("Клеток по стороне карты: 30 — как в DarkBot, 70 и 100 — для маленьких зон (как у AstraBot)");
+        resBox.setToolTipText("Клеток по стороне карты: 30 — обычно, 70 и 100 — для маленьких зон");
         resBox.setEditable(true);
         resBox.addActionListener(e -> {
             Object v = resBox.getSelectedItem();

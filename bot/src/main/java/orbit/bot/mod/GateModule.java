@@ -781,7 +781,7 @@ public final class GateModule implements BotModule {
             ctx.nav().moveTo(base.x(), base.y(), true);
         }
         ctx.nav().tick();
-        show("Врата: лечу на базу — постройка и выход к вратам оттуда (как DarkBot)");
+        show("Врата: лечу на базу — постройка и выход к вратам оттуда");
         return true;
     }
 
@@ -1610,7 +1610,7 @@ public final class GateModule implements BotModule {
             if (!noPortals && ms(now - Math.max(completedSeen, quietSince)) > OUT_WAIT_MS) {
                 Runnable r = refresh;
                 if (r != null) {
-                    log.info("Врата {} пройдены, портала домой нет — перевхожу (как AstraBot)", g.name());
+                    log.info("Врата {} пройдены, портала домой нет — перевхожу", g.name());
                     completedSeen = now + 120_000L * 1_000_000; // not again while the login goes
                     Thread.ofVirtual().name("refresh").start(r);
                 }
@@ -1697,14 +1697,14 @@ public final class GateModule implements BotModule {
         if (stuckStep == 0) {
             stuckStep = 1;
             Runnable r = refresh;
-            log.info("Во вратах {} с волны нет — перевхожу (как SharedPlugin)", STUCK_MS / 1000);
+            log.info("Во вратах {} с волны нет — перевхожу", STUCK_MS / 1000);
             if (r != null) {
                 Thread.ofVirtual().name("refresh").start(r);
             }
             return false;
         }
         stuckStep = 2;
-        log.info("Во вратах волны всё нет — лечу к верхнему краю (как SharedPlugin)");
+        log.info("Во вратах волны всё нет — лечу к верхнему краю");
         return true;
     }
 

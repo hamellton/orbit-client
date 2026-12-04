@@ -444,9 +444,9 @@ public final class DarkBotImport {
             }
         }
         if (!kept.isEmpty()) {
-            report.add("Сохранены без поддержки (функции DarkBot): " + String.join(", ", kept));
+            report.add("Сохранены без поддержки (функции другой программы): " + String.join(", ", kept));
         }
-        report.add("Не переносятся: настройки окна DarkBot и выключенные плагины");
+        report.add("Не переносятся: настройки окна и выключенные плагины");
     }
 
     private static String textOrNull(JsonNode n) {

@@ -2780,7 +2780,7 @@ public final class BehemothModule implements BotModule {
             }
         }
         if (best != null) {
-            log.info("{}: жду в предпочитаемой зоне конфига (как AstraBot) — {}/{} ({} от ближайшего пути поездов)",
+            log.info("{}: жду в предпочитаемой зоне конфига — {}/{} ({} от ближайшего пути других игроков)",
                     info.name(), best[0] / 100, best[1] / 100, (int) fromPaths(map, sp, best));
             zonePoints.put(map, best);
         }

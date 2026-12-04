@@ -56,7 +56,7 @@ final class KillSection implements Section {
     private final JCheckBox fireRockets = new JCheckBox("Пускать ракеты сам (без ракетного CPU)");
     private final JSpinner ignoreFarther = Form.number(0, 50_000, 500);
     private final JSpinner smartCircle = Form.number(0, 20, 1);
-    private final JCheckBox avoidTrains = new JCheckBox("Обходить чужие поезда");
+    private final JCheckBox avoidTrains = new JCheckBox("Не брать цель, у которой собрались другие игроки");
     private final JCheckBox dropForHigher = new JCheckBox("Бросать всё ради цели выше по приоритету");
     private final JSpinner trainPlayers = Form.number(2, 20, 1);
     private final JSpinner rushEmpWithin = Form.number(0, 10_000, 100);
@@ -74,6 +74,8 @@ final class KillSection implements Section {
     private final JSpinner ishKeep = Form.number(0, 100_000, 5);
     private final NpcTable npcs;
     private final JTable table;
+    private final javax.swing.JButton fineToggle = new javax.swing.JButton();
+    private final JComponent fine;
     private final JComponent view;
     private BotConfig.Loot loaded = BotConfig.Loot.DEFAULT;
 
@@ -148,7 +150,7 @@ final class KillSection implements Section {
         javax.swing.JLabel help = new javax.swing.JLabel("ⓘ");
         help.setForeground(java.awt.Color.GRAY);
         help.setToolTipText("<html>Приоритет: меньше — раньше (−100 первым). Карты: «все» — везде.<br>"
-                + "Радиус 0 — рекомендуемый DarkBot (Streuner 450, Boss Kristallon 615…), нет в списке — 560.<br>"
+                + "Радиус 0 — проверенный для этого NPC (Streuner 450, Boss Kristallon 615…), нет в списке — 560.<br>"
                 + "Патроны «общие» — как выбрано выше.<br>Флаги — клик по ячейке, галочки из списка.</html>");
         JPanel bar = new JPanel(new BorderLayout(8, 0));
         bar.add(Form.bar(title, help), BorderLayout.WEST);
@@ -173,20 +175,18 @@ final class KillSection implements Section {
         dropForHigher.setToolTipText("<html>Пеленгатор нашёл цель выше по приоритету (меньше число в столбце «Приоритет»)"
                 + "<br>или она показалась рядом — бой бросается сразу, даже если текущая цель почти убита или стреляет"
                 + "<br>в корабль, и бот летит к ней. Выключено — бросает, только если текущая не стреляет и не добита.</html>");
-        avoidTrains.setToolTipText("<html>Не брать цель, у которой собралась чужая группа (поезд):<br>"
-                + "столько игроков не из нашей группы в этом радиусе от цели (как «avoidTrain» в AstraBot)</html>");
+        avoidTrains.setToolTipText("<html>Не брать цель, у которой собрались другие игроки:<br>"
+                + "столько игроков не из нашей группы в этом радиусе от цели</html>");
         ishBelow.setToolTipText("ISH-01 у NPC с флагом USE_ISH, когда HP корабля ниже этого");
         smartCircle.setToolTipText("<html>Сколько точек вперёд и назад по кругу сравнивать, чтобы сменить сторону "
-                + "кружения<br>(DarkBot «Smart circling iterations», 3–5; 0 — не менять сторону)</html>");
+                + "кружения<br>(обычно 3–5; 0 — не менять сторону)</html>");
         skipCrowded.setToolTipText("<html>Пропускать цель, рядом с которой ещё два и больше NPC, что нападают сами<br>"
-                + "или уже бьют нас. Выключено — брать, как DarkBot (в толпе бот уходит от других по кругу).</html>");
+                + "или уже бьют нас. Выключено — брать (в толпе бот уходит от других по кругу).</html>");
         groupNpcs.setToolTipText("Сначала добивать NPC рядом, а не лететь к дальним");
-        runCircle.setToolTipText("Цель меньше 25% HP и дальше двух радиусов — догнать в конфигурации бега "
-                + "(DarkBot RUN_CONFIG_IN_CIRCLE); бой — в конфигурации атаки");
+        runCircle.setToolTipText("Цель меньше 25% HP и дальше двух радиусов — догнать в конфигурации бега; бой — в конфигурации атаки");
         // the settings in two top-aligned columns: ammunition | rockets and targets; one under the other when narrow
         JComponent ammoColumn = new Form()
                 .section("Патроны")
-                .row("Основные", ammo)
                 .row("Запасные", Form.inline(fallback1, fallback2))
                 .row("", Form.inline(useSab, sabBelow, new javax.swing.JLabel("%")))
                 .row("Патроны SAB", sab)
@@ -196,12 +196,9 @@ final class KillSection implements Section {
                 .build(false);
         JComponent otherColumn = new Form()
                 .section("Ракеты")
-                .row("Тип", rocket)
                 .row("", fireRockets)
-                .row("Ракетомёт", launcher)
                 .row("", fireLauncher)
                 .section("Цели")
-                .row("В бою", move)
                 .row("", runCircle)
                 .row("", skipCrowded)
                 .row("", groupNpcs)
@@ -210,7 +207,7 @@ final class KillSection implements Section {
                 .row("", dropForHigher)
                 .row("", useCloak)
                 .row("", avoidTrains)
-                .row("Поезд — игроков от", Form.inline(trainPlayers, new javax.swing.JLabel("в радиусе"), trainRadius))
+                .row("«Собрались» — игроков от", Form.inline(trainPlayers, new javax.swing.JLabel("в радиусе"), trainRadius))
                 .row("ISH-01 при HP ниже", Form.inline(ishBelow, new javax.swing.JLabel("%")))
                 .row("«Напролом»: EMP-01, когда до цели ближе", rushEmpWithin)
                 .section("Расход EMP-01 и ISH-01 (0 — без лимита)")
@@ -224,10 +221,39 @@ final class KillSection implements Section {
         JPanel settings = new JPanel(new Columns());
         settings.add(ammoColumn);
         settings.add(otherColumn);
+        // two levels (user's choice 2026-12-04): what everyone sets on top, the rest under «Тонкая настройка»
+        JComponent simple = new Form()
+                .row("Патроны", ammo)
+                .row("Ракеты", rocket)
+                .row("Ракетомёт", launcher)
+                .row("В бою", move)
+                .row("", fineToggle)
+                .build(false);
+        fine = settings;
+        fineToggle.setBorderPainted(false);
+        fineToggle.setContentAreaFilled(false);
+        fineToggle.setForeground(new java.awt.Color(0x3A7BD5));
+        fineToggle.setFont(fineToggle.getFont().deriveFont(java.awt.Font.BOLD));
+        fineToggle.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        fineToggle.addActionListener(e -> showFine(!fine.isVisible()));
+        JPanel head = new JPanel(new BorderLayout());
+        head.add(simple, BorderLayout.NORTH);
+        head.add(settings, BorderLayout.CENTER);
+        showFine(false);
         JPanel page = new JPanel(new BorderLayout());
-        page.add(settings, BorderLayout.NORTH);
+        page.add(head, BorderLayout.NORTH);
         page.add(list, BorderLayout.CENTER);
         view = Fit.of(page); // a small window scrolls the tab; the list never shrinks below a few rows
+    }
+
+    /** Opens or closes the fine settings (the NPC list stays under them either way). */
+    void showFine(boolean open) {
+        fine.setVisible(open);
+        fineToggle.setText((open ? "▾ " : "▸ ") + "Тонкая настройка — все параметры" + (open ? " (свернуть)" : ""));
+        if (fine.getParent() != null) {
+            fine.getParent().revalidate();
+            fine.getParent().repaint();
+        }
     }
 
     /** Two components side by side, top-aligned, when they fit the width; otherwise one under the other. */

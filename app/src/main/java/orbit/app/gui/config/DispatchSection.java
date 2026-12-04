@@ -16,7 +16,7 @@ final class DispatchSection implements Section {
 
     static final String KEY = DispatchCare.KEY;
 
-    private final JCheckBox enabled = new JCheckBox("Отправлять сборщиков сам (как AstraBot)");
+    private final JCheckBox enabled = new JCheckBox("Отправлять сборщиков сам");
     private final JComboBox<String> retriever = new JComboBox<>(
             DispatchCare.KINDS.stream().map(DispatchCare.Kind::label).toArray(String[]::new));
     private final JSpinner count = Form.number(1, 5, 1);

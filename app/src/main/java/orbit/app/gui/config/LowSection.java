@@ -35,7 +35,7 @@ final class LowSection implements Section {
         "SMB-01"};
 
     static final String[] ENTRIES = {"Лететь на x-3 и прыгнуть в портал",
-        "Прыжок CPU прямо во врата (как AstraBot друга): купоны, потом уридий"};
+        "Прыжок CPU прямо во врата: купоны, потом уридий"};
     static final String[] ENTRY_KEYS = {"portal", "cpu"};
 
     /** The gate's NPCs, weakest first, as the ability and leech lists name them. */
@@ -46,8 +46,8 @@ final class LowSection implements Section {
     static final String[] PAY_KEYS = {"credits", "uridium"};
 
     static final String[] FALCON_TARGETS = {
-        "Ближайшая цель, как Kekka (свиту бьём до N, босса между ними)",
-        "Босс первым, как AstraBot друга (остальные по расстоянию, Vagrant последними)"};
+        "Ближайшая цель (свиту бьём до N, босса между ними)",
+        "Босс первым (остальные по расстоянию, Vagrant последними)"};
     static final String[] FALCON_TARGET_KEYS = {"nearest", "boss"};
 
     static final String[] PRECISION_PAYS = {"за кредиты (20 000)", "за уридий (250)"};
@@ -66,7 +66,7 @@ final class LowSection implements Section {
     private final JSpinner restMinutes = Form.number(5, 600, 5);
     private final JSpinner minGroup = Form.number(1, 8, 1);
     private final JSpinner gatherMinutes = Form.number(1, 60, 1);
-    private final JCheckBox waitForAll = new JCheckBox("Не заряжать реле, пока не вошли все участники группы (как Kekka)");
+    private final JCheckBox waitForAll = new JCheckBox("Не заряжать реле, пока не вошли все участники группы");
     private final JComboBox<String> waitAtRelay = new JComboBox<>(RELAYS);
     private final JSpinner leaveVagrants = Form.number(0, 20, 1);
     private final JComboBox<String> falconTarget = new JComboBox<>(FALCON_TARGETS);
@@ -94,32 +94,34 @@ final class LowSection implements Section {
     private final JComponent view;
 
     LowSection() {
-        Form f = new Form()
+        Form top = new Form()
                 .section("Группа")
                 .note("Работает с модулем «LoW (групповые врата)» (выбирается в шапке). Во врата пускают группу от трёх:"
-                        + " лидер входит первым (портал на x-3 или прыжок CPU), помощники — за ним. Этот конфиг ставится только лидеру,"
-                        + " запускать нужно только его: помощников он запускает сам, если они не в работе. У помощника"
-                        + " остаются свой конфиг (ремонт, покупки, питомец) и свой прокси. Остановили лидера — помощники"
+                        + " лидер входит первым, помощники — за ним. Этот конфиг ставится только лидеру, запускать нужно"
+                        + " только его: помощников он запускает сам, если они не в работе. Остановили лидера — помощники"
                         + " тоже остановятся.")
                 .row("Помощники (аккаунты)", helpers)
                 .row("Как проходить", mode)
                 .row("Вход во врата", entry)
-                .row("Уридия на прыжки CPU в день (без купонов)", jumpUridium)
-                .note("Прыжок CPU — с портала или со своей станции, как у AstraBot друга: после прохода сразу назад, без"
-                        + " перелёта на x-3; группа собирается где угодно. Нет CPU, цены на LoW, купонов и уридия в лимите"
-                        + " или прыжок не вышел — 10 минут летаем к порталу на x-3.")
                 .row("Помощники после запуска", exit)
+                .row("Прыгать, когда в группе не меньше", minGroup);
+        Form fine = new Form()
+                .section("Группа подробно")
+                .row("Уридия на прыжки CPU в день (без купонов)", jumpUridium)
+                .note("Прыжок CPU — с портала или со своей станции: после прохода сразу назад, без перелёта на x-3; группа"
+                        + " собирается где угодно. Нет CPU, цены на LoW, купонов и уридия в лимите или прыжок не вышел —"
+                        + " 10 минут летаем к порталу на x-3. У помощника остаются свой конфиг (ремонт, покупки, питомец)"
+                        + " и свой прокси.")
                 .row("Между заходами помощники", between)
                 .row("Вне игры не дольше, мин", restMinutes)
-                .row("Прыгать, когда в группе не меньше", minGroup)
                 .row("Ждать участников у портала не дольше, мин", gatherMinutes)
                 .section("Во вратах")
                 .row("", waitForAll)
                 .row("Ждать участников перед зарядом реле", waitAtRelay)
                 .row("Цель при живом Century Falcon", falconTarget)
                 .row("Оставлять Vagrant живыми при живом Century Falcon", leaveVagrants)
-                .note("Реле заряжаются по порядку DarkBot (4, 2, 3, 1) и только когда NPC нет. Пока жив босс и рядом"
-                        + " осталось столько Vagrant или меньше, их не трогаем — иначе босс зовёт новую стаю.")
+                .note("Реле заряжаются по порядку 4, 2, 3, 1 и только когда NPC нет. Пока жив босс и рядом осталось столько"
+                        + " Vagrant или меньше, их не трогаем — иначе босс зовёт новую стаю.")
                 .row("Не гнаться за убежавшим NPC дальше (0 — всегда)", chaseMax)
                 .row("", followLeader)
                 .row("Радиус сбора ящиков между волнами", boxRadius)
@@ -133,14 +135,13 @@ final class LowSection implements Section {
                 .row("", precision)
                 .row("", Form.inline(craftPrecision, precisionPay, new JLabel("когда меньше"), precisionBelow,
                         new JLabel("по"), precisionAmount))
-                .note("Как у AstraBot друга: способность — на Convict и Century Falcon, пиявка — на Century Falcon,"
-                        + " крафт пиявки за кредиты, когда их меньше 5, по одной; прицел (обычные ракеты бьют без"
-                        + " промахов на время) — жмётся, когда готов, крафт прицела выключен."
-                        + " Жмутся, когда готовы и цель под огнём.")
+                .note("Проверено так: способность — на Convict и Century Falcon, пиявка — на Century Falcon, крафт пиявки за"
+                        + " кредиты, когда их меньше 5, по одной; прицел (обычные ракеты бьют без промахов на время) —"
+                        + " жмётся, когда готов, крафт прицела выключен. Жмутся, когда готовы и цель под огнём.")
                 .section("Мины")
                 .row("", Form.inline(mines, minesNpcs, new JLabel("мина"), mineItem));
         entry.addActionListener(e -> jumpUridium.setEnabled(entry.getSelectedIndex() == 1));
-        view = f.build(true);
+        view = new TwoLevel(top, fine).view();
     }
 
     @Override

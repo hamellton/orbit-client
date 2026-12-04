@@ -17,7 +17,7 @@ import orbit.config.BotConfig;
 final class MimesisSection implements Section {
 
     static final String KEY = "mimesis";
-    static final String[] BETWEEN = {"Фармить ключи на рабочей карте (как AstraBot)", "Ждать на x-1 у входа",
+    static final String[] BETWEEN = {"Фармить ключи на рабочей карте", "Ждать на x-1 у входа",
         "Выходить из игры до следующего фрейтера"};
     static final String[] BETWEEN_KEYS = {"farm", "wait", "logout"};
 
@@ -28,7 +28,7 @@ final class MimesisSection implements Section {
     private final JCheckBox ignoreNpc = new JCheckBox("Не бить NPC после фрейтера");
     private final JCheckBox ignoreBoxes = new JCheckBox("Не собирать ящики после фрейтера");
     private final JCheckBox emaa = new JCheckBox("EMAA-20 по Мимесисам (×7 урона), пока есть");
-    static final String[] EMAA_MODES = {"только по тяжёлым (как AstraBot)", "по всем Мимесисам"};
+    static final String[] EMAA_MODES = {"только по тяжёлым", "по всем Мимесисам"};
     private final JComboBox<String> emaaMode = new JComboBox<>(EMAA_MODES);
     private final JSpinner emaaMin = Form.number(0, 1_000_000, 500);
     private final JCheckBox craft = new JCheckBox("Крафтить EMAA-20 из Byte Remnant (10 000 за 1 500 Byte и 15 000 уридия)");
@@ -49,28 +49,29 @@ final class MimesisSection implements Section {
     private final JComponent view;
 
     MimesisSection() {
-        view = new Form()
+        Form top = new Form()
                 .section("Мимесис — эскорт EM Freighter")
-                .note("Работает с модулем «Мимесис» (выбирается в шапке). Рейс — как DarkBot (DonorPlugin): кружит вокруг"
-                        + " фрейтера на 350–900, бьёт NPC не дальше 2 000 от него (сначала тех, кто бьёт фрейтер),"
-                        + " ящики — не дальше 2 500; когда фрейтер довезён и вокруг пусто — выход порталом."
-                        + " Каждый час вход открыт 5 минут, нужен Escort Key. Время берётся от сервера."
+                .note("Работает с модулем «Мимесис» (выбирается в шапке). Бот кружит вокруг фрейтера на 350–900, бьёт NPC"
+                        + " не дальше 2 000 от него (сначала тех, кто бьёт фрейтер), ящики — не дальше 2 500; фрейтер довезён"
+                        + " и вокруг пусто — выход порталом. Каждый час вход открыт 5 минут, нужен Escort Key."
                         + " Воскрешение ставьте «на месте»: с базы на карту эскорта обратно не пустят.")
                 .row("Между рейсами", between)
-                .row("Вылетать ко входу на x-1 за, с", startTravel)
                 .row("Идти, когда ключей не меньше", minKeys)
+                .row("", Form.inline(emaa, new JLabel("не меньше"), emaaMin))
+                .row("", Form.inline(craft, new JLabel("держать не меньше"), craftBelow));
+        Form fine = new Form()
+                .section("Рейс")
+                .row("Вылетать ко входу на x-1 за, с", startTravel)
                 .section("После фрейтера")
                 .row("Уйти сразу, если HP ниже, %", stayHp)
                 .row("", ignoreNpc)
                 .row("", ignoreBoxes)
                 .section("Патроны")
-                .row("", Form.inline(emaa, new JLabel("не меньше"), emaaMin))
-                .row("По кому", emaaMode)
+                .row("EMAA-20 — по кому", emaaMode)
                 .note("Тяжёлые: Terror, Reflector, Cloning, Medic, Inspirit, Hardy, Obscured, Mirror, Marker, Piercing,"
                         + " Hounding, Sniper; остальным — патроны конфига (вкладка «Атака»). Нет EMAA-20 или меньше порога —"
                         + " бьёт патронами конфига.")
-                .row("", Form.inline(craft, new JLabel("держать не меньше"), craftBelow))
-                .section("Способности в рейсе (как AstraBot)")
+                .section("Способности в рейсе")
                 .row("", Form.inline(emp, empBelow))
                 .row("", Form.inline(ish, ishBelow))
                 .row("", Form.inline(leech, leechBelow))
@@ -78,8 +79,8 @@ final class MimesisSection implements Section {
                 .row("", Form.inline(ability, abilityNpc))
                 .row("", Form.inline(hpLink, hpLinkHero, new JLabel("HP питомца не ниже, %"), hpLinkPet))
                 .note("Лимиты расхода EMP-01 и ISH-01 — на вкладке «Атака». Способность — только когда игра показывает"
-                        + " её готовой.")
-                .build(true);
+                        + " её готовой.");
+        view = new TwoLevel(top, fine).view();
     }
 
     @Override

@@ -189,7 +189,7 @@ public final class ViewSettings {
     public enum MapBackground {
         PICTURE("Картинка игры"),
         DARK("Тёмный"),
-        SLATE("Сине-серый (как DarkBot)");
+        SLATE("Сине-серый");
 
         public final String label;
 
