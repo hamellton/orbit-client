@@ -645,7 +645,7 @@ final class Hud {
                     g.setFont(font(Font.BOLD, 12f));
                     g.setColor(dim ? DIM : TEXT);
                     String title = orbit.world.QuestTitles.of(quest.id());
-                    String head = (current ? "▶ " : "") + orbit.world.QuestTexts.type(quest.types()) + " " + quest.id()
+                    String head = (current ? "▶ " : "") + orbit.world.QuestTexts.shown(() -> orbit.world.QuestTexts.type(quest.types())) + " " + quest.id()
                             + (title != null ? " «" + title + "»" : "") + (quest.id() == q.privileged() ? "  ★" : "");
                     String tag = current ? orbit.app.I18n.t("сейчас") : "";
                     int tagW = tag.isEmpty() ? 0 : g.getFontMetrics().stringWidth(tag) + 8;
@@ -659,7 +659,7 @@ final class Hud {
                         boolean working = current && doing[1] == c.id();
                         g.setFont(font(working ? Font.BOLD : Font.PLAIN, 11f));
                         g.setColor(c.completed() ? HP_BAR : dim ? DIM : TEXT);
-                        String text = (working ? "▶ " : c.completed() ? "✓ " : "") + orbit.world.QuestTexts.condition(c);
+                        String text = (working ? "▶ " : c.completed() ? "✓ " : "") + orbit.world.QuestTexts.shown(() -> orbit.world.QuestTexts.condition(c));
                         g.drawString(clip(g, text, width - 2 * pad), x + pad, ry + 10);
                         if (c.target() > 0 && !orbit.world.QuestTexts.isTime(c) && c.type() != orbit.world.Quests.AVOID_DEATH) {
                             bar(g, x + pad, ry + 13, width - 2 * pad, 9, c.current(), c.target(),
@@ -800,7 +800,7 @@ final class Hud {
                 lines.add(orbit.app.I18n.t("Ракетомёт: ") + item(w.selected("rocket_launchers")) + "  ·  " + (int) launcher.counter() + "/" + full);
             }
         } else {
-            lines.add(feed.state());
+            lines.add(orbit.world.I18n.phrase(feed.state()));
         }
         String time = feed.sessionStartNanos() == 0 ? "" : clock(Duration.ofNanos(feed.sessionNanos()));
         Font titleFont = font(Font.BOLD, 13f);
@@ -814,7 +814,7 @@ final class Hud {
             @Override
             public int height(int width) {
                 int inner = width - 2 * pad;
-                int n = wrap(measure(titleFont), feed.action(), inner - timeWidth()).size();
+                int n = wrap(measure(titleFont), orbit.world.I18n.phrase(feed.action()), inner - timeWidth()).size();
                 int m = 0;
                 for (String text : lines) {
                     m += wrap(measure(textFont), text, inner).size();
@@ -832,7 +832,7 @@ final class Hud {
                 g.setFont(titleFont);
                 g.setColor(TEXT);
                 int ty = y + pad + 12;
-                for (String part : wrap(g.getFontMetrics(), feed.action(), inner - timeWidth())) {
+                for (String part : wrap(g.getFontMetrics(), orbit.world.I18n.phrase(feed.action()), inner - timeWidth())) {
                     g.drawString(part, x + pad, ty);
                     ty += line;
                 }
@@ -1716,7 +1716,7 @@ final class Hud {
         g.drawString(clip(g, title, width - chipW - 24), x + 10, top + 15);
         g.setFont(font(Font.PLAIN, 11f));
         g.setColor(DIM);
-        g.drawString(clip(g, feed.action(), width - 20), x + 10, top + 30);
+        g.drawString(clip(g, orbit.world.I18n.phrase(feed.action()), width - 20), x + 10, top + 30);
         WorldSnapshot.Hero hero = feed.snapshot().hero();
         if (hero.id() != 0 && hero.health().known()) {
             int bw = (width - 26) / 2;

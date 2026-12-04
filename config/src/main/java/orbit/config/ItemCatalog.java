@@ -13,9 +13,10 @@ public final class ItemCatalog {
 
     public record Item(String id, String label) {
 
+        /** In the window's language (a combo box shows this); {@link #label} stays Russian for the log. */
         @Override
         public String toString() {
-            return label;
+            return orbit.world.I18n.t(label);
         }
     }
 
