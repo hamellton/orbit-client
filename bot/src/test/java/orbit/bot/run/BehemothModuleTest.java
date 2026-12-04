@@ -1264,6 +1264,37 @@ class BehemothModuleTest {
     }
 
     @Test
+    void inV2AnEarlierBoxIsPickedUpInTheFightEvenWithATrainByTheBehemoth() throws Exception {
+        // live 2026-12-04 on gb2, 3-BL 11:55: «чужие: 10 — стою с другой стороны», the box at 46/39 left till after the fight
+        for (String style : new String[] {"v2", "v1"}) {
+            Sim sim = new Sim(with(config(300), "{\"trainMode\": true, \"avoidEnemyOrbit\": true, \"trainStyle\": \""
+                    + style + "\"}"), 308, 8_000, 5_700);
+            sim.lasers("ammunition_laser_a-bl");
+            BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
+            m.workingMap();
+            sim.npc(77, BEHEMOTH, 8_000, 5_000);
+            for (int i = 0; i < 3; i++) {
+                enemy(sim, 900 + i, "Train" + i, 7_000, 4_900 + i * 100);
+            }
+            orbit.protocol.gen.AddBoxCommand box = new orbit.protocol.gen.AddBoxCommand();
+            box.hash = "behebox";
+            box.boxType = "MINDFIRE_BEHEMOTH_BOX_2";
+            box.x = 7_700;
+            box.y = 5_100;
+            sim.world.apply(box, sim.now);
+            sim.run(m::tick, 10_000);
+            boolean taken = sim.sent.stream().anyMatch(p -> p instanceof orbit.protocol.gen.CollectBoxRequest);
+            if (style.equals("v2")) {
+                assertTrue(taken, "v2: the box taken in the fight, the train notwithstanding: " + m.status());
+                assertTrue(sim.sent.stream().anyMatch(p -> p instanceof ShipSelectRequest s && s.targetId == 77),
+                        "the behemoth stays the target");
+            } else {
+                assertTrue(!taken, "v1 as the restore point: the far side first, the box after the fight");
+            }
+        }
+    }
+
+    @Test
     void aWindowBeforeTheNextBehemothIsUsedForAnotherMapsBoxes() throws Exception {
         // a free window is used to fly round and collect boxes
         Sim sim = new Sim(with(config(30), "{\"arriveOnTime\": true, \"trainMode\": true, \"respawnSeconds\": 915}"),
