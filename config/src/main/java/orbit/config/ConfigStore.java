@@ -189,8 +189,16 @@ public final class ConfigStore {
 
     public boolean exists(String name) {
         checkName(name);
-        return find(name) != null || defaults.containsKey(name);
+        return find(name) != null || defaults.containsKey(name) || defaults.containsKey(RENAMED.getOrDefault(name, ""));
     }
+
+    /**
+     * Defaults renamed (user's choice 2026-12-04: no «v1/v2» in names): an old name still opens the default under its new
+     * one, so accounts and «while waiting» configs that name it keep working.
+     */
+    static final java.util.Map<String, String> RENAMED = java.util.Map.of(
+            "Behemoth Avoid Trains v1", "Behemoth Careful",
+            "Behemoth Avoid Trains v2", "Behemoth Bold");
 
     /** When the config file last changed (0 if missing or a default): to notice edits made in the window. */
     public long modified(String name) {
@@ -213,6 +221,9 @@ public final class ConfigStore {
             return Migrations.read((ObjectNode) Json.MAPPER.readTree(f.toFile()));
         }
         String d = defaults.get(name);
+        if (d == null) {
+            d = defaults.get(RENAMED.getOrDefault(name, ""));
+        }
         if (d != null) {
             return Migrations.read((ObjectNode) Json.MAPPER.readTree(d));
         }

@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Врата κ Kappa как в DarkBot (GG_KAPPA, SharedPlugin AnyGate: радиус 560 всем, бить всех, портал выхода): UCB-100, запасные MCB-50; спины только за бесплатную энергию; жизни держать ≥ 3 за уридий",
+  "description": "[Default] Врата κ Kappa: радиус 560 всем NPC, бить всех, портал выхода; UCB-100, запасные MCB-50; спины только за бесплатную энергию; жизни держать ≥ 3 за уридий",
   "module": "GALAXY_GATE",
   "general": {
     "workingMap": 308,

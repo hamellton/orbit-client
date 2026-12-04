@@ -15,11 +15,21 @@ import org.junit.jupiter.api.io.TempDir;
 
 class ConfigFoldersTest {
 
-    static final List<String> DEFAULTS = List.of("Behemoth", "Behemoth Avoid Trains v1", "Behemoth Avoid Trains v2", "Behemoth Train", "Blacklight Impulse", "Blacklight Invoke 1-BL",
+    static final List<String> DEFAULTS = List.of("Behemoth", "Behemoth Bold", "Behemoth Careful", "Behemoth Train", "Blacklight Impulse", "Blacklight Invoke 1-BL",
             "Blacklight Invoke 2-BL", "Blacklight Invoke 3-BL",
             "Blacklight Invoke Train 1-BL", "Blacklight Invoke Train 2-BL", "Blacklight Invoke Train 3-BL", "Cubikon", "EBG", "EBG 256", "EBG Fast", "Galaxy Gates ABG", "Galaxy Gates ABG Fast", "Galaxy Gates Kappa",
             "Galaxy Gates Trinity", "Galaxy Gates Zeta", "Mimesis EIC 2-4", "Mimesis MMO 1-4",
             "Mimesis VRU 3-4", "Palladium");
+
+    @Test
+    void aRenamedDefaultStillOpensByItsOldName(@TempDir Path dir) throws IOException {
+        ConfigStore store = new ConfigStore(dir);
+        assertTrue(store.exists("Behemoth Avoid Trains v2"));
+        assertEquals(store.load("Behemoth Bold"), store.load("Behemoth Avoid Trains v2"));
+        assertEquals(store.load("Behemoth Careful"), store.load("Behemoth Avoid Trains v1"));
+        assertTrue(store.folders().values().stream().noneMatch(l -> l.contains("Behemoth Avoid Trains v2")),
+                "listed under the new name only");
+    }
 
     @Test
     void theProgramsDefaultsAreListedFirstAndRead(@TempDir Path dir) throws IOException {
