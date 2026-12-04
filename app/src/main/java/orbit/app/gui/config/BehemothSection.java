@@ -27,6 +27,7 @@ final class BehemothSection implements Section {
     private final JCheckBox killOthers = new JCheckBox("Бить и других NPC у точки ожидания");
     private final JCheckBox collect = new JCheckBox("Подбирать ящик бегемота");
     private final JCheckBox fightBoxes = new JCheckBox("В бою — подбирать ящики бегемота рядом с ним (до 600), не прекращая стрелять");
+    private final JCheckBox fightBoxesCrowd = new JCheckBox("…и когда у бегемота чужие (только «v2»; выкл. — сначала встать с другой стороны от них)");
     private final JCheckBox boxRuns = new JCheckBox("Есть окно до вылета — слетать за ящиками бегемота на другую карту и вернуться");
     private final JCheckBox spawnBoxes = new JCheckBox("Пока ждём — подбирать ящики у места появления (любые, бегемот мёртв, до него больше минуты)");
     private final JComboBox<String> collectConfig = new JComboBox<>(new String[] {"1", "2"});
@@ -353,6 +354,7 @@ final class BehemothSection implements Section {
                 .row("", collect)
                 .row("", spawnBoxes)
                 .row("", fightBoxes)
+                .row("", fightBoxesCrowd)
                 .row("", boxRuns)
                 .row("Конфигурация", collectConfig)
                 .row("Формация", collectFormation)
@@ -453,6 +455,7 @@ final class BehemothSection implements Section {
         collect.setSelected(m.path("collectBox").asBoolean(true));
         spawnBoxes.setSelected(m.path("collectSpawnBoxes").asBoolean(true));
         fightBoxes.setSelected(m.path("fightBoxes").asBoolean(true));
+        fightBoxesCrowd.setSelected(m.path("fightBoxesCrowd").asBoolean(true));
         boxRuns.setSelected(m.path("boxRuns").asBoolean(true));
         collectConfig.setSelectedIndex(m.path("collectBoxConfig").asInt(2) == 1 ? 0 : 1);
         String f = m.path("collectBoxFormation").asText("Veteran");
@@ -570,6 +573,7 @@ final class BehemothSection implements Section {
         m.put("collectBox", collect.isSelected());
         m.put("collectSpawnBoxes", spawnBoxes.isSelected());
         m.put("fightBoxes", fightBoxes.isSelected());
+        m.put("fightBoxesCrowd", fightBoxesCrowd.isSelected());
         m.put("boxRuns", boxRuns.isSelected());
         m.put("collectBoxConfig", collectConfig.getSelectedIndex() + 1);
         // none chosen: "" (the formation stays as it is), not the default Veteran

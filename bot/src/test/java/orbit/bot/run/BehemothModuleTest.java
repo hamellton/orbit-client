@@ -1266,9 +1266,9 @@ class BehemothModuleTest {
     @Test
     void inV2AnEarlierBoxIsPickedUpInTheFightEvenWithATrainByTheBehemoth() throws Exception {
         // live 2026-12-04 on gb2, 3-BL 11:55: «чужие: 10 — стою с другой стороны», the box at 46/39 left till after the fight
-        for (String style : new String[] {"v2", "v1"}) {
+        for (String style : new String[] {"v2", "v1", "v2 off"}) {
             Sim sim = new Sim(with(config(300), "{\"trainMode\": true, \"avoidEnemyOrbit\": true, \"trainStyle\": \""
-                    + style + "\"}"), 308, 8_000, 5_700);
+                    + style.substring(0, 2) + "\", \"fightBoxesCrowd\": " + !style.endsWith("off") + "}"), 308, 8_000, 5_700);
             sim.lasers("ammunition_laser_a-bl");
             BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
             m.workingMap();
@@ -1289,7 +1289,7 @@ class BehemothModuleTest {
                 assertTrue(sim.sent.stream().anyMatch(p -> p instanceof ShipSelectRequest s && s.targetId == 77),
                         "the behemoth stays the target");
             } else {
-                assertTrue(!taken, "v1 as the restore point: the far side first, the box after the fight");
+                assertTrue(!taken, style + ": the far side first, the box after the fight");
             }
         }
     }

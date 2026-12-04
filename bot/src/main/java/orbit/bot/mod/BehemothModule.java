@@ -574,8 +574,9 @@ public final class BehemothModule implements BotModule {
             // v2: an earlier behemoth's boxes by it are picked up in the fight even with others there — the boxes are
             // personal, the ship flies straight through trains anyway (user's choice 2026-12-04; live that day on gb2,
             // 3-BL 11:55: a box at 46/39, «чужие: 10 — стою с другой стороны», picked up only after the fight); v1 as
-            // the restore point: the strangers' side first
-            if (newStyle(s) && fightBoxes(s, w, h, b)) {
+            // the restore point: the strangers' side first; {@code fightBoxesCrowd} off — the strangers' side first in v2
+            // too (on unless turned off; the user's switch 2026-12-04 to test whether it costs deaths)
+            if (newStyle(s) && on(s, "fightBoxesCrowd", true) && fightBoxes(s, w, h, b)) {
                 return;
             }
             if (train(c, s, w, b)) {
