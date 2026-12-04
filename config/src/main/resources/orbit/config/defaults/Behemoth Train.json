@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Бегемот, когда рядом чужой поезд фармит его и бьёт нас — как a reference profile (the reference bot) в the reference bot на test machine (2026-11-13); остальное как «behe - G1»",
+  "description": "[Default] Бегемот, когда рядом другие игроки фармят его и бьют нас: не убегать, бить дальше — урон засчитывается всем; больше 12 игроков у бегемота — другая карта.",
   "module": "BEHEMOTH",
   "general": {
     "workingMap": 306,

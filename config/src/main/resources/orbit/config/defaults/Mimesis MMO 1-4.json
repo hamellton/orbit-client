@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Мимесис MMO 1-4 — эскорт EM Freighter (событие Mimesis Mutiny, docs/MIMESIS.md): рейс как the reference bot the reference plugin (кружит у фрейтера, бьёт NPC в 2 000 от него, таблица целей the reference plugin: Medic, Obscured, Mirror, Marker первыми), между рейсами фарм ключей на рабочей карте как the reference bot, вход за 3 мин до часа по таймеру сервера; EMP < 50 %, ISH < 45 %, пиявка < 30 %, Solace < 60 %, способность при 5 NPC рядом, HP Link, EMAA-20 по тяжёлым Мимесисам (как the reference bot), по мелким — UCB-100. Воскрешение на месте. Формации как the reference bot: бой — Drill, полёт и бегство — Wheel, ремонт — конфигурация 2 + Ring. Фарм ключей на 1-4 (MMO), вход с 1-1. Ящики Мимесисов (MIMESIS_AI_*, как the reference bot) собираются. Крафт EMAA-20 включён (как the reference bot: 10 000 за 1 500 Byte и 15 000 уридия, пока меньше 10 000). Копию — под свой корабль (NPC рабочей карты).",
+  "description": "[Default] Мимесис MMO 1-4 — эскорт EM Freighter (событие Mimesis Mutiny): кружит у фрейтера, бьёт NPC в 2 000 от него (Medic, Obscured, Mirror, Marker первыми), между рейсами фармит ключи на рабочей карте, вход за 3 мин до часа по времени сервера; EMP < 50 %, ISH < 45 %, пиявка < 30 %, Solace < 60 %, способность",
   "module": "MIMESIS",
   "general": {
     "workingMap": 4,

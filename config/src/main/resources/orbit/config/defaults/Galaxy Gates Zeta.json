@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Врата ζ Zeta как в the reference bot (GG_ZETA, the reference plugin ZetaGate): UCB-100, запасные MCB-50; спины только за бесплатную энергию; жизни держать ≥ 3 за уридий; фарм хромина — опция",
+  "description": "[Default] Врата ζ Zeta: UCB-100, запасные MCB-50; спины только за бесплатную энергию; жизни держать ≥ 3 за уридий; фарм хромина — по галочке",
   "module": "GALAXY_GATE",
   "general": {
     "workingMap": 308,

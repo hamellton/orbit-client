@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] PALLADIUM profile (the reference plugin Palladium Hangar + free Palladium Module backup)\r\n\r\nABG is NOT modified. Switch profiles in the reference bot UI: ABG <-> PALLADIUM\r\n\r\nSetup after loading PALLADIUM:\r\n1. Plugins -> the reference plugin -> enable Palladium Hangar (if donor/ad gate appears, try ad link or use free module)\r\n2. In Palladium Hangar settings: Update HangarList, set Collect hangar (5-3 ship) and Sell hangar (5-2 ship)\r\n3. Both ships in favorites; sell ship parked at 5-2 trade; collect ship for 5-3\r\n4. PET: Resource collector gear equipped in hangar\r\n5. Collect tab: ore_8 wait ~800ms\r\n6. Preferred zone: palladium field on 5-3; portals Safety = Never jump if needed\r\n7. If Hangar module blocked: Main module -> Palladium Module (free, same ship flies 5-3<->5-2)\r\n\r\nMap IDs: 5-3=93, 5-2=92",
+  "description": "[Default] Палладий: корабль собирает палладий на 5-3 и сдаёт его на базе 5-2. Нужен сборщик ресурсов у питомца; предпочитаемая зона — палладиевое поле на 5-3.",
   "module": "PALLADIUM",
   "general": {
     "workingMap": 93,

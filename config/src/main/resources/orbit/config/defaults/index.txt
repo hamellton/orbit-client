@@ -8,8 +8,8 @@ Galaxy Gates Kappa
 Galaxy Gates Trinity
 Behemoth
 Behemoth Train
-Behemoth Avoid Trains v1
-Behemoth Avoid Trains v2
+Behemoth Careful
+Behemoth Bold
 Blacklight Invoke 1-BL
 Blacklight Invoke 2-BL
 Blacklight Invoke 3-BL

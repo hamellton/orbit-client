@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Как «behe» (Mindfire Behemoth) у the reference bot GE3 на test machine (2026-11-13); ракетомёт — как у бота G1: соло, 1-BL → 2-BL → 3-BL",
+  "description": "[Default] Бегемот в одиночку: 1-BL → 2-BL → 3-BL, ракетомёт, коробка после убийства.",
   "module": "BEHEMOTH",
   "general": {
     "workingMap": 306,

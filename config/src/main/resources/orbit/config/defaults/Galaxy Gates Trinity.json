@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Trinity Trials как the reference bot (TRINITY): окно — прыжком у базы x-1 вдали от порталов (trinityMap 8 — на x-8), арена — открытая сегодня (Hellfire, если открыта), сложность 1; 20 волн, жизней нет, в конце — назад на x-1 и снова; пока есть ключи или вход бесплатный; без спинов и покупок",
+  "description": "[Default] Trinity Trials: окно — прыжком у базы x-1 вдали от порталов, арена — открытая сегодня (Hellfire, если открыта), сложность 1; 20 волн, жизней нет, в конце — назад на x-1 и снова; пока есть ключи или вход бесплатный; без спинов и покупок",
   "module": "GALAXY_GATE",
   "general": {
     "workingMap": 308,
@@ -4472,7 +4472,7 @@
     ],
     "keepCredits": 0.0,
     "keepUridium": 20000.0,
-    "boosters" : [ ],
+    "boosters": [],
     "boosterMinutes": 0
   },
   "session": {

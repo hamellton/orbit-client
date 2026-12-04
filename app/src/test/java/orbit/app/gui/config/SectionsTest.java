@@ -115,8 +115,8 @@ class SectionsTest {
     void theBehemothStylesAreTheTwoDefaultConfigsAndAnyHandChangeIsOwn() throws Exception {
         orbit.config.ConfigStore store = new orbit.config.ConfigStore(
                 java.nio.file.Files.createTempDirectory("behe-style"));
-        BotConfig v1 = store.load("Behemoth Avoid Trains v1");
-        BotConfig v2 = store.load("Behemoth Avoid Trains v2");
+        BotConfig v1 = store.load("Behemoth Careful");
+        BotConfig v2 = store.load("Behemoth Bold");
         BehemothSection s = new BehemothSection();
         s.load(v2);
         assertEquals(BehemothSection.BOLD, s.style(), "the bold default is «Смело»");
