@@ -8,7 +8,10 @@ import orbit.config.ItemCatalog;
 /** Picks an item by name; gives its id. An id missing from the catalog is kept as its own entry. */
 final class ItemBox extends JComboBox<Object> {
 
-    private static final String NONE = orbit.app.I18n.t("— as in game");
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    private static String NONE() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/ItemBox.java#NONE", () -> orbit.app.I18n.t("— as in game"));
+    }
     private final List<ItemCatalog.Item> items;
     private final boolean allowNone;
 
@@ -21,9 +24,9 @@ final class ItemBox extends JComboBox<Object> {
     void set(String id) {
         DefaultComboBoxModel<Object> m = new DefaultComboBoxModel<>();
         if (allowNone) {
-            m.addElement(NONE);
+            m.addElement(NONE());
         }
-        Object selected = allowNone ? NONE : (items.isEmpty() ? null : items.getFirst());
+        Object selected = allowNone ? NONE() : (items.isEmpty() ? null : items.getFirst());
         for (ItemCatalog.Item i : items) {
             m.addElement(i);
             if (i.id().equals(id)) {

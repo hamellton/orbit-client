@@ -69,7 +69,17 @@ final class ZonesSection implements Section {
         this.catalog = catalog;
         this.map = new MapBox(catalog);
         map.addActionListener(e -> canvas.repaint());
-        orbit.app.gui.MinimapBackgrounds.onLoaded(() -> javax.swing.SwingUtilities.invokeLater(canvas::repaint));
+        // weakly: a closed config window (or one built again for another language) is not kept by the pictures' loader
+        java.lang.ref.WeakReference<javax.swing.JComponent> weak = new java.lang.ref.WeakReference<>(canvas);
+        Runnable[] self = new Runnable[1];
+        self[0] = orbit.app.gui.MinimapBackgrounds.onLoaded(() -> {
+            javax.swing.JComponent c = weak.get();
+            if (c == null) {
+                self[0].run();
+            } else {
+                javax.swing.SwingUtilities.invokeLater(c::repaint);
+            }
+        });
         ButtonGroup g = new ButtonGroup();
         g.add(preferred);
         g.add(avoided);

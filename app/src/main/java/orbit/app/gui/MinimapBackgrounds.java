@@ -47,8 +47,9 @@ public final class MinimapBackgrounds {
     }
 
     /** Called (on a background thread) when a picture has arrived, e.g. to repaint. */
-    public static void onLoaded(Runnable r) {
+    public static Runnable onLoaded(Runnable r) {
         ON_LOADED.add(r);
+        return () -> ON_LOADED.remove(r);
     }
 
     /** The picture of the map, or {@code null} while it loads or when the game has none. */

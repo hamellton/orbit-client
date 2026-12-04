@@ -11,7 +11,10 @@ import orbit.config.BotConfig;
 final class SafetySection implements Section {
 
     private static final String[] REVIVE = {"BASE", "PORTAL", "SPOT"};
-    private static final String[] REVIVE_NAMES = {orbit.app.I18n.t("At base"), orbit.app.I18n.t("At the portal"), orbit.app.I18n.t("In place")};
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    private static String[] REVIVE_NAMES() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/SafetySection.java#REVIVE_NAMES", () -> new String[] {orbit.app.I18n.t("At base"), orbit.app.I18n.t("At the portal"), orbit.app.I18n.t("In place")});
+    }
 
     private final JSpinner repairMin = Form.percent();
     private final JSpinner repairMax = Form.percent();
@@ -26,7 +29,7 @@ final class SafetySection implements Section {
     private final JSpinner maxDeaths = Form.number(0, 100_000, 1);
     private final JSpinner maxDeathsPerPlayer = Form.number(0, 1_000, 1);
     private final JSpinner honorBreak = Form.number(0, 600, 5);
-    private final JComboBox<String> revive = new JComboBox<>(REVIVE_NAMES);
+    private final JComboBox<String> revive = new JComboBox<>(REVIVE_NAMES());
     private final JSpinner paidRevives = Form.number(0, 50, 1);
     private final JSpinner paidMinutes = Form.number(1, 120, 1);
     private final JSpinner waitBefore = Form.number(0, 3600, 5);

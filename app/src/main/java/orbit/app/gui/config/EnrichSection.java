@@ -19,14 +19,20 @@ import orbit.config.BotConfig;
 final class EnrichSection implements Section {
 
     static final String[] ITEMS = {"laser", "rockets", "drive", "shield"};
-    static final String[] ITEM_LABELS = {orbit.app.I18n.t("Lasers"), orbit.app.I18n.t("Rockets"), orbit.app.I18n.t("Engines"), orbit.app.I18n.t("Shields")};
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] ITEM_LABELS() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/EnrichSection.java#ITEM_LABELS", () -> new String[] {orbit.app.I18n.t("Lasers"), orbit.app.I18n.t("Rockets"), orbit.app.I18n.t("Engines"), orbit.app.I18n.t("Shields")});
+    }
     static final String[] ORES = {"PROMERIUM", "SEPROM", "PROMETID", "DURANIUM"};
     static final String[] ORE_LABELS = {"Promerium", "Seprom", "Prometid", "Duranium"};
     /** The defaults: as the account's own ship was enriched (recording of 2026-11-14). */
     static final String[] DEFAULT_ORE = {"PROMERIUM", "SEPROM", "PROMERIUM", "SEPROM"};
     static final String[] SKYLAB_ORES = {"promerium", "seprom", "prometid", "duranium"};
     /** The game's units of each item's enrichment (its lab window): shots, rockets, minutes, minutes. */
-    static final String[] UNITS = {orbit.app.I18n.t("shots"), orbit.app.I18n.t("pcs"), orbit.app.I18n.t("min."), orbit.app.I18n.t("min.")};
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] UNITS() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/EnrichSection.java#UNITS", () -> new String[] {orbit.app.I18n.t("shots"), orbit.app.I18n.t("pcs"), orbit.app.I18n.t("min."), orbit.app.I18n.t("min.")});
+    }
     static final int[] DEFAULT_BELOW = {50_000, 1_000, 6_000, 6_000};
     static final int[] DEFAULT_LOAD = {10_000, 100, 1_000, 1_000};
 
@@ -73,7 +79,7 @@ final class EnrichSection implements Section {
                         + orbit.app.I18n.t(" 1 ore = 10 shots, pieces or minutes."));
         int w = 0;
         for (int i = 0; i < 4; i++) {
-            on[i] = new JCheckBox(ITEM_LABELS[i]);
+            on[i] = new JCheckBox(ITEM_LABELS()[i]);
             w = Math.max(w, on[i].getPreferredSize().width);
         }
         for (int i = 0; i < 4; i++) {
@@ -83,7 +89,7 @@ final class EnrichSection implements Section {
             gives[i] = new JLabel();
             int k = i;
             load[k].addChangeListener(e -> showGives(k));
-            f.row("", Form.inline(on[i], ore[i], new JLabel(orbit.app.I18n.t("if less than")), below[i], new JLabel(UNITS[i] + orbit.app.I18n.t(" — put")),
+            f.row("", Form.inline(on[i], ore[i], new JLabel(orbit.app.I18n.t("if less than")), below[i], new JLabel(UNITS()[i] + orbit.app.I18n.t(" — put")),
                     load[i], new JLabel(orbit.app.I18n.t("ores")), gives[i]));
         }
         ButtonGroup src = new ButtonGroup();
@@ -132,7 +138,7 @@ final class EnrichSection implements Section {
     }
 
     private void showGives(int i) {
-        gives[i].setText("(+" + String.format("%,d", (long) Form.intOf(load[i]) * 10) + " " + UNITS[i] + ")");
+        gives[i].setText("(+" + String.format("%,d", (long) Form.intOf(load[i]) * 10) + " " + UNITS()[i] + ")");
     }
 
     @Override

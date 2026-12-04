@@ -343,8 +343,10 @@ public final class ViewSettings {
         return p.map() || (p.side() && !shown.get(Section.SIDE));
     }
 
-    public void onChange(Runnable r) {
+    /** @return how to stop hearing (a view that goes: its tab closed, the window built again) */
+    public Runnable onChange(Runnable r) {
         listeners.add(r);
+        return () -> listeners.remove(r);
     }
 
     private void changed() {

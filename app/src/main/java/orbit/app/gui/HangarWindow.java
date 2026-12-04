@@ -120,6 +120,7 @@ final class HangarWindow {
         f.setSize(new Dimension(520, 560));
         f.setLocationByPlatform(true);
         OPEN.put(key, f);
+        LanguageSwitch.track(f, () -> open(feed));
         f.setVisible(true);
     }
 

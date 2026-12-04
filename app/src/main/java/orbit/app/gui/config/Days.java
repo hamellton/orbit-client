@@ -9,7 +9,10 @@ import java.util.stream.Collectors;
 /** Days of a timetable window as text in Russian short day names: all, a range, a list. */
 final class Days {
 
-    static final List<String> SHORT = List.of(orbit.app.I18n.t("Mon"), orbit.app.I18n.t("Tue"), orbit.app.I18n.t("Wed"), orbit.app.I18n.t("Thu"), orbit.app.I18n.t("Fri"), orbit.app.I18n.t("Sat"), orbit.app.I18n.t("Sun"));
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static List<String> SHORT() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/Days.java#SHORT", () -> List.of(orbit.app.I18n.t("Mon"), orbit.app.I18n.t("Tue"), orbit.app.I18n.t("Wed"), orbit.app.I18n.t("Thu"), orbit.app.I18n.t("Fri"), orbit.app.I18n.t("Sat"), orbit.app.I18n.t("Sun")));
+    }
 
     private Days() {
     }
@@ -22,7 +25,7 @@ final class Days {
         if (d.equals(EnumSet.range(DayOfWeek.MONDAY, DayOfWeek.FRIDAY))) {
             return orbit.app.I18n.t("Mon-Fri");
         }
-        return d.stream().map(x -> SHORT.get(x.ordinal())).collect(Collectors.joining(", "));
+        return d.stream().map(x -> SHORT().get(x.ordinal())).collect(Collectors.joining(", "));
     }
 
     static Set<DayOfWeek> parse(String text) {
@@ -50,7 +53,7 @@ final class Days {
 
     private static int index(String s) {
         for (int i = 0; i < 7; i++) {
-            if (SHORT.get(i).equalsIgnoreCase(s.strip())) {
+            if (SHORT().get(i).equalsIgnoreCase(s.strip())) {
                 return i;
             }
         }

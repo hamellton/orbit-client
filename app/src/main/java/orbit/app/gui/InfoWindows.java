@@ -27,6 +27,7 @@ final class InfoWindows {
     }
 
     static void skylab(WorldFeed feed) {
+        again = () -> skylab(feed);
         HangarWindow.Rows ores = new HangarWindow.Rows(orbit.app.I18n.t("Ore"), orbit.app.I18n.t("In stock / capacity"));
         HangarWindow.Rows modules = new HangarWindow.Rows(orbit.app.I18n.t("Module"), orbit.app.I18n.t("Level"));
         JTabbedPane tabs = new JTabbedPane();
@@ -49,7 +50,7 @@ final class InfoWindows {
             ores.set(o);
             Map<String, String> m = new LinkedHashMap<>();
             for (orbit.auth.Skylab.Module mod : s.modules()) {
-                m.put(Hud.SKYLAB_MODULES.getOrDefault(mod.name(), mod.name()),
+                m.put(Hud.SKYLAB_MODULES().getOrDefault(mod.name(), mod.name()),
                         mod.level() + (mod.active() ? "" : orbit.app.I18n.t(", off")));
             }
             modules.set(m);
@@ -61,6 +62,7 @@ final class InfoWindows {
     }
 
     static void lab(WorldFeed feed) {
+        again = () -> lab(feed);
         HangarWindow.Rows items = new HangarWindow.Rows(orbit.app.I18n.t("Item"), orbit.app.I18n.t("Enriched with · left"));
         HangarWindow.Rows hold = new HangarWindow.Rows(orbit.app.I18n.t("Ore in cargo"), orbit.app.I18n.t("Amount"));
         JTabbedPane tabs = new JTabbedPane();
@@ -71,10 +73,10 @@ final class InfoWindows {
             WorldSnapshot w = feed.snapshot();
             WorldSnapshot.Lab lab = w.inventory().lab();
             Map<String, String> it = new LinkedHashMap<>();
-            for (int i = 0; i < Hud.LAB_ITEMS.size(); i++) {
+            for (int i = 0; i < Hud.LAB_ITEMS().size(); i++) {
                 WorldSnapshot.Enrichment e = lab.items().get(i);
-                it.put(Hud.LAB_ITEMS.get(i), e == null || e.left() <= 0 ? orbit.app.I18n.t("no")
-                        : Hud.oreName(e.ore()) + " · " + money(e.left()) + " " + Hud.LAB_UNITS.get(i) + " (≈ "
+                it.put(Hud.LAB_ITEMS().get(i), e == null || e.left() <= 0 ? orbit.app.I18n.t("no")
+                        : Hud.oreName(e.ore()) + " · " + money(e.left()) + " " + Hud.LAB_UNITS().get(i) + " (≈ "
                         + money(e.left() / WorldSnapshot.Lab.PER_ORE)
                         + orbit.app.I18n.t(" ore)"));
             }
@@ -99,6 +101,7 @@ final class InfoWindows {
      * the deeds — the session, per hour and today over all runs, exact numbers.
      */
     static void totals(WorldFeed feed) {
+        again = () -> totals(feed);
         String[] cols = {"", orbit.app.I18n.t("Per session"), orbit.app.I18n.t("Per hour"), orbit.app.I18n.t("Today")};
         HangarWindow.Rows picked = new HangarWindow.Rows(name(orbit.app.I18n.t("Picked up"), cols));
         HangarWindow.Rows loot = new HangarWindow.Rows(name(orbit.app.I18n.t("Loot"), cols));
@@ -266,6 +269,9 @@ final class InfoWindows {
         open(feed, what, tabs, note, true, refresh);
     }
 
+    /** How to open the window being built again (a change of language), set by its public opener. */
+    private static Runnable again = () -> { };
+
     private static void open(WorldFeed feed, String what, JTabbedPane tabs, JLabel note, boolean refreshButton,
                              Runnable refresh) {
         String key = what + "|" + (feed.account() == null ? feed.title() : feed.account());
@@ -307,6 +313,7 @@ final class InfoWindows {
         f.setSize(new Dimension(560, 460));
         f.setLocationByPlatform(true);
         OPEN.put(key, f);
+        LanguageSwitch.track(f, again);
         f.setVisible(true);
     }
 

@@ -85,7 +85,7 @@ final class SidePanel extends JPanel implements Scrollable {
         setBackground(MainWindow.SURFACE);
         // a block moved (beside, on the map, hidden): laid out anew at once, no place kept for it (the steady places
         // are for data that changes, not for a choice made by hand)
-        ViewSettings.shared().onChange(() -> {
+        unlisten = ViewSettings.shared().onChange(() -> {
             synchronized (this) {
                 slots.clear();
             }
@@ -373,5 +373,12 @@ final class SidePanel extends JPanel implements Scrollable {
     @Override
     public boolean getScrollableTracksViewportHeight() {
         return false;
+    }
+
+    /** Stops hearing the view settings (its account's tab closed or the window built again). */
+    private Runnable unlisten = () -> { };
+
+    void dispose() {
+        unlisten.run();
     }
 }

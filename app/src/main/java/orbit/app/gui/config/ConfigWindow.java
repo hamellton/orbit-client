@@ -37,7 +37,7 @@ public final class ConfigWindow {
 
     /** The module's name as the config window shows it («Quests», «Palladium»…). */
     public static String moduleName(orbit.config.BotConfig.Module m) {
-        return m == null ? "—" : GeneralSection.MODULE_NAMES[Math.min(m.ordinal(), GeneralSection.MODULE_NAMES.length - 1)];
+        return m == null ? "—" : GeneralSection.MODULE_NAMES()[Math.min(m.ordinal(), GeneralSection.MODULE_NAMES().length - 1)];
     }
 
 
@@ -226,6 +226,14 @@ public final class ConfigWindow {
     public static void open(ConfigStore store, Path accountsFile, Runnable onClose, String select, String forWhom) {
         SwingUtilities.invokeLater(() -> {
             orbit.app.gui.Theme.setup();
+            make(store, accountsFile, onClose, select, forWhom, -1, -1);
+        });
+    }
+
+    /** Builds and shows the window (Swing thread); {@code page}, {@code part} the tabs to show, -1 = as usual. */
+    private static void make(ConfigStore store, Path accountsFile, Runnable onClose, String select, String forWhom,
+                             int page, int part) {
+        {
             ConfigWindow w = new ConfigWindow(store, accountsFile, MapCatalog.bundled());
             if (forWhom != null) {
                 w.frame.setTitle(orbit.app.I18n.t("iBot — account config ") + forWhom);
@@ -242,8 +250,18 @@ public final class ConfigWindow {
                     }
                 });
             }
+            if (page >= 0 && w.frame.getContentPane() instanceof JTabbedPane pages && page < pages.getTabCount()) {
+                pages.setSelectedIndex(page);
+            }
+            if (part >= 0) {
+                w.showPart(part);
+            }
+            // a change of the window's language: built again on the same config and tabs, after a «save?» if edited
+            orbit.app.gui.LanguageSwitch.track(w.frame, () -> make(store, accountsFile, onClose, w.current, forWhom,
+                    w.frame.getContentPane() instanceof JTabbedPane p ? p.getSelectedIndex() : -1, w.part()),
+                    () -> w.confirmLeave() && w.confirmAccounts());
             w.frame.setVisible(true);
-        });
+        }
     }
 
     /** The window's content drawn into an image without showing it (to check the look). */
@@ -408,7 +426,7 @@ public final class ConfigWindow {
             }
             if (g == Section.Group.MODULE && navModel.size() == before) {
                 navModel.addElement(NO_OWN);
-                noOwn.setText(orbit.app.I18n.t("<html><b>Module «") + GeneralSection.MODULE_NAMES[m.ordinal()] + orbit.app.I18n.t("» has no settings of its own.")
+                noOwn.setText(orbit.app.I18n.t("<html><b>Module «") + GeneralSection.MODULE_NAMES()[m.ordinal()] + orbit.app.I18n.t("» has no settings of its own.")
                         + orbit.app.I18n.t("</b><br><br>Which NPC to hit — section «Attack», which boxes to collect — «Collecting», ship,")
                         + orbit.app.I18n.t(" formations and sessions — «General».</html>"));
             }
@@ -423,6 +441,21 @@ public final class ConfigWindow {
     }
 
     /** The {@code n}-th part of the list (headers not counted). */
+    /** The shown section as {@link #showPart} counts them (groups' headings left out), -1 when none. */
+    private int part() {
+        int sel = nav.getSelectedIndex();
+        int n = 0;
+        for (int i = 0; i < navModel.size() && i <= sel; i++) {
+            if (!(navModel.get(i) instanceof Section.Group)) {
+                if (i == sel) {
+                    return n;
+                }
+                n++;
+            }
+        }
+        return -1;
+    }
+
     private void showPart(int n) {
         int seen = 0;
         int last = -1;

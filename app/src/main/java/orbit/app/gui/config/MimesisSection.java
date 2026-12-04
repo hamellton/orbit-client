@@ -17,19 +17,25 @@ import orbit.config.BotConfig;
 final class MimesisSection implements Section {
 
     static final String KEY = "mimesis";
-    static final String[] BETWEEN = {orbit.app.I18n.t("Farm keys on the working map"), orbit.app.I18n.t("Wait on x-1 at the entry"),
-        orbit.app.I18n.t("Log out until the next freighter")};
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] BETWEEN() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/MimesisSection.java#BETWEEN", () -> new String[] {orbit.app.I18n.t("Farm keys on the working map"), orbit.app.I18n.t("Wait on x-1 at the entry"),
+        orbit.app.I18n.t("Log out until the next freighter")});
+    }
     static final String[] BETWEEN_KEYS = {"farm", "wait", "logout"};
 
-    private final JComboBox<String> between = new JComboBox<>(BETWEEN);
+    private final JComboBox<String> between = new JComboBox<>(BETWEEN());
     private final JSpinner startTravel = Form.number(0, 900, 30);
     private final JSpinner minKeys = Form.number(1, 100, 1);
     private final JSpinner stayHp = Form.number(0, 100, 5);
     private final JCheckBox ignoreNpc = new JCheckBox(orbit.app.I18n.t("Do not attack NPCs after the freighter"));
     private final JCheckBox ignoreBoxes = new JCheckBox(orbit.app.I18n.t("Do not collect boxes after the freighter"));
     private final JCheckBox emaa = new JCheckBox(orbit.app.I18n.t("EMAA-20 on Mimesis (×7 damage), while available"));
-    static final String[] EMAA_MODES = {orbit.app.I18n.t("only at heavy ones"), orbit.app.I18n.t("over all Mimesis runs")};
-    private final JComboBox<String> emaaMode = new JComboBox<>(EMAA_MODES);
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] EMAA_MODES() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/MimesisSection.java#EMAA_MODES", () -> new String[] {orbit.app.I18n.t("only at heavy ones"), orbit.app.I18n.t("over all Mimesis runs")});
+    }
+    private final JComboBox<String> emaaMode = new JComboBox<>(EMAA_MODES());
     private final JSpinner emaaMin = Form.number(0, 1_000_000, 500);
     private final JCheckBox craft = new JCheckBox(orbit.app.I18n.t("Craft EMAA-20 from Byte Remnant (10 000 for 1 500 Byte and 15 000 uridium)"));
     private final JSpinner craftBelow = Form.number(1, 1_000_000, 1_000);

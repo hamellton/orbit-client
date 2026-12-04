@@ -15,12 +15,24 @@ import orbit.world.maps.MapCatalog;
 /** The NPC list of a config as an editable table (like AstraBot's NPC list). */
 final class NpcTable extends AbstractTableModel {
 
-    static final String[] COLUMNS = {"NPC", orbit.app.I18n.t("Attack"), orbit.app.I18n.t("Priority"), orbit.app.I18n.t("Radius"), "SAB", orbit.app.I18n.t("Ammo"), orbit.app.I18n.t("Rockets"), orbit.app.I18n.t("Rocket launcher"), orbit.app.I18n.t("Maps"),
-            orbit.app.I18n.t("Flags"), orbit.app.I18n.t("Movement"), orbit.app.I18n.t("Formation")};
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] COLUMNS() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/NpcTable.java#COLUMNS", () -> new String[] {"NPC", orbit.app.I18n.t("Attack"), orbit.app.I18n.t("Priority"), orbit.app.I18n.t("Radius"), "SAB", orbit.app.I18n.t("Ammo"), orbit.app.I18n.t("Rockets"), orbit.app.I18n.t("Rocket launcher"), orbit.app.I18n.t("Maps"),
+            orbit.app.I18n.t("Flags"), orbit.app.I18n.t("Movement"), orbit.app.I18n.t("Formation")});
+    }
     /** The Movement cell for an NPC with no choice of its own: the config's in-fight movement. */
-    static final String CONFIG_MOVE = orbit.app.I18n.t("as in config");
-    static final String NO_ROCKETS = orbit.app.I18n.t("no rockets");
-    static final String DEFAULT_AMMO = orbit.app.I18n.t("shared");
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String CONFIG_MOVE() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/NpcTable.java#CONFIG_MOVE", () -> orbit.app.I18n.t("as in config"));
+    }
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String NO_ROCKETS() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/NpcTable.java#NO_ROCKETS", () -> orbit.app.I18n.t("no rockets"));
+    }
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String DEFAULT_AMMO() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/NpcTable.java#DEFAULT_AMMO", () -> orbit.app.I18n.t("shared"));
+    }
 
     private static final class Row {
         String name;
@@ -122,12 +134,12 @@ final class NpcTable extends AbstractTableModel {
 
     @Override
     public int getColumnCount() {
-        return COLUMNS.length;
+        return COLUMNS().length;
     }
 
     @Override
     public String getColumnName(int c) {
-        return COLUMNS[c];
+        return COLUMNS()[c];
     }
 
     @Override
@@ -153,17 +165,17 @@ final class NpcTable extends AbstractTableModel {
             case 2 -> row.priority;
             case 3 -> row.radius;
             case 4 -> row.sab;
-            case 5 -> row.ammo == null ? DEFAULT_AMMO : orbit.config.ItemCatalog.label(row.ammo);
-            case 6 -> row.rocket == null ? DEFAULT_AMMO
-                    : BotConfig.Loot.NO_ROCKETS.equals(row.rocket) ? NO_ROCKETS : orbit.config.ItemCatalog.label(row.rocket);
-            case 7 -> row.launcher == null ? DEFAULT_AMMO
-                    : BotConfig.Loot.NO_ROCKETS.equals(row.launcher) ? NO_ROCKETS : orbit.config.ItemCatalog.label(row.launcher);
+            case 5 -> row.ammo == null ? DEFAULT_AMMO() : orbit.config.ItemCatalog.label(row.ammo);
+            case 6 -> row.rocket == null ? DEFAULT_AMMO()
+                    : BotConfig.Loot.NO_ROCKETS.equals(row.rocket) ? NO_ROCKETS() : orbit.config.ItemCatalog.label(row.rocket);
+            case 7 -> row.launcher == null ? DEFAULT_AMMO()
+                    : BotConfig.Loot.NO_ROCKETS.equals(row.launcher) ? NO_ROCKETS() : orbit.config.ItemCatalog.label(row.launcher);
             case 8 -> mapsText(row.maps);
             case 10 -> {
                 BotConfig.FightMove m = BotConfig.FightMove.parse(row.move);
-                yield m == null ? CONFIG_MOVE : orbit.app.I18n.t(m.label);
+                yield m == null ? CONFIG_MOVE() : orbit.app.I18n.t(m.label);
             }
-            case 11 -> row.formation == null ? CONFIG_MOVE : orbit.config.ItemCatalog.label(row.formation);
+            case 11 -> row.formation == null ? CONFIG_MOVE() : orbit.config.ItemCatalog.label(row.formation);
             default -> String.join(", ", row.flags);
         };
     }
@@ -195,7 +207,7 @@ final class NpcTable extends AbstractTableModel {
     /** The Formation choices: the config's, then each formation. */
     static String[] formationChoices() {
         List<String> out = new ArrayList<>();
-        out.add(CONFIG_MOVE);
+        out.add(CONFIG_MOVE());
         orbit.config.ItemCatalog.FORMATIONS.forEach(f -> out.add(f.label()));
         return out.toArray(String[]::new);
     }
@@ -203,7 +215,7 @@ final class NpcTable extends AbstractTableModel {
     /** The Movement choices: the config's, then each way. */
     static String[] moveChoices() {
         List<String> out = new ArrayList<>();
-        out.add(CONFIG_MOVE);
+        out.add(CONFIG_MOVE());
         for (BotConfig.FightMove m : BotConfig.FightMove.values()) {
             out.add(orbit.app.I18n.t(m.label));
         }
@@ -212,7 +224,7 @@ final class NpcTable extends AbstractTableModel {
 
     /** The ammunition cell editor's choice back to an item id ({@code null} = the config's default). */
     static String ammoId(String label, String current) {
-        if (DEFAULT_AMMO.equals(label)) {
+        if (DEFAULT_AMMO().equals(label)) {
             return null;
         }
         for (orbit.config.ItemCatalog.Item i : orbit.config.ItemCatalog.LASERS) {
@@ -224,10 +236,10 @@ final class NpcTable extends AbstractTableModel {
     }
 
     static String rocketId(String label, String current) {
-        if (DEFAULT_AMMO.equals(label)) {
+        if (DEFAULT_AMMO().equals(label)) {
             return null;
         }
-        if (NO_ROCKETS.equals(label)) {
+        if (NO_ROCKETS().equals(label)) {
             return BotConfig.Loot.NO_ROCKETS;
         }
         for (orbit.config.ItemCatalog.Item i : orbit.config.ItemCatalog.ROCKETS) {
@@ -239,10 +251,10 @@ final class NpcTable extends AbstractTableModel {
     }
 
     static String launcherId(String label, String current) {
-        if (DEFAULT_AMMO.equals(label)) {
+        if (DEFAULT_AMMO().equals(label)) {
             return null;
         }
-        if (NO_ROCKETS.equals(label)) {
+        if (NO_ROCKETS().equals(label)) {
             return BotConfig.Loot.NO_ROCKETS;
         }
         for (orbit.config.ItemCatalog.Item i : orbit.config.ItemCatalog.LAUNCHER) {
@@ -255,16 +267,16 @@ final class NpcTable extends AbstractTableModel {
 
     static String[] launcherChoices() {
         java.util.List<String> c = new java.util.ArrayList<>();
-        c.add(DEFAULT_AMMO);
-        c.add(NO_ROCKETS);
+        c.add(DEFAULT_AMMO());
+        c.add(NO_ROCKETS());
         orbit.config.ItemCatalog.LAUNCHER.forEach(i -> c.add(i.label()));
         return c.toArray(String[]::new);
     }
 
     static String[] rocketChoices() {
         java.util.List<String> c = new java.util.ArrayList<>();
-        c.add(DEFAULT_AMMO);
-        c.add(NO_ROCKETS);
+        c.add(DEFAULT_AMMO());
+        c.add(NO_ROCKETS());
         orbit.config.ItemCatalog.ROCKETS.forEach(i -> c.add(i.label()));
         return c.toArray(String[]::new);
     }
@@ -272,7 +284,7 @@ final class NpcTable extends AbstractTableModel {
     /** Choices of the ammunition column. */
     static String[] ammoChoices() {
         java.util.List<String> c = new java.util.ArrayList<>();
-        c.add(DEFAULT_AMMO);
+        c.add(DEFAULT_AMMO());
         orbit.config.ItemCatalog.LASERS.forEach(i -> c.add(i.label()));
         return c.toArray(String[]::new);
     }

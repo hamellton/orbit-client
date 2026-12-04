@@ -19,19 +19,31 @@ final class CubikonSection implements Section {
     static final int[][] DEFAULT_SPOTS = {{75, 39}, {134, 39}, {134, 79}, {75, 79}};
     static final String[] MODES = {"ROUND", "LEARNED"};
     static final String[] WAIT_KILL = {"OFF", "ATTACKERS", "ALL"};
-    static final String[] WAIT_KILL_NAMES = {orbit.app.I18n.t("Nobody"), orbit.app.I18n.t("Only attackers"), orbit.app.I18n.t("All from the NPC list")};
-    static final String[] MODE_NAMES = {orbit.app.I18n.t("In a loop"), orbit.app.I18n.t("By remembered")};
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] WAIT_KILL_NAMES() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/CubikonSection.java#WAIT_KILL_NAMES", () -> new String[] {orbit.app.I18n.t("Nobody"), orbit.app.I18n.t("Only attackers"), orbit.app.I18n.t("All from the NPC list")});
+    }
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] MODE_NAMES() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/CubikonSection.java#MODE_NAMES", () -> new String[] {orbit.app.I18n.t("In a loop"), orbit.app.I18n.t("By remembered")});
+    }
     /** The x-6 maps: 1-6, 2-6, 3-6. */
     static final int[] X6 = {18, 22, 26};
     static final String[] X6_NAMES = {"1-6", "2-6", "3-6"};
     static final String[] MAP_MODES = {"SOONEST", "ROUND"};
-    static final String[] MAP_MODE_NAMES = {orbit.app.I18n.t("Where the cube was before"), orbit.app.I18n.t("In a loop")};
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] MAP_MODE_NAMES() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/CubikonSection.java#MAP_MODE_NAMES", () -> new String[] {orbit.app.I18n.t("Where the cube was before"), orbit.app.I18n.t("In a loop")});
+    }
     static final String[] TRAVEL = {"PORTALS", "JUMP_CPU"};
-    static final String[] TRAVEL_NAMES = {orbit.app.I18n.t("Via portals"), orbit.app.I18n.t("CPU: coupons, then uridium")};
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] TRAVEL_NAMES() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/CubikonSection.java#TRAVEL_NAMES", () -> new String[] {orbit.app.I18n.t("Via portals"), orbit.app.I18n.t("CPU: coupons, then uridium")});
+    }
 
     private final JCheckBox[] mapBoxes = {new JCheckBox("1-6"), new JCheckBox("2-6"), new JCheckBox("3-6")};
-    private final javax.swing.JComboBox<String> mapMode = new javax.swing.JComboBox<>(MAP_MODE_NAMES);
-    private final javax.swing.JComboBox<String> travel = new javax.swing.JComboBox<>(TRAVEL_NAMES);
+    private final javax.swing.JComboBox<String> mapMode = new javax.swing.JComboBox<>(MAP_MODE_NAMES());
+    private final javax.swing.JComboBox<String> travel = new javax.swing.JComboBox<>(TRAVEL_NAMES());
     private final JSpinner jumpUridium = Form.number(0, 1_000_000, 500);
     private final DefaultTableModel windows = new DefaultTableModel(new Object[] {orbit.app.I18n.t("From"), orbit.app.I18n.t("To"), orbit.app.I18n.t("Maps")}, 0);
     private final JTable windowTable = new JTable(windows);
@@ -52,11 +64,11 @@ final class CubikonSection implements Section {
     private final JCheckBox collect = new JCheckBox(orbit.app.I18n.t("Collect boxes"));
     private final JCheckBox duringFight = new JCheckBox(orbit.app.I18n.t("Collect in combat without leaving the cube"));
     private final JSpinner boxesAbove = Form.percent();
-    private final javax.swing.JComboBox<String> waitKill = new javax.swing.JComboBox<>(WAIT_KILL_NAMES);
+    private final javax.swing.JComboBox<String> waitKill = new javax.swing.JComboBox<>(WAIT_KILL_NAMES());
     private final JSpinner waitKillRange = Form.number(200, 10_000, 100);
     private final javax.swing.JComboBox<String> chase = new javax.swing.JComboBox<>(
             new String[] {orbit.app.I18n.t("Stay on the spot"), orbit.app.I18n.t("Chase")});
-    private final javax.swing.JComboBox<String> mode = new javax.swing.JComboBox<>(MODE_NAMES);
+    private final javax.swing.JComboBox<String> mode = new javax.swing.JComboBox<>(MODE_NAMES());
     private final JCheckBox learn = new JCheckBox(orbit.app.I18n.t("Remember cube spawns and deaths"));
     private final javax.swing.JLabel learned = new javax.swing.JLabel(" ");
     private final JTable table = new JTable(spots);

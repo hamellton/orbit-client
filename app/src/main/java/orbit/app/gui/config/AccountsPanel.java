@@ -32,7 +32,10 @@ import orbit.config.Schedule;
  */
 final class AccountsPanel {
 
-    static final String BREAK = orbit.app.I18n.t("break");
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String BREAK() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/AccountsPanel.java#BREAK", () -> orbit.app.I18n.t("break"));
+    }
 
     private final Path file;
     private final Supplier<List<String>> configs;
@@ -144,14 +147,14 @@ final class AccountsPanel {
         configs.get().forEach(config::addItem);
         config.setSelectedItem(sel == null ? "—" : sel);
         JComboBox<String> cell = new JComboBox<>();
-        cell.addItem(BREAK);
+        cell.addItem(BREAK());
         configs.get().forEach(cell::addItem);
         table.getColumnModel().getColumn(3).setCellEditor(new DefaultCellEditor(cell));
     }
 
     private String firstConfig() {
         List<String> c = configs.get();
-        return c.isEmpty() ? BREAK : c.getFirst();
+        return c.isEmpty() ? BREAK() : c.getFirst();
     }
 
     private void select(String name) {
@@ -169,7 +172,7 @@ final class AccountsPanel {
         Form.set(jitter, e.schedule().jitterMinutes());
         entries.setRowCount(0);
         for (Schedule.Entry s : e.schedule().entries()) {
-            entries.addRow(new Object[] {Days.text(s.days()), s.from(), s.to(), s.isBreak() ? BREAK : s.config()});
+            entries.addRow(new Object[] {Days.text(s.days()), s.from(), s.to(), s.isBreak() ? BREAK() : s.config()});
         }
         showNow();
     }
@@ -187,7 +190,7 @@ final class AccountsPanel {
             for (int r = 0; r < entries.getRowCount(); r++) {
                 String cfg = String.valueOf(entries.getValueAt(r, 3));
                 list.add(new Schedule.Entry(Days.parse(String.valueOf(entries.getValueAt(r, 0))),
-                        time(entries.getValueAt(r, 1)), time(entries.getValueAt(r, 2)), BREAK.equals(cfg) ? null : cfg));
+                        time(entries.getValueAt(r, 1)), time(entries.getValueAt(r, 2)), BREAK().equals(cfg) ? null : cfg));
             }
             Object c = config.getSelectedItem();
             settings = settings.with(current, settings.account(current).withConfig("—".equals(c) || c == null ? null : (String) c)

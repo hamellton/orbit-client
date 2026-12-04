@@ -28,9 +28,6 @@ public final class I18n {
         return orbit.world.I18n.current();
     }
 
-    public static orbit.world.I18n.Lang chosen() {
-        return orbit.world.I18n.chosen();
-    }
 
     public static void choose(orbit.world.I18n.Lang l) {
         orbit.world.I18n.choose(l);
