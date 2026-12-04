@@ -1109,6 +1109,30 @@ public final class World {
                     (int) m.y(nanos) / 100, p.positionX / 100, p.positionY / 100);
             hero.motion = Motion.at(p.positionX, p.positionY, nanos);
         }
+        // diagnostics (2026-12-04, gb2 on 3-BL: the ship went through the long wall twice, the walls known): where the
+        // server and our reckoning have the ship once it is in a wall, one line an entry
+        boolean in = inWall(p.positionX, p.positionY) || inWall(hero.motion.x(nanos), hero.motion.y(nanos));
+        if (in && !beaconWallTold) {
+            Motion n = hero.motion;
+            log.warn("Корабль в стене (по серверу): сервер {}/{}, впереди {}/{}; по расчёту {}/{}, летит к {}/{}, скорость {}",
+                    p.positionX / 100, p.positionY / 100, p.positionAheadX / 100, p.positionAheadY / 100,
+                    (int) n.x(nanos) / 100, (int) n.y(nanos) / 100, (int) n.toX() / 100, (int) n.toY() / 100, hero.speed);
+        }
+        beaconWallTold = in;
+    }
+
+    private boolean beaconWallTold;
+
+    /** The point lies in a no-access zone (a wall) the server sent for this map. */
+    private boolean inWall(double x, double y) {
+        for (Zone z : zones.values()) {
+            if (z.active() && (z.type() == orbit.protocol.gen.POITypeModule.POITYPE_NO_ACCESS
+                    || z.type() == orbit.protocol.gen.POITypeModule.POITYPE_FACTION_NO_ACCESS)
+                    && orbit.world.maps.ZoneGeometry.contains(z, x, y)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** @param source which packet set it, for the log (where a speed came from: live 2026-11-11, 458 on every ship) */
