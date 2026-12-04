@@ -214,12 +214,18 @@ public final class Friendly {
             return Out.add(hour(m), false);
         }
         if (m.startsWith("Добыча:")) {
+            String body = m.substring("Добыча:".length());
+            // a kill pays experience and the rest; items alone are a box picked, also one picked right after a kill
+            // (an Invoke's box beside a just killed Impulse was written as the Impulse's reward, 2026-12-04)
+            boolean rewards = body.matches(".*(уридия|кредитов|опыта|чести).*");
+            if (!rewards && body.contains("+")) {
+                return Out.once("Ящик: " + loot(body)); // each box its own row (user's choice 2026-11-20)
+            }
             boolean cube = time - st.cubeKilledAt < 8_000;
             boolean npc = !cube && st.killed != null && time - st.killedAt < 8_000;
             String head = cube ? "Куб убит: " : npc ? bare(st.killed) + " убит: " : "Добыча: ";
             st.cubeKilledAt = Long.MIN_VALUE / 2;
             st.killed = null;
-            String body = m.substring("Добыча:".length());
             if (!cube && !npc && body.matches(".*[−-]\\s*\\d.*") && !body.contains("+")) {
                 // spent (spins, lives, repairs): one row adding up
                 String spent = body.replace("−", "+").replace("-", "+");
