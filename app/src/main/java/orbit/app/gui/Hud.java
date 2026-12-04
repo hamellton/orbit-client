@@ -170,22 +170,22 @@ final class Hud {
         switch (b) {
             case SHIP -> {
                 long used = w.inventory().ores().isEmpty() ? h.cargoMax() - h.cargoFree() : w.inventory().cargoUsed();
-                rows.add(new String[] {"Кредиты", orbit.app.log.Friendly.short_(h.credits())});
-                rows.add(new String[] {"Уридий", orbit.app.log.Friendly.short_(h.uridium())});
-                rows.add(new String[] {"Трюм", h.cargoMax() > 0 ? used + " / " + h.cargoMax() : "—"});
+                rows.add(new String[] {orbit.app.I18n.t("Кредиты"), orbit.app.log.Friendly.short_(h.credits())});
+                rows.add(new String[] {orbit.app.I18n.t("Уридий"), orbit.app.log.Friendly.short_(h.uridium())});
+                rows.add(new String[] {orbit.app.I18n.t("Трюм"), h.cargoMax() > 0 ? used + " / " + h.cargoMax() : "—"});
                 return rows(h.name() + (h.shipType().isBlank() ? "" : "  " + shipName(h.shipType())), "", true,
                         MinimapPanel.HERO, rows);
             }
             case STATS -> {
                 WorldSnapshot.Rewards r = feed.sessionRewards();
                 orbit.bot.run.Stats s = feed.sessionStats();
-                rows.add(new String[] {"Уридий", orbit.app.log.Friendly.short_(r.uridium())});
-                rows.add(new String[] {"Кредиты", orbit.app.log.Friendly.short_(r.credits())});
+                rows.add(new String[] {orbit.app.I18n.t("Уридий"), orbit.app.log.Friendly.short_(r.uridium())});
+                rows.add(new String[] {orbit.app.I18n.t("Кредиты"), orbit.app.log.Friendly.short_(r.credits())});
                 if (s != null) {
-                    rows.add(s.cubesFought() > 0 ? new String[] {"Кубы", s.cubesKilled.get() + " из " + s.cubesFought()}
-                            : new String[] {"Убито NPC", String.valueOf(s.kills.get())});
+                    rows.add(s.cubesFought() > 0 ? new String[] {orbit.app.I18n.t("Кубы"), s.cubesKilled.get() + orbit.app.I18n.t(" из ") + s.cubesFought()}
+                            : new String[] {orbit.app.I18n.t("Убито NPC"), String.valueOf(s.kills.get())});
                 }
-                return rows("Итоги сессии", "", false, new Color(0xa78bfa), rows);
+                return rows(orbit.app.I18n.t("Итоги сессии"), "", false, new Color(0xa78bfa), rows);
             }
             case BOOSTERS -> {
                 WorldSnapshot.Boosters bs = w.boosters();
@@ -200,7 +200,7 @@ final class Hud {
                         .forEach(x -> rows.add(new String[] {x.lootId().replaceFirst("^booster_", "")
                                 .replaceFirst("^equipment_[a-z]+_[a-z]+_", "").toUpperCase(java.util.Locale.ROOT),
                                 x.secondsLeftAt(now) >= 0 ? hm(x.secondsLeftAt(now)) : ""}));
-                return rows("Бустеры", bs.active().size() > 3 ? String.valueOf(bs.active().size()) : "", false, BOOST, rows);
+                return rows(orbit.app.I18n.t("Бустеры"), bs.active().size() > 3 ? String.valueOf(bs.active().size()) : "", false, BOOST, rows);
             }
             case ATTACKERS -> {
                 for (int id : h.attackers()) {
@@ -211,7 +211,7 @@ final class Hud {
                     }
                 }
                 return rows.isEmpty() ? null
-                        : rows("Атакуют меня", String.valueOf(h.attackers().size()), false, MinimapPanel.ENEMY, rows);
+                        : rows(orbit.app.I18n.t("Атакуют меня"), String.valueOf(h.attackers().size()), false, MinimapPanel.ENEMY, rows);
             }
             case LAB -> {
                 WorldSnapshot.Lab lab = w.inventory().lab();
@@ -222,15 +222,15 @@ final class Hud {
                                 + LAB_UNITS.get(i)});
                     }
                 }
-                return rows.isEmpty() ? null : rows("Обогащение", "", false, LAB_BAR, rows);
+                return rows.isEmpty() ? null : rows(orbit.app.I18n.t("Обогащение"), "", false, LAB_BAR, rows);
             }
             case SKYLAB -> {
                 orbit.auth.Skylab.Info sk = feed.skylab();
                 if (sk == null) {
                     return null;
                 }
-                rows.add(new String[] {"Транспорт", sk.transporting() ? "в пути" : "свободен"});
-                return rows("Скайлаб", "", false, SKYLAB_BAR, rows);
+                rows.add(new String[] {orbit.app.I18n.t("Транспорт"), sk.transporting() ? orbit.app.I18n.t("в пути") : orbit.app.I18n.t("свободен")});
+                return rows(orbit.app.I18n.t("Скайлаб"), "", false, SKYLAB_BAR, rows);
             }
             default -> {
                 return null;
@@ -251,20 +251,20 @@ final class Hud {
         }
         List<String[]> rows = new ArrayList<>();
         if (orbit.config.GateCatalog.escort(w.hero().mapId())) {
-            rows.add(new String[] {"Рейс", "идёт"});
+            rows.add(new String[] {orbit.app.I18n.t("Рейс"), orbit.app.I18n.t("идёт")});
         }
-        rows.add(new String[] {"Очки рейса", money(e.runScore())});
-        rows.add(new String[] {"Очки всего", money(e.totalScore())});
+        rows.add(new String[] {orbit.app.I18n.t("Очки рейса"), money(e.runScore())});
+        rows.add(new String[] {orbit.app.I18n.t("Очки всего"), money(e.totalScore())});
         if (e.timesKnown()) {
             long close = (long) e.left(e.gateClose(), w.nanos());
             long next = (long) e.left(e.nextSpawn(), w.nanos());
             if (close > 0) {
-                rows.add(new String[] {"Вход открыт ещё", close / 60 + ":" + String.format("%02d", close % 60), "!"});
+                rows.add(new String[] {orbit.app.I18n.t("Вход открыт ещё"), close / 60 + ":" + String.format("%02d", close % 60), "!"});
             } else {
-                rows.add(new String[] {"Фрейтер через", next / 60 + " мин"});
+                rows.add(new String[] {orbit.app.I18n.t("Фрейтер через"), next / 60 + orbit.app.I18n.t(" мин")});
             }
         }
-        return rows("Мимесис", e.keys() >= 0 ? "ключей " + e.keys() : "", false, GATE_BAR, rows);
+        return rows(orbit.app.I18n.t("Мимесис"), e.keys() >= 0 ? orbit.app.I18n.t("ключей ") + e.keys() : "", false, GATE_BAR, rows);
     }
 
     /** Label — value rows in one column, the values in columns: the short cards of the map. */
@@ -301,15 +301,15 @@ final class Hud {
         String name = h.name() + (h.shipType().isBlank() ? "" : "  " + shipName(h.shipType()));
         long used = inv.ores().isEmpty() ? h.cargoMax() - h.cargoFree() : inv.cargoUsed();
         List<String[]> rows = new ArrayList<>();
-        rows.add(new String[] {"Кредиты", money(h.credits())});
-        rows.add(new String[] {"Уридий", money(h.uridium())});
-        rows.add(new String[] {"Опыт", money(h.experience())});
-        rows.add(new String[] {"Честь", money(h.honor())});
-        rows.add(new String[] {"Трюм", h.cargoMax() > 0 ? String.format("%,d / %,d", used, h.cargoMax()) : "—"});
-        rows.add(new String[] {"Скорость", h.speed() > 0 ? String.valueOf(h.speed()) : "—"});
-        rows.add(new String[] {"Конфигурация", h.config() > 0 ? String.valueOf(h.config()) : "—"});
-        rows.add(new String[] {"Формация", formation(items)});
-        return rows(name, h.level() > 0 ? "ур. " + h.level() : "", true, MinimapPanel.HERO, rows);
+        rows.add(new String[] {orbit.app.I18n.t("Кредиты"), money(h.credits())});
+        rows.add(new String[] {orbit.app.I18n.t("Уридий"), money(h.uridium())});
+        rows.add(new String[] {orbit.app.I18n.t("Опыт"), money(h.experience())});
+        rows.add(new String[] {orbit.app.I18n.t("Честь"), money(h.honor())});
+        rows.add(new String[] {orbit.app.I18n.t("Трюм"), h.cargoMax() > 0 ? String.format("%,d / %,d", used, h.cargoMax()) : "—"});
+        rows.add(new String[] {orbit.app.I18n.t("Скорость"), h.speed() > 0 ? String.valueOf(h.speed()) : "—"});
+        rows.add(new String[] {orbit.app.I18n.t("Конфигурация"), h.config() > 0 ? String.valueOf(h.config()) : "—"});
+        rows.add(new String[] {orbit.app.I18n.t("Формация"), formation(items)});
+        return rows(name, h.level() > 0 ? orbit.app.I18n.t("ур. ") + h.level() : "", true, MinimapPanel.HERO, rows);
     }
 
     /** Every attacker on the map, one line each: the name and its hull and shield in per cent. */
@@ -333,13 +333,13 @@ final class Hud {
             @Override
             public void paint(Graphics2D g, int x, int y, int width) {
                 frame(g, x, y, width, height(width), MinimapPanel.ENEMY);
-                heading(g, x, y, width, "Атакуют меня", String.valueOf(w.hero().attackers().size()));
+                heading(g, x, y, width, orbit.app.I18n.t("Атакуют меня"), String.valueOf(w.hero().attackers().size()));
                 int ry = y + pad + head;
                 for (Map.Entry<String, List<Ship>> e : byName.entrySet()) {
                     List<Ship> ships = e.getValue();
                     Ship weakest = ships.stream().filter(a -> a.health().known())
                             .min(Comparator.comparingDouble(a -> a.health().hpPercent())).orElse(null);
-                    String hp = weakest == null ? "" : Math.round(100 * weakest.health().hpPercent()) + "%  · щит "
+                    String hp = weakest == null ? "" : Math.round(100 * weakest.health().hpPercent()) + orbit.app.I18n.t("%  · щит ")
                             + Math.round(weakest.health().shieldMax() > 0
                             ? 100.0 * weakest.health().shield() / weakest.health().shieldMax() : 0) + "%";
                     int hw = valueWidth(hp);
@@ -359,25 +359,25 @@ final class Hud {
         WorldSnapshot.Rewards r = feed.sessionRewards();
         orbit.bot.run.Stats s = feed.sessionStats();
         List<String[]> rows = new ArrayList<>();
-        rows.add(new String[] {"Уридий", money(r.uridium())});
-        rows.add(new String[] {"Кредиты", money(r.credits())});
-        rows.add(new String[] {"Опыт", money(r.experience())});
-        rows.add(new String[] {"Честь", money(r.honor())});
+        rows.add(new String[] {orbit.app.I18n.t("Уридий"), money(r.uridium())});
+        rows.add(new String[] {orbit.app.I18n.t("Кредиты"), money(r.credits())});
+        rows.add(new String[] {orbit.app.I18n.t("Опыт"), money(r.experience())});
+        rows.add(new String[] {orbit.app.I18n.t("Честь"), money(r.honor())});
         if (s != null) {
             if (s.cubesFought() > 0) {
-                rows.add(new String[] {"Кубы", s.cubesKilled.get() + " из " + s.cubesFought()});
+                rows.add(new String[] {orbit.app.I18n.t("Кубы"), s.cubesKilled.get() + orbit.app.I18n.t(" из ") + s.cubesFought()});
             } else {
-                rows.add(new String[] {"Убито NPC", String.valueOf(s.kills.get())});
+                rows.add(new String[] {orbit.app.I18n.t("Убито NPC"), String.valueOf(s.kills.get())});
             }
-            rows.add(new String[] {"Смерти", String.valueOf(s.deaths.get())});
+            rows.add(new String[] {orbit.app.I18n.t("Смерти"), String.valueOf(s.deaths.get())});
         }
         if (r.spentUridium() > 0) {
-            rows.add(new String[] {"Потрачено уридия", money(r.spentUridium()), "!"});
+            rows.add(new String[] {orbit.app.I18n.t("Потрачено уридия"), money(r.spentUridium()), "!"});
         }
         if (r.spentCredits() > 0) {
-            rows.add(new String[] {"Потрачено кредитов", money(r.spentCredits()), "!"});
+            rows.add(new String[] {orbit.app.I18n.t("Потрачено кредитов"), money(r.spentCredits()), "!"});
         }
-        return rows("Итоги сессии", "", false, new Color(0xa78bfa), rows);
+        return rows(orbit.app.I18n.t("Итоги сессии"), "", false, new Color(0xa78bfa), rows);
     }
 
     /** The drone formation the item bar marks as selected, by its name; «—» when none is marked. */
@@ -394,7 +394,7 @@ final class Hud {
      */
     static String formationName(String id) {
         if ("drone_formation_default".equals(id)) {
-            return "стандартная";
+            return orbit.app.I18n.t("стандартная");
         }
         String label = orbit.config.ItemCatalog.label(id);
         if (!label.equals(id)) {
@@ -447,7 +447,7 @@ final class Hud {
             @Override
             public void paint(Graphics2D g, int x, int y, int width) {
                 frame(g, x, y, width, height(width), GATE_BAR);
-                heading(g, x, y, width, "Врата", "энергия " + money((long) Math.max(0, gs.samples())) + " · уридий "
+                heading(g, x, y, width, orbit.app.I18n.t("Врата"), orbit.app.I18n.t("энергия ") + money((long) Math.max(0, gs.samples())) + orbit.app.I18n.t(" · уридий ")
                         + money((long) Math.max(0, gs.money())));
                 int ry = y + pad + head;
                 for (orbit.config.GateCatalog.Gate gate : list) {
@@ -456,8 +456,8 @@ final class Hud {
                     boolean placed = st.lives() > 0;
                     // the parts are on the bar: the line says what the bar does not
                     String text = (gate == in ? "▶ " : "") + gate.name()
-                            + (placed ? " · жизней " + st.lives() : parts >= gate.parts() ? " · собраны" : "")
-                            + (st.wave() > 0 ? " · волна " + st.wave() + "/" + gate.waves() : "");
+                            + (placed ? orbit.app.I18n.t(" · жизней ") + st.lives() : parts >= gate.parts() ? orbit.app.I18n.t(" · собраны") : "")
+                            + (st.wave() > 0 ? orbit.app.I18n.t(" · волна ") + st.wave() + "/" + gate.waves() : "");
                     g.setFont(font(gate == in ? Font.BOLD : Font.PLAIN, 11f));
                     g.setColor(placed || gate == in ? TEXT : DIM);
                     g.drawString(clip(g, text, width - 2 * pad), x + pad, ry + 10);
@@ -471,9 +471,9 @@ final class Hud {
     static final Color LAB_BAR = new Color(0xd29a3a);
 
     /** The lab's items in the window's words (LabItemModule: laser 0, rockets 1, drive 2, shield 3). */
-    static final List<String> LAB_ITEMS = List.of("Лазеры", "Ракеты", "Двигатели", "Щиты");
+    static final List<String> LAB_ITEMS = List.of(orbit.app.I18n.t("Лазеры"), orbit.app.I18n.t("Ракеты"), orbit.app.I18n.t("Двигатели"), orbit.app.I18n.t("Щиты"));
     /** The game's units of what is left (its lab window, 2026-11-15): shots, rockets, minutes, minutes. */
-    static final List<String> LAB_UNITS = List.of("выстр.", "шт.", "мин.", "мин.");
+    static final List<String> LAB_UNITS = List.of(orbit.app.I18n.t("выстр."), orbit.app.I18n.t("шт."), orbit.app.I18n.t("мин."), orbit.app.I18n.t("мин."));
 
     /** OreTypeModule numbers of the enriching ores. */
     static String oreName(int ore) {
@@ -487,7 +487,7 @@ final class Hud {
             case 6 -> "Promerium";
             case 7 -> "Seprom";
             case 8 -> "Palladium";
-            default -> "руда №" + ore;
+            default -> orbit.app.I18n.t("руда №") + ore;
         };
     }
 
@@ -511,7 +511,7 @@ final class Hud {
             @Override
             public void paint(Graphics2D g, int x, int y, int width) {
                 frame(g, x, y, width, height(width), LAB_BAR);
-                heading(g, x, y, width, "Обогащение", age + " · раз в 5 мин");
+                heading(g, x, y, width, orbit.app.I18n.t("Обогащение"), age + orbit.app.I18n.t(" · раз в 5 мин"));
                 g.setFont(font(Font.PLAIN, 11f));
                 int ry = y + pad + head;
                 for (int i = 0; i < LAB_ITEMS.size(); i++) {
@@ -520,7 +520,7 @@ final class Hud {
                     g.setFont(font(Font.PLAIN, 11f));
                     g.setColor(DIM);
                     g.drawString(LAB_ITEMS.get(i), x + pad, ry + 10);
-                    String v = has ? oreName(e.ore()) + "  " + money(e.left()) + " " + LAB_UNITS.get(i) : "нет";
+                    String v = has ? oreName(e.ore()) + "  " + money(e.left()) + " " + LAB_UNITS.get(i) : orbit.app.I18n.t("нет");
                     value(g, v, x + width - pad, ry + 10, has ? TEXT : DIM);
                     ry += line;
                 }
@@ -529,11 +529,11 @@ final class Hud {
     }
 
     /** The page names of the Skylab's modules, in the window's words. */
-    static final Map<String, String> SKYLAB_MODULES = Map.ofEntries(Map.entry("baseModule", "база"),
-            Map.entry("solarModule", "солнечный"), Map.entry("storageModule", "склад"),
-            Map.entry("transportModule", "транспорт"), Map.entry("xenoModule", "ксено"),
-            Map.entry("prometiumCollector", "сбор prometium"), Map.entry("enduriumCollector", "сбор endurium"),
-            Map.entry("terbiumCollector", "сбор terbium"), Map.entry("prometidRefinery", "prometid"),
+    static final Map<String, String> SKYLAB_MODULES = Map.ofEntries(Map.entry("baseModule", orbit.app.I18n.t("база")),
+            Map.entry("solarModule", orbit.app.I18n.t("солнечный")), Map.entry("storageModule", orbit.app.I18n.t("склад")),
+            Map.entry("transportModule", orbit.app.I18n.t("транспорт")), Map.entry("xenoModule", orbit.app.I18n.t("ксено")),
+            Map.entry("prometiumCollector", orbit.app.I18n.t("сбор prometium")), Map.entry("enduriumCollector", orbit.app.I18n.t("сбор endurium")),
+            Map.entry("terbiumCollector", orbit.app.I18n.t("сбор terbium")), Map.entry("prometidRefinery", "prometid"),
             Map.entry("duraniumRefinery", "duranium"), Map.entry("promeriumRefinery", "promerium"),
             Map.entry("sepromRefinery", "seprom"));
 
@@ -553,10 +553,10 @@ final class Hud {
             if (m.level() >= 20 && m.active()) {
                 top++;
             } else {
-                modules.add(name + " " + m.level() + (m.active() ? "" : " (выкл.)"));
+                modules.add(name + " " + m.level() + (m.active() ? "" : orbit.app.I18n.t(" (выкл.)")));
             }
         }
-        String modLine = (top > 0 ? "на 20 ур.: " + top + (modules.isEmpty() ? "" : " · ") : "") + String.join(" · ", modules);
+        String modLine = (top > 0 ? orbit.app.I18n.t("на 20 ур.: ") + top + (modules.isEmpty() ? "" : " · ") : "") + String.join(" · ", modules);
         int rowH = line + 12;
         int robots = s.robots().values().stream().mapToInt(Integer::intValue).sum();
         String age = java.time.LocalTime.ofInstant(java.time.Instant.ofEpochMilli(s.readMillis()),
@@ -571,12 +571,12 @@ final class Hud {
             @Override
             public void paint(Graphics2D g, int x, int y, int width) {
                 frame(g, x, y, width, height(width), SKYLAB_BAR);
-                heading(g, x, y, width, "Скайлаб", age + " · раз в 20 мин");
+                heading(g, x, y, width, orbit.app.I18n.t("Скайлаб"), age + orbit.app.I18n.t(" · раз в 20 мин"));
                 g.setFont(font(Font.PLAIN, 11f));
                 int ry = y + pad + head;
                 g.setColor(s.transporting() ? TEXT : DIM);
-                g.drawString(clip(g, "Транспорт: " + (s.transporting() ? "в пути" : "свободен")
-                        + (robots > 0 ? " · роботов ждут: " + robots : ""), width - 2 * pad), x + pad, ry + 10);
+                g.drawString(clip(g, orbit.app.I18n.t("Транспорт: ") + (s.transporting() ? orbit.app.I18n.t("в пути") : orbit.app.I18n.t("свободен"))
+                        + (robots > 0 ? orbit.app.I18n.t(" · роботов ждут: ") + robots : ""), width - 2 * pad), x + pad, ry + 10);
                 ry += line;
                 g.setColor(DIM);
                 for (String part : wrap(g.getFontMetrics(), modLine, width - 2 * pad)) {
@@ -636,7 +636,7 @@ final class Hud {
             @Override
             public void paint(Graphics2D g, int x, int y, int width) {
                 frame(g, x, y, width, height(width), QUEST_BAR);
-                heading(g, x, y, width, "Квесты", String.valueOf(q.active().size()));
+                heading(g, x, y, width, orbit.app.I18n.t("Квесты"), String.valueOf(q.active().size()));
                 int ry = y + pad + head;
                 for (orbit.world.Quests.Quest quest : list) {
                     boolean current = quest.id() == now;
@@ -647,7 +647,7 @@ final class Hud {
                     String title = orbit.world.QuestTitles.of(quest.id());
                     String head = (current ? "▶ " : "") + orbit.world.QuestTexts.type(quest.types()) + " " + quest.id()
                             + (title != null ? " «" + title + "»" : "") + (quest.id() == q.privileged() ? "  ★" : "");
-                    String tag = current ? "сейчас" : "";
+                    String tag = current ? orbit.app.I18n.t("сейчас") : "";
                     int tagW = tag.isEmpty() ? 0 : g.getFontMetrics().stringWidth(tag) + 8;
                     g.drawString(clip(g, head, width - 2 * pad - tagW), x + pad, ry + 11);
                     if (current) {
@@ -675,7 +675,7 @@ final class Hud {
                 if (more > 0) {
                     g.setFont(font(Font.PLAIN, 11f));
                     g.setColor(DIM);
-                    g.drawString("… и ещё " + more, x + pad, ry + 11);
+                    g.drawString(orbit.app.I18n.t("… и ещё ") + more, x + pad, ry + 11);
                 }
             }
         };
@@ -783,21 +783,21 @@ final class Hud {
         List<String> lines = new ArrayList<>();
         WorldSnapshot.Hero h = w.hero();
         if (config != null) {
-            lines.add("Конфиг: " + config);
+            lines.add(orbit.app.I18n.t("Конфиг: ") + config);
         }
         if (h.id() != 0 && !feed.loggedOut()) {
             lines.add(MapCatalog.bundled().info(h.mapId()).name() + "  ·  " + h.x() / 100 + "/" + h.y() / 100
                     + "  ·  " + heroStatus(h));
             // the configuration and the formation chosen now
-            lines.add("Конфигурация " + (h.config() > 0 ? h.config() : "—") + "  ·  " + formation(w.items()));
-            lines.add("Лазер: " + item(w.selected("lasers")));
-            lines.add("Ракеты: " + item(w.selected("rockets")));
+            lines.add(orbit.app.I18n.t("Конфигурация ") + (h.config() > 0 ? h.config() : "—") + "  ·  " + formation(w.items()));
+            lines.add(orbit.app.I18n.t("Лазер: ") + item(w.selected("lasers")));
+            lines.add(orbit.app.I18n.t("Ракеты: ") + item(w.selected("rockets")));
             // the launcher only on a ship that has one; with its load (the button's counter, 0…5 on the HST)
             WorldSnapshot.Item launcher = w.items().values().stream()
                     .filter(i -> i.id().startsWith("equipment_weapon_rocketlauncher_") && i.available()).findFirst().orElse(null);
             if (launcher != null) {
                 int full = launcher.maxCounter() > 0 ? (int) launcher.maxCounter() : 5;
-                lines.add("Ракетомёт: " + item(w.selected("rocket_launchers")) + "  ·  " + (int) launcher.counter() + "/" + full);
+                lines.add(orbit.app.I18n.t("Ракетомёт: ") + item(w.selected("rocket_launchers")) + "  ·  " + (int) launcher.counter() + "/" + full);
             }
         } else {
             lines.add(feed.state());
@@ -855,19 +855,19 @@ final class Hud {
      */
     private Card hero(WorldSnapshot.Hero h, WorldSnapshot.Inventory inv, Map<String, WorldSnapshot.Item> items) {
         String name = h.name() + (h.shipType().isBlank() ? "" : "  " + shipName(h.shipType()));
-        String right = (h.level() > 0 ? "ур. " + h.level() : "") + (h.premium() ? "  ·  премиум" : "");
+        String right = (h.level() > 0 ? orbit.app.I18n.t("ур. ") + h.level() : "") + (h.premium() ? orbit.app.I18n.t("  ·  премиум") : "");
         List<String[]> stats = new ArrayList<>();
-        stats.add(new String[] {"Кредиты", money(h.credits())});
-        stats.add(new String[] {"Уридий", money(h.uridium())});
-        stats.add(new String[] {"Опыт", money(h.experience())});
-        stats.add(new String[] {"Честь", money(h.honor())});
-        stats.add(new String[] {"Скорость", h.speed() > 0 ? String.valueOf(h.speed()) : "—"});
+        stats.add(new String[] {orbit.app.I18n.t("Кредиты"), money(h.credits())});
+        stats.add(new String[] {orbit.app.I18n.t("Уридий"), money(h.uridium())});
+        stats.add(new String[] {orbit.app.I18n.t("Опыт"), money(h.experience())});
+        stats.add(new String[] {orbit.app.I18n.t("Честь"), money(h.honor())});
+        stats.add(new String[] {orbit.app.I18n.t("Скорость"), h.speed() > 0 ? String.valueOf(h.speed()) : "—"});
         // the ore in the hold, as it changes (pickups, sales); the login's cargoSpace is only the start
         long used = inv.ores().isEmpty() ? h.cargoMax() - h.cargoFree() : inv.cargoUsed();
-        stats.add(new String[] {"Трюм", h.cargoMax() > 0 ? String.format("%,d / %,d", used, h.cargoMax()) : "—"});
-        stats.add(new String[] {"Конфигурация", h.config() > 0 ? String.valueOf(h.config()) : "—"});
+        stats.add(new String[] {orbit.app.I18n.t("Трюм"), h.cargoMax() > 0 ? String.format("%,d / %,d", used, h.cargoMax()) : "—"});
+        stats.add(new String[] {orbit.app.I18n.t("Конфигурация"), h.config() > 0 ? String.valueOf(h.config()) : "—"});
         // the formation the item bar marks as chosen (the current formation was not to be seen otherwise)
-        stats.add(new String[] {"Формация", formation(items)});
+        stats.add(new String[] {orbit.app.I18n.t("Формация"), formation(items)});
         String keys = keys(inv.bootyKeys());
         boolean nano = h.health().nanoHullMax() > 0;
         Font keyFont = font(Font.PLAIN, 11f);
@@ -981,7 +981,7 @@ final class Hud {
             @Override
             public void paint(Graphics2D g, int x, int y, int width) {
                 frame(g, x, y, width, height(width), BOOST);
-                heading(g, x, y, width, "Бустеры", "");
+                heading(g, x, y, width, orbit.app.I18n.t("Бустеры"), "");
                 int ty = y + pad + head + 11;
                 g.setFont(font(Font.PLAIN, 12f));
                 FontMetrics fm = g.getFontMetrics();
@@ -1044,13 +1044,13 @@ final class Hud {
 
     /** The client's booty key codes ({@code ServerCommands.BOOTY_KEYS_*}). */
     private static final Map<String, String> KEY_NAMES = Map.ofEntries(
-            Map.entry("BK", "зелёные"), Map.entry("BKB", "синие"), Map.entry("BKR", "красные"),
-            Map.entry("BKS", "серебряные"), Map.entry("BKM", "маскарад"), Map.entry("BKPR", "Прометей"),
-            Map.entry("BKBB", "чёрные"), Map.entry("BKBLC", "шифр ЕБГ"), Map.entry("BKBLD", "дешифратор ЕБГ"),
-            Map.entry("BKP", "процветания"), Map.entry("BKA", "астральные"), Map.entry("BKAP", "астрал-прайм"),
-            Map.entry("BKE", "эмпирей"), Map.entry("BKL", "люцент"), Map.entry("BKPG", "Персей"),
-            Map.entry("BKLL", "лавровые"), Map.entry("BKEB", "эхо синие"), Map.entry("BKEG", "эхо зелёные"),
-            Map.entry("BKEP", "эхо фиолетовые"), Map.entry("BKER", "эхо красные"), Map.entry("BKAPO", "Аполлон"));
+            Map.entry("BK", orbit.app.I18n.t("зелёные")), Map.entry("BKB", orbit.app.I18n.t("синие")), Map.entry("BKR", orbit.app.I18n.t("красные")),
+            Map.entry("BKS", orbit.app.I18n.t("серебряные")), Map.entry("BKM", orbit.app.I18n.t("маскарад")), Map.entry("BKPR", orbit.app.I18n.t("Прометей")),
+            Map.entry("BKBB", orbit.app.I18n.t("чёрные")), Map.entry("BKBLC", orbit.app.I18n.t("шифр ЕБГ")), Map.entry("BKBLD", orbit.app.I18n.t("дешифратор ЕБГ")),
+            Map.entry("BKP", orbit.app.I18n.t("процветания")), Map.entry("BKA", orbit.app.I18n.t("астральные")), Map.entry("BKAP", orbit.app.I18n.t("астрал-прайм")),
+            Map.entry("BKE", orbit.app.I18n.t("эмпирей")), Map.entry("BKL", orbit.app.I18n.t("люцент")), Map.entry("BKPG", orbit.app.I18n.t("Персей")),
+            Map.entry("BKLL", orbit.app.I18n.t("лавровые")), Map.entry("BKEB", orbit.app.I18n.t("эхо синие")), Map.entry("BKEG", orbit.app.I18n.t("эхо зелёные")),
+            Map.entry("BKEP", orbit.app.I18n.t("эхо фиолетовые")), Map.entry("BKER", orbit.app.I18n.t("эхо красные")), Map.entry("BKAPO", orbit.app.I18n.t("Аполлон")));
 
     /** The keys line (green 12, blue 3, ...), the ones the account has, the common ones first. */
     static String keys(Map<String, Integer> keys) {
@@ -1064,7 +1064,7 @@ final class Hud {
         order.forEach(code -> add.accept(code, keys.get(code)));
         keys.entrySet().stream().filter(e -> !order.contains(e.getKey())).sorted(Map.Entry.comparingByKey())
                 .forEach(e -> add.accept(e.getKey(), e.getValue()));
-        return "Ключи: " + (sb.isEmpty() ? "нет" : sb);
+        return orbit.app.I18n.t("Ключи: ") + (sb.isEmpty() ? orbit.app.I18n.t("нет") : sb);
     }
 
     private static String money(double v) {
@@ -1140,20 +1140,20 @@ final class Hud {
 
     private Card pet(WorldSnapshot.Pet pet, long now) {
         boolean out = pet.active() && pet.id() != 0;
-        String right = gearName(pet.gear()) + (pet.level() > 0 ? "  ·  ур. " + pet.level() : "");
+        String right = gearName(pet.gear()) + (pet.level() > 0 ? orbit.app.I18n.t("  ·  ур. ") + pet.level() : "");
         // what the enemy locator found: where and how long ago, or that it finds nothing
         // by the point's age: the server names the mode 12–32 s after the points start
         String locator = !out ? null
                 : pet.locatorWithin(now, LOCATOR_SHOWN_MS)
-                ? "Пеленгатор нашёл цель: " + pet.locatorX() / 100 + "/" + pet.locatorY() / 100 + "  ·  "
-                        + Math.max(0, (now - pet.locatorNanos()) / 1_000_000_000L) + " с назад"
+                ? orbit.app.I18n.t("Пеленгатор нашёл цель: ") + pet.locatorX() / 100 + "/" + pet.locatorY() / 100 + "  ·  "
+                        + Math.max(0, (now - pet.locatorNanos()) / 1_000_000_000L) + orbit.app.I18n.t(" с назад")
                 : pet.gear() != orbit.protocol.gen.PetGearTypeModule.PETGEARTYPE_ENEMY_LOCATOR ? null
                 // no point at all: the game said «nothing» (it sends -1/-1) or none came yet on this map; an old one:
                 // the game sends points now and then — while the ship fights the target there are none (live
                 // 2026-11-12: «not found» while the bot killed Saboteurs)
-                : pet.locatorNanos() == 0 ? "Пеленгатор: цель не найдена"
-                : "Пеленгатор ждёт новую точку  ·  последняя " + Math.max(0, (now - pet.locatorNanos()) / 1_000_000_000L)
-                        + " с назад";
+                : pet.locatorNanos() == 0 ? orbit.app.I18n.t("Пеленгатор: цель не найдена")
+                : orbit.app.I18n.t("Пеленгатор ждёт новую точку  ·  последняя ") + Math.max(0, (now - pet.locatorNanos()) / 1_000_000_000L)
+                        + orbit.app.I18n.t(" с назад");
         return new Card() {
             @Override
             public int height(int width) {
@@ -1166,7 +1166,7 @@ final class Hud {
             public void paint(Graphics2D g, int x, int y, int width) {
                 frame(g, x, y, width, height(width), MinimapPanel.PET);
                 if (!out) {
-                    String why = !pet.alive() ? "Питомец уничтожен" : !pet.hasFuel() ? "Питомец: нет топлива" : "Питомец не выпущен";
+                    String why = !pet.alive() ? orbit.app.I18n.t("Питомец уничтожен") : !pet.hasFuel() ? orbit.app.I18n.t("Питомец: нет топлива") : orbit.app.I18n.t("Питомец не выпущен");
                     g.setFont(font(Font.PLAIN, 12f));
                     g.setColor(DIM);
                     g.drawString(clip(g, why, width - 2 * pad), x + pad, y + pad + 12);
@@ -1179,8 +1179,8 @@ final class Hud {
                 if (pet.fuel() >= 0) {
                     g.setFont(font(Font.PLAIN, 11f));
                     g.setColor(DIM);
-                    g.drawString(clip(g, String.format("Топливо %,d / %,d", pet.fuel(), pet.fuelMax())
-                                    + (pet.heatMax() > 0 ? String.format("  ·  нагрев %.0f / %.0f", pet.heat(), pet.heatMax()) : ""),
+                    g.drawString(clip(g, String.format(orbit.app.I18n.t("Топливо %,d / %,d"), pet.fuel(), pet.fuelMax())
+                                    + (pet.heatMax() > 0 ? String.format(orbit.app.I18n.t("  ·  нагрев %.0f / %.0f"), pet.heat(), pet.heatMax()) : ""),
                             width - 2 * pad), x + pad, y + pad + rows * line + 2 * bar + 4 + 13);
                 }
                 if (locator != null) {
@@ -1201,7 +1201,7 @@ final class Hud {
             return null;
         }
         Color accent = MinimapPanel.shipColor(t, h, w.group());
-        String kind = (h.attackTargetId() != 0 ? "Атакую" : "Выбрана") + "  ·  " + kindOf(t)
+        String kind = (h.attackTargetId() != 0 ? orbit.app.I18n.t("Атакую") : orbit.app.I18n.t("Выбрана")) + "  ·  " + kindOf(t)
                 + (t.typeId().isBlank() ? "" : "  " + shipName(t.typeId())) + String.format("  ·  %,.0f", t.distanceTo(h.x(), h.y()));
         String name = MinimapPanel.label(t);
         Font nameFont = font(Font.BOLD, 13f);
@@ -1261,7 +1261,7 @@ final class Hud {
             @Override
             public void paint(Graphics2D g, int x, int y, int width) {
                 frame(g, x, y, width, height(width), MinimapPanel.ENEMY);
-                heading(g, x, y, width, "Атакуют меня", String.valueOf(w.hero().attackers().size()));
+                heading(g, x, y, width, orbit.app.I18n.t("Атакуют меня"), String.valueOf(w.hero().attackers().size()));
                 g.setFont(font(Font.PLAIN, 11f));
                 int ry = y + pad + head;
                 int row = 0;
@@ -1287,7 +1287,7 @@ final class Hud {
                 if (more) {
                     g.setFont(font(Font.PLAIN, 11f));
                     g.setColor(DIM);
-                    g.drawString("… и ещё " + (byName.size() - rows), x + pad, ry + 11);
+                    g.drawString(orbit.app.I18n.t("… и ещё ") + (byName.size() - rows), x + pad, ry + 11);
                 }
             }
         };
@@ -1322,14 +1322,14 @@ final class Hud {
             @Override
             public void paint(Graphics2D g, int x, int y, int width) {
                 frame(g, x, y, width, height(width), MinimapPanel.ALLY);
-                heading(g, x, y, width, "Группа", group.members().size() + (group.leaderId() == h.id() ? " · вы лидер" : ""));
+                heading(g, x, y, width, orbit.app.I18n.t("Группа"), group.members().size() + (group.leaderId() == h.id() ? orbit.app.I18n.t(" · вы лидер") : ""));
                 g.setFont(font(Font.PLAIN, 11f));
                 int ry = y + pad + head;
                 for (WorldSnapshot.Member m : others) {
-                    String where = m.loggedOut() ? "не в игре"
+                    String where = m.loggedOut() ? orbit.app.I18n.t("не в игре")
                             : m.mapId() != h.mapId() && m.mapId() != 0 ? MapCatalog.bundled().info(m.mapId()).name()
                             : String.format("%,.0f", Math.hypot(m.x() - h.x(), m.y() - h.y()));
-                    String right = (m.level() > 0 ? "ур. " + m.level() + "  ·  " : "") + where;
+                    String right = (m.level() > 0 ? orbit.app.I18n.t("ур. ") + m.level() + "  ·  " : "") + where;
                     g.setFont(font(Font.BOLD, 12f));
                     g.setColor(m.loggedOut() ? DIM : TEXT);
                     FontMetrics fm = g.getFontMetrics(font(Font.PLAIN, 11f));
@@ -1372,30 +1372,30 @@ final class Hud {
         orbit.app.HourlyReport.Totals day = orbit.app.DailyTotals.of(feed.account()).today();
         boolean rates = hours >= 1.0 / 60;
         List<StatRow> rows = new ArrayList<>();
-        rows.add(StatRow.group("Доход"));
-        rows.add(new StatRow("Уридий", r.uridium(), day.uridium(), true));
+        rows.add(StatRow.group(orbit.app.I18n.t("Доход")));
+        rows.add(new StatRow(orbit.app.I18n.t("Уридий"), r.uridium(), day.uridium(), true));
         if (r.spentUridium() > 0 || day.spentUridium() > 0) {
-            rows.add(new StatRow("Уридий чистыми", r.uridium() - r.spentUridium(),
+            rows.add(new StatRow(orbit.app.I18n.t("Уридий чистыми"), r.uridium() - r.spentUridium(),
                     day.uridium() - day.spentUridium(), true));
         }
-        rows.add(new StatRow("Кредиты", r.credits(), day.credits(), true));
-        rows.add(new StatRow("Опыт", r.experience(), day.experience(), true));
-        rows.add(new StatRow("Честь", r.honor(), day.honor(), true));
-        rows.add(StatRow.group("Дела"));
+        rows.add(new StatRow(orbit.app.I18n.t("Кредиты"), r.credits(), day.credits(), true));
+        rows.add(new StatRow(orbit.app.I18n.t("Опыт"), r.experience(), day.experience(), true));
+        rows.add(new StatRow(orbit.app.I18n.t("Честь"), r.honor(), day.honor(), true));
+        rows.add(StatRow.group(orbit.app.I18n.t("Дела")));
         int picked = st == null ? 0 : st.pickedSoFar().values().stream().mapToInt(Integer::intValue).sum();
         int pickedDay = day.picked().values().stream().mapToInt(Integer::intValue).sum();
-        rows.add(new StatRow("Убито NPC", st == null ? 0 : st.kills.get(), day.kills(), true));
+        rows.add(new StatRow(orbit.app.I18n.t("Убито NPC"), st == null ? 0 : st.kills.get(), day.kills(), true));
         if (st != null && st.cubesFought() > 0 || day.cubes() > 0) {
-            rows.add(new StatRow("Кубиконов", st == null ? 0 : st.cubesKilled.get(), day.cubes(), true));
+            rows.add(new StatRow(orbit.app.I18n.t("Кубиконов"), st == null ? 0 : st.cubesKilled.get(), day.cubes(), true));
         }
-        rows.add(new StatRow("Подобрано", picked, pickedDay, true));
-        rows.add(new StatRow("Ремонтов", st == null ? 0 : st.repairs.get(), day.repairs(), false));
-        rows.add(new StatRow("Смертей", st == null ? 0 : st.deaths.get(), day.deaths(), false));
+        rows.add(new StatRow(orbit.app.I18n.t("Подобрано"), picked, pickedDay, true));
+        rows.add(new StatRow(orbit.app.I18n.t("Ремонтов"), st == null ? 0 : st.repairs.get(), day.repairs(), false));
+        rows.add(new StatRow(orbit.app.I18n.t("Смертей"), st == null ? 0 : st.deaths.get(), day.deaths(), false));
         if (r.spentUridium() > 0 || day.spentUridium() > 0) {
-            rows.add(new StatRow("Потрачено уридия", r.spentUridium(), day.spentUridium(), false));
+            rows.add(new StatRow(orbit.app.I18n.t("Потрачено уридия"), r.spentUridium(), day.spentUridium(), false));
         }
         if (r.spentCredits() > 0 || day.spentCredits() > 0) {
-            rows.add(new StatRow("Потрачено кредитов", r.spentCredits(), day.spentCredits(), false));
+            rows.add(new StatRow(orbit.app.I18n.t("Потрачено кредитов"), r.spentCredits(), day.spentCredits(), false));
         }
         // the loot by item, the biggest first (the session's, else today's)
         java.util.Set<String> ids = new java.util.LinkedHashSet<>(r.items().keySet());
@@ -1404,7 +1404,7 @@ final class Hud {
                 id -> -r.items().getOrDefault(id, 0.0)).thenComparingDouble(id -> -day.items().getOrDefault(id, 0.0)))
                 .toList();
         if (!loot.isEmpty()) {
-            rows.add(StatRow.group("Добыча"));
+            rows.add(StatRow.group(orbit.app.I18n.t("Добыча")));
             // more than the short list and one row over: "N more" opens them all, the collapse row closes them again
             boolean all = allLoot || loot.size() <= STAT_LOOT_ROWS + 1;
             int shown = all ? loot.size() : STAT_LOOT_ROWS;
@@ -1413,7 +1413,7 @@ final class Hud {
                         day.items().getOrDefault(id, 0.0), true));
             }
             if (loot.size() > shown) {
-                rows.add(StatRow.group(MORE + (loot.size() - shown) + " — показать все"));
+                rows.add(StatRow.group(MORE + (loot.size() - shown) + orbit.app.I18n.t(" — показать все")));
             } else if (allLoot && loot.size() > STAT_LOOT_ROWS + 1) {
                 rows.add(StatRow.group(LESS));
             }
@@ -1421,7 +1421,7 @@ final class Hud {
         Font labelFont = font(Font.PLAIN, 11f);
         Font numFont = font(Font.PLAIN, 11f);
         Font headFont = font(Font.BOLD, 10f);
-        String clock = feed.sessionStartNanos() == 0 ? "" : "сессия " + clock(java.time.Duration.ofNanos(feed.sessionNanos()));
+        String clock = feed.sessionStartNanos() == 0 ? "" : orbit.app.I18n.t("сессия ") + clock(java.time.Duration.ofNanos(feed.sessionNanos()));
         int rowH = line;
         return new Card() {
             /** Where the "N more" / collapse row was painted last. */
@@ -1449,11 +1449,11 @@ final class Hud {
             @Override
             public void paint(Graphics2D g, int x, int y, int width) {
                 frame(g, x, y, width, height(width), new Color(0xa78bfa));
-                heading(g, x, y, width, "Итоги", clock);
+                heading(g, x, y, width, orbit.app.I18n.t("Итоги"), clock);
                 toggle = null;
                 FontMetrics nm = g.getFontMetrics(numFont);
                 // the number columns as wide as their widest cell (the heading too), the name takes the rest
-                String[] heads = rates ? new String[] {"сессия", "в час", "сегодня"} : new String[] {"сессия", "сегодня"};
+                String[] heads = rates ? new String[] {orbit.app.I18n.t("сессия"), orbit.app.I18n.t("в час"), orbit.app.I18n.t("сегодня")} : new String[] {orbit.app.I18n.t("сессия"), orbit.app.I18n.t("сегодня")};
                 int cols = heads.length;
                 int[] colW = new int[cols];
                 FontMetrics hm = g.getFontMetrics(headFont);
@@ -1537,8 +1537,8 @@ final class Hud {
 
     /** At most this many loot rows in Totals; the rest as "N more", a click opens them all ({@link #allLoot}). */
     static final int STAT_LOOT_ROWS = 8;
-    static final String MORE = "ещё ";
-    static final String LESS = "свернуть";
+    static final String MORE = orbit.app.I18n.t("ещё ");
+    static final String LESS = orbit.app.I18n.t("свернуть");
     static final Color ACCENT_LINK = new Color(0x7aa7d6);
 
     /** One row of the Totals card: a name with the session's and today's value, or a group's heading. */
@@ -1582,10 +1582,10 @@ final class Hud {
             }
             double a = Math.abs(v);
             if (a >= 1e9) {
-                return String.format("%.2f млрд", v / 1e9).replace('.', ',');
+                return String.format(orbit.app.I18n.t("%.2f млрд"), v / 1e9).replace('.', ',');
             }
             if (a >= 1e6) {
-                return String.format("%.1f млн", v / 1e6).replace('.', ',');
+                return String.format(orbit.app.I18n.t("%.1f млн"), v / 1e6).replace('.', ',');
             }
             return orbit.app.SessionSummary.number(v);
         }
@@ -1623,8 +1623,8 @@ final class Hud {
             ty += 16;
             g.setFont(font(Font.PLAIN, 10f));
             g.setColor(DIM);
-            String kind = (h.attackTargetId() != 0 ? "атакую" : "выбрана") + String.format("  ·  %,.0f", t.distanceTo(h.x(), h.y()))
-                    + (t.lockedByOther() ? "  ·  бьёт другой игрок" : "");
+            String kind = (h.attackTargetId() != 0 ? orbit.app.I18n.t("атакую") : orbit.app.I18n.t("выбрана")) + String.format("  ·  %,.0f", t.distanceTo(h.x(), h.y()))
+                    + (t.lockedByOther() ? orbit.app.I18n.t("  ·  бьёт другой игрок") : "");
             g.drawString(clip(g, kind, inner), x + 10, ty + 10);
             ty += 14;
             if (bars) {
@@ -1636,7 +1636,7 @@ final class Hud {
         if (attackers > 0) {
             g.setFont(font(Font.PLAIN, 10f));
             g.setColor(MinimapPanel.ENEMY);
-            g.drawString("Атакуют меня: " + attackers, x + 10, ty + 11);
+            g.drawString(orbit.app.I18n.t("Атакуют меня: ") + attackers, x + 10, ty + 11);
         }
     }
 
@@ -1671,8 +1671,8 @@ final class Hud {
         }
         boolean nano = h.health().nanoHullMax() > 0;
         String name = h.name() + (h.shipType().isBlank() ? "" : "  " + shipName(h.shipType()));
-        String right = (h.config() > 0 ? "конф. " + h.config() : "") + (h.speed() > 0 ? "  ·  " + h.speed() : "")
-                + (h.level() > 0 ? "  ·  ур. " + h.level() : "");
+        String right = (h.config() > 0 ? orbit.app.I18n.t("конф. ") + h.config() : "") + (h.speed() > 0 ? "  ·  " + h.speed() : "")
+                + (h.level() > 0 ? orbit.app.I18n.t("  ·  ур. ") + h.level() : "");
         int rows = titleLines(name, right, width);
         int height = pad + rows * line + (nano ? 3 : 2) * (bar + 4) + pad - 4;
         int y = bottom - height;
@@ -1748,7 +1748,7 @@ final class Hud {
         g.fillRect(x, top, width, 2);
         g.setFont(font(Font.BOLD, 12f));
         FontMetrics fm = g.getFontMetrics();
-        String what = (h.attackTargetId() == id ? "атакую" : "выбрана") + String.format(" · %,.0f", t.distanceTo(h.x(), h.y()))
+        String what = (h.attackTargetId() == id ? orbit.app.I18n.t("атакую") : orbit.app.I18n.t("выбрана")) + String.format(" · %,.0f", t.distanceTo(h.x(), h.y()))
                 .replace(',', ' ');
         Font small = font(Font.PLAIN, 11f);
         int ww = measure(small).stringWidth(what);
@@ -1922,7 +1922,7 @@ final class Hud {
     private void noShield(Graphics2D g, int x, int y, int w, int barHeight) {
         g.setFont(font(Font.PLAIN, barHeight >= 13 ? 10f : 8f));
         FontMetrics fm = g.getFontMetrics();
-        String text = "нет щита";
+        String text = orbit.app.I18n.t("нет щита");
         g.setColor(DIM);
         g.drawString(text, x + (w - fm.stringWidth(text)) / 2, y + (barHeight + fm.getAscent() - fm.getDescent()) / 2);
     }
@@ -1934,37 +1934,37 @@ final class Hud {
     /** 245 300 → 245k, 1 250 000 → 1.25M (Russian letters, comma decimals). */
     static String shortNum(double v) {
         if (v >= 1_000_000) {
-            return String.format("%.2fМ", v / 1_000_000).replace('.', ',').replace(",00М", "М");
+            return String.format(orbit.app.I18n.t("%.2fМ"), v / 1_000_000).replace('.', ',').replace(orbit.app.I18n.t(",00М"), orbit.app.I18n.t("М"));
         }
         if (v >= 10_000) {
-            return String.format("%.0fк", v / 1_000);
+            return String.format(orbit.app.I18n.t("%.0fк"), v / 1_000);
         }
         if (v >= 1_000) {
-            return String.format("%.1fк", v / 1_000).replace('.', ',').replace(",0к", "к");
+            return String.format(orbit.app.I18n.t("%.1fк"), v / 1_000).replace('.', ',').replace(orbit.app.I18n.t(",0к"), orbit.app.I18n.t("к"));
         }
         return String.format("%.0f", v);
     }
 
     static String heroStatus(WorldSnapshot.Hero h) {
         if (!h.alive()) {
-            return "уничтожен";
+            return orbit.app.I18n.t("уничтожен");
         }
         if (h.beacon().inRadiationZone()) {
-            return "радиация!";
+            return orbit.app.I18n.t("радиация!");
         }
         if (h.beacon().inStation()) {
-            return "на станции";
+            return orbit.app.I18n.t("на станции");
         }
         if (h.attackTargetId() != 0) {
-            return "в бою";
+            return orbit.app.I18n.t("в бою");
         }
         if (!h.attackers().isEmpty()) {
-            return "под атакой";
+            return orbit.app.I18n.t("под атакой");
         }
         if (h.moving()) {
-            return "в полёте";
+            return orbit.app.I18n.t("в полёте");
         }
-        return h.beacon().inPeaceArea() ? "мирная зона" : "стоит";
+        return h.beacon().inPeaceArea() ? orbit.app.I18n.t("мирная зона") : orbit.app.I18n.t("стоит");
     }
 
     static String clock(Duration d) {
@@ -1975,26 +1975,26 @@ final class Hud {
     /** Russian names of the P.E.T. modes ({@code PetGearTypeModule}). */
     static String gearName(int gear) {
         return switch (gear) {
-            case 1 -> "пассивный";
-            case 2 -> "защита";
-            case 4 -> "сбор ящиков";
-            case 5 -> "сбор ресурсов";
-            case 6 -> "поиск врагов";
-            case 7 -> "поиск ресурсов";
-            case 8 -> "торговля";
-            case 9 -> "саморемонт";
-            case 10 -> "камикадзе";
-            case 11 -> "ремонт корабля";
-            case 12 -> "комбо-защита";
-            case 14 -> "жертва";
-            case 15 -> "перенацеливание";
-            case 16 -> "HP-связь";
-            case 17 -> "мега-мина";
-            case 18 -> "боевой маяк";
-            case 19 -> "маяк HP";
-            case 20 -> "сброс нагрева";
+            case 1 -> orbit.app.I18n.t("пассивный");
+            case 2 -> orbit.app.I18n.t("защита");
+            case 4 -> orbit.app.I18n.t("сбор ящиков");
+            case 5 -> orbit.app.I18n.t("сбор ресурсов");
+            case 6 -> orbit.app.I18n.t("поиск врагов");
+            case 7 -> orbit.app.I18n.t("поиск ресурсов");
+            case 8 -> orbit.app.I18n.t("торговля");
+            case 9 -> orbit.app.I18n.t("саморемонт");
+            case 10 -> orbit.app.I18n.t("камикадзе");
+            case 11 -> orbit.app.I18n.t("ремонт корабля");
+            case 12 -> orbit.app.I18n.t("комбо-защита");
+            case 14 -> orbit.app.I18n.t("жертва");
+            case 15 -> orbit.app.I18n.t("перенацеливание");
+            case 16 -> orbit.app.I18n.t("HP-связь");
+            case 17 -> orbit.app.I18n.t("мега-мина");
+            case 18 -> orbit.app.I18n.t("боевой маяк");
+            case 19 -> orbit.app.I18n.t("маяк HP");
+            case 20 -> orbit.app.I18n.t("сброс нагрева");
             case -1 -> "";
-            default -> "режим " + gear;
+            default -> orbit.app.I18n.t("режим ") + gear;
         };
     }
 
@@ -2011,7 +2011,7 @@ final class Hud {
     }
 
     private static String kindOf(Ship s) {
-        return s.kind() == ShipKind.NPC ? "NPC" : s.kind() == ShipKind.PET ? "питомец" : "игрок";
+        return s.kind() == ShipKind.NPC ? "NPC" : s.kind() == ShipKind.PET ? orbit.app.I18n.t("питомец") : orbit.app.I18n.t("игрок");
     }
 
     private static String item(WorldSnapshot.Item i) {

@@ -29,10 +29,10 @@ final class GateSection implements Section {
     /** The gates the module knows, the first test's first (docs/GALAXY-GATES.md). */
     static final List<String> ALL = List.of("alpha", "beta", "gamma", "zeta", "kappa", "trinity", "delta", "epsilon",
             "lambda", "kronos", "hades", "kuiper");
-    static final String[] SPINS = {"1", "5", "10", "100", "По прогрессу сборки"};
-    static final String[] MULTI = {"Не использовать", "с x2", "с x3", "с x4", "с x5", "с x6"};
+    static final String[] SPINS = {"1", "5", "10", "100", orbit.app.I18n.t("По прогрессу сборки")};
+    static final String[] MULTI = {orbit.app.I18n.t("Не использовать"), orbit.app.I18n.t("с x2"), orbit.app.I18n.t("с x3"), orbit.app.I18n.t("с x4"), orbit.app.I18n.t("с x5"), orbit.app.I18n.t("с x6")};
     static final String[] TRINITY = {"Hellfire", "Genome"};
-    static final String[] DIFFICULTY = {"наивысшая открытая", "1 (I)", "2 (II)", "3 (III)", "4 (IV)", "5 (V)"};
+    static final String[] DIFFICULTY = {orbit.app.I18n.t("наивысшая открытая"), "1 (I)", "2 (II)", "3 (III)", "4 (IV)", "5 (V)"};
 
     /** One row of the gate list. */
     static final class Row {
@@ -51,9 +51,9 @@ final class GateSection implements Section {
     private final GatesModel model = new GatesModel();
     private final JTable table = new JTable(model);
 
-    private final JCheckBox place = new JCheckBox("Ставить врата, когда все части собраны");
-    private final JCheckBox build = new JCheckBox("Строить врата: спинить, пока частей не хватает");
-    private final JCheckBox energyOnly = new JCheckBox("Только за бесплатную энергию");
+    private final JCheckBox place = new JCheckBox(orbit.app.I18n.t("Ставить врата, когда все части собраны"));
+    private final JCheckBox build = new JCheckBox(orbit.app.I18n.t("Строить врата: спинить, пока частей не хватает"));
+    private final JCheckBox energyOnly = new JCheckBox(orbit.app.I18n.t("Только за бесплатную энергию"));
     private final JSpinner maxSpinCost = Form.number(0, 10_000, 5);
     private final JSpinner minUridium = Form.number(0, 1_000_000_000, 100_000);
     private final JComboBox<String> spinMode = new JComboBox<>(SPINS);
@@ -63,77 +63,77 @@ final class GateSection implements Section {
     private final JSpinner spinDelay = Form.number(100, 5_000, 50);
     private final JComboBox<String> multiplier = new JComboBox<>(MULTI);
 
-    private final JCheckBox buyLives = new JCheckBox("Докупать жизни за уридий, держать не меньше");
+    private final JCheckBox buyLives = new JCheckBox(orbit.app.I18n.t("Докупать жизни за уридий, держать не меньше"));
     private final JSpinner keepLives = Form.number(1, 20, 1);
     private final JSpinner lifeMinUridium = Form.number(0, 1_000_000_000, 100_000);
     private final JSpinner maxLivesToBuy = Form.number(0, 100, 1);
 
-    private final JCheckBox follow = new JCheckBox("Преследовать: бить отмеченных NPC с радиуса");
+    private final JCheckBox follow = new JCheckBox(orbit.app.I18n.t("Преследовать: бить отмеченных NPC с радиуса"));
     private final JSpinner followRadius = Form.number(100, 2_000, 25);
-    private final JCheckBox noCorner = new JCheckBox("Не пускать отмеченных NPC в угол: край карты ближе, чем");
+    private final JCheckBox noCorner = new JCheckBox(orbit.app.I18n.t("Не пускать отмеченных NPC в угол: край карты ближе, чем"));
     private final JSpinner cornerMargin = Form.number(100, 6_000, 100);
-    private final JCheckBox dragToCentre = new JCheckBox("Тянуть к центру врат: кружить в сторону центра, NPC идут следом");
+    private final JCheckBox dragToCentre = new JCheckBox(orbit.app.I18n.t("Тянуть к центру врат: кружить в сторону центра, NPC идут следом"));
     private final JSpinner boxRadius = Form.number(0, 10_000, 100);
     private final JSpinner hpLinkBelow = Form.number(0, 100, 5);
-    private final JCheckBox kamikaze = new JCheckBox("Камикадзе питомца: собрать отмеченных NPC в кучу, встать и взорвать");
+    private final JCheckBox kamikaze = new JCheckBox(orbit.app.I18n.t("Камикадзе питомца: собрать отмеченных NPC в кучу, встать и взорвать"));
     private final JSpinner kamikazeMin = Form.number(1, 20, 1);
     private final JSpinner kamikazeHp = Form.percent();
     private final JSpinner kamikazeShield = Form.percent();
     private final JSpinner kamikazeHpAbort = Form.percent();
     private final JSpinner kamikazeShieldAbort = Form.percent();
-    private final JComboBox<String> kamikazeMode = new JComboBox<>(new String[] {"Бегства (как во вкладке «Общее»)", "Боя"});
-    private final JComboBox<String> kamikazeLevel = new JComboBox<>(new String[] {"1 (120 с)", "2 (60 с)", "3 (30 с)"});
-    private final JCheckBox fightModeInGate = new JCheckBox("К NPC во вратах лететь в конфигурации боя (без режима бегства)");
+    private final JComboBox<String> kamikazeMode = new JComboBox<>(new String[] {orbit.app.I18n.t("Бегства (как во вкладке «Общее»)"), orbit.app.I18n.t("Боя")});
+    private final JComboBox<String> kamikazeLevel = new JComboBox<>(new String[] {orbit.app.I18n.t("1 (120 с)"), orbit.app.I18n.t("2 (60 с)"), orbit.app.I18n.t("3 (30 с)")});
+    private final JCheckBox fightModeInGate = new JCheckBox(orbit.app.I18n.t("К NPC во вратах лететь в конфигурации боя (без режима бегства)"));
     /** ABG's NPCs, whose formation may be chosen. */
     static final List<String> FORMATION_NPCS = List.of("streuner", "lordakia", "mordon", "saimon", "devolarium",
             "kristallin", "sibelon", "sibelonit", "kristallon", "protegit");
     private final List<ItemBox> npcFormation = new ArrayList<>();
-    private final JCheckBox endGate = new JCheckBox("Последний этап врат — своя конфигурация и формация");
-    private final JComboBox<String> endGateConfig = new JComboBox<>(new String[] {"Конфигурация 1", "Конфигурация 2"});
+    private final JCheckBox endGate = new JCheckBox(orbit.app.I18n.t("Последний этап врат — своя конфигурация и формация"));
+    private final JComboBox<String> endGateConfig = new JComboBox<>(new String[] {orbit.app.I18n.t("Конфигурация 1"), orbit.app.I18n.t("Конфигурация 2")});
     private final ItemBox endGateFormation = new ItemBox(orbit.config.ItemCatalog.FORMATIONS, true);
     private final JSpinner endGateWaves = Form.number(1, 20, 1);
     private final JSpinner anyRadius = Form.number(100, 2_000, 10);
-    private final JCheckBox anyKillAll = new JCheckBox("Бить всех NPC");
-    private final JCheckBox anyJump = new JCheckBox("Прыгать в портал следующей карты или выхода");
-    private final JCheckBox anyCenter = new JCheckBox("Ждать волну в центре карты");
-    private final JCheckBox chromin = new JCheckBox("Фармить хромин в ζ");
+    private final JCheckBox anyKillAll = new JCheckBox(orbit.app.I18n.t("Бить всех NPC"));
+    private final JCheckBox anyJump = new JCheckBox(orbit.app.I18n.t("Прыгать в портал следующей карты или выхода"));
+    private final JCheckBox anyCenter = new JCheckBox(orbit.app.I18n.t("Ждать волну в центре карты"));
+    private final JCheckBox chromin = new JCheckBox(orbit.app.I18n.t("Фармить хромин в ζ"));
     private final JSpinner chrominHold = Form.percent();
     private final JSpinner chrominWait = Form.number(0, 300, 5);
     private final JComboBox<String> trinityAttribute = new JComboBox<>(TRINITY);
     /** The fast way ({@code modules.gate.fast}; docs/GALAXY-GATES.md §15), chosen on top as «Быстро». */
-    private final JCheckBox fast = new JCheckBox("Быстрое прохождение");
+    private final JCheckBox fast = new JCheckBox(orbit.app.I18n.t("Быстрое прохождение"));
     private final JSpinner fastStartX = Form.percent();
     private final JSpinner fastStartY = Form.percent();
     private final JSpinner fastHardLock = Form.percent();
     private final JSpinner fastCommit = Form.percent();
     private final JSpinner fastCooldown = Form.number(0, 10, 1);
     private final JSpinner fastCorner = Form.number(0, 5_000, 100);
-    private final JCheckBox fastFloor = new JCheckBox("Не залетать внутрь радиуса глубже, чем на");
+    private final JCheckBox fastFloor = new JCheckBox(orbit.app.I18n.t("Не залетать внутрь радиуса глубже, чем на"));
     private final JSpinner fastFloorTolerance = Form.number(0, 300, 5);
     private final JSpinner fastFightBox = Form.number(0, 2_000, 50);
     private final JSpinner fastAwayBox = Form.number(0, 10_000, 100);
     private final JSpinner fastRailPull = Form.number(0, 10, 1);
-    private final JCheckBox[] railOn = {new JCheckBox("Кольцо 1 (для NPC с галочкой «кольцо 1»)"),
-            new JCheckBox("Кольцо 2 (для NPC с галочкой «кольцо 2»)")};
-    private final JCheckBox[] railApproach = {new JCheckBox("Кольцо 1: кружить в сторону его центра"),
-            new JCheckBox("Кольцо 2: кружить в сторону его центра")};
+    private final JCheckBox[] railOn = {new JCheckBox(orbit.app.I18n.t("Кольцо 1 (для NPC с галочкой «кольцо 1»)")),
+            new JCheckBox(orbit.app.I18n.t("Кольцо 2 (для NPC с галочкой «кольцо 2»)"))};
+    private final JCheckBox[] railApproach = {new JCheckBox(orbit.app.I18n.t("Кольцо 1: кружить в сторону его центра")),
+            new JCheckBox(orbit.app.I18n.t("Кольцо 2: кружить в сторону его центра"))};
     private final JSpinner[] railX = {Form.percent(), Form.percent()};
     private final JSpinner[] railY = {Form.percent(), Form.percent()};
     private final JSpinner[] railRadius = {Form.number(100, 10_000, 100), Form.number(100, 10_000, 100)};
     private final JComboBox<String> trinityDifficulty = new JComboBox<>(DIFFICULTY);
-    private final JCheckBox trinityUpgrade = new JCheckBox("Улучшать модуль ОС призмами");
-    private final JCheckBox trinitySkip = new JCheckBox("Ускорять улучшение модуля за ксиралит");
+    private final JCheckBox trinityUpgrade = new JCheckBox(orbit.app.I18n.t("Улучшать модуль ОС призмами"));
+    private final JCheckBox trinitySkip = new JCheckBox(orbit.app.I18n.t("Ускорять улучшение модуля за ксиралит"));
     private final ItemBox trinityLaser = new ItemBox(orbit.config.ItemCatalog.LASERS, true);
     private final JComboBox<String> trinityLaserFrom = new JComboBox<>(new String[] {"I", "II", "III", "IV", "V"});
 
     // the simple top (user's choice 2026-12-04): the way and the building as choices over the same fields
     private final javax.swing.ButtonGroup ways = new javax.swing.ButtonGroup();
-    private final javax.swing.JRadioButton normal = new javax.swing.JRadioButton("Обычно");
-    private final javax.swing.JRadioButton quick = new javax.swing.JRadioButton("Быстро");
+    private final javax.swing.JRadioButton normal = new javax.swing.JRadioButton(orbit.app.I18n.t("Обычно"));
+    private final javax.swing.JRadioButton quick = new javax.swing.JRadioButton(orbit.app.I18n.t("Быстро"));
     private final javax.swing.ButtonGroup builds = new javax.swing.ButtonGroup();
-    private final javax.swing.JRadioButton noBuild = new javax.swing.JRadioButton("Не строить");
-    private final javax.swing.JRadioButton energyBuild = new javax.swing.JRadioButton("За бесплатную энергию");
-    private final javax.swing.JRadioButton uridiumBuild = new javax.swing.JRadioButton("И за уридий");
+    private final javax.swing.JRadioButton noBuild = new javax.swing.JRadioButton(orbit.app.I18n.t("Не строить"));
+    private final javax.swing.JRadioButton energyBuild = new javax.swing.JRadioButton(orbit.app.I18n.t("За бесплатную энергию"));
+    private final javax.swing.JRadioButton uridiumBuild = new javax.swing.JRadioButton(orbit.app.I18n.t("И за уридий"));
     private final JButton fineToggle = new JButton();
     private final JComponent fine;
     private final JComponent view;
@@ -145,8 +145,8 @@ final class GateSection implements Section {
         table.setFillsViewportHeight(true);
         JScrollPane list = new JScrollPane(table);
         list.setPreferredSize(new java.awt.Dimension(420, 22 * 13 + 26));
-        JButton up = new JButton("↑ Выше");
-        JButton down = new JButton("↓ Ниже");
+        JButton up = new JButton(orbit.app.I18n.t("↑ Выше"));
+        JButton down = new JButton(orbit.app.I18n.t("↓ Ниже"));
         up.addActionListener(e -> move(-1));
         down.addActionListener(e -> move(1));
         JPanel buttons = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 6, 0));
@@ -185,28 +185,28 @@ final class GateSection implements Section {
             sync();
         });
 
-        place.setToolTipText("Все части собраны — врата ставятся, на x-1 появляется портал в них");
-        maxSpinCost.setToolTipText("Спин за уридий — только если он стоит не больше (уридия за спин)");
-        minUridium.setToolTipText("Не спинить за уридий, если его останется меньше");
-        spinMode.setToolTipText("Сколько спинов за раз; «по прогрессу сборки» — по 100, 10, 5 или 1, смотря сколько собрано");
-        spins100.setToolTipText("Пока собрано меньше этой доли частей — спинить по 100 (для ABG — по меньшей из трёх)");
-        spins10.setToolTipText("Пока собрано меньше этой доли — по 10");
-        spins5.setToolTipText("Пока собрано меньше этой доли — по 5; выше — по одному");
-        spinDelay.setToolTipText("Пауза между спинами");
-        multiplier.setToolTipText("Включать множитель, когда у врат он такой или больше");
-        buyLives.setToolTipText("У поставленных врат жизней меньше нужного — докупать по одной");
-        keepLives.setToolTipText("Держать не меньше стольких жизней (осталось меньше — купить ещё одну)");
-        lifeMinUridium.setToolTipText("Не покупать жизнь, если после покупки уридия останется меньше");
-        maxLivesToBuy.setToolTipText("Не больше стольких покупок на одни врата; 0 — без лимита");
-        boxRadius.setToolTipText("Между волнами собирать ящики в этом радиусе от корабля");
-        trinityAttribute.setToolTipText("Hellfire или Genome");
-        trinityDifficulty.setToolTipText("Номер карты I–V; выше открытой — берётся открытая; «наивысшая открытая» — сколько"
-                + " открыл модуль ОС");
-        trinityLaser.setToolTipText("Лазерные патроны для всех NPC арены Trinity поверх таблицы NPC; не выбраны — как в"
-                + " остальном конфиге");
-        trinityLaserFrom.setToolTipText("С какой сложности арены стрелять выбранными патронами; ниже — патроны конфига");
-        trinityUpgrade.setToolTipText("До входа в Trinity улучшать модуль ОС за квантовые призмы — от него качество пушек");
-        trinitySkip.setToolTipText("Пока модуль улучшается — ускорять за ксиралит; уридием бот не платит никогда");
+        place.setToolTipText(orbit.app.I18n.t("Все части собраны — врата ставятся, на x-1 появляется портал в них"));
+        maxSpinCost.setToolTipText(orbit.app.I18n.t("Спин за уридий — только если он стоит не больше (уридия за спин)"));
+        minUridium.setToolTipText(orbit.app.I18n.t("Не спинить за уридий, если его останется меньше"));
+        spinMode.setToolTipText(orbit.app.I18n.t("Сколько спинов за раз; «по прогрессу сборки» — по 100, 10, 5 или 1, смотря сколько собрано"));
+        spins100.setToolTipText(orbit.app.I18n.t("Пока собрано меньше этой доли частей — спинить по 100 (для ABG — по меньшей из трёх)"));
+        spins10.setToolTipText(orbit.app.I18n.t("Пока собрано меньше этой доли — по 10"));
+        spins5.setToolTipText(orbit.app.I18n.t("Пока собрано меньше этой доли — по 5; выше — по одному"));
+        spinDelay.setToolTipText(orbit.app.I18n.t("Пауза между спинами"));
+        multiplier.setToolTipText(orbit.app.I18n.t("Включать множитель, когда у врат он такой или больше"));
+        buyLives.setToolTipText(orbit.app.I18n.t("У поставленных врат жизней меньше нужного — докупать по одной"));
+        keepLives.setToolTipText(orbit.app.I18n.t("Держать не меньше стольких жизней (осталось меньше — купить ещё одну)"));
+        lifeMinUridium.setToolTipText(orbit.app.I18n.t("Не покупать жизнь, если после покупки уридия останется меньше"));
+        maxLivesToBuy.setToolTipText(orbit.app.I18n.t("Не больше стольких покупок на одни врата; 0 — без лимита"));
+        boxRadius.setToolTipText(orbit.app.I18n.t("Между волнами собирать ящики в этом радиусе от корабля"));
+        trinityAttribute.setToolTipText(orbit.app.I18n.t("Hellfire или Genome"));
+        trinityDifficulty.setToolTipText(orbit.app.I18n.t("Номер карты I–V; выше открытой — берётся открытая; «наивысшая открытая» — сколько")
+                + orbit.app.I18n.t(" открыл модуль ОС"));
+        trinityLaser.setToolTipText(orbit.app.I18n.t("Лазерные патроны для всех NPC арены Trinity поверх таблицы NPC; не выбраны — как в")
+                + orbit.app.I18n.t(" остальном конфиге"));
+        trinityLaserFrom.setToolTipText(orbit.app.I18n.t("С какой сложности арены стрелять выбранными патронами; ниже — патроны конфига"));
+        trinityUpgrade.setToolTipText(orbit.app.I18n.t("До входа в Trinity улучшать модуль ОС за квантовые призмы — от него качество пушек"));
+        trinitySkip.setToolTipText(orbit.app.I18n.t("Пока модуль улучшается — ускорять за ксиралит; уридием бот не платит никогда"));
 
         for (int i = 0; i < FORMATION_NPCS.size(); i++) {
             npcFormation.add(new ItemBox(orbit.config.ItemCatalog.FORMATIONS, true));
@@ -217,137 +217,137 @@ final class GateSection implements Section {
         fastFloor.addActionListener(e -> sync());
         railOn[0].addActionListener(e -> sync());
         railOn[1].addActionListener(e -> sync());
-        fastStartX.setToolTipText("Где ждать волну: доля ширины карты (0 — левый край)");
-        fastStartY.setToolTipText("Доля высоты карты (0 — верх)");
-        fastHardLock.setToolTipText("Цель с HP не больше этого не меняется до её гибели; 0 — выкл.");
-        fastCommit.setToolTipText("Ниже 25 % HP цели кружить на столько ближе (не больше 50 %)");
-        fastCooldown.setToolTipText("Не менять цель чаще (0 — как обычно)");
-        fastCorner.setToolTipText("NPC так близко к левому верхнему или правому нижнему углу бросается ради другого вне угла;"
-                + " 0 — выкл.");
-        fastFloor.setToolTipText("Издалека точка круга — не глубже допуска внутри радиуса");
-        fastFightBox.setToolTipText("В бою брать ящики только так близко к кораблю");
-        fastAwayBox.setToolTipText("Ни одного NPC так близко — сначала ящики в этом радиусе; 0 — выкл.");
-        fastRailPull.setToolTipText("Насколько сильно точка круга тянется к кольцу");
+        fastStartX.setToolTipText(orbit.app.I18n.t("Где ждать волну: доля ширины карты (0 — левый край)"));
+        fastStartY.setToolTipText(orbit.app.I18n.t("Доля высоты карты (0 — верх)"));
+        fastHardLock.setToolTipText(orbit.app.I18n.t("Цель с HP не больше этого не меняется до её гибели; 0 — выкл."));
+        fastCommit.setToolTipText(orbit.app.I18n.t("Ниже 25 % HP цели кружить на столько ближе (не больше 50 %)"));
+        fastCooldown.setToolTipText(orbit.app.I18n.t("Не менять цель чаще (0 — как обычно)"));
+        fastCorner.setToolTipText(orbit.app.I18n.t("NPC так близко к левому верхнему или правому нижнему углу бросается ради другого вне угла;")
+                + orbit.app.I18n.t(" 0 — выкл."));
+        fastFloor.setToolTipText(orbit.app.I18n.t("Издалека точка круга — не глубже допуска внутри радиуса"));
+        fastFightBox.setToolTipText(orbit.app.I18n.t("В бою брать ящики только так близко к кораблю"));
+        fastAwayBox.setToolTipText(orbit.app.I18n.t("Ни одного NPC так близко — сначала ящики в этом радиусе; 0 — выкл."));
+        fastRailPull.setToolTipText(orbit.app.I18n.t("Насколько сильно точка круга тянется к кольцу"));
         model.addTableModelListener(e -> sync());
-        anyRadius.setToolTipText("Один радиус для всех NPC этих врат (своих правил NPC это не меняет)");
-        anyKillAll.setToolTipText("Иначе бьются только NPC, которые есть в таблице NPC");
-        anyJump.setToolTipText("Выключено — порталы во вратах не берутся, домой отправит сервер (через 5 мин после"
-                + " прохождения)");
-        anyCenter.setToolTipText("Выключено — следующая волна ждётся там, где корабль");
-        chromin.setToolTipText("Пока идёт событие Chromin Rush и предел хромина не набран: Devourer сбивается до порога и"
-                + " остаётся живым, хроминовые ящики собираются, потом корабль даёт Devourer'у себя уничтожить и проходит"
-                + " этап снова. Последнюю жизнь не тратит; дважды без хромина — фарм выключается до следующих врат.");
-        chrominHold.setToolTipText("Devourer не добивать ниже этого HP");
-        chrominWait.setToolTipText("Столько ждать ящики у живого Devourer, прежде чем погибнуть");
-        fightModeInGate.setToolTipText("Иначе к началу каждого этапа бот подлетает в конфигурации бегства и переключает"
-                + " конфигурации туда-обратно");
-        endGate.setToolTipText("На последних волнах — эта конфигурация и формация (формации нет на панели — остаётся текущая)");
-        endGateWaves.setToolTipText("Сколько последних волн считать концом врат (ABG — последний этап из 4)");
-        follow.setToolTipText("NPC с галочкой «бить с радиуса преследования» во вкладке NPC — бить с этого радиуса, ближе"
-                + " своего, сразу за ним");
-        noCorner.setToolTipText("NPC с галочкой «не пускать в угол» во вкладке NPC у края карты — встать с его стороны к центру"
-                + " врат, чтобы он пошёл за кораблём из угла");
-        kamikaze.setToolTipText("NPC с галочкой «камикадзе» во вкладке NPC собираются вокруг корабля, он встаёт, питомец"
-                + " взрывается");
+        anyRadius.setToolTipText(orbit.app.I18n.t("Один радиус для всех NPC этих врат (своих правил NPC это не меняет)"));
+        anyKillAll.setToolTipText(orbit.app.I18n.t("Иначе бьются только NPC, которые есть в таблице NPC"));
+        anyJump.setToolTipText(orbit.app.I18n.t("Выключено — порталы во вратах не берутся, домой отправит сервер (через 5 мин после")
+                + orbit.app.I18n.t(" прохождения)"));
+        anyCenter.setToolTipText(orbit.app.I18n.t("Выключено — следующая волна ждётся там, где корабль"));
+        chromin.setToolTipText(orbit.app.I18n.t("Пока идёт событие Chromin Rush и предел хромина не набран: Devourer сбивается до порога и")
+                + orbit.app.I18n.t(" остаётся живым, хроминовые ящики собираются, потом корабль даёт Devourer'у себя уничтожить и проходит")
+                + orbit.app.I18n.t(" этап снова. Последнюю жизнь не тратит; дважды без хромина — фарм выключается до следующих врат."));
+        chrominHold.setToolTipText(orbit.app.I18n.t("Devourer не добивать ниже этого HP"));
+        chrominWait.setToolTipText(orbit.app.I18n.t("Столько ждать ящики у живого Devourer, прежде чем погибнуть"));
+        fightModeInGate.setToolTipText(orbit.app.I18n.t("Иначе к началу каждого этапа бот подлетает в конфигурации бегства и переключает")
+                + orbit.app.I18n.t(" конфигурации туда-обратно"));
+        endGate.setToolTipText(orbit.app.I18n.t("На последних волнах — эта конфигурация и формация (формации нет на панели — остаётся текущая)"));
+        endGateWaves.setToolTipText(orbit.app.I18n.t("Сколько последних волн считать концом врат (ABG — последний этап из 4)"));
+        follow.setToolTipText(orbit.app.I18n.t("NPC с галочкой «бить с радиуса преследования» во вкладке NPC — бить с этого радиуса, ближе")
+                + orbit.app.I18n.t(" своего, сразу за ним"));
+        noCorner.setToolTipText(orbit.app.I18n.t("NPC с галочкой «не пускать в угол» во вкладке NPC у края карты — встать с его стороны к центру")
+                + orbit.app.I18n.t(" врат, чтобы он пошёл за кораблём из угла"));
+        kamikaze.setToolTipText(orbit.app.I18n.t("NPC с галочкой «камикадзе» во вкладке NPC собираются вокруг корабля, он встаёт, питомец")
+                + orbit.app.I18n.t(" взрывается"));
         Form top = new Form()
-                .section("Врата по порядку")
-                .note("Бот идёт в первые включённые врата, у которых есть жизни; не поставлены — ставит или строит их."
-                        + " Порядок — кнопками ↑ ↓.")
+                .section(orbit.app.I18n.t("Врата по порядку"))
+                .note(orbit.app.I18n.t("Бот идёт в первые включённые врата, у которых есть жизни; не поставлены — ставит или строит их.")
+                        + orbit.app.I18n.t(" Порядок — кнопками ↑ ↓."))
                 .wide(list, false)
                 .wide(buttons, false)
-                .row("Как проходить", choice(ways, normal,
-                        "Ждать волну у центра врат и бить NPC по очереди."))
+                .row(orbit.app.I18n.t("Как проходить"), choice(ways, normal,
+                        orbit.app.I18n.t("Ждать волну у центра врат и бить NPC по очереди.")))
                 .row("", choice(ways, quick,
-                        "Ждать волну у своей точки, добивать почти убитых, не гоняться за NPC в углах. Обычно быстрее."))
-                .row("Постройка", choice(builds, noBuild, "Спинить не будет; врата — только из уже собранных частей."))
-                .row("", choice(builds, energyBuild, "Спинить только за бесплатную энергию, уридий не тратить."))
+                        orbit.app.I18n.t("Ждать волну у своей точки, добивать почти убитых, не гоняться за NPC в углах. Обычно быстрее.")))
+                .row(orbit.app.I18n.t("Постройка"), choice(builds, noBuild, orbit.app.I18n.t("Спинить не будет; врата — только из уже собранных частей.")))
+                .row("", choice(builds, energyBuild, orbit.app.I18n.t("Спинить только за бесплатную энергию, уридий не тратить.")))
                 .row("", Form.inline(choice(builds, uridiumBuild,
-                        "Спинить и за уридий, но оставлять не меньше:"), minUridium))
+                        orbit.app.I18n.t("Спинить и за уридий, но оставлять не меньше:")), minUridium))
                 .row("", place)
                 .row("", Form.inline(buyLives, keepLives))
                 .row("", fineToggle);
         Form f = new Form()
-                .section("Спины подробно")
-                .row("Цена спина за уридий не больше", maxSpinCost)
-                .row("Спинов за раз", spinMode)
-                .row("По 100, пока собрано меньше, %", spins100)
-                .row("По 10, пока собрано меньше, %", spins10)
-                .row("По 5, пока собрано меньше, %", spins5)
-                .row("Пауза между спинами, мс", spinDelay)
-                .row("Множитель", multiplier)
-                .section("Жизни подробно")
-                .row("Уридий после покупки жизни не ниже", lifeMinUridium)
-                .row("Покупок на одни врата (0 — без лимита)", maxLivesToBuy)
-                .section("Во вратах")
-                .row("Ящики между волнами в радиусе", boxRadius)
-                .row("Питомец в HP Link, пока HP корабля ниже, % (0 — нет)", hpLinkBelow)
+                .section(orbit.app.I18n.t("Спины подробно"))
+                .row(orbit.app.I18n.t("Цена спина за уридий не больше"), maxSpinCost)
+                .row(orbit.app.I18n.t("Спинов за раз"), spinMode)
+                .row(orbit.app.I18n.t("По 100, пока собрано меньше, %"), spins100)
+                .row(orbit.app.I18n.t("По 10, пока собрано меньше, %"), spins10)
+                .row(orbit.app.I18n.t("По 5, пока собрано меньше, %"), spins5)
+                .row(orbit.app.I18n.t("Пауза между спинами, мс"), spinDelay)
+                .row(orbit.app.I18n.t("Множитель"), multiplier)
+                .section(orbit.app.I18n.t("Жизни подробно"))
+                .row(orbit.app.I18n.t("Уридий после покупки жизни не ниже"), lifeMinUridium)
+                .row(orbit.app.I18n.t("Покупок на одни врата (0 — без лимита)"), maxLivesToBuy)
+                .section(orbit.app.I18n.t("Во вратах"))
+                .row(orbit.app.I18n.t("Ящики между волнами в радиусе"), boxRadius)
+                .row(orbit.app.I18n.t("Питомец в HP Link, пока HP корабля ниже, % (0 — нет)"), hpLinkBelow)
                 .row("", fightModeInGate)
                 .row("", endGate)
-                .row("Конец врат: конфигурация", endGateConfig)
-                .row("Конец врат: формация", endGateFormation)
-                .row("Конец врат: последние волны", endGateWaves)
-                .note("NPC врат, которых нет в таблице NPC, бот бьёт с проверенным радиусом; свои правила (радиус, патроны)"
-                        + " — во вкладке NPC.")
-                .section("Как кружить")
+                .row(orbit.app.I18n.t("Конец врат: конфигурация"), endGateConfig)
+                .row(orbit.app.I18n.t("Конец врат: формация"), endGateFormation)
+                .row(orbit.app.I18n.t("Конец врат: последние волны"), endGateWaves)
+                .note(orbit.app.I18n.t("NPC врат, которых нет в таблице NPC, бот бьёт с проверенным радиусом; свои правила (радиус, патроны)")
+                        + orbit.app.I18n.t(" — во вкладке NPC."))
+                .section(orbit.app.I18n.t("Как кружить"))
                 .row("", Form.inline(follow, followRadius))
                 .row("", Form.inline(noCorner, cornerMargin))
                 .row("", dragToCentre)
-                .note("Каких NPC преследовать и не пускать в угол — галочки в их строках во вкладке NPC. Всё выключено —"
-                        + " как раньше.")
-                .section("Камикадзе питомца")
+                .note(orbit.app.I18n.t("Каких NPC преследовать и не пускать в угол — галочки в их строках во вкладке NPC. Всё выключено —")
+                        + orbit.app.I18n.t(" как раньше."))
+                .section(orbit.app.I18n.t("Камикадзе питомца"))
                 .row("", kamikaze)
-                .row("NPC с галочкой «камикадзе» не меньше", kamikazeMin)
-                .row("Уровень (перезарядка)", kamikazeLevel)
-                .row("Конфигурация на сборе и взрыве", kamikazeMode)
-                .row("Встать и взорвать при HP не меньше, %", kamikazeHp)
-                .row("…и щите не меньше, %", kamikazeShield)
-                .row("Бросить при HP не больше, %", kamikazeHpAbort)
-                .row("…или щите не больше, %", kamikazeShieldAbort)
-                .note("Корабль кружит на 1 500, питомец пассивный, NPC собираются в кучу; все ближе 300 друг к другу и"
-                        + " HP/щит не ниже порога — корабль встаёт, питомец взрывается.")
-                .section("Быстрое прохождение подробно")
-                .row("Ждать волну: X, % ширины карты", fastStartX)
-                .row("Ждать волну: Y, % высоты карты", fastStartY)
-                .row("Добивать цель с HP не больше, % (0 — нет)", fastHardLock)
-                .row("Ниже 25 % HP цели кружить ближе на, %", fastCommit)
-                .row("Не менять цель чаще, с", fastCooldown)
-                .row("Бросать NPC у угла карты ближе, чем (0 — нет)", fastCorner)
+                .row(orbit.app.I18n.t("NPC с галочкой «камикадзе» не меньше"), kamikazeMin)
+                .row(orbit.app.I18n.t("Уровень (перезарядка)"), kamikazeLevel)
+                .row(orbit.app.I18n.t("Конфигурация на сборе и взрыве"), kamikazeMode)
+                .row(orbit.app.I18n.t("Встать и взорвать при HP не меньше, %"), kamikazeHp)
+                .row(orbit.app.I18n.t("…и щите не меньше, %"), kamikazeShield)
+                .row(orbit.app.I18n.t("Бросить при HP не больше, %"), kamikazeHpAbort)
+                .row(orbit.app.I18n.t("…или щите не больше, %"), kamikazeShieldAbort)
+                .note(orbit.app.I18n.t("Корабль кружит на 1 500, питомец пассивный, NPC собираются в кучу; все ближе 300 друг к другу и")
+                        + orbit.app.I18n.t(" HP/щит не ниже порога — корабль встаёт, питомец взрывается."))
+                .section(orbit.app.I18n.t("Быстрое прохождение подробно"))
+                .row(orbit.app.I18n.t("Ждать волну: X, % ширины карты"), fastStartX)
+                .row(orbit.app.I18n.t("Ждать волну: Y, % высоты карты"), fastStartY)
+                .row(orbit.app.I18n.t("Добивать цель с HP не больше, % (0 — нет)"), fastHardLock)
+                .row(orbit.app.I18n.t("Ниже 25 % HP цели кружить ближе на, %"), fastCommit)
+                .row(orbit.app.I18n.t("Не менять цель чаще, с"), fastCooldown)
+                .row(orbit.app.I18n.t("Бросать NPC у угла карты ближе, чем (0 — нет)"), fastCorner)
                 .row("", Form.inline(fastFloor, fastFloorTolerance))
-                .row("Ящики в бою в радиусе", fastFightBox)
-                .row("NPC дальше — сначала ящики в радиусе (0 — нет)", fastAwayBox)
-                .row("Притяжение к кольцу", fastRailPull)
+                .row(orbit.app.I18n.t("Ящики в бою в радиусе"), fastFightBox)
+                .row(orbit.app.I18n.t("NPC дальше — сначала ящики в радиусе (0 — нет)"), fastAwayBox)
+                .row(orbit.app.I18n.t("Притяжение к кольцу"), fastRailPull)
                 .row("", railOn[0])
                 .row("", railApproach[0])
-                .row("Кольцо 1: центр X, %", railX[0])
-                .row("Кольцо 1: центр Y, %", railY[0])
-                .row("Кольцо 1: радиус", railRadius[0])
+                .row(orbit.app.I18n.t("Кольцо 1: центр X, %"), railX[0])
+                .row(orbit.app.I18n.t("Кольцо 1: центр Y, %"), railY[0])
+                .row(orbit.app.I18n.t("Кольцо 1: радиус"), railRadius[0])
                 .row("", railOn[1])
                 .row("", railApproach[1])
-                .row("Кольцо 2: центр X, %", railX[1])
-                .row("Кольцо 2: центр Y, %", railY[1])
-                .row("Кольцо 2: радиус", railRadius[1])
-                .note("Только при «Как проходить: Быстро». Галочки «не добивать» и «добивать сразу» — в строках NPC."
-                        + " Сравнить скорость: «Итоги» → «Врата» → «Проход, ср.».")
+                .row(orbit.app.I18n.t("Кольцо 2: центр X, %"), railX[1])
+                .row(orbit.app.I18n.t("Кольцо 2: центр Y, %"), railY[1])
+                .row(orbit.app.I18n.t("Кольцо 2: радиус"), railRadius[1])
+                .note(orbit.app.I18n.t("Только при «Как проходить: Быстро». Галочки «не добивать» и «добивать сразу» — в строках NPC.")
+                        + orbit.app.I18n.t(" Сравнить скорость: «Итоги» → «Врата» → «Проход, ср.»."))
                 .section("κ, λ, Kronos")
-                .row("Радиус всех NPC", anyRadius)
+                .row(orbit.app.I18n.t("Радиус всех NPC"), anyRadius)
                 .row("", anyKillAll)
                 .row("", anyJump)
                 .row("", anyCenter)
-                .section("ζ: фарм хромина")
+                .section(orbit.app.I18n.t("ζ: фарм хромина"))
                 .row("", chromin)
-                .row("Devourer держать при HP, %", chrominHold)
-                .row("Ждать ящики, с", chrominWait)
-                .note("Только во время события Chromin Rush и когда ζ включены в списке врат. Нужны жизни: включите"
-                        + " «Докупать жизни».")
+                .row(orbit.app.I18n.t("Devourer держать при HP, %"), chrominHold)
+                .row(orbit.app.I18n.t("Ждать ящики, с"), chrominWait)
+                .note(orbit.app.I18n.t("Только во время события Chromin Rush и когда ζ включены в списке врат. Нужны жизни: включите")
+                        + orbit.app.I18n.t(" «Докупать жизни»."))
                 .section("Trinity Trials")
-                .row("Атрибут", trinityAttribute)
-                .row("Сложность", trinityDifficulty)
-                .row("Патроны на арене", trinityLaser)
-                .row("…со сложности", trinityLaserFrom)
+                .row(orbit.app.I18n.t("Атрибут"), trinityAttribute)
+                .row(orbit.app.I18n.t("Сложность"), trinityDifficulty)
+                .row(orbit.app.I18n.t("Патроны на арене"), trinityLaser)
+                .row(orbit.app.I18n.t("…со сложности"), trinityLaserFrom)
                 .row("", trinityUpgrade)
                 .row("", trinitySkip)
-                .section("Формации по NPC во вратах")
-                .note("Не выбрана — формация боя из конфига. На последнем этапе — формация конца врат.");
+                .section(orbit.app.I18n.t("Формации по NPC во вратах"))
+                .note(orbit.app.I18n.t("Не выбрана — формация боя из конфига. На последнем этапе — формация конца врат."));
         for (int i = 0; i < FORMATION_NPCS.size(); i++) {
             String n = FORMATION_NPCS.get(i);
             f.row(Character.toUpperCase(n.charAt(0)) + n.substring(1), npcFormation.get(i));
@@ -375,7 +375,7 @@ final class GateSection implements Section {
     /** Opens or closes the fine settings. */
     void showFine(boolean open) {
         fine.setVisible(open);
-        fineToggle.setText((open ? "▾ " : "▸ ") + "Тонкая настройка — все параметры" + (open ? " (свернуть)" : ""));
+        fineToggle.setText((open ? "▾ " : "▸ ") + orbit.app.I18n.t("Тонкая настройка — все параметры") + (open ? orbit.app.I18n.t(" (свернуть)") : ""));
         if (fine.getParent() != null) {
             fine.getParent().revalidate();
             fine.getParent().repaint();
@@ -463,7 +463,7 @@ final class GateSection implements Section {
 
     @Override
     public String title() {
-        return "Врата";
+        return orbit.app.I18n.t("Врата");
     }
 
     @Override
@@ -723,9 +723,9 @@ final class GateSection implements Section {
         @Override
         public String getColumnName(int col) {
             return switch (col) {
-                case 0 -> "Вкл";
-                case 1 -> "Врата";
-                default -> "Входить от жизней";
+                case 0 -> orbit.app.I18n.t("Вкл");
+                case 1 -> orbit.app.I18n.t("Врата");
+                default -> orbit.app.I18n.t("Входить от жизней");
             };
         }
 

@@ -19,19 +19,19 @@ public final class ViewSettings {
 
     /** The blocks of the account view, in the order they are stacked. */
     public enum Block {
-        STATUS("Состояние"),
-        SHIP("Корабль"),
-        TARGET("Цель"),
-        ATTACKERS("Атакующие"),
-        BOOSTERS("Бустеры"),
-        PET("Питомец"),
+        STATUS(orbit.app.I18n.t("Состояние")),
+        SHIP(orbit.app.I18n.t("Корабль")),
+        TARGET(orbit.app.I18n.t("Цель")),
+        ATTACKERS(orbit.app.I18n.t("Атакующие")),
+        BOOSTERS(orbit.app.I18n.t("Бустеры")),
+        PET(orbit.app.I18n.t("Питомец")),
         // the results right under the pet: the cards stand in this order
-        STATS("Итоги сессии"),
-        GROUP("Группа"),
-        QUESTS("Квесты"),
-        GATES("Врата"),
-        SKYLAB("Скайлаб"),
-        LAB("Обогащение");
+        STATS(orbit.app.I18n.t("Итоги сессии")),
+        GROUP(orbit.app.I18n.t("Группа")),
+        QUESTS(orbit.app.I18n.t("Квесты")),
+        GATES(orbit.app.I18n.t("Врата")),
+        SKYLAB(orbit.app.I18n.t("Скайлаб")),
+        LAB(orbit.app.I18n.t("Обогащение"));
 
         public final String label;
 
@@ -81,10 +81,10 @@ public final class ViewSettings {
     }
 
     public enum Place {
-        SIDE("Сбоку"),
-        MAP("На карте"),
-        BOTH("Сбоку и на карте"),
-        HIDDEN("Скрыть");
+        SIDE(orbit.app.I18n.t("Сбоку")),
+        MAP(orbit.app.I18n.t("На карте")),
+        BOTH(orbit.app.I18n.t("Сбоку и на карте")),
+        HIDDEN(orbit.app.I18n.t("Скрыть"));
 
         public final String label;
 
@@ -116,9 +116,9 @@ public final class ViewSettings {
 
     /** The parts of the account view around the map, each to show or hide. */
     public enum Section {
-        HEADER("Шапка"),
-        SIDE("Боковая панель"),
-        LOG("Журнал");
+        HEADER(orbit.app.I18n.t("Шапка")),
+        SIDE(orbit.app.I18n.t("Боковая панель")),
+        LOG(orbit.app.I18n.t("Журнал"));
 
         public final String label;
 
@@ -148,9 +148,9 @@ public final class ViewSettings {
 
     /** How the group's and the targets' bars write hull and shield. */
     public enum Numbers {
-        EXACT("Числа (245 300 / 250 000)"),
-        PERCENT("Проценты (98%)"),
-        BOTH("Числа и проценты");
+        EXACT(orbit.app.I18n.t("Числа (245 300 / 250 000)")),
+        PERCENT(orbit.app.I18n.t("Проценты (98%)")),
+        BOTH(orbit.app.I18n.t("Числа и проценты"));
 
         public final String label;
 
@@ -163,8 +163,8 @@ public final class ViewSettings {
 
     /** How the side panel lays its cards out (to be tried, and undone with one click). */
     public enum CardLayout {
-        SPLIT("Слева корабль, справа бой и дела"),
-        MASONRY("Как раньше — по самой короткой колонке");
+        SPLIT(orbit.app.I18n.t("Слева корабль, справа бой и дела")),
+        MASONRY(orbit.app.I18n.t("Как раньше — по самой короткой колонке"));
 
         public final String label;
 
@@ -187,9 +187,9 @@ public final class ViewSettings {
     }
     /** Under the map's marks: the game's minimap picture, a dark ground, or the reference bot's slate. */
     public enum MapBackground {
-        PICTURE("Картинка игры"),
-        DARK("Тёмный"),
-        SLATE("Сине-серый");
+        PICTURE(orbit.app.I18n.t("Картинка игры")),
+        DARK(orbit.app.I18n.t("Тёмный")),
+        SLATE(orbit.app.I18n.t("Сине-серый"));
 
         public final String label;
 

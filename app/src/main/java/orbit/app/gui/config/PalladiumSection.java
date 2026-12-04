@@ -17,27 +17,27 @@ final class PalladiumSection implements Section {
 
     private static final String KEY = BotConfig.Module.PALLADIUM.key();
 
-    private final JComboBox<String> way = new JComboBox<>(new String[] {"Два корабля (смена ангара)", "Один корабль"});
-    private final JCheckBox portal = new JCheckBox("Перед сменой лететь к порталу");
-    private final JCheckBox sellOnDie = new JCheckBox("Погиб с палладием — сразу на корабль продажи");
+    private final JComboBox<String> way = new JComboBox<>(new String[] {orbit.app.I18n.t("Два корабля (смена ангара)"), orbit.app.I18n.t("Один корабль")});
+    private final JCheckBox portal = new JCheckBox(orbit.app.I18n.t("Перед сменой лететь к порталу"));
+    private final JCheckBox sellOnDie = new JCheckBox(orbit.app.I18n.t("Погиб с палладием — сразу на корабль продажи"));
     private final JSpinner extraWait = Form.number(0, 300, 1);
     private final JComponent view;
 
     PalladiumSection() {
         way.addActionListener(e -> enableTwoShips());
         view = new Form()
-                .section("Сбор")
-                .note("Карта, ящик «ore_8» (палладий) и зоны — во вкладках «Общее», «Сбор», «Зоны».")
-                .section("Продажа")
-                .row("Как продавать", way)
-                .note("Два корабля: трюм полон — выход из игры, на сайте активным становится корабль продажи (он стоит"
-                        + " на 5-2 у торговца), продаёт палладий, затем снова корабль сбора. Один корабль: лететь на"
-                        + " 5-2, продать, вернуться.")
-                .note("Какой корабль собирает, а какой продаёт — в настройках аккаунта («Аккаунты» → «Изменить»):"
-                        + " у каждого аккаунта свои ангары. Не выбраны — продаёт один корабль.")
+                .section(orbit.app.I18n.t("Сбор"))
+                .note(orbit.app.I18n.t("Карта, ящик «ore_8» (палладий) и зоны — во вкладках «Общее», «Сбор», «Зоны»."))
+                .section(orbit.app.I18n.t("Продажа"))
+                .row(orbit.app.I18n.t("Как продавать"), way)
+                .note(orbit.app.I18n.t("Два корабля: трюм полон — выход из игры, на сайте активным становится корабль продажи (он стоит")
+                        + orbit.app.I18n.t(" на 5-2 у торговца), продаёт палладий, затем снова корабль сбора. Один корабль: лететь на")
+                        + orbit.app.I18n.t(" 5-2, продать, вернуться."))
+                .note(orbit.app.I18n.t("Какой корабль собирает, а какой продаёт — в настройках аккаунта («Аккаунты» → «Изменить»):")
+                        + orbit.app.I18n.t(" у каждого аккаунта свои ангары. Не выбраны — продаёт один корабль."))
                 .row("", portal)
                 .row("", sellOnDie)
-                .row("Пауза после смены, с", extraWait)
+                .row(orbit.app.I18n.t("Пауза после смены, с"), extraWait)
                 .build(true);
     }
 
@@ -60,7 +60,7 @@ final class PalladiumSection implements Section {
 
     @Override
     public String title() {
-        return "Палладий";
+        return orbit.app.I18n.t("Палладий");
     }
 
     @Override

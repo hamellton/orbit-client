@@ -65,7 +65,7 @@ final class PacketWindow {
             shown.toFront();
             return;
         }
-        JFrame f = new JFrame("Пакеты — " + feed.title());
+        JFrame f = new JFrame(orbit.app.I18n.t("Пакеты — ") + feed.title());
         Model model = new Model();
         JTable table = new JTable(model);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -92,15 +92,15 @@ final class PacketWindow {
         });
 
         JTextField filter = new JTextField(22);
-        filter.putClientProperty("JTextField.placeholderText", "фильтр: имя или текст");
-        JCheckBox in = new JCheckBox("от сервера", true);
-        JCheckBox out = new JCheckBox("от бота", true);
-        JCheckBox frequent = new JCheckBox("без частых", true);
-        frequent.setToolTipText("Скрыть то, что идёт много раз в секунду: движение, keep-alive, HP, выстрелы");
-        JToggleButton pause = new JToggleButton("Пауза");
-        JButton clear = new JButton("Очистить");
-        JButton save = new JButton("Сохранить…");
-        save.setToolTipText("Показанные строки — в текстовый файл в recordings/ (сессия и ключи скрыты)");
+        filter.putClientProperty("JTextField.placeholderText", orbit.app.I18n.t("фильтр: имя или текст"));
+        JCheckBox in = new JCheckBox(orbit.app.I18n.t("от сервера"), true);
+        JCheckBox out = new JCheckBox(orbit.app.I18n.t("от бота"), true);
+        JCheckBox frequent = new JCheckBox(orbit.app.I18n.t("без частых"), true);
+        frequent.setToolTipText(orbit.app.I18n.t("Скрыть то, что идёт много раз в секунду: движение, keep-alive, HP, выстрелы"));
+        JToggleButton pause = new JToggleButton(orbit.app.I18n.t("Пауза"));
+        JButton clear = new JButton(orbit.app.I18n.t("Очистить"));
+        JButton save = new JButton(orbit.app.I18n.t("Сохранить…"));
+        save.setToolTipText(orbit.app.I18n.t("Показанные строки — в текстовый файл в recordings/ (сессия и ключи скрыты)"));
         JLabel note = new JLabel(" ");
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
         for (var c : List.of(filter, in, out, frequent, pause, clear, save, note)) {
@@ -118,7 +118,7 @@ final class PacketWindow {
                 }
             }
             model.set(keep.size() > MAX_ROWS ? keep.subList(keep.size() - MAX_ROWS, keep.size()) : keep);
-            note.setText(model.rows.size() + " из " + all.size());
+            note.setText(model.rows.size() + orbit.app.I18n.t(" из ") + all.size());
         };
         Timer timer = new Timer(400, e -> {
             if (pause.isSelected()) {
@@ -168,9 +168,9 @@ final class PacketWindow {
         save.addActionListener(e -> {
             try {
                 Path file = save(key, model.rows);
-                note.setText("сохранено: " + file);
+                note.setText(orbit.app.I18n.t("сохранено: ") + file);
             } catch (IOException ex) {
-                note.setText("не сохранено: " + ex.getMessage());
+                note.setText(orbit.app.I18n.t("не сохранено: ") + ex.getMessage());
             }
         });
         timer.start();
@@ -226,7 +226,7 @@ final class PacketWindow {
     }
 
     private static final class Model extends AbstractTableModel {
-        private static final String[] COLUMNS = {"Время", "", "Пакет", "Поля"};
+        private static final String[] COLUMNS = {orbit.app.I18n.t("Время"), "", orbit.app.I18n.t("Пакет"), orbit.app.I18n.t("Поля")};
         List<PacketJournal.Entry> rows = List.of();
 
         void set(List<PacketJournal.Entry> next) {

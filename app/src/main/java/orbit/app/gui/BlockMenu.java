@@ -73,7 +73,7 @@ final class BlockMenu {
         }
         if (b == ViewSettings.Block.GROUP || b == ViewSettings.Block.TARGET) {
             menu.addSeparator();
-            JMenu numbers = new JMenu("HP и щит показывать");
+            JMenu numbers = new JMenu(orbit.app.I18n.t("HP и щит показывать"));
             ButtonGroup style = new ButtonGroup();
             for (ViewSettings.Numbers n : ViewSettings.Numbers.values()) {
                 JRadioButtonMenuItem r = new JRadioButtonMenuItem(n.label, v.numbers() == n);
@@ -85,7 +85,7 @@ final class BlockMenu {
         }
         menu.addSeparator();
         menu.add(allMenu());
-        JMenu window = new JMenu("Окно");
+        JMenu window = new JMenu(orbit.app.I18n.t("Окно"));
         for (JMenuItem i : windowItems()) {
             window.add(i);
         }
@@ -97,9 +97,9 @@ final class BlockMenu {
     private static JMenuItem[] windowItems() {
         ViewSettings v = ViewSettings.shared();
         java.util.List<JMenuItem> out = new java.util.ArrayList<>();
-        JMenuItem only = new JMenuItem("Только карта");
+        JMenuItem only = new JMenuItem(orbit.app.I18n.t("Только карта"));
         only.addActionListener(e -> v.mapOnly());
-        JMenuItem all = new JMenuItem("Показать всё");
+        JMenuItem all = new JMenuItem(orbit.app.I18n.t("Показать всё"));
         all.addActionListener(e -> v.showAll());
         out.add(only);
         out.add(all);
@@ -108,7 +108,7 @@ final class BlockMenu {
             c.addActionListener(e -> v.show(s, c.isSelected()));
             out.add(c);
         }
-        javax.swing.JMenu ground = new javax.swing.JMenu("Фон карты:  " + v.mapBackground().label.toLowerCase());
+        javax.swing.JMenu ground = new javax.swing.JMenu(orbit.app.I18n.t("Фон карты:  ") + v.mapBackground().label.toLowerCase());
         ButtonGroup grounds = new ButtonGroup();
         for (ViewSettings.MapBackground b : ViewSettings.MapBackground.values()) {
             JRadioButtonMenuItem r = new JRadioButtonMenuItem(b.label, v.mapBackground() == b);
@@ -117,8 +117,8 @@ final class BlockMenu {
             ground.add(r);
         }
         out.add(ground);
-        javax.swing.JMenu cards = new javax.swing.JMenu("Карточки сбоку:  " + (v.cardLayout() == ViewSettings.CardLayout.SPLIT
-                ? "живые отдельно" : "как раньше"));
+        javax.swing.JMenu cards = new javax.swing.JMenu(orbit.app.I18n.t("Карточки сбоку:  ") + (v.cardLayout() == ViewSettings.CardLayout.SPLIT
+                ? orbit.app.I18n.t("живые отдельно") : orbit.app.I18n.t("как раньше")));
         ButtonGroup layouts = new ButtonGroup();
         for (ViewSettings.CardLayout l : ViewSettings.CardLayout.values()) {
             JRadioButtonMenuItem r = new JRadioButtonMenuItem(l.label, v.cardLayout() == l);
@@ -138,7 +138,7 @@ final class BlockMenu {
             menu.add(i);
         }
         menu.addSeparator();
-        JMenuItem hint = new JMenuItem("Блоки:");
+        JMenuItem hint = new JMenuItem(orbit.app.I18n.t("Блоки:"));
         hint.setEnabled(false);
         menu.add(hint);
         for (ViewSettings.Block b : ViewSettings.Block.values()) {
@@ -160,7 +160,7 @@ final class BlockMenu {
     }
 
     private static JMenu allMenu() {
-        JMenu m = new JMenu("Все блоки");
+        JMenu m = new JMenu(orbit.app.I18n.t("Все блоки"));
         for (JMenuItem i : allItems()) {
             m.add(i);
         }
@@ -169,9 +169,9 @@ final class BlockMenu {
 
     private static JMenuItem[] allItems() {
         ViewSettings v = ViewSettings.shared();
-        JMenuItem side = new JMenuItem("Все сбоку");
+        JMenuItem side = new JMenuItem(orbit.app.I18n.t("Все сбоку"));
         side.addActionListener(e -> v.setAll(ViewSettings.Place.SIDE));
-        JMenuItem none = new JMenuItem("Скрыть все");
+        JMenuItem none = new JMenuItem(orbit.app.I18n.t("Скрыть все"));
         none.addActionListener(e -> v.setAll(ViewSettings.Place.HIDDEN));
         return new JMenuItem[] {side, none};
     }

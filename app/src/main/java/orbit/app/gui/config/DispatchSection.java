@@ -16,24 +16,24 @@ final class DispatchSection implements Section {
 
     static final String KEY = DispatchCare.KEY;
 
-    private final JCheckBox enabled = new JCheckBox("Отправлять сборщиков сам");
+    private final JCheckBox enabled = new JCheckBox(orbit.app.I18n.t("Отправлять сборщиков сам"));
     private final JComboBox<String> retriever = new JComboBox<>(
             DispatchCare.KINDS.stream().map(DispatchCare.Kind::label).toArray(String[]::new));
     private final JSpinner count = Form.number(1, 5, 1);
     private final JSpinner freeSlots = Form.number(0, 5, 1);
-    private final JCheckBox instant = new JCheckBox("Завершать мгновенно за Quick Coupon");
+    private final JCheckBox instant = new JCheckBox(orbit.app.I18n.t("Завершать мгновенно за Quick Coupon"));
     private final JComponent view;
 
     DispatchSection() {
         view = new Form()
-                .section("Диспетчер")
+                .section(orbit.app.I18n.t("Диспетчер"))
                 .row("", enabled)
-                .note("Работает при любом модуле, без окна игры: раз в минуту смотрит слоты, забирает готовых, в свободный"
-                        + " слот отправляет выбранного. Во вратах и на эскорте Мимесиса не трогает. Цена проверяется"
-                        + " заранее; отказ сервера — пауза 30 мин.")
-                .row("Сборщик", retriever)
-                .row("Таких в работе не больше", count)
-                .row("Оставлять пустых слотов", freeSlots)
+                .note(orbit.app.I18n.t("Работает при любом модуле, без окна игры: раз в минуту смотрит слоты, забирает готовых, в свободный")
+                        + orbit.app.I18n.t(" слот отправляет выбранного. Во вратах и на эскорте Мимесиса не трогает. Цена проверяется")
+                        + orbit.app.I18n.t(" заранее; отказ сервера — пауза 30 мин."))
+                .row(orbit.app.I18n.t("Сборщик"), retriever)
+                .row(orbit.app.I18n.t("Таких в работе не больше"), count)
+                .row(orbit.app.I18n.t("Оставлять пустых слотов"), freeSlots)
                 .row("", instant)
                 .build(true);
     }
@@ -50,7 +50,7 @@ final class DispatchSection implements Section {
 
     @Override
     public String title() {
-        return "Диспетчер";
+        return orbit.app.I18n.t("Диспетчер");
     }
 
     @Override

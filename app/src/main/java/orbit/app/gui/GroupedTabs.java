@@ -75,17 +75,17 @@ final class GroupedTabs {
             sb.append(" · ").append(escape(t.feed().server()));
         }
         String g = groups.group(name);
-        sb.append("<br>Группа: ").append(g == null ? "—" : escape(g));
+        sb.append(orbit.app.I18n.t("<br>Группа: ")).append(g == null ? "—" : escape(g));
         String config = t.config() != null ? t.config().get() : null;
-        sb.append("<br>Конфиг: ").append(config == null ? "—" : escape(config));
+        sb.append(orbit.app.I18n.t("<br>Конфиг: ")).append(config == null ? "—" : escape(config));
         String goal = orbit.app.LevelGoals.of(name);
         if (goal == null && t.feed().runner() != null) {
             goal = t.feed().runner().status();
         }
         if (goal != null && !goal.isBlank()) {
-            sb.append("<br>Сейчас: ").append(escape(goal));
+            sb.append(orbit.app.I18n.t("<br>Сейчас: ")).append(escape(goal));
         }
-        sb.append("<br>Состояние: ").append(escape(AccountStatus.of(t.feed()).label));
+        sb.append(orbit.app.I18n.t("<br>Состояние: ")).append(escape(AccountStatus.of(t.feed()).label));
         return sb.append("</html>").toString();
     }
 
@@ -205,7 +205,7 @@ final class GroupedTabs {
             return;
         }
         List<MainWindow.Tab> all = List.copyOf(tabs);
-        pane.addTab("Все", AccountStatus.dot(() -> together(all)),
+        pane.addTab(orbit.app.I18n.t("Все"), AccountStatus.dot(() -> together(all)),
                 MainWindow.overview(all, i -> openAccount(nameOf(all.get(i)))));
         for (String g : groups.groups()) {
             List<MainWindow.Tab> in = tabs.stream().filter(t -> g.equals(groups.group(nameOf(t)))).toList();
@@ -214,11 +214,11 @@ final class GroupedTabs {
                 if (groupActions != null) {
                     view.putClientProperty("JTabbedPane.tabClosable", true);
                     view.putClientProperty("JTabbedPane.tabCloseToolTipText",
-                            "Закрыть вкладку группы (аккаунты в игре — выйти у портала или базы, или закрыть сразу)");
+                            orbit.app.I18n.t("Закрыть вкладку группы (аккаунты в игре — выйти у портала или базы, или закрыть сразу)"));
                 }
                 groupTabs.put(view, g);
                 pane.addTab(g + " · " + in.size(), AccountStatus.dot(() -> together(in)), view);
-                pane.setToolTipTextAt(pane.getTabCount() - 1, "Группа «" + g + "»: " + String.join(", ",
+                pane.setToolTipTextAt(pane.getTabCount() - 1, orbit.app.I18n.t("Группа «") + g + "»: " + String.join(", ",
                         in.stream().map(GroupedTabs::nameOf).toList()));
             }
         }
@@ -229,7 +229,7 @@ final class GroupedTabs {
                 boolean grouped = groups.group(n) != null;
                 v.putClientProperty("JTabbedPane.tabClosable", grouped || closableUngrouped);
                 v.putClientProperty("JTabbedPane.tabCloseToolTipText", grouped
-                        ? "Скрыть вкладку (аккаунт работает дальше, он на вкладке группы)" : "Закрыть (аккаунт остановится)");
+                        ? orbit.app.I18n.t("Скрыть вкладку (аккаунт работает дальше, он на вкладке группы)") : orbit.app.I18n.t("Закрыть (аккаунт остановится)"));
                 pane.addTab(title(t), AccountStatus.dot(() -> statusOf(t)), v);
                 pane.setToolTipTextAt(pane.getTabCount() - 1, tooltip(t, groups));
             }
@@ -250,11 +250,11 @@ final class GroupedTabs {
         }
         javax.swing.JPanel p = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 6, 0));
         p.setOpaque(false);
-        javax.swing.JButton start = new javax.swing.JButton("Запустить группу");
-        start.setToolTipText("Остановленные аккаунты группы «" + g + "», входы с паузой 15–45 с");
+        javax.swing.JButton start = new javax.swing.JButton(orbit.app.I18n.t("Запустить группу"));
+        start.setToolTipText(orbit.app.I18n.t("Остановленные аккаунты группы «") + g + orbit.app.I18n.t("», входы с паузой 15–45 с"));
         start.addActionListener(e -> groupActions.accept(g, true));
-        javax.swing.JButton stop = new javax.swing.JButton("Остановить группу");
-        stop.setToolTipText("Запущенные аккаунты группы «" + g + "»: выйти у портала или базы, или закрыть сразу");
+        javax.swing.JButton stop = new javax.swing.JButton(orbit.app.I18n.t("Остановить группу"));
+        stop.setToolTipText(orbit.app.I18n.t("Запущенные аккаунты группы «") + g + orbit.app.I18n.t("»: выйти у портала или базы, или закрыть сразу"));
         stop.addActionListener(e -> groupActions.accept(g, false));
         p.add(start);
         p.add(stop);

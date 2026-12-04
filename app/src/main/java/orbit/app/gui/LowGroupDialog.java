@@ -38,11 +38,11 @@ final class LowGroupDialog {
 
     static void show(JFrame owner, List<String> accounts, String selected) {
         if (accounts.isEmpty()) {
-            JOptionPane.showMessageDialog(owner, "Аккаунтов нет — сначала добавьте их.", "Группа LoW",
+            JOptionPane.showMessageDialog(owner, orbit.app.I18n.t("Аккаунтов нет — сначала добавьте их."), orbit.app.I18n.t("Группа LoW"),
                     JOptionPane.INFORMATION_MESSAGE);
             return;
         }
-        JDialog d = new JDialog(owner, "Группа LoW", true);
+        JDialog d = new JDialog(owner, orbit.app.I18n.t("Группа LoW"), true);
         JComboBox<String> leader = new JComboBox<>(accounts.toArray(String[]::new));
         if (selected != null && accounts.contains(selected)) {
             leader.setSelectedItem(selected);
@@ -57,15 +57,15 @@ final class LowGroupDialog {
             Set<String> chosen = new LinkedHashSet<>();
             String text;
             if (cfgName == null) {
-                text = "У аккаунта не выбран конфиг — выберите его в «Изменить…»";
+                text = orbit.app.I18n.t("У аккаунта не выбран конфиг — выберите его в «Изменить…»");
             } else {
                 try {
                     BotConfig c = ConfigStore.openDefault().load(cfgName);
                     c.moduleSettings(KEY).path("helpers").forEach(x -> chosen.add(x.asText()));
-                    text = "Конфиг лидера: «" + cfgName + "»" + (c.module() == BotConfig.Module.LOW ? ""
-                            : " — модуль в нём не LoW, при сохранении будет поставлен LoW");
+                    text = orbit.app.I18n.t("Конфиг лидера: «") + cfgName + "»" + (c.module() == BotConfig.Module.LOW ? ""
+                            : orbit.app.I18n.t(" — модуль в нём не LoW, при сохранении будет поставлен LoW"));
                 } catch (java.io.IOException | RuntimeException e) {
-                    text = "Конфиг «" + cfgName + "» не читается: " + e.getMessage();
+                    text = orbit.app.I18n.t("Конфиг «") + cfgName + orbit.app.I18n.t("» не читается: ") + e.getMessage();
                 }
             }
             config.setText(Theme.wrapped(text, 460));
@@ -94,29 +94,29 @@ final class LowGroupDialog {
         g.fill = GridBagConstraints.HORIZONTAL;
         g.weightx = 1;
         g.insets = new Insets(4, 0, 4, 0);
-        JLabel about = new JLabel(Theme.wrapped("Запускайте только лидера: свободных помощников он запустит сам и поведёт"
-                + " в LoW. Аккаунт, который уже в работе, не берётся. У помощника остаются свой конфиг и свой прокси."
-                + " Остановили лидера — помощники тоже остановятся. Помощники записываются в конфиг лидера: если этот"
-                + " конфиг стоит и у других аккаунтов, они тоже станут лидерами с этими помощниками.", 460));
+        JLabel about = new JLabel(Theme.wrapped(orbit.app.I18n.t("Запускайте только лидера: свободных помощников он запустит сам и поведёт")
+                + orbit.app.I18n.t(" в LoW. Аккаунт, который уже в работе, не берётся. У помощника остаются свой конфиг и свой прокси.")
+                + orbit.app.I18n.t(" Остановили лидера — помощники тоже остановятся. Помощники записываются в конфиг лидера: если этот")
+                + orbit.app.I18n.t(" конфиг стоит и у других аккаунтов, они тоже станут лидерами с этими помощниками."), 460));
         form.add(about, g);
         g.gridy++;
-        form.add(new JLabel("Лидер"), g);
+        form.add(new JLabel(orbit.app.I18n.t("Лидер")), g);
         g.gridy++;
         form.add(leader, g);
         g.gridy++;
         form.add(config, g);
         g.gridy++;
-        form.add(new JLabel("Помощники"), g);
+        form.add(new JLabel(orbit.app.I18n.t("Помощники")), g);
         g.gridy++;
         form.add(boxes, g);
 
-        JButton save = new JButton("Сохранить");
-        JButton cancel = new JButton("Отмена");
+        JButton save = new JButton(orbit.app.I18n.t("Сохранить"));
+        JButton cancel = new JButton(orbit.app.I18n.t("Отмена"));
         save.addActionListener(e -> {
             List<String> chosen = ticks.stream().filter(JCheckBox::isSelected).map(JCheckBox::getText).toList();
             String why = save((String) leader.getSelectedItem(), chosen);
             if (why != null) {
-                JOptionPane.showMessageDialog(d, Theme.wrapped(why, 420), "Группа LoW", JOptionPane.WARNING_MESSAGE);
+                JOptionPane.showMessageDialog(d, Theme.wrapped(why, 420), orbit.app.I18n.t("Группа LoW"), JOptionPane.WARNING_MESSAGE);
                 return;
             }
             d.dispose();
@@ -144,12 +144,12 @@ final class LowGroupDialog {
     static String save(String leader, List<String> helpers) {
         String cfgName = configOf(leader);
         if (cfgName == null) {
-            return "У «" + leader + "» не выбран конфиг — выберите его в «Изменить…».";
+            return orbit.app.I18n.t("У «") + leader + orbit.app.I18n.t("» не выбран конфиг — выберите его в «Изменить…».");
         }
         ConfigStore store = ConfigStore.openDefault();
         if (store.isDefault(cfgName)) {
-            return "Конфиг «" + cfgName + "» из папки «Default» только для чтения — скопируйте его в окне конфигов и"
-                    + " выберите копию у лидера.";
+            return orbit.app.I18n.t("Конфиг «") + cfgName + orbit.app.I18n.t("» из папки «Default» только для чтения — скопируйте его в окне конфигов и")
+                    + orbit.app.I18n.t(" выберите копию у лидера.");
         }
         try {
             BotConfig c = store.load(cfgName);
@@ -166,7 +166,7 @@ final class LowGroupDialog {
             store.save(cfgName, c);
             return null;
         } catch (java.io.IOException | RuntimeException e) {
-            return "Не сохранить конфиг «" + cfgName + "»: " + e.getMessage();
+            return orbit.app.I18n.t("Не сохранить конфиг «") + cfgName + "»: " + e.getMessage();
         }
     }
 }

@@ -27,18 +27,18 @@ final class InfoWindows {
     }
 
     static void skylab(WorldFeed feed) {
-        HangarWindow.Rows ores = new HangarWindow.Rows("Руда", "На складе / ёмкость");
-        HangarWindow.Rows modules = new HangarWindow.Rows("Модуль", "Уровень");
+        HangarWindow.Rows ores = new HangarWindow.Rows(orbit.app.I18n.t("Руда"), orbit.app.I18n.t("На складе / ёмкость"));
+        HangarWindow.Rows modules = new HangarWindow.Rows(orbit.app.I18n.t("Модуль"), orbit.app.I18n.t("Уровень"));
         JTabbedPane tabs = new JTabbedPane();
-        tabs.addTab("Склад", HangarWindow.table(ores));
-        tabs.addTab("Модули", HangarWindow.table(modules));
+        tabs.addTab(orbit.app.I18n.t("Склад"), HangarWindow.table(ores));
+        tabs.addTab(orbit.app.I18n.t("Модули"), HangarWindow.table(modules));
         JLabel note = new JLabel();
-        open(feed, "Скайлаб", tabs, note, () -> {
+        open(feed, orbit.app.I18n.t("Скайлаб"), tabs, note, () -> {
             orbit.auth.Skylab.Info s = feed.skylab();
             if (s == null) {
                 ores.set(Map.of());
                 modules.set(Map.of());
-                note.setText("ещё не прочитан — через 20–60 с после входа в игру или по «Обновить»");
+                note.setText(orbit.app.I18n.t("ещё не прочитан — через 20–60 с после входа в игру или по «Обновить»"));
                 return;
             }
             Map<String, String> o = new LinkedHashMap<>();
@@ -50,33 +50,33 @@ final class InfoWindows {
             Map<String, String> m = new LinkedHashMap<>();
             for (orbit.auth.Skylab.Module mod : s.modules()) {
                 m.put(Hud.SKYLAB_MODULES.getOrDefault(mod.name(), mod.name()),
-                        mod.level() + (mod.active() ? "" : ", выключен"));
+                        mod.level() + (mod.active() ? "" : orbit.app.I18n.t(", выключен")));
             }
             modules.set(m);
             int robots = s.robots().values().stream().mapToInt(Integer::intValue).sum();
-            note.setText("Транспорт: " + (s.transporting() ? "в пути" : "свободен")
-                    + (robots > 0 ? " · роботов ждут: " + robots : "") + " · прочитан " + time(s.readMillis())
-                    + " · раз в 20 мин");
+            note.setText(orbit.app.I18n.t("Транспорт: ") + (s.transporting() ? orbit.app.I18n.t("в пути") : orbit.app.I18n.t("свободен"))
+                    + (robots > 0 ? orbit.app.I18n.t(" · роботов ждут: ") + robots : "") + orbit.app.I18n.t(" · прочитан ") + time(s.readMillis())
+                    + orbit.app.I18n.t(" · раз в 20 мин"));
         });
     }
 
     static void lab(WorldFeed feed) {
-        HangarWindow.Rows items = new HangarWindow.Rows("Предмет", "Чем обогащён · осталось");
-        HangarWindow.Rows hold = new HangarWindow.Rows("Руда в трюме", "Количество");
+        HangarWindow.Rows items = new HangarWindow.Rows(orbit.app.I18n.t("Предмет"), orbit.app.I18n.t("Чем обогащён · осталось"));
+        HangarWindow.Rows hold = new HangarWindow.Rows(orbit.app.I18n.t("Руда в трюме"), orbit.app.I18n.t("Количество"));
         JTabbedPane tabs = new JTabbedPane();
-        tabs.addTab("Обогащение", HangarWindow.table(items));
-        tabs.addTab("Руда в трюме", HangarWindow.table(hold));
+        tabs.addTab(orbit.app.I18n.t("Обогащение"), HangarWindow.table(items));
+        tabs.addTab(orbit.app.I18n.t("Руда в трюме"), HangarWindow.table(hold));
         JLabel note = new JLabel();
-        open(feed, "Обогащение", tabs, note, () -> {
+        open(feed, orbit.app.I18n.t("Обогащение"), tabs, note, () -> {
             WorldSnapshot w = feed.snapshot();
             WorldSnapshot.Lab lab = w.inventory().lab();
             Map<String, String> it = new LinkedHashMap<>();
             for (int i = 0; i < Hud.LAB_ITEMS.size(); i++) {
                 WorldSnapshot.Enrichment e = lab.items().get(i);
-                it.put(Hud.LAB_ITEMS.get(i), e == null || e.left() <= 0 ? "нет"
+                it.put(Hud.LAB_ITEMS.get(i), e == null || e.left() <= 0 ? orbit.app.I18n.t("нет")
                         : Hud.oreName(e.ore()) + " · " + money(e.left()) + " " + Hud.LAB_UNITS.get(i) + " (≈ "
                         + money(e.left() / WorldSnapshot.Lab.PER_ORE)
-                        + " руды)");
+                        + orbit.app.I18n.t(" руды)"));
             }
             items.set(it);
             Map<String, String> h = new LinkedHashMap<>();
@@ -85,10 +85,10 @@ final class InfoWindows {
             }
             hold.set(h);
             if (lab.nanos() == 0 && lab.items().isEmpty()) {
-                note.setText(w.hero().id() == 0 ? "не в игре" : "игра ещё не ответила — «Обновить»");
+                note.setText(w.hero().id() == 0 ? orbit.app.I18n.t("не в игре") : orbit.app.I18n.t("игра ещё не ответила — «Обновить»"));
             } else {
                 long millis = System.currentTimeMillis() - Math.max(0, feed.now() - lab.nanos()) / 1_000_000;
-                note.setText("Ответ игры " + time(millis) + " · раз в 5 мин · 1 руда = 10");
+                note.setText(orbit.app.I18n.t("Ответ игры ") + time(millis) + orbit.app.I18n.t(" · раз в 5 мин · 1 руда = 10"));
             }
         });
     }
@@ -99,24 +99,24 @@ final class InfoWindows {
      * the deeds — the session, per hour and today over all runs, exact numbers.
      */
     static void totals(WorldFeed feed) {
-        String[] cols = {"", "За сессию", "В час", "Сегодня"};
-        HangarWindow.Rows picked = new HangarWindow.Rows(name("Что подобрано", cols));
-        HangarWindow.Rows loot = new HangarWindow.Rows(name("Добыча", cols));
-        HangarWindow.Rows deeds = new HangarWindow.Rows(name("Доход и дела", cols));
-        HangarWindow.Rows spent = new HangarWindow.Rows(name("Патроны и ракеты", cols));
+        String[] cols = {"", orbit.app.I18n.t("За сессию"), orbit.app.I18n.t("В час"), orbit.app.I18n.t("Сегодня")};
+        HangarWindow.Rows picked = new HangarWindow.Rows(name(orbit.app.I18n.t("Что подобрано"), cols));
+        HangarWindow.Rows loot = new HangarWindow.Rows(name(orbit.app.I18n.t("Добыча"), cols));
+        HangarWindow.Rows deeds = new HangarWindow.Rows(name(orbit.app.I18n.t("Доход и дела"), cols));
+        HangarWindow.Rows spent = new HangarWindow.Rows(name(orbit.app.I18n.t("Патроны и ракеты"), cols));
         JTabbedPane tabs = new JTabbedPane();
         // the income first: what the user looks for first
-        tabs.addTab("Доход и дела", HangarWindow.table(deeds));
-        tabs.addTab("Подобрано", HangarWindow.table(picked));
-        tabs.addTab("Добыча", HangarWindow.table(loot));
-        tabs.addTab("Расход", HangarWindow.table(spent));
-        HangarWindow.Rows npcs = new HangarWindow.Rows("NPC", "За сессию", "В час", "Бой, ср.", "Сегодня");
+        tabs.addTab(orbit.app.I18n.t("Доход и дела"), HangarWindow.table(deeds));
+        tabs.addTab(orbit.app.I18n.t("Подобрано"), HangarWindow.table(picked));
+        tabs.addTab(orbit.app.I18n.t("Добыча"), HangarWindow.table(loot));
+        tabs.addTab(orbit.app.I18n.t("Расход"), HangarWindow.table(spent));
+        HangarWindow.Rows npcs = new HangarWindow.Rows("NPC", orbit.app.I18n.t("За сессию"), orbit.app.I18n.t("В час"), orbit.app.I18n.t("Бой, ср."), orbit.app.I18n.t("Сегодня"));
         tabs.addTab("NPC", HangarWindow.table(npcs));
-        HangarWindow.Rows gateRows = new HangarWindow.Rows("Врата", "Поставлено", "Пройдено", "В час", "Проход, ср.",
-                "Смертей", "Жизней куплено", "Энергии на спины", "Уридия потрачено", "Пройдено сегодня");
-        tabs.addTab("Врата", HangarWindow.table(gateRows));
+        HangarWindow.Rows gateRows = new HangarWindow.Rows(orbit.app.I18n.t("Врата"), orbit.app.I18n.t("Поставлено"), orbit.app.I18n.t("Пройдено"), orbit.app.I18n.t("В час"), orbit.app.I18n.t("Проход, ср."),
+                orbit.app.I18n.t("Смертей"), orbit.app.I18n.t("Жизней куплено"), orbit.app.I18n.t("Энергии на спины"), orbit.app.I18n.t("Уридия потрачено"), orbit.app.I18n.t("Пройдено сегодня"));
+        tabs.addTab(orbit.app.I18n.t("Врата"), HangarWindow.table(gateRows));
         JLabel note = new JLabel();
-        open(feed, "Итоги", tabs, note, false, () -> {
+        open(feed, orbit.app.I18n.t("Итоги"), tabs, note, false, () -> {
             WorldSnapshot.Rewards r = feed.sessionRewards();
             orbit.bot.run.Stats st = feed.sessionStats();
             double hours = feed.sessionHours();
@@ -136,7 +136,7 @@ final class InfoWindows {
                 p.add(row(cap(k), n, d, hours, true));
             }
             if (kinds.size() > 1) {
-                p.add(row("Всего", sum, sumDay, hours, true));
+                p.add(row(orbit.app.I18n.t("Всего"), sum, sumDay, hours, true));
             }
             picked.setRows(p);
             java.util.Set<String> ids = new java.util.LinkedHashSet<>(r.items().keySet());
@@ -150,28 +150,28 @@ final class InfoWindows {
             }
             loot.setRows(l);
             java.util.List<String[]> d = new java.util.ArrayList<>();
-            d.add(row("Уридий", r.uridium(), day.uridium(), hours, true));
+            d.add(row(orbit.app.I18n.t("Уридий"), r.uridium(), day.uridium(), hours, true));
             if (r.spentUridium() > 0 || day.spentUridium() > 0) {
                 // the gain less the spending (ammunition, boosters, lives): what the account really earned
-                d.add(row("Уридий чистыми", r.uridium() - r.spentUridium(), day.uridium() - day.spentUridium(),
+                d.add(row(orbit.app.I18n.t("Уридий чистыми"), r.uridium() - r.spentUridium(), day.uridium() - day.spentUridium(),
                         hours, true));
             }
-            d.add(row("Кредиты", r.credits(), day.credits(), hours, true));
+            d.add(row(orbit.app.I18n.t("Кредиты"), r.credits(), day.credits(), hours, true));
             if (r.spentCredits() > 0 || day.spentCredits() > 0) {
-                d.add(row("Кредиты чистыми", r.credits() - r.spentCredits(), day.credits() - day.spentCredits(),
+                d.add(row(orbit.app.I18n.t("Кредиты чистыми"), r.credits() - r.spentCredits(), day.credits() - day.spentCredits(),
                         hours, true));
             }
-            d.add(row("Опыт", r.experience(), day.experience(), hours, true));
-            d.add(row("Честь", r.honor(), day.honor(), hours, true));
-            d.add(row("Убито NPC", st == null ? 0 : st.kills.get(), day.kills(), hours, true));
+            d.add(row(orbit.app.I18n.t("Опыт"), r.experience(), day.experience(), hours, true));
+            d.add(row(orbit.app.I18n.t("Честь"), r.honor(), day.honor(), hours, true));
+            d.add(row(orbit.app.I18n.t("Убито NPC"), st == null ? 0 : st.kills.get(), day.kills(), hours, true));
             if (st != null && st.cubesFought() > 0 || day.cubes() > 0) {
-                d.add(row("Кубиконов добито", st == null ? 0 : st.cubesKilled.get(), day.cubes(), hours, true));
+                d.add(row(orbit.app.I18n.t("Кубиконов добито"), st == null ? 0 : st.cubesKilled.get(), day.cubes(), hours, true));
             }
-            d.add(row("Подобрано всего", sum, sumDay, hours, true));
-            d.add(row("Ремонтов", st == null ? 0 : st.repairs.get(), day.repairs(), hours, false));
-            d.add(row("Смертей", st == null ? 0 : st.deaths.get(), day.deaths(), hours, false));
-            d.add(row("Потрачено уридия", r.spentUridium(), day.spentUridium(), hours, false));
-            d.add(row("Потрачено кредитов", r.spentCredits(), day.spentCredits(), hours, false));
+            d.add(row(orbit.app.I18n.t("Подобрано всего"), sum, sumDay, hours, true));
+            d.add(row(orbit.app.I18n.t("Ремонтов"), st == null ? 0 : st.repairs.get(), day.repairs(), hours, false));
+            d.add(row(orbit.app.I18n.t("Смертей"), st == null ? 0 : st.deaths.get(), day.deaths(), hours, false));
+            d.add(row(orbit.app.I18n.t("Потрачено уридия"), r.spentUridium(), day.spentUridium(), hours, false));
+            d.add(row(orbit.app.I18n.t("Потрачено кредитов"), r.spentCredits(), day.spentCredits(), hours, false));
             deeds.setRows(d);
             // the ammunition spent (the item bar's counts going down): the session, an hour, today
             Map<String, Double> used = st == null ? Map.of() : st.ammoSpent();
@@ -201,17 +201,17 @@ final class InfoWindows {
                 killedDay += d0;
                 String[] r0 = row(npcName(n), s0, d0, hours, true);
                 Double f = fights.get(n);
-                k.add(new String[] {r0[0], r0[1], r0[2], f == null ? "—" : Math.round(f) + " с", r0[3]});
+                k.add(new String[] {r0[0], r0[1], r0[2], f == null ? "—" : Math.round(f) + orbit.app.I18n.t(" с"), r0[3]});
             }
             if (names.size() > 1) {
-                String[] r0 = row("Всего", killedSum, killedDay, hours, true);
+                String[] r0 = row(orbit.app.I18n.t("Всего"), killedSum, killedDay, hours, true);
                 k.add(new String[] {r0[0], r0[1], r0[2], "", r0[3]});
             }
             npcs.setRows(k);
             gateRows.setRows(gateRows(st == null ? Map.of() : st.gates(), day.gates(), hours));
-            note.setText(feed.sessionStartNanos() == 0 ? "сессия ещё не началась"
-                    : "Сессия " + Hud.clock(java.time.Duration.ofNanos(feed.sessionNanos()))
-                    + " · «сегодня» — за все запуски с полуночи · раз в секунду");
+            note.setText(feed.sessionStartNanos() == 0 ? orbit.app.I18n.t("сессия ещё не началась")
+                    : orbit.app.I18n.t("Сессия ") + Hud.clock(java.time.Duration.ofNanos(feed.sessionNanos()))
+                    + orbit.app.I18n.t(" · «сегодня» — за все запуски с полуночи · раз в секунду"));
         });
     }
 
@@ -244,7 +244,7 @@ final class InfoWindows {
 
     /** «12 мин 05 с», «45 с». */
     static String minutes(int seconds) {
-        return seconds >= 60 ? seconds / 60 + " мин " + String.format("%02d", seconds % 60) + " с" : seconds + " с";
+        return seconds >= 60 ? seconds / 60 + orbit.app.I18n.t(" мин ") + String.format("%02d", seconds % 60) + orbit.app.I18n.t(" с") : seconds + orbit.app.I18n.t(" с");
     }
 
     private static String[] name(String first, String[] cols) {
@@ -276,8 +276,8 @@ final class InfoWindows {
         }
         JFrame f = new JFrame(what + " — " + feed.title());
         note.setForeground(javax.swing.UIManager.getColor("Label.disabledForeground"));
-        JButton now = new JButton("Обновить");
-        now.setToolTipText("Обогащение (из игры) и Скайлаб (с сайта) — сейчас");
+        JButton now = new JButton(orbit.app.I18n.t("Обновить"));
+        now.setToolTipText(orbit.app.I18n.t("Обогащение (из игры) и Скайлаб (с сайта) — сейчас"));
         now.addActionListener(e -> {
             Runnable r = feed.refreshInfo();
             if (r != null) {
