@@ -19,7 +19,7 @@ import javax.swing.ImageIcon;
 public final class AppIcon {
 
     public static final String NAME = "iBot";
-    private static final int[] SIZES = {16, 32, 48, 64, 128, 256, 512};
+    private static final int[] SIZES = {16, 20, 24, 32, 40, 48, 64, 96, 128, 256, 512};
     private static List<Image> icons;
 
     private AppIcon() {
@@ -42,12 +42,40 @@ public final class AppIcon {
 
     /** The head beside «iBot» («i» green), as high as a button: the manager's brand; {@code null} without the icon. */
     public static javax.swing.JLabel brand() {
-        Image head = read("/orbit/app/icon/icon-48.png");
-        if (head == null) {
+        // every size a screen's scaling may want (100 % — 24, 150 % — 40 or so, 200 % — 48): drawn sharp, not stretched
+        // (live 2026-12-04 on the Windows laptop: a 24 px picture stretched by the scaling looked pixelated)
+        List<Image> variants = new ArrayList<>();
+        for (int s : new int[] {24, 32, 40, 48, 64, 96}) {
+            Image i = read("/orbit/app/icon/icon-" + s + ".png");
+            if (i != null) {
+                variants.add(i);
+            }
+        }
+        if (variants.isEmpty()) {
             return null;
         }
+        Image head = new java.awt.image.BaseMultiResolutionImage(variants.toArray(new Image[0]));
         javax.swing.JLabel l = new javax.swing.JLabel("<html><b><font color='#4ade80'>i</font>Bot</b></html>",
-                new ImageIcon(head.getScaledInstance(24, 24, Image.SCALE_SMOOTH)), javax.swing.SwingConstants.LEFT);
+                new ImageIcon(head) {
+                    @Override
+                    public int getIconWidth() {
+                        return 24;
+                    }
+
+                    @Override
+                    public int getIconHeight() {
+                        return 24;
+                    }
+
+                    @Override
+                    public synchronized void paintIcon(java.awt.Component c, java.awt.Graphics g, int x, int y) {
+                        java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+                        g2.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,
+                                java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+                        g2.drawImage(head, x, y, 24, 24, c);
+                        g2.dispose();
+                    }
+                }, javax.swing.SwingConstants.LEFT);
         l.setFont(l.getFont().deriveFont(java.awt.Font.BOLD, l.getFont().getSize2D() + 3f));
         l.setIconTextGap(6);
         l.setToolTipText(NAME);

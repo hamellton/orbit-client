@@ -796,7 +796,9 @@ public final class OrbitMain {
                         break;
                     }
                     int wantHangar = run.runner().hangarRequest();
-                    if (wantHangar != 0 && !closed.get() && lastHost.get() != null) {
+                    // a stop asked for while it logged out for the ship change wins over the change (live 2026-12-04 on
+                    // the Oracle: the stop file came 4 s after «смена корабля», was taken, and the account logged in again)
+                    if (wantHangar != 0 && !closed.get() && !run.commanded().get() && lastHost.get() != null) {
                         // the module asked for another ship (two-ship palladium): switch it on the site, log in again
                         if (!switchHangar(auth, source, lastHost.get(), wantHangar, cfg, feed,
                                 () -> closed.get() || java.nio.file.Files.exists(stopFile), SWITCH_GAP_MS,
