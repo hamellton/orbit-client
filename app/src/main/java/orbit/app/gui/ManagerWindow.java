@@ -257,10 +257,9 @@ public final class ManagerWindow {
         JPanel bar = new JPanel(new WrapLayout(FlowLayout.LEFT, 8, 6));
         bar.setBackground(Theme.SURFACE);
         bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
-        javax.swing.ImageIcon logo = AppIcon.logo(56);
-        if (logo != null) {
-            JLabel brand = new JLabel(logo);
-            brand.setToolTipText(AppIcon.NAME);
+        // the head and «iBot» in one line, as high as the buttons (the square logo was too big, user 2026-12-04)
+        JLabel brand = AppIcon.brand();
+        if (brand != null) {
             bar.add(brand);
             bar.add(gap());
         }

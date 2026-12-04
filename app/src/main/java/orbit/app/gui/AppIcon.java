@@ -40,6 +40,20 @@ public final class AppIcon {
         return icons;
     }
 
+    /** The head beside «iBot» («i» green), as high as a button: the manager's brand; {@code null} without the icon. */
+    public static javax.swing.JLabel brand() {
+        Image head = read("/orbit/app/icon/icon-48.png");
+        if (head == null) {
+            return null;
+        }
+        javax.swing.JLabel l = new javax.swing.JLabel("<html><b><font color='#4ade80'>i</font>Bot</b></html>",
+                new ImageIcon(head.getScaledInstance(24, 24, Image.SCALE_SMOOTH)), javax.swing.SwingConstants.LEFT);
+        l.setFont(l.getFont().deriveFont(java.awt.Font.BOLD, l.getFont().getSize2D() + 3f));
+        l.setIconTextGap(6);
+        l.setToolTipText(NAME);
+        return l;
+    }
+
     /** The manager's logo (the head over «iBot»), this many pixels high; {@code null} when it cannot be read. */
     public static ImageIcon logo(int height) {
         Image i = read("/orbit/app/icon/logo.png");
