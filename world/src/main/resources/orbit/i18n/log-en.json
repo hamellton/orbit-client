@@ -1670,5 +1670,12 @@
  "✔ Квест выполнен": "✔ Quest completed",
  "✔ Связь восстановлена": "✔ Connection restored",
  "✖ Корабль уничтожен (смерть ": "✖ Ship destroyed (death ",
- "✖ Убит ": "✖ Killed "
+ "✖ Убит ": "✖ Killed ",
+ "наш урон ": "our damage ",
+ "урон по нам: ": "damage to us: ",
+ "HP+щита ": "HP+shield ",
+ ", щит ": ", shield ",
+ "не лечу": "not flying",
+ "лечу, в ": "flying, at ",
+ " с; смен стороны ": " s; side changes "
 }

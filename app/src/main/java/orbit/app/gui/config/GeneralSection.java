@@ -144,7 +144,8 @@ final class GeneralSection implements Section {
         Form.set(rest, c.session().breakMinutes());
         Form.set(jitter, c.session().jitterMinutes());
         humanPauses.setSelected(c.moduleSettings("human").path("pauses").asBoolean(false));
-        description.setText(c.description());
+        // a program config's description in the window's language; saved back in Russian while it is not edited
+        description.setText(orbit.app.I18n.t(c.description()));
         description.setCaretPosition(0);
     }
 
@@ -157,7 +158,8 @@ final class GeneralSection implements Section {
                 avoidBases.isSelected() ? Form.intOf(baseRadius) : 0);
         BotConfig.Session session = new BotConfig.Session(Form.intOf(work), Form.intOf(rest), Form.intOf(jitter));
         BotConfig out = c.withModule(BotConfig.Module.values()[module.getSelectedIndex()]).withGeneral(g)
-                .withDescription(description.getText().strip());
+                .withDescription(description.getText().strip().equals(orbit.app.I18n.t(c.description()).strip())
+                        ? c.description() : description.getText().strip());
         out = session.equals(c.session()) ? out : out.withSession(session);
         com.fasterxml.jackson.databind.node.ObjectNode human = c.moduleSettings("human");
         if (!humanPauses.isSelected() && !human.has("pauses")) {

@@ -52,7 +52,7 @@ final class KillSection implements Section {
     private final JCheckBox runCircle = new JCheckBox(orbit.app.I18n.t("Догонять добиваемую цель в конфигурации бега"));
     private final JCheckBox skipCrowded = new JCheckBox(orbit.app.I18n.t("Не брать цель в толпе NPC"));
     private final javax.swing.JComboBox<String> move = new javax.swing.JComboBox<>(
-            java.util.Arrays.stream(BotConfig.FightMove.values()).map(m -> m.label).toArray(String[]::new));
+            java.util.Arrays.stream(BotConfig.FightMove.values()).map(m -> orbit.app.I18n.t(m.label)).toArray(String[]::new));
     private final JCheckBox fireRockets = new JCheckBox(orbit.app.I18n.t("Пускать ракеты сам (без ракетного CPU)"));
     private final JSpinner ignoreFarther = Form.number(0, 50_000, 500);
     private final JSpinner smartCircle = Form.number(0, 20, 1);

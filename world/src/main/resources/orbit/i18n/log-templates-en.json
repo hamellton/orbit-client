@@ -8874,5 +8874,417 @@
 "Map ",
 ""
 ]
+},
+{
+"p": [
+"бегемот среди поезда: от толпы не уходит — при 13–15 врагах смерть без награды (проверенные значения — во вкладке «Бегемот», тонкая настройка, «Бой»)"
+],
+"t": [
+"behemoth among trains: does not leave a crowd — with 13–15 enemies a death without reward (tested values are in the «Behemoth» tab, fine settings, «Fight»)"
+]
+},
+{
+"p": [
+"бегемот среди поезда: толпа у точки пеленгатора не считается (проверенные значения — во вкладке «Бегемот», тонкая настройка, «Бой»)"
+],
+"t": [
+"behemoth among trains: the crowd at the locator point is not counted (tested values are in the «Behemoth» tab, fine settings, «Fight»)"
+]
+},
+{
+"p": [
+"бегемот: ЭМИ и тогда, когда стреляют одни NPC — пропадёт зря (проверенные значения — во вкладке «Бегемот», тонкая настройка, «Бой»)"
+],
+"t": [
+"behemoth: EMP also when only NPCs shoot — it is wasted (tested values are in the «Behemoth» tab, fine settings, «Fight»)"
+]
+},
+{
+"p": [
+"бегемот среди поезда: пропущенная карта не покидается сразу (проверенные значения — во вкладке «Бегемот», тонкая настройка, «Бой»)"
+],
+"t": [
+"behemoth among trains: a skipped map is not left at once (tested values are in the «Behemoth» tab, fine settings, «Fight»)"
+]
+},
+{
+"p": [
+"Мимесис: воскрешение не «на месте» — после смерти на базе обратно на карту эскорта не пустят (вкладка «Безопасность»)"
+],
+"t": [
+"Mimesis: revive is not «on the spot» — after a death at the base you are not let back onto the escort map (tab «Safety»)"
+]
+},
+{
+"p": [
+"бегемот: на карте ",
+" нет предпочитаемой зоны — ждать будет у точки по умолчанию (вкладка «Зоны»)"
+],
+"t": [
+"behemoth: map ",
+" has no preferred zone — it will wait at the default point (tab «Zones»)"
+]
+},
+{
+"p": [
+"«",
+"» — конфиг программы (папка ",
+"): его не меняют — сделайте копию"
+],
+"t": [
+"«",
+"» is a program config (folder ",
+"): it is not changed — make a copy"
+]
+},
+{
+"p": [
+"LoW: во врата пускают группу от 3 человек, а с помощниками ",
+""
+],
+"t": [
+"LoW: the gate takes a group of 3 or more, and with the helpers it is ",
+""
+]
+},
+{
+"p": [
+"бегемот среди поезда: уходит при врагах больше ",
+", проверено ",
+""
+],
+"t": [
+"behemoth among trains: leaves at more than ",
+" enemies, tested ",
+""
+]
+},
+{
+"p": [
+"В папке «",
+"» есть конфиги — сначала перенесите или удалите их"
+],
+"t": [
+"Folder «",
+"» has configs — move or delete them first"
+]
+},
+{
+"p": [
+"LoW: во врата пускают группу от 3 человек, а в списке ",
+""
+],
+"t": [
+"LoW: the gate takes a group of 3 or more, and the list has ",
+""
+]
+},
+{
+"p": [
+"остановлен вручную — не беру до нового запуска лидера"
+],
+"t": [
+"stopped by hand — not taken until the leader starts again"
+]
+},
+{
+"p": [
+"питомец включён, но режим не выбран — будет «Охрана»"
+],
+"t": [
+"the pet is on but no mode is chosen — it will be «Guard»"
+]
+},
+{
+"p": [
+"Конфиг «",
+"» уже есть (имя отличается только регистром)"
+],
+"t": [
+"Config «",
+"» already exists (the name differs only in case)"
+]
+},
+{
+"p": [
+"Mindfire Behemoth в списке NPC отмечен «не бить»"
+],
+"t": [
+"Mindfire Behemoth is marked «do not attack» in the NPC list"
+]
+},
+{
+"p": [
+"порог ухода на ремонт ",
+" выше «отремонтирован» ",
+""
+],
+"t": [
+"the repair threshold ",
+" is above «repaired» ",
+""
+]
+},
+{
+"p": [
+"кубы появляются на 1-6, 2-6, 3-6, а карта — ",
+""
+],
+"t": [
+"cubes spawn on 1-6, 2-6, 3-6, and the map is ",
+""
+]
+},
+{
+"p": [
+"ремонт при HP ниже ",
+" — корабль будет гибнуть"
+],
+"t": [
+"repair below ",
+" HP — the ship will die"
+]
+},
+{
+"p": [
+"LoW: не выбраны помощники (вкладка «LoW»)"
+],
+"t": [
+"LoW: no helpers chosen (tab «LoW»)"
+]
+},
+{
+"p": [
+"патроны не указаны — будут те, что в игре"
+],
+"t": [
+"no ammo chosen — the one set in the game is used"
+]
+},
+{
+"p": [
+"смерти не ограничены — бот не остановится"
+],
+"t": [
+"deaths are not limited — the bot will not stop"
+]
+},
+{
+"p": [
+"Имя конфига: буквы, цифры, пробел, _ - ."
+],
+"t": [
+"Config name: letters, digits, space, _ - ."
+]
+},
+{
+"p": [
+"Cubikon в списке NPC отмечен «не бить»"
+],
+"t": [
+"Cubikon is marked «do not attack» in the NPC list"
+]
+},
+{
+"p": [
+"Имя папки: буквы, цифры, пробел, _ - ."
+],
+"t": [
+"Folder name: letters, digits, space, _ - ."
+]
+},
+{
+"p": [
+"Папка «",
+"» — для конфигов программы"
+],
+"t": [
+"Folder «",
+"» is for the program's configs"
+]
+},
+{
+"p": [
+"Верхний уровень не переименовать"
+],
+"t": [
+"The top level cannot be renamed"
+]
+},
+{
+"p": [
+"такого аккаунта нет в программе"
+],
+"t": [
+"no such account in the program"
+]
+},
+{
+"p": [
+"на ",
+" не выбрано ни одного NPC"
+],
+"t": [
+"no NPC chosen on ",
+""
+]
+},
+{
+"p": [
+"рабочая карта ",
+" неизвестна"
+],
+"t": [
+"working map ",
+" is unknown"
+]
+},
+{
+"p": [
+"модуль ",
+" не поддерживается"
+],
+"t": [
+"module ",
+" is not supported"
+]
+},
+{
+"p": [
+"уже в работе (LoW для «",
+"»)"
+],
+"t": [
+"already running (LoW for «",
+"»)"
+]
+},
+{
+"p": [
+"не прочитать настройки: ",
+""
+],
+"t": [
+"cannot read the settings: ",
+""
+]
+},
+{
+"p": [
+"Не прочитать настройки: ",
+""
+],
+"t": [
+"Cannot read the settings: ",
+""
+]
+},
+{
+"p": [
+"Конфиг «",
+"» не найден"
+],
+"t": [
+"Config «",
+"» not found"
+]
+},
+{
+"p": [
+"Конфиг «",
+"» уже есть"
+],
+"t": [
+"Config «",
+"» already exists"
+]
+},
+{
+"p": [
+"«",
+"» нет в хранилище"
+],
+"t": [
+"«",
+"» is not in the vault"
+]
+},
+{
+"p": [
+"Папка «",
+"» уже есть"
+],
+"t": [
+"Folder «",
+"» already exists"
+]
+},
+{
+"p": [
+"не указаны врата"
+],
+"t": [
+"no gate chosen"
+]
+},
+{
+"p": [
+"лидер не запущен"
+],
+"t": [
+"the leader is not running"
+]
+},
+{
+"p": [
+"Не выбран конфиг"
+],
+"t": [
+"No config chosen"
+]
+},
+{
+"p": [
+"это сам лидер"
+],
+"t": [
+"this is the leader himself"
+]
+},
+{
+"p": [
+"уже в работе"
+],
+"t": [
+"already running"
+]
+},
+{
+"p": [
+"нет конфига"
+],
+"t": [
+"no config"
+]
+},
+{
+"p": [
+"внимание: ",
+""
+],
+"t": [
+"warning: ",
+""
+]
+},
+{
+"p": [
+"ошибка: ",
+""
+],
+"t": [
+"error: ",
+""
+]
 }
 ]

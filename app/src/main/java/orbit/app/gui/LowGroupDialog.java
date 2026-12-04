@@ -65,7 +65,7 @@ final class LowGroupDialog {
                     text = orbit.app.I18n.t("Конфиг лидера: «") + cfgName + "»" + (c.module() == BotConfig.Module.LOW ? ""
                             : orbit.app.I18n.t(" — модуль в нём не LoW, при сохранении будет поставлен LoW"));
                 } catch (java.io.IOException | RuntimeException e) {
-                    text = orbit.app.I18n.t("Конфиг «") + cfgName + orbit.app.I18n.t("» не читается: ") + e.getMessage();
+                    text = orbit.app.I18n.t("Конфиг «") + cfgName + orbit.app.I18n.t("» не читается: ") + orbit.app.I18n.phrase(e.getMessage());
                 }
             }
             config.setText(Theme.wrapped(text, 460));
@@ -166,7 +166,7 @@ final class LowGroupDialog {
             store.save(cfgName, c);
             return null;
         } catch (java.io.IOException | RuntimeException e) {
-            return orbit.app.I18n.t("Не сохранить конфиг «") + cfgName + "»: " + e.getMessage();
+            return orbit.app.I18n.t("Не сохранить конфиг «") + cfgName + "»: " + orbit.app.I18n.phrase(e.getMessage());
         }
     }
 }

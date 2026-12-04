@@ -125,7 +125,7 @@ final class AccountsPanel {
             settings = AccountSettings.load(file);
         } catch (IOException e) {
             settings = new AccountSettings(null);
-            JOptionPane.showMessageDialog(null, orbit.app.I18n.t("Не прочитать ") + file + ": " + e.getMessage());
+            JOptionPane.showMessageDialog(null, orbit.app.I18n.t("Не прочитать ") + file + ": " + orbit.app.I18n.phrase(e.getMessage()));
         }
         names.clear();
         settings.accounts().keySet().forEach(names::addElement);
@@ -194,7 +194,7 @@ final class AccountsPanel {
                     .withSchedule(new Schedule(scheduleOn.isSelected(), list, Form.intOf(jitter))));
             return true;
         } catch (RuntimeException e) {
-            JOptionPane.showMessageDialog(view, orbit.app.I18n.t("Расписание «") + current + "»: " + e.getMessage(), orbit.app.I18n.t("Аккаунты"),
+            JOptionPane.showMessageDialog(view, orbit.app.I18n.t("Расписание «") + current + "»: " + orbit.app.I18n.phrase(e.getMessage()), orbit.app.I18n.t("Аккаунты"),
                     JOptionPane.WARNING_MESSAGE);
             return false;
         }
@@ -233,7 +233,7 @@ final class AccountsPanel {
             showNow();
             return true;
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(view, orbit.app.I18n.t("Не сохранить ") + file + ": " + e.getMessage());
+            JOptionPane.showMessageDialog(view, orbit.app.I18n.t("Не сохранить ") + file + ": " + orbit.app.I18n.phrase(e.getMessage()));
             return false;
         }
     }

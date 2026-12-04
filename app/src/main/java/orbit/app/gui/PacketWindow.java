@@ -170,7 +170,7 @@ final class PacketWindow {
                 Path file = save(key, model.rows);
                 note.setText(orbit.app.I18n.t("сохранено: ") + file);
             } catch (IOException ex) {
-                note.setText(orbit.app.I18n.t("не сохранено: ") + ex.getMessage());
+                note.setText(orbit.app.I18n.t("не сохранено: ") + orbit.app.I18n.phrase(ex.getMessage()));
             }
         });
         timer.start();

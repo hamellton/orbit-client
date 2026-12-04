@@ -472,7 +472,7 @@ public final class ConfigWindow {
                 root.add(f);
             }
         } catch (IOException ex) {
-            JOptionPane.showMessageDialog(frame, ex.getMessage(), orbit.app.I18n.t("Конфиги"), JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.phrase(ex.getMessage()), orbit.app.I18n.t("Конфиги"), JOptionPane.ERROR_MESSAGE);
         }
         model.reload();
         for (int i = 0; i < list.getRowCount(); i++) {
@@ -504,7 +504,7 @@ public final class ConfigWindow {
         try {
             loaded = store.load(name);
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(frame, e.getMessage(), orbit.app.I18n.t("Конфиг"), JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.phrase(e.getMessage()), orbit.app.I18n.t("Конфиг"), JOptionPane.ERROR_MESSAGE);
             selectConfig(current);
             return;
         }
@@ -633,9 +633,9 @@ public final class ConfigWindow {
             runCheck();
             return true;
         } catch (IllegalArgumentException e) {
-            JOptionPane.showMessageDialog(frame, e.getMessage(), orbit.app.I18n.t("Не сохранено"), JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.phrase(e.getMessage()), orbit.app.I18n.t("Не сохранено"), JOptionPane.WARNING_MESSAGE);
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(frame, e.getMessage(), orbit.app.I18n.t("Не сохранено"), JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.phrase(e.getMessage()), orbit.app.I18n.t("Не сохранено"), JOptionPane.ERROR_MESSAGE);
         }
         return false;
     }
@@ -658,7 +658,7 @@ public final class ConfigWindow {
             problems = ConfigCheck.check(collect(loaded), maps);
         } catch (IllegalArgumentException e) {
             check.setForeground(new Color(230, 110, 100));
-            check.setText(e.getMessage());
+            check.setText(orbit.app.I18n.phrase(e.getMessage()));
             return;
         }
         if (problems.isEmpty()) {
@@ -669,7 +669,7 @@ public final class ConfigWindow {
         StringBuilder b = new StringBuilder("<html>");
         for (ConfigCheck.Problem p : problems) {
             String color = p.level() == ConfigCheck.Level.ERROR ? "#e66e64" : "#e6c264";
-            b.append("<span style='color:").append(color).append("'>").append(escape(p.toString())).append("</span><br>");
+            b.append("<span style='color:").append(color).append("'>").append(escape(orbit.app.I18n.phrase(p.toString()))).append("</span><br>");
         }
         check.setForeground(Color.LIGHT_GRAY);
         check.setText(b.append("</html>").toString());
@@ -695,7 +695,7 @@ public final class ConfigWindow {
                 }
                 return n;
             } catch (IllegalArgumentException e) {
-                JOptionPane.showMessageDialog(frame, e.getMessage());
+                JOptionPane.showMessageDialog(frame, orbit.app.I18n.phrase(e.getMessage()));
             }
         }
     }
@@ -754,7 +754,7 @@ public final class ConfigWindow {
             current = null;
             reloadList(n);
         } catch (IOException | IllegalArgumentException e) {
-            JOptionPane.showMessageDialog(frame, e.getMessage());
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.phrase(e.getMessage()));
         }
     }
 
@@ -777,7 +777,7 @@ public final class ConfigWindow {
             current = null;
             reloadList(n);
         } catch (IOException | IllegalArgumentException e) {
-            JOptionPane.showMessageDialog(frame, e.getMessage());
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.phrase(e.getMessage()));
         }
     }
 
@@ -799,7 +799,7 @@ public final class ConfigWindow {
             current = null;
             reloadList(n);
         } catch (IOException | IllegalArgumentException e) {
-            JOptionPane.showMessageDialog(frame, e.getMessage());
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.phrase(e.getMessage()));
         }
     }
 
@@ -815,7 +815,7 @@ public final class ConfigWindow {
             current = null;
             reloadList(keep);
         } catch (IOException | IllegalArgumentException e) {
-            JOptionPane.showMessageDialog(frame, e.getMessage());
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.phrase(e.getMessage()));
         }
     }
 
@@ -841,7 +841,7 @@ public final class ConfigWindow {
             current = null;
             reloadList(n);
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(frame, e.getMessage());
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.phrase(e.getMessage()));
         }
     }
 
@@ -860,7 +860,7 @@ public final class ConfigWindow {
             current = null;
             reloadList(keep);
         } catch (IOException | IllegalArgumentException e) {
-            JOptionPane.showMessageDialog(frame, e.getMessage());
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.phrase(e.getMessage()));
         }
     }
 
@@ -876,7 +876,7 @@ public final class ConfigWindow {
                 current = null;
                 reloadList(keep);
             } catch (IOException | IllegalArgumentException e) {
-                JOptionPane.showMessageDialog(frame, e.getMessage());
+                JOptionPane.showMessageDialog(frame, orbit.app.I18n.phrase(e.getMessage()));
             }
             return;
         }
@@ -896,7 +896,7 @@ public final class ConfigWindow {
             current = null;
             reloadList(null);
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(frame, e.getMessage());
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.phrase(e.getMessage()));
         }
     }
 
@@ -940,7 +940,7 @@ public final class ConfigWindow {
                 r.report().forEach(l -> report.append("   ").append(l).append('\n'));
             }
         } catch (IOException | RuntimeException e) {
-            report.append(orbit.app.I18n.t("Ошибка: ")).append(e.getMessage());
+            report.append(orbit.app.I18n.t("Ошибка: ")).append(orbit.app.I18n.phrase(e.getMessage()));
         }
         current = null;
         reloadList(last);

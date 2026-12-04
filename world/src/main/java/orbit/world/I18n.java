@@ -117,12 +117,25 @@ public final class I18n {
         if (was != null) {
             return was;
         }
-        String out = translatePhrase(ru);
+        String out = translatePhrase(titles(ru)); // titles first: the pieces must not cut into them
         if (done.size() >= CACHE) {
             done.clear(); // bounded: a long run never grows it past this
         }
         done.put(ru, out);
         return out;
+    }
+
+    private static final java.util.regex.Pattern QUOTED = java.util.regex.Pattern.compile("«([^«»]{2,})»");
+
+    /** Quest titles in angle quotes («Квест 123 «Охота»») in the window's language. */
+    private static String titles(String line) {
+        if (line.indexOf('«') < 0) {
+            return line;
+        }
+        return QUOTED.matcher(line).replaceAll(r -> {
+            String t = QuestTitles.shownFor(r.group(1));
+            return java.util.regex.Matcher.quoteReplacement(t != null ? "«" + t + "»" : r.group());
+        });
     }
 
     /** A log message's format: its pieces around the values, and the pieces translated. */
@@ -168,14 +181,26 @@ public final class I18n {
     }
 
     private static String translatePhrase(String ru) {
-        for (Template tm : templates()) {
-            java.util.regex.Matcher m = tm.pattern().matcher(ru);
-            if (m.matches()) {
-                StringBuilder out = new StringBuilder(tm.translated().get(0));
-                for (int i = 1; i < tm.translated().size(); i++) {
-                    out.append(pieces(m.group(i))).append(tm.translated().get(i));
+        return translatePhrase(ru, 0);
+    }
+
+    /**
+     * A format's values are lines too («Конфиг «X»: ошибка: рабочая карта 5 неизвестна» = a format around a check's
+     * format): each value is translated the same way, a few levels deep.
+     */
+    private static String translatePhrase(String ru, int depth) {
+        if (depth < 4) {
+            for (Template tm : templates()) {
+                java.util.regex.Matcher m = tm.pattern().matcher(ru);
+                if (m.matches()) {
+                    StringBuilder out = new StringBuilder(tm.translated().get(0));
+                    for (int i = 1; i < tm.translated().size(); i++) {
+                        String v = m.group(i);
+                        out.append(v.length() < ru.length() ? translatePhrase(v, depth + 1) : pieces(v))
+                                .append(tm.translated().get(i));
+                    }
+                    return out.toString();
                 }
-                return out.toString();
             }
         }
         return pieces(ru);
@@ -261,6 +286,8 @@ public final class I18n {
         phraseTexts = null;
         templates = null;
         done.clear();
+        QuestTitles.reset();
+        ItemNames.reset();
     }
 
     /** Swing's own buttons (Yes, No, OK, Cancel) in the language of this run. */
