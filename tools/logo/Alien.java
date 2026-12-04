@@ -12,7 +12,7 @@ public class Alien {
     public static void main(String[] a) throws Exception {
         File out = new File(a[0]);
         if (a.length > 1) { // the program's icons: the head at each size, drawn at that size, and the manager's logo
-            for (int size : new int[] {16, 32, 48, 64, 128, 256, 512}) {
+            for (int size : new int[] {16, 20, 24, 32, 40, 48, 64, 96, 128, 256, 512}) {
                 BufferedImage big = head(false);
                 BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
                 Graphics2D g = g(img);
