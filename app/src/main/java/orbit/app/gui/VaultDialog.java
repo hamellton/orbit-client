@@ -27,7 +27,7 @@ import orbit.secrets.VaultException;
 public final class VaultDialog {
 
     private final Path file;
-    private final JDialog dialog = new JDialog((java.awt.Frame) null, "Orbit — хранилище", true);
+    private final JDialog dialog = new JDialog((java.awt.Frame) null, "iBot — хранилище", true);
     private final JLabel title = new JLabel();
     private final JLabel intro = new JLabel();
     private final JLabel where = new JLabel();

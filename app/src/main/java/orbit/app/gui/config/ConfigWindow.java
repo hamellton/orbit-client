@@ -43,7 +43,7 @@ public final class ConfigWindow {
 
     private final ConfigStore store;
     private final MapCatalog maps;
-    private final JFrame frame = new JFrame("Orbit — конфиги");
+    private final JFrame frame = new JFrame("iBot — конфиги");
     /** The folders and their configs (configs sorted into folders). */
     private final javax.swing.tree.DefaultMutableTreeNode root = new javax.swing.tree.DefaultMutableTreeNode();
     private final javax.swing.tree.DefaultTreeModel model = new javax.swing.tree.DefaultTreeModel(root);
@@ -228,7 +228,7 @@ public final class ConfigWindow {
             orbit.app.gui.Theme.setup();
             ConfigWindow w = new ConfigWindow(store, accountsFile, MapCatalog.bundled());
             if (forWhom != null) {
-                w.frame.setTitle("Orbit — конфиг аккаунта " + forWhom);
+                w.frame.setTitle("iBot — конфиг аккаунта " + forWhom);
             }
             if (select != null && w.names.contains(select)) {
                 w.current = null;

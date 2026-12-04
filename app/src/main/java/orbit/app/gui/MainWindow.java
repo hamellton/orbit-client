@@ -183,7 +183,7 @@ public final class MainWindow {
     }
 
     private static String title(List<Tab> tabs) {
-        return tabs.size() == 1 ? "Orbit — " + tabs.getFirst().feed().title() : "Orbit — аккаунтов: " + tabs.size();
+        return tabs.size() == 1 ? "iBot — " + tabs.getFirst().feed().title() : "iBot — аккаунтов: " + tabs.size();
     }
 
     private static JComponent content(List<Tab> tabs) {

@@ -58,6 +58,7 @@ public final class Theme {
                 Map.entry("@selectionForeground", hex(TEXT)),
                 Map.entry("@disabledForeground", hex(DIM))));
         FlatDarkLaf.setup();
+        AppIcon.install(); // the iBot icon on every window, in the Dock and on the taskbar
         UIManager.put("Component.arc", 6);
         UIManager.put("Button.arc", 6);
         UIManager.put("TextComponent.arc", 5);
