@@ -112,6 +112,29 @@ class SectionsTest {
     }
 
     @Test
+    void theBehemothStylesAreTheTwoDefaultConfigsAndAnyHandChangeIsOwn() throws Exception {
+        orbit.config.ConfigStore store = new orbit.config.ConfigStore(
+                java.nio.file.Files.createTempDirectory("behe-style"));
+        BotConfig v1 = store.load("Behemoth Avoid Trains v1");
+        BotConfig v2 = store.load("Behemoth Avoid Trains v2");
+        BehemothSection s = new BehemothSection();
+        s.load(v2);
+        assertEquals(BehemothSection.BOLD, s.style(), "the bold default is «Смело»");
+        var saved = s.apply(v2).moduleSettings("behemoth");
+        for (String k : List.of("trainStyle", "waitInZone", "dodgeMax", "dodgeMargin", "maps")) {
+            assertEquals(v2.moduleSettings("behemoth").get(k), saved.get(k), k + " kept on save");
+        }
+        s.load(v1);
+        assertEquals(BehemothSection.CAREFUL, s.style(), "the careful default is «Осторожно»");
+        com.fasterxml.jackson.databind.node.ObjectNode own = v2.moduleSettings("behemoth").deepCopy();
+        own.put("fightBoxesCrowd", false);
+        s.load(v2.withModuleSettings("behemoth", own));
+        assertEquals(null, s.style(), "a hand change is the user's own");
+        assertEquals(false, s.apply(v2.withModuleSettings("behemoth", own)).moduleSettings("behemoth")
+                .path("fightBoxesCrowd").asBoolean(true), "and kept");
+    }
+
+    @Test
     void emptyConfigStaysEmpty() {
         BotConfig c = BotConfig.empty();
         assertEquals(c, roundTrip(c));
