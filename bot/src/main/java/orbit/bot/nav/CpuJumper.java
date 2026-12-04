@@ -143,11 +143,11 @@ public final class CpuJumper {
         }
         if (map != target || step == null) {
             if (!cpu.equipped()) {
-                return fail(map, "на корабле нет CPU прыжка");
+                return fail(map, "no jump CPU on the ship");
             }
             if (!h.attackers().isEmpty()) {
                 // standing still for a countdown under fire: the server seems to call it off; fly instead
-                return fail(map, "корабль под огнём", 30_000);
+                return fail(map, "ship under fire", 30_000);
             }
             target = map;
             step = Step.PRICES;
@@ -159,20 +159,20 @@ public final class CpuJumper {
         switch (step) {
             case PRICES -> {
                 if (cpu.pricesNanos() <= since) {
-                    return now - since > ANSWER_MS * 1_000_000 ? fail(map, "сервер не дал цены прыжков") : Result.RUNNING;
+                    return now - since > ANSWER_MS * 1_000_000 ? fail(map, "the server gave no jump prices") : Result.RUNNING;
                 }
                 price = cpu.prices().getOrDefault(map, -1);
                 if (price < 0) {
-                    return fail(map, "на " + name(map) + " прыжком нельзя");
+                    return fail(map, "on " + name(map) + " cannot be reached by a jump");
                 }
                 if (cpu.vouchers() <= 0) {
                     int left = uridiumPerDay - spentToday();
                     if (price > left) {
-                        return fail(map, "купонов нет, а уридия на прыжки сегодня осталось " + Math.max(0, left)
-                                + " из " + uridiumPerDay + " (нужно " + price + ")");
+                        return fail(map, "no vouchers, and uridium left for jumps today is " + Math.max(0, left)
+                                + " of " + uridiumPerDay + " (need " + price + ")");
                     }
                     if (h.uridium() < price) {
-                        return fail(map, "купонов нет, уридия " + (long) h.uridium() + " — нужно " + price);
+                        return fail(map, "no coupons, uridium " + (long) h.uridium() + " — need " + price);
                     }
                     paidWithUridium = true;
                 }
@@ -185,13 +185,13 @@ public final class CpuJumper {
                     step = Step.CONFIRMED;
                     jumpAt = now + (1_500 + (long) (random.nextDouble() * 2_000)) * 1_000_000; // the client: 2.6 s
                 } else if (now - since > ANSWER_MS * 1_000_000) {
-                    return fail(map, "сервер не подтвердил прыжок на " + name(map));
+                    return fail(map, "the server did not confirm the jump to " + name(map));
                 }
             }
             case CONFIRMED -> {
                 if (now >= jumpAt) {
-                    log.info("Прыжок CPU на {} — {}", name(map),
-                            paidWithUridium ? "за " + price + " уридия" : "за купон (осталось " + cpu.vouchers() + ")");
+                    log.info("CPU jump to {} — {}", name(map),
+                            paidWithUridium ? "within " + price + " uridium" : "for a coupon (left " + cpu.vouchers() + ")");
                     actions.jumpCpuJump();
                     step = Step.JUMPING;
                     since = now;
@@ -200,11 +200,11 @@ public final class CpuJumper {
             case JUMPING -> {
                 boolean counting = cpu.countdownNanos() > since && cpu.countdownMap() == map;
                 if (counting && cpu.countdownSeconds() <= 0) {
-                    return fail(map, "сервер отменил отсчёт (" + cpu.countdownSeconds() + ")", RETRY_CANCELLED_MS);
+                    return fail(map, "the server cancelled the countdown (" + cpu.countdownSeconds() + ")", RETRY_CANCELLED_MS);
                 }
                 long limit = (counting ? cpu.countdownSeconds() * 1_000L : ANSWER_MS) + LANDING_MS;
                 if (now - since > limit * 1_000_000) {
-                    return fail(map, counting ? "отсчёт прошёл, а корабль не на " + name(map) : "сервер не начал прыжок");
+                    return fail(map, counting ? "countdown passed but the ship is not on " + name(map) : "the server did not start the jump");
                 }
             }
         }
@@ -219,7 +219,7 @@ public final class CpuJumper {
         failure = why;
         failedAt.put(map, clock.getAsLong());
         retryAfter.put(map, retryMs);
-        log.warn("Прыжок CPU не вышел: {} — лечу порталами", why);
+        log.warn("CPU jump failed: {} — flying through portals", why);
         reset();
         return Result.FAILED;
     }
@@ -250,7 +250,7 @@ public final class CpuJumper {
             JsonNode n = JSON.readTree(ledger.toFile());
             return today.toString().equals(n.path("day").asText()) ? n.path("uridium").asInt(0) : 0;
         } catch (IOException e) {
-            log.warn("Не прочитать {}: {}", ledger, e.getMessage());
+            log.warn("Cannot read {}: {}", ledger, e.getMessage());
             return 0;
         }
     }
@@ -269,8 +269,8 @@ public final class CpuJumper {
             n.put("uridium", total);
             Files.writeString(ledger, n.toPrettyString());
         } catch (IOException e) {
-            log.warn("Не записать {}: {}", ledger, e.getMessage());
+            log.warn("Cannot write {}: {}", ledger, e.getMessage());
         }
-        log.info("Уридий на прыжки сегодня: {}", total);
+        log.info("Uridium for jumps today: {}", total);
     }
 }

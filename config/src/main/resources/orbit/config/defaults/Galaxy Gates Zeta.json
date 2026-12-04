@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Врата ζ Zeta: MCB-50, запасные UCB-100; спины только за бесплатную энергию; жизни держать ≥ 3 за уридий; фарм хромина — по галочке",
+  "description": "[Default] ζ Zeta gate: MCB-50, spare UCB-100; spins only for free energy; keep ≥ 3 lives for uridium; chromin farming — by the checkbox",
   "module": "GALAXY_GATE",
   "general": {
     "workingMap": 308,

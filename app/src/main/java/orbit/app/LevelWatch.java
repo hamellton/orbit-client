@@ -39,14 +39,14 @@ final class LevelWatch {
         // 2026-11-28 left the arena so); the gear waits and the next round asks again
         Runnable requestRefit = () -> {
             if (busy(account, feed)) {
-                LOG.info("раскладка: перезаход после врат/Trinity");
+                LOG.info("layout: relogin after gates/Trinity");
             } else {
                 requestRefit0.run();
             }
         };
         java.util.function.IntConsumer requestShip = h -> {
             if (busy(account, feed)) {
-                LOG.info("пересадка: после врат/Trinity");
+                LOG.info("ship switch: after gates/Trinity");
             } else {
                 requestShip0.accept(h);
             }
@@ -79,7 +79,7 @@ final class LevelWatch {
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             } catch (RuntimeException e) {
-                LOG.error("советчик остановлен: {}", e.toString(), e);
+                LOG.error("advisor stopped: {}", e.toString(), e);
             }
         });
     }
@@ -126,7 +126,7 @@ final class LevelWatch {
         }
 
         String describe() {
-            return String.format(java.util.Locale.ROOT, "квесты %.1f ч — %s кр/ч, %s ури/ч; фарм %.1f ч — %s кр/ч, %s ури/ч",
+            return String.format(java.util.Locale.ROOT, "quests %.1f h — %s cr/h, %s uri/h; farm %.1f h — %s cr/h, %s uri/h",
                     hours[0], fmt(rate(earnedCredits, 0)), fmt(rate(earnedUridium, 0)), hours[1], fmt(rate(earnedCredits, 1)),
                     fmt(rate(earnedUridium, 1)));
         }
@@ -161,7 +161,7 @@ final class LevelWatch {
                 Thread.sleep(GAP_MS);
                 SiteHangars.HangarInfo h = SiteHangars.hangar(site.hangarJson(other), other);
                 if (h.fittedIds().values().stream().anyMatch(m -> m.values().stream().anyMatch(l -> !l.isEmpty()))) {
-                    LOG.info("вне игры: снимаю снаряжение с ангара {} («{}»)", other, list.hangars().get(other));
+                    LOG.info("offline: removing equipment from hangar {} («{}»)", other, list.hangars().get(other));
                     moveOut(site, other, h);
                     moved++;
                 }
@@ -172,7 +172,7 @@ final class LevelWatch {
             // the Nostromo's moves out of the game (in it the site changes no hangar away from the base station): first,
             // so what it gives back is in the inventory for the main ship's fitting right below
             if (kept != 0 && kept != list.activeHangar()) {
-                moved += nostromoMoves(site, listJson, list, active, kept, kit, false, "вне игры: ");
+                moved += nostromoMoves(site, listJson, list, active, kept, kit, false, "out of game: ");
                 Thread.sleep(GAP_MS);
                 activeJson = site.hangarJson(list.activeHangar());
                 active = SiteHangars.hangar(activeJson, list.activeHangar());
@@ -181,7 +181,7 @@ final class LevelWatch {
                     SiteHangars.withExtender(list.slots(), active), plan));
             moves.addAll(orbit.bot.level.FitPlanner.drones(active, SiteHangars.droneView(activeJson, list.activeHangar()),
                     list.activeHangar(), plan));
-            LOG.info("вне игры: раскладка на «{}» (ангар {}): {} перекладок", list.activeShip(), list.activeHangar(), moves.size());
+            LOG.info("offline: layout on «{}» (hangar {}): {} transfers", list.activeShip(), list.activeHangar(), moves.size());
             int done = fitMain(site, list, plan, moves, () -> true);
             if (!moves.isEmpty() && done == 0) {
                 FUTILE_AT.put(account, System.currentTimeMillis());
@@ -190,7 +190,7 @@ final class LevelWatch {
             }
             return moved + done;
         } catch (java.io.IOException | RuntimeException e) {
-            LOG.warn("вне игры: раскладка не вышла ({})", e.getMessage());
+            LOG.warn("offline: layout failed ({})", e.getMessage());
             return 0;
         }
     }
@@ -211,7 +211,7 @@ final class LevelWatch {
             Thread.sleep(GAP_MS);
             SiteHangars.HangarInfo park = SiteHangars.hangar(site.hangarJson(vh), vh);
             if (park.fittedIds().values().stream().anyMatch(m -> m.values().stream().anyMatch(l -> !l.isEmpty()))) {
-                LOG.info("вне игры (палладий): снимаю всё с корабля продажи {} (ангар {}) — он стоит пустым",
+                LOG.info("offline (palladium): removing everything from the sale ship {} (hangar {}) — it stands empty",
                         list.hangars().get(vh), vh);
                 moveOut(site, vh, park);
                 moved++;
@@ -222,7 +222,7 @@ final class LevelWatch {
         if (nh != 0 && mh != 0 && mh != nh && mh != vh) {
             Thread.sleep(GAP_MS);
             SiteHangars.HangarInfo main = SiteHangars.hangar(site.hangarJson(mh), mh);
-            moved += nostromoMoves(site, listJson, list, main, nh, kit, false, "вне игры (палладий): ");
+            moved += nostromoMoves(site, listJson, list, main, nh, kit, false, "offline (palladium): ");
         }
         if (mh != 0 && mh == list.activeHangar() && mh != nh && mh != vh) {
             // the main ship flown off the stage (the daily Trinity, Sunday's Zeta) is fitted by the plan before it logs in:
@@ -237,7 +237,7 @@ final class LevelWatch {
                 Thread.sleep(GAP_MS);
                 SiteHangars.HangarInfo h = SiteHangars.hangar(site.hangarJson(other), other);
                 if (h.fittedIds().values().stream().anyMatch(m -> m.values().stream().anyMatch(l -> !l.isEmpty()))) {
-                    LOG.info("вне игры (палладий): снимаю снаряжение с ангара {} («{}») для основного корабля", other,
+                    LOG.info("offline (palladium): removing equipment from hangar {} («{}») for the main ship", other,
                             list.hangars().get(other));
                     moveOut(site, other, h);
                     moved++;
@@ -249,12 +249,12 @@ final class LevelWatch {
             var moves = new java.util.ArrayList<>(orbit.bot.level.FitPlanner.plan(active, mh,
                     SiteHangars.withExtender(list.slots(), active), plan));
             moves.addAll(orbit.bot.level.FitPlanner.drones(active, SiteHangars.droneView(activeJson, mh), mh, plan));
-            LOG.info("вне игры (палладий): основной корабль «{}» (ангар {}) перед входом — раскладка по плану: {} перекладок",
+            LOG.info("offline (palladium): main ship «{}» (hangar {}) before entry — layout by plan: {} transfers",
                     list.activeShip(), mh, moves.size());
             moved += fitMain(site, list, plan, moves, () -> true);
             return moved;
         }
-        LOG.info("вне игры (палладий): раскладки по плану нет — перекладок {}", moved);
+        LOG.info("offline (palladium): no layout in the plan — relayouts {}", moved);
         return moved;
     }
 
@@ -269,9 +269,9 @@ final class LevelWatch {
                 Thread.sleep(GAP_MS);
                 try {
                     site.move(hangarId, ids, c.getKey(), false, "ship", set);
-                    LOG.info("пересадка: снял из конфига {} «{}»: {} шт. ({})", c.getKey(), set, ids.size(), ids);
+                    LOG.info("ship switch: removed from config {} «{}»: {} pcs. ({})", c.getKey(), set, ids.size(), ids);
                 } catch (java.io.IOException | RuntimeException e) {
-                    LOG.warn("пересадка: из конфига {} «{}» не снять ({})", c.getKey(), set, e.getMessage());
+                    LOG.warn("ship switch: from config {} «{}» cannot be removed ({})", c.getKey(), set, e.getMessage());
                 }
             }
         }
@@ -345,7 +345,7 @@ final class LevelWatch {
         for (var m : moves) {
             Thread.sleep(GAP_MS);
             if (!still.getAsBoolean()) {
-                LOG.info("раскладка: корабль ушёл от станции базы — остальные {} перекладок позже", moves.size() - done);
+                LOG.info("layout: ship left the base station — the rest {} transfers later", moves.size() - done);
                 break;
             }
             try {
@@ -354,10 +354,10 @@ final class LevelWatch {
                 } else {
                     site.move(hangarId, java.util.List.of(m.itemId()), m.config(), m.toShip(), "ship", m.slotset());
                 }
-                LOG.info("раскладка: {}", m.describe());
+                LOG.info("layout: {}", m.describe());
                 done++;
             } catch (java.io.IOException | RuntimeException e) {
-                LOG.warn("раскладка: не вышло — {} ({})", m.describe(), e.getMessage());
+                LOG.warn("layout: failed — {} ({})", m.describe(), e.getMessage());
             }
         }
         return done;
@@ -386,11 +386,11 @@ final class LevelWatch {
             again.addAll(orbit.bot.level.FitPlanner.drones(view, SiteHangars.droneView(json, list.activeHangar()),
                     list.activeHangar(), plan));
             if (!again.isEmpty()) {
-                LOG.info("раскладка: расширитель сменён — ещё {} перекладок (то, что сайт выкинул в инвентарь)", again.size());
+                LOG.info("layout: extension changed — more {} transfers (what the site dropped into the inventory)", again.size());
                 done += apply(site, list.activeHangar(), again, still);
             }
         } catch (java.io.IOException | RuntimeException e) {
-            LOG.warn("раскладка: после смены расширителя ангар не прочитан ({})", e.getMessage());
+            LOG.warn("layout: hangar not read after the extension change ({})", e.getMessage());
         }
         return done;
     }
@@ -443,17 +443,17 @@ final class LevelWatch {
         ConfigStore store = ConfigStore.openDefault();
         if (!ConfigStore.LEVELING_FOLDER.equals(store.folderOf(cfg)) || !store.exists(to)
                 || !ConfigStore.LEVELING_FOLDER.equals(store.folderOf(to))) {
-            LOG.warn("стратег: «{}» → «{}» не переключаю (не оба конфига из папки {})", cfg, to, ConfigStore.LEVELING_FOLDER);
+            LOG.warn("strategist: «{}» → «{}» not switching (not both configs from folder {})", cfg, to, ConfigStore.LEVELING_FOLDER);
             return;
         }
         long now = System.currentTimeMillis();
         long last = SWITCHED_AT.getOrDefault(account, 0L);
         if (now - last < SWITCH_GAP_MS) {
-            LOG.info("стратег: «{}» → «{}» — позже, с прошлой смены {} мин", cfg, to, (now - last) / 60_000);
+            LOG.info("strategist: «{}» → «{}» — later, since the last shift {} min", cfg, to, (now - last) / 60_000);
             return;
         }
         SWITCHED_AT.put(account, now);
-        LOG.info("стратег: переключаю «{}» → «{}» ({})", cfg, to, d.reason());
+        LOG.info("strategist: switching «{}» → «{}» ({})", cfg, to, d.reason());
         switchConfig.accept(to);
     }
 
@@ -492,15 +492,15 @@ final class LevelWatch {
         for (String f : java.util.List.of(X, MOTH)) {
             var item = w.items().get(f);
             if (item != null && item.available()) {
-                owned.add(f + (item.selected() ? " (выбрана)" : ""));
+                owned.add(f + (item.selected() ? " (selected)" : ""));
             }
         }
-        LOG.info("формации: на корабле №{}; есть: {}", w.hero().formation(), owned.isEmpty() ? "нет" : owned);
+        LOG.info("formations: on ship #{}; have: {}", w.hero().formation(), owned.isEmpty() ? "no" : owned);
     }
 
     private static String state(orbit.world.WorldSnapshot w, String id) {
         var i = w.items().get(id);
-        return i == null ? "нет в игре" : (i.selected() ? "вкл" : "выкл") + (i.available() ? "" : " (недоступен)");
+        return i == null ? "not in the game" : (i.selected() ? "on" : "off") + (i.available() ? "" : " (unavailable)");
     }
 
     private static void cpus(GameConnection conn, WorldFeed feed, String account) {
@@ -512,18 +512,18 @@ final class LevelWatch {
         var cpus = w.items().values().stream().filter(i -> "cpus".equals(i.category())).toList();
         if (session != CPUS_ON.get(account)) {
             CPUS_ON.put(account, session);
-            LOG.info("процессоры в игре: {}", cpus.stream()
-                    .map(i -> i.id() + (i.selected() ? " (вкл)" : " (выкл)") + (i.available() ? "" : " (недоступен)")).toList());
+            LOG.info("CPUs in game: {}", cpus.stream()
+                    .map(i -> i.id() + (i.selected() ? " (on)" : " (off)") + (i.available() ? "" : " (unavailable)")).toList());
         }
         // every round: the rocket CPUs, the launcher's load and its rockets — to see where the launcher stops
         var launcher = w.items().values().stream().filter(i -> i.id().startsWith("equipment_weapon_rocketlauncher_"))
                 .findFirst().orElse(null);
         var eco = w.items().get(ECO);
-        LOG.info("ракетомёт: AROL-X {}, RLLB-X {}; {}; ECO-10 {}", state(w, "equipment_extra_cpu_arol-x"),
+        LOG.info("launcher: AROL-X {}, RLLB-X {}; {}; ECO-10 {}", state(w, "equipment_extra_cpu_arol-x"),
                 state(w, "equipment_extra_cpu_rllb-x"),
-                launcher == null ? "ракетомёта в игре нет" : launcher.id() + " заряд " + (long) launcher.counter() + "/"
-                        + (long) launcher.maxCounter() + (launcher.available() ? "" : " (недоступен)"),
-                eco == null ? "нет" : (long) eco.counter() + " шт." + (eco.selected() ? ", выбраны" : ", не выбраны"));
+                launcher == null ? "no launcher in game" : launcher.id() + " charge " + (long) launcher.counter() + "/"
+                        + (long) launcher.maxCounter() + (launcher.available() ? "" : " (unavailable)"),
+                eco == null ? "no" : (long) eco.counter() + " pcs." + (eco.selected() ? ", selected" : ", not selected"));
         for (var i : cpus) {
             if ((i.id().contains("arol") || i.id().contains("rllb")) && !i.selected() && i.available()) {
                 orbit.protocol.gen.MenuActionRequest m = new orbit.protocol.gen.MenuActionRequest();
@@ -532,7 +532,7 @@ final class LevelWatch {
                         : orbit.protocol.gen.MenuActionRequest.SOURCETYPE_ITEM_BAR);
                 m.menuItemId = i.id();
                 conn.send(m);
-                LOG.info("процессоры: включаю {}", i.id());
+                LOG.info("CPUs: enabling {}", i.id());
             }
         }
     }
@@ -554,13 +554,13 @@ final class LevelWatch {
             }
             long keep = n.path(ECO).path("keepCredits").asLong(0);
             if (keep > 0 && credits < keep) {
-                return "кредитов " + credits + ", покупаю от " + keep;
+                return "credits " + credits + ", buying from " + keep;
             }
             long every = n.path(ECO).path("everyMin").asLong(0) * 60_000L;
             Long last = ECO_BOUGHT.get(account);
             if (every > 0 && last != null && System.currentTimeMillis() - last < every) {
-                return "куплено " + (System.currentTimeMillis() - last) / 60_000 + " мин назад, не чаще раза в " + every / 60_000
-                        + " мин";
+                return "bought " + (System.currentTimeMillis() - last) / 60_000 + " min ago, not more often than once in " + every / 60_000
+                        + " min";
             }
             return null;
         } catch (java.io.IOException | RuntimeException e) {
@@ -583,7 +583,7 @@ final class LevelWatch {
         }
         String limit = ecoLimit(account, cfg, (long) w.hero().credits());
         if (limit != null) {
-            LOG.info("ракеты: ECO-10 {} шт. — {}", have, limit);
+            LOG.info("rockets: ECO-10 {} pcs. — {}", have, limit);
             return;
         }
         try {
@@ -591,22 +591,22 @@ final class LevelWatch {
             var offers = new orbit.auth.Shop(auth.http(), origin).byLoot("Ammo");
             var offer = offers.get(ECO);
             if (offer == null) {
-                LOG.warn("ракеты: ECO-10 в магазине нет");
+                LOG.warn("rockets: no ECO-10 in the shop");
                 return;
             }
             long cost = (long) offer.price() * ECO_AMOUNT;
             long free = (long) w.hero().credits() - plan.reserveCredits();
             if (free < cost) {
-                LOG.info("ракеты: ECO-10 {} шт., на {} нужно {} кредитов, свободно {}", have, ECO_AMOUNT, cost, Math.max(0, free));
+                LOG.info("rockets: ECO-10 {} pcs., for {} need {} credits, free {}", have, ECO_AMOUNT, cost, Math.max(0, free));
                 return;
             }
             Thread.sleep(GAP_MS);
             String answer = new orbit.auth.Shop(auth.http(), origin).purchase(offer, ECO_AMOUNT, "Ammo");
             ECO_BOUGHT.put(account, System.currentTimeMillis());
-            LOG.info("ракеты: ECO-10 было {}, {} {} за {} кредитов — сайт: {}", have,
-                    orbit.auth.Shop.refused(answer) ? "не куплено" : "куплено", ECO_AMOUNT, cost, answer);
+            LOG.info("rockets: ECO-10 was {}, {} {} for {} credits — site: {}", have,
+                    orbit.auth.Shop.refused(answer) ? "not bought" : "bought", ECO_AMOUNT, cost, answer);
         } catch (java.io.IOException | RuntimeException e) {
-            LOG.warn("ракеты: не вышло ({})", e.getMessage());
+            LOG.warn("rockets: failed ({})", e.getMessage());
         }
     }
 
@@ -645,15 +645,15 @@ final class LevelWatch {
                 stages = orbit.bot.level.SkylabPlanner.stages(orbit.config.Json.MAPPER.readTree(in));
             }
             var d = orbit.bot.level.SkylabPlanner.next(sky, stages, free, uridium);
-            LOG.info("Скайлаб: уровни {}; идёт {}; склад {}; свободно кредитов {} (после резерва {} и снаряжения {}) — {}",
+            LOG.info("Skylab: levels {}; running {}; storage {}; free credits {} (after reserve {} and equipment {}) — {}",
                     page.levels(), page.running(), storage, free, plan.reserveCredits(), equipment, d.reason());
             if (d.module() != null) {
                 Thread.sleep(GAP_MS);
                 var after = site.upgrade(d.module(), d.instant(), page.token());
                 boolean started = after.running().contains(d.module())
                         || after.levels().getOrDefault(d.module(), 0) > page.levels().getOrDefault(d.module(), 0);
-                LOG.info("Скайлаб: улучшение «{}» {} — {}", d.module(), d.instant() ? "срочно" : "обычно",
-                        started ? "началось" : "не видно на странице (идёт: " + after.running() + ", уровни " + after.levels() + ")");
+                LOG.info("Skylab: upgrade «{}» {} — {}", d.module(), d.instant() ? "urgent" : "usually",
+                        started ? "started" : "not visible on the page (running: " + after.running() + ", levels " + after.levels() + ")");
                 if (started) {
                     free -= prices.get(d.module()).credits();
                 }
@@ -665,7 +665,7 @@ final class LevelWatch {
                     Thread.sleep(GAP_MS / 2);
                     String answer = site.buyRobot(c);
                     boolean ok = answer.contains("\"OK\"");
-                    LOG.info("Скайлаб: робот на «{}» за {} кредитов — {}", c, ROBOT_PRICE, ok ? "куплен" : "не куплен: " + answer);
+                    LOG.info("Skylab: robot on «{}» in {} credits — {}", c, ROBOT_PRICE, ok ? "bought" : "not bought: " + answer);
                     if (!ok) {
                         break;
                     }
@@ -674,7 +674,7 @@ final class LevelWatch {
                 }
             }
         } catch (java.io.IOException | RuntimeException e) {
-            LOG.warn("Скайлаб: не вышло ({})", e.getMessage());
+            LOG.warn("Skylab: failed ({})", e.getMessage());
         }
     }
 
@@ -779,17 +779,17 @@ final class LevelWatch {
                 // the collector too: it holds the palladium stage back, and a farming ship is never by the base station
                 if (giveBack || gearWaits || System.currentTimeMillis() - since >= REFIT_AFTER_MS) {
                     PENDING_SINCE.remove(account + ":n");
-                    LOG.info("Nostromo: {} перекладок{} ждут станцию — перезахожу, раскладка вне игры", moves.size(),
-                            gearWaits ? " и механизм сбора" : "");
+                    LOG.info("Nostromo: {} transfers{} waiting for the station — relogging, layout outside the game", moves.size(),
+                            gearWaits ? " and the collecting mechanism" : "");
                     requestRefit.run();
                 }
             } else {
                 PENDING_SINCE.remove(account + ":n");
             }
             int lacking = engines ? orbit.bot.level.PalladiumKit.enginesMissing(kit, view, nh, slots) : 0;
-            LOG.info("Nostromo: ангар {}, слоты {}; с аукциона ещё нужно {}; перекладок {} (сделано {}); двигателей не хватает {}{}",
-                    nh, slots, missing.isEmpty() ? "ничего" : missing, moves.size(), done, lacking,
-                    engines ? "" : " (двигатели — после P.E.T.)");
+            LOG.info("Nostromo: hangar {}, slots {}; still needed from the auction {}; reshuffles {} (done {}); not enough engines {}{}",
+                    nh, slots, missing.isEmpty() ? "nothing" : missing, moves.size(), done, lacking,
+                    engines ? "" : " (engines — after P.E.T.)");
             // ПД4–ПД6: everything ready — the stage begins (the travel to 5-2 and the two switches there)
             int vh = kit.park().stream().mapToInt(list::hangarOf).filter(x -> x != 0).findFirst().orElse(0);
             String parkShip = vh == 0 ? "" : list.hangars().get(vh);
@@ -800,30 +800,30 @@ final class LevelWatch {
             }
             java.util.List<String> notYet = new java.util.ArrayList<>();
             if (!missing.isEmpty()) {
-                notYet.add("комплект с аукциона");
+                notYet.add("set from the auction");
             }
             if (!moves.isEmpty()) {
-                notYet.add("раскладка Nostromo");
+                notYet.add("Nostromo layout");
             }
             if (!engines || lacking > 0) {
-                notYet.add("двигатели Nostromo");
+                notYet.add("Nostromo engines");
             }
             if (!gearOn) {
-                notYet.add("механизм сбора в P.E.T. Nostromo");
+                notYet.add("collecting gear in the P.E.T. Nostromo");
             }
             if (vh == 0) {
                 notYet.add("Vengeance");
             }
             if (state.uridium() < kit.uridiumReserve()) {
-                notYet.add("уридий на топливо " + state.uridium() + " из " + kit.uridiumReserve());
+                notYet.add("uridium for fuel " + state.uridium() + " of " + kit.uridiumReserve());
             }
             if (PalladiumStage.phase(account) == PalladiumStage.Phase.NONE) {
                 if (notYet.isEmpty() && TrinityDaily.holds(account)) {
-                    LOG.info("палладий: всё готово, начну после прохода Trinity");
+                    LOG.info("palladium: all ready, will start after the Trinity run");
                 } else if (notYet.isEmpty()) {
                     PalladiumStage.start(account, nh, vh, parkShip, feed, h -> { }, switchConfig);
                 } else {
-                    LOG.info("палладий: этап ещё не готов — нет: {}", String.join("; ", notYet));
+                    LOG.info("palladium: stage not ready yet — missing: {}", String.join("; ", notYet));
                 }
             }
             if (lacking > 0 && kit.enginePrice() > 0) {
@@ -836,7 +836,7 @@ final class LevelWatch {
             }
             return gaveBack;
         } catch (java.io.IOException | RuntimeException e) {
-            LOG.warn("Nostromo: ангар не прочитан ({})", e.getMessage());
+            LOG.warn("Nostromo: hangar not read ({})", e.getMessage());
             return false;
         }
     }
@@ -869,7 +869,7 @@ final class LevelWatch {
             var slots = SiteHangars.withExtender(SiteHangars.slotsOf(listJson, kit.ship()), view);
             var moves = orbit.bot.level.PalladiumKit.moves(kit, view, SiteHangars.droneView(json, nh), nh, slots, engines,
                     mainKinds(main));
-            LOG.info("{}Nostromo (ангар {}): {} перекладок", prefix, nh, moves.size());
+            LOG.info("{}Nostromo (hangar {}): {} transfers", prefix, nh, moves.size());
             int done = moves.isEmpty() ? 0 : apply(site, nh, moves);
             // the resource collector on its P.E.T. too: in the game the site fits nothing away from the base station
             // (live 2026-12-01 on ste2/ste3 farming on 2-6: «Станция с ангаром на…»)
@@ -880,7 +880,7 @@ final class LevelWatch {
             }
             return done;
         } catch (java.io.IOException | RuntimeException e) {
-            LOG.warn("{}Nostromo: раскладка не вышла ({})", prefix, e.getMessage());
+            LOG.warn("{}Nostromo: layout failed ({})", prefix, e.getMessage());
             return 0;
         }
     }
@@ -894,9 +894,9 @@ final class LevelWatch {
         Thread.sleep(GAP_MS);
         try {
             site.setFavourite(list.activeHangar(), hangarId, true);
-            LOG.info("избранное: {} (ангар {}) отмечен избранным — для ССД", ship, hangarId);
+            LOG.info("favorites: {} (hangar {}) marked as favorite — for CPU", ship, hangarId);
         } catch (java.io.IOException | RuntimeException e) {
-            LOG.warn("избранное: {} не отмечен ({})", ship, e.getMessage());
+            LOG.warn("favorites: {} not checked in ({})", ship, e.getMessage());
         }
     }
 
@@ -914,8 +914,8 @@ final class LevelWatch {
         }
         var all = SiteHangars.gears(json, kit.collector());
         if (!all.isEmpty() && move) {
-            LOG.info("механизм сбора: {}", all.stream().map(g -> g.id() + " уровень " + g.level()
-                    + (g.hangar() == 0 ? " (в запасе)" : " (ангар " + g.hangar() + ")")).toList());
+            LOG.info("collector: {}", all.stream().map(g -> g.id() + " level " + g.level()
+                    + (g.hangar() == 0 ? " (in reserve)" : " (hangar " + g.hangar() + ")")).toList());
         }
         // the best level there is (the 2nd at first, the 3rd once bought after the Moth — the user's choice 2026-12-01)
         var gear = all.stream().filter(g -> g.level() >= kit.collectorLevel() && (g.hangar() == 0 || g.hangar() == nh))
@@ -940,19 +940,19 @@ final class LevelWatch {
                     Thread.sleep(GAP_MS);
                     try {
                         site.move(nh, java.util.List.of(low.id()), config, false, "pet", "gears");
-                        LOG.info("механизм сбора: снял {} уровня {} с P.E.T. Nostromo, конфиг {} — ставлю уровень {}", low.id(),
+                        LOG.info("collector: removed {} level {} from P.E.T. Nostromo, config {} — setting level {}", low.id(),
                                 low.level(), config, gear.level());
                     } catch (java.io.IOException | RuntimeException e) {
-                        LOG.warn("механизм сбора: {} с P.E.T. Nostromo, конфиг {} не снят ({})", low.id(), config, e.getMessage());
+                        LOG.warn("collector: {} from P.E.T. Nostromo, config {} not removed ({})", low.id(), config, e.getMessage());
                     }
                 }
             }
             Thread.sleep(GAP_MS);
             try {
                 site.move(nh, java.util.List.of(gear.id()), config, true, "pet", "gears");
-                LOG.info("механизм сбора: поставил {} в P.E.T. Nostromo, конфиг {}", gear.id(), config);
+                LOG.info("collector: equipped {} into P.E.T. Nostromo, config {}", gear.id(), config);
             } catch (java.io.IOException | RuntimeException e) {
-                LOG.warn("механизм сбора: в P.E.T. Nostromo, конфиг {} — не вышло ({})", config, e.getMessage());
+                LOG.warn("collector: in P.E.T. Nostromo, config {} — failed ({})", config, e.getMessage());
             }
         }
         return both;
@@ -969,7 +969,7 @@ final class LevelWatch {
     static void sellFlaxForIris(orbit.auth.Hangars site, int hangarId, SiteHangars.DroneView drones) throws InterruptedException {
         long flax = drones.drones().stream().filter(d -> "drone_flax".equals(d.loot())).count();
         long iris = drones.drones().stream().filter(d -> "drone_iris".equals(d.loot())).count();
-        LOG.info("дроны: всего {}, Flax {}, Iris {}", drones.drones().size(), flax, iris);
+        LOG.info("drones: total {}, Flax {}, Iris {}", drones.drones().size(), flax, iris);
         if (drones.drones().size() < DRONE_PLACES || flax == 0) {
             return;
         }
@@ -979,9 +979,9 @@ final class LevelWatch {
         Thread.sleep(GAP_MS);
         try {
             site.sellDrone(hangarId, weakest.id());
-            LOG.info("дроны: продал Flax {} (уровень {}) — место под Iris с аукциона", weakest.id(), weakest.level());
+            LOG.info("drones: sold Flax {} (level {}) — room for Iris from auction", weakest.id(), weakest.level());
         } catch (java.io.IOException | RuntimeException e) {
-            LOG.warn("дроны: Flax {} не продан ({})", weakest.id(), e.getMessage());
+            LOG.warn("drones: Flax {} not sold ({})", weakest.id(), e.getMessage());
         }
     }
 
@@ -998,7 +998,7 @@ final class LevelWatch {
         }
         String tab = orbit.auth.Shop.tabOf(p.item());
         if (tab == null) {
-            LOG.warn("магазин: не знаю вкладку для {}", p.item());
+            LOG.warn("shop: unknown tab for {}", p.item());
             return false;
         }
         try {
@@ -1006,32 +1006,32 @@ final class LevelWatch {
             var offers = new orbit.auth.Shop(auth.http(), origin).byLoot(tab);
             var item = offers.get(p.item());
             if (item == null) {
-                LOG.warn("магазин: {} на вкладке {} нет (товаров {})", p.item(), tab, offers.size());
+                LOG.warn("shop: {} on tab {} none (items {})", p.item(), tab, offers.size());
                 return false;
             }
-            String cur = item.uridium() ? "уридия" : "кредитов";
+            String cur = item.uridium() ? "uridium" : "credits";
             // a P.E.T. gear has levels; the plan names the one to buy (the resource collector: the 2nd at once, the 3rd
             // after the Moth — the user's choice 2026-12-01): the shop sells it once the P.E.T. allows ({@code maxLevel})
             int level = 0;
             if (!item.levelPrices().isEmpty()) {
                 level = wantLevel;
                 if (item.maxLevel() < level) {
-                    LOG.info("магазин: {} — в продаже только до уровня {} (нужен {}: P.E.T. ещё мал) — жду", p.item(),
+                    LOG.info("shop: {} — on sale only up to level {} (need {}: P.E.T. still too low) — waiting", p.item(),
                             item.maxLevel(), level);
                     return false;
                 }
                 Double levelPrice = item.levelPrices().get(level);
                 if (levelPrice == null || levelPrice <= 0 || levelPrice > p.price()) {
-                    LOG.warn("магазин: {} уровня {} — цена {}, в плане {} — не покупаю", p.item(), level, levelPrice, p.price());
+                    LOG.warn("shop: {} level {} — price {}, in plan {} — not buying", p.item(), level, levelPrice, p.price());
                     return false;
                 }
                 Thread.sleep(GAP_MS);
                 String answer = new orbit.auth.Shop(auth.http(), origin).purchase(item, 1, tab, level);
                 if (orbit.auth.Shop.refused(answer)) {
-                    LOG.warn("магазин: {} уровня {} не куплен — сайт: {}", p.item(), level, answer);
+                    LOG.warn("shop: {} level {} not bought — site: {}", p.item(), level, answer);
                     return false;
                 }
-                LOG.info("магазин: куплен {} уровня {} за {} {} — сайт: {}", p.item(), level, levelPrice.longValue(), cur, answer);
+                LOG.info("shop: bought {} level {} for {} {} — site: {}", p.item(), level, levelPrice.longValue(), cur, answer);
                 return true;
             }
             // dearer than the plan (or another currency): the plan is out of date; cheaper is bought (live 2026-11-26: the
@@ -1044,30 +1044,30 @@ final class LevelWatch {
                     && (long) item.price() > p.price() && (long) item.price() <= freeCredits
                     && (ceiling <= 0 || (long) item.price() <= ceiling);
             if (p.item().startsWith("drone_") && ceiling > 0 && (long) item.price() > ceiling) {
-                LOG.info("магазин: {} — {} кредитов, выше потолка {} — не покупаю", p.item(), (long) item.price(), ceiling);
+                LOG.info("shop: {} — {} credits, above the cap {} — not buying", p.item(), (long) item.price(), ceiling);
                 return false;
             }
             if (dearerDrone) {
-                LOG.info("магазин: {} подорожал — {} кредитов (в плане {}), свободно {} — покупаю один", p.item(),
+                LOG.info("shop: {} got pricier — {} credits (planned {}), free {} — buying one", p.item(),
                         (long) item.price(), p.price(), freeCredits);
             }
             if (!dearerDrone && ((long) item.price() > p.price() || item.uridium() != p.uridium())) {
-                LOG.warn("магазин: цена {} — {} {}, в плане {} {} — план устарел, не покупаю", p.item(), (long) item.price(), cur,
-                        p.price(), p.uridium() ? "уридия" : "кредитов");
+                LOG.warn("shop: price {} — {} {}, in plan {} {} — plan outdated, not buying", p.item(), (long) item.price(), cur,
+                        p.price(), p.uridium() ? "uridium" : "credits");
                 return false;
             }
             int amount = dearerDrone ? 1 : item.maxAmount() > 0 ? Math.min(p.amount(), item.maxAmount()) : p.amount();
             Thread.sleep(GAP_MS);
             String answer = new orbit.auth.Shop(auth.http(), origin).purchase(item, amount, tab);
             if (orbit.auth.Shop.refused(answer)) {
-                LOG.warn("магазин: {} × {} не куплено — сайт: {}", amount, p.item(), answer);
+                LOG.warn("shop: {} × {} not bought — site: {}", amount, p.item(), answer);
             } else {
-                LOG.info("магазин: куплено {} × {} за {} {} — сайт: {}", amount, p.item(), (long) item.price() * amount, cur,
+                LOG.info("shop: bought {} × {} for {} {} — site: {}", amount, p.item(), (long) item.price() * amount, cur,
                         answer);
                 return true;
             }
         } catch (java.io.IOException | RuntimeException e) {
-            LOG.warn("магазин не прочитан ({})", e.getMessage());
+            LOG.warn("shop not read ({})", e.getMessage());
         }
         return false;
     }
@@ -1091,12 +1091,12 @@ final class LevelWatch {
             var day = auth.http().postForm(origin + "/ajax/auction.php", form, origin + "/indexInternal.es?action=internalAuction");
             String code = orbit.config.Json.MAPPER.readTree(day.body() == null ? "{}" : day.body()).path("code").asText("");
             board = board.with(orbit.bot.level.AuctionBoard.parse(code));
-            LOG.info("аукцион: лотов {} (час {}, день {}), до конца часа {} с, дня {} с", board.lots().size(),
+            LOG.info("auction: lots {} (hour {}, day {}), till end of hour {} s, day {} s", board.lots().size(),
                     board.of("hour").size(), board.of("day").size(), board.secondsLeft("hour"), board.secondsLeft("day"));
-            LOG.info("ставки по плану сейчас (ставит поток аукциона в последние минуты часа): {}",
+            LOG.info("planned bids now (the auction thread bids in the last minutes of the hour): {}",
                     orbit.bot.level.BidPlanner.plan(state, plan.withGoals(kitGoals(account)), board).describe());
         } catch (java.io.IOException | RuntimeException e) {
-            LOG.warn("аукцион не прочитан ({})", e.getMessage());
+            LOG.warn("auction not read ({})", e.getMessage());
         }
     }
 
@@ -1106,12 +1106,12 @@ final class LevelWatch {
                                  java.util.function.Consumer<String> switchConfig, java.util.function.IntConsumer requestShip,
                                  Runnable refresh, Runnable requestRefit, boolean first) throws InterruptedException {
         if (HandPlay.active(account)) {
-            LOG.info("советчик: играют руками в клиенте — пропускаю (без покупок и перезаходов)");
+            LOG.info("advisor: manual play in the client — skipping (no purchases or relogins)");
             return false;
         }
         var session = conn.session();
         if (session == null || session.host() == null) {
-            LOG.info("советчик: нет игровой сессии — пропускаю");
+            LOG.info("advisor: no game session — skipping");
             return false;
         }
         orbit.auth.Hangars site = new orbit.auth.Hangars(auth.http(), session.host());
@@ -1127,10 +1127,10 @@ final class LevelWatch {
                 var hangarJson = site.hangarJson(list.activeHangar());
                 hangar = SiteHangars.hangar(hangarJson, list.activeHangar());
                 drones = SiteHangars.droneView(hangarJson, list.activeHangar());
-                LOG.info("дроны на сайте: {}", SiteHangars.drones(hangarJson, list.activeHangar()));
+                LOG.info("drones on the site: {}", SiteHangars.drones(hangarJson, list.activeHangar()));
             }
         } catch (java.io.IOException | RuntimeException e) {
-            LOG.warn("советчик: сайт не прочитан ({}) — повторю в следующий раз", e.getMessage());
+            LOG.warn("advisor: site not read ({}) — will retry next time", e.getMessage());
             return false;
         }
         int level = 0;
@@ -1162,7 +1162,7 @@ final class LevelWatch {
             String best = plan.bestShip(list.ownedShips());
             int bh = best == null ? 0 : list.hangarOf(best);
             if (bh == 0 || bh == list.activeHangar()) {
-                LOG.info("советчик: на корабле этапа «Палладий» ({}), основного корабля не нашёл — пропускаю", list.activeShip());
+                LOG.info("advisor: on the ship of stage «Palladium» ({}), main ship not found — skipping", list.activeShip());
                 return false;
             }
             try {
@@ -1174,10 +1174,10 @@ final class LevelWatch {
                         mainDrones);
                 state = new AccountState(m.level(), m.credits(), m.uridium(), bh, best, m.ownedShips(),
                         SiteHangars.withExtender(SiteHangars.slotsOf(listJson, best), mainView), m.fitted(), m.spare(), m.drones());
-                LOG.info("советчик: на корабле этапа «Палладий» ({}) — смотрю на основной «{}» (ангар {})", list.activeShip(),
+                LOG.info("advisor: on the ship of stage «Palladium» ({}) — looking at main «{}» (hangar {})", list.activeShip(),
                         best, bh);
             } catch (java.io.IOException | RuntimeException e) {
-                LOG.warn("советчик: основной корабль не прочитан ({}) — пропускаю", e.getMessage());
+                LOG.warn("advisor: main ship not read ({}) — skipping", e.getMessage());
                 return false;
             }
         }
@@ -1206,30 +1206,30 @@ final class LevelWatch {
                 String mainLoot = plan.bestShip(list.ownedShips());
                 CannonCare.round(account, conn, feed, mainLoot == null ? 0 : list.hangarOf(mainLoot));
             } catch (RuntimeException e) {
-                LOG.warn("пушки: {}", e.toString());
+                LOG.warn("guns: {}", e.toString());
             }
         }
-        LOG.info("снимок [{}, конфиг «{}», план v{}]: {}; премиум {}", account, cfg, plan.version(), state.describe(),
-                snap == null || snap.hero() == null ? "?" : snap.hero().premium() ? "да" : "нет");
-        LOG.info("совет: выполнено {}; {}", advice.done(), advice.text());
+        LOG.info("snapshot [{}, config «{}», plan v{}]: {}; premium {}", account, cfg, plan.version(), state.describe(),
+                snap == null || snap.hero() == null ? "?" : snap.hero().premium() ? "yes" : "no");
+        LOG.info("advice: done {}; {}", advice.done(), advice.text());
         LevelGoals.set(account, advice.text());
         if (advice.purchase() != null) {
-            LOG.info("покупаю по плану: {} × {} = {} {} ({})", advice.purchase().amount(), advice.purchase().item(),
-                    advice.purchase().total(), advice.purchase().uridium() ? "уридия" : "кредитов", advice.goal().id());
+            LOG.info("buying by plan: {} × {} = {} {} ({})", advice.purchase().amount(), advice.purchase().item(),
+                    advice.purchase().total(), advice.purchase().uridium() ? "uridium" : "credits", advice.goal().id());
             if (petUnknown(advice.purchase(), snap)) {
-                LOG.info("покупка P.E.T.: игра ещё не сказала, есть ли он — не покупаю");
+                LOG.info("P.E.T. purchase: the game has not said yet whether it exists — not buying");
             } else {
                 buy(auth, session.host(), advice.purchase(), state.credits() - plan.reserveCredits());
             }
         }
         if (advice.other() != null) {
-            LOG.info("покупаю в другой валюте: {} × {} = {} {}", advice.other().amount(), advice.other().item(),
-                    advice.other().total(), advice.other().uridium() ? "уридия" : "кредитов");
+            LOG.info("buying in another currency: {} × {} = {} {}", advice.other().amount(), advice.other().item(),
+                    advice.other().total(), advice.other().uridium() ? "uridium" : "credits");
             if (petUnknown(advice.other(), snap)) {
-                LOG.info("покупка P.E.T.: игра ещё не сказала, есть ли он — не покупаю");
+                LOG.info("P.E.T. purchase: the game has not said yet whether it exists — not buying");
             } else if (AUTO_CANNON_CPU.equals(advice.other().item()) && (feed.stats() == null || feed.stats().cannon == null)) {
                 // the site lists no cannons: the game's hangar (CannonCare) says if a Nidhogg stands — without one the CPU fires nothing
-                LOG.info("процессор пушки: Nidhogg на корабле не стоит — не покупаю");
+                LOG.info("gun CPU: Nidhogg not on the ship — not buying");
             } else {
                 buy(auth, session.host(), advice.other(), state.credits() - plan.reserveCredits());
             }
@@ -1243,11 +1243,11 @@ final class LevelWatch {
                 hangar = SiteHangars.hangar(fresh, list.activeHangar());
                 drones = SiteHangars.droneView(fresh, list.activeHangar());
             } catch (java.io.IOException | RuntimeException e) {
-                LOG.warn("раскладка: ангар после Nostromo не прочитан ({})", e.getMessage());
+                LOG.warn("layout: hangar after Nostromo not read ({})", e.getMessage());
             }
         }
         if (hangar != null && stageShip) {
-            LOG.info("раскладка: корабль этапа «Палладий» ({}) — по плану не раскладываю", list.activeShip());
+            LOG.info("layout: ship of stage «Palladium» ({}) — not laying out by plan", list.activeShip());
         } else if (hangar != null) {
             // a better ship owned (won on the auction, bought): its gear moved over and the bot sent there (user's consent
             // 2026-11-25); the fitting is done there after the login
@@ -1257,11 +1257,11 @@ final class LevelWatch {
             boolean better = best != null && bestHangar != 0 && bestHangar != list.activeHangar()
                     && (nowRank < 0 || plan.ships().indexOf(best) < nowRank);
             if (better && PalladiumStage.holds(account)) {
-                LOG.info("пересадка: этап «Палладий» — остаюсь на «{}»", list.activeShip());
+                LOG.info("ship switch: stage «Palladium» — staying on «{}»", list.activeShip());
             } else if (better) {
                 // the gear is moved over out of the game, between the logout and the login (OrbitMain → fitOffline): in the
                 // game the site refuses gear changes away from the base station (live 2026-11-25)
-                LOG.info("пересадка: лучший корабль «{}» в ангаре {}, сейчас «{}» в {} — пересаживаюсь, снаряжение — вне игры",
+                LOG.info("ship switch: best ship «{}» in hangar {}, now «{}» at {} — switching ships, equipment — outside the game",
                         best, bestHangar, list.activeShip(), list.activeHangar());
                 requestShip.accept(bestHangar);
                 return false;
@@ -1274,7 +1274,7 @@ final class LevelWatch {
             }
             if (moves.isEmpty()) {
                 PENDING_SINCE.remove(account);
-                LOG.info("раскладка: всё на местах");
+                LOG.info("layout: everything in place");
             } else if (!atHomeStation(feed)) {
                 // in the game the site changes gear only by the base station (live 2026-11-25): half done is worse; waiting
                 // longer than REFIT_AFTER_MS — a re-login, the gear fitted out of the game (user's choice, 2026-11-25)
@@ -1284,20 +1284,20 @@ final class LevelWatch {
                 long waited = System.currentTimeMillis() - since;
                 long futile = FUTILE_AT.getOrDefault(account, 0L);
                 if (System.currentTimeMillis() - futile < FUTILE_PAUSE_MS) {
-                    LOG.info("раскладка: {} перекладок, но прошлый перезаход не поставил ничего — следующий не раньше чем через {} мин",
+                    LOG.info("layout: {} transfers, but the last relog placed nothing — next one not sooner than in {} min",
                             moves.size(), (futile + FUTILE_PAUSE_MS - System.currentTimeMillis()) / 60_000 + 1);
                 } else if (waited >= REFIT_AFTER_MS) {
                     PENDING_SINCE.remove(account);
-                    LOG.info("раскладка: {} перекладок ждут {} мин, база далеко — перезахожу, раскладка вне игры", moves.size(),
+                    LOG.info("layout: {} transfers waiting {} min, base is far — relogging, layout outside the game", moves.size(),
                             waited / 60_000);
                     requestRefit.run();
                 } else {
-                    LOG.info("раскладка: {} перекладок ждут, пока корабль у станции базы (перезаход через {} мин)", moves.size(),
+                    LOG.info("layout: {} transfers waiting for the ship to be at the base station (relog in {} min)", moves.size(),
                             (REFIT_AFTER_MS - waited) / 60_000 + 1);
                 }
             } else if (fitMain(site, list, plan, moves, () -> atHomeStation(feed)) > 0) {
                 PENDING_SINCE.remove(account);
-                LOG.info("раскладка: перезахожу, чтобы игра увидела снаряжение");
+                LOG.info("layout: relogging so the game sees the equipment");
                 refresh.run();
             }
         }
@@ -1305,23 +1305,23 @@ final class LevelWatch {
             sellFlaxForIris(site, list.activeHangar(), drones);
         }
         String moduleStatus = status.get();
-        boolean idle = moduleStatus != null && moduleStatus.contains("нечего делать");
+        boolean idle = moduleStatus != null && moduleStatus.contains("nothing to do");
         String mapName = snap == null || snap.hero() == null ? null
                 : orbit.world.maps.MapCatalog.bundled().info(snap.hero().mapId()).name();
         var rates = meter.rates();
         var decision = orbit.bot.level.Strategy.decide(state, plan, advice, faction, mapName, idle, rates);
-        LOG.info("стратег: {} «{}» — {}; модуль: «{}»; карта {}; заработок в час: {}",
+        LOG.info("strategist: {} «{}» — {}; module: «{}»; map {}; earnings per hour: {}",
                 decision.mode(), decision.config(), decision.reason(), moduleStatus, mapName, meter.describe());
         String farmLacking = orbit.bot.level.Advisor.farmStageMissing(state, plan);
         if (farmLacking != null) {
-            LOG.info("этап фарма (x-6/x-7 без квестов): ещё нет — {}", farmLacking);
+            LOG.info("farm stage (x-6/x-7 without quests): not yet — {}", farmLacking);
         }
         if (PalladiumStage.holds(account)) {
             orbit.bot.level.PalladiumKit.Kit pk = orbit.bot.level.PalladiumKit.bundled();
             String own = pk.config();
-            LOG.info("стратег: этап «Палладий» ({}) — конфиг не меняю", PalladiumStage.phase(account));
+            LOG.info("strategist: stage «Palladium» ({}) — closing the connection", PalladiumStage.phase(account));
             if (TrinityDaily.holds(account)) {
-                LOG.info("палладий: идёт дневной Trinity на основном корабле — после него назад на Nostromo");
+                LOG.info("palladium: daily Trinity running on the main ship — back to Nostromo after it");
             } else if (PalladiumStage.phase(account) == PalladiumStage.Phase.RUN) {
                 // Zeta on Sundays on the main ship (ZetaSunday): the energy of the week's palladium spent, then back
                 long nowMs = System.currentTimeMillis();
@@ -1338,21 +1338,21 @@ final class LevelWatch {
                 switch (want) {
                     case ZETA -> {
                         if (!onZeta) {
-                            LOG.info("Zeta: воскресенье — на основной корабль «{}» со всем снаряжением, конфиг «{}»", best, zeta);
+                            LOG.info("Zeta: Sunday — to the main ship «{}» with all equipment, config «{}»", best, zeta);
                             switchConfig.accept(zeta);
                         }
                         if (mh != 0 && mh != list.activeHangar()) {
-                            LOG.info("Zeta: пересаживаюсь на «{}» (ангар {})", best, mh);
+                            LOG.info("Zeta: switching to «{}» (hangar {})", best, mh);
                             requestShip.accept(mh);
                             return false;
                         }
-                        LOG.info("Zeta: на «{}»{}", list.activeShip(), inGate ? ", во вратах" : "");
+                        LOG.info("Zeta: on «{}»{}", list.activeShip(), inGate ? ", in gates" : "");
                     }
                     case BACK -> {
                         if (sunday && energyOut) {
                             ZetaSunday.markDone(account, nowMs);
                         }
-                        LOG.info("Zeta: {} — назад на Nostromo, палладий", energyOut ? "доп. энергия кончилась" : "воскресенье прошло");
+                        LOG.info("Zeta: {} — back to Nostromo, palladium", energyOut ? "extra energy ran out" : "Sunday is over");
                         switchConfig.accept(own);
                         if (nh != 0 && nh != list.activeHangar()) {
                             requestShip.accept(nh);
@@ -1371,7 +1371,7 @@ final class LevelWatch {
         }
         String start = startConfig(faction);
         if (start != null && !cfg.startsWith(start.substring(0, start.lastIndexOf(' ') + 1))) {
-            LOG.info("фракция {}: конфиг другой фракции — нужен «{}», сейчас «{}»", faction, start, cfg);
+            LOG.info("faction {}: config of another faction — need «{}», now «{}»", faction, start, cfg);
         }
         auction(auth, session.host(), state, plan, account);
         launcherRockets(auth, session.host(), state, plan, feed, account, cfg);
@@ -1379,7 +1379,7 @@ final class LevelWatch {
         formations(conn, feed, account);
         skylab(auth, session.host(), state, plan, advice, feed);
         if (logShape && hangar != null) {
-            LOG.info("поля getHangar по конфигам (без значений): {}", hangar.shape());
+            LOG.info("getHangar fields by config (no values): {}", hangar.shape());
             return true;
         }
         return false;

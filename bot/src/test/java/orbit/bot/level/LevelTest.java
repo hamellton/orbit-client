@@ -94,7 +94,7 @@ class LevelTest {
         assertEquals(1, a.purchase().amount());
         Advisor.Advice poor = Advisor.advise(newAccount(310_000), plan);
         assertNull(poor.purchase());
-        assertTrue(poor.text().contains("копить ещё 20000"), poor.text());
+        assertTrue(poor.text().contains("save up another 20000"), poor.text());
     }
 
     @Test
@@ -109,7 +109,7 @@ class LevelTest {
         assertEquals(List.of("Ц1", "Ц2", "Ц3"), a.done());
         // the drones and LF-3 are parallel tracks now (plan v2): the chain goes on to the Goliath
         assertEquals("Ц5", a.goal().id(), "Goliath next, the Flax beside the chain");
-        assertTrue(a.text().contains("Ц4") && a.text().contains("дронов 0 из 6"), "the Flax track reported: " + a.text());
+        assertTrue(a.text().contains("Ц4") && a.text().contains("drones 0 of 6"), "the Flax track reported: " + a.text());
         assertTrue(a.other() == null, "no credits: nothing bought beside");
         AccountState rich = new AccountState(s.level(), 1_000_000, 0, s.activeHangar(), "ship_nostromo",
                 Set.of("ship_nostromo"), lasersDone.slots(), lasersDone.fitted(), Map.of(), 0);
@@ -130,12 +130,12 @@ class LevelTest {
         assertTrue(aegis.done().contains("Ц5"), "a Goliath design is a Goliath");
         assertEquals("Ц8", aegis.goal().id(), "Aegis after LF-3");
         assertTrue(aegis.text().contains("ship_a-elite"), aegis.text());
-        assertTrue(aegis.text().contains("попутно: ") && aegis.text().contains("П1 «"), "side goals reported: " + aegis.text());
+        assertTrue(aegis.text().contains("along the way: ") && aegis.text().contains("П1 «"), "side goals reported: " + aegis.text());
         AccountState withAegis = new AccountState(30, 0, 0, s.activeHangar(), "ship_g-bastion",
                 Set.of("ship_g-bastion", "ship_aegis"), bastion.slots(), bastion.fitted(), Map.of(), 8);
         Advisor.Advice zeta = Advisor.advise(withAegis, plan);
         assertEquals("Ц10", zeta.goal().id(), "level 30 passes the palladium goal");
-        assertTrue(zeta.text().contains("не умею проверить"), "an unknown check stops: " + zeta.text());
+        assertTrue(zeta.text().contains("cannot check"), "an unknown check stops: " + zeta.text());
     }
 
     @Test
@@ -143,7 +143,7 @@ class LevelTest {
         var list = SiteHangars.list(json(LIST));
         Advisor.Advice a = Advisor.advise(SiteHangars.state(list, null, 1, 0, 0), chainPlan());
         assertEquals("Ц1", a.goal().id());
-        assertFalse(a.text().contains("купил бы"), a.text());
+        assertFalse(a.text().contains("would buy"), a.text());
     }
 
     @Test

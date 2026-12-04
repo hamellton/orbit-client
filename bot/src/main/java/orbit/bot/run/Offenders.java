@@ -101,7 +101,7 @@ public final class Offenders {
             if (a.type() == BATTLESTATION && a.factionId() != 0 && a.factionId() != h.factionId()
                     && (h.clanId() == 0 || a.clanId() != h.clanId()) && !a.friendlyClan()) {
                 String tag = a.clanTag() == null || a.clanTag().isBlank() ? "" : " [" + a.clanTag() + "]";
-                out.add(new Circle("станция" + tag, a.x(), a.y(), radius));
+                out.add(new Circle("station" + tag, a.x(), a.y(), radius));
             }
         }
         return out;
@@ -121,7 +121,7 @@ public final class Offenders {
                 continue;
             }
             if (Flee.shooting(s, h) && remember(s.id(), s.name())) {
-                log.warn("Запомнил обидчика {}: стрелял в корабль", s.name());
+                log.warn("Remembered offender {}: shot at a ship", s.name());
             }
         }
         if (w.death() == null) {
@@ -137,10 +137,10 @@ public final class Offenders {
                     .findFirst().orElse(null);
             boolean known = killer != null && names.contains(killer.toLowerCase(Locale.ROOT));
             if (k != null && !group.contains(k.id()) && remember(k.id(), k.name())) {
-                log.warn("Запомнил обидчика {}: убил корабль", killer);
+                log.warn("Remembered offender {}: killed a ship", killer);
             } else if (k == null && !known && killer != null && seenPlayer(killer)) {
                 names.add(killer.toLowerCase(Locale.ROOT));
-                log.warn("Запомнил обидчика {}: убил корабль", killer);
+                log.warn("Remembered offender {}: killed a ship", killer);
             }
         }
         for (WorldSnapshot.Ship s : w.ships().values()) {
@@ -247,7 +247,7 @@ public final class Offenders {
             if (through != null && Math.hypot(c.x() - through[0], c.y() - through[1]) <= c.radius() + PORTAL_MARGIN) {
                 if (!c.name().equals(passTold)) {
                     passTold = c.name();
-                    log.info("Портал на пути — у {}: прохожу мимо неё к порталу", c.name());
+                    log.info("Portal on the way — at {}: passing it by to the portal", c.name());
                 }
                 continue;
             }
@@ -283,7 +283,7 @@ public final class Offenders {
         if (who == null) {
             if (!near.isEmpty()) {
                 if (!toldOut) {
-                    log.info("Отошёл от {} — работаю дальше здесь", near);
+                    log.info("Moved away from {} — working on here", near);
                     toldOut = true;
                 }
                 near = "";
@@ -293,7 +293,7 @@ public final class Offenders {
         if (!who.equals(near)) {
             near = who;
             if (!who.equals(told) || now - toldAt >= TELL_AGAIN_NS) {
-                log.warn("{} рядом — ухожу на другую сторону и работаю там", who);
+                log.warn("{} nearby — moving to the other side and working there", who);
                 told = who;
                 toldAt = now;
                 toldOut = false;

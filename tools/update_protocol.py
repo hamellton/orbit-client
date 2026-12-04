@@ -48,7 +48,7 @@ def log(msg: str) -> None:
 
 
 def fail(msg: str) -> None:
-    print(f"ОШИБКА: {msg}", file=sys.stderr, flush=True)
+    print(f"ERROR: {msg}", file=sys.stderr, flush=True)
     sys.exit(1)
 
 
@@ -60,7 +60,7 @@ def java_exe() -> str:
             return str(exe)
     found = shutil.which("java")
     if not found:
-        fail("Java не найдена. Установите JDK 21 и задайте JAVA_HOME.")
+        fail("Java not found. Install JDK 21 and set JAVA_HOME.")
     return found
 
 
@@ -80,9 +80,9 @@ def download(dest_dir: Path) -> str:
                 if lm:
                     date = email.utils.parsedate_to_datetime(lm).strftime("%Y-%m-%d")
         if data[:3] not in (b"CWS", b"FWS", b"ZWS"):
-            fail(f"{name}: это не SWF (первые байты {data[:3]!r})")
+            fail(f"{name}: not a SWF (first bytes {data[:3]!r})")
         (dest_dir / name).write_bytes(data)
-        log(f"  {name}: {len(data)} байт")
+        log(f"  {name}: {len(data)} bytes")
     return date or "unknown-date"
 
 
@@ -94,18 +94,18 @@ def current_meta():
 def decompile(swf: Path, out_dir: Path) -> Path:
     jar = Path(os.environ.get("FFDEC_JAR", Path.home() / "tools" / "ffdec-26.4.0" / "ffdec.jar"))
     if not jar.exists():
-        fail(f"Не найден JPEXS FFDec: {jar}. Скачайте zip с github.com/jindrapetrik/jpexs-decompiler/releases "
-             f"и укажите путь в FFDEC_JAR.")
+        fail(f"JPEXS FFDec not found: {jar}. Download the zip from github.com/jindrapetrik/jpexs-decompiler/releases "
+             f"and set the path in FFDEC_JAR.")
     if out_dir.exists():
         shutil.rmtree(out_dir)
     cmd = [java_exe(), "-jar", str(jar), "-selectclass", SELECT, "-format", "script:as",
            "-export", "script", str(out_dir), str(swf)]
     res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode != 0:
-        fail("FFDec завершился с ошибкой:\n" + res.stdout[-2000:] + res.stderr[-2000:])
+        fail("FFDec failed:\n" + res.stdout[-2000:] + res.stderr[-2000:])
     scripts = out_dir / "scripts"
     if not (scripts / "net/bigpoint/darkorbit/com/module").is_dir():
-        fail("После декомпиляции нет пакета com.module — структура клиента изменилась, нужен ручной разбор.")
+        fail("No com.module package after decompiling — the client's structure has changed, manual analysis needed.")
     return scripts
 
 
@@ -116,7 +116,7 @@ def extract_meta(scripts: Path) -> dict:
         text = (base / rel).read_text(encoding="utf-8")
         m = re.search(rf'const {const}:String = "([^"]*)"', text)
         if not m:
-            fail(f"Не найдена константа {const} в {rel} — структура клиента изменилась.")
+            fail(f"Constant {const} not found in {rel} — the client's structure has changed.")
         return m.group(1)
 
     return {
@@ -143,12 +143,12 @@ def parse(parser_src: Path, module_dir: Path, out_json: Path) -> list:
     summary = [l for l in res.stdout.splitlines() if not l.startswith("Skipping")]
     log("  " + "\n  ".join(summary[:10]))
     if res.returncode != 0:
-        fail("Парсер завершился с ошибкой:\n" + res.stderr[-2000:])
+        fail("The parser failed:\n" + res.stderr[-2000:])
     m = re.search(r"failed=(\d+)", res.stdout)
     failed = int(m.group(1)) if m else -1
     # CannonType is an enum, not a packet; anything else means the client format changed
     if failed > 1:
-        fail(f"Парсер не разобрал {failed} файлов — см. вывод выше. Нужна правка парсера.")
+        fail(f"The parser could not parse {failed} files — see the output above. The parser needs a fix.")
 
     val = subprocess.run([sys.executable, "-I", str(ROOT / "tools/recon/validate_packets.py"),
                           str(tmp), str(module_dir)], capture_output=True, text=True)
@@ -157,7 +157,7 @@ def parse(parser_src: Path, module_dir: Path, out_json: Path) -> list:
     dup = re.search(r"duplicate_ids=(\d+)", val.stdout)
     # LogBoxInformationRequest has a field named "length" that the validator over-counts
     if not mm or int(mm.group(1)) > 1 or not dup or int(dup.group(1)) != 0:
-        fail("Проверка JSON не пройдена — см. вывод выше.")
+        fail("JSON validation failed — see the output above.")
 
     packets = json.loads(tmp.read_text(encoding="utf-8"))
     for p in packets:
@@ -173,28 +173,28 @@ def diff(old: list, new: list) -> None:
     removed = sorted(o.keys() - n.keys())
     changed = sorted(k for k in n.keys() & o.keys()
                      if (n[k]["id"], n[k]["writeBody"]) != (o[k]["id"], o[k]["writeBody"]))
-    log(f"  Добавлено: {len(added)}, удалено: {len(removed)}, изменено: {len(changed)}")
+    log(f"  Added: {len(added)}, removed: {len(removed)}, changed: {len(changed)}")
     for title, names in (("    +", added), ("    -", removed), ("    ~", changed)):
         for name in names[:40]:
             log(f"{title} {name}")
         if len(names) > 40:
-            log(f"{title} … ещё {len(names) - 40}")
+            log(f"{title} … and {len(names) - 40} more")
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--force", action="store_true", help="перегенерировать, даже если main.swf не изменился")
-    ap.add_argument("--skip-build", action="store_true", help="не запускать ./gradlew build")
+    ap.add_argument("--force", action="store_true", help="regenerate even if main.swf is unchanged")
+    ap.add_argument("--skip-build", action="store_true", help="do not run ./gradlew build")
     args = ap.parse_args()
 
-    log("1. Скачиваю клиент…")
+    log("1. Downloading the client…")
     staging = ROOT / "reference" / "client" / "_download"
     date = download(staging)
     sha = hashlib.sha256((staging / "main.swf").read_bytes()).hexdigest()
 
     meta_old, meta_old_file = current_meta()
     if meta_old and meta_old.get("mainSwfSha256") == sha and not args.force:
-        log(f"main.swf не изменился (сборка {meta_old.get('build')}). Протокол актуален.")
+        log(f"main.swf unchanged (build {meta_old.get('build')}). The protocol is up to date.")
         shutil.rmtree(staging)
         return 0
     client_dir = ROOT / "reference" / "client" / date
@@ -202,40 +202,40 @@ def main() -> int:
         shutil.rmtree(client_dir)
     staging.rename(client_dir)
 
-    log("2. Декомпилирую нужные пакеты…")
+    log("2. Decompiling the needed packages…")
     scripts = decompile(client_dir / "main.swf", ROOT / "reference" / "decompiled" / date / "selected")
 
     meta = extract_meta(scripts)
-    log(f"   Клиент {meta['clientVersion']}, сборка {meta['build']}, хэш протокола {meta['versionHash']}")
+    log(f"   Client {meta['clientVersion']}, build {meta['build']}, protocol hash {meta['versionHash']}")
     tag = date
     same_day = PROTOCOL_DIR / f"meta-{date}.json"
     if same_day.exists() and json.loads(same_day.read_text(encoding="utf-8")).get("build") != meta["build"]:
         tag = f"{date}-{meta['build']}"  # a second build released on the same day
 
-    log("3. Разбираю пакеты…")
+    log("3. Parsing the packages…")
     packets_file = PROTOCOL_DIR / f"packets-{tag}.json"
     packets = parse(ensure_parser(), scripts / "net/bigpoint/darkorbit/com/module", packets_file)
     packets_file.write_text(json.dumps(packets, indent=1, sort_keys=True), encoding="utf-8")
 
     meta.update({"mainSwfSha256": sha, "mainSwfLastModified": date, "packets": packets_file.name})
     (PROTOCOL_DIR / f"meta-{tag}.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
-    log(f"   Записано: {packets_file.relative_to(ROOT)} ({len(packets)} пакетов)")
+    log(f"   Written: {packets_file.relative_to(ROOT)} ({len(packets)} packets)")
 
     if meta_old:
-        log("4. Изменения относительно сборки " + str(meta_old.get("build")) + ":")
+        log("4. Changes since build " + str(meta_old.get("build")) + ":")
         old_packets = json.loads((PROTOCOL_DIR / meta_old["packets"]).read_text(encoding="utf-8"))
         diff(old_packets, packets)
 
     if args.skip_build:
-        log("Сборка пропущена (--skip-build).")
+        log("Build skipped (--skip-build).")
         return 0
-    log("5. Генерирую классы, собираю и запускаю тесты…")
+    log("5. Generating classes, building and running tests…")
     gradlew = ROOT / ("gradlew.bat" if os.name == "nt" else "gradlew")
     res = subprocess.run([str(gradlew), "-q", "build"], cwd=ROOT)
     if res.returncode != 0:
-        fail("Сборка или тесты не прошли. Если упал RecordedTrafficTest — старые записи сделаны "
-             "на прошлой версии протокола: перезапишите сессию сниффером.")
-    log("Готово. Протокол обновлён до сборки " + meta["build"] + ".")
+        fail("The build or tests failed. If RecordedTrafficTest failed — the old recordings were made "
+             "on a previous protocol version: record the session again with the sniffer.")
+    log("Done. The protocol is updated to build " + meta["build"] + ".")
     return 0
 
 

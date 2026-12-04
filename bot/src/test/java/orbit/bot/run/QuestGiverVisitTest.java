@@ -264,7 +264,7 @@ class QuestGiverVisitTest {
         sim.world.apply(si, sim.now);
         QuestGiverVisit v = new QuestGiverVisit(sim.ctx, Set.of(Quests.DAILY), q -> true);
         v.tick();
-        assertTrue(v.status().endsWith("на 2-1") || v.status().endsWith("на 2-4"), v.status());
+        assertTrue(v.status().endsWith("on 2-1") || v.status().endsWith("on 2-4"), v.status());
     }
 
     @Test
@@ -274,7 +274,7 @@ class QuestGiverVisitTest {
         new Giver(sim, 6_000, 5_000);
         QuestGiverVisit v = new QuestGiverVisit(sim.ctx, Set.of(Quests.DAILY), q -> true);
         v.tick();
-        assertTrue(v.status().endsWith("на 3-5") || v.step() != QuestGiverVisit.Step.TO_BASE, v.status());
+        assertTrue(v.status().endsWith("on 3-5") || v.step() != QuestGiverVisit.Step.TO_BASE, v.status());
     }
 
     @Test
@@ -284,11 +284,11 @@ class QuestGiverVisitTest {
         Sim sim = new Sim(BotConfig.empty(), map52, 5_000, 5_000);
         QuestGiverVisit v = new QuestGiverVisit(sim.ctx, Set.of(Quests.DAILY), q -> true).withGiverMaps(Set.of(map52));
         v.tick();
-        assertTrue(v.step() != QuestGiverVisit.Step.TO_BASE || v.status().endsWith("на 5-2"), v.status());
+        assertTrue(v.step() != QuestGiverVisit.Step.TO_BASE || v.status().endsWith("on 5-2"), v.status());
         // another company's base is never one of them
         QuestGiverVisit e = new QuestGiverVisit(sim.ctx, Set.of(Quests.DAILY), q -> true)
                 .withGiverMaps(Set.of(MapCatalog.bundled().byName("1-8").id()));
         e.tick();
-        assertTrue(!e.status().endsWith("на 1-8"), e.status());
+        assertTrue(!e.status().endsWith("on 1-8"), e.status());
     }
 }

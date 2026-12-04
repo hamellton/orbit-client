@@ -131,7 +131,7 @@ public final class KillModule implements BotModule {
                     && Targets.rule(c, better, w.hero().mapId()).priority() < nowRule.priority()
                     && (dropAll || now.attackTargetId() != w.hero().id()
                     && !(now.health().known() && now.health().hpPercent() < 0.3))) {
-                log.info("Вижу {} — важнее, чем {}: переключаюсь", better.name(), now.name());
+                log.info("I see {} — more important than {}: switching", better.name(), now.name());
                 attacker.clear();
                 attacker.target(better);
             }
@@ -140,27 +140,27 @@ public final class KillModule implements BotModule {
             // (only when there is somewhere to fly: a point just found empty leaves the fight as it is)
             if (dropAll && now != null && nowRule != null && attacker.targetId() == now.id()
                     && locatorPriority(c, w) < nowRule.priority() && locatorFresh(w) && followLocator(c, w)) {
-                log.info("Пеленгатор нашёл цель важнее, чем {}: бросаю бой и лечу", now.name());
+                log.info("Locator found a target more important than {}: dropping the fight and flying", now.name());
                 attacker.clear();
                 return;
             }
         }
         if (collect && attacker.targetId() != 0 && fightBox(c, w)) {
-            status = "Бой · подбираю " + boxes.currentName();
-            busy(w, "подбираю ящик в бою");
+            status = "Fight · collecting " + boxes.currentName();
+            busy(w, "collecting a box in the fight");
             return;
         }
         if (attacker.targetId() != 0 && attacker.tick(true)) {
-            status = "Бой";
-            busy(w, "бой с " + attacker.targetName());
+            status = "Combat";
+            busy(w, "fight with " + attacker.targetName());
             return;
         }
         // IGNORE_BOXES counts in the fight only, as DarkBot's: once it is dead its boxes are taken like any (exactly
         // as DarkBot)
         // no fight: any box in sight (DarkBot's collector); its radius only counts next to a target
         if (collect && boxes.tickAnywhere()) {
-            status = "Подбираю " + boxes.currentName();
-            busy(w, "подбираю " + boxes.currentName());
+            status = "Collecting " + boxes.currentName();
+            busy(w, "collecting " + boxes.currentName());
             return;
         }
         if (kill) {
@@ -172,11 +172,11 @@ public final class KillModule implements BotModule {
                 return;
             }
             if (t != null) {
-                busy(w, "беру " + t.name() + (t.attackTargetId() == w.hero().id() ? " — он бьёт нас" : ""));
+                busy(w, "taking " + t.name() + (t.attackTargetId() == w.hero().id() ? " — it is attacking us" : ""));
                 roamTo = null;
                 attacker.target(t);
                 attacker.tick(true);
-                status = "Бой";
+                status = "Combat";
                 return;
             }
         }
@@ -290,20 +290,20 @@ public final class KillModule implements BotModule {
         int[] lead = {pet.locatorX(), pet.locatorY()};
         if (emptyLead != null && now - emptyLeadAt < LEAD_EMPTY_MS * 1_000_000
                 && Math.hypot(lead[0] - emptyLead[0], lead[1] - emptyLead[1]) < LEAD_REACHED) {
-            note(target, lead, "не лечу: там уже было пусто " + (now - emptyLeadAt) / 1_000_000_000L + " с назад");
+            note(target, lead, "not flying: it was already empty there " + (now - emptyLeadAt) / 1_000_000_000L + " s ago");
             return false;
         }
         WorldSnapshot.Hero h = w.hero();
         double dist = Math.hypot(lead[0] - h.x(), lead[1] - h.y());
         String name = npcName(target);
         if (dist < LEAD_REACHED) {
-            log.info("Пеленгатор: долетел до {}/{}, но {} там нет — ищу дальше", lead[0] / 100, lead[1] / 100, name);
+            log.info("Locator: reached {}/{}, but {} not there — searching on", lead[0] / 100, lead[1] / 100, name);
             emptyLead = lead;
             emptyLeadAt = now;
             notedLead = null;
             return false;
         }
-        note(target, lead, "лечу, в " + String.format("%,d", (int) dist).replace(',', ' ') + " от нас");
+        note(target, lead, "flying, at " + String.format("%,d", (int) dist).replace(',', ' ') + " from us");
         boolean rush = locatorRush(c, w);
         if (rush) {
             leadRushAt = now; // the run mode, and nothing turns the ship off its way to it
@@ -313,7 +313,7 @@ public final class KillModule implements BotModule {
             ctx.nav().moveTo(lead[0], lead[1], false);
         }
         ctx.nav().tick();
-        status = "Лечу к " + name + " по пеленгатору";
+        status = "Flying to " + name + " by the locator";
         return true;
     }
 
@@ -345,7 +345,7 @@ public final class KillModule implements BotModule {
         if (name != null && stripped(name).equals(stripped(attacker.targetName()))) {
             return; // it is the one fought
         }
-        note(target, new int[] {w.pet().locatorX(), w.pet().locatorY()}, "не лечу: " + why);
+        note(target, new int[] {w.pet().locatorX(), w.pet().locatorY()}, "not flying: " + why);
     }
 
     private static String stripped(String shipName) {
@@ -360,7 +360,7 @@ public final class KillModule implements BotModule {
         }
         notedLead = lead;
         notedWhy = kind;
-        log.info("Пеленгатор: {} на {}/{} — {}", npcName(target), lead[0] / 100, lead[1] / 100, why);
+        log.info("Locator: {} on {}/{} — {}", npcName(target), lead[0] / 100, lead[1] / 100, why);
     }
 
     /** DarkBot's Kill &amp; Collect leaves the boxes to a target this weak: it is finished first. */
@@ -448,6 +448,6 @@ public final class KillModule implements BotModule {
             ctx.nav().moveTo(roamTo[0], roamTo[1], false);
         }
         ctx.nav().tick();
-        status = "Ищу цели";
+        status = "Looking for targets";
     }
 }

@@ -22,7 +22,7 @@ class ConfigBoxTest {
     @Test
     void theFoldersAreHeadingsWithTheirConfigsUnder() {
         ConfigBox b = new ConfigBox();
-        b.fill(List.of("— без конфига —"), folders(), "BEHE 2");
+        b.fill(List.of("— no config —"), folders(), "BEHE 2");
         assertEquals("BEHE 2", b.getSelectedItem());
         // the no-config entry, Default, EBG, Mimesis, Behemoth, BEHE 1, BEHE 2, the no-folder header, loose (the empty
         // folder left out)

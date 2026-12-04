@@ -36,7 +36,7 @@ public final class AuthCheck {
                 case "--account" -> account = args[++i];
                 case "--vault" -> vaultFile = Path.of(args[++i]);
                 default -> {
-                    System.err.println("Неизвестный параметр: " + args[i]);
+                    System.err.println("Unknown parameter: " + args[i]);
                     System.exit(2);
                 }
             }
@@ -66,17 +66,17 @@ public final class AuthCheck {
             } else {
                 String dosid = System.getenv("ORBIT_DOSID");
                 if (dosid == null || dosid.isBlank()) {
-                    System.err.println("Задайте ORBIT_DOSID или --creds");
+                    System.err.println("Set ORBIT_DOSID or --creds");
                     System.exit(2);
                 }
                 s = client.loginWithDosid(server, dosid.strip());
             }
             System.out.println("OK: " + s);
         } catch (AuthException e) {
-            System.out.println("Ошибка входа [" + e.reason() + "]: " + e.getMessage());
+            System.out.println("Login error [" + e.reason() + "]: " + e.getMessage());
             System.exit(1);
         } catch (VaultException e) {
-            System.out.println("Ошибка хранилища: " + e.getMessage());
+            System.out.println("Vault error: " + e.getMessage());
             System.exit(1);
         }
     }

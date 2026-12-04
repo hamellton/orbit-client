@@ -32,8 +32,8 @@ public final class EternalGate {
             "HITCHANCE_LASER", "HITPOINTS", "SHIELD", "SPEED");
     /** SharedPlugin's priorities by default (lower first). */
     static final int[] DEFAULT_PRIORITY = {1, 0, 0, 1, 0, 1, 2, 2};
-    static final String[] BOOSTER_RU = {"перезарядка", "урон", "урон лазеров", "урон ракет", "точность лазеров", "корпус",
-        "щит", "скорость"};
+    static final String[] BOOSTER_RU = {"reload", "damage", "laser damage", "rocket damage", "laser accuracy", "hull",
+        "shield", "speed"};
     /** The CPU is pressed again no sooner than this (SharedPlugin 250 ms between presses; the portal takes a moment). */
     static final long CPU_EVERY_MS = 3_000;
     /** A booster chosen: the next no sooner (SharedPlugin: 500 ms and a 1 000 ms pause after the click). */
@@ -110,12 +110,12 @@ public final class EternalGate {
             inRun = false; // back from a run: dead, out by the brake, or the server put the ship out
             suiciding = false;
             runs++;
-            log.info("Вечные врата: забег {} окончен{}", runs, exited ? " (выход по тормозу)" : "");
+            log.info("Eternal gate: run {} finished{}", runs, exited ? " (exit by brake)" : "");
             exited = false;
         }
         int wanted = e.path("runs").asInt(0);
         if (wanted > 0 && runs >= wanted) {
-            return over(e, "забегов сделано " + runs + " из " + wanted, show);
+            return over(e, "runs done " + runs + " of " + wanted, show);
         }
         // the lasers enriched before a run (never into the portal with plain lasers)
         long min = e.path("lasersMin").asLong(0);
@@ -126,7 +126,7 @@ public final class EternalGate {
                 labAskedAt = now;
                 ctx.actions().labInfo(); // the lasers are checked before a run: the lab's answer first
             }
-            show.accept("Вечные врата: жду данные лаборатории (лазеры)");
+            show.accept("Eternal gate: waiting for lab data (lasers)");
             return 0;
         }
         if (min > 0 && left < min) {
@@ -135,16 +135,16 @@ public final class EternalGate {
             }
             long waited = (now - lasersSince) / 60_000_000_000L;
             if (waited < e.path("lasersWaitMinutes").asLong(20) || !on(e, "lasersGoAnyway", true)) {
-                show.accept("Вечные врата: жду обогащения лазеров — " + left + " из " + min + " выстрелов");
+                show.accept("Eternal Gate: waiting for laser enrichment — " + left + " of " + min + " shots");
                 return 0;
             }
-            tellOnce("Вечные врата: лазеры не обогатились за " + waited + " мин (" + left + " из " + min
-                    + ") — иду так");
+            tellOnce("Eternal gate: lasers not enriched in " + waited + " min (" + left + " of " + min
+                    + ") — going as is");
         } else {
             lasersSince = 0;
         }
         if (!ebg.known()) {
-            show.accept("Вечные врата: жду от игры число CPU");
+            show.accept("Eternal gate: waiting for the CPU count from the game");
             return 0;
         }
         int bl = blMap(e);
@@ -153,17 +153,17 @@ public final class EternalGate {
                     .min(java.util.Comparator.comparingDouble(x -> Math.hypot(x.x() - h.x(), x.y() - h.y()))).orElse(null);
             if (p != null) {
                 portal = p;
-                show.accept("Вечные врата: лечу в портал");
+                show.accept("Eternal Gate: flying into the portal");
                 return h.mapId();
             }
             portal = null;
             if (ebg.cpus() > 0) {
                 if ((now - cpuAt) / 1_000_000 > CPU_EVERY_MS) {
                     cpuAt = now;
-                    log.info("Вечные врата: использую CPU (осталось {})", ebg.cpus());
+                    log.info("Eternal gate: using CPU (left {})", ebg.cpus());
                     ctx.actions().useItem(GateCatalog.EBG_CPU);
                 }
-                show.accept("Вечные врата: открываю портал CPU (" + ebg.cpus() + " шт.)");
+                show.accept("Eternal gate: opening the CPU portal (" + ebg.cpus() + " pcs.)");
                 return h.mapId();
             }
         } else {
@@ -171,14 +171,14 @@ public final class EternalGate {
         }
         if (ebg.cpus() <= 0) {
             if (crafting(e, w)) {
-                show.accept("Вечные врата: CPU нет — крафчу");
+                show.accept("Eternal gate: no CPU — crafting");
                 return 0;
             }
-            return over(e, "CPU для Вечных врат нет" + (on(e, "craft", false) ? " и скрафтить не из чего"
-                    + (craftLacking != null ? " (не хватает " + craftLacking + ")"
-                    : craftGivenUp ? " (не хватает ресурсов)" : "") : ""), show);
+            return over(e, "No CPU for the Eternal Gate" + (on(e, "craft", false) ? " and nothing to craft it from"
+                    + (craftLacking != null ? " (missing " + craftLacking + ")"
+                    : craftGivenUp ? " (not enough resources)" : "") : ""), show);
         }
-        show.accept("Вечные врата: лечу на " + ctx.maps().info(bl).name() + " (CPU: " + ebg.cpus() + ")");
+        show.accept("Eternal gate: flying to " + ctx.maps().info(bl).name() + " (CPU: " + ebg.cpus() + ")");
         return bl;
     }
 
@@ -221,7 +221,7 @@ public final class EternalGate {
         if (lacking != null) {
             if (!lacking.equals(craftLacking)) {
                 craftLacking = lacking;
-                log.warn("Вечные врата: на CPU не хватает {}", lacking);
+                log.warn("Eternal gate: CPU is short of {}", lacking);
             }
             return false; // nothing to craft with
         }
@@ -233,7 +233,7 @@ public final class EternalGate {
         if ((ctx.now() - craftSince) / 1_000_000 > CRAFT_GIVE_UP_MS) {
             if (!craftGivenUp) {
                 craftGivenUp = true;
-                log.warn("Вечные врата: крафт CPU не начался за {} мин — не хватает ресурсов (нужно {})",
+                log.warn("Eternal gate: CPU craft did not start in {} min — not enough resources (need {})",
                         CRAFT_GIVE_UP_MS / 60_000, orbit.bot.run.CraftWatch.price(GateCatalog.EBG_CPU_RECIPE, 1));
             }
             return false;
@@ -244,12 +244,12 @@ public final class EternalGate {
     private int over(JsonNode e, String why, java.util.function.Consumer<String> show) {
         if ("logout".equalsIgnoreCase(e.path("whenOut").asText("logout"))) {
             if (stop == null) {
-                stop = "Вечные врата: " + why + " — на базу и выход из игры";
+                stop = "Eternal gate: " + why + " — to base and out of the game";
                 log.info(stop);
             }
             show.accept(stop);
         } else {
-            show.accept("Вечные врата: " + why + " — жду");
+            show.accept("Eternal gate: " + why + " — waiting");
         }
         return 0;
     }
@@ -267,7 +267,7 @@ public final class EternalGate {
     void entered(WorldSnapshot w) {
         if (!inRun) {
             inRun = true;
-            log.info("Вечные врата: забег {} начат (CPU осталось {})", runs + 1, w.gates().eternal().cpus());
+            log.info("Eternal gate: run {} started (CPU left {})", runs + 1, w.gates().eternal().cpus());
         }
     }
 
@@ -328,7 +328,7 @@ public final class EternalGate {
         }
         if (!suiciding) {
             suiciding = true;
-            log.info("Вечные врата: волна {} — тормоз «самоубийство»: стоп огонь, жду гибели у NPC", wave(w));
+            log.info("Eternal gate: wave {} — brake «suicide»: cease fire, waiting to die at NPC", wave(w));
             attacker.clear();
             ctx.actions().stopAttack();
         }
@@ -352,7 +352,7 @@ public final class EternalGate {
                 .min(java.util.Comparator.comparingDouble(p -> Math.hypot(p.x() - h.x(), p.y() - h.y()))).orElse(null);
         if (home != null && !exited) {
             exited = true;
-            log.info("Вечные врата: волна {} — тормоз «выход»: домой порталом", wave(w));
+            log.info("Eternal gate: wave {} — brake «exit»: home via portal", wave(w));
         }
         return home;
     }
@@ -391,7 +391,7 @@ public final class EternalGate {
         }
         boosterAt = now;
         int type = ebg.options().get(best)[0];
-        log.info("Вечные врата: бустер «{}» +{}% (очков {})", type >= 0 && type < BOOSTER_RU.length ? BOOSTER_RU[type] : type,
+        log.info("Eternal gate: booster «{}» +{}% (points {})", type >= 0 && type < BOOSTER_RU.length ? BOOSTER_RU[type] : type,
                 bestValue, ebg.points());
         ctx.actions().ebgWindow(true);
         ctx.actions().ebgChooseBooster(best + 1);

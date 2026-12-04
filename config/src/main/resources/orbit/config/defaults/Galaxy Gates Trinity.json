@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Trinity Trials: окно — прыжком у базы x-1 вдали от порталов, арена — открытая сегодня (Hellfire, если открыта), сложность — наивысшая открытая; 20 волн, жизней нет, в конце — назад на x-1 и снова; пока есть ключи или вход бесплатный; без спинов и покупок",
+  "description": "[Default] Trinity Trials: window — by a jump near the x-1 base away from portals, arena — the one open today (Hellfire if open), difficulty — the highest open; 20 waves, no lives, at the end — back to x-1 and again; while there are keys or entry is free; no spins and no buying",
   "module": "GALAXY_GATE",
   "general": {
     "workingMap": 308,

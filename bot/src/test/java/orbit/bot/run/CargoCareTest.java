@@ -161,7 +161,7 @@ class CargoCareTest {
         BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
         sim.run(r::tick, 3_000);
         assertTrue(sim.sent.stream().noneMatch(p -> p instanceof TradeRequest));
-        assertTrue(!r.status().contains("Трюм"), r.status());
+        assertTrue(!r.status().contains("Cargo"), r.status());
     }
 
     @Test

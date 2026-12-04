@@ -41,18 +41,18 @@ class SessionSummaryTest {
         s.kills.set(3);
         s.cubeFought(77);
         s.cubeFought(77);
-        s.picked("палладий");
-        s.picked("палладий");
-        s.picked("бонус-бокс");
+        s.picked("Palladium");
+        s.picked("Palladium");
+        s.picked("bonus box");
         var lines = SessionSummary.lines(r, s, 0.5);
-        assertTrue(lines.get(1).startsWith("Кредиты: 25 600") && lines.get(1).contains("51 200/ч"), lines.get(1));
-        assertTrue(lines.contains("Кубы: бои 1, добито 0"), lines.toString());
-        assertTrue(lines.contains("Убито NPC 3  (6/ч)"), lines.toString());
-        assertTrue(lines.contains("Подобрано: палладий 2  (4/ч), бонус-бокс 1  (2/ч)"), lines.toString());
-        assertTrue(SessionSummary.lines(r, new Stats(), 0.5).stream().noneMatch(l -> l.startsWith("Кубы")),
+        assertTrue(lines.get(1).startsWith("Credits: 25 600") && lines.get(1).contains("51 200/h"), lines.get(1));
+        assertTrue(lines.contains("Cubikons: fights 1, finished 0"), lines.toString());
+        assertTrue(lines.contains("NPCs killed 3  (6/h)"), lines.toString());
+        assertTrue(lines.contains("Picked up: Palladium 2  (4/h), bonus box 1  (2/h)"), lines.toString());
+        assertTrue(SessionSummary.lines(r, new Stats(), 0.5).stream().noneMatch(l -> l.startsWith("Cubes")),
                 "no cube line without cubes");
-        assertTrue(lines.contains("В трюме люминиум: 20  (40/ч)"), lines.toString());
-        assertTrue(lines.contains("UCB-100: 101  (202/ч)"), lines.toString());
-        assertTrue(lines.contains("Доп. энергия: 20  (40/ч)"), lines.toString()); // XEN is extra energy, not xenomit
+        assertTrue(lines.contains("In the cargo hold luminium: 20  (40/h)"), lines.toString());
+        assertTrue(lines.contains("UCB-100: 101  (202/h)"), lines.toString());
+        assertTrue(lines.contains("Extra energy: 20  (40/h)"), lines.toString()); // XEN is extra energy, not xenomit
     }
 }

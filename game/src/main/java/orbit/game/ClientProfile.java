@@ -95,8 +95,8 @@ public record ClientProfile(String readyTypeStr, String windowSettings, String k
         }
         Packet p = PacketCodec.decode(Base64.getDecoder().decode(base64));
         if (!type.isInstance(p)) {
-            throw new IllegalArgumentException("в профиле клиента ожидался " + type.getSimpleName()
-                    + ", а записан " + p.getClass().getSimpleName());
+            throw new IllegalArgumentException("the client profile expected " + type.getSimpleName()
+                    + ", but recorded is " + p.getClass().getSimpleName());
         }
         return type.cast(p);
     }

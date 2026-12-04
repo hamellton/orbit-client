@@ -78,7 +78,7 @@ public final class DarkBotImport {
 
     public static Result read(Path file) throws IOException {
         if (file.getFileName().toString().equalsIgnoreCase("credentials.json")) {
-            throw new IOException("credentials.json не импортируется");
+            throw new IOException("credentials.json is not imported");
         }
         JsonNode root = Json.MAPPER.readTree(file.toFile());
         String description = "";
@@ -105,7 +105,7 @@ public final class DarkBotImport {
             module = BotConfig.Module.MIMESIS; // SharedPlugin's gate −3 «Mimesis Mutiny» (docs/MIMESIS.md)
         }
         if (module == BotConfig.Module.UNSUPPORTED) {
-            report.add("Модуль " + moduleClass + " не поддерживается — не запустится");
+            report.add("Module " + moduleClass + " is not supported — it will not start");
             extra.put("darkbot.module", Json.MAPPER.getNodeFactory().textNode(moduleClass));
         }
         BotConfig.General g = general(general);
@@ -120,10 +120,10 @@ public final class DarkBotImport {
         Map<Integer, List<BotConfig.SafetySpot>> spots = safetySpots(root.path("SAFETY"));
         moduleSettings(module, moduleClass, root.path("CUSTOM_CONFIGS"));
         keepRest(root, enabled, moduleClass);
-        report.add("Патроны и формации заданы клавишами — выберите их по названию");
-        report.add(0, "Модуль " + module + ", рабочая карта " + g.workingMap() + ", NPC " + npcs.size()
-                + ", ящиков " + collect.boxes().size() + ", карт с зонами " + zones.size()
-                + ", точек безопасности " + spots.size());
+        report.add("Ammo and formations are set by keys — choose them by name");
+        report.add(0, "Module " + module + ", working map " + g.workingMap() + ", NPC " + npcs.size()
+                + ", boxes " + collect.boxes().size() + ", maps with zones " + zones.size()
+                + ", safety spots " + spots.size());
         BotConfig c = new BotConfig(BotConfig.SCHEMA, description, module, g, npcs, loot, collect, pet, safety, zones,
                 spots, modules, extra);
         JsonNode running = general.path("RUNNING");
@@ -236,7 +236,7 @@ public final class DarkBotImport {
                     n.path("kill").asBoolean(false), flags, maps, null, sabOn && n.path("kill").asBoolean(false)));
         });
         if (!unknownFlags.isEmpty()) {
-            report.add("Флаги NPC без поддержки (сохранены): " + String.join(", ", unknownFlags));
+            report.add("Unsupported NPC flags (kept): " + String.join(", ", unknownFlags));
         }
         return out;
     }
@@ -389,16 +389,16 @@ public final class DarkBotImport {
                 c.put("spotMode", "ROUND");
                 c.put("learnSpawns", true);
                 modules.put(BotConfig.Module.CUBIKON.key(), c);
-                report.add("Кубы: 4 спауна x-6, подлёт " + c.get("arriveDistance") + ", ожидание "
-                        + c.get("waitSeconds") + " с, бить при ожидании: " + (kristallins ? "всех" : "никого"));
+                report.add("Cubikons: 4 spawns x-6, approach " + c.get("arriveDistance") + ", waiting "
+                        + c.get("waitSeconds") + " s, attack while waiting: " + (kristallins ? "all" : "none"));
             }
             case GALAXY_GATE -> {
                 JsonNode gate = custom.path(moduleClass);
                 if (gate.isObject()) {
                     modules.put(BotConfig.Module.GALAXY_GATE.key(), gate.deepCopy());
-                    report.add("Врата: gateId " + gate.path("gateId").asInt() + ", камикадзе "
-                            + (gate.path("kamikaze").path("enabled").asBoolean() ? "вкл" : "выкл") + ", постройка "
-                            + (gate.path("builder").path("enabled").asBoolean() ? "вкл" : "выкл")
+                    report.add("Gates: gateId " + gate.path("gateId").asInt() + ", kamikaze "
+                            + (gate.path("kamikaze").path("enabled").asBoolean() ? "on" : "off") + ", building "
+                            + (gate.path("builder").path("enabled").asBoolean() ? "on" : "off")
                             + "");
                 }
             }
@@ -413,8 +413,8 @@ public final class DarkBotImport {
                 after.put("ignoreNpc", d.path("AFTER").path("IGNORE_NPC").asBoolean(false));
                 after.put("ignoreBoxes", d.path("AFTER").path("IGNORE_BOXES").asBoolean(false));
                 modules.put(BotConfig.Module.MIMESIS.key(), m);
-                report.add("Мимесис: вылет за " + m.get("startTravelSeconds") + " с, между рейсами — "
-                        + ("farm".equals(m.path("between").asText()) ? "фарм ключей" : "вне игры") + ", после фрейтера HP "
+                report.add("Mimesis: departure " + m.get("startTravelSeconds") + " s ahead, between runs — "
+                        + ("farm".equals(m.path("between").asText()) ? "key farming" : "out of the game") + ", after the freighter HP "
                         + after.get("stayHp") + "%");
             }
             default -> {
@@ -444,9 +444,9 @@ public final class DarkBotImport {
             }
         }
         if (!kept.isEmpty()) {
-            report.add("Сохранены без поддержки (функции другой программы): " + String.join(", ", kept));
+            report.add("Kept without support (another program's features): " + String.join(", ", kept));
         }
-        report.add("Не переносятся: настройки окна и выключенные плагины");
+        report.add("Not carried over: window settings and disabled plugins");
     }
 
     private static String textOrNull(JsonNode n) {

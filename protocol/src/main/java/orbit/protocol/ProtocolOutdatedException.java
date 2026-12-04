@@ -14,14 +14,14 @@ public class ProtocolOutdatedException extends RuntimeException {
     private final String serverVersion;
 
     public ProtocolOutdatedException(String serverVersion) {
-        super("Версия протокола устарела: запустите update-protocol.sh");
+        super("The protocol version is outdated: run update-protocol.sh");
         this.serverVersion = serverVersion;
     }
 
     /** For the log: which client build the bot was made for and what the server answered. */
     public String details() {
-        return "бот собран для сборки клиента " + ProtocolVersion.BUILD + " (хэш " + ProtocolVersion.VERSION_HASH
-                + "), сервер ответил «" + serverVersion + "»; scripts/update-protocol.sh";
+        return "the bot is built for client build " + ProtocolVersion.BUILD + " (hash " + ProtocolVersion.VERSION_HASH
+                + "), the server answered «" + serverVersion + "»; scripts/update-protocol.sh";
     }
 
     /** Throws if the server's answer to {@code VersionRequest} says our protocol is outdated. */

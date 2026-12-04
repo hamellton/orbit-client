@@ -93,7 +93,7 @@ class DailyTotalsTest {
         DailyTotals d = new DailyTotals(file, ZoneOffset.UTC, LocalDate.of(2026, 11, 24));
         assertEquals(119_000, d.today().uridium());
         assertEquals(754, d.today().kills());
-        assertEquals(Map.of("ящик Mimesis: Medic", 110), d.today().picked());
+        assertEquals(Map.of("Mimesis box: Medic", 110), d.today().picked());
         d.flush(); // written in the new form and read back the same
         assertEquals(119_000, new DailyTotals(file, ZoneOffset.UTC, LocalDate.of(2026, 11, 24)).today().uridium());
     }

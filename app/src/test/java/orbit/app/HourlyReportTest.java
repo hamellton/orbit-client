@@ -19,7 +19,7 @@ class HourlyReportTest {
     }
 
     private static HourlyReport.Totals totals(double uri, int kills, int pall, int repairs, int deaths) {
-        return new HourlyReport.Totals(uri, 0, 0, 0, kills, 0, repairs, deaths, Map.of("палладий", pall), Map.of());
+        return new HourlyReport.Totals(uri, 0, 0, 0, kills, 0, repairs, deaths, Map.of("Palladium", pall), Map.of());
     }
 
     @Test
@@ -36,8 +36,8 @@ class HourlyReportTest {
             line = r.tick(t, true);
         }
         assertEquals(at(14, 0), t);
-        assertEquals("Сводка 13:20–14:00 · в игре все 40 мин · уридий +1 200 · NPC 45 · подобрано: палладий 540"
-                + " · ремонтов 22 · смертей 1 ⚠", line);
+        assertEquals("Summary 13:20–14:00 · in game all 40 min · uridium +1 200 · NPC 45 · picked up: Palladium 540"
+                + " · repairs 22 · deaths 1 ⚠", line);
         // an hour mostly out of the game
         for (t += 1_000; t <= at(15, 0); t += 1_000) {
             line = r.tick(t, t < at(14, 10));
@@ -45,14 +45,14 @@ class HourlyReportTest {
                 assertNull(line);
             }
         }
-        assertEquals("Сводка 14:00–15:00 · в игре 10 из 60 мин · ремонтов 0 · смертей 0", line);
+        assertEquals("Summary 14:00–15:00 · in game 10 of 60 min · repairs 0 · deaths 0", line);
     }
 
     @Test
     void aShortFirstHourJoinsTheNext() {
         HourlyReport r = new HourlyReport(() -> HourlyReport.Totals.NONE, at(13, 55), Z);
         assertNull(r.tick(at(14, 0), false));
-        assertEquals("Сводка 13:55–15:00 · не в игре", r.tick(at(15, 0), false));
+        assertEquals("Summary 13:55–15:00 · not in game", r.tick(at(15, 0), false));
     }
 
     @Test
@@ -64,17 +64,17 @@ class HourlyReportTest {
         for (long t = at(13, 0) + 1_000; t <= at(14, 0); t += 1_000) {
             line = r.tick(t, true);
         }
-        assertEquals("Сводка 13:00–14:00 · в игре весь час · уридий +300 · ремонтов 0 · смертей 0", line);
+        assertEquals("Summary 13:00–14:00 · in game the whole hour · uridium +300 · repairs 0 · deaths 0", line);
     }
 
     @Test
     void resourcesInTheHoldApartFromTheBoxes() {
         HourlyReport r = new HourlyReport(() -> HourlyReport.Totals.NONE, at(13, 0), Z);
-        HourlyReport.Totals b = new HourlyReport.Totals(0, 0, 0, 0, 3, 0, 0, 0, Map.of("скрапиум", 9),
+        HourlyReport.Totals b = new HourlyReport.Totals(0, 0, 0, 0, 3, 0, 0, 0, Map.of("Scrapium", 9),
                 Map.of("resource_collectable_scrapium", 7.0, "log_disk", 2.0));
         String line = r.text(at(13, 0), at(14, 0), HourlyReport.Totals.NONE, b, 3_600_000);
-        assertEquals("Сводка 13:00–14:00 · в игре весь час · NPC 3 · подобрано: скрапиум 9 · Лог-диски +2"
-                + " · в трюме: скрапиум +7 · ремонтов 0 · смертей 0", line);
+        assertEquals("Summary 13:00–14:00 · in game the whole hour · NPC 3 · picked up: Scrapium 9 · Log disks +2"
+                + " · in cargo: Scrapium +7 · repairs 0 · deaths 0", line);
     }
 
     @Test
@@ -87,7 +87,7 @@ class HourlyReportTest {
         assertEquals("UCB-100 30 000, MCB-25 2 500", HourlyReport.burnt(a.ammo(), b.ammo()));
         assertNull(HourlyReport.burnt(a.ammo(), a.ammo()));
         HourlyReport r = new HourlyReport(() -> a, at(13, 0), Z);
-        assertEquals("Сводка 13:00–14:00 · в игре весь час · сожжено: UCB-100 30 000, MCB-25 2 500 · ремонтов 0 · смертей 0",
+        assertEquals("Summary 13:00–14:00 · in game the whole hour · burned: UCB-100 30 000, MCB-25 2 500 · repairs 0 · deaths 0",
                 r.text(at(13, 0), at(14, 0), a, b, 3_600_000));
     }
 }

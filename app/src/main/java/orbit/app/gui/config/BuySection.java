@@ -17,10 +17,10 @@ import orbit.config.ItemCatalog;
 /** The Buying section: which ammunition and rockets to buy when they run low, and what money to keep. */
 final class BuySection implements Section {
 
-    private final JCheckBox enabled = new JCheckBox(orbit.app.I18n.t("Включить закупку"));
+    private final JCheckBox enabled = new JCheckBox(orbit.app.I18n.t("Enable buying"));
     private final JSpinner keepCredits = Form.number(0, 2_000_000_000, 100_000);
     private final JSpinner keepUridium = Form.number(0, 2_000_000_000, 1_000);
-    private final DefaultTableModel rules = new DefaultTableModel(new Object[] {orbit.app.I18n.t("Что"), orbit.app.I18n.t("Если меньше"), orbit.app.I18n.t("Купить")}, 0) {
+    private final DefaultTableModel rules = new DefaultTableModel(new Object[] {orbit.app.I18n.t("What"), orbit.app.I18n.t("If less than"), orbit.app.I18n.t("Buy")}, 0) {
         @Override
         public Class<?> getColumnClass(int c) {
             return c == 0 ? String.class : Integer.class;
@@ -30,7 +30,7 @@ final class BuySection implements Section {
     private final java.util.Map<String, JCheckBox> boosters = new java.util.LinkedHashMap<>();
     private final JSpinner boosterMinutes = Form.number(0, 600, 10);
     private final DefaultTableModel crafts = new DefaultTableModel(
-            new Object[] {orbit.app.I18n.t("Рецепт"), orbit.app.I18n.t("Предмет (что считать)"), orbit.app.I18n.t("Если меньше"), orbit.app.I18n.t("За раз")}, 0) {
+            new Object[] {orbit.app.I18n.t("Recipe"), orbit.app.I18n.t("Item (what to count)"), orbit.app.I18n.t("If less than"), orbit.app.I18n.t("Per run")}, 0) {
         @Override
         public Class<?> getColumnClass(int c) {
             return c <= 1 ? String.class : Integer.class;
@@ -50,9 +50,9 @@ final class BuySection implements Section {
     BuySection() {
         table.getColumnModel().getColumn(0).setCellEditor(new DefaultCellEditor(
                 new JComboBox<>(items().stream().map(ItemCatalog.Item::label).toArray(String[]::new))));
-        JButton add = new JButton(orbit.app.I18n.t("Добавить"));
+        JButton add = new JButton(orbit.app.I18n.t("Add"));
         add.addActionListener(e -> rules.addRow(new Object[] {ItemCatalog.LASERS.getFirst().label(), 10_000, 50_000}));
-        JButton remove = new JButton(orbit.app.I18n.t("Удалить"));
+        JButton remove = new JButton(orbit.app.I18n.t("Delete"));
         remove.addActionListener(e -> {
             int r = table.getSelectedRow();
             if (r >= 0) {
@@ -82,12 +82,12 @@ final class BuySection implements Section {
                 }
             }
         });
-        JButton addCraft = new JButton(orbit.app.I18n.t("Добавить"));
+        JButton addCraft = new JButton(orbit.app.I18n.t("Add"));
         addCraft.addActionListener(e -> {
             orbit.config.CraftCatalog.Recipe first = orbit.config.CraftCatalog.RECIPES.getFirst();
             crafts.addRow(new Object[] {first.label(), first.item(), 5, 50});
         });
-        JButton removeCraft = new JButton(orbit.app.I18n.t("Удалить"));
+        JButton removeCraft = new JButton(orbit.app.I18n.t("Delete"));
         removeCraft.addActionListener(e -> {
             int r = craftTable.getSelectedRow();
             if (r >= 0) {
@@ -97,23 +97,23 @@ final class BuySection implements Section {
         JScrollPane craftScroll = new JScrollPane(craftTable);
         craftScroll.setPreferredSize(new java.awt.Dimension(620, 160));
         view = new Form()
-                .section(orbit.app.I18n.t("Боеприпасы"))
+                .section(orbit.app.I18n.t("Ammo"))
                 .row("", enabled)
-                .row(orbit.app.I18n.t("Не тратить кредиты ниже"), keepCredits)
-                .row(orbit.app.I18n.t("Не тратить уридий ниже"), keepUridium)
-                .note(orbit.app.I18n.t("Ниже «Если меньше» докупает «Купить», не трогая запас."))
-                .note(orbit.app.I18n.t("До записи одной ручной покупки — только пишет в журнал."))
+                .row(orbit.app.I18n.t("Do not spend credits below"), keepCredits)
+                .row(orbit.app.I18n.t("Do not spend uridium below"), keepUridium)
+                .note(orbit.app.I18n.t("Below «If less than» buys «Buy» more, leaving the reserve alone."))
+                .note(orbit.app.I18n.t("Until one manual purchase is recorded, it only writes to the log."))
                 .wide(Form.inline(add, remove), false)
                 .wide(scroll, true)
-                .section(orbit.app.I18n.t("Бустеры"))
-                .note(orbit.app.I18n.t("Отмеченные — за уридий (10 000 за шт.), при включённой закупке."))
-                .row(orbit.app.I18n.t("Докупать, когда меньше, мин"), boosterMinutes)
-                .note(orbit.app.I18n.t("0 — когда закончился."))
+                .section(orbit.app.I18n.t("Boosters"))
+                .note(orbit.app.I18n.t("Checked ones — for uridium (10 000 each), when buying is on."))
+                .row(orbit.app.I18n.t("Top up when below, min"), boosterMinutes)
+                .note(orbit.app.I18n.t("0 — when it runs out."))
                 .wide(boosterBoxes, false)
-                .section(orbit.app.I18n.t("Крафт"))
-                .note(orbit.app.I18n.t("Окно «Сборка» в игре: когда «Предмет» меньше «Если меньше», бот запускает рецепт на «За раз» штук и")
-                        + orbit.app.I18n.t(" забирает готовое. «Если меньше» 0 — крафтит всегда, пока рецепт свободен и хватает ресурсов.")
-                        + orbit.app.I18n.t(" Рецепт — из списка или его id из игры (recipe_blueprint-…). Работает и без «Включить закупку»."))
+                .section(orbit.app.I18n.t("Crafting"))
+                .note(orbit.app.I18n.t("The in-game «Assembly» window: when «Item» is below «If less than», the bot starts the recipe for «Per run» pieces and")
+                        + orbit.app.I18n.t(" collects what's ready. «If fewer than» 0 — always crafts while the recipe is free and resources suffice.")
+                        + orbit.app.I18n.t(" Recipe — from the list or its id from the game (recipe_blueprint-…). Works even without «Enable buying»."))
                 .wide(Form.inline(addCraft, removeCraft), false)
                 .wide(craftScroll, true)
                 .build(true);
@@ -131,7 +131,7 @@ final class BuySection implements Section {
 
     @Override
     public String title() {
-        return orbit.app.I18n.t("Закупка");
+        return orbit.app.I18n.t("Buying");
     }
 
     @Override

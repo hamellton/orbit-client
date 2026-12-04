@@ -58,7 +58,7 @@ def main() -> int:
     locations = {l.get("id"): l.get("path") for l in resources.iter("location")}
     entry = next((f for f in resources.iter("file") if f.get("id") == "maps-config"), None)
     if entry is None:
-        print("В resources.xml нет maps-config — клиент изменился.", file=sys.stderr)
+        print("No maps-config in resources.xml — the client has changed.", file=sys.stderr)
         return 1
     file_hash = entry.get("hash")
     url = f"{cdn}{locations[entry.get('location')]}{entry.get('name')}.{entry.get('type')}?__cv={file_hash}"
@@ -95,7 +95,7 @@ def main() -> int:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     doc = {"source": "client graphics/maps-config.xml", "hash": file_hash, "maps": maps}
     OUT.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"Карт: {len(maps)}, изменились: {len(changed)}, удалены: {len(removed)} (maps-config {file_hash})")
+    print(f"Maps: {len(maps)}, changed: {len(changed)}, removed: {len(removed)} (maps-config {file_hash})")
     for m in changed[:20]:
         print(f"  {m['id']:4d} {m['name']:<20} {m['width']}x{m['height']} {m['type']}")
     return 0

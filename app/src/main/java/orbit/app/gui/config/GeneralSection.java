@@ -17,25 +17,25 @@ import orbit.world.maps.MapCatalog;
  */
 final class GeneralSection implements Section {
 
-    static final String[] MODULE_NAMES = {orbit.app.I18n.t("Убийство и сбор"), orbit.app.I18n.t("Убийство NPC"), orbit.app.I18n.t("Сбор ящиков"), orbit.app.I18n.t("Кубиконы"), orbit.app.I18n.t("Врата (GG)"),
-            orbit.app.I18n.t("Палладий"), orbit.app.I18n.t("Квесты"), orbit.app.I18n.t("Бегемот"), orbit.app.I18n.t("LoW (групповые врата)"),
-            orbit.app.I18n.t("Мимесис (эскорт фрейтера)"), orbit.app.I18n.t("Не поддерживается")};
+    static final String[] MODULE_NAMES = {orbit.app.I18n.t("Kill and collect"), orbit.app.I18n.t("NPC kill"), orbit.app.I18n.t("Box collecting"), orbit.app.I18n.t("Cubikons"), orbit.app.I18n.t("Gates (GG)"),
+            orbit.app.I18n.t("Palladium"), orbit.app.I18n.t("Quests"), orbit.app.I18n.t("Behemoth"), orbit.app.I18n.t("LoW (group gate)"),
+            orbit.app.I18n.t("Mimesis (freighter escort)"), orbit.app.I18n.t("Not supported")};
 
     private final JComboBox<String> module = new JComboBox<>(MODULE_NAMES);
     private final MapBox map;
     private final ModeRow offensive = new ModeRow();
     private final ModeRow roam = new ModeRow();
     private final ModeRow run = new ModeRow();
-    private final JCheckBox runFromEnemies = new JCheckBox(orbit.app.I18n.t("Убегать от врагов, которые атакуют или приближаются"));
-    private final JCheckBox runInSight = new JCheckBox(orbit.app.I18n.t("Убегать, как только враг виден"));
+    private final JCheckBox runFromEnemies = new JCheckBox(orbit.app.I18n.t("Flee from enemies that attack or approach"));
+    private final JCheckBox runInSight = new JCheckBox(orbit.app.I18n.t("Flee as soon as an enemy is seen"));
     private final JSpinner remember = Form.number(0, 3600, 30);
-    private final JCheckBox sequential = new JCheckBox(orbit.app.I18n.t("По порядку, а не случайно"));
-    private final JCheckBox onlyPreferred = new JCheckBox(orbit.app.I18n.t("Бить только в предпочтительной зоне"));
-    private final JCheckBox runTravel = new JCheckBox(orbit.app.I18n.t("Перелёты — в конфиге бегства"));
-    private final JCheckBox runChase = new JCheckBox(orbit.app.I18n.t("Догонять цель в конфиге бегства"));
-    private final JCheckBox avoidMines = new JCheckBox(orbit.app.I18n.t("Обходить мины"));
-    private final JCheckBox humanPauses = new JCheckBox(orbit.app.I18n.t("Человеческие паузы перед действиями"));
-    private final JCheckBox avoidBases = new JCheckBox(orbit.app.I18n.t("Облетать вражеские базы на"));
+    private final JCheckBox sequential = new JCheckBox(orbit.app.I18n.t("In order, not randomly"));
+    private final JCheckBox onlyPreferred = new JCheckBox(orbit.app.I18n.t("Attack only in the preferred zone"));
+    private final JCheckBox runTravel = new JCheckBox(orbit.app.I18n.t("Travel — in the flee config"));
+    private final JCheckBox runChase = new JCheckBox(orbit.app.I18n.t("Chase the target in the flee config"));
+    private final JCheckBox avoidMines = new JCheckBox(orbit.app.I18n.t("Avoid mines"));
+    private final JCheckBox humanPauses = new JCheckBox(orbit.app.I18n.t("Human-like pauses before actions"));
+    private final JCheckBox avoidBases = new JCheckBox(orbit.app.I18n.t("Fly around enemy bases at"));
     private final JSpinner baseRadius = Form.number(100, 3000, 50);
     private final JTextArea description = new JTextArea(5, 50);
     private final JSpinner work = Form.number(0, 24 * 60, 10);
@@ -49,30 +49,30 @@ final class GeneralSection implements Section {
         avoidBases.addActionListener(e -> baseRadius.setEnabled(avoidBases.isSelected()));
         description.setWrapStyleWord(true);
         view = new Form()
-                .section(orbit.app.I18n.t("Конфиг корабля и формация"))
-                .row(orbit.app.I18n.t("Атака"), offensive.view())
-                .row(orbit.app.I18n.t("Полёт и сбор"), roam.view())
-                .row(orbit.app.I18n.t("Бегство"), run.view())
+                .section(orbit.app.I18n.t("Ship config and formation"))
+                .row(orbit.app.I18n.t("Attack"), offensive.view())
+                .row(orbit.app.I18n.t("Flight and collecting"), roam.view())
+                .row(orbit.app.I18n.t("Flee"), run.view())
                 .row("", runTravel)
                 .row("", runChase)
                 .row("", avoidMines)
-                .note(orbit.app.I18n.t("Обходит все мины, ящики у мин не берёт."))
+                .note(orbit.app.I18n.t("Avoids all mines, doesn't take boxes near mines."))
                 .row("", Form.inline(avoidBases, baseRadius))
-                .note(orbit.app.I18n.t("Чужие клановые станции, штабы и турели чужих фракций."))
-                .note(orbit.app.I18n.t("Догоняет, если цель дальше радиуса на 300+."))
-                .section(orbit.app.I18n.t("Поведение"))
+                .note(orbit.app.I18n.t("Other clans' stations, other factions' HQs and turrets."))
+                .note(orbit.app.I18n.t("Chases if the target is 300+ beyond the radius."))
+                .section(orbit.app.I18n.t("Behaviour"))
                 .row("", humanPauses)
-                .note(orbit.app.I18n.t("Задержка «как у человека» перед выбором цели, выстрелом, ракетами, прыжком, выходом, выпуском питомца,")
-                        + orbit.app.I18n.t(" ремонтом. Выключено — сразу (быстрее успевает к цели). Защита от повторов остаётся всегда."))
-                .section(orbit.app.I18n.t("Облёт карты"))
+                .note(orbit.app.I18n.t("A «human-like» delay before picking a target, firing, rockets, jumping, logging out, launching the pet,")
+                        + orbit.app.I18n.t(" repair. Off — at once (reaches the target faster). Repeat protection always stays."))
+                .section(orbit.app.I18n.t("Map tour"))
                 .row("", sequential)
                 .row("", onlyPreferred)
-                .section(orbit.app.I18n.t("Сессии"))
-                .row(orbit.app.I18n.t("Работать, мин"), work)
-                .row(orbit.app.I18n.t("Перерыв, мин"), rest)
-                .row(orbit.app.I18n.t("Разброс ±, мин"), jitter)
-                .note(orbit.app.I18n.t("0 — без ограничения. Сессии не выходят за окна расписания."))
-                .section(orbit.app.I18n.t("Описание"))
+                .section(orbit.app.I18n.t("Sessions"))
+                .row(orbit.app.I18n.t("Work, min"), work)
+                .row(orbit.app.I18n.t("Break, min"), rest)
+                .row(orbit.app.I18n.t("Spread ±, min"), jitter)
+                .note(orbit.app.I18n.t("0 — no limit. Sessions don't go beyond the schedule windows."))
+                .section(orbit.app.I18n.t("Description"))
                 .wide(new JScrollPane(description), false)
                 .build(true);
     }
@@ -80,17 +80,17 @@ final class GeneralSection implements Section {
     /** What each module does, one line under the header's selector. */
     static String about(BotConfig.Module m) {
         return switch (m) {
-            case KILL_COLLECT -> orbit.app.I18n.t("Бьёт NPC из раздела «Атака» и собирает ящики из «Сбор» на рабочей карте.");
-            case KILL -> orbit.app.I18n.t("Бьёт NPC из раздела «Атака» на рабочей карте, ящики не собирает.");
-            case COLLECT -> orbit.app.I18n.t("Собирает ящики из раздела «Сбор» на рабочей карте, NPC не бьёт.");
-            case CUBIKON -> orbit.app.I18n.t("Кубиконы по таймерам спавна. Настройки — раздел «Кубы».");
-            case GALAXY_GATE -> orbit.app.I18n.t("Галактические врата и Вечные врата (EBG). Настройки — «Врата» и «Вечные врата».");
-            case PALLADIUM -> orbit.app.I18n.t("Палладий на 5-3 и его продажа. Настройки — раздел «Палладий».");
-            case QUESTS -> orbit.app.I18n.t("Берёт квесты у квестодателя и выполняет их. Настройки — раздел «Квесты».");
-            case BEHEMOTH -> orbit.app.I18n.t("Mindfire Behemoth на BL-картах. Настройки — раздел «Бегемот».");
-            case LOW -> orbit.app.I18n.t("Групповые врата LoW своими аккаунтами. Настройки — раздел «LoW».");
-            case MIMESIS -> orbit.app.I18n.t("Эскорт EM Freighter, между рейсами фарм ключей на рабочей карте. Настройки — раздел «Мимесис».");
-            case UNSUPPORTED -> orbit.app.I18n.t("Модуль из импортированного профиля, которого в программе нет — выберите другой.");
+            case KILL_COLLECT -> orbit.app.I18n.t("Attacks NPCs from the «Attack» section and collects boxes from «Collecting» on the working map.");
+            case KILL -> orbit.app.I18n.t("Attacks NPCs from the «Attack» section on the working map, does not collect boxes.");
+            case COLLECT -> orbit.app.I18n.t("Collects boxes from the «Collecting» section on the working map, does not attack NPC.");
+            case CUBIKON -> orbit.app.I18n.t("Cubikons by spawn timers. Settings — the «Cubes» section.");
+            case GALAXY_GATE -> orbit.app.I18n.t("Galaxy Gates and the Eternal Gate (EBG). Settings: «Gates» and «Eternal Gate».");
+            case PALLADIUM -> orbit.app.I18n.t("Palladium on 5-3 and selling it. Settings — the «Palladium» section.");
+            case QUESTS -> orbit.app.I18n.t("Takes quests from the quest giver and completes them. Settings: the «Quests» section.");
+            case BEHEMOTH -> orbit.app.I18n.t("Mindfire Behemoth on the BL maps. Settings: the «Behemoth» section.");
+            case LOW -> orbit.app.I18n.t("The LoW group gate with your own accounts. Settings: the «LoW» section.");
+            case MIMESIS -> orbit.app.I18n.t("EM Freighter escort, farming keys on the working map between runs. Settings — the «Mimesis» section.");
+            case UNSUPPORTED -> orbit.app.I18n.t("A module from an imported profile that the program does not have — choose another.");
         };
     }
 
@@ -114,7 +114,7 @@ final class GeneralSection implements Section {
 
     @Override
     public String title() {
-        return orbit.app.I18n.t("Общее");
+        return orbit.app.I18n.t("General");
     }
 
     @Override
@@ -172,7 +172,7 @@ final class GeneralSection implements Section {
     /** Configuration 1/2 and a formation. */
     static final class ModeRow {
 
-        private final JComboBox<String> config = new JComboBox<>(new String[] {orbit.app.I18n.t("Конфиг 1"), orbit.app.I18n.t("Конфиг 2")});
+        private final JComboBox<String> config = new JComboBox<>(new String[] {orbit.app.I18n.t("Config 1"), orbit.app.I18n.t("Config 2")});
         private final ItemBox formation = new ItemBox(ItemCatalog.FORMATIONS, true);
 
         JComponent view() {

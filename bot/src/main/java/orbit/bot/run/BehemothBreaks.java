@@ -109,7 +109,7 @@ public final class BehemothBreaks {
             if (asked.equals(name)) {
                 asked = null;
             } else if (now - askedAt > 10_000) {
-                log.warn("Конфиг «{}» не включился — остаюсь на «{}», следующая попытка через {} мин", asked, name,
+                log.warn("Config «{}» did not switch on — staying on «{}», next attempt in {} min", asked, name,
                         FAILED_PAUSE_MS / 60_000);
                 asked = null;
                 if (home != null && home.equals(name)) {
@@ -143,7 +143,7 @@ public final class BehemothBreaks {
         home = name;
         away = other;
         due = at;
-        log.info("Бегемот через {} — пока жду, работаю по конфигу «{}»", clock(at - now), other);
+        log.info("Behemoth in {} — while waiting, working by config «{}»", clock(at - now), other);
         ask(other, now);
     }
 
@@ -154,7 +154,7 @@ public final class BehemothBreaks {
         }
         if (!name.equals(away)) {
             // switched elsewhere meanwhile (Trinity, by hand): that switch leads, the break is over
-            log.info("Конфиг сменён на «{}» — перерыв на «{}» закончен, назад не переключаю", name, away);
+            log.info("Config changed to «{}» — break on «{}» finished, not switching back", name, away);
             home = null;
             return;
         }
@@ -162,7 +162,7 @@ public final class BehemothBreaks {
         BotModule m = bot.module();
         boolean idle = m == null || !m.busy();
         if (left <= BACK_MS || left <= STOP_NEW_MS && idle) {
-            log.info("Бегемот через {} — назад на конфиг «{}»", clock(Math.max(0, left)), home);
+            log.info("Behemoth in {} — back to config «{}»", clock(Math.max(0, left)), home);
             ask(home, now);
         }
     }

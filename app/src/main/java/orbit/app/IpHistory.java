@@ -52,7 +52,7 @@ public final class IpHistory {
                 });
             }
         } catch (IOException | RuntimeException e) {
-            log.warn("Не прочитать {}: {}", file, e.getMessage());
+            log.warn("Cannot read {}: {}", file, e.getMessage());
         }
     }
 
@@ -107,7 +107,7 @@ public final class IpHistory {
             Files.move(tmp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
                     java.nio.file.StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
-            log.warn("Не записать {}: {}", file, e.getMessage());
+            log.warn("Cannot write {}: {}", file, e.getMessage());
         }
     }
 }

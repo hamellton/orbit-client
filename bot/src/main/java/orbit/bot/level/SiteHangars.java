@@ -159,7 +159,7 @@ public final class SiteHangars {
                 out.add(String.join(" ", f));
             }
         }
-        return out.isEmpty() ? "нет" : out.size() + ": " + String.join("; ", out);
+        return out.isEmpty() ? "no" : out.size() + ": " + String.join("; ", out);
     }
 
     /**

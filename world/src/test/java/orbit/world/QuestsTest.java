@@ -73,8 +73,8 @@ class QuestsTest {
         Quests.Condition c = quest.leaves().getFirst();
         assertEquals(Quests.KILL_NPC, c.type());
         assertEquals(12, c.match(0));
-        assertEquals("убить Protegit 4 122/35 000", QuestBook.describe(c));
-        assertEquals("425 000 000 опыта", QuestBook.rewards(quest));
+        assertEquals("kill Protegit 4 122/35 000", QuestBook.describe(c));
+        assertEquals("425 000 000 experience", QuestBook.rewards(quest));
 
         QuestConditionUpdateCommand u = new QuestConditionUpdateCommand();
         u.questConditionId = 12200101;
@@ -120,7 +120,7 @@ class QuestsTest {
         QuestInfoCommand info = new QuestInfoCommand();
         info.definition = protegits(122005, 0);
         w.apply(info, 3);
-        assertEquals("убить Protegit 0/35 000", QuestBook.describe(w.snapshot(3).quests().details().get(122005)));
+        assertEquals("kill Protegit 0/35 000", QuestBook.describe(w.snapshot(3).quests().details().get(122005)));
         assertTrue(w.snapshot(3).quests().active().isEmpty(), "details are no taken quest");
     }
 
@@ -128,7 +128,7 @@ class QuestsTest {
     @Test
     void theRecordedQuestsReadAsTheClientShowsThem() throws Exception {
         Path f = Path.of(System.getProperty("orbit.recordings", "recordings"), "session-20261111-190446-2.dorec");
-        Assumptions.assumeTrue(Files.exists(f), "запись ru1 2026-11-11 не найдена");
+        Assumptions.assumeTrue(Files.exists(f), "recording ru1 2026-11-11 not found");
         World w = new World();
         long last = 0;
         java.util.List<orbit.net.Recording.PacketRecord> recorded1 = Recording.readPackets(f);
@@ -144,8 +144,8 @@ class QuestsTest {
         java.util.Set<Integer> fromGiver = new java.util.TreeSet<>();
         q.active().values().stream().filter(x -> Quests.GIVER.equals(x.source())).forEach(x -> fromGiver.add(x.id()));
         assertEquals(java.util.Set.of(118015, 120024, 120032, 122001, 122005), fromGiver, "the giver's ones; the passes' too");
-        assertTrue(QuestBook.describe(q.active().get(122001)).startsWith("убить Protegit "), QuestBook.describe(q.active().get(122001)));
-        assertEquals("убить игроков", QuestTexts.condition(q.active().get(118015).leaves().getFirst()));
+        assertTrue(QuestBook.describe(q.active().get(122001)).startsWith("kill Protegit "), QuestBook.describe(q.active().get(122001)));
+        assertEquals("kill players", QuestTexts.condition(q.active().get(118015).leaves().getFirst()));
         assertEquals(5, q.offers().size());
     }
 
@@ -160,7 +160,7 @@ class QuestsTest {
     @Test
     void thePassesOfTheRecordingAreRead() throws Exception {
         Path f = Path.of(System.getProperty("orbit.recordings", "recordings"), "session-20261111-190628-3.dorec");
-        Assumptions.assumeTrue(Files.exists(f), "запись ru1 2026-11-11 19:06 не найдена");
+        Assumptions.assumeTrue(Files.exists(f), "recording ru1 2026-11-11 19:06 not found");
         World w = new World();
         long last = 0;
         java.util.List<orbit.net.Recording.PacketRecord> recorded2 = Recording.readPackets(f);

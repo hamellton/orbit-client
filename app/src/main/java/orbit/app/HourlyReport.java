@@ -139,10 +139,10 @@ public final class HourlyReport {
     static String spent(double uridium, double credits) {
         List<String> p = new ArrayList<>();
         if (uridium > 0) {
-            p.add(SessionSummary.num(uridium) + " уридия");
+            p.add(SessionSummary.num(uridium) + " uridium");
         }
         if (credits > 0) {
-            p.add(SessionSummary.num(credits) + " кредитов");
+            p.add(SessionSummary.num(credits) + " credits");
         }
         return p.isEmpty() ? null : String.join(", ", p);
     }
@@ -176,26 +176,26 @@ public final class HourlyReport {
 
     String text(long fromMillis, long untilMillis, Totals a, Totals b, long online) {
         List<String> parts = new ArrayList<>();
-        parts.add("Сводка " + clock(fromMillis) + "–" + clock(untilMillis));
+        parts.add("Summary " + clock(fromMillis) + "–" + clock(untilMillis));
         long minutes = Math.round(online / 60_000.0);
         long span = Math.round((untilMillis - fromMillis) / 60_000.0);
         if (minutes == 0) {
-            parts.add("не в игре");
+            parts.add("not in game");
             return String.join(" · ", parts);
         }
-        parts.add(minutes < span - 1 ? "в игре " + minutes + " из " + span + " мин"
-                : span >= 59 ? "в игре весь час" : "в игре все " + span + " мин");
-        add(parts, "уридий", diff(a.uridium(), b.uridium()));
-        add(parts, "кредиты", diff(a.credits(), b.credits()));
-        add(parts, "опыт", diff(a.experience(), b.experience()));
-        add(parts, "честь", diff(a.honor(), b.honor()));
+        parts.add(minutes < span - 1 ? "in game " + minutes + " of " + span + " min"
+                : span >= 59 ? "in game the whole hour" : "in game all " + span + " min");
+        add(parts, "uridium", diff(a.uridium(), b.uridium()));
+        add(parts, "credits", diff(a.credits(), b.credits()));
+        add(parts, "experience", diff(a.experience(), b.experience()));
+        add(parts, "honor", diff(a.honor(), b.honor()));
         String spent = spent(diff(a.spentUridium(), b.spentUridium()), diff(a.spentCredits(), b.spentCredits()));
         if (spent != null) {
-            parts.add("потрачено " + spent);
+            parts.add("spent " + spent);
         }
         String burnt = burnt(a.ammo(), b.ammo());
         if (burnt != null) {
-            parts.add("сожжено: " + burnt);
+            parts.add("burned: " + burnt);
         }
         int kills = (int) diff(a.kills(), b.kills());
         if (kills > 0) {
@@ -203,7 +203,7 @@ public final class HourlyReport {
         }
         int cubes = (int) diff(a.cubes(), b.cubes());
         if (cubes > 0) {
-            parts.add("кубов " + cubes);
+            parts.add("Cubikons " + cubes);
         }
         Map<String, Integer> picked = new LinkedHashMap<>();
         b.picked().forEach((name, n) -> {
@@ -215,7 +215,7 @@ public final class HourlyReport {
         if (!picked.isEmpty()) {
             List<String> p = new ArrayList<>();
             picked.forEach((name, n) -> p.add(name + " " + SessionSummary.num(n)));
-            parts.add("подобрано: " + String.join(", ", p));
+            parts.add("picked up: " + String.join(", ", p));
         }
         // resources gained in the hold, apart from the boxes picked up (the same ore under two names was unclear)
         List<String> hold = new ArrayList<>();
@@ -229,11 +229,11 @@ public final class HourlyReport {
             }
         });
         if (!hold.isEmpty()) {
-            parts.add("в трюме: " + String.join(", ", hold));
+            parts.add("in cargo: " + String.join(", ", hold));
         }
-        parts.add("ремонтов " + (int) diff(a.repairs(), b.repairs()));
+        parts.add("repairs " + (int) diff(a.repairs(), b.repairs()));
         int deaths = (int) diff(a.deaths(), b.deaths());
-        parts.add(deaths > 0 ? "смертей " + deaths + " ⚠" : "смертей 0");
+        parts.add(deaths > 0 ? "deaths " + deaths + " ⚠" : "deaths 0");
         return String.join(" · ", parts);
     }
 

@@ -49,7 +49,7 @@ final class Cloaker {
             if (++misses >= MISSES) {
                 misses = 0;
                 restUntil = now + REST_NS;
-                log.warn("Маскировка {} раза подряд не включилась (заряды уходят) — не включаю {} мин", MISSES,
+                log.warn("Cloak {} times in a row didn't turn on (charges spent) — not turning on {} min", MISSES,
                         REST_NS / 60_000_000_000L);
             }
         }
@@ -59,7 +59,7 @@ final class Cloaker {
         for (String id : orbit.config.ItemCatalog.CLOAKS) {
             WorldSnapshot.Item i = w.items().get(id);
             if (i != null && i.available() && !i.blocked() && i.counter() > 0 && i.remainingMs(now) == 0) {
-                log.info("Маскировка: {} (осталось {})", orbit.config.ItemCatalog.label(id), (long) i.counter() - 1);
+                log.info("Cloak: {} (left {})", orbit.config.ItemCatalog.label(id), (long) i.counter() - 1);
                 ctx.actions().useItem(id);
                 askedAt = now;
                 counterAtUse = i.counter();
@@ -69,7 +69,7 @@ final class Cloaker {
         askedAt = now;
         if (!noneTold) {
             noneTold = true;
-            log.info("Маскировки нет (CL04K) — работаю без неё; купить можно во вкладке «Покупки»");
+            log.info("No cloak (CL04K) — working without it; it can be bought in the «Buying» tab");
         }
     }
 }

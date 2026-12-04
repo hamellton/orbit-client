@@ -42,7 +42,7 @@ class CubikonModuleTest {
         sim.run(m::tick, 8_000);
         var h = sim.hero();
         assertTrue(Math.hypot(h.x() - 13_400, h.y() - 3_900) <= 450, "at spot 2 (nearest): " + h);
-        assertTrue(m.status().contains("Жду куб на 134/39"), m.status());
+        assertTrue(m.status().contains("Waiting for the Cubikon cube on 134/39"), m.status());
         sim.run(m::tick, 37_000); // waits 20-25 s, flies 4000 units
         h = sim.hero();
         assertTrue(Math.hypot(h.x() - 13_400, h.y() - 7_900) <= 450, "went on to spot 3: " + h);
@@ -143,7 +143,7 @@ class CubikonModuleTest {
         logger.addAppender(log);
         sim.run(m::tick, 120_000);
         logger.detachAppender(log);
-        long leaves = log.list.stream().filter(e -> e.getFormattedMessage().contains("перелетаю")).count();
+        long leaves = log.list.stream().filter(e -> e.getFormattedMessage().contains("moving on")).count();
         assertTrue(leaves <= 1, "one decision to leave, not a flip-flop every second: " + leaves);
         var h = sim.hero();
         assertTrue(Math.hypot(h.x() - 13_400, h.y() - 3_900) <= 450,
@@ -518,7 +518,7 @@ class CubikonModuleTest {
         }
         var d = sim.ctx.nav().destination();
         assertTrue(d != null && Math.hypot(d.x() - 5_000, d.y() - 11_000) < 400, "to the locator's point: " + d);
-        assertTrue(m.status().contains("по пеленгатору"), m.status());
+        assertTrue(m.status().contains("by the locator"), m.status());
     }
 
     @Test
@@ -534,7 +534,7 @@ class CubikonModuleTest {
         CubikonModule p = new CubikonModule(plain.ctx, SpawnMemory.inMemory());
         locator(plain, 5_000, 11_000);
         plain.run(p::tick, 3_000);
-        assertTrue(!p.status().contains("по пеленгатору"), p.status());
+        assertTrue(!p.status().contains("by the locator"), p.status());
     }
 
     @Test
@@ -545,8 +545,8 @@ class CubikonModuleTest {
         sim.run(m::tick, 500);
         locator(sim, 12_300, 4_600);
         sim.run(m::tick, 8_000);
-        assertTrue(!m.status().contains("по пеленгатору"), "the point is dropped: " + m.status());
-        assertTrue(m.status().contains("на 134/39") || m.status().contains("на 134/79") || m.status().contains("на 75/"),
+        assertTrue(!m.status().contains("by the locator"), "the point is dropped: " + m.status());
+        assertTrue(m.status().contains("134/39") || m.status().contains("134/79") || m.status().contains("75/"),
                 "on to a spot: " + m.status());
     }
 
@@ -558,10 +558,10 @@ class CubikonModuleTest {
         sim.now += 1_000 * Sim.MS; // a point at the clock's zero would read as «none»
         locator(sim, 5_000, 11_000);
         sim.run(m::tick, 500);
-        assertTrue(m.status().contains("по пеленгатору"), m.status());
+        assertTrue(m.status().contains("by the locator"), m.status());
         locator(sim, 37, 64); // near the corner: «0/0» in the log's hundreds
         sim.run(m::tick, 3_000);
-        assertTrue(!m.status().contains("по пеленгатору"), "the old point is dropped too: " + m.status());
+        assertTrue(!m.status().contains("by the locator"), "the old point is dropped too: " + m.status());
         var d = sim.ctx.nav().destination();
         assertTrue(d == null || Math.hypot(d.x(), d.y()) > 1_000, "not to 0/0: " + d);
     }
@@ -634,7 +634,7 @@ class CubikonModuleTest {
         Sim sim = (Sim) o[0];
         CubikonModule m = (CubikonModule) o[1];
         sim.run(m::tick, 6_000);
-        assertTrue(!m.status().contains("Жду ящик"), "on after the short wait: " + m.status());
+        assertTrue(!m.status().contains("Waiting for the box"), "on after the short wait: " + m.status());
         assertTrue(sim.sent.stream().noneMatch(p -> p instanceof orbit.protocol.gen.CollectBoxRequest r && "cargo".equals(r.itemHash)),
                 "no room for the cargo box");
     }
@@ -669,6 +669,6 @@ class CubikonModuleTest {
         sim.world.apply(d, sim.now);
         sim.world.apply(ores(1_600), sim.now);
         sim.run(m::tick, 6_000);
-        assertTrue(!m.status().contains("Жду ящик"), "on after the short wait: " + m.status());
+        assertTrue(!m.status().contains("Waiting for the box"), "on after the short wait: " + m.status());
     }
 }

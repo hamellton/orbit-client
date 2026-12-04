@@ -35,7 +35,7 @@ final class GameHangar {
                     cannonHits.incrementAndGet();
                 }
                 if (n == 1 || n % 25 == 0) {
-                    LOG.info("Пушка: выстрел {} по серверу (попаданий {}, тип пушки {})", n, cannonHits.get(), c.cannonType);
+                    LOG.info("Cannon: shot {} by server (hits {}, gun type {})", n, cannonHits.get(), c.cannonType);
                 }
             }
             default -> {

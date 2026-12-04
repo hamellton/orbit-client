@@ -11,11 +11,11 @@ import orbit.world.WorldSnapshot;
 
 /** What an account is doing in one word and one colour: tab dots, header chips, overview cells. */
 enum AccountStatus {
-    FIGHT(orbit.app.I18n.t("В бою"), new Color(0xff6b5b)),
-    ONLINE(orbit.app.I18n.t("В игре"), new Color(0x34d399)),
-    DEAD(orbit.app.I18n.t("Уничтожен"), new Color(0xef4444)),
-    LINK_LOST(orbit.app.I18n.t("Нет связи"), new Color(0xf59e0b)),
-    OFFLINE(orbit.app.I18n.t("Не в игре"), new Color(0x7c8799));
+    FIGHT(orbit.app.I18n.t("In combat"), new Color(0xff6b5b)),
+    ONLINE(orbit.app.I18n.t("In game"), new Color(0x34d399)),
+    DEAD(orbit.app.I18n.t("Destroyed"), new Color(0xef4444)),
+    LINK_LOST(orbit.app.I18n.t("No connection"), new Color(0xf59e0b)),
+    OFFLINE(orbit.app.I18n.t("Not in game"), new Color(0x7c8799));
 
     final String label;
     final Color color;

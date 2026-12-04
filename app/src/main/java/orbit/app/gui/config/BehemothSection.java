@@ -11,8 +11,8 @@ import orbit.config.ItemCatalog;
 
 /**
  * Behemoth (BEHEMOTH): Mindfire Behemoth on the BL maps. Two levels (user's choice 2026-12-04): on top the few things
- * everyone sets — maps, the style among other players («Осторожно» / «Смело», which sets the fine settings), the config
- * while waiting, boxes, the locator, the cloak; under «Тонкая настройка» (closed at first) every setting, in plain words
+ * everyone sets — maps, the style among other players («Careful» / «Bold», which sets the fine settings), the config
+ * while waiting, boxes, the locator, the cloak; under «Fine settings» (closed at first) every setting, in plain words
  * and groups. The keys in the config file are as before. How the behemoth itself is fought — its row in the NPC list.
  */
 final class BehemothSection implements Section {
@@ -21,97 +21,97 @@ final class BehemothSection implements Section {
     private static final int[] MAPS = {306, 307, 308};
 
     private final JCheckBox[] maps = {new JCheckBox("1-BL"), new JCheckBox("2-BL"), new JCheckBox("3-BL")};
-    // the style: one choice that sets the fine settings below (STYLE_KEYS); changed by hand there — «свой»
+    // the style: one choice that sets the fine settings below (STYLE_KEYS); changed by hand there — «custom»
     private final javax.swing.ButtonGroup styles = new javax.swing.ButtonGroup();
-    private final javax.swing.JRadioButton careful = new javax.swing.JRadioButton(orbit.app.I18n.t("Осторожно"));
-    private final javax.swing.JRadioButton bold = new javax.swing.JRadioButton(orbit.app.I18n.t("Смело"));
+    private final javax.swing.JRadioButton careful = new javax.swing.JRadioButton(orbit.app.I18n.t("Careful"));
+    private final javax.swing.JRadioButton bold = new javax.swing.JRadioButton(orbit.app.I18n.t("Bold"));
     private final javax.swing.JLabel styleNote = hint("");
     private boolean styleSetting;
     private final JSpinner changeMap = Form.number(5, 900, 5);
     private final JSpinner respawn = Form.number(0, 120, 1);
-    private final JCheckBox defence = new JCheckBox(orbit.app.I18n.t("Пока бегемота нет — отвечать NPC, которые бьют нас"));
-    private final JCheckBox killOthers = new JCheckBox(orbit.app.I18n.t("Бить и других NPC у точки ожидания"));
-    private final JCheckBox collect = new JCheckBox(orbit.app.I18n.t("Подбирать коробки бегемота"));
-    private final JCheckBox fightBoxes = new JCheckBox(orbit.app.I18n.t("В бою брать коробки рядом с бегемотом (до 600), не переставая стрелять"));
-    private final JCheckBox fightBoxesCrowd = new JCheckBox(orbit.app.I18n.t("…даже если рядом другие игроки"));
-    private final JCheckBox boxRuns = new JCheckBox(orbit.app.I18n.t("Есть время до бегемота — слетать за коробками на другую карту и вернуться"));
-    private final JCheckBox spawnBoxes = new JCheckBox(orbit.app.I18n.t("Пока ждём — брать коробки у места появления"));
+    private final JCheckBox defence = new JCheckBox(orbit.app.I18n.t("While no Behemoth — fight back NPC that hit us"));
+    private final JCheckBox killOthers = new JCheckBox(orbit.app.I18n.t("Also attack other NPCs at the waiting point"));
+    private final JCheckBox collect = new JCheckBox(orbit.app.I18n.t("Pick up Behemoth boxes"));
+    private final JCheckBox fightBoxes = new JCheckBox(orbit.app.I18n.t("In combat, take boxes near the Behemoth (up to 600) without ceasing fire"));
+    private final JCheckBox fightBoxesCrowd = new JCheckBox(orbit.app.I18n.t("…even if other players are nearby"));
+    private final JCheckBox boxRuns = new JCheckBox(orbit.app.I18n.t("Time before the Behemoth: fetch boxes on another map and come back"));
+    private final JCheckBox spawnBoxes = new JCheckBox(orbit.app.I18n.t("While waiting — take boxes at the spawn point"));
     private final JComboBox<String> collectConfig = new JComboBox<>(new String[] {"1", "2"});
     private final ItemBox collectFormation = new ItemBox(ItemCatalog.FORMATIONS, true);
-    private final JCheckBox emp = new JCheckBox(orbit.app.I18n.t("ЭМИ (EMP-01) при HP ниже, %"));
+    private final JCheckBox emp = new JCheckBox(orbit.app.I18n.t("EMP (EMP-01) when HP below, %"));
     private final JSpinner empBelow = Form.percent();
-    private final JCheckBox empOnlyPlayers = new JCheckBox(orbit.app.I18n.t("только когда стреляют игроки"));
-    private final JCheckBox empThenIsh = new JCheckBox(orbit.app.I18n.t("Стреляет игрок — сразу ЭМИ и стенку"));
-    private final JCheckBox abilityAtStart = new JCheckBox(orbit.app.I18n.t("Призматический щит — сразу, как подлетел к бегемоту"));
-    private final JCheckBox pushThrough = new JCheckBox(orbit.app.I18n.t("По пути к бегемоту стреляют — не уходить, ЭМИ и лететь дальше"));
-    private final JCheckBox ish = new JCheckBox(orbit.app.I18n.t("Стенка (ISH-01) при HP ниже, %"));
+    private final JCheckBox empOnlyPlayers = new JCheckBox(orbit.app.I18n.t("only when players shoot"));
+    private final JCheckBox empThenIsh = new JCheckBox(orbit.app.I18n.t("A player fires — EMP and wall at once"));
+    private final JCheckBox abilityAtStart = new JCheckBox(orbit.app.I18n.t("Prismatic shield — right when it reaches the Behemoth"));
+    private final JCheckBox pushThrough = new JCheckBox(orbit.app.I18n.t("Shot at on the way to the Behemoth — don't leave, EMP and fly on"));
+    private final JCheckBox ish = new JCheckBox(orbit.app.I18n.t("Wall (ISH-01) when HP below, %"));
     private final JSpinner ishBelow = Form.percent();
-    private final JCheckBox prismatic = new JCheckBox(orbit.app.I18n.t("Призматический щит при HP ниже, %"));
+    private final JCheckBox prismatic = new JCheckBox(orbit.app.I18n.t("Prismatic shield when HP below, %"));
     private final JSpinner prismaticBelow = Form.percent();
-    private final JCheckBox jamx = new JCheckBox(orbit.app.I18n.t("JAM-X (Spearhead) по бегемоту ближе, чем"));
+    private final JCheckBox jamx = new JCheckBox(orbit.app.I18n.t("JAM-X (Spearhead) at the Behemoth closer than"));
     private final JSpinner jamxDistance = Form.number(100, 2_000, 50);
-    private final JCheckBox petOnly = new JCheckBox(orbit.app.I18n.t("Выпускать питомца только у бегемота"));
-    private final JCheckBox beacon = new JCheckBox(orbit.app.I18n.t("Боевой маяк питомца в бою, когда HP Link не нужен"));
+    private final JCheckBox petOnly = new JCheckBox(orbit.app.I18n.t("Launch the pet only at the Behemoth"));
+    private final JCheckBox beacon = new JCheckBox(orbit.app.I18n.t("Pet combat beacon in a fight when HP Link is not needed"));
     private final JSpinner linkBelow = Form.percent();
-    private final JCheckBox onTime = new JCheckBox(orbit.app.I18n.t("Прилетать точно к его появлению (пока рано — ждать на своей карте)"));
+    private final JCheckBox onTime = new JCheckBox(orbit.app.I18n.t("Arrive exactly at its spawn (while too early — wait on own map)"));
     private final JSpinner reward = Form.number(0, 100_000, 500);
-    private final JCheckBox useLocator = new JCheckBox(orbit.app.I18n.t("Искать бегемота пеленгатором питомца"));
-    private final JCheckBox followTrain = new JCheckBox(orbit.app.I18n.t("Другие игроки толпой ушли в портал — лететь за ними"));
-    private final JCheckBox powers = new JCheckBox(orbit.app.I18n.t("Навык, ЭМИ и стенку — только у бегемота; навык, когда стреляют игроков от"));
+    private final JCheckBox useLocator = new JCheckBox(orbit.app.I18n.t("Search for the Behemoth with the pet's locator"));
+    private final JCheckBox followTrain = new JCheckBox(orbit.app.I18n.t("Other players went through a portal as a crowd: follow them"));
+    private final JCheckBox powers = new JCheckBox(orbit.app.I18n.t("Skill, EMP and ISH wall — only at the Behemoth; the skill when players are shot at from"));
     private final JSpinner threatPlayers = Form.number(1, 20, 1);
-    private final JCheckBox prismaticAtStart = new JCheckBox(orbit.app.I18n.t("Призматический щит — сразу, как начал бить бегемота"));
+    private final JCheckBox prismaticAtStart = new JCheckBox(orbit.app.I18n.t("Prismatic shield — right when it starts hitting the Behemoth"));
     private final JSpinner empAfterIsh = Form.number(0, 10, 1);
     private final JSpinner closeMin = Form.number(300, 3_000, 100);
     private final JSpinner closeKeep = Form.number(300, 4_000, 100);
     private final JSpinner respawnSec = Form.number(0, 3_600, 5);
-    private final JCheckBox waitFirst = new JCheckBox(orbit.app.I18n.t("Время ещё не выучено — ждать на первой карте (до 17 мин)"));
+    private final JCheckBox waitFirst = new JCheckBox(orbit.app.I18n.t("Time not learned yet: wait on the first map (up to 17 min)"));
     /** {@code breakConfig}: another config while the behemoth is waited for (BehemothBreaks); empty = none. */
     private final JComboBox<String> breakConfig = new JComboBox<>();
     private final java.util.function.Supplier<java.util.List<String>> configNames;
-    private final JCheckBox waitUnknown = new JCheckBox(orbit.app.I18n.t("Время карты неизвестно — ждать на ней (до 17 мин)"));
-    private final JCheckBox relearnTimers = new JCheckBox(orbit.app.I18n.t("Бегемота долго нет — выучить время заново через, мин"));
+    private final JCheckBox waitUnknown = new JCheckBox(orbit.app.I18n.t("Map time unknown: wait on it (up to 17 min)"));
+    private final JCheckBox relearnTimers = new JCheckBox(orbit.app.I18n.t("Behemoth missing for long: relearn the time after, min"));
     private final JSpinner relearnMinutes = Form.number(5, 240, 5);
-    private final JCheckBox locatorList = new JCheckBox(orbit.app.I18n.t("Бегемота нет в пеленгаторе — сразу на другую карту"));
-    private final JCheckBox useCloak = new JCheckBox(orbit.app.I18n.t("Прятаться маскировкой, пока ждём"));
+    private final JCheckBox locatorList = new JCheckBox(orbit.app.I18n.t("Behemoth not in the locator: go to another map at once"));
+    private final JCheckBox useCloak = new JCheckBox(orbit.app.I18n.t("Hide with cloak while waiting"));
     private final ItemBox cloakFormation = new ItemBox(ItemCatalog.FORMATIONS, true);
-    private final JCheckBox cloakRefill = new JCheckBox(orbit.app.I18n.t("Маскировка кончилась — поставить новую на своей x-8"));
-    private final JCheckBox cloakCraft = new JCheckBox(orbit.app.I18n.t("Нет запасной — скрафтить, шт."));
+    private final JCheckBox cloakRefill = new JCheckBox(orbit.app.I18n.t("Cloak ran out — put on a new one at your x-8"));
+    private final JCheckBox cloakCraft = new JCheckBox(orbit.app.I18n.t("No spare — craft, pcs."));
     private final JSpinner cloakCraftAmount = Form.number(1, 10, 1);
-    private final JCheckBox petLasersOff = new JCheckBox(orbit.app.I18n.t("Снять лазеры питомца (иначе может уйти честь)"));
+    private final JCheckBox petLasersOff = new JCheckBox(orbit.app.I18n.t("Remove pet lasers (otherwise honor may be lost)"));
     private final JSpinner beaconSeconds = Form.number(0, 120, 1);
     private final JSpinner closeSeconds = Form.number(0, 300, 5);
-    private final JCheckBox trainTimer = new JCheckBox(orbit.app.I18n.t("У места появления стоят другие игроки, бегемота нет — считать его убитым"));
-    private final JCheckBox waitForTrain = new JCheckBox(orbit.app.I18n.t("Не улетать, пока к месту появления летят другие игроки (до 3 мин)"));
-    private final JCheckBox avoidEnemies = new JCheckBox(orbit.app.I18n.t("Облетать других игроков заранее (2 000); рядом — не вылетать с точки (до 3 мин)"));
-    private final JCheckBox waitInZone = new JCheckBox(orbit.app.I18n.t("Ждать в своей зоне (вкладка «Зоны»), подальше от других игроков"));
-    private final JCheckBox avoidTrainPaths = new JCheckBox(orbit.app.I18n.t("Облетать пути «портал → бегемот»"));
-    private final JCheckBox dodgeEnemies = new JCheckBox(orbit.app.I18n.t("Отходить от других игроков, но не дальше от точки, чем"));
+    private final JCheckBox trainTimer = new JCheckBox(orbit.app.I18n.t("Other players stand at the spawn point, no Behemoth — consider it killed"));
+    private final JCheckBox waitForTrain = new JCheckBox(orbit.app.I18n.t("Do not leave while other players are flying to the spawn point (up to 3 min)"));
+    private final JCheckBox avoidEnemies = new JCheckBox(orbit.app.I18n.t("Avoid other players in advance (2 000); when near — don't leave the spot (up to 3 min)"));
+    private final JCheckBox waitInZone = new JCheckBox(orbit.app.I18n.t("Wait in own zone («Zones» tab), away from other players"));
+    private final JCheckBox avoidTrainPaths = new JCheckBox(orbit.app.I18n.t("Avoid «portal → Behemoth» paths"));
+    private final JCheckBox dodgeEnemies = new JCheckBox(orbit.app.I18n.t("Back away from other players, but no farther from the spot than"));
     private final javax.swing.JSpinner dodgeMax = Form.number(300, 6000, 100);
     private final javax.swing.JSpinner dodgeMargin = Form.number(0, 2000, 50);
-    private final JCheckBox learnSafeSpot = new JCheckBox(orbit.app.I18n.t("Запоминать, где бывают другие игроки, и ждать там, где их меньше"));
-    private final JCheckBox awayFromPortals = new JCheckBox(orbit.app.I18n.t("Ждать в стороне от путей «портал → бегемот»"));
-    private final JCheckBox freeSide = new JCheckBox(orbit.app.I18n.t("У точки другие игроки — встать со свободной стороны на круге"));
+    private final JCheckBox learnSafeSpot = new JCheckBox(orbit.app.I18n.t("Remember where other players show up and wait where there are fewer"));
+    private final JCheckBox awayFromPortals = new JCheckBox(orbit.app.I18n.t("Wait away from the «portal → Behemoth» paths"));
+    private final JCheckBox freeSide = new JCheckBox(orbit.app.I18n.t("Other players at the point — stand on the free side of the circle"));
     private final JSpinner freeSideRadius = Form.number(800, 5_000, 100);
-    private final JCheckBox avoidSpawn = new JCheckBox(orbit.app.I18n.t("Не подлетать к месту появления ближе, чем"));
+    private final JCheckBox avoidSpawn = new JCheckBox(orbit.app.I18n.t("Do not approach the spawn point closer than"));
     private final JSpinner avoidSpawnRadius = Form.number(300, 4_000, 100);
-    private final JCheckBox trainMode = new JCheckBox(orbit.app.I18n.t("Бить бегемота, даже если рядом другие игроки; рядом — это ближе, чем"));
+    private final JCheckBox trainMode = new JCheckBox(orbit.app.I18n.t("Attack the Behemoth even with other players nearby; nearby means closer than"));
     private final JSpinner trainRadius = Form.number(300, 5_000, 100);
     private final JSpinner trainLimit = Form.number(0, 50, 1);
-    private final JCheckBox trainAtLocator = new JCheckBox(orbit.app.I18n.t("Считать их уже у точки пеленгатора, до того как бегемот виден"));
-    private final JCheckBox leaveSkipped = new JCheckBox(orbit.app.I18n.t("Пропущенную карту покидать сразу и не возвращаться до следующего бегемота"));
-    private final JCheckBox avoidOrbit = new JCheckBox(orbit.app.I18n.t("Стоять по другую сторону бегемота от них"));
+    private final JCheckBox trainAtLocator = new JCheckBox(orbit.app.I18n.t("Count them already at the locator point, before the Behemoth is seen"));
+    private final JCheckBox leaveSkipped = new JCheckBox(orbit.app.I18n.t("Leave a skipped map at once and don't return until the next Behemoth"));
+    private final JCheckBox avoidOrbit = new JCheckBox(orbit.app.I18n.t("Stand on the other side of the Behemoth from them"));
     private final JSpinner deathsPerSpawn = Form.number(0, 20, 1);
-    private final JCheckBox respond = new JCheckBox(orbit.app.I18n.t("Отвечать тем, кто стреляет по нам, ближе чем"));
+    private final JCheckBox respond = new JCheckBox(orbit.app.I18n.t("Fight back those shooting at us closer than"));
     private final JSpinner respondRadius = Form.number(200, 3_000, 50);
-    private final JCheckBox defendGroup = new JCheckBox(orbit.app.I18n.t("Защищать свою группу: бить тех, кто бьёт её"));
-    private final JCheckBox hunt = new JCheckBox(orbit.app.I18n.t("Нападать на игроков других компаний ближе, чем"));
+    private final JCheckBox defendGroup = new JCheckBox(orbit.app.I18n.t("Defend your group: attack those who attack it"));
+    private final JCheckBox hunt = new JCheckBox(orbit.app.I18n.t("Attack players of other companies closer than"));
     private final JSpinner huntRadius = Form.number(300, 5_000, 100);
     private final javax.swing.JTextField blacklist = new javax.swing.JTextField(24);
     /** {@code trainStyle} "v2" (on) or "v1"/none (off): the bold style's way among other players. */
-    private final JCheckBox straight = new JCheckBox(orbit.app.I18n.t("Отходить и от тех, кто стрелял в нас, а к бегемоту — напрямик, как только его нашёл пеленгатор"));
-    private final JComboBox<String> focus = new JComboBox<>(new String[] {orbit.app.I18n.t("Сначала бегемот"), orbit.app.I18n.t("Сначала игроки")});
+    private final JCheckBox straight = new JCheckBox(orbit.app.I18n.t("Also back away from those who shot at us, and go straight to the Behemoth once the locator finds it"));
+    private final JComboBox<String> focus = new JComboBox<>(new String[] {orbit.app.I18n.t("Behemoth first"), orbit.app.I18n.t("Players first")});
     private final ItemBox pvpAmmo = new ItemBox(ItemCatalog.LASERS, true);
-    private final JCheckBox follow = new JCheckBox(orbit.app.I18n.t("Идти за лидером группы"));
+    private final JCheckBox follow = new JCheckBox(orbit.app.I18n.t("Follow the group leader"));
     private final javax.swing.JTextField leader = new javax.swing.JTextField(18);
     private final JSpinner followDistance = Form.number(100, 2_000, 50);
     private final JComponent fine;
@@ -157,7 +157,7 @@ final class BehemothSection implements Section {
     BehemothSection(java.util.function.Supplier<java.util.List<String>> configNames) {
         this.configNames = configNames;
         breakConfig.setEditable(true);
-        breakConfig.setPrototypeDisplayValue(orbit.app.I18n.t("Invoke 3-BL GB2 перерыв (свой)"));
+        breakConfig.setPrototypeDisplayValue(orbit.app.I18n.t("Invoke 3-BL GB2 break (own)"));
         breakConfig.addPopupMenuListener(new javax.swing.event.PopupMenuListener() {
             @Override
             public void popupMenuWillBecomeVisible(javax.swing.event.PopupMenuEvent e) {
@@ -202,37 +202,37 @@ final class BehemothSection implements Section {
         relearnTimers.addActionListener(e -> relearnMinutes.setEnabled(relearnTimers.isSelected()));
         tips();
         JComponent top = new Form()
-                .row(orbit.app.I18n.t("Карты"), Form.inline(maps[0], maps[1], maps[2]))
-                .row(orbit.app.I18n.t("Рядом другие игроки"), styleChoice(careful,
-                        orbit.app.I18n.t("Ждать в своей зоне, в стороне от них; коробки забирать после боя. Меньше смертей.")))
+                .row(orbit.app.I18n.t("Maps"), Form.inline(maps[0], maps[1], maps[2]))
+                .row(orbit.app.I18n.t("Other players nearby"), styleChoice(careful,
+                        orbit.app.I18n.t("Wait in own zone, away from them; take boxes after the fight. Fewer deaths.")))
                 .row("", styleChoice(bold,
-                        orbit.app.I18n.t("Лететь к бегемоту напрямик сквозь толпу, коробки брать и в бою. Больше уридия, чаще гибнет.")))
+                        orbit.app.I18n.t("Fly to the Behemoth straight through the crowd, take boxes even in combat. More uridium, dies more often.")))
                 .row("", styleNote)
-                .row(orbit.app.I18n.t("Пока ждём бегемота"), Form.inline(new javax.swing.JLabel(orbit.app.I18n.t("работать по конфигу")), breakConfig))
-                .row("", hint(orbit.app.I18n.t("Пусто — просто ждать. За 4 мин до бегемота бот вернётся сам.")))
+                .row(orbit.app.I18n.t("While waiting for the Behemoth"), Form.inline(new javax.swing.JLabel(orbit.app.I18n.t("work by config")), breakConfig))
+                .row("", hint(orbit.app.I18n.t("Empty — just wait. The bot returns by itself 4 min before the Behemoth.")))
                 .row("", collect)
                 .row("", useLocator)
                 .row("", useCloak)
                 .row("", fineToggle)
                 .build(false);
         fine = new Form()
-                .section(orbit.app.I18n.t("Когда и куда лететь"))
-                .row(orbit.app.I18n.t("Нет бегемота — на другую карту через, с"), changeMap)
-                .row(orbit.app.I18n.t("Появляется снова через, мин (0 — узнать самому)"), respawn)
-                .row(orbit.app.I18n.t("…или точно, с (0 — по минутам)"), respawnSec)
+                .section(orbit.app.I18n.t("When and where to fly"))
+                .row(orbit.app.I18n.t("No Behemoth — to another map after, s"), changeMap)
+                .row(orbit.app.I18n.t("Respawns after, min (0 — find out itself)"), respawn)
+                .row(orbit.app.I18n.t("…or exactly, s (0 — by minutes)"), respawnSec)
                 .row("", onTime)
                 .row("", waitFirst)
                 .row("", waitUnknown)
                 .row("", Form.inline(relearnTimers, relearnMinutes))
                 .row("", followTrain)
                 .row("", locatorList)
-                .row(orbit.app.I18n.t("Убийство засчитано, если пришло уридия от"), reward)
-                .note(orbit.app.I18n.t("Бот сам запоминает, когда бегемот появляется и гибнет на каждой карте, и летит туда, где он")
-                        + orbit.app.I18n.t(" будет раньше. Пеленгатору нужен модуль у питомца; с ним питомец выпущен всё время."))
-                .section(orbit.app.I18n.t("Где ждать"))
+                .row(orbit.app.I18n.t("Kill counts if uridium arrived from"), reward)
+                .note(orbit.app.I18n.t("The bot learns when the Behemoth spawns and dies on each map and flies to where it")
+                        + orbit.app.I18n.t(" will be earlier. The locator needs the module on the pet; with it the pet is out all the time."))
+                .section(orbit.app.I18n.t("Where to wait"))
                 .row("", waitInZone)
                 .row("", Form.inline(dodgeEnemies, dodgeMax))
-                .row(orbit.app.I18n.t("…и вставать дальше края их круга на"), dodgeMargin)
+                .row(orbit.app.I18n.t("…and stand beyond the edge of their circle by"), dodgeMargin)
                 .row("", learnSafeSpot)
                 .row("", awayFromPortals)
                 .row("", avoidTrainPaths)
@@ -241,63 +241,63 @@ final class BehemothSection implements Section {
                 .row("", trainTimer)
                 .row("", waitForTrain)
                 .row("", avoidEnemies)
-                .note(orbit.app.I18n.t("Точки ожидания на картах — вкладка «Зоны», режим «Точка ожидания»: клик ставит, правая кнопка")
-                        + orbit.app.I18n.t(" убирает."))
-                .section(orbit.app.I18n.t("Бой"))
+                .note(orbit.app.I18n.t("Waiting points on maps — «Zones» tab, «Waiting point» mode: a click places one, the right button")
+                        + orbit.app.I18n.t(" removes."))
+                .section(orbit.app.I18n.t("Combat"))
                 .row("", straight)
                 .row("", Form.inline(trainMode, trainRadius))
-                .row(orbit.app.I18n.t("Их больше — на другую карту (0 — нет)"), trainLimit)
+                .row(orbit.app.I18n.t("More of them — to another map (0 — no)"), trainLimit)
                 .row("", trainAtLocator)
                 .row("", leaveSkipped)
                 .row("", avoidOrbit)
                 .row("", pushThrough)
-                .row(orbit.app.I18n.t("Погиб у бегемота раз — на другую карту (0 — нет)"), deathsPerSpawn)
+                .row(orbit.app.I18n.t("Died at the Behemoth, times — to another map (0 — off)"), deathsPerSpawn)
                 .row("", defence)
                 .row("", killOthers)
-                .note(orbit.app.I18n.t("Как бить самого бегемота (радиус, патроны, формация, HP Link) — его строка во вкладке «Убивать»."))
-                .section(orbit.app.I18n.t("Защита: навык, ЭМИ, стенка, щит"))
+                .note(orbit.app.I18n.t("How to attack the Behemoth itself (radius, ammo, formation, HP Link) — its row in the «Kill» tab."))
+                .section(orbit.app.I18n.t("Defense: skill, EMP, ISH wall, shield"))
                 .row("", Form.inline(powers, threatPlayers))
                 .row("", Form.inline(emp, empBelow, empOnlyPlayers))
                 .row("", empThenIsh)
-                .row(orbit.app.I18n.t("ЭМИ не раньше, с после стенки"), empAfterIsh)
+                .row(orbit.app.I18n.t("EMP no sooner than, s after the wall"), empAfterIsh)
                 .row("", Form.inline(ish, ishBelow))
                 .row("", Form.inline(prismatic, prismaticBelow))
                 .row("", abilityAtStart)
                 .row("", prismaticAtStart)
                 .row("", Form.inline(jamx, jamxDistance))
-                .section(orbit.app.I18n.t("Коробки"))
+                .section(orbit.app.I18n.t("Boxes"))
                 .row("", fightBoxes)
                 .row("", fightBoxesCrowd)
                 .row("", spawnBoxes)
                 .row("", boxRuns)
-                .row(orbit.app.I18n.t("Конфигурация для коробок"), collectConfig)
-                .row(orbit.app.I18n.t("Формация для коробок"), collectFormation)
-                .section(orbit.app.I18n.t("Питомец"))
+                .row(orbit.app.I18n.t("Configuration for boxes"), collectConfig)
+                .row(orbit.app.I18n.t("Formation for boxes"), collectFormation)
+                .section(orbit.app.I18n.t("PET"))
                 .row("", petOnly)
-                .row(orbit.app.I18n.t("HP Link, пока HP корабля ниже, % (0 — всегда)"), linkBelow)
+                .row(orbit.app.I18n.t("HP Link while ship HP is below, % (0 — always)"), linkBelow)
                 .row("", beacon)
-                .row(orbit.app.I18n.t("Боевой маяк за, с до появления (0 — нет)"), beaconSeconds)
-                .row(orbit.app.I18n.t("Подлететь поближе за, с до появления (0 — нет)"), closeSeconds)
-                .row(orbit.app.I18n.t("…но к месту появления не ближе"), closeMin)
-                .row(orbit.app.I18n.t("…и к другим игрокам не ближе"), closeKeep)
+                .row(orbit.app.I18n.t("Combat beacon, s before spawn (0 = off)"), beaconSeconds)
+                .row(orbit.app.I18n.t("Move closer, s before spawn (0 — off)"), closeSeconds)
+                .row(orbit.app.I18n.t("…but no closer to the spawn point than"), closeMin)
+                .row(orbit.app.I18n.t("…and no closer to other players than"), closeKeep)
                 .row("", petLasersOff)
-                .section(orbit.app.I18n.t("Маскировка"))
-                .row(orbit.app.I18n.t("Формация в маскировке"), cloakFormation)
+                .section(orbit.app.I18n.t("Cloak"))
+                .row(orbit.app.I18n.t("Formation while cloaked"), cloakFormation)
                 .row("", cloakRefill)
                 .row("", Form.inline(cloakCraft, cloakCraftAmount))
-                .note(orbit.app.I18n.t("Купить маскировку — вкладка «Покупки», предмет CL04K-XL."))
-                .section(orbit.app.I18n.t("Другие игроки"))
+                .note(orbit.app.I18n.t("Buy cloaks — the «Buying» tab, item CL04K-XL."))
+                .section(orbit.app.I18n.t("Other players"))
                 .row("", Form.inline(respond, respondRadius))
                 .row("", defendGroup)
                 .row("", Form.inline(hunt, huntRadius))
-                .row(orbit.app.I18n.t("Бить всегда (имена через запятую)"), blacklist)
-                .row(orbit.app.I18n.t("Кого бить первым"), focus)
-                .row(orbit.app.I18n.t("Патроны по игрокам"), pvpAmmo)
-                .note(orbit.app.I18n.t("Всё выключено — бот игроков не трогает. Свой клан, союзники и группа — не враги."))
-                .section(orbit.app.I18n.t("Группа"))
+                .row(orbit.app.I18n.t("Always attack (names, comma-separated)"), blacklist)
+                .row(orbit.app.I18n.t("Whom to attack first"), focus)
+                .row(orbit.app.I18n.t("Ammo against players"), pvpAmmo)
+                .note(orbit.app.I18n.t("All off: the bot leaves players alone. Own clan, allies and group are not enemies."))
+                .section(orbit.app.I18n.t("Group"))
                 .row("", follow)
-                .row(orbit.app.I18n.t("Лидер"), leader)
-                .row(orbit.app.I18n.t("Держаться от лидера не дальше"), followDistance)
+                .row(orbit.app.I18n.t("Leader"), leader)
+                .row(orbit.app.I18n.t("Stay from the leader no farther than"), followDistance)
                 .build(false);
         fineToggle.setBorderPainted(false);
         fineToggle.setContentAreaFilled(false);
@@ -321,7 +321,7 @@ final class BehemothSection implements Section {
     /** Opens or closes the fine settings. */
     void showFine(boolean open) {
         fine.setVisible(open);
-        fineToggle.setText((open ? "▾ " : "▸ ") + orbit.app.I18n.t("Тонкая настройка — все параметры") + (open ? orbit.app.I18n.t(" (свернуть)") : ""));
+        fineToggle.setText((open ? "▾ " : "▸ ") + orbit.app.I18n.t("Fine settings — all parameters") + (open ? orbit.app.I18n.t(" (collapse)") : ""));
         fineToggle.revalidate();
         if (fine.getParent() != null) {
             fine.getParent().revalidate();
@@ -329,7 +329,7 @@ final class BehemothSection implements Section {
         }
     }
 
-    /** The style the fine settings match now, {@code null} — the user's own («свой»). */
+    /** The style the fine settings match now, {@code null} — the user's own («custom»). */
     Style style() {
         Style now = new Style(straight.isSelected(), waitInZone.isSelected(), Form.intOf(dodgeMax),
                 Form.intOf(dodgeMargin), fightBoxesCrowd.isSelected());
@@ -348,10 +348,10 @@ final class BehemothSection implements Section {
         Style s = style();
         if (s == null) {
             styles.clearSelection();
-            styleNote.setText(orbit.app.I18n.t("Сейчас свой набор: изменён в тонкой настройке. Выбор стиля заменит его."));
+            styleNote.setText(orbit.app.I18n.t("Custom set now: changed in fine settings. Choosing a style will replace it."));
         } else {
             (s == BOLD ? bold : careful).setSelected(true);
-            styleNote.setText(orbit.app.I18n.t("Стиль выставляет тонкую настройку; измените её — здесь будет «свой»."));
+            styleNote.setText(orbit.app.I18n.t("The style sets the fine settings; change them and it shows «custom» here."));
         }
     }
 
@@ -361,7 +361,7 @@ final class BehemothSection implements Section {
             return;
         }
         if (style() == null && fine.isShowing() && javax.swing.JOptionPane.showConfirmDialog(view,
-                orbit.app.I18n.t("Заменить ваши изменения в тонкой настройке набором стиля?"), orbit.app.I18n.t("Стиль"),
+                orbit.app.I18n.t("Replace your fine settings changes with the style's set?"), orbit.app.I18n.t("Style"),
                 javax.swing.JOptionPane.YES_NO_OPTION) != javax.swing.JOptionPane.YES_OPTION) {
             styleShown();
             return;
@@ -382,81 +382,81 @@ final class BehemothSection implements Section {
 
     /** The plain explanations on hovering. */
     private void tips() {
-        breakConfig.setToolTipText(orbit.app.I18n.t("<html>Пока бегемот не скоро (до него 6 мин и больше, боя нет) — работать по этому конфигу,")
-                + orbit.app.I18n.t("<br>например инвоки на той же карте. За 4 мин до бегемота — назад, если бой не идёт, за 2 мин — назад")
-                + orbit.app.I18n.t(" в любом случае.<br>Время бегемота ещё неизвестно — просто ждать его. Пусто — не переключаться.</html>"));
-        trainAtLocator.setToolTipText(orbit.app.I18n.t("Пеленгатор показал бегемота, а у его точки уже больше игроков, чем в пороге выше,")
-                + orbit.app.I18n.t(" — пропустить карту, не подлетая"));
-        leaveSkipped.setToolTipText(orbit.app.I18n.t("Карта пропущена из-за толпы или смертей — бот сразу улетает и не тянется к точке")
-                + orbit.app.I18n.t(" пеленгатора на ней; снова в выборе за 3 мин до следующего бегемота"));
-        empThenIsh.setToolTipText(orbit.app.I18n.t("По нам начал стрелять игрок — сразу ЭМИ (сбивает их захват) и в ту же секунду стенка;")
-                + orbit.app.I18n.t(" без порогов HP. Нужна галочка «Навык, ЭМИ и стенку — только у бегемота»"));
-        abilityAtStart.setToolTipText(orbit.app.I18n.t("Призматический щит (Citadel+, Spectrum) включается, как только бот подлетел к бегемоту,")
-                + orbit.app.I18n.t(" и снова, как откатится"));
-        pushThrough.setToolTipText(orbit.app.I18n.t("На картах бегемота бот не уходит от игроков по пути, ЭМИ сбивает их захват,")
-                + orbit.app.I18n.t(" и он летит к месту появления дальше"));
-        empOnlyPlayers.setToolTipText(orbit.app.I18n.t("ЭМИ снимает только захват игроков: если стреляют одни NPC, он пропадёт зря"));
-        closeSeconds.setToolTipText(orbit.app.I18n.t("Столько секунд до появления — подлететь к месту появления как можно ближе, насколько")
-                + orbit.app.I18n.t(" позволяют игроки там, и ждать"));
-        dodgeEnemies.setToolTipText(orbit.app.I18n.t("Другие игроки ближе к точке ожидания, чем радиус «Обходить» (вкладка «Бегство»), — бот")
-                + orbit.app.I18n.t(" встаёт рядом, вне их радиуса; ушли — возвращается"));
-        dodgeMargin.setToolTipText(orbit.app.I18n.t("Отходя от игрока, вставать дальше края его круга на столько"));
-        learnSafeSpot.setToolTipText(orbit.app.I18n.t("Бот отмечает, где на картах бегемота видны другие игроки и где он погибал, и ждёт там,")
-                + orbit.app.I18n.t(" где их было меньше всего (1 500–3 000 от места появления). Пока отметок мало — как без галочки"));
-        prismaticAtStart.setToolTipText(orbit.app.I18n.t("Призматический щит — в первую же секунду боя с бегемотом, не дожидаясь стрельбы игроков"));
-        empAfterIsh.setToolTipText(orbit.app.I18n.t("Стенка держит ~3 с: ЭМИ не раньше стольких секунд после неё"));
-        closeMin.setToolTipText(orbit.app.I18n.t("Перед появлением не подлетать к месту появления ближе этого"));
-        closeKeep.setToolTipText(orbit.app.I18n.t("Перед появлением держаться от других игроков не ближе этого"));
-        respawnSec.setToolTipText(orbit.app.I18n.t("Бегемот появляется снова через столько секунд после прошлого появления (~915);")
-                + orbit.app.I18n.t(" 0 — по минутам выше или как бот узнал сам"));
-        powers.setToolTipText(orbit.app.I18n.t("Не тратить навык, ЭМИ и стенку ни на кого, кроме бегемота. У него по очереди: навык, когда")
-                + orbit.app.I18n.t(" стреляет столько игроков (или HP ниже порога щита); потом стенка ниже своего порога; потом ЭМИ ниже своего"));
-        followTrain.setToolTipText(orbit.app.I18n.t("3 и больше игроков за 30 с ушли в один портал — бегемот, похоже, там; бот летит следом,")
-                + orbit.app.I18n.t(" выждав 20 с"));
-        relearnTimers.setToolTipText(orbit.app.I18n.t("Столько минут не было ни одного бегемота — время забывается, и бот ждёт на каждой карте,")
-                + orbit.app.I18n.t(" пока бегемот не появится, пока не выучит все три"));
-        waitUnknown.setToolTipText(orbit.app.I18n.t("Бегемота на карте не видели — бот не облетает её за 2 мин, а ждёт, пока он появится")
-                + orbit.app.I18n.t(" (до 17 мин). Раньше улетает только к бегемоту с известным временем на другой карте"));
-        waitFirst.setToolTipText(orbit.app.I18n.t("Пока бот не видел ни одного бегемота, он ждёт на первой карте до времени появления и 2 мин")
-                + orbit.app.I18n.t(" запаса; дальше — по кругу, по времени"));
-        locatorList.setToolTipText(orbit.app.I18n.t("В пеленгаторе видны только NPC, которые есть на карте: бегемота нет — лететь дальше;")
-                + orbit.app.I18n.t(" есть — ждать его (до 3 мин)"));
-        waitInZone.setToolTipText(orbit.app.I18n.t("Ждать в зелёной зоне вкладки «Зоны» — у края карты, далеко от места появления; к бегемоту —")
-                + orbit.app.I18n.t(" по пеленгатору или по времени. Зоны нет — у точки ожидания"));
-        avoidTrainPaths.setToolTipText(orbit.app.I18n.t("Игроки летят кратчайшим путём от портала к месту появления; бот облетает эти полосы")
-                + orbit.app.I18n.t(" (ширина 2 000)"));
-        trainTimer.setToolTipText(orbit.app.I18n.t("3 и больше игроков 20 с стоят у места появления, бегемота не видно — значит, его убили:")
-                + orbit.app.I18n.t(" бот запоминает время, следующий — через время появления"));
-        waitForTrain.setToolTipText(orbit.app.I18n.t("Ожидание вышло, а к месту появления летят 3 и больше игроков — бегемот, похоже, скоро:")
-                + orbit.app.I18n.t(" ждать дальше, до 3 мин"));
-        awayFromPortals.setToolTipText(orbit.app.I18n.t("Точка на круге вокруг места появления, дальше всего от линий «портал → место появления»"));
-        freeSide.setToolTipText(orbit.app.I18n.t("У точки ожидания другие игроки — встать на круге вокруг места появления там, где до них")
-                + orbit.app.I18n.t(" дальше всего"));
-        avoidSpawn.setToolTipText(orbit.app.I18n.t("По пути к точке ожидания не пролетать ближе этого к месту появления"));
-        onTime.setToolTipText(orbit.app.I18n.t("Вылетать так, чтобы прилететь к появлению; время перелёта бот узнаёт сам"));
-        reward.setToolTipText(orbit.app.I18n.t("Пришло столько уридия рядом с бегемотом — убийство засчитано; 0 — не считать"));
-        cloakRefill.setToolTipText(orbit.app.I18n.t("Заряды маскировки кончились — когда до бегемота больше 4 мин, бот летит на свою x-8,")
-                + orbit.app.I18n.t(" ставит запасной процессор и возвращается"));
-        petLasersOff.setToolTipText(orbit.app.I18n.t("Стоят лазеры у питомца — в свободное время бот летит на свою x-8 и снимает их.")
-                + orbit.app.I18n.t(" Только когда питомец включён"));
-        cloakFormation.setToolTipText(orbit.app.I18n.t("Формация на время маскировки; не выбрана — как во вкладке «Общее»"));
-        beaconSeconds.setToolTipText(orbit.app.I18n.t("За столько секунд до появления — к месту появления, питомец ставит боевой маяк"));
-        trainRadius.setToolTipText(orbit.app.I18n.t("Другие игроки ближе этого к бегемоту считаются толпой у него"));
-        trainLimit.setToolTipText(orbit.app.I18n.t("Смотрит первые 1,5 с, как увидел бегемота: игроков больше — сразу другая карта. Начал бой —")
-                + orbit.app.I18n.t(" уже не уходит. До 10 игроков награда обычно приходит, при 13–15 — гибель без награды"));
-        deathsPerSpawn.setToolTipText(orbit.app.I18n.t("Погиб у бегемота столько раз — эту карту пропустить до следующего бегемота"));
-        blacklist.setToolTipText(orbit.app.I18n.t("Имена игроков через запятую — их бить всегда, когда видны"));
-        straight.setToolTipText(orbit.app.I18n.t("Включено в стиле «Смело». Выключено — отходить только от игроков другой компании, а напрямик")
-                + orbit.app.I18n.t(" лететь только когда уже летит к бегемоту"));
-        fightBoxesCrowd.setToolTipText(orbit.app.I18n.t("Коробки бегемота личные — их никто не заберёт; но у толпы вас могут сбить.")
-                + orbit.app.I18n.t(" Действует, когда включено «напрямик» в «Бое»"));
-        focus.setToolTipText(orbit.app.I18n.t("Сначала бегемот — игроков только пока его нет; сначала игроки — даже когда бегемот рядом"));
-        pvpAmmo.setToolTipText(orbit.app.I18n.t("Патроны по игрокам; не выбраны — те, что стоят в игре"));
-        leader.setToolTipText(orbit.app.I18n.t("Имя или номер лидера в группе; пусто — лидер группы"));
-        followDistance.setToolTipText(orbit.app.I18n.t("Держаться не дальше этого от лидера"));
-        linkBelow.setToolTipText(orbit.app.I18n.t("HP Link (галочка в строке бегемота) — пока HP корабля ниже этого; 0 % — всегда"));
-        changeMap.setToolTipText(orbit.app.I18n.t("Сколько ждать на карте после прилёта (или после времени появления), потом — другая карта"));
-        respawn.setToolTipText(orbit.app.I18n.t("Через сколько минут бегемот появляется снова; 0 — бот узнаёт сам (до этого 15 мин)"));
+        breakConfig.setToolTipText(orbit.app.I18n.t("<html>While the Behemoth is far off (6 min or more to it, no fight) — work on this config,")
+                + orbit.app.I18n.t("<br>e.g. Invokes on the same map. 4 min before the Behemoth — back if no fight is on, 2 min before — back")
+                + orbit.app.I18n.t(" in any case.<br>The Behemoth's time is not known yet — just wait for it. Empty — don't switch.</html>"));
+        trainAtLocator.setToolTipText(orbit.app.I18n.t("The locator showed the Behemoth, but its spot already has more players than the threshold above,")
+                + orbit.app.I18n.t(" — skip the map without flying up"));
+        leaveSkipped.setToolTipText(orbit.app.I18n.t("Map skipped because of a crowd or deaths — the bot leaves at once and does not head for the point")
+                + orbit.app.I18n.t(" of the locator on it; back in the choice 3 min before the next Behemoth"));
+        empThenIsh.setToolTipText(orbit.app.I18n.t("A player started shooting at us — EMP right away (breaks their lock) and the ISH wall the same second;")
+                + orbit.app.I18n.t(" without HP thresholds. Needs the checkbox «Skill, EMP and wall — only at the Behemoth»"));
+        abilityAtStart.setToolTipText(orbit.app.I18n.t("Prismatic shield (Citadel+, Spectrum) turns on as soon as the bot reaches the Behemoth,")
+                + orbit.app.I18n.t(" and again, once it recharges"));
+        pushThrough.setToolTipText(orbit.app.I18n.t("On Behemoth maps the bot does not run from players on the way, EMP breaks their lock,")
+                + orbit.app.I18n.t(" and it flies on to the spawn point"));
+        empOnlyPlayers.setToolTipText(orbit.app.I18n.t("EMP only breaks players' lock: if only NPCs are shooting, it is wasted"));
+        closeSeconds.setToolTipText(orbit.app.I18n.t("This many seconds before spawn — fly as close to the spawn point as")
+                + orbit.app.I18n.t(" the players there allow, and wait"));
+        dodgeEnemies.setToolTipText(orbit.app.I18n.t("Other players closer to the waiting point than the «Avoid» radius («Flee» tab): the bot")
+                + orbit.app.I18n.t(" stays nearby, outside their radius; once they leave — comes back"));
+        dodgeMargin.setToolTipText(orbit.app.I18n.t("When backing away from a player, stay this far beyond the edge of his circle"));
+        learnSafeSpot.setToolTipText(orbit.app.I18n.t("The bot marks where other players are seen on the Behemoth maps and where it died, and waits where")
+                + orbit.app.I18n.t(" where there were the fewest of them (1 500–3 000 from the spawn point). While there are few marks — as without the checkbox"));
+        prismaticAtStart.setToolTipText(orbit.app.I18n.t("Prismatic shield — in the very first second of the Behemoth fight, without waiting for players to shoot"));
+        empAfterIsh.setToolTipText(orbit.app.I18n.t("The wall lasts ~3 s: EMP no earlier than this many seconds after it"));
+        closeMin.setToolTipText(orbit.app.I18n.t("Before spawn, don't approach the spawn point closer than this"));
+        closeKeep.setToolTipText(orbit.app.I18n.t("Before spawn, keep no closer than this to other players"));
+        respawnSec.setToolTipText(orbit.app.I18n.t("The Behemoth spawns again this many seconds after its previous spawn (~915);")
+                + orbit.app.I18n.t(" 0 — by the minutes above or as the bot learned itself"));
+        powers.setToolTipText(orbit.app.I18n.t("Do not spend the skill, EMP and ISH wall on anyone but the Behemoth. On it in turn: the skill when")
+                + orbit.app.I18n.t(" this many players are shooting (or HP below the shield threshold); then the wall below its threshold; then EMP below its"));
+        followTrain.setToolTipText(orbit.app.I18n.t("3 or more players went into one portal within 30 s — the Behemoth is probably there; the bot follows,")
+                + orbit.app.I18n.t(" after waiting 20 s"));
+        relearnTimers.setToolTipText(orbit.app.I18n.t("No Behemoth for this many minutes — the time is forgotten and the bot waits on each map,")
+                + orbit.app.I18n.t(" until the Behemoth appears, until it learns all three"));
+        waitUnknown.setToolTipText(orbit.app.I18n.t("No Behemoth seen on the map: the bot does not sweep it in 2 min but waits for it to spawn")
+                + orbit.app.I18n.t(" (up to 17 min). Before that it leaves only for a Behemoth with a known time on another map"));
+        waitFirst.setToolTipText(orbit.app.I18n.t("Until the bot has seen any Behemoth, it waits on the first map until spawn time plus 2 min")
+                + orbit.app.I18n.t(" of stock; then in a circle, by time"));
+        locatorList.setToolTipText(orbit.app.I18n.t("The locator shows only NPCs present on the map: no Behemoth, fly on;")
+                + orbit.app.I18n.t(" present — wait for it (up to 3 min)"));
+        waitInZone.setToolTipText(orbit.app.I18n.t("Wait in the green zone of the «Zones» tab, at the map edge, far from the spawn point; to the Behemoth:")
+                + orbit.app.I18n.t(" by the locator or by time. No zone — at the waiting point"));
+        avoidTrainPaths.setToolTipText(orbit.app.I18n.t("Players fly the shortest way from the portal to the spawn point; the bot flies around these lanes")
+                + orbit.app.I18n.t(" (width 2 000)"));
+        trainTimer.setToolTipText(orbit.app.I18n.t("3 or more players stand at the spawn point for 20 s, no Behemoth in sight — so it was killed:")
+                + orbit.app.I18n.t(" the bot remembers the time, the next one — after the spawn time"));
+        waitForTrain.setToolTipText(orbit.app.I18n.t("The wait is over and 3 or more players are flying to the spawn point — the Behemoth seems near:")
+                + orbit.app.I18n.t(" wait longer, up to 3 min"));
+        awayFromPortals.setToolTipText(orbit.app.I18n.t("A point on the circle around the spawn point, farthest from the «portal → spawn point» lines"));
+        freeSide.setToolTipText(orbit.app.I18n.t("Other players at the waiting point — stand on the circle around the spawn point where the distance to them")
+                + orbit.app.I18n.t(" farthest"));
+        avoidSpawn.setToolTipText(orbit.app.I18n.t("On the way to the waiting spot, don't pass closer than this to the spawn point"));
+        onTime.setToolTipText(orbit.app.I18n.t("Leave so as to arrive by the spawn; the bot learns the flight time itself"));
+        reward.setToolTipText(orbit.app.I18n.t("This much uridium came in near the Behemoth — kill counted; 0 — don't count"));
+        cloakRefill.setToolTipText(orbit.app.I18n.t("Cloak charges are out — when the Behemoth is more than 4 min away, the bot flies to its x-8,")
+                + orbit.app.I18n.t(" puts in a spare processor and comes back"));
+        petLasersOff.setToolTipText(orbit.app.I18n.t("The pet has lasers — in free time the bot flies to its x-8 and removes them.")
+                + orbit.app.I18n.t(" Only when the pet is on"));
+        cloakFormation.setToolTipText(orbit.app.I18n.t("Formation while cloaked; not chosen — as on the «General» tab"));
+        beaconSeconds.setToolTipText(orbit.app.I18n.t("This many seconds before the spawn — go to the spawn point, the pet sets a combat beacon"));
+        trainRadius.setToolTipText(orbit.app.I18n.t("Other players closer than this to the Behemoth count as a crowd at it"));
+        trainLimit.setToolTipText(orbit.app.I18n.t("Watches the first 1.5 s after seeing the Behemoth: more players — another map at once. Started fighting —")
+                + orbit.app.I18n.t(" no longer leaves. Up to 10 players the reward usually comes, at 13–15 — death without a reward"));
+        deathsPerSpawn.setToolTipText(orbit.app.I18n.t("Died at the Behemoth this many times — skip this map until the next Behemoth"));
+        blacklist.setToolTipText(orbit.app.I18n.t("Player names, comma-separated — always attack them when visible"));
+        straight.setToolTipText(orbit.app.I18n.t("On in the «Bold» style. Off: back away only from players of another company, and straight")
+                + orbit.app.I18n.t(" fly only when already flying to the Behemoth"));
+        fightBoxesCrowd.setToolTipText(orbit.app.I18n.t("Behemoth boxes are personal — nobody will take them; but near a crowd you may get shot down.")
+                + orbit.app.I18n.t(" Works when «direct» is on in «Combat»"));
+        focus.setToolTipText(orbit.app.I18n.t("Behemoth first — players only while it is absent; players first — even when the Behemoth is near"));
+        pvpAmmo.setToolTipText(orbit.app.I18n.t("Ammo against players; if none chosen — whatever is set in the game"));
+        leader.setToolTipText(orbit.app.I18n.t("Name or number of the leader in the group; empty — the group leader"));
+        followDistance.setToolTipText(orbit.app.I18n.t("Stay no farther than this from the leader"));
+        linkBelow.setToolTipText(orbit.app.I18n.t("HP Link (checkbox in the Behemoth row) — while ship HP is below this; 0 % — always"));
+        changeMap.setToolTipText(orbit.app.I18n.t("How long to wait on the map after arrival (or after the spawn time), then another map"));
+        respawn.setToolTipText(orbit.app.I18n.t("Minutes until the Behemoth respawns; 0 — the bot learns it itself (15 min until then)"));
     }
 
     private void sync() {
@@ -502,7 +502,7 @@ final class BehemothSection implements Section {
 
     @Override
     public String title() {
-        return orbit.app.I18n.t("Бегемот");
+        return orbit.app.I18n.t("Behemoth");
     }
 
     @Override
@@ -635,7 +635,7 @@ final class BehemothSection implements Section {
             }
         }
         if (list.isEmpty()) {
-            throw new IllegalArgumentException(orbit.app.I18n.t("Бегемот: выберите хотя бы одну карту"));
+            throw new IllegalArgumentException(orbit.app.I18n.t("Behemoth: choose at least one map"));
         }
         m.put("changeMapSeconds", Form.intOf(changeMap));
         m.put("respawnMinutes", Form.intOf(respawn));

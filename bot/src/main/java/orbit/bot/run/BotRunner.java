@@ -131,7 +131,7 @@ public final class BotRunner {
     }
     private BotConfig.Module moduleKind;
     private State state = State.STARTING;
-    private String status = "Вход в игру";
+    private String status = "Logging in";
     private String stopReason;
     private int travelTarget;
     /** Where the ship last stood still from, and since when (the idle nudge). */
@@ -272,9 +272,9 @@ public final class BotRunner {
             module.useRefresh(refresh);
         }
         if (module == null) {
-            log.error("Модуль {} пока не поддерживается", moduleKind);
+            log.error("Module {} not supported yet", moduleKind);
         } else {
-            log.info("Модуль: {}", moduleKind);
+            log.info("Module: {}", moduleKind);
         }
     }
 
@@ -376,12 +376,12 @@ public final class BotRunner {
         int minutes = ctx.config().get().safety().honorBreakMinutes();
         String lost = String.format("%,.0f", lostGained).replace(',', ' ');
         if (minutes <= 0) {
-            log.warn("Минус {} чести — перерыв за это выключен, продолжаю", lost);
+            log.warn("Minus {} honor — break for it is off, continuing", lost);
             return;
         }
-        log.warn("Минус {} чести за убийство — выхожу из игры, перерыв {} мин", lost, minutes);
+        log.warn("Minus {} honor for a kill — leaving the game, break {} min", lost, minutes);
         honorBreak = minutes;
-        stop("минус честь, перерыв " + minutes + " мин");
+        stop("honor loss, break " + minutes + " min");
     }
 
     /** Paused: the module rests, the ship does only what it is ordered on the map; any thread. */
@@ -442,7 +442,7 @@ public final class BotRunner {
         if (stopAskedAt == 0) {
             stopAskedAt = stopWhenFreeSince;
         }
-        log.info("Остановка: {} — сначала заканчиваю бой", reason);
+        log.info("Stop: {} — finishing the fight first", reason);
     }
 
     /**
@@ -494,7 +494,7 @@ public final class BotRunner {
         if (stopAskedAt == 0) {
             stopAskedAt = ctx.now();
         }
-        log.info("Остановка: {}", reason);
+        log.info("Stop: {}", reason);
         if (module != null) {
             module.pause();
         }
@@ -503,7 +503,7 @@ public final class BotRunner {
         logoutAt = 0;
     }
 
-    /** The ammunition spent, from the item bar's counts (the Totals window's «Расход»). */
+    /** The ammunition spent, from the item bar's counts (the Totals window's «Spent»). */
     private void countAmmo(WorldSnapshot w) {
         if (w.items().isEmpty()) {
             return;
@@ -520,24 +520,24 @@ public final class BotRunner {
         WorldSnapshot w = ctx.world().get();
         WorldSnapshot.Hero h = w.hero();
         if (h.id() == 0 && w.death() == null) {
-            show("Вход в игру");
+            show("Logging in");
             return;
         }
         if (linkLost.getAsBoolean()) {
             if (!offline) {
                 offline = true;
-                log.warn("Связь с игрой потеряна — ничего не делаю, пока не переподключусь");
+                log.warn("Game connection lost — doing nothing until reconnected");
                 if (module != null) {
                     module.pause();
                 }
                 ctx.nav().stop();
             }
-            show("Нет связи, переподключаюсь");
+            show("No connection, reconnecting");
             return;
         }
         if (offline) {
             offline = false;
-            log.info("Связь восстановлена — продолжаю");
+            log.info("Connection restored — continuing");
         }
         countAmmo(w);
         // the game's box check: drop everything and pick the boxes it asks for, as a player does with the client
@@ -545,7 +545,7 @@ public final class BotRunner {
         if (w.boxCheck() != null) {
             if (!inBoxCheck) {
                 inBoxCheck = true;
-                log.warn("Проверка с ящиками: все действия брошены, собираю ящики");
+                log.warn("Box check: all actions dropped, collecting boxes");
                 if (module != null) {
                     module.pause();
                 }
@@ -560,7 +560,7 @@ public final class BotRunner {
         }
         if (inBoxCheck) {
             inBoxCheck = false;
-            log.info("Проверки больше нет — продолжаю");
+            log.info("Check is gone — continuing");
         }
         offenders.observe(w);
         watchHonor(w);
@@ -568,11 +568,11 @@ public final class BotRunner {
             int want = module.hangarOnDeath(activeHangar, w);
             if (want != 0 && want != activeHangar) {
                 // destroyed with the cargo aboard: the other ship instead of a revive (DmPlugin «sellOnDie»)
-                log.info("Корабль уничтожен — меняю корабль (ангар {}) вместо возрождения", want);
+                log.info("Ship destroyed — changing ship (hangar {}) instead of revive", want);
                 hangarRequest = want;
-                stopReason = "смена корабля";
+                stopReason = "ship change";
                 state = State.STOPPED;
-                show("Смена корабля");
+                show("Ship change");
                 return;
             }
         }
@@ -591,7 +591,7 @@ public final class BotRunner {
             if (state != State.STOPPING) {
                 state = State.DEAD;
             }
-            show(w.death() != null ? "Уничтожен" : "Возрождение");
+            show(w.death() != null ? "Destroyed" : "Revive");
             return;
         }
         if (stopWhenFree != null && state != State.STOPPING && (fightOver(w) || ctx.now() - stopWhenFreeSince > FREE_WAIT_NS)) {
@@ -625,7 +625,7 @@ public final class BotRunner {
         }
         if (state == State.STOPPING) {
             if (pending.getAndSet(null) != null) {
-                log.info("Выхожу из игры — приказ с карты не выполняю");
+                log.info("Logging out — not following the map order");
             }
             if (!stopping(w) && module != null) {
                 // in a gate with no home portal in sight: the stage is played on till it shows (no logging out there);
@@ -646,11 +646,11 @@ public final class BotRunner {
             int to = shipWanted;
             shipWanted = 0;
             if (to != activeHangar) {
-                log.info("Пересаживаюсь на другой корабль: ангар {} → {} (на паузе: выход на месте, смена на сайте, вход)",
+                log.info("Switching to another ship: hangar {} → {} (paused: log out in place, switch on the site, log in)",
                         activeHangar, to);
                 hangarRequest = to;
                 logoutHere = true;
-                stop("смена корабля");
+                stop("ship change");
                 return;
             }
         }
@@ -662,15 +662,15 @@ public final class BotRunner {
         boolean rush = module != null && (module.rushing() || rushInSight(w));
         if (rush != rushTold) {
             rushTold = rush;
-            log.info(rush ? "Напролом: без ремонта, бегства и обхода врагов, пока цель жива"
-                    : "Напролом окончен: ремонт, бегство и обход врагов снова как в конфиге");
+            log.info(rush ? "Breakthrough: no repair, fleeing or avoiding enemies while the target is alive"
+                    : "Breakthrough over: repair, fleeing and avoiding enemies as in the config again");
         }
         if (!rush && flee.tick()) {
             if (module != null) {
                 module.pause();
             }
             state = State.FLEEING;
-            show("Бегу от " + flee.threat());
+            show("Fleeing from " + flee.threat());
             return;
         }
         // the repair before keeping off others: getting away from an NPC must not stop the trip to the portal (live
@@ -682,7 +682,7 @@ public final class BotRunner {
                 module.pause();
             }
             state = State.REPAIRING;
-            show("Ремонт, HP " + Safety.pct(h.health().hpPercent()) + "%");
+            show("Repair, HP " + Safety.pct(h.health().hpPercent()) + "%");
             return;
         }
         if (offenders.active() && !rush) {
@@ -701,13 +701,13 @@ public final class BotRunner {
                 }
                 avoiding = true;
                 state = State.WORKING;
-                show("Ухожу от " + who);
+                show("Moving away from " + who);
                 return;
             }
             avoiding = false;
         }
         if (module == null) {
-            fail("модуль " + moduleKind + " не поддерживается");
+            fail("module " + moduleKind + " is not supported");
             return;
         }
         // the service visit (modules.enrich.visit): at a calm moment onto the service ship — the Skylab's ore and the
@@ -718,11 +718,11 @@ public final class BotRunner {
         boolean ownShipChanges = moduleKind == orbit.config.BotConfig.Module.PALLADIUM && ctx.ships().palladiumCollect() > 0;
         ServiceVisit.Step visit = service.tick(activeHangar, calm, !ownShipChanges);
         if (visit.switchTo() != 0 && activeHangar != 0 && visit.switchTo() != activeHangar && hangarRequest == 0) {
-            log.info("Меняю корабль: ангар {} → {} (обслуживание: Скайлаб и обогащение)", activeHangar, visit.switchTo());
+            log.info("Changing ship: hangar {} → {} (service: Skylab and enrichment)", activeHangar, visit.switchTo());
             hangarRequest = visit.switchTo();
             logoutHere = false;
             module.pause();
-            stop("смена корабля (обслуживание)");
+            stop("ship change (service)");
             return;
         }
         if (visit.busy()) {
@@ -732,30 +732,30 @@ public final class BotRunner {
             show(visit.status());
             return;
         }
-        // the account's start ship (account settings «Запускать на»): once, as soon as the site's active ship is known;
+        // the account's start ship (account settings «Run on»): once, as soon as the site's active ship is known;
         // the two-ship palladium's collect ship rules over it there (user's choice)
         int startShip = ctx.ships().startShip();
         if (!startChecked && startShip != 0 && activeHangar != 0 && hangarRequest == 0 && !ownShipChanges
                 && service.phase() == ServiceVisit.Phase.IDLE) {
             startChecked = true;
             if (startShip != activeHangar) {
-                log.info("Меняю корабль: ангар {} → {} (корабль запуска из настроек аккаунта)", activeHangar, startShip);
+                log.info("Changing ship: hangar {} → {} (launch ship from the account settings)", activeHangar, startShip);
                 hangarRequest = startShip;
                 logoutHere = true; // just logged in: out where it stands
                 module.pause();
-                stop("смена корабля (корабль запуска)");
+                stop("ship change (start ship)");
                 return;
             }
         }
         if (refitWanted && hangarRequest == 0 && !module.busy() && service.phase() == ServiceVisit.Phase.IDLE
                 && activeHangar != 0 && plainMap(w)) {
             refitWanted = false;
-            log.info("Перезахожу, чтобы поставить снаряжение (вне игры): выход, раскладка, вход");
+            log.info("Relogging to set equipment (offline): logout, layout, login");
             hangarRequest = activeHangar; // the app's ship change on the same ship: the fitting between, no switch
             // out by the usual way (to a portal or the base, the fight first) — not where it stands: NPCs hitting the ship
             // broke the logout again and again (live 2026-11-25, 1-4)
             logoutHere = false;
-            stop("перезаход ради снаряжения");
+            stop("relogging for equipment");
             return;
         }
         if (shipWanted != 0 && hangarRequest == 0 && !module.busy() && service.phase() == ServiceVisit.Phase.IDLE
@@ -763,10 +763,10 @@ public final class BotRunner {
             int to = shipWanted;
             shipWanted = 0;
             if (to != activeHangar) {
-                log.info("Пересаживаюсь на другой корабль: ангар {} → {} (выход из игры, смена на сайте, вход)", activeHangar, to);
+                log.info("Switching to another ship: hangar {} → {} (log out, switch on the site, log in)", activeHangar, to);
                 hangarRequest = to;
                 logoutHere = false; // the usual way out (portal or base), as above
-                stop("смена корабля");
+                stop("ship change");
                 return;
             }
         }
@@ -777,16 +777,16 @@ public final class BotRunner {
             if (!ownShipChanges || wantHangar == ctx.ships().palladiumCollect()) {
                 wantHangar = service.divert(activeHangar, wantHangar);
             }
-            log.info("Меняю корабль: ангар {} → {} (выход из игры, смена на сайте, вход)", activeHangar, wantHangar);
+            log.info("Changing ship: hangar {} → {} (log out, switch on the site, log in)", activeHangar, wantHangar);
             hangarRequest = wantHangar;
             logoutHere = !module.hangarAtPortal();
-            stop("смена корабля");
+            stop("ship change");
             return;
         }
         if (cargo.tick(module.busy(), module.cargoPlan(ctx.config().get()))) {
             module.pause();
             state = State.TRAVELLING;
-            show("Трюм полон — продаю руду");
+            show("Hold full — selling ore");
             return;
         }
         if (cloak.tick(module.busy(), module.freeFor(CloakCare.WINDOW_MS), module.cloakPlan(), module.petLasersOff())) {
@@ -798,7 +798,7 @@ public final class BotRunner {
         if (station.tick(module.busy(), module.freeFor(StationTrip.WINDOW_MS))) {
             module.pause();
             state = State.TRAVELLING;
-            show("К станции базы");
+            show("To the base station");
             return;
         }
         int map = module.workingMap();
@@ -839,7 +839,7 @@ public final class BotRunner {
             x = Math.max(100, Math.min(m.width() - 100, x));
             y = Math.max(100, Math.min(m.height() - 100, y));
         }
-        log.info("Стою на месте {} мин — чуть сдвигаюсь, чтобы сервер не выкинул за бездействие",
+        log.info("Standing still {} min — moving a bit so the server doesn't kick for idling",
                 (now - stillSince) / 60_000_000_000L);
         ctx.nav().moveTo(x, y, true);
         ctx.nav().tick();
@@ -869,7 +869,7 @@ public final class BotRunner {
                 return null;
             }
             var p = route.getFirst();
-            return new SafePlaces.Place(p.x(), p.y(), "портал на " + p.toName(), p, true);
+            return new SafePlaces.Place(p.x(), p.y(), "portal to " + p.toName(), p, true);
         } catch (RuntimeException e) {
             return null;
         }
@@ -903,10 +903,10 @@ public final class BotRunner {
             holdUntil = 0;
             travelTarget = 0;
             if (o.kind() == Order.Kind.MOVE) {
-                log.info("По клику: лечу в {}/{}", (int) o.x() / 100, (int) o.y() / 100);
+                log.info("By click: flying to {}/{}", (int) o.x() / 100, (int) o.y() / 100);
                 ctx.nav().moveTo(o.x(), o.y(), true);
             } else {
-                log.info("По клику: прыгаю на {}", ctx.maps().info(o.map()).name());
+                log.info("By click: jumping to {}", ctx.maps().info(o.map()).name());
                 ctx.traveler().travel(o.map(), Double.NaN, Double.NaN);
             }
         }
@@ -920,12 +920,12 @@ public final class BotRunner {
                 Traveler.State ts = ctx.traveler().state();
                 if (ts == Traveler.State.FAILED && holdUntil == 0) {
                     // once: the hold after it ticks here ten times a second (live 2026-12-02, ste1: hundreds of lines)
-                    log.warn("По клику: прыжок не вышел — {}", ctx.traveler().failure());
+                    log.warn("By click: jump failed — {}", ctx.traveler().failure());
                 }
                 done = ts != Traveler.State.TRAVELLING;
             }
             if (!done && now - orderAt > ORDER_LIMIT_MS * 1_000_000) {
-                log.warn("По клику: не выполнено за {} мин — бросаю", ORDER_LIMIT_MS / 60_000);
+                log.warn("By click: not done in {} min — giving up", ORDER_LIMIT_MS / 60_000);
                 ctx.nav().stop();
                 done = true;
             }
@@ -933,8 +933,8 @@ public final class BotRunner {
                 ctx.ship().want(ctx.config().get().general().travel());
                 state = State.MANUAL;
                 show(current.kind() == Order.Kind.MOVE
-                        ? "По клику: лечу в " + (int) current.x() / 100 + "/" + (int) current.y() / 100
-                        : "По клику: прыжок на " + ctx.maps().info(current.map()).name());
+                        ? "By click: flying to " + (int) current.x() / 100 + "/" + (int) current.y() / 100
+                        : "By click: jump to " + ctx.maps().info(current.map()).name());
                 return true;
             }
             if (holdUntil == 0) {
@@ -942,7 +942,7 @@ public final class BotRunner {
             }
             if (paused || now < holdUntil) {
                 state = paused ? State.PAUSED : State.MANUAL;
-                show(paused ? "Пауза" : "По клику: на месте");
+                show(paused ? "Pause" : "By click: arrived");
                 return true;
             }
             current = null;
@@ -951,17 +951,17 @@ public final class BotRunner {
         if (paused) {
             if (!pauseShown) {
                 pauseShown = true;
-                log.info("Пауза: бот ждёт, корабль летает только по кликам на карте");
+                log.info("Pause: the bot waits, the ship flies only by clicks on the map");
                 // the module's plan is kept (the behaviour before the pause resumes right after it)
                 ctx.nav().halt(); // stop where it is: it would fly on to the module's last click
             }
             state = State.PAUSED;
-            show("Пауза");
+            show("Pause");
             return true;
         }
         if (pauseShown) {
             pauseShown = false;
-            log.info("Пауза снята — продолжаю, как было до паузы");
+            log.info("Pause lifted — continuing as before the pause");
             if (module != null) {
                 module.resumed();
             }
@@ -1030,7 +1030,7 @@ public final class BotRunner {
                     ctx.ship().want(ctx.config().get().general().travel());
                     ctx.nav().tick();
                     state = State.TRAVELLING;
-                    show("К порталу для прыжка CPU на " + ctx.maps().info(map).name());
+                    show("To the portal for the CPU jump to " + ctx.maps().info(map).name());
                     return;
                 }
             }
@@ -1039,7 +1039,7 @@ public final class BotRunner {
                 module.pause();
                 ctx.nav().stop();
                 state = State.TRAVELLING;
-                show("Прыжок CPU на " + ctx.maps().info(map).name());
+                show("CPU jump to " + ctx.maps().info(map).name());
                 return;
             }
             if (r == orbit.bot.nav.CpuJumper.Result.DONE) {
@@ -1053,23 +1053,23 @@ public final class BotRunner {
                 if (module instanceof orbit.bot.mod.QuestModule && (orbit.bot.nav.Traveler.closed(map, hero.level())
                         || orbit.bot.nav.Traveler.blocked(ctx.maps(), hero.mapId(), map, hero.factionId(), hero.level()))) {
                     // a quest's map closed to this level: the quests choose other work, the bot goes on (2026-11-25)
-                    log.warn("Квесты: {} закрыта для уровня {} — беру другую работу", ctx.maps().info(map).name(), hero.level());
+                    log.warn("Quests: {} closed for level {} — taking another job", ctx.maps().info(map).name(), hero.level());
                     travelTarget = 0;
                     return;
                 }
-                fail("нет пути на " + ctx.maps().info(map).name());
+                fail("no route to " + ctx.maps().info(map).name());
                 return;
             }
             module.pause();
             travelTarget = map;
-            log.info("Лечу на рабочую карту {}", ctx.maps().info(map).name());
+            log.info("Flying to the work map {}", ctx.maps().info(map).name());
             t.travel(map, Double.NaN, Double.NaN);
         }
         state = State.TRAVELLING;
         ctx.ship().want(ctx.config().get().general().travel());
         module.travelling();
         t.tick();
-        show("Лечу на " + ctx.maps().info(map).name());
+        show("Flying to " + ctx.maps().info(map).name());
     }
 
     /**
@@ -1170,8 +1170,8 @@ public final class BotRunner {
         long now = ctx.now();
         if (loggedOut.getAsBoolean()) {
             state = State.STOPPED;
-            show("Вышел: " + stopReason);
-            log.info("Вышел из игры");
+            show("Logged out: " + stopReason);
+            log.info("Logged out of the game");
             return true;
         }
         // straight to the portal and out: the hull is not repaired first, no escape jump on the way
@@ -1191,9 +1191,9 @@ public final class BotRunner {
                         ctx.nav().moveTo(out.x(), out.y(), true);
                     }
                     ctx.nav().tick();
-                    show("К порталу на " + out.portal().toName() + " — выйду там");
+                    show("To the portal to " + out.portal().toName() + " — will log out there");
                 } else if (w.jumpingTo() == 0 && now - stopJumpAt > 15_000_000_000L) {
-                    log.info("Выхожу из игры с BL-карты — сначала прыгаю на {}", out.portal().toName());
+                    log.info("Logging out from a BL map — first jumping to {}", out.portal().toName());
                     ctx.nav().stop();
                     ctx.actions().jump();
                     stopJumpAt = now;
@@ -1217,23 +1217,23 @@ public final class BotRunner {
                     }
                     ctx.nav().tick();
                 } else if (w.jumpingTo() == 0 && now - stopJumpAt > 10_000_000_000L) {
-                    log.info("Выхожу из игры во вратах — сначала прыгаю домой на x-1, выйду там");
+                    log.info("Logging out in the gates — first jumping home to x-1, will log out there");
                     ctx.nav().stop();
                     ctx.actions().jump();
                     stopJumpAt = now;
                 }
-                show("Во вратах: к порталу домой — выйду на x-1");
+                show("In the gates: to the home portal — will come out on x-1");
                 logoutAt = 0;
                 return true;
             }
             if (w.jumpingTo() != 0 || now - stopJumpAt < 15_000_000_000L) {
-                show("Во вратах: прыгаю домой — выйду на x-1");
+                show("In the gates: jumping home — will come out on x-1");
                 logoutAt = 0;
                 return true; // the jump home under way: the old map's portals are gone already
             }
             if (!noHomeTold) {
                 noHomeTold = true;
-                log.info("Во вратах портала домой не видно (выйти здесь нельзя) — довожу этап, выйду через него");
+                log.info("No home portal in sight in the gates (cannot log out here) — finishing the stage, will leave through it");
             }
             logoutAt = 0;
             return false;
@@ -1250,19 +1250,19 @@ public final class BotRunner {
             logoutPresses = 0;
             logoutHpStart = -1;
             if (flee.tick()) {
-                show("Выход из игры: бегу от " + flee.threat());
+                show("Logging out: fleeing from " + flee.threat());
                 return true;
             }
             SafePlaces.Place place = SafePlaces.nearest(w, ctx.maps(), ctx.stats().closedPortals,
                     ctx.config().get().safety().oneWayJumps());
             if (place != null && place.portal() != null && place.jumpable() && place.distance(h) <= place.reach()) {
                 if (w.jumpingTo() == 0 && now - stopJumpAt > 10_000_000_000L) {
-                    log.warn("Выхожу из игры, но по мне стреляет игрок — прыгаю на {}, выйду там", place.portal().toName());
+                    log.warn("Logging out, but a player is shooting at me — jumping to {}, will leave there", place.portal().toName());
                     ctx.nav().stop();
                     ctx.actions().jump();
                     stopJumpAt = now;
                 }
-                show("Выход из игры: по мне стреляет игрок — прыгаю");
+                show("Logging out: a player is shooting me — jumping");
                 return true;
             }
             if (place != null && place.portal() != null) {
@@ -1270,10 +1270,10 @@ public final class BotRunner {
                     ctx.nav().moveTo(place.x(), place.y(), true);
                 }
                 ctx.nav().tick();
-                show("Выход из игры: по мне стреляет игрок — к порталу на " + place.portal().toName());
+                show("Logging out: a player is shooting me — to the portal to " + place.portal().toName());
                 return true;
             }
-            show("Выход из игры: по мне стреляет игрок — жду, пока перестанут");
+            show("Logging out: a player is shooting me — waiting until they stop");
             return true;
         }
         int[] p = logoutHere || inGate ? null : logoutPortal(w);
@@ -1283,7 +1283,7 @@ public final class BotRunner {
             }
             ctx.nav().tick();
             logoutAt = 0;
-            show("К порталу или базе для выхода");
+            show("To a portal or base to log out");
             return true;
         }
         ctx.nav().stop();
@@ -1296,7 +1296,7 @@ public final class BotRunner {
                     ctx.config().get().safety().oneWayJumps());
             if (now - firedAtSince > FIRED_AT_JUMP_NS && place != null && place.portal() != null && place.jumpable()
                     && place.distance(h) <= place.reach() && w.jumpingTo() == 0 && now - stopJumpAt > 15_000_000_000L) {
-                log.warn("Выхожу из игры, но меня бьют у портала — прыгаю на {}, выйду там", place.portal().toName());
+                log.warn("Logging out, but I'm being hit at the portal — jumping to {}, will leave there", place.portal().toName());
                 ctx.actions().jump();
                 stopJumpAt = now;
                 firedAtSince = 0;
@@ -1307,7 +1307,7 @@ public final class BotRunner {
             // II pack, 82 % → 0 in 17 s) — back to the fight, out once nobody shoots, as long as the wait allows
             if (now - firedAtSince > FIRED_AT_JUMP_NS && module != null && hangarRequest == 0
                     && now - stopAskedAt < FREE_WAIT_NS) {
-                log.warn("Выхожу из игры, но меня бьют — сначала отбиваюсь");
+                log.warn("Logging out, but I'm being hit — fighting back first");
                 String reason = stopReason;
                 state = State.WORKING;
                 firedAtSince = 0;
@@ -1333,9 +1333,9 @@ public final class BotRunner {
             boolean npc = underNpcFire(w);
             if (logoutPresses >= LOGOUT_TRIES && (!npc || unharmed(h))) {
                 state = State.STOPPED;
-                show("Вышел: " + stopReason);
-                log.warn("Выход из игры не проходит ({} раз подряд{}) — закрываю соединение", logoutPresses,
-                        npc ? "; бьёт NPC, но корпус цел" : "");
+                show("Logged out: " + stopReason);
+                log.warn("Logout does not go through ({} times in a row{}) — wrong cargo here, trying another map", logoutPresses,
+                        npc ? "; NPC is hitting, but the hull is intact" : "");
                 return true;
             }
             if (logoutPresses == 0) {
@@ -1344,12 +1344,12 @@ public final class BotRunner {
             logoutPresses++;
             // the game's countdown: 20 s, 5 s with premium
             logoutSeconds = h.premium() ? 5 : 20;
-            log.info("Выход из игры ({} с)", logoutSeconds);
+            log.info("Logging out of the game ({} s)", logoutSeconds);
             ctx.actions().logout();
             logoutPressedAt = now;
         }
         long gone = (now - logoutPressedAt) / 1_000_000_000L;
-        show(gone <= logoutSeconds + 10 ? "Выход из игры через " + Math.max(0, logoutSeconds - gone) + " с" : "Выход из игры");
+        show(gone <= logoutSeconds + 10 ? "Logging out in " + Math.max(0, logoutSeconds - gone) + " s" : "Logging out");
         return true;
     }
 
@@ -1370,11 +1370,11 @@ public final class BotRunner {
     }
 
     private void fail(String why) {
-        log.error("Бот остановлен: {}", why);
+        log.error("Bot stopped: {}", why);
         state = State.FAILED;
         stopReason = why;
         ctx.nav().stop();
-        show("Остановлен: " + why);
+        show("Stopped: " + why);
     }
 
     private void show(String s) {

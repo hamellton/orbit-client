@@ -101,7 +101,7 @@
   "goals": [
     {
       "id": "Ц0",
-      "title": "Формация «Икс» — в атаке, полёте и бегстве",
+      "title": "«X» formation — in attack, flight and escape",
       "check": {
         "kind": "has",
         "min": 1,
@@ -114,11 +114,11 @@
         "price": 300000,
         "currency": "credits"
       },
-      "farm": "квесты (Leveling <фракция> Quests), между ними x-1…x-3"
+      "farm": "quests (Leveling <faction> Quests), x-1…x-3 between them"
     },
     {
       "id": "Ц1",
-      "title": "Лазеры «Спектральный скальпель II» (лучшие за кредиты)",
+      "title": "«Spectral Scalpel II» lasers (the best for credits)",
       "check": {
         "kind": "fill",
         "slotset": "lasers",
@@ -149,11 +149,11 @@
       "auction": [
         "equipment_weapon_laser_lf-3"
       ],
-      "farm": "квесты (Leveling <фракция> Quests), между ними x-1…x-3"
+      "farm": "quests (Leveling <faction> Quests), x-1…x-3 between them"
     },
     {
       "id": "Ц2",
-      "title": "Nostromo (или Goliath)",
+      "title": "Nostromo (or Goliath)",
       "check": {
         "kind": "ship",
         "accepted": [
@@ -190,11 +190,11 @@
         "ship_g-exalted",
         "ship_g-enforcer"
       ],
-      "farm": "квесты (Leveling <фракция> Quests), между ними x-1…x-3"
+      "farm": "quests (Leveling <faction> Quests), x-1…x-3 between them"
     },
     {
       "id": "Ц3",
-      "title": "Двигатели G3N-7900 во всех генераторах",
+      "title": "G3N-7900 engines in all generators",
       "check": {
         "kind": "fill",
         "slotset": "generators",
@@ -214,11 +214,11 @@
       "auction": [
         "equipment_generator_speed_g3n-7900"
       ],
-      "farm": "квесты (Leveling <фракция> Quests), между ними x-1…x-3"
+      "farm": "quests (Leveling <faction> Quests), x-1…x-3 between them"
     },
     {
       "id": "Ц3а",
-      "title": "P.E.T. 10 — всегда выпущен, пассивно (ради уровня: механизм сбора ресурсов с P.E.T. 8)",
+      "title": "P.E.T. 10 — always out, passive (for its level: the resource collector needs P.E.T. 8)",
       "check": {
         "kind": "has",
         "min": 1,
@@ -231,11 +231,11 @@
         "price": 50000,
         "currency": "uridium"
       },
-      "farm": "квесты (Leveling <фракция> Quests), между ними x-1…x-3"
+      "farm": "quests (Leveling <faction> Quests), x-1…x-3 between them"
     },
     {
       "id": "Ц3б",
-      "title": "Механизм сбора ресурсов 2-го уровня (P.E.T. 4+) — сразу, для палладия; 3-й — после «Мотылька» (Ц3г)",
+      "title": "Resource collector level 2 (P.E.T. 4+) — at once, for palladium; level 3 — after «Moth» (Ц3г)",
       "check": {
         "kind": "has",
         "min": 1,
@@ -244,7 +244,7 @@
           "equipment_petgear_g-ar1@3"
         ]
       },
-      "farm": "квесты (Leveling <фракция> Quests), между ними x-1…x-3",
+      "farm": "quests (Leveling <faction> Quests), x-1…x-3 between them",
       "buy": {
         "item": "equipment_petgear_g-ar1@2",
         "price": 6000,
@@ -253,7 +253,7 @@
     },
     {
       "id": "Ц3в",
-      "title": "Формация «Мотылёк» — в атаке (Zeta), после механизма сбора 2-го уровня",
+      "title": "«Moth» formation — in attack (Zeta), after the level 2 resource collector",
       "check": {
         "kind": "has",
         "min": 1,
@@ -267,11 +267,11 @@
         "currency": "uridium",
         "needs": "equipment_petgear_g-ar1@2,equipment_petgear_g-ar1@3"
       },
-      "farm": "квесты (Leveling <фракция> Quests), между ними x-1…x-3"
+      "farm": "quests (Leveling <faction> Quests), x-1…x-3 between them"
     },
     {
       "id": "Ц3г",
-      "title": "Механизм сбора ресурсов 3-го уровня (P.E.T. 8+) — после «Мотылька», в P.E.T. Nostromo вместо 2-го",
+      "title": "Resource collector level 3 (P.E.T. 8+) — after «Moth», in the Nostromo P.E.T. instead of level 2",
       "check": {
         "kind": "has",
         "min": 1,
@@ -285,12 +285,12 @@
         "currency": "uridium",
         "needs": "drone_formation_f-09-mo"
       },
-      "farm": "квесты (Leveling <фракция> Quests), между ними x-1…x-3"
+      "farm": "quests (Leveling <faction> Quests), x-1…x-3 between them"
     },
     {
       "id": "ПД1",
       "side": true,
-      "title": "Nostromo — свой корабль для палладия (магазин, за кредиты; этап «Палладий»)",
+      "title": "Nostromo — a ship of its own for palladium (shop, for credits; «Palladium» stage)",
       "check": {
         "kind": "ship",
         "accepted": [
@@ -305,7 +305,7 @@
     },
     {
       "id": "Ц4",
-      "title": "Дроны Flax — до 6, за кредиты, параллельно цепочке с Ц1 (в дронах: конфиг 1 — лазеры, конфиг 2 — щиты)",
+      "title": "Flax drones — up to 6, for credits, alongside the chain from Ц1 (in drones: config 1 — lasers, config 2 — shields)",
       "check": {
         "kind": "drones",
         "min": 6
@@ -320,7 +320,7 @@
     },
     {
       "id": "Ц4а",
-      "title": "Лазеры в дроны конфига 1 — Спектральный скальпель II за кредиты, по лазеру на место дрона",
+      "title": "Lasers in config 1 drones — Spectral Scalpel II for credits, one laser per drone slot",
       "check": {
         "kind": "fill",
         "slotset": "drones",
@@ -342,7 +342,7 @@
     },
     {
       "id": "Ц4б",
-      "title": "Щиты в дроны конфига 2 — SG3N-A03 за кредиты, по щиту на место дрона (лучше — SG3N-B02, П8)",
+      "title": "Shields in config 2 drones — SG3N-A03 for credits, one shield per drone slot (better — SG3N-B02, П8)",
       "check": {
         "kind": "fill",
         "slotset": "drones",
@@ -364,7 +364,7 @@
     },
     {
       "id": "П12",
-      "title": "Auto Particle Cannon CPU — пушка стреляет сама при атаке лазерами (только с Nidhogg и при уридии больше 300 000)",
+      "title": "Auto Particle Cannon CPU — the cannon fires by itself during laser attacks (only with Nidhogg and with more than 300 000 uridium)",
       "check": {
         "kind": "has",
         "min": 1,
@@ -382,7 +382,7 @@
     },
     {
       "id": "Ц5",
-      "title": "Goliath (с дизайном тоже; на аукционе первым Bastion)",
+      "title": "Goliath (a design too; Bastion first at the auction)",
       "check": {
         "kind": "ship",
         "accepted": [
@@ -416,7 +416,7 @@
     },
     {
       "id": "Ц6",
-      "title": "8 Iris — на аукционе параллельно Flax; при 8 дронах с Flax среди них — продать один Flax под Iris",
+      "title": "8 Iris — at the auction alongside Flax; with 8 drones including Flax — sell one Flax for an Iris",
       "check": {
         "kind": "has",
         "min": 8,
@@ -431,7 +431,7 @@
     },
     {
       "id": "Ц7",
-      "title": "Лазеры LF-3 или лучше — попутное улучшение (аукцион)",
+      "title": "LF-3 lasers or better — an upgrade along the way (auction)",
       "check": {
         "kind": "fill",
         "slotset": "lasers",
@@ -464,7 +464,7 @@
     },
     {
       "id": "Ц8",
-      "title": "Aegis Elite или Aegis (хил)",
+      "title": "Aegis Elite or Aegis (heal)",
       "check": {
         "kind": "ship",
         "accepted": [
@@ -481,32 +481,32 @@
     },
     {
       "id": "Ц9",
-      "title": "Уровень 17 — BL-карты (палладий 5-3 открыт с 12-го)",
+      "title": "Level 17 — BL maps (palladium on 5-3 opens at 12)",
       "check": {
         "kind": "level",
         "min": 17
       },
-      "farm": "квесты (Leveling <фракция> Quests), между ними x-1…x-3 по уровню"
+      "farm": "quests (Leveling <faction> Quests), x-1…x-3 by level between them"
     },
     {
       "id": "Ц10",
-      "title": "Zeta: ключи к зелёным трофеям, UCB-100",
+      "title": "Zeta: green booty keys, UCB-100",
       "check": {
         "kind": "unknown",
-        "why": "запасы ключей и UCB-100 ещё не читаются"
+        "why": "key and UCB-100 stocks are not read yet"
       }
     },
     {
       "id": "Ц11",
-      "title": "Blacklight: Ринуск → RSB-75",
+      "title": "Blacklight: Rinusk → RSB-75",
       "check": {
         "kind": "unknown",
-        "why": "запасы Ринуска и RSB-75 ещё не читаются"
+        "why": "Rinusk and RSB-75 stocks are not read yet"
       }
     },
     {
       "id": "Ц12",
-      "title": "Прометеи во всех лазерах",
+      "title": "Prometheus in all lasers",
       "check": {
         "kind": "fill",
         "slotset": "lasers",
@@ -522,7 +522,7 @@
     {
       "id": "П1",
       "side": true,
-      "title": "Solace сборкой, как только хватит материалов",
+      "title": "Solace by assembly as soon as there are enough materials",
       "check": {
         "kind": "ship",
         "accepted": [
@@ -530,12 +530,12 @@
           "ship_solace-plus"
         ]
       },
-      "farm": "сборка: высокочастотный кабель ×10, микротранзисторы ×1, наноконденсатор ×8 (только в событие, один раз)"
+      "farm": "assembly: high-frequency cable ×10, microtransistors ×1, nano condenser ×8 (only during the event, once)"
     },
     {
       "id": "П3",
       "side": true,
-      "title": "Процессор авторемонта (аукцион)",
+      "title": "Auto-repair CPU (auction)",
       "check": {
         "kind": "has",
         "min": 1,
@@ -550,7 +550,7 @@
     {
       "id": "П4",
       "side": true,
-      "title": "Расширитель отсеков SLE-04 — +10 мест под дополнения (аукцион; SLE-02/03 до него не в счёт)",
+      "title": "SLE-04 slot expander — +10 extras slots (auction; SLE-02/03 before it do not count)",
       "check": {
         "kind": "has",
         "min": 1,
@@ -565,7 +565,7 @@
     {
       "id": "П5",
       "side": true,
-      "title": "Ракетомёт Hellstorm-2 (аукцион)",
+      "title": "Hellstorm-2 rocket launcher (auction)",
       "check": {
         "kind": "has",
         "min": 1,
@@ -580,7 +580,7 @@
     {
       "id": "П6",
       "side": true,
-      "title": "Автопускатель ракет — авторакетный процессор (аукцион)",
+      "title": "Auto rocket launcher — auto-rocket CPU (auction)",
       "check": {
         "kind": "has",
         "min": 1,
@@ -595,7 +595,7 @@
     {
       "id": "П7",
       "side": true,
-      "title": "Автозарядка ракетомёта — процессор «Ракетомёт» (аукцион)",
+      "title": "Rocket launcher auto-reload — «Rocket launcher» CPU (auction)",
       "check": {
         "kind": "has",
         "min": 1,
@@ -610,7 +610,7 @@
     {
       "id": "П8",
       "side": true,
-      "title": "Щиты SG3N-B02 в дроны конфига 2, бегового (аукцион; до 8 — по щиту на дрона)",
+      "title": "SG3N-B02 shields in config 2 drones, the escape one (auction; up to 8 — one shield per drone)",
       "check": {
         "kind": "has",
         "min": 8,
@@ -625,7 +625,7 @@
     {
       "id": "П9",
       "side": true,
-      "title": "Ремонтный робот REP-4 — обшивка целиком за 90 с (аукцион)",
+      "title": "REP-4 repair bot — the whole hull in 90 s (auction)",
       "check": {
         "kind": "has",
         "min": 1,
@@ -640,7 +640,7 @@
     {
       "id": "П10",
       "side": true,
-      "title": "ROK-T01 — двойная скорость пуска ракет (аукцион)",
+      "title": "ROK-T01 — double rocket launch speed (auction)",
       "check": {
         "kind": "has",
         "min": 1,
@@ -655,7 +655,7 @@
     {
       "id": "П11",
       "side": true,
-      "title": "G3X-CRGO-X — грузовой отсек ×2 (аукцион)",
+      "title": "G3X-CRGO-X — cargo bay ×2 (auction)",
       "check": {
         "kind": "has",
         "min": 1,
@@ -670,7 +670,7 @@
     {
       "id": "ПД3",
       "side": true,
-      "title": "Vengeance — пустой, для стоянки на 5-2 (аукцион; этап «Палладий»)",
+      "title": "Vengeance — empty, to park on 5-2 (auction; «Palladium» stage)",
       "check": {
         "kind": "ship",
         "accepted": [
@@ -689,7 +689,7 @@
     {
       "id": "П2",
       "side": true,
-      "title": "Citadel или Citadel Elite (большой трюм) — на будущее",
+      "title": "Citadel or Citadel Elite (big cargo hold) — for later",
       "check": {
         "kind": "ship",
         "accepted": [

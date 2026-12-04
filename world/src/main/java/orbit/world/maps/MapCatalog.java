@@ -72,7 +72,7 @@ public final class MapCatalog {
             try (InputStream m = resource("maps.json"); InputStream p = resource("portals.json")) {
                 c = parse(m, p);
             } catch (IOException e) {
-                throw new UncheckedIOException("данные карт повреждены", e);
+                throw new UncheckedIOException("map data is damaged", e);
             }
             bundled = c;
         }
@@ -122,7 +122,7 @@ public final class MapCatalog {
     private static InputStream resource(String name) throws IOException {
         InputStream in = MapCatalog.class.getResourceAsStream(name);
         if (in == null) {
-            throw new IOException("нет ресурса " + name);
+            throw new IOException("no resource " + name);
         }
         return in;
     }

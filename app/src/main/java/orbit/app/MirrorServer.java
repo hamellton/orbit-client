@@ -26,7 +26,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The game server a watching client meets (docs/PLAN.md «Смотреть»): on loopback at the game ports, it answers the client's
+ * The game server a watching client meets (docs/PLAN.md «Watch»): on loopback at the game ports, it answers the client's
  * version and login with the bot's own login ({@link MirrorCapture#replay}), then passes on every packet the server sends the
  * bot. The client's own packets are read and dropped — nothing it does reaches the game. The bot's ship moves are shown as
  * the server shows any ship's: a {@code MoveCommand} for the hero to the bot's {@code MoveRequest} target.
@@ -133,13 +133,13 @@ final class MirrorServer implements AutoCloseable {
                         out.flush();
                         shown = replay.size();
                     }
-                    LOG.info("Смотреть: клиент вошёл в зеркало — показано {} пакетов входа ({}), дальше вживую", shown,
+                    LOG.info("Watch: client entered the mirror — showing {} login packets ({}), live from here", shown,
                             capture.describe());
                 }
                 // anything else the client sends (clicks, keys, its UI) is dropped: the bot plays
             }
         } catch (IOException e) {
-            LOG.debug("Смотреть: соединение клиента закрыто ({})", e.getMessage());
+            LOG.debug("Watch: client connection closed ({})", e.getMessage());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } finally {

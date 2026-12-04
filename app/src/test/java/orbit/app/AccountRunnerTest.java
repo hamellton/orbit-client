@@ -19,13 +19,13 @@ class AccountRunnerTest {
         v.put("gamma", new Account("pilot-g", "Kk8%fake", "int1", null, null));
 
         AccountRunner missing = new AccountRunner("delta", v, ClientProfile.minimal());
-        assertTrue(missing.start(0).contains("нет в хранилище"));
+        assertTrue(missing.start(0).contains("is not in the vault"));
         assertEquals(ManagedAccount.Phase.STOPPED, missing.phase());
 
         // the test's working directory has no local/accounts.json: no config, no timetable
         AccountRunner noPlan = new AccountRunner("gamma", v, ClientProfile.minimal());
-        assertTrue(noPlan.start(0).contains("Не выбран конфиг"));
+        assertTrue(noPlan.start(0).contains("No config chosen"));
         assertEquals(ManagedAccount.Phase.STOPPED, noPlan.phase());
-        assertEquals("Остановлен", noPlan.feed().state());
+        assertEquals("Stopped", noPlan.feed().state());
     }
 }

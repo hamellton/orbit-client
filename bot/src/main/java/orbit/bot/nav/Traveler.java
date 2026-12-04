@@ -63,7 +63,7 @@ public final class Traveler {
     /**
      * The map cannot be reached by this level: closed itself, or every way to it goes through a map a portal would not let
      * this level in (live 2026-11-27 on int7: ste1 of level 7 sent to 2-6 for Protegit, the only way is through 4-x, 4-2's
-     * portal did not let it in, the bot stopped with «нет пути на 2-6»).
+     * portal did not let it in, the bot stopped with «no route on 2-6»).
      */
     public static boolean blocked(MapCatalog catalog, int fromMap, int toMap, int faction, int level) {
         if (level <= 0 || fromMap == toMap) {
@@ -161,7 +161,7 @@ public final class Traveler {
         if (h.mapId() != lastMap) {
             // arrived somewhere (or started): look around before flying on, forget the old map's plans
             if (lastMap != 0) {
-                log.info("Карта {}", catalog.info(h.mapId()).name());
+                log.info("Map {}", catalog.info(h.mapId()).name());
                 resumeAtNanos = now + ms(ARRIVAL_MIN_MS, ARRIVAL_MAX_MS);
             }
             lastMap = h.mapId();
@@ -181,7 +181,7 @@ public final class Traveler {
         if (w.jumpingTo() != 0) {
             // the server is moving us: wait, but not forever
             if (pressedAtNanos != 0 && now - pressedAtNanos > JUMP_TIMEOUT_MS * 1_000_000) {
-                log.warn("Прыжок не состоялся, пробую снова");
+                log.warn("Jump did not happen, retrying");
                 pressedAtNanos = 0;
                 pressAtNanos = 0;
             }
@@ -197,17 +197,17 @@ public final class Traveler {
             // a Blacklight map the pilot's level does not open: say so, a bare "no path" was a riddle (2026-11-20:
             // gb2 on «Blacklight Invoke 2-BL» simply would not go in)
             String closed = h.level() > 0 && !Router.open(targetMap, h.factionId(), h.level())
-                    ? " — она закрыта для пилота: уровень " + h.level() + ", чужая Blacklight открывается с "
-                    + Router.BLACKLIGHT_LEVEL + "-го, своя — " + catalog.info(305 + h.factionId()).name()
+                    ? " — it is closed to the pilot: level " + h.level() + ", the enemy Blacklight opens from "
+                    + Router.BLACKLIGHT_LEVEL + "th, own — " + catalog.info(305 + h.factionId()).name()
                     : "";
-            fail("нет пути с карты " + catalog.info(h.mapId()).name() + " на " + catalog.info(targetMap).name() + closed);
+            fail("no route from map " + catalog.info(h.mapId()).name() + " on " + catalog.info(targetMap).name() + closed);
             return;
         }
         MapCatalog.Portal portal = route.getFirst();
         if (h.level() > 0 && (closed(targetMap, h.level()) || closed(portal.toId(), h.level()))
                 && closedMaps.getAsBoolean()) {
             int shut = closed(targetMap, h.level()) ? targetMap : portal.toId();
-            fail("карта " + catalog.info(shut).name() + " не пускает пилота уровня " + h.level() + " (портал не пускал)");
+            fail("map " + catalog.info(shut).name() + " won't let in a pilot of level " + h.level() + " (portal would not let in)");
             return;
         }
         double dist = Math.hypot(portal.x() - h.x(), portal.y() - h.y());
@@ -222,8 +222,8 @@ public final class Traveler {
             }
             if (now >= pressAtNanos && presses >= REFUSED_PRESSES && h.level() > 0 && closedMaps.getAsBoolean()) {
                 CLOSED.merge(portal.toId(), h.level(), Math::max);
-                fail("портал на " + portal.toName() + " не пускает после " + presses + " нажатий — карта, видимо, закрыта для "
-                        + "уровня " + h.level());
+                fail("portal to " + portal.toName() + " does not let through after " + presses + " presses — the map seems closed for "
+                        + "level " + h.level());
                 return;
             }
             if (now >= pressAtNanos) {
@@ -232,7 +232,7 @@ public final class Traveler {
                 jumps++;
                 pressedAtNanos = now;
                 pressAtNanos = 0;
-                log.info("Прыжок на {}", portal.toName());
+                log.info("Jump to {}", portal.toName());
             }
         }
         // keep flying onto the portal meanwhile, like a player who clicked it
@@ -270,7 +270,7 @@ public final class Traveler {
     }
 
     private void fail(String why) {
-        log.warn("Перелёт невозможен: {}", why);
+        log.warn("Travel impossible: {}", why);
         failure = why;
         state = State.FAILED;
         nav.stop();

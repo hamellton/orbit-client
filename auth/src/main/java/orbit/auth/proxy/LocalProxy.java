@@ -45,7 +45,7 @@ public final class LocalProxy implements AutoCloseable {
     /** Starts a relay for the connector (which must not be direct). */
     public static LocalProxy start(ProxyConnector upstream) throws IOException {
         if (upstream.direct()) {
-            throw new IllegalArgumentException("для прямого соединения посредник не нужен");
+            throw new IllegalArgumentException("a direct connection needs no relay");
         }
         return new LocalProxy(upstream);
     }
@@ -85,7 +85,7 @@ public final class LocalProxy implements AutoCloseable {
                 Thread.ofVirtual().name("local-proxy-conn").start(() -> handle(client));
             } catch (IOException e) {
                 if (!server.isClosed()) {
-                    log.debug("Локальный прокси: {}", e.getMessage());
+                    log.debug("Local proxy: {}", e.getMessage());
                 }
             }
         }
@@ -139,7 +139,7 @@ public final class LocalProxy implements AutoCloseable {
                 target = upstream.open(host, port, CONNECT_TIMEOUT_MS);
             } catch (IOException e) {
                 lastError = e.getMessage();
-                log.warn("Прокси: {}", e.getMessage());
+                log.warn("Proxy: {}", e.getMessage());
                 reply(out, "502 Bad Gateway");
                 return;
             }
@@ -153,7 +153,7 @@ public final class LocalProxy implements AutoCloseable {
             }
             pipe(client, target);
         } catch (IOException | RuntimeException e) {
-            log.debug("Локальный прокси, соединение: {}", e.toString());
+            log.debug("Local proxy, connection: {}", e.toString());
         } finally {
             if (target != null) {
                 try {

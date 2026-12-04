@@ -10,7 +10,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
 /**
- * A section in two levels (user's choice 2026-12-04): on top the few settings everyone sets, under «▸ Тонкая настройка»
+ * A section in two levels (user's choice 2026-12-04): on top the few settings everyone sets, under «▸ Fine settings»
  * (closed when the window opens) every other one. Only the look: the fields and the config's keys stay as they are.
  */
 final class TwoLevel {
@@ -45,7 +45,7 @@ final class TwoLevel {
     /** Opens or closes the fine settings. */
     void show(boolean open) {
         fine.setVisible(open);
-        toggle.setText((open ? "▾ " : "▸ ") + orbit.app.I18n.t("Тонкая настройка — все параметры") + (open ? orbit.app.I18n.t(" (свернуть)") : ""));
+        toggle.setText((open ? "▾ " : "▸ ") + orbit.app.I18n.t("Fine settings — all parameters") + (open ? orbit.app.I18n.t(" (collapse)") : ""));
         if (fine.getParent() != null) {
             fine.getParent().revalidate();
             fine.getParent().repaint();

@@ -42,9 +42,9 @@ public final class DispatchCare {
         public String label() {
             StringBuilder s = new StringBuilder(name).append(" — ");
             if (credits > 0) {
-                s.append(String.format("%,d", credits).replace(',', ' ')).append(" кредитов");
+                s.append(String.format("%,d", credits).replace(',', ' ')).append(" credits");
             } else {
-                s.append(String.format("%,d", uridium).replace(',', ' ')).append(" уридия");
+                s.append(String.format("%,d", uridium).replace(',', ' ')).append(" uridium");
             }
             if (permits > 0) {
                 s.append(" + Permit");
@@ -52,7 +52,7 @@ public final class DispatchCare {
             if (permitsPlus > 0) {
                 s.append(" + Permit+");
             }
-            return s.append(", ").append(hours % 1 == 0 ? String.valueOf((int) hours) : String.valueOf(hours)).append(" ч")
+            return s.append(", ").append(hours % 1 == 0 ? String.valueOf((int) hours) : String.valueOf(hours)).append(" h")
                     .toString();
         }
     }
@@ -131,7 +131,7 @@ public final class DispatchCare {
         }
         if (d.inProgressNanos() == 0 || d.inProgressNanos() < askedAt) {
             if (ms(now - askedAt) > 20_000) {
-                tell("noanswer", "Диспетчер: сервер не ответил на запрос слотов — спрошу через минуту");
+                tell("noanswer", "Dispatch: the server did not answer the slot request — will ask in a minute");
             }
             return; // the answer to the last ask not here yet
         }
@@ -141,7 +141,7 @@ public final class DispatchCare {
             double left = r.duration() - (now - d.inProgressNanos()) / 1e9;
             if (r.slotId() > 0 && left <= DONE_WITHIN_S) {
                 Kind k = byId(r.id());
-                log.info("Диспетчер: забираю {} из слота {}", k != null ? k.name() : "№" + r.id(), r.slotId());
+                log.info("Dispatch: collecting {} from slot {}", k != null ? k.name() : "№" + r.id(), r.slotId());
                 ctx.actions().dispatchCollect(r.slotId());
                 actedAt = now;
                 return;
@@ -150,7 +150,7 @@ public final class DispatchCare {
         if (s.path("instant").asBoolean(false)) {
             WorldSnapshot.Retriever r = d.inProgress().stream().filter(x -> x.slotId() > 0).findFirst().orElse(null);
             if (r != null && now >= refusedUntil) {
-                log.info("Диспетчер: завершаю мгновенно слот {} (Quick Coupon)", r.slotId());
+                log.info("Dispatch: instantly finishing slot {} (Quick Coupon)", r.slotId());
                 ctx.actions().dispatchInstant(r.slotId());
                 actedAt = now;
                 return;
@@ -162,7 +162,7 @@ public final class DispatchCare {
     private void send(JsonNode s, WorldSnapshot.Dispatch d, WorldSnapshot.Hero h, WorldSnapshot w, long now) {
         Kind k = byName(s.path("retriever").asText("R-01"));
         if (k == null) {
-            tell("kind", "Диспетчер: сборщик «" + s.path("retriever").asText() + "» неизвестен — не отправляю");
+            tell("kind", "Dispatch: retriever «" + s.path("retriever").asText() + "» unknown — not sending");
             return;
         }
         int free = d.freeSlots() >= 0 ? d.freeSlots()
@@ -179,24 +179,24 @@ public final class DispatchCare {
         long keep = Math.max(0, s.path("keepCredits").asLong(0));
         if (k.credits() > 0 && h.credits() >= 0 && h.credits() < k.credits() + keep
                 || k.uridium() > 0 && h.uridium() >= 0 && h.uridium() < k.uridium()) {
-            tell("money", "Диспетчер: на " + k.label() + " не хватает " + (k.credits() > 0 ? "кредитов" : "уридия"));
+            tell("money", "Dispatch: for " + k.label() + " short of " + (k.credits() > 0 ? "credits" : "uridium"));
             return;
         }
         if (lacking(w, "resource_collectable_permit", k.permits()) || lacking(w, "resource_collectable_permit-plus",
                 k.permitsPlus())) {
-            tell("permit", "Диспетчер: на " + k.name() + " нет Permit" + (k.permitsPlus() > 0 ? "+" : ""));
+            tell("permit", "Dispatch: for " + k.name() + " no Permit" + (k.permitsPlus() > 0 ? "+" : ""));
             return;
         }
         told.clear();
-        log.info("Диспетчер: отправляю {} (свободных слотов {}, в работе таких {})", k.label(), free, running);
+        log.info("Dispatch: sending {} (free slots {}, in progress such {})", k.label(), free, running);
         ctx.actions().dispatchSend(k.id());
         actedAt = now;
     }
 
     /** The slots as the server told them, once each time they change: how many, what runs, the soonest end. */
     private void state(WorldSnapshot.Dispatch d, long now) {
-        StringBuilder s = new StringBuilder("Диспетчер: слотов ").append(d.maxSlots() >= 0 ? d.maxSlots() : "?")
-                .append(", свободно ").append(d.freeSlots() >= 0 ? d.freeSlots() : "?");
+        StringBuilder s = new StringBuilder("Dispatch: slots ").append(d.maxSlots() >= 0 ? d.maxSlots() : "?")
+                .append(", free ").append(d.freeSlots() >= 0 ? d.freeSlots() : "?");
         if (!d.inProgress().isEmpty()) {
             Map<String, Integer> kinds = new LinkedHashMap<>();
             double soonest = Double.MAX_VALUE;
@@ -205,10 +205,10 @@ public final class DispatchCare {
                 kinds.merge(k != null ? k.name() : "№" + r.id(), 1, Integer::sum);
                 soonest = Math.min(soonest, r.duration());
             }
-            s.append(", в работе ");
+            s.append(", busy ");
             kinds.forEach((n, c) -> s.append(n).append(" ×").append(c).append(' '));
             long m = (long) Math.max(0, soonest) / 60;
-            s.append("(ближайший через ").append(m / 60).append(':').append(String.format("%02d", m % 60)).append(')');
+            s.append("(next in ").append(m / 60).append(':').append(String.format("%02d", m % 60)).append(')');
         }
         tell("state", s.toString().strip());
     }
@@ -229,16 +229,16 @@ public final class DispatchCare {
         }
         messageSeen = d.messageNanos();
         String why = switch (d.message()) {
-            case orbit.protocol.gen.DispatchMessageCommand.MESSAGETYPE_DISPATCH_ERROR_NO_RESOURCE -> "не хватает ресурсов";
-            case orbit.protocol.gen.DispatchMessageCommand.MESSAGETYPE_DISPATCH_ERROR_NO_SLOT -> "нет свободного слота";
-            case orbit.protocol.gen.DispatchMessageCommand.MESSAGETYPE_DISPATCH_ERROR_SEND_RETRIEVER -> "отправка не прошла";
-            case orbit.protocol.gen.DispatchMessageCommand.MESSAGETYPE_DISPATCH_ERROR_COLLECT -> "забрать не вышло";
-            case orbit.protocol.gen.DispatchMessageCommand.MESSAGETYPE_DISPATCH_ERROR_NOT_READY -> "ещё не готов";
+            case orbit.protocol.gen.DispatchMessageCommand.MESSAGETYPE_DISPATCH_ERROR_NO_RESOURCE -> "not enough resources";
+            case orbit.protocol.gen.DispatchMessageCommand.MESSAGETYPE_DISPATCH_ERROR_NO_SLOT -> "no free slot";
+            case orbit.protocol.gen.DispatchMessageCommand.MESSAGETYPE_DISPATCH_ERROR_SEND_RETRIEVER -> "sending failed";
+            case orbit.protocol.gen.DispatchMessageCommand.MESSAGETYPE_DISPATCH_ERROR_COLLECT -> "could not collect";
+            case orbit.protocol.gen.DispatchMessageCommand.MESSAGETYPE_DISPATCH_ERROR_NOT_READY -> "not ready yet";
             default -> null;
         };
         if (why != null) {
             refusedUntil = now + REFUSED_MS * 1_000_000;
-            log.warn("Диспетчер: сервер отказал — {}; снова через {} мин", why, REFUSED_MS / 60_000);
+            log.warn("Dispatch: server refused — {}; again in {} min", why, REFUSED_MS / 60_000);
         }
     }
 

@@ -3,7 +3,7 @@ package orbit.app;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** The leveling advisor's current goal per account, short, for the account list's «Цель» column. */
+/** The leveling advisor's current goal per account, short, for the account list's «Goal» column. */
 public final class LevelGoals {
 
     private static final Map<String, String> GOALS = new ConcurrentHashMap<>();

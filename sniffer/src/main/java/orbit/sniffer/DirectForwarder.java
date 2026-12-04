@@ -75,7 +75,7 @@ final class DirectForwarder {
             sockets.add(ss);
             Thread.ofVirtual().name("direct-" + port).start(() -> acceptLoop(ss, port));
         }
-        log.info("Прямой режим: 127.0.0.1:{} → {}", ports, upstreamIp);
+        log.info("Direct mode: 127.0.0.1:{} → {}", ports, upstreamIp);
         return sockets;
     }
 
@@ -86,7 +86,7 @@ final class DirectForwarder {
                 Thread.ofVirtual().start(() -> handle(client, port));
             } catch (IOException e) {
                 if (!ss.isClosed()) {
-                    log.warn("Порт {}: ошибка accept: {}", port, e.getMessage());
+                    log.warn("Port {}: accept error: {}", port, e.getMessage());
                 }
             }
         }
@@ -99,7 +99,7 @@ final class DirectForwarder {
             server.setTcpNoDelay(true);
             new GameRelay(client, server, target, recordDir, tap, quiet).run();
         } catch (IOException e) {
-            log.warn("Не удалось переслать соединение на {}: {}", target, e.getMessage());
+            log.warn("Could not forward the connection to {}: {}", target, e.getMessage());
         }
     }
 }

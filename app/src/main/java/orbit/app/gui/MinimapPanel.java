@@ -59,7 +59,7 @@ final class MinimapPanel extends JPanel {
     /** Where the blocks on the map were drawn last, for the right-click menu. */
     private volatile java.util.Map<java.awt.Rectangle, ViewSettings.Block> cardsAt = java.util.Map.of();
     /**
-     * A map of the «Все» grid: drawn as the account's own tab (user's choice 2026-11-21), but a click opens the
+     * A map of the «All» grid: drawn as the account's own tab (user's choice 2026-11-21), but a click opens the
      * account instead of giving orders, and the map-only mode is the account tab's.
      */
     private final boolean overview;
@@ -143,16 +143,16 @@ final class MinimapPanel extends JPanel {
                     .filter(p -> Math.hypot(p.x() - at[0], p.y() - at[1]) <= reach)
                     .sorted(java.util.Comparator.comparingDouble(p -> Math.hypot(p.x() - at[0], p.y() - at[1])))
                     .forEach(p -> {
-                        javax.swing.JMenuItem jump = new javax.swing.JMenuItem(orbit.app.I18n.t("Прыгнуть на ") + p.toName());
+                        javax.swing.JMenuItem jump = new javax.swing.JMenuItem(orbit.app.I18n.t("Jump to ") + p.toName());
                         jump.addActionListener(e -> r.order(orbit.bot.run.BotRunner.Order.jump(p.toId())));
                         out.add(jump);
                     });
-            javax.swing.JMenuItem fly = new javax.swing.JMenuItem(orbit.app.I18n.t("Лететь сюда"));
+            javax.swing.JMenuItem fly = new javax.swing.JMenuItem(orbit.app.I18n.t("Fly here"));
             fly.addActionListener(e -> r.order(orbit.bot.run.BotRunner.Order.move(at[0], at[1])));
             out.add(fly);
         }
-        javax.swing.JCheckBoxMenuItem pause = new javax.swing.JCheckBoxMenuItem(orbit.app.I18n.t("Пауза бота"), r.paused());
-        pause.setToolTipText(orbit.app.I18n.t("Модуль ждёт, корабль летает только по кликам"));
+        javax.swing.JCheckBoxMenuItem pause = new javax.swing.JCheckBoxMenuItem(orbit.app.I18n.t("Pause bot"), r.paused());
+        pause.setToolTipText(orbit.app.I18n.t("The module waits, the ship flies only on clicks"));
         pause.addActionListener(e -> r.setPaused(pause.isSelected()));
         out.add(pause);
         return out;
@@ -336,7 +336,7 @@ final class MinimapPanel extends JPanel {
                 g.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1f, new float[] {5f, 4f}, 0f));
                 g.draw(new Ellipse2D.Double(cx - cr, cy - cry, 2 * cr, 2 * cry));
                 g.setStroke(new BasicStroke(1f));
-                String label = orbit.app.I18n.t("обидчик: ") + c.name();
+                String label = orbit.app.I18n.t("offender: ") + c.name();
                 int lw = g.getFontMetrics().stringWidth(label);
                 g.drawString(label, (float) (cx - lw / 2.0), (float) (cy - cr - 4));
             }
@@ -452,7 +452,7 @@ final class MinimapPanel extends JPanel {
         int bottom = (int) Math.round(vy + vh);
         int stripTop = bottom - 96; // over the ship's bars and the pet's
         boolean roomForBlocks = vh >= 260;
-        // the stats on smaller maps too (the «Все» tab's cells, the user's request 2026-12-02): squeezed to fit there
+        // the stats on smaller maps too (the «All» tab's cells, the user's request 2026-12-02): squeezed to fit there
         statsRight = 0;
         if (hero.id() != 0 && vh >= STATS_MIN_HEIGHT) {
             dbStats(g, vx, vy, vh, stripTop, w);
@@ -607,7 +607,7 @@ final class MinimapPanel extends JPanel {
         double cy = oy + mh / 2;
         long ns = feed.sessionNanos();
         if (ns > 0) {
-            String t = orbit.app.I18n.t("сессия ") + Hud.clock(java.time.Duration.ofNanos(ns));
+            String t = orbit.app.I18n.t("session ") + Hud.clock(java.time.Duration.ofNanos(ns));
             g.setFont(hud.font(Font.PLAIN, Math.max(11f, size * 0.2f)));
             java.awt.FontMetrics tm = g.getFontMetrics();
             g.setColor(new Color(255, 255, 255, 70));
@@ -667,11 +667,11 @@ final class MinimapPanel extends JPanel {
         StringBuilder out = new StringBuilder();
         WorldSnapshot.Item laser = w.selected("lasers");
         if (laser != null) {
-            out.append(orbit.app.I18n.t("  ·  лазеры: ")).append(orbit.config.ItemCatalog.label(laser.id()));
+            out.append(orbit.app.I18n.t("  ·  lasers: ")).append(orbit.config.ItemCatalog.label(laser.id()));
         }
         WorldSnapshot.Item rocket = w.selected("rockets");
         if (rocket != null) {
-            out.append(orbit.app.I18n.t("  ·  ракеты: ")).append(orbit.config.ItemCatalog.label(rocket.id()));
+            out.append(orbit.app.I18n.t("  ·  rockets: ")).append(orbit.config.ItemCatalog.label(rocket.id()));
         }
         return out.toString();
     }
@@ -681,7 +681,7 @@ final class MinimapPanel extends JPanel {
         if (ViewSettings.shared().shown(ViewSettings.Section.HEADER)) {
             return;
         }
-        String hint = getWidth() >= 700 ? orbit.app.I18n.t("☰ правый клик — меню") : "☰"; // a small map has no room for words
+        String hint = getWidth() >= 700 ? orbit.app.I18n.t("☰ right click — menu") : "☰"; // a small map has no room for words
         g.setFont(hud.font(Font.PLAIN, 11f));
         java.awt.FontMetrics hm = g.getFontMetrics();
         int hw = hm.stringWidth(hint) + 16;
@@ -704,29 +704,29 @@ final class MinimapPanel extends JPanel {
         WorldSnapshot.Rewards r = feed.sessionRewards();
         // titles dim on the left, values on the right edge, a thin line between the groups
         java.util.List<String[]> rows = new java.util.ArrayList<>();
-        rows.add(new String[] {orbit.app.I18n.t("кредиты/ч"), group(r.credits() / hours)});
-        rows.add(new String[] {orbit.app.I18n.t("уридий/ч"), group(r.uridium() / hours)});
-        rows.add(new String[] {orbit.app.I18n.t("опыт/ч"), group(r.experience() / hours)});
-        rows.add(new String[] {orbit.app.I18n.t("честь/ч"), group(r.honor() / hours)});
+        rows.add(new String[] {orbit.app.I18n.t("credits/h"), group(r.credits() / hours)});
+        rows.add(new String[] {orbit.app.I18n.t("uridium/h"), group(r.uridium() / hours)});
+        rows.add(new String[] {orbit.app.I18n.t("experience/h"), group(r.experience() / hours)});
+        rows.add(new String[] {orbit.app.I18n.t("honor/h"), group(r.honor() / hours)});
         rows.add(null);
         if (hero.cargoMax() > 0) {
-            rows.add(new String[] {orbit.app.I18n.t("трюм"), group(Math.max(0, hero.cargoMax() - w.cargoFree())) + " / " + group(hero.cargoMax())});
+            rows.add(new String[] {orbit.app.I18n.t("cargo"), group(Math.max(0, hero.cargoMax() - w.cargoFree())) + " / " + group(hero.cargoMax())});
         }
         orbit.bot.run.Stats st = feed.sessionStats();
         orbit.bot.run.BotRunner run = feed.runner();
         int limit = run == null ? -1 : run.maxDeaths();
-        rows.add(new String[] {orbit.app.I18n.t("смерти"), (st == null ? 0 : st.deaths.get()) + " / " + (limit > 0 ? String.valueOf(limit) : "∞")});
+        rows.add(new String[] {orbit.app.I18n.t("deaths"), (st == null ? 0 : st.deaths.get()) + " / " + (limit > 0 ? String.valueOf(limit) : "∞")});
         rows.add(null);
         // AstraBot's stats have these too: the ship, configuration | formation, speed, cloak
         if (!hero.shipType().isBlank()) {
-            rows.add(new String[] {orbit.app.I18n.t("корабль"), Hud.shipName(hero.shipType().replaceFirst("_design_.*$", ""))});
+            rows.add(new String[] {orbit.app.I18n.t("ship"), Hud.shipName(hero.shipType().replaceFirst("_design_.*$", ""))});
         }
         String formation = Hud.formation(w.items()).replaceFirst(" \\(.*$", "");
-        rows.add(new String[] {"конфиг", hero.config() + (formation.equals("—") ? "" : " | " + formation)});
+        rows.add(new String[] {"config", hero.config() + (formation.equals("—") ? "" : " | " + formation)});
         if (hero.speed() > 0) {
-            rows.add(new String[] {orbit.app.I18n.t("скорость"), String.valueOf(hero.speed())});
+            rows.add(new String[] {orbit.app.I18n.t("speed"), String.valueOf(hero.speed())});
         }
-        rows.add(new String[] {orbit.app.I18n.t("невидимость"), hero.cloaked() ? orbit.app.I18n.t("да") : orbit.app.I18n.t("нет")});
+        rows.add(new String[] {orbit.app.I18n.t("invisibility"), hero.cloaked() ? orbit.app.I18n.t("yes") : orbit.app.I18n.t("no")});
         statsTable(g, rows, vx, vy, vh, bottom);
     }
 
@@ -927,7 +927,7 @@ final class MinimapPanel extends JPanel {
         g.setFont(hud.font(Font.PLAIN, 12f));
         java.awt.FontMetrics fm = g.getFontMetrics();
         int baseline = barsTop - 6;
-        String config = orbit.app.I18n.t("конф. ") + h.config();
+        String config = orbit.app.I18n.t("conf. ") + h.config();
         int cw = fm.stringWidth(config) + 10;
         g.setColor(Hud.DIM);
         g.drawString(config, (float) x, baseline);
@@ -1098,18 +1098,18 @@ final class MinimapPanel extends JPanel {
             return n.text();
         }
         if (n.item() != null && n.item().startsWith("ore_")) { // ore into the hold: the game logs no line of its own
-            return orbit.app.I18n.t("Вы получили ") + orbit.app.I18n.t(orbit.config.LootNames.of(n.item())) + ": "
+            return orbit.app.I18n.t("You received ") + orbit.app.I18n.t(orbit.config.LootNames.of(n.item())) + ": "
                     + String.format("%,.0f", n.amount()).replace(',', ' ').replace('\u00a0', ' ');
         }
         String what = switch (n.item()) {
-            case "uridium" -> "уридия";
-            case "credits" -> "кредитов";
-            case "experience" -> "опыта";
-            case "honor" -> "чести";
+            case "uridium" -> "uridium";
+            case "credits" -> "credits";
+            case "experience" -> "experience";
+            case "honor" -> "honor";
             default -> orbit.app.SessionSummary.displayName(n.item());
         };
         String amount = String.format("%,.0f", Math.abs(n.amount())).replace(',', ' ').replace('\u00a0', ' ');
-        return (n.amount() < 0 ? orbit.app.I18n.t("Потрачено ") : orbit.app.I18n.t("Вы получили ")) + amount + " " + what;
+        return (n.amount() < 0 ? orbit.app.I18n.t("Spent ") : orbit.app.I18n.t("You received ")) + amount + " " + what;
     }
 
     static final Color BOX_CHECK = new Color(0xff3b30);
@@ -1185,7 +1185,7 @@ final class MinimapPanel extends JPanel {
         g.setStroke(new BasicStroke(1f));
         if (!onTarget) {
             g.setFont(labelFont);
-            drawLabel(g, orbit.app.I18n.t("пеленгатор"), cx + r + 4 * u, cy + 4 * u, LOCATOR);
+            drawLabel(g, orbit.app.I18n.t("locator"), cx + r + 4 * u, cy + 4 * u, LOCATOR);
         }
     }
 
@@ -1252,19 +1252,19 @@ final class MinimapPanel extends JPanel {
                     orbit.bot.run.BotRunner r = feed.runner();
                     String gl = gateLabel(hero.mapId(), portal);
                     if (gl != null) {
-                        return orbit.app.I18n.t("Портал: ") + gl + "  (" + portal.x() / 100 + "/" + portal.y() / 100 + ")";
+                        return orbit.app.I18n.t("Portal: ") + gl + "  (" + portal.x() / 100 + "/" + portal.y() / 100 + ")";
                     }
-                    return orbit.app.I18n.t("Портал") + (known != null ? orbit.app.I18n.t(" на ") + known.toName() : "") + "  (" + portal.x() / 100 + "/"
+                    return orbit.app.I18n.t("Portal") + (known != null ? orbit.app.I18n.t(" on ") + known.toName() : "") + "  (" + portal.x() / 100 + "/"
                             + portal.y() / 100 + ")" + (!overview && known != null && r != null && r.takesOrders()
-                            ? orbit.app.I18n.t(" — правый клик: прыгнуть") : "");
+                            ? orbit.app.I18n.t(" — right click: jump") : "");
                 }
             }
             return null;
         }
         String kind = switch (best.kind()) {
             case NPC -> "NPC";
-            case PET -> orbit.app.I18n.t("питомец");
-            case PLAYER -> best.factionId() == hero.factionId() ? orbit.app.I18n.t("свой игрок") : orbit.app.I18n.t("чужой игрок");
+            case PET -> orbit.app.I18n.t("pet");
+            case PLAYER -> best.factionId() == hero.factionId() ? orbit.app.I18n.t("own player") : orbit.app.I18n.t("other player");
         };
         StringBuilder t = new StringBuilder("<html><b>").append(escape(label(best))).append("</b><br>").append(kind);
         if (!best.typeId().isBlank()) {
@@ -1274,11 +1274,11 @@ final class MinimapPanel extends JPanel {
             t.append(String.format("<br>HP %,.0f / %,.0f", best.health().hp(), best.health().hpMax()));
         }
         if (best.health().shieldMax() > 0) {
-            t.append(String.format(orbit.app.I18n.t(", щит %,d / %,d"), best.health().shield(), best.health().shieldMax()));
+            t.append(String.format(orbit.app.I18n.t(", shield %,d / %,d"), best.health().shield(), best.health().shieldMax()));
         }
-        t.append(String.format(orbit.app.I18n.t("<br>расстояние %,.0f"), best.distanceTo(hero.x(), hero.y())));
+        t.append(String.format(orbit.app.I18n.t("<br>distance %,.0f"), best.distanceTo(hero.x(), hero.y())));
         if (best.lockedByOther()) {
-            t.append(orbit.app.I18n.t("<br>бьёт другой игрок"));
+            t.append(orbit.app.I18n.t("<br>another player is hitting it"));
         }
         return t.append("</html>").toString();
     }
@@ -1358,6 +1358,6 @@ final class MinimapPanel extends JPanel {
         if (orbit.config.GateCatalog.byMap(mapId) == null) {
             return null;
         }
-        return p.designId() == orbit.config.GateCatalog.HOME_PORTAL ? orbit.app.I18n.t("домой") : orbit.app.I18n.t("дальше");
+        return p.designId() == orbit.config.GateCatalog.HOME_PORTAL ? orbit.app.I18n.t("home") : orbit.app.I18n.t("farther");
     }
 }

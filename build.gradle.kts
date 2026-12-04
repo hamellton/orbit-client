@@ -18,6 +18,6 @@ subprojects {
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
         // the tests check the Russian texts (the translation keys, docs/I18N.md): they run in Russian on any machine
-        systemProperty("ibot.lang", "ru")
+        systemProperty("ibot.lang", "en")
     }
 }

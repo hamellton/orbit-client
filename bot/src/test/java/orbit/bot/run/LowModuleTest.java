@@ -291,7 +291,7 @@ class LowModuleTest {
         sim.world.apply(gone, sim.now);
         run(sim, m, 30_000);
         assertEquals(GateCatalog.LOW_RELAY_BASE + 4, lastSelected(sim), "relay 4 before relay 1 (SharedPlugin's order)");
-        assertTrue(m.status().contains("реле 4"), m.status());
+        assertTrue(m.status().contains("relay 4"), m.status());
     }
 
     @Test
@@ -304,7 +304,7 @@ class LowModuleTest {
         LowModule m = new LowModule(sim.ctx);
         run(sim, m, 10_000);
         assertEquals(0, lastSelected(sim), "A is not in yet: the relay is not touched");
-        assertTrue(m.status().contains("жду, пока все войдут"), m.status());
+        assertTrue(m.status().contains("waiting until everyone enters"), m.status());
         text(sim, "The LoW Gate has been brought online!");
         run(sim, m, 10_000);
         assertEquals(GateCatalog.LOW_RELAY_BASE + 4, lastSelected(sim), "online: the relay");
@@ -335,7 +335,7 @@ class LowModuleTest {
                 .map(p -> ((ShipSelectRequest) p).targetId).toList();
         assertEquals(60, m.fightTarget(), "three left: the Falcon is fought");
         assertTrue(later.stream().allMatch(id -> id == 60), "three left: only the Falcon, the Vagrants let be: " + later);
-        assertTrue(m.status().contains("оставляю 3"), m.status());
+        assertTrue(m.status().contains("leaving 3"), m.status());
     }
 
     @Test
@@ -379,7 +379,7 @@ class LowModuleTest {
         assertTrue(sim.sent.stream().anyMatch(p -> p instanceof LeaveGroupRequest), "left the group after the start");
         sim.world.apply(new orbit.protocol.gen.GroupCloseCommand(), sim.now);
         run(sim, m, 10_000);
-        assertTrue(m.status().contains("жду гибели"), m.status());
+        assertTrue(m.status().contains("waiting to die"), m.status());
         var h = sim.world.snapshot(sim.now).hero();
         assertTrue(Math.hypot(h.x() - 3_000, h.y() - 11_000) < 1_500, "close to the NPC, not shooting: " + h.x() + "/" + h.y());
         assertNull(m.restRequest());
@@ -423,7 +423,7 @@ class LowModuleTest {
         run(sim, m, 1_000);
         text(sim, "The LoW Gate has been brought online!");
         run(sim, m, 40_000);
-        assertTrue(m.status().contains("радиации"), m.status());
+        assertTrue(m.status().contains("radiation"), m.status());
         var h = sim.world.snapshot(sim.now).hero();
         assertTrue(orbit.world.maps.ZoneGeometry.inAny(sim.world.snapshot(sim.now),
                 orbit.protocol.gen.POITypeModule.POITYPE_RADIATION, h.x(), h.y()), "in the radiation: " + h.x() + "/" + h.y());
@@ -437,7 +437,7 @@ class LowModuleTest {
         run(sim, m, 1_000);
         text(sim, "You’ve completed the LoW Gate. Great job!");
         run(sim, m, 1_000);
-        assertTrue(m.status().contains("пройдены"), m.status());
+        assertTrue(m.status().contains("completed"), m.status());
         assertEquals(1, LowBoard.of("Lead").runs());
         assertEquals(LowBoard.Phase.DONE, LowBoard.of("Lead").phase());
     }
@@ -488,11 +488,11 @@ class LowModuleTest {
         setPhase("Lead", LowBoard.Phase.STARTED);
         run(sim, m, 2_000);
         assertNull(m.restRequest(), "stays in the game");
-        assertTrue(m.status().contains("жду следующего захода на базе"), m.status());
+        assertTrue(m.status().contains("waiting for the next run at the base"), m.status());
         assertEquals(0, m.workingMap(), "stays at the base");
         setPhase("Lead", LowBoard.Phase.GATHER);
         run(sim, m, 1_000);
-        assertFalse(m.status().contains("на базе"), "the leader gathers: off to the portal — " + m.status());
+        assertFalse(m.status().contains("at base"), "the leader gathers: off to the portal — " + m.status());
         assertEquals(X3, m.workingMap());
     }
 
@@ -521,7 +521,7 @@ class LowModuleTest {
             public String take(String leader, String helper) {
                 asked.add(leader + ">" + helper);
                 if (helper.equals("alt2@ru1")) {
-                    return "уже в работе";
+                    return "already busy";
                 }
                 held.add(helper);
                 return null;
@@ -560,7 +560,7 @@ class LowModuleTest {
         assertEquals(5, m.settings().path("leaveVagrants").asInt(), "the leader's settings");
         assertEquals("Lead", m.config().group().leader(), "the lead goes to the leader");
         assertTrue(m.config().group().players().contains("Lead"));
-        assertTrue(m.status().contains("жду лидера"), m.status());
+        assertTrue(m.status().contains("waiting for the leader"), m.status());
         setPhase("main@ru1", LowBoard.Phase.GATHER);
         run(sim, m, 1_000);
         assertEquals(X3, m.workingMap(), "the leader gathers: to the portal");

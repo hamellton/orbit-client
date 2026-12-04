@@ -43,10 +43,10 @@ public record ProxySpec(Type type, String host, int port, String user, String pa
     public ProxySpec {
         if (type != Type.DIRECT) {
             if (host == null || host.isBlank()) {
-                throw new IllegalArgumentException("у прокси не указан адрес");
+                throw new IllegalArgumentException("the proxy has no address");
             }
             if (port < 1 || port > 65_535) {
-                throw new IllegalArgumentException("порт прокси вне 1–65535: " + port);
+                throw new IllegalArgumentException("proxy port outside 1–65535: " + port);
             }
         }
     }
@@ -71,10 +71,10 @@ public record ProxySpec(Type type, String host, int port, String user, String pa
             type = switch (scheme) {
                 case "socks5", "socks5h", "socks" -> Type.SOCKS5;
                 case "http" -> Type.HTTP;
-                case "socks4", "socks4a" -> throw new IllegalArgumentException("SOCKS4 не поддерживается — нужен SOCKS5 или HTTP");
+                case "socks4", "socks4a" -> throw new IllegalArgumentException("SOCKS4 is not supported — SOCKS5 or HTTP is needed");
                 case "https" -> throw new IllegalArgumentException(
-                        "https:// не поддерживается — нужен http:// или socks5://");
-                default -> throw new IllegalArgumentException("неизвестный тип прокси «" + scheme + "» — нужен socks5:// или http://");
+                        "https:// is not supported — http:// or socks5:// is needed");
+                default -> throw new IllegalArgumentException("unknown proxy type «" + scheme + "» — socks5:// or http:// is needed");
             };
             s = s.substring(sep + 3);
             if (s.endsWith("/")) {
@@ -95,7 +95,7 @@ public record ProxySpec(Type type, String host, int port, String user, String pa
             String creds = seller.group(3);
             int c = creds.indexOf(':');
             if (c < 0) {
-                throw new IllegalArgumentException("ожидается адрес:порт:логин:пароль");
+                throw new IllegalArgumentException("expected address:port:login:password");
             }
             return build(type, host, seller.group(2), creds.substring(0, c), creds.substring(c + 1));
         }
@@ -119,18 +119,18 @@ public record ProxySpec(Type type, String host, int port, String user, String pa
         if (hostPort.startsWith("[")) {
             int close = hostPort.indexOf(']');
             if (close < 0) {
-                throw new IllegalArgumentException("адрес прокси: нет закрывающей «]»");
+                throw new IllegalArgumentException("proxy address: no closing «]»");
             }
             host = hostPort.substring(1, close);
             rest = hostPort.substring(close + 1);
             if (!rest.startsWith(":")) {
-                throw new IllegalArgumentException("не указан порт прокси: " + hostPort);
+                throw new IllegalArgumentException("no proxy port given: " + hostPort);
             }
             rest = rest.substring(1);
         } else {
             int colon = hostPort.indexOf(':');
             if (colon < 0) {
-                throw new IllegalArgumentException("не указан порт: нужно адрес:порт");
+                throw new IllegalArgumentException("no port given: address:port is needed");
             }
             host = hostPort.substring(0, colon);
             rest = hostPort.substring(colon + 1);
@@ -143,7 +143,7 @@ public record ProxySpec(Type type, String host, int port, String user, String pa
         try {
             port = Integer.parseInt(portText.strip());
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("порт прокси не число: «" + portText + "»");
+            throw new IllegalArgumentException("proxy port is not a number: «" + portText + "»");
         }
         if (user != null && user.isEmpty()) {
             user = null;
@@ -183,14 +183,14 @@ public record ProxySpec(Type type, String host, int port, String user, String pa
     /** For logs and the window: {@code SOCKS5 1.2.3.4:1080} and the login — never the password. */
     public String describe() {
         if (direct()) {
-            return "без прокси";
+            return "no proxy";
         }
         String kind = switch (type) {
             case SOCKS5 -> "SOCKS5";
             case HTTP -> "HTTP";
-            default -> "прокси";
+            default -> "proxy";
         };
-        return kind + " " + address() + (user != null ? " (логин " + user + ")" : "");
+        return kind + " " + address() + (user != null ? " (login " + user + ")" : "");
     }
 
     /** Puts the password into {@link SecretMask}. */

@@ -8,15 +8,15 @@ class BoxCheckTextTest {
 
     @Test
     void everyKindOfTaskReadsPlainly() {
-        assertEquals("ПРОВЕРКА: соберите 3 чёрных ящика из 5, осталось 40 с",
+        assertEquals("CHECK: collect 3 black boxes of 5, left 40 s",
                 new WorldSnapshot.BoxCheck(0, 3, 40, 0, 0, 400, 5, 3, 0).text(0));
-        assertEquals("ПРОВЕРКА: соберите 1 чёрный ящик из 5, осталось 30 с",
+        assertEquals("CHECK: collect 1 black box of 5, left 30 s",
                 new WorldSnapshot.BoxCheck(0, 1, 40, 0, 0, 400, 5, 3, 0).text(10_000_000_000L));
-        assertEquals("ПРОВЕРКА: соберите все чёрные ящики (5), осталось 40 с",
+        assertEquals("CHECK: collect all black boxes (5), left 40 s",
                 new WorldSnapshot.BoxCheck(1, 0, 40, 0, 0, 400, 5, 3, 0).text(0));
-        assertEquals("ПРОВЕРКА: соберите 2 красных ящика из 3, осталось 0 с",
+        assertEquals("CHECK: collect 2 red boxes of 3, left 0 s",
                 new WorldSnapshot.BoxCheck(2, 2, 40, 0, 0, 400, 5, 3, 0).text(99_000_000_000L));
-        assertEquals("ПРОВЕРКА: соберите все красные ящики (3)",
+        assertEquals("CHECK: collect all red boxes (3)",
                 new WorldSnapshot.BoxCheck(3, 0, 0, 0, 0, 400, 5, 3, 0).text(0));
     }
 }

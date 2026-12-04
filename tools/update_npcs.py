@@ -27,7 +27,7 @@ FFDEC = Path.home() / "tools" / "ffdec-26.4.0" / "ffdec.jar"
 def newest_swf() -> Path:
     swfs = sorted((ROOT / "reference" / "client").glob("*/main.swf"))
     if not swfs:
-        sys.exit("нет reference/client/<дата>/main.swf")
+        sys.exit("no reference/client/<date>/main.swf")
     return swfs[-1]
 
 
@@ -37,7 +37,7 @@ def game_xml(swf: Path) -> str:
                        check=True, stdout=subprocess.DEVNULL)
         found = list(Path(out).glob("*InitPatternManagerCommand_GAME_XML_FILE*"))
         if not found:
-            sys.exit("в клиенте нет game.xml (InitPatternManagerCommand_GAME_XML_FILE)")
+            sys.exit("no game.xml in the client (InitPatternManagerCommand_GAME_XML_FILE)")
         return found[0].read_text(encoding="utf-8")
 
 
@@ -77,7 +77,7 @@ def main() -> None:
         if before.get(r["npcId"]) != r["name"]:
             print(f"  {r['npcId']}: {before.get(r['npcId'], '—')} -> {r['name']}")
     OUT.write_text(json.dumps(new, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"{OUT.relative_to(ROOT)}: {len(new)} NPC из {swf.relative_to(ROOT) if swf.is_relative_to(ROOT) else swf}")
+    print(f"{OUT.relative_to(ROOT)}: {len(new)} NPCs from {swf.relative_to(ROOT) if swf.is_relative_to(ROOT) else swf}")
 
 
 if __name__ == "__main__":

@@ -14,7 +14,7 @@ class MinimapTrailTest {
     @Test
     void theShipsWayOfTheLastSecondsIsDrawnBehindIt() {
         // DarkBot's TrailDrawer (the overlays as in DarkBot)
-        WorldFeed feed = new WorldFeed("тест");
+        WorldFeed feed = new WorldFeed("test");
         long[] now = {1_000_000_000L};
         feed.setClock(() -> now[0]);
         ShipInitializationCommand si = new ShipInitializationCommand();

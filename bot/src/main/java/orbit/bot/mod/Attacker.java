@@ -143,8 +143,8 @@ public final class Attacker {
         int times = TOO_STRONG_TIMES.merge(t.name(), 1, Integer::sum);
         long skip = Math.min(TOO_STRONG_MAX_NS, TOO_STRONG_NS << Math.min(6, times - 1));
         TOO_STRONG.put(t.name(), now + skip);
-        endReason = "не тяну";
-        log.warn("{}: не тяну — добить за ~{} с, а на ремонт через ~{} с; таких пропускаю {} мин", t.name(),
+        endReason = "too strong for me";
+        log.warn("{}: cannot manage — finish in ~{} s, and repair in ~{} s; skipping those {} min", t.name(),
                 toKill == Double.MAX_VALUE ? "∞" : String.valueOf(Math.round(toKill)), Math.round(toRepair),
                 skip / 60_000_000_000L);
         if (h.attackTargetId() == t.id()) {
@@ -425,7 +425,7 @@ public final class Attacker {
         double hp = h.health().hpPercent();
         if (plan != null && plan.threatPlayers() > 0) {
             if (rule != null && rule.has(BotConfig.NpcFlag.USE_LEECH)) {
-                useFirstReady(w, java.util.List.of(LEECH), now, "Энергетическая пиявка");
+                useFirstReady(w, java.util.List.of(LEECH), now, "Energy Leech");
             }
             staged(w, h, hp, now);
             return;
@@ -435,7 +435,7 @@ public final class Attacker {
         double ishBelow = plan != null ? (plan.ish() ? plan.ishBelow() : -1)
                 : rule.has(BotConfig.NpcFlag.USE_ISH) ? fo.ishBelow() : -1;
         if (emp && may(w, h, EMP, fo.empSpend(), empUses, empAt, now)) {
-            log.info("EMP-01 по {} (за сутки {})", w.ships().get(targetId) != null ? w.ships().get(targetId).name() : "цели",
+            log.info("EMP-01 at {} (per day {})", w.ships().get(targetId) != null ? w.ships().get(targetId).name() : "targets",
                     AbilityUse.today(h.id(), EMP, System.currentTimeMillis()) + 1);
             ctx.actions().useItem(EMP);
             pressed(w, EMP, now);
@@ -444,7 +444,7 @@ public final class Attacker {
         }
         if (ishBelow > 0 && hp >= 0 && hp < ishBelow
                 && may(w, h, ISH, fo.ishSpend(), ishUses, ishAt, now)) {
-            log.info("ISH-01: HP {}% (за сутки {})", Math.round(hp * 100),
+            log.info("ISH-01: HP {}% (per day {})", Math.round(hp * 100),
                     AbilityUse.today(h.id(), ISH, System.currentTimeMillis()) + 1);
             ctx.actions().useItem(ISH);
             pressed(w, ISH, now);
@@ -452,13 +452,13 @@ public final class Attacker {
             ishAt = now;
         }
         if (rule != null && rule.has(BotConfig.NpcFlag.USE_LEECH)) {
-            useFirstReady(w, java.util.List.of(LEECH), now, "Энергетическая пиявка");
+            useFirstReady(w, java.util.List.of(LEECH), now, "Energy Leech");
         }
         if (rule != null && rule.has(BotConfig.NpcFlag.USE_ABILITY)) {
-            useFirstReady(w, FIGHT_ABILITIES, now, "способность корабля");
+            useFirstReady(w, FIGHT_ABILITIES, now, "ship ability");
         }
         if (plan != null && plan.prismaticBelow() > 0 && hp >= 0 && hp < plan.prismaticBelow()) {
-            useFirstReady(w, PRISMATIC, now, "призматический щит, HP " + Math.round(hp * 100) + "%");
+            useFirstReady(w, PRISMATIC, now, "prismatic shield, HP " + Math.round(hp * 100) + "%");
         }
         if (plan != null && plan.jamxWithin() > 0 && dist <= plan.jamxWithin()) {
             useFirstReady(w, JAMX, now, "JAM-X");
@@ -497,8 +497,8 @@ public final class Attacker {
         int within = c.moduleSettings("kill").path("rushEmpWithin").asInt(BotConfig.DEFAULT_RUSH_EMP_WITHIN);
         if ((shooting > 0 || near) && dist <= within && now - ishAt > ISH_HOLDS_NS
                 && may(w, h, EMP, fo.empSpend(), empUses, empAt, now)) {
-            log.info("Напролом: EMP-01 — до цели {}, врагов рядом{} (за сутки {})", (int) dist,
-                    shooting > 0 ? ", стреляют " + shooting : "",
+            log.info("Breakthrough: EMP-01 — to the target {}, enemies nearby{} (per day {})", (int) dist,
+                    shooting > 0 ? ", firing " + shooting : "",
                     AbilityUse.today(h.id(), EMP, System.currentTimeMillis()) + 1);
             ctx.actions().useItem(EMP);
             pressed(w, EMP, now);
@@ -510,8 +510,8 @@ public final class Attacker {
         boolean fast = lost >= RUSH_FAST_LOSS;
         boolean low = shooting > 0 && hp >= 0 && hp < fo.ishBelow();
         if ((fast || low) && now - empAt > EMP_THEN_ISH_NS && may(w, h, ISH, fo.ishSpend(), ishUses, ishAt, now)) {
-            log.info("Напролом: ISH-01 — HP {}%{} (за сутки {})", Math.round(hp * 100),
-                    fast ? ", теряю " + Math.round(lost * 100) + "% за " + RUSH_LOSS_NS / 1_000_000_000L + " с" : "",
+            log.info("Breakthrough: ISH-01 — HP {}%{} (per day {})", Math.round(hp * 100),
+                    fast ? ", losing " + Math.round(lost * 100) + "% in " + RUSH_LOSS_NS / 1_000_000_000L + " s" : "",
                     AbilityUse.today(h.id(), ISH, System.currentTimeMillis()) + 1);
             ctx.actions().useItem(ISH);
             pressed(w, ISH, now);
@@ -546,14 +546,14 @@ public final class Attacker {
         // the ability on arrival at the behemoth, EMP once other ships (not NPCs) start shooting, ISH right after it
         // the prismatic shield only: Citadel's Fortify roots the ship, used 1 700 out it stood 11 s short of the behemoth
         // (live 2026-11-14 on the VPS, 2-BL 13:57; Citadel+ is to use the prismatic shield)
-        if (plan.abilityAtStart() && useFirstReady(w, PRISMATIC, now, "призматический щит (подлетел к бегемоту)")) {
+        if (plan.abilityAtStart() && useFirstReady(w, PRISMATIC, now, "prismatic shield (reached the behemoth)")) {
             abilityAt = now;
             return;
         }
         if (plan.empThenIsh() && players > 0) {
             BotConfig.FightOptions fo = ctx.config().get().loot().fight();
             if (plan.emp() && may(w, h, EMP, fo.empSpend(), empUses, empAt, now)) {
-                log.info("EMP-01: стреляют {} игроков, HP {}% — следом стенка (за сутки {})", players,
+                log.info("EMP-01: firing {} players, HP {}% — wall next (per day {})", players,
                         Math.round(hp * 100), AbilityUse.today(h.id(), EMP, System.currentTimeMillis()) + 1);
                 ctx.actions().useItem(EMP);
                 pressed(w, EMP, now);
@@ -562,7 +562,7 @@ public final class Attacker {
                 return;
             }
             if (plan.ish() && now - empAt < EMP_THEN_ISH_NS && may(w, h, ISH, fo.ishSpend(), ishUses, ishAt, now)) {
-                log.info("ISH-01 сразу после EMP: стреляют {} игроков, HP {}% (за сутки {})", players,
+                log.info("ISH-01 right after EMP: firing {} players, HP {}% (per day {})", players,
                         Math.round(hp * 100), AbilityUse.today(h.id(), ISH, System.currentTimeMillis()) + 1);
                 ctx.actions().useItem(ISH);
                 pressed(w, ISH, now);
@@ -572,14 +572,14 @@ public final class Attacker {
             }
         }
         // the prismatic shield from the fight's first moment at the behemoth; the other abilities when the train shoots
-        if (plan.prismaticAtStart() && useFirstReady(w, PRISMATIC, now, "призматический щит (начало боя)")) {
+        if (plan.prismaticAtStart() && useFirstReady(w, PRISMATIC, now, "prismatic shield (fight start)")) {
             abilityAt = now;
             return;
         }
         if (threat || plan.prismaticBelow() > 0 && hp >= 0 && hp < plan.prismaticBelow()) {
-            String why = threat ? players + " игроков стреляют" : "HP " + Math.round(hp * 100) + "%";
-            if (useFirstReady(w, PRISMATIC, now, "призматический щит (" + why + ")")
-                    || useFirstReady(w, FIGHT_ABILITIES, now, "способность корабля (" + why + ")")) {
+            String why = threat ? players + " players shooting" : "HP " + Math.round(hp * 100) + "%";
+            if (useFirstReady(w, PRISMATIC, now, "prismatic shield (" + why + ")")
+                    || useFirstReady(w, FIGHT_ABILITIES, now, "ship ability (" + why + ")")) {
                 abilityAt = now;
                 return;
             }
@@ -590,7 +590,7 @@ public final class Attacker {
         BotConfig.FightOptions fo = ctx.config().get().loot().fight();
         if (plan.ish() && plan.ishBelow() > 0 && hp >= 0 && hp < plan.ishBelow()
                 && may(w, h, ISH, fo.ishSpend(), ishUses, ishAt, now)) {
-            log.info("ISH-01: HP {}%, стреляют {} игроков (за сутки {})", Math.round(hp * 100), players,
+            log.info("ISH-01: HP {}%, under fire {} players (per day {})", Math.round(hp * 100), players,
                     AbilityUse.today(h.id(), ISH, System.currentTimeMillis()) + 1);
             ctx.actions().useItem(ISH);
             pressed(w, ISH, now);
@@ -604,7 +604,7 @@ public final class Attacker {
                 && (players > 0 || !plan.empOnlyPlayers())
                 && now - ishAt > plan.empAfterIshMs() * 1_000_000
                 && may(w, h, EMP, fo.empSpend(), empUses, empAt, now)) {
-            log.info("EMP-01: HP {}%, стреляют {} игроков (за сутки {})", Math.round(hp * 100), players,
+            log.info("EMP-01: HP {}%, under fire {} players (per day {})", Math.round(hp * 100), players,
                     AbilityUse.today(h.id(), EMP, System.currentTimeMillis()) + 1);
             ctx.actions().useItem(EMP);
             pressed(w, EMP, now);
@@ -633,7 +633,7 @@ public final class Attacker {
         if (players == 0 || !may(w, h, EMP, ctx.config().get().loot().fight().empSpend(), empUses, empAt, now)) {
             return false;
         }
-        log.info("EMP-01 в пути: стреляют {} игроков, HP {}% — лечу дальше (за сутки {})", players,
+        log.info("EMP-01 on the way: firing {} players, HP {}% — flying on (per day {})", players,
                 Math.round(h.health().hpPercent() * 100), AbilityUse.today(h.id(), EMP, System.currentTimeMillis()) + 1);
         ctx.actions().useItem(EMP);
         pressed(w, EMP, now);
@@ -687,7 +687,7 @@ public final class Attacker {
             } else if (now - (long) p[0] > USE_ANSWER_NS) {
                 it.remove();
                 unansweredUntil.put(e.getKey(), now + UNANSWERED_PAUSE_NS);
-                log.warn("{}: игра не ответила на применение (связь тормозит?) — не считаю, снова через {} с",
+                log.warn("{}: the game did not answer the use (connection lagging?) — not counting, again in {} s",
                         orbit.config.ItemCatalog.friendly(e.getKey()), UNANSWERED_PAUSE_NS / 1_000_000_000L);
             }
         }
@@ -705,12 +705,12 @@ public final class Attacker {
         }
         WorldSnapshot.Item i = w.items().get(id);
         String why = s.keep() > 0 && i.counter() <= s.keep()
-                ? "осталось " + (long) i.counter() + " — это запас (" + s.keep() + ")"
+                ? "left " + (long) i.counter() + " — that is the reserve (" + s.keep() + ")"
                 : AbilityUse.limited(h.id(), id, s, System.currentTimeMillis());
         if (why != null) {
             if (!why.equals(limitTold.get(id))) {
                 limitTold.put(id, why);
-                log.info("{}: не применяю — {}", orbit.config.ItemCatalog.friendly(id), why);
+                log.info("{}: not using — {}", orbit.config.ItemCatalog.friendly(id), why);
             }
             return false;
         }
@@ -759,13 +759,13 @@ public final class Attacker {
         lastHealth = -1;
         healthDropAt = ctx.now();
         WorldSnapshot.Hero h = ctx.world().get().hero();
-        log.info("Цель: {} в {} (у {}/{}, мы у {}/{})", s.name(), (int) s.distanceTo(h.x(), h.y()), s.x() / 100, s.y() / 100,
+        log.info("Target: {} at {} (at {}/{}, we are at {}/{})", s.name(), (int) s.distanceTo(h.x(), h.y()), s.x() / 100, s.y() / 100,
                 (int) h.x() / 100, (int) h.y() / 100);
         if (fight.active()) {
-            fight.end("сменил цель", ctx.now());
+            fight.end("changed target", ctx.now());
         }
         fight.begin(s, h, ctx.now());
-        endReason = "прервал (ремонт, бегство, пауза)";
+        endReason = "interrupted (repair, escape, pause)";
     }
 
     public void clear() {
@@ -885,10 +885,10 @@ public final class Attacker {
                 if (t0Cubikon) {
                     ctx.stats().cubesKilled.incrementAndGet();
                 }
-                log.info("Цель уничтожена (всего {})", kills);
-                endReason = "убит";
+                log.info("Target destroyed (total {})", kills);
+                endReason = "killed";
             } else {
-                endReason = "пропала из вида";
+                endReason = "lost from view";
             }
             clear();
             return false;
@@ -898,8 +898,8 @@ public final class Attacker {
         // another player's: greyed by the server, or someone else shot first — no reward for us (only the first
         // shooter's group gets it, except cubes and group NPCs)
         if (Targets.taken(c, w, t)) {
-            log.info("Цель {} чужая (сервер отдал её другому игроку) — бросаю", t.name());
-            endReason = "чужая";
+            log.info("Target {} not ours (server gave it to another player) — dropping", t.name());
+            endReason = "foreign";
             givenUp.put(t.id(), now + GIVE_UP_MS * 1_000_000);
             if (h.attackTargetId() == t.id()) {
                 ctx.actions().stopAttack();
@@ -942,9 +942,9 @@ public final class Attacker {
         }
         Threats threats = move ? new Threats(ctx, ctx.world().get(), c, t.id()) : null;
         fight.sample(w, t, radius, switch (mode) {
-            case KITE -> "отход";
-            case STAND -> "стою";
-            default -> "кружу";
+            case KITE -> "retreat";
+            case STAND -> "standing";
+            default -> "circling";
         }, now);
         boolean holding = mode == BotConfig.FightMove.KITE || mode == BotConfig.FightMove.STAND;
         if (gate != null && move) {
@@ -995,7 +995,7 @@ public final class Attacker {
                             ? threats.dangerNear(t, radius) : null;
                     if (danger != null) {
                         if (ledFrom.add(danger.name())) {
-                            log.info("Увожу {} от {}", t.name(), danger.name()); // once a fight for each
+                            log.info("Leading away {} from {}", t.name(), danger.name()); // once a fight for each
                         }
                         leadingFrom = danger.name();
                         kite(threats, h, t, radius);
@@ -1042,7 +1042,7 @@ public final class Attacker {
         String ammo = usable(c, w, main);
         if (ammo != null && !ammo.equals(main) && !ammo.equals(fallbackTold)) {
             fallbackTold = ammo;
-            log.info("Патроны {} кончились — беру запасные {}", orbit.config.ItemCatalog.label(main),
+            log.info("Ammo {} ran out — taking spare {}", orbit.config.ItemCatalog.label(main),
                     orbit.config.ItemCatalog.label(ammo));
         }
         WorldSnapshot.Item selected = w.selected("lasers");
@@ -1061,8 +1061,8 @@ public final class Attacker {
         if (ammo != null && lasersKnown && (wanted == null || wanted.counter() < MIN_AMMO)
                 && !ammo.equals(missingAmmo)) {
             missingAmmo = ammo;
-            log.warn("Нет патронов {} ({}) — стреляю тем, что выбрано в игре ({})", orbit.config.ItemCatalog.label(ammo),
-                    wanted == null ? "нет в инвентаре" : orbit.world.Num.group(wanted.counter()) + " шт.",
+            log.warn("No ammo {} ({}) — firing what is selected in game ({})", orbit.config.ItemCatalog.label(ammo),
+                    wanted == null ? "not in inventory" : orbit.world.Num.group(wanted.counter()) + " pcs.",
                     selected == null ? "?" : orbit.config.ItemCatalog.label(selected.id()));
         }
         if (ammo != null && !ammo.equals(triedAmmo)) {
@@ -1090,11 +1090,11 @@ public final class Attacker {
                 pressAt = now + ctx.react(800, 1_500);
             }
             if (now >= pressAt) {
-                log.info("Патроны: {}", orbit.config.ItemCatalog.label(ammo));
+                log.info("Ammo: {}", orbit.config.ItemCatalog.label(ammo));
                 missingAmmo = null;
                 ammoTries++;
                 if (ammoTries == AMMO_TRIES) {
-                    log.warn("Игра не переключает патроны на {} (у бота: {} шт., выбраны {} — {} шт.) — минуту стреляю ими",
+                    log.warn("The game does not switch ammo to {} (bot has: {} pcs., selected {} — {} pcs.) — firing them for a minute",
                             orbit.config.ItemCatalog.label(ammo), orbit.world.Num.group(wanted.counter()),
                             selected == null ? "?" : orbit.config.ItemCatalog.label(selected.id()),
                             selected == null ? "0" : orbit.world.Num.group(selected.counter()));
@@ -1155,7 +1155,7 @@ public final class Attacker {
 
     /** The temporary record of the fight (FightLog). */
     private final FightLog fight = new FightLog();
-    private String endReason = "прервал (ремонт, бегство, пауза)";
+    private String endReason = "interrupted (repair, escape, pause)";
     /** DarkBot's: a side this much better turns the circle. */
     static final double SIDE_BETTER = 300;
 
@@ -1225,9 +1225,9 @@ public final class Attacker {
         if (m != modeTold) {
             modeTold = m;
             log.info("{}: {}", t.name(), switch (m) {
-                case KITE -> "держу дистанцию, отхожу (радиус " + (int) Targets.radius(c, t, h.mapId()) + ")";
-                case STAND -> "стою на радиусе в безопасной точке";
-                default -> "кружу";
+                case KITE -> "keeping distance, backing off (radius " + (int) Targets.radius(c, t, h.mapId()) + ")";
+                case STAND -> "holding radius at a safe spot";
+                default -> "circling";
             });
         }
         return m;
@@ -1269,7 +1269,7 @@ public final class Attacker {
 
     private void kite(Threats th, WorldSnapshot.Hero h, WorldSnapshot.Ship t, double radius) {
         if (!kiteTold && leadingFrom == null) {
-            log.info("Держу дистанцию от {} (радиус {})", t.name(), (int) radius);
+            log.info("Keeping distance from {} (radius {})", t.name(), (int) radius);
             kiteTold = true;
         }
         double[] at = ahead(t, h, radius);
@@ -1364,7 +1364,7 @@ public final class Attacker {
     private void circle(Threats th, WorldSnapshot.Hero h, WorldSnapshot.Ship t, double radius, boolean raw) {
         if (circleDir == 0) {
             circleDir = ctx.random().nextBoolean() ? 1 : -1;
-            log.info("Кружу вокруг {} ({}, радиус {})", t.name(), circleDir > 0 ? "по часовой" : "против часовой",
+            log.info("Circling around {} ({}, radius {})", t.name(), circleDir > 0 ? "clockwise" : "counterclockwise",
                     (int) radius);
         }
         // where it will be: DarkBot looks 250 ms ahead; a target on the run needs the longer lead of the chase
@@ -1448,7 +1448,7 @@ public final class Attacker {
             double dMinus = Math.hypot(cx + Math.cos(angle - step) * rr - gate[0], cy + Math.sin(angle - step) * rr - gate[1]);
             circleDir = dMinus < dPlus ? -1 : 1;
             fixedWay = true;
-            tellMoves("к центру врат");
+            tellMoves("to the gate center");
         }
         if (th != null && !fixedWay) {
             // DarkBot's getBestDir (as in DarkBot): up to N points each way (the config's
@@ -1472,8 +1472,8 @@ public final class Attacker {
                 if (dir != circleDir) {
                     circleDir = dir;
                     fight.turned();
-                    log.info("Кружу в другую сторону: там {}", Math.min(plus, minus) <= -Threats.CANNOT ? "нельзя"
-                            : "другие NPC или враги");
+                    log.info("Circling the other way: there {}", Math.min(plus, minus) <= -Threats.CANNOT ? "not allowed"
+                            : "other NPCs or enemies");
                 }
             }
         }
@@ -1513,14 +1513,14 @@ public final class Attacker {
             return null;
         }
         double a = cornerAngle(angle, Math.atan2(gate[1] - cy, gate[0] - cx), Math.max(step, 0.15));
-        tellMoves("не пускаю " + t.name() + " в угол");
+        tellMoves("not letting " + t.name() + " into the corner");
         return new double[] {cx + Math.cos(a) * rr, cy + Math.sin(a) * rr};
     }
 
     private void tellMoves(String what) {
         if (!what.equals(movesTold)) {
             movesTold = what;
-            log.info("Врата: {}", what);
+            log.info("Gates: {}", what);
         }
     }
 
@@ -1586,8 +1586,8 @@ public final class Attacker {
         if (item == null || item.counter() <= 0) {
             if (!slug.equals(slugMissing)) {
                 slugMissing = slug;
-                log.info("Пушка: нет снарядов {} ({})", orbit.config.ItemCatalog.label(slug),
-                        item == null ? "нет в инвентаре" : "0 шт.");
+                log.info("Cannon: no ammo {} ({})", orbit.config.ItemCatalog.label(slug),
+                        item == null ? "not in inventory" : "0 pcs.");
             }
             return;
         }
@@ -1598,14 +1598,14 @@ public final class Attacker {
             slugPressAt = now + ctx.react(200, 700);
         } else if (now >= slugPressAt) {
             if (slugMissing != null || slugAt < 0) {
-                log.info("Пушка: стреляю {} ({} шт.)", orbit.config.ItemCatalog.label(slug), orbit.world.Num.group(item.counter()));
+                log.info("Cannon: firing {} ({} pcs.)", orbit.config.ItemCatalog.label(slug), orbit.world.Num.group(item.counter()));
                 slugMissing = null;
             }
             ctx.actions().useItem(slug);
             slugAt = now;
             slugPressAt = 0;
             if (++slugPresses % 10 == 0) {
-                log.info("Пушка: нажатий {}, снарядов {} осталось {}", slugPresses, orbit.config.ItemCatalog.label(slug),
+                log.info("Cannon: presses {}, ammo {} left {}", slugPresses, orbit.config.ItemCatalog.label(slug),
                         orbit.world.Num.group(item.counter()));
             }
         }
@@ -1626,10 +1626,10 @@ public final class Attacker {
         }
         ctx.stats().cannonCpuPressed = true;
         if (cpu.selected()) {
-            log.info("Пушка: процессор автострельбы уже включён");
+            log.info("Cannon: auto-fire CPU already on");
             return;
         }
-        log.info("Пушка: включаю процессор автострельбы (состояние: выбран {}, включаемый {}, таймер {})", cpu.selected(),
+        log.info("Cannon: enabling auto-fire CPU (state: selected {}, enabled {}, timer {})", cpu.selected(),
                 cpu.activatable(), cpu.timerState());
         ctx.actions().useItem(CANNON_CPU);
     }
@@ -1650,7 +1650,7 @@ public final class Attacker {
         if (item == null || item.counter() <= 0) {
             if (!rocket.equals(missingRocket)) {
                 missingRocket = rocket;
-                log.warn("Нет ракет {} ({})", orbit.config.ItemCatalog.label(rocket), item == null ? "нет в инвентаре" : "0 шт.");
+                log.warn("No rockets {} ({})", orbit.config.ItemCatalog.label(rocket), item == null ? "not in inventory" : "0 pcs.");
             }
             return;
         }
@@ -1659,7 +1659,7 @@ public final class Attacker {
                 if (rocketPressAt == 0) {
                     rocketPressAt = now + ctx.react(300, 900);
                 } else if (now >= rocketPressAt) {
-                    log.info("Ракеты: {}", orbit.config.ItemCatalog.label(rocket));
+                    log.info("Rockets: {}", orbit.config.ItemCatalog.label(rocket));
                     missingRocket = null;
                     ctx.actions().useItem(rocket);
                     rocketSelectAt = now;
@@ -1711,8 +1711,8 @@ public final class Attacker {
         if (item == null || item.counter() <= 0) {
             if (!wanted.equals(missingLauncher)) {
                 missingLauncher = wanted;
-                log.warn("Нет ракет для ракетомёта {} ({})", orbit.config.ItemCatalog.label(wanted),
-                        item == null ? "нет в инвентаре" : "0 шт.");
+                log.warn("No rockets for the launcher {} ({})", orbit.config.ItemCatalog.label(wanted),
+                        item == null ? "not in inventory" : "0 pcs.");
             }
             return;
         }
@@ -1721,7 +1721,7 @@ public final class Attacker {
                 if (launcherPressAt == 0) {
                     launcherPressAt = now + ctx.react(300, 900);
                 } else if (now >= launcherPressAt) {
-                    log.info("Ракетомёт: {}", orbit.config.ItemCatalog.label(wanted));
+                    log.info("Rocket launcher: {}", orbit.config.ItemCatalog.label(wanted));
                     missingLauncher = null;
                     ctx.actions().useItem(wanted);
                     launcherSelectAt = now;
@@ -1737,7 +1737,7 @@ public final class Attacker {
         if (cpu != null && cpu.selected()) {
             if (!launcherCpuTold) {
                 launcherCpuTold = true;
-                log.info("Ракетомёт стреляет CPU сам — залп не жму");
+                log.info("Rocket launcher fires by CPU itself — not pressing salvo");
             }
             return;
         }
@@ -1837,8 +1837,8 @@ public final class Attacker {
             return false;
         }
         WorldSnapshot.Item laser = ctx.world().get().selected("lasers");
-        endReason = "не теряет HP";
-        log.warn("{} не теряет HP {} с (патроны {}) — бросаю цель", t.name(), NO_DAMAGE_MS / 1000,
+        endReason = "not losing HP";
+        log.warn("{} is not losing HP {} s (ammo {}) — dropping the target", t.name(), NO_DAMAGE_MS / 1000,
                 laser == null ? "?" : orbit.config.ItemCatalog.label(laser.id()) + " ×" + (long) laser.counter());
         givenUp.put(t.id(), now + GIVE_UP_MS * 1_000_000);
         ctx.nav().stop();

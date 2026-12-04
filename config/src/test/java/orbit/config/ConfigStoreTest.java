@@ -17,7 +17,7 @@ import org.junit.jupiter.api.io.TempDir;
 class ConfigStoreTest {
 
     static BotConfig sample() throws IOException {
-        return DarkBotImport.convert(Json.MAPPER.readTree(DarkBotImportTest.PROFILE), "текст").config()
+        return DarkBotImport.convert(Json.MAPPER.readTree(DarkBotImportTest.PROFILE), "text").config()
                 .withModuleSettings("cubikon", Json.MAPPER.readTree("{\"waitSeconds\": 60}"));
     }
 
@@ -78,7 +78,7 @@ class ConfigStoreTest {
     void refusesNewerSchema(@TempDir Path dir) throws IOException {
         Files.writeString(dir.resolve("new.json"), "{\"schema\": 99}");
         IOException e = assertThrows(IOException.class, () -> new ConfigStore(dir, false).load("new"));
-        assertTrue(e.getMessage().contains("обновите"));
+        assertTrue(e.getMessage().contains("update"));
     }
 
     @Test

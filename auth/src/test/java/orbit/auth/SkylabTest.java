@@ -61,11 +61,11 @@ class SkylabTest {
                 java.net.URI.create("https://ex.example/indexInternal.es?action=internalSkylab"), java.util.Map.of(), "");
         String r = Skylab.report(java.util.Map.of("promerium", 7_991L), true, 420, 3, 610, 17_000, sent, before, after,
                 1_000_000, 998_750);
-        assertEquals("{promerium=7991} срочно; чтение страницы 420 мс, до отправки 3 мс, отправка 610 мс; с прошлого заказа 17 с;"
-                + " ответ HTTP 200 /indexInternal.es?action=internalSkylab; транспорт в пути нет → нет;"
-                + " склад promerium 62122 → 54131; уридий 1000000 → 998750", r);
+        assertEquals("{promerium=7991} urgent; page read 420 ms, before sending 3 ms, sending 610 ms; since last order 17 s;"
+                + " answer HTTP 200 /indexInternal.es?action=internalSkylab; transport on the way no → no;"
+                + " storage promerium 62122 → 54131; uridium 1000000 → 998750", r);
         assertTrue(Skylab.report(java.util.Map.of(), false, 1, 1, 1, -1, sent, before, after, -1, -1)
-                .contains("с прошлого заказа — (первый с запуска)"));
+                .contains("since last order — (first since start)"));
     }
 
     @Test

@@ -14,10 +14,10 @@ public final class TrinityConfigs {
     /** {@code null}: the config fits; else why not (Russian, for the window and the log). */
     public static String problem(BotConfig c) {
         if (c == null) {
-            return "конфиг не прочитан";
+            return "config not read";
         }
         if (c.module() != BotConfig.Module.GALAXY_GATE) {
-            return "модуль не «Врата»";
+            return "module is not «Gates»";
         }
         JsonNode gates = c.modules().get(BotConfig.Module.GALAXY_GATE.key()) == null ? null
                 : c.modules().get(BotConfig.Module.GALAXY_GATE.key()).path("gates");
@@ -30,12 +30,12 @@ public final class TrinityConfigs {
                     continue;
                 }
                 if (!"trinity".equals(key)) {
-                    return "в списке врат есть не только Trinity Trials";
+                    return "the gate list has more than Trinity Trials";
                 }
                 trinity++;
             }
         }
-        return trinity == 0 ? "в списке врат нет Trinity Trials" : null;
+        return trinity == 0 ? "no Trinity Trials in the gate list" : null;
     }
 
     public static boolean fits(BotConfig c) {

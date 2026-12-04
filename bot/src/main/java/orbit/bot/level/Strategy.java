@@ -47,19 +47,19 @@ public final class Strategy {
                                   boolean questsIdle, Rates r, long nowMs) {
         String tag = tag(faction);
         if (tag == null) {
-            return new Decision(Mode.QUESTS, null, "фракция не известна — не решаю");
+            return new Decision(Mode.QUESTS, null, "faction unknown — not deciding");
         }
         if (Advisor.farmStageMissing(s, plan) == null) {
             // the farm stage (the user's choice 2026-12-01): the quests take too long once the kit is there
             int x = (nowMs / FARM_TURN_MS) % 2 == 0 ? 6 : 7;
-            return new Decision(Mode.FARM, "Leveling " + tag + " x-" + x, "уровень " + s.level() + ", комплект собран"
-                    + " (8 Iris, лучшие кредитные лазеры в корабле и дронах, G3N) — Кристаллины и Кристаллоны на x-6/x-7"
-                    + " по очереди (по 2 ч), квесты не беру");
+            return new Decision(Mode.FARM, "Leveling " + tag + " x-" + x, "level " + s.level() + ", set complete"
+                    + " (8 Iris, the best credit lasers in the ship and drones, G3N) — Kristallins and Kristallons on x-6/x-7"
+                    + " in turn (2 h each), not taking quests");
         }
         String quests = "Leveling " + tag + " Quests";
         String farm = "Leveling " + tag + " x-" + farmX(faction, mapName);
         if (questsIdle) {
-            return new Decision(Mode.FARM, farm, "квестов, которые бот умеет, нет — фарм до следующего похода к квестодателю");
+            return new Decision(Mode.FARM, farm, "no quests the bot can do — farming until the next visit to the quest giver");
         }
         LevelPlan.Buy b = a.goal() == null ? null : a.goal().buy();
         if (b != null && a.missing() > 0 && a.purchase() == null) {
@@ -68,19 +68,19 @@ public final class Strategy {
             long gap = b.price() - Math.max(0, money - reserve);
             double farmRate = b.uridium() ? r.farmUridium() : r.farmCredits();
             double questRate = b.uridium() ? r.questUridium() : r.questCredits();
-            String cur = b.uridium() ? "уридия" : "кредитов";
+            String cur = b.uridium() ? "uridium" : "credits";
             if (gap > 0 && !Double.isNaN(farmRate) && !Double.isNaN(questRate) && farmRate > 0
                     && farmRate >= questRate * FARM_BETTER && gap / farmRate <= FARM_HOURS_MAX) {
                 return new Decision(Mode.FARM, farm, String.format(java.util.Locale.ROOT,
-                        "до %s не хватает %d %s: фарм %.0f/ч против квестов %.0f/ч — докопить за ~%.0f мин и обратно",
+                        "for %s short by %d %s: farming %.0f/h vs quests %.0f/h — save up in ~%.0f min and come back",
                         b.item(), gap, cur, farmRate, questRate, gap / farmRate * 60));
             }
             if (gap > 0 && (Double.isNaN(farmRate) || Double.isNaN(questRate))) {
-                return new Decision(Mode.QUESTS, quests, "до " + b.item() + " не хватает " + gap + " " + cur
-                        + "; заработок в час ещё не измерен — квесты");
+                return new Decision(Mode.QUESTS, quests, "until " + b.item() + " short of " + gap + " " + cur
+                        + "; hourly income not measured yet — quests");
             }
         }
-        return new Decision(Mode.QUESTS, quests, "квесты — уровень, деньги и снаряжение");
+        return new Decision(Mode.QUESTS, quests, "quests — level, money and equipment");
     }
 
     /** The farm map's number on the own company's x-1…x-3 the quests led to; elsewhere x-1. */

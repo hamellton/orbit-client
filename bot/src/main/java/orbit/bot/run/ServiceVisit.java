@@ -153,14 +153,14 @@ public final class ServiceVisit {
                             levelAtStart.clear();
                             phase = Phase.SERVICE;
                             serviceSince = now;
-                            log.info("Обслуживание: вошёл на корабле для Скайлаба после прерванного визита — довожу визит,"
-                                    + " потом обратно на {}", back);
+                            log.info("Service: logged in on the Skylab ship after an interrupted visit — finishing the visit,"
+                                    + " then back to {}", back);
                             return service(s, w, now);
                         }
                         phase = Phase.RETURNING;
-                        log.info("Обслуживание: вошёл на корабле для Скайлаба после прерванного визита — обратно на {}",
+                        log.info("Service: logged in on the Skylab ship after an interrupted visit — back to {}",
                                 back);
-                        return new Step(back, "Обслуживание: обратно на свой корабль");
+                        return new Step(back, "Service: back to my own ship");
                     }
                     if (back > 0 && activeHangar != service) {
                         saveReturn(service, 0); // already on another ship: nothing to finish
@@ -169,8 +169,8 @@ public final class ServiceVisit {
                 if (service <= 0 && !toldNoShip && s.path("enabled").asBoolean(false) && s.path("visit").asBoolean(false)
                         && w.hero().id() != 0 && needed(s, w)) {
                     toldNoShip = true;
-                    log.warn("Обслуживание: в конфиге «пересаживаться на корабль для Скайлаба», но у аккаунта корабль не"
-                            + " выбран («Аккаунты» → «Изменить» → «Скайлаб и обогащение») — не пересаживаюсь");
+                    log.warn("Service: the config says «switch to the Skylab ship», but the account's ship is not"
+                            + " selected («Accounts» → «Edit…» → «Skylab and enrichment») — not switching ships");
                 }
                 if (!calmVisits || disabled || service <= 0 || activeHangar == 0 || activeHangar == service
                         || !s.path("enabled").asBoolean(false) || !s.path("visit").asBoolean(false) || now < nextAt
@@ -191,9 +191,9 @@ public final class ServiceVisit {
                 levelAtStart.clear();
                 saveReturn(service, returnTo);
                 phase = Phase.GOING;
-                log.info("Обслуживание: обогащению не хватает руды — пересаживаюсь на корабль для Скайлаба (ангар {}),"
-                        + " потом обратно на {}", service, returnTo);
-                return new Step(service, "Обслуживание: пересадка на корабль для Скайлаба");
+                log.info("Service: not enough ore for enrichment — switching to the Skylab ship (hangar {}),"
+                        + " then back to {}", service, returnTo);
+                return new Step(service, "Service: switching to the Skylab ship");
             }
             case GOING -> {
                 if (activeHangar == service) {
@@ -202,7 +202,7 @@ public final class ServiceVisit {
                     serviceSince = now;
                     return service(s, w, now);
                 }
-                return activeHangar == 0 ? new Step(0, "Обслуживание: вход на корабль для Скайлаба") : back("корабль не сменился");
+                return activeHangar == 0 ? new Step(0, "Service: boarding the ship for Skylab") : back("ship did not change");
             }
             case SERVICE -> {
                 if (serviceSince == 0) {
@@ -217,17 +217,17 @@ public final class ServiceVisit {
                     long every = (long) (Math.max(0.5, s.path("visitEveryHours").asDouble(3)) * 3_600_000L);
                     if (cutByRefusal && every > REFUSED_VISIT_MS) {
                         every = REFUSED_VISIT_MS;
-                        log.info("Обслуживание: снова на своём корабле (ангар {}); сайт не принял транспорт — следующий"
-                                + " визит через {} мин, если руды всё ещё не хватит", activeHangar, every / 60_000);
+                        log.info("Service: back on my own ship (hangar {}); site rejected the transport — next"
+                                + " visit in {} min if ore is still short", activeHangar, every / 60_000);
                     } else {
-                        log.info("Обслуживание: снова на своём корабле (ангар {})", activeHangar);
+                        log.info("Service: back on my own ship (hangar {})", activeHangar);
                     }
                     cutByRefusal = false;
                     nextAt = now + every * 1_000_000L;
                     return Step.NONE;
                 }
-                return activeHangar == 0 ? new Step(0, "Обслуживание: вход на свой корабль") : new Step(returnTo,
-                        "Обслуживание: обратно на свой корабль");
+                return activeHangar == 0 ? new Step(0, "Service: boarding own ship") : new Step(returnTo,
+                        "Service: back to my own ship");
             }
         }
         return Step.NONE;
@@ -260,7 +260,7 @@ public final class ServiceVisit {
         levelAtStart.clear();
         saveReturn(service, returnTo);
         phase = Phase.GOING;
-        log.info("Обслуживание: перед ангаром {} — на корабль для Скайлаба (ангар {}): обогащению не хватает руды",
+        log.info("Service: before hangar {} — to the Skylab ship (hangar {}): enrichment lacks ore",
                 wanted, service);
         return service;
     }
@@ -297,16 +297,16 @@ public final class ServiceVisit {
                 sentAt = now;
                 ctx.actions().labInfo(); // the service ship's lab after the login
             }
-            return busy(now, s, "ответ лаборатории");
+            return busy(now, s, "lab reply");
         }
         if (!compared) {
             compared = true;
             if (otherEnrichment(labBefore, lab)) {
                 disabled = true;
-                log.warn("Обслуживание: на корабле для Скайлаба обогащение другое ({} против {}) — оно у кораблей своё,"
-                        + " обслуживание на другом корабле бессмысленно; возвращаюсь, до перезапуска больше не пересаживаюсь",
+                log.warn("Service: enrichment on the Skylab ship is different ({} vs {}) — each ship has its own,"
+                        + " service on another ship is pointless; returning, no more ship switches until restart",
                         lab.items(), labBefore.items());
-                return back("обогащение у кораблей своё");
+                return back("each ship has its own enrichment");
             }
         }
         Map<Integer, Long> fill = new LinkedHashMap<>(); // item → its level to fill up to (its own units)
@@ -330,7 +330,7 @@ public final class ServiceVisit {
             want.merge(ore, (fillTo - left + WorldSnapshot.Lab.PER_ORE - 1) / WorldSnapshot.Lab.PER_ORE, Long::sum);
         }
         if (want.isEmpty()) {
-            log.info("Обслуживание: всё обогащено до своих уровней — обратно");
+            log.info("Service: everything enriched to its levels — going back");
             return back(null);
         }
         // the enrichment from the hold, one at a time, the lab's answer awaited
@@ -357,9 +357,9 @@ public final class ServiceVisit {
                 ctx.actions().labEnrich(item, ore, n);
                 sentAt = now;
                 sentLabNanos = lab.nanos();
-                log.info("Обслуживание: {} ← {} {} (было {}, до {})", Enricher.ITEM_NAMES[item], Enricher.oreName(ore),
+                log.info("Service: {} ← {} {} (was {}, to {})", Enricher.ITEM_NAMES[item], Enricher.oreName(ore),
                         orbit.world.Num.group(n), orbit.world.Num.group(left), orbit.world.Num.group(fillTo));
-                return busy(now, s, "обогащаю");
+                return busy(now, s, "enriching");
             }
         }
         // the ore not in the hold: from the Skylab, once, then awaited
@@ -372,41 +372,41 @@ public final class ServiceVisit {
             }
         }
         if (lacking.isEmpty()) {
-            return busy(now, s, "обогащаю");
+            return busy(now, s, "enriching");
         }
         if (ordered && landed) {
             // what came is in the lab and more is wanted: another trip, as long as the storage and the hold give some
             if (trips >= MAX_TRIPS) {
-                log.warn("Обслуживание: уже {} рейсов Скайлаба — хватит; обратно", trips);
+                log.warn("Service: already {} Skylab runs — enough; back", trips);
                 return back(null);
             }
             ordered = false;
             orderStarted = false;
             landed = false;
-            log.info("Обслуживание: привезённое в лаборатории, нужно ещё {} — снова со Скайлаба", lacking);
+            log.info("Service: brought in the labs, still needed {} — from Skylab again", lacking);
         }
         long waitMs = Math.max(1, s.path("visitWaitMinutes").asLong(15)) * 60_000;
         if (!ordered && !orderStarted && now < nextOrderAt) {
             // the site takes no new quick transport a moment after the last one (live 2026-11-19 on int1: every order
             // sent 1–4 s after a delivery refused)
-            return busy(now, s, "пауза между рейсами Скайлаба");
+            return busy(now, s, "pause between Skylab runs");
         }
         if (!ordered) {
             SkylabAccess a = skylab;
             if (a == null) {
-                log.warn("Обслуживание: Скайлаб недоступен — обогатил, что было в трюме; обратно");
+                log.warn("Service: Skylab unavailable — enriched what was in the cargo hold; going back");
                 return back(null);
             }
             if (!orderStarted) {
                 // the hold of this ship, not the last one's: its ores listed since the login, or a moment for them
                 // (live 2026-11-18 on gb2: ordered 7 s in, the quest ship's numbers — 14 192 into a hold of 8 000)
                 if (!w.inventory().oresSinceLogin() && ms(now - serviceSince) < HOLD_WAIT_MS) {
-                    return busy(now, s, "жду данные о трюме");
+                    return busy(now, s, "waiting for hold data");
                 }
                 long told = w.cargoFree();
                 long cap = holdCap(w);
                 if (cap >= 0 && (told < 0 || cap < told)) {
-                    log.info("Обслуживание: свободно в трюме по игре {}, по вместимости ангара {} — заказываю не больше {}",
+                    log.info("Service: free cargo hold by the game {}, by hangar capacity {} — ordering no more than {}",
                             told, cap, cap);
                 }
                 long room = cap >= 0 && (told < 0 || cap < told) ? cap : told;
@@ -429,14 +429,14 @@ public final class ServiceVisit {
                             long there = st.ores().getOrDefault(e.getKey(), 0L);
                             if (there < e.getValue()) {
                                 // told, not refused: what there is goes (2026-11-16: 14 000 set, 2 997 came)
-                                log.warn("Обслуживание: на складе Скайлаба {} {} из нужных {} — везу сколько есть",
+                                log.warn("Service: in the Skylab storage {} {} of the needed {} — carrying what there is",
                                         e.getKey(), orbit.world.Num.group(there), orbit.world.Num.group(e.getValue()));
                             }
                             long n = Math.min(Math.min(e.getValue(), there), free);
                             if (n < Math.min(e.getValue(), there)) {
                                 // the hold, not the storage (live 2026-11-16 on gb2: 5 000 seprom in an 8 000 hold, 2 997
                                 // of the 14 000 promerium came)
-                                log.warn("Обслуживание: в трюме место на {} {} из нужных {} — везу {}", e.getKey(),
+                                log.warn("Service: cargo hold room for {} {} of the needed {} — carrying {}", e.getKey(),
                                         orbit.world.Num.group(free), orbit.world.Num.group(e.getValue()), orbit.world.Num.group(n));
                             }
                             if (n > 0) {
@@ -445,10 +445,10 @@ public final class ServiceVisit {
                             }
                         }
                         if (send.isEmpty()) {
-                            orderError = room == 0 ? "в трюме нет места" : "на складе Скайлаба нет нужной руды ("
-                                    + lacking + ", там " + st.ores() + ")";
+                            orderError = room == 0 ? "no room in the cargo hold" : "the needed ore is not in Skylab storage ("
+                                    + lacking + ", there " + st.ores() + ")";
                         } else if (st.transporting()) {
-                            orderError = "транспорт Скайлаба уже в пути";
+                            orderError = "Skylab transport already on the way";
                         } else {
                             Map<String, Long> went = transportTrying(a, send, fast);
                             if (went != send) { // a smaller one went: that is what is counted as brought
@@ -458,8 +458,8 @@ public final class ServiceVisit {
                             trips++;
                             nextOrderAt = ctx.now() + TRIP_GAP_MS * 1_000_000;
                             send.forEach((k, v) -> brought.merge(k, v, Long::sum));
-                            log.info("Обслуживание: рейс {} — со Скайлаба в трюм {}{}", trips, send,
-                                    fast ? " (быстро)" : "");
+                            log.info("Service: run {} — from Skylab to cargo {}{}", trips, send,
+                                    fast ? " (fast)" : "");
                         }
                     } catch (java.io.IOException | RuntimeException e) {
                         orderError = e.getMessage();
@@ -467,29 +467,29 @@ public final class ServiceVisit {
                         ordering = false;
                     }
                 });
-                return busy(now, s, "заказываю руду со Скайлаба");
+                return busy(now, s, "ordering ore from Skylab");
             }
             if (ordering) {
-                return busy(now, s, "заказываю руду со Скайлаба");
+                return busy(now, s, "ordering ore from Skylab");
             }
             if (orderError != null) {
-                log.warn("Обслуживание: Скайлаб — {}; обратно", orderError);
-                cutByRefusal = orderError.contains("не принял");
+                log.warn("Service: Skylab — {}; back", orderError);
+                cutByRefusal = orderError.contains("the site did not accept");
                 return back(null);
             }
             ordered = true;
             orderedAt = now;
-            return busy(now, s, "жду руду со Скайлаба");
+            return busy(now, s, "waiting for ore from Skylab");
         }
         boolean arrived = want.keySet().stream().anyMatch(o -> w.inventory().ore(o) > holdAtOrder.getOrDefault(o, 0L));
         if (arrived) {
             landed = true;
         }
         if (!arrived && ms(now - orderedAt) > waitMs) {
-            log.warn("Обслуживание: руда со Скайлаба не пришла за {} мин — обратно", waitMs / 60_000);
+            log.warn("Service: Skylab ore did not arrive in {} min — back", waitMs / 60_000);
             return back(null);
         }
-        return busy(now, s, arrived ? "обогащаю" : "жду руду со Скайлаба");
+        return busy(now, s, arrived ? "enriching" : "waiting for ore from Skylab");
     }
 
     /** The next order no sooner than this after a trip (the site refused quick ones sent 1–4 s after the last). */
@@ -522,12 +522,12 @@ public final class ServiceVisit {
                 return send;
             } catch (java.io.IOException e) {
                 keepRefusal(e);
-                if (attempt >= TRANSPORT_TRIES || !String.valueOf(e.getMessage()).contains("не принял")) {
+                if (attempt >= TRANSPORT_TRIES || !String.valueOf(e.getMessage()).contains("the site did not accept")) {
                     throw e;
                 }
                 long wait = refusedWaitMs * attempt;
-                log.warn("Обслуживание: {} — через {} с снова то же (попытка {} из {}){}", e.getMessage(), wait / 1000,
-                        attempt + 1, TRANSPORT_TRIES, fast ? " (быстро)" : "");
+                log.warn("Service: {} — in {} s same again (attempt {} of {}){}", e.getMessage(), wait / 1000,
+                        attempt + 1, TRANSPORT_TRIES, fast ? " (fast)" : "");
                 try {
                     Thread.sleep(wait);
                 } catch (InterruptedException ie) {
@@ -551,7 +551,7 @@ public final class ServiceVisit {
             java.nio.file.Path f = dir.resolve("skylab-refused-" + java.time.LocalDateTime.now().format(
                     java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + ".html");
             java.nio.file.Files.writeString(f, clean);
-            log.info("Обслуживание: ответ сайта на отказ сохранён в {}", f);
+            log.info("Service: site's refusal response saved to {}", f);
         } catch (java.io.IOException | RuntimeException x) {
             // kept for nothing: the log has the refusal
         }
@@ -570,7 +570,7 @@ public final class ServiceVisit {
                     orbit.config.Json.MAPPER.readTree(file.toFile()).fields().forEachRemaining(
                             e -> holds.put(Integer.parseInt(e.getKey()), e.getValue().asLong()));
                 } catch (java.io.IOException | RuntimeException e) {
-                    log.debug("Обслуживание: вместимость ангаров не прочитана: {}", e.getMessage());
+                    log.debug("Service: hangar capacity not read: {}", e.getMessage());
                 }
             }
         }
@@ -585,7 +585,7 @@ public final class ServiceVisit {
                     java.nio.file.Files.createDirectories(file.getParent());
                     orbit.config.Json.MAPPER.writerWithDefaultPrettyPrinter().writeValue(file.toFile(), o);
                 } catch (java.io.IOException e) {
-                    log.debug("Обслуживание: вместимость ангаров не записана: {}", e.getMessage());
+                    log.debug("Service: hangar capacity not saved: {}", e.getMessage());
                 }
             }
         }
@@ -636,7 +636,7 @@ public final class ServiceVisit {
             java.nio.file.Files.createDirectories(f.toAbsolutePath().getParent());
             json.writeValue(f.toFile(), all);
         } catch (java.io.IOException | RuntimeException e) {
-            log.warn("Обслуживание: не сохранить корабль для возврата: {}", e.getMessage());
+            log.warn("Service: cannot save the ship to return to: {}", e.getMessage());
         }
     }
 
@@ -650,7 +650,7 @@ public final class ServiceVisit {
         if (trips == 0) {
             return "";
         }
-        StringBuilder b = new StringBuilder("; за визит: рейсов ").append(trips);
+        StringBuilder b = new StringBuilder("; per visit: trips ").append(trips);
         brought.forEach((k, v) -> b.append(", ").append(k).append(' ').append(orbit.world.Num.group(v)));
         levelAtStart.forEach((item, was) -> {
             WorldSnapshot.Enrichment e = lab.items().get(item);
@@ -663,24 +663,24 @@ public final class ServiceVisit {
     private Step busy(long now, JsonNode s, String what) {
         long max = (Math.max(1, s.path("visitWaitMinutes").asLong(15)) + 10) * 60_000;
         if (ms(now - Math.max(serviceSince, ordered ? orderedAt : 0)) > max) {
-            log.warn("Обслуживание: идёт дольше {} мин — обратно", max / 60_000);
+            log.warn("Service: taking longer than {} min — back", max / 60_000);
             return back(null);
         }
-        return new Step(0, "Обслуживание: " + what);
+        return new Step(0, "Service: " + what);
     }
 
     private Step back(String why) {
         if (why != null) {
-            log.info("Обслуживание: {} — обратно на свой корабль", why);
+            log.info("Service: {} — back to own ship", why);
         }
         if (trips > 0) {
             // one line for the whole visit (the log did not make clear how many transports were made)
-            log.info("Обслуживание: итог{}", summary(ctx.world().get().inventory().lab()).replaceFirst("^; ", " — "));
+            log.info("Service: result{}", summary(ctx.world().get().inventory().lab()).replaceFirst("^; ", " — "));
         }
         phase = Phase.RETURNING;
         ordered = false;
         orderStarted = false;
-        return new Step(returnTo, "Обслуживание: обратно на свой корабль");
+        return new Step(returnTo, "Service: back to my own ship");
     }
 
     /**

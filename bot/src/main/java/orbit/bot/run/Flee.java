@@ -55,7 +55,7 @@ public final class Flee {
                 return true; // resting on the other side
             }
             if (now >= waitUntil) {
-                log.info("Подождал после бегства — возвращаюсь");
+                log.info("Waited after fleeing — returning");
                 waitUntil = 0;
             }
         }
@@ -73,7 +73,7 @@ public final class Flee {
         boolean active = now - lastThreatAt < Math.max(5, f.rememberSec()) * 1_000_000_000L;
         if (!active) {
             if (fleeing) {
-                log.info("Опасность миновала");
+                log.info("Danger is over");
             }
             fleeing = false;
             oneWayTold = false;
@@ -82,7 +82,7 @@ public final class Flee {
         if (!fleeing) {
             fleeing = true;
             ctx.nav().stop();
-            log.warn("Убегаю от {} ({})", threatName, reason(f));
+            log.warn("Fleeing from {} ({})", threatName, reason(f));
         }
         ctx.ship().want(ctx.config().get().general().run());
         MapCatalog.Portal portal = portal(h);
@@ -101,14 +101,14 @@ public final class Flee {
         boolean close = threat != null && (threat.distanceTo(h.x(), h.y()) < FOLLOWS || shooting(threat, h));
         boolean oneWay = !ctx.config().get().safety().oneWayJumps() && Safety.oneWay(ctx.maps(), portal, h);
         if (f.jump() && close && oneWay && !oneWayTold) {
-            log.warn("{} у портала, но с {} обратно не вернуться — не прыгаю", threatName, portal.toName());
+            log.warn("{} at the portal, but with {} no way back — not jumping", threatName, portal.toName());
             oneWayTold = true;
         }
         if (f.jump() && close && !oneWay && w.jumpingTo() == 0 && now - jumpedAt > 10_000_000_000L) {
             if (jumpAt == 0) {
                 jumpAt = now + ctx.react(200, 600);
             } else if (now >= jumpAt) {
-                log.warn("{} у портала — прыгаю", threatName);
+                log.warn("{} at the portal — jumping", threatName);
                 ctx.actions().jump();
                 jumpedAt = now;
                 jumpAt = 0;
@@ -121,9 +121,9 @@ public final class Flee {
 
     private static String reason(BotConfig.Flee f) {
         return switch (f.mode()) {
-            case ATTACKERS -> "атакует";
-            case ENEMIES_IN_SIGHT -> "враг рядом";
-            case LIST -> "из списка";
+            case ATTACKERS -> "attacking";
+            case ENEMIES_IN_SIGHT -> "enemy nearby";
+            case LIST -> "from the list";
             default -> "";
         };
     }

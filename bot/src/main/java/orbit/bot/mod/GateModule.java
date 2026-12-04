@@ -208,18 +208,18 @@ public final class GateModule implements BotModule {
             return false;
         }
         if (eternal.suiciding()) {
-            status = "Вечные врата: жду гибели (тормоз)";
+            status = "Eternal gate: waiting to die (brake)";
             return true; // no repair: the ship is to be destroyed
         }
         if (chromin.suiciding()) {
-            status = "Врата " + g.name() + ": хромин-фарм — жду гибели";
+            status = "Gates " + g.name() + ": chromin farm — waiting to die";
             return true; // no repair: the ship is to be destroyed
         }
         repairedHere = true;
         BotConfig c = config();
         gateStyle(g, w);
         if (kamikaze.tick(settings(), c, w, attacker)) {
-            status = "Врата " + g.name() + ": ремонт, камикадзе";
+            status = "Gates " + g.name() + ": repair, kamikaze";
             return true;
         }
         WorldSnapshot.Ship t = pick(c, w, true);
@@ -227,10 +227,10 @@ public final class GateModule implements BotModule {
             attacker.target(t);
             attacker.repairCircle(ctx.config().get().safety().repairMode());
             attacker.tick(true);
-            status = "Врата " + g.name() + ": ремонт — кружу вокруг " + t.name() + " на 2000";
+            status = "Gates " + g.name() + ": repair — circling around " + t.name() + " at 2000";
         } else {
             ctx.nav().stop();
-            status = "Врата " + g.name() + ": ремонт на месте";
+            status = "Gates " + g.name() + ": repair on the spot";
         }
         return true;
     }
@@ -319,7 +319,7 @@ public final class GateModule implements BotModule {
         if (!java.util.Objects.equals(l, trinityLaserTold)) {
             trinityLaserTold = l;
             if (l != null) {
-                log.info("Trinity: сложность {} — стреляю только {}", diff, orbit.config.ItemCatalog.label(l));
+                log.info("Trinity: difficulty {} — firing only {}", diff, orbit.config.ItemCatalog.label(l));
             }
         }
         return l;
@@ -631,7 +631,7 @@ public final class GateModule implements BotModule {
                     g.onlyKillPreferred(), !inFightMode && g.runModeTravel(), !inFightMode && g.runModeChase(),
                     g.avoidMines(), g.baseRadius()));
             if (end && !cachedEnd) {
-                log.info("Врата {}: последний этап — {}", gate.name(), ItemCatalogLabel.of(fight));
+                log.info("Gates {}: last stage — {}", gate.name(), ItemCatalogLabel.of(fight));
             }
             cached = c;
             cachedBase = base;
@@ -690,7 +690,7 @@ public final class GateModule implements BotModule {
     /** A mode said for the log. */
     private static final class ItemCatalogLabel {
         static String of(BotConfig.ShipMode m) {
-            return "конфигурация " + m.config() + (m.formation() != null ? ", " + orbit.config.ItemCatalog.label(m.formation()) : "");
+            return "configuration " + m.config() + (m.formation() != null ? ", " + orbit.config.ItemCatalog.label(m.formation()) : "");
         }
     }
 
@@ -734,7 +734,7 @@ public final class GateModule implements BotModule {
         WorldSnapshot w = ctx.world().get();
         WorldSnapshot.Hero h = w.hero();
         if (w.jumpingTo() != 0) {
-            status = "Прыжок";
+            status = "Jump";
             return;
         }
         GateCatalog.Gate here = GateCatalog.byMap(h.mapId());
@@ -781,7 +781,7 @@ public final class GateModule implements BotModule {
             ctx.nav().moveTo(base.x(), base.y(), true);
         }
         ctx.nav().tick();
-        show("Врата: лечу на базу — постройка и выход к вратам оттуда");
+        show("Gates: flying to the base — building and going to the gates from there");
         return true;
     }
 
@@ -812,7 +812,7 @@ public final class GateModule implements BotModule {
                 infoAskedAt = now;
             }
             if (gates.infoNanos() == 0) {
-                show("Врата: жду ответ окна постройки");
+                show("Gates: waiting for the build window reply");
                 return;
             }
         }
@@ -836,11 +836,11 @@ public final class GateModule implements BotModule {
             }
             if (st.lives() > 0) {
                 if (buyLives(s, g, gates, now)) {
-                    show("Врата " + g.name() + ": покупаю жизнь");
+                    show("Gates " + g.name() + ": buying a life");
                     return;
                 }
                 if (st.lives() < e.minLives()) {
-                    tell("Врата " + g.name() + ": жизней " + st.lives() + ", нужно не меньше " + e.minLives() + " — пропускаю");
+                    tell("Gates " + g.name() + ": lives " + st.lives() + ", need at least " + e.minLives() + " — skipping");
                     continue;
                 }
                 enter(g, w, now);
@@ -876,8 +876,8 @@ public final class GateModule implements BotModule {
                 return;
             }
         }
-        show("Врата: проходить нечего (не поставлены, частей не хватает" + (on(settings(), "build", false) ? ", спинов нет"
-                : ", постройка выключена") + ")");
+        show("Gates: nothing to run (not placed, not enough parts" + (on(settings(), "build", false) ? ", no spins"
+                : ", building is off") + ")");
         idleAtBase(w);
     }
 
@@ -901,7 +901,7 @@ public final class GateModule implements BotModule {
     }
 
     private void skip(GateCatalog.Gate g, String why) {
-        log.warn("Врата {}: {} — пропускаю на {} мин", g.name(), why, SKIP_MS / 60_000);
+        log.warn("Gates {}: {} — skipping for {} min", g.name(), why, SKIP_MS / 60_000);
         skipUntil.put(g.key(), ctx.now() + SKIP_MS * 1_000_000);
     }
 
@@ -926,7 +926,7 @@ public final class GateModule implements BotModule {
         // ru5: β, then α built again and the ship idle on the base for hours); with no lives by then it is asked again
         if (gates.setupNanos() > placeAskedAt && gates.setupGate() == g.builderId() && ms(now - placeAskedAt) <= 10_000) {
             if (gates.setupError() != 0) {
-                skip(g, "не ставятся (ошибка " + gates.setupError() + ")");
+                skip(g, "cannot be placed (error " + gates.setupError() + ")");
             } else if (placedCounted != placeAskedAt) {
                 placedCounted = placeAskedAt;
                 ctx.stats().gate(g.name(), "placed", 1);
@@ -934,12 +934,12 @@ public final class GateModule implements BotModule {
             return; // the answer is in the gate's lives
         }
         if (ms(now - placeAskedAt) > 10_000) {
-            log.info("Врата {}: все части есть ({}) — ставлю", g.name(), g.parts());
+            log.info("Gates {}: all parts present ({}) — placing", g.name(), g.parts());
             window();
             ctx.actions().gatePlace(g.builderId());
             placeAskedAt = now;
         }
-        show("Врата " + g.name() + ": ставлю");
+        show("Gates " + g.name() + ": placing");
     }
 
     /**
@@ -1003,19 +1003,19 @@ public final class GateModule implements BotModule {
         int amount = option[0];
         if (!canSpin(s, gates, amount)) {
             boolean energyOnly = on(s, "extraEnergyOnly", on(s, "energyOnly", true));
-            tell("Врата " + g.name() + ": спинить нечем (энергия " + (long) gates.samples() + ", уридий " + (long) gates.money()
-                    + (energyOnly ? ", только энергия" : ", цена спина " + gates.energyCost() + ", оставить "
+            tell("Gates " + g.name() + ": nothing to spin with (energy " + (long) gates.samples() + ", uridium " + (long) gates.money()
+                    + (energyOnly ? ", energy only" : ", spin price " + gates.energyCost() + ", keep "
                     + (long) num(s, "minUridium", num(s, "keepUridium", 1_000_000))) + ")");
             return false;
         }
         if (gates.spinNanos() > spinAskedAt && gates.spinError() != 0) {
             spinAskedAt = now;
             if (gates.spinError() == 1) {
-                skip(g, "спину не хватает денег");
+                skip(g, "not enough money for the spin");
             } else {
                 // another refusal: mostly the window's state behind the server's (live 2026-11-15 on gb2: α refused at
                 // 34 of 34 — built already); the builder's state at once, not a 5 min pause
-                log.info("Врата {}: спин не прошёл (ошибка {}) — обновляю окно постройки", g.name(), gates.spinError());
+                log.info("Gates {}: spin failed (error {}) — refreshing the build window", g.name(), gates.spinError());
                 infoNow = true;
                 infoAskedAt = Long.MIN_VALUE / 2;
                 skipUntil.put(g.key(), now + 15_000L * 1_000_000);
@@ -1046,9 +1046,9 @@ public final class GateModule implements BotModule {
                 parts.append(parts.isEmpty() ? "" : ", ").append(x.symbol()).append(' ')
                         .append(xs == null ? 0 : Math.max(0, xs.parts())).append('/').append(x.parts());
             }
-            show("Врата ABG: спины по " + amount + " (генератор общий), частей " + parts);
+            show("ABG gates: spins by " + amount + " (shared generator), parts " + parts);
         } else {
-            show("Врата " + g.name() + ": спины по " + amount + ", частей " + Math.max(0, st.parts()) + " из " + g.parts());
+            show("Gates " + g.name() + ": spins by " + amount + ", parts " + Math.max(0, st.parts()) + " of " + g.parts());
         }
         return true;
     }
@@ -1115,18 +1115,18 @@ public final class GateModule implements BotModule {
         }
         int max = (int) num(s, "maxLivesToBuy", 0);
         if (max > 0 && livesBought.getOrDefault(g.key(), 0) >= max) {
-            tell("Врата " + g.name() + ": жизней " + st.lives() + ", куплено уже " + max + " — больше не покупаю");
+            tell("Gates " + g.name() + ": lives " + st.lives() + ", already bought " + max + " — not buying more");
             return false;
         }
         if (gates.money() - st.lifePrice() < num(s, "lifeMinUridium", 0)) {
-            tell("Врата " + g.name() + ": жизней " + st.lives() + ", жизнь стоит " + st.lifePrice() + " уридия, а есть "
-                    + (long) gates.money() + " — не покупаю");
+            tell("Gates " + g.name() + ": lives " + st.lives() + ", a life costs " + st.lifePrice() + " uridium, but have "
+                    + (long) gates.money() + " — not buying");
             return false;
         }
         if (ms(now - lifeAskedAt) < 5_000) {
             return true;
         }
-        log.info("Врата {}: жизней {} (держу {}) — покупаю жизнь за {} уридия", g.name(), st.lives(), keep, st.lifePrice());
+        log.info("Gates {}: lives {} (keeping {}) — buying a life for {} uridium", g.name(), st.lives(), keep, st.lifePrice());
         window();
         ctx.actions().gateBuyLife(g.builderId());
         lifeAskedAt = now;
@@ -1158,20 +1158,20 @@ public final class GateModule implements BotModule {
                 infoNow = true; // the builder's word again: the gate may be over
                 Runnable r = refresh;
                 if (r != null) {
-                    log.warn("Врата {} поставлены, а портала (тип {}) на {} нет — перевхожу", g.name(), g.portal(),
+                    log.warn("Gates {} placed, but the portal (type {}) to {} none — relogging", g.name(), g.portal(),
                             ctx.maps().info(h.mapId()).name());
                     Thread.ofVirtual().name("refresh").start(r);
                 } else {
-                    skip(g, "портала не видно");
+                    skip(g, "portal not visible");
                 }
             }
-            show("Врата " + g.name() + ": жду портал на " + ctx.maps().info(h.mapId()).name());
+            show("Gates " + g.name() + ": waiting for the portal to " + ctx.maps().info(h.mapId()).name());
             idleAtBase(w);
             return;
         }
         placedPortalFor = 0;
         if (jumpInto(w, p, now)) {
-            show("Лечу во врата " + g.name());
+            show("Flying into gates " + g.name());
         }
     }
 
@@ -1198,7 +1198,7 @@ public final class GateModule implements BotModule {
                 ctx.actions().jump();
                 pressedAt = now;
                 pressAt = 0;
-                log.info("Прыжок в портал (тип {}) на {}/{}", p.designId(), p.x() / 100, p.y() / 100);
+                log.info("Jump into portal (type {}) to {}/{}", p.designId(), p.x() / 100, p.y() / 100);
             }
         }
         if (dist > 100 && (ctx.nav().idle() || ctx.nav().destination().x() != p.x() || ctx.nav().destination().y() != p.y())) {
@@ -1225,7 +1225,7 @@ public final class GateModule implements BotModule {
             if (portal == null) {
                 trinityFirstAsk = 0;
                 if (w.portals().isEmpty()) {
-                    show("Trinity: жду порталы карты");
+                    show("Trinity: waiting for the map portals");
                     return true;
                 }
                 if (trinityNoPortalSince == 0) {
@@ -1233,10 +1233,10 @@ public final class GateModule implements BotModule {
                 }
                 if (ms(now - trinityNoPortalSince) > 10_000) {
                     trinityNoPortalSince = 0;
-                    skip(g, "на карте нет портала Trinity (" + g.portal() + ") — события на сервере нет");
+                    skip(g, "no Trinity portal on the map (" + g.portal() + ") — no event on the server");
                     return false;
                 }
-                show("Trinity: ищу портал");
+                show("Trinity: looking for the portal");
                 return true;
             }
             trinityNoPortalSince = 0;
@@ -1246,7 +1246,7 @@ public final class GateModule implements BotModule {
                 trinityFirstAsk = 0;
                 ctx.ship().want(config().general().run());
                 jumpInto(w, portal, now);
-                show("Trinity: лечу к порталу");
+                show("Trinity: flying to the portal");
                 return true;
             }
             if (trinityFirstAsk == 0) {
@@ -1254,11 +1254,11 @@ public final class GateModule implements BotModule {
             }
             if (ms(now - trinityFirstAsk) > 30_000) {
                 trinityFirstAsk = 0;
-                skip(g, "окно Trinity не ответило");
+                skip(g, "the Trinity window did not respond");
                 return false;
             }
             jumpInto(w, portal, now); // presses again 3 s after the last press while no window comes
-            show("Trinity: жду окно");
+            show("Trinity: waiting for the window");
             return true;
         }
         trinityFirstAsk = 0;
@@ -1267,7 +1267,7 @@ public final class GateModule implements BotModule {
         }
         int attr = trinityArena(t, (int) num(s, "trinityAttribute", 1));
         if (attr == 0) {
-            tell("Trinity: открытых арен нет — пропускаю");
+            tell("Trinity: no open arenas — skipping");
             return false;
         }
         boolean free = t.free() || trinityFree(t, attr);
@@ -1276,7 +1276,7 @@ public final class GateModule implements BotModule {
         if (!keys && !free) {
             // one free entry a day per arena, reset at 00:00 server time (the forum's FAQ): nothing to ask for before it
             long wait = msToServerMidnight(System.currentTimeMillis()) + 60_000;
-            log.info("Trinity: бесплатный вход на сегодня использован (ключи не трачу) — жду сброса в 00:00 по серверу (через {})",
+            log.info("Trinity: today's free entry used (not spending keys) — waiting for the reset at 00:00 server time (in {})",
                     clockOf(wait / 1000));
             skipUntil.put(GateCatalog.byKey("trinity").key(), ctx.now() + wait * 1_000_000);
             return false;
@@ -1284,12 +1284,12 @@ public final class GateModule implements BotModule {
         int diff = trinityDifficulty(trinityWanted(s, prometheus()), t.openDifficulty());
         trinityDiff = diff;
         if (ms(now - trinityEnterAt) > TRINITY_ENTER_MS) {
-            log.info("Trinity: вхожу — арена {}, сложность {} (ключей {}{})", attr == 1 ? "Hellfire" : "Genome", diff,
-                    t.keys(), free ? ", бесплатно" : "");
+            log.info("Trinity: entering — arena {}, difficulty {} (keys {}{})", attr == 1 ? "Hellfire" : "Genome", diff,
+                    t.keys(), free ? ", free" : "");
             ctx.actions().trinityEnter(attr, diff);
             trinityEnterAt = now;
         }
-        show("Trinity: вхожу");
+        show("Trinity: entering");
         return true;
     }
 
@@ -1389,36 +1389,36 @@ public final class GateModule implements BotModule {
             return false;
         }
         if (ms(now - moduleActAt) < 3_000) {
-            show("Trinity: модуль ОС — жду ответа");
+            show("Trinity: OS module — waiting for a reply");
             return true; // the server's answer to the last step first
         }
         WorldSnapshot.TrinityLevel l = t.level();
         boolean fresh = moduleAskAt != 0 && l != null && l.nanos() > moduleAskAt;
         if (!fresh) {
             if (moduleAskAt != 0 && ms(now - moduleAskAt) < 6_000) {
-                show("Trinity: модуль ОС — жду");
+                show("Trinity: OS module — waiting");
                 return true;
             }
             if (moduleAsks >= 2) {
-                log.warn("Trinity: модуль ОС — вкладка не ответила, вхожу без улучшения");
+                log.warn("Trinity: OS module — the tab did not answer, entering without the upgrade");
                 moduleDone = true;
                 return false;
             }
             ctx.actions().trinityWindow(2);
             moduleAskAt = now;
             moduleAsks++;
-            show("Trinity: смотрю модуль ОС");
+            show("Trinity: checking the OS module");
             return true;
         }
         TrinityModule.Step step = TrinityModule.next(l, up, skip);
         if (step == TrinityModule.Step.NONE || moduleSteps >= MODULE_STEPS) {
-            log.info("Trinity: модуль ОС — уровень {}{}", l.current(), l.max() ? ", последний"
-                    : l.building() ? ", улучшается ещё " + l.buildSeconds() / 60 + " мин" : "");
+            log.info("Trinity: OS module — level {}{}", l.current(), l.max() ? ", last"
+                    : l.building() ? ", still upgrading " + l.buildSeconds() / 60 + " min" : "");
             moduleDone = true;
             return false;
         }
-        log.info("Trinity: модуль ОС — {} уровня {} → {}: плачу {} {} (есть {})",
-                step == TrinityModule.Step.UPGRADE ? "улучшаю" : "ускоряю улучшение", l.current(), l.next(),
+        log.info("Trinity: OS module — {} level {} → {}: paying {} {} (have {})",
+                step == TrinityModule.Step.UPGRADE ? "upgrading" : "speeding up upgrade", l.current(), l.next(),
                 l.costLootAmount(), orbit.world.ItemNames.of(l.costLootId()), l.lootAmount());
         ctx.actions().trinityLevelUp(l.costLootId(), l.costLootAmount());
         moduleActAt = now;
@@ -1447,8 +1447,8 @@ public final class GateModule implements BotModule {
             quietSince = 0;
             completedSeen = 0;
             WorldSnapshot.Gate st = w.gates().gate(g.builderId());
-            log.info("Во вратах {} ({}){}", g.name(), ctx.maps().info(h.mapId()).name(),
-                    st != null && st.lives() > 0 ? ", жизней " + st.lives() : "");
+            log.info("In the gates {} ({}){}", g.name(), ctx.maps().info(h.mapId()).name(),
+                    st != null && st.lives() > 0 ? ", lives " + st.lives() : "");
         }
         WorldSnapshot.Gate st = g.builderId() != 0 ? w.gates().gate(g.builderId()) : null;
         if (st != null && st.wave() != lastWave) {
@@ -1457,7 +1457,7 @@ public final class GateModule implements BotModule {
         boolean completed = st != null && st.completedNanos() > enteredAt;
         if (completed && completedSeen == 0) {
             completedSeen = now;
-            log.info("Врата {} пройдены за {} мин", g.name(), ms(now - enteredAt) / 60_000);
+            log.info("Gates {} cleared in {} min", g.name(), ms(now - enteredAt) / 60_000);
             ctx.stats().gate(g.name(), "done", 1);
             ctx.stats().gate(g.name(), "seconds", (int) (ms(now - enteredAt) / 1000));
         }
@@ -1467,15 +1467,15 @@ public final class GateModule implements BotModule {
             BotConfig.ShipMode end = endMode(settings(), ctx.config().get());
             if (!end.equals(heldMode)) {
                 heldMode = end;
-                log.info("Врата {}: держу {} до выхода из врат", g.name(), ItemCatalogLabel.of(end));
+                log.info("Gates {}: holding {} until leaving the gates", g.name(), ItemCatalogLabel.of(end));
             }
             ctx.ship().hold(end, h.mapId());
         }
         // DarkBot's SharedPlugin: the kamikaze first — gathering the flagged ones, the blast; the fight waits meanwhile
         if (kamikaze.tick(settings(), c, w, attacker)) {
             quietSince = 0;
-            status = "Врата " + g.name() + ": камикадзе — " + (kamikaze.stage() == GateKamikaze.Stage.ACTIVE
-                    ? "взрыв" : "собираю NPC") + (ebgGate ? ebgWave(w) : wave(st));
+            status = "Gates " + g.name() + ": kamikaze — " + (kamikaze.stage() == GateKamikaze.Stage.ACTIVE
+                    ? "explosion" : "gathering NPCs") + (ebgGate ? ebgWave(w) : wave(st));
             return;
         }
         // the fight: SharedPlugin's closestNpc each tick, the gate's way of circling (EBG: the Uber Kristallon's centre)
@@ -1491,7 +1491,7 @@ public final class GateModule implements BotModule {
         WorldSnapshot.Ship t = pick(c, w, false);
         GateFast fast = fast(g);
         if (ebgGate && eternal.suicide(ebg(), w, t, attacker)) {
-            status = "Вечные врата: волна " + eternal.wave(w) + " — тормоз «самоубийство», жду гибели";
+            status = "Eternal gate: wave " + eternal.wave(w) + " — brake «suicide», waiting to die";
             return;
         }
         JsonNode gs = settings();
@@ -1509,7 +1509,7 @@ public final class GateModule implements BotModule {
         }
         if (t == null && attacker.targetId() != 0 && attacker.tick(true)) {
             quietSince = 0; // the target out of sight a moment: after it
-            status = "Врата " + g.name() + ": бой" + (ebgGate ? ebgWave(w) : wave(st));
+            status = "Gates " + g.name() + ": fight" + (ebgGate ? ebgWave(w) : wave(st));
             return;
         }
         if (t != null) {
@@ -1520,7 +1520,7 @@ public final class GateModule implements BotModule {
             // attack going on
             if (devourerBoxes(c, t, h.mapId()) && boxes.tickNearInFight(h.x(), h.y(), num(gs, "boxRadius", 1_500))) {
                 attacker.tick(false);
-                status = "Врата " + g.name() + ": бой с Devourer, подбираю " + boxes.currentName() + wave(st);
+                status = "Gates " + g.name() + ": fight with Devourer, collecting " + boxes.currentName() + wave(st);
                 return;
             }
             // SharedPlugin's shouldCollectWhileAttacking: a box within the collect radius (400) of the ship, not inside
@@ -1529,7 +1529,7 @@ public final class GateModule implements BotModule {
             if (fast != null && fast.awayBoxRadius() > 0 && nearestNpc(c, w) > fast.awayBoxRadius()
                     && boxes.tickNearInFight(h.x(), h.y(), fast.awayBoxRadius())) {
                 attacker.tick(false);
-                status = "Врата " + g.name() + ": NPC далеко, подбираю " + boxes.currentName() + wave(st);
+                status = "Gates " + g.name() + ": NPC far away, collecting " + boxes.currentName() + wave(st);
                 return;
             }
             double tr = Targets.radius(c, t, h.mapId());
@@ -1537,20 +1537,20 @@ public final class GateModule implements BotModule {
             if (boxes.busy() || !boxNearTarget(w, t, tr, near)) {
                 if (boxes.tickNearInFight(h.x(), h.y(), near)) {
                     attacker.tick(false);
-                    status = "Врата " + g.name() + ": бой, подбираю " + boxes.currentName() + (ebgGate ? ebgWave(w) : wave(st));
+                    status = "Gates " + g.name() + ": fight, collecting " + boxes.currentName() + (ebgGate ? ebgWave(w) : wave(st));
                     return;
                 }
             }
             attacker.tick(true);
             status = chromin.farming(gs, g, w) ? chrominStatus(g, w, st)
-                    : "Врата " + g.name() + ": бой" + (ebgGate ? ebgWave(w) : wave(st));
+                    : "Gates " + g.name() + ": fight" + (ebgGate ? ebgWave(w) : wave(st));
             return;
         }
         // between the waves: the boxes about
         double radius = num(settings(), "boxRadius", 1_500);
         if (boxes.tick(h.x(), h.y(), radius)) {
             quietSince = 0;
-            status = "Врата " + g.name() + ": подбираю " + boxes.currentName();
+            status = "Gates " + g.name() + ": collecting " + boxes.currentName();
             return;
         }
         if (quietSince == 0) {
@@ -1567,7 +1567,7 @@ public final class GateModule implements BotModule {
             WorldSnapshot.Portal out = quiet ? eternal.exit(ebg(), w) : null;
             if (out != null) {
                 jumpInto(w, out, now);
-                status = "Вечные врата: тормоз «выход» — домой";
+                status = "Eternal gate: brake «exit» — home";
                 return;
             }
         }
@@ -1589,33 +1589,33 @@ public final class GateModule implements BotModule {
         if (ready && next != null && !done && on(settings(), "holdBeforePortal", false)) {
             // a safe moment for a new build: the stage over, nothing about, the next not begun (between the
             // waves, before the jump into the portal, is the ideal place for a restart)
-            tellOnce("Врата " + g.name() + ": этап пройден — жду перед порталом (держать перед порталом)");
+            tellOnce("Gates " + g.name() + ": stage done — waiting before the portal (hold before the portal)");
             ctx.nav().stop();
-            status = "Врата " + g.name() + ": жду перед порталом";
+            status = "Gates " + g.name() + ": waiting before the portal";
             return;
         }
         if (ready && next != null && !done) {
-            tellOnce("Врата " + g.name() + ": портал (тип " + next.designId() + ") — дальше");
+            tellOnce("Gates " + g.name() + ": portal (type " + next.designId() + ") — moving on");
             jumpInto(w, next, now);
-            status = "Врата " + g.name() + ": в следующий портал";
+            status = "Gates " + g.name() + ": to the next portal";
             return;
         }
         if (ready && done) {
             if (home != null) {
-                tellOnce("Врата " + g.name() + ": пройдены — домой порталом");
+                tellOnce("Gates " + g.name() + ": done — home by the portal");
                 jumpInto(w, home, now);
-                status = "Врата " + g.name() + ": домой";
+                status = "Gates " + g.name() + ": home";
                 return;
             }
             if (!noPortals && ms(now - Math.max(completedSeen, quietSince)) > OUT_WAIT_MS) {
                 Runnable r = refresh;
                 if (r != null) {
-                    log.info("Врата {} пройдены, портала домой нет — перевхожу", g.name());
+                    log.info("Gates {} cleared, no portal home — relogging", g.name());
                     completedSeen = now + 120_000L * 1_000_000; // not again while the login goes
                     Thread.ofVirtual().name("refresh").start(r);
                 }
             }
-            status = "Врата " + g.name() + ": пройдены";
+            status = "Gates " + g.name() + ": completed";
             return;
         }
         // nothing yet: the next wave comes — SharedPlugin's moveToCenter: to (centre − 500, centre − 500), within 250
@@ -1632,7 +1632,7 @@ public final class GateModule implements BotModule {
         }
         ctx.ship().want(c.general().run());
         if (stuck(w, cc, now)) {
-            status = "Врата " + g.name() + ": долго жду волну" + (ebgGate ? ebgWave(w) : wave(st));
+            status = "Gates " + g.name() + ": waiting long for the wave" + (ebgGate ? ebgWave(w) : wave(st));
             return;
         }
         if (any && !anyGate().path("moveToCenter").asBoolean(false)) {
@@ -1641,7 +1641,7 @@ public final class GateModule implements BotModule {
                 ctx.nav().stop();
             }
             ctx.nav().tick();
-            status = "Врата " + g.name() + ": жду волну" + wave(st);
+            status = "Gates " + g.name() + ": waiting for the wave" + wave(st);
             return;
         }
         if (Math.hypot(wx - h.x(), wy - h.y()) > WAIT_NEAR) {
@@ -1652,7 +1652,7 @@ public final class GateModule implements BotModule {
             ctx.nav().stop();
         }
         ctx.nav().tick();
-        status = "Врата " + g.name() + ": жду волну" + (ebgGate ? ebgWave(w) : wave(st));
+        status = "Gates " + g.name() + ": waiting for the wave" + (ebgGate ? ebgWave(w) : wave(st));
     }
 
     /** The distance from the ship to the nearest NPC it could fight, infinity when none. */
@@ -1697,14 +1697,14 @@ public final class GateModule implements BotModule {
         if (stuckStep == 0) {
             stuckStep = 1;
             Runnable r = refresh;
-            log.info("Во вратах {} с волны нет — перевхожу", STUCK_MS / 1000);
+            log.info("In the gates {} s no wave — relogging", STUCK_MS / 1000);
             if (r != null) {
                 Thread.ofVirtual().name("refresh").start(r);
             }
             return false;
         }
         stuckStep = 2;
-        log.info("Во вратах волны всё нет — лечу к верхнему краю");
+        log.info("Still no wave in the gates — flying to the top edge");
         return true;
     }
 
@@ -1713,18 +1713,18 @@ public final class GateModule implements BotModule {
      */
     private String chrominStatus(GateCatalog.Gate g, WorldSnapshot w, WorldSnapshot.Gate st) {
         WorldSnapshot.Chromin ch = w.gates().chromin();
-        return "Врата " + g.name() + ": хромин-фарм — " + chromin.state() + wave(st) + ", хромин " + (long) ch.current()
-                + " из " + (long) ch.max() + ", гибелей " + chromin.deaths() + ", куплено жизней "
+        return "Gates " + g.name() + ": chromin farm — " + chromin.state() + wave(st) + ", chromin " + (long) ch.current()
+                + " of " + (long) ch.max() + ", deaths " + chromin.deaths() + ", lives bought "
                 + livesBought.getOrDefault(g.key(), 0);
     }
 
     private static String ebgWave(WorldSnapshot w) {
         int wv = w.gates().eternal().wave();
-        return wv > 0 ? ", волна " + wv : "";
+        return wv > 0 ? ", wave " + wv : "";
     }
 
     private static String wave(WorldSnapshot.Gate st) {
-        return st != null && st.wave() > 0 ? ", волна " + st.wave() + (st.lives() > 0 ? ", жизней " + st.lives() : "") : "";
+        return st != null && st.wave() > 0 ? ", wave " + st.wave() + (st.lives() > 0 ? ", lives " + st.lives() : "") : "";
     }
 
     /** Back out of a gate: done, or a life lost (the revive is the runner's). */
@@ -1735,11 +1735,11 @@ public final class GateModule implements BotModule {
         if (g != null) {
             ctx.stats().gate(g.name(), "deaths", ctx.stats().deaths.get() - deathsAtEnter);
             if (st != null && st.completedNanos() > enteredAt) {
-                log.info("Из врат {} вышел — пройдены", g.name());
+                log.info("From the gates {} exited — cleared", g.name());
             } else if (st != null && st.lives() > 0) {
-                log.info("Из врат {} вышел, жизней {} — вернусь", g.name(), st.lives());
+                log.info("From the gates {} exited, lives {} — will be back", g.name(), st.lives());
             } else {
-                log.info("Из врат {} вышел", g.name());
+                log.info("From the gates {} exited", g.name());
             }
         }
         inGate = null;

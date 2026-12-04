@@ -31,12 +31,12 @@ public final class QuestTexts {
     }
 
     /** The client's old ore numbers ({@code InGameCatalog.as}). */
-    static final Map<Integer, String> ORES = Map.ofEntries(Map.entry(1, w("прометий")), Map.entry(2, w("эндуриум")),
-            Map.entry(3, w("тербий")), Map.entry(4, w("ксеномит")), Map.entry(11, w("прометид")), Map.entry(12, w("дюраниум")),
-            Map.entry(13, w("промериум")), Map.entry(14, w("сепром")), Map.entry(15, w("палладий")), Map.entry(42, w("осмий")));
+    static final Map<Integer, String> ORES = Map.ofEntries(Map.entry(1, w("Prometium")), Map.entry(2, w("Endurium")),
+            Map.entry(3, w("Terbium")), Map.entry(4, w("Xenomit")), Map.entry(11, w("Prometid")), Map.entry(12, w("Duranium")),
+            Map.entry(13, w("Promerium")), Map.entry(14, w("Seprom")), Map.entry(15, w("Palladium")), Map.entry(42, w("Osmium")));
 
     public static String ore(int id) {
-        return id == 0 ? w("любой руды") : ORES.containsKey(id) ? w(ORES.get(id)) : w("руды №") + id;
+        return id == 0 ? w("any ore") : ORES.containsKey(id) ? w(ORES.get(id)) : w("ore #") + id;
     }
 
     public static String npc(int id) {
@@ -58,75 +58,75 @@ public final class QuestTexts {
     public static String condition(Quests.Condition c) {
         List<Integer> on = c.onMaps();
         String text = bare(c);
-        return on.isEmpty() ? text : text + w(" (на ") + String.join(w(" или "), on.stream().map(QuestTexts::map).toList()) + ")";
+        return on.isEmpty() ? text : text + w(" (on ") + String.join(w(" or "), on.stream().map(QuestTexts::map).toList()) + ")";
     }
 
     private static String bare(Quests.Condition c) {
         return switch (c.type()) {
-            case Quests.KILL_NPC -> w("убить ") + npc(c.match(0));
-            case Quests.KILL_NPCS -> w("убить ") + String.join(w(" или "), npcs(c));
-            case Quests.DAMAGE_NPCS -> w("урон по ") + String.join(w(" или "), npcs(c));
-            case Quests.COLLECT -> w("собрать ") + ore(c.match(0));
+            case Quests.KILL_NPC -> w("kill ") + npc(c.match(0));
+            case Quests.KILL_NPCS -> w("kill ") + String.join(w(" or "), npcs(c));
+            case Quests.DAMAGE_NPCS -> w("damage to ") + String.join(w(" or "), npcs(c));
+            case Quests.COLLECT -> w("collect ") + ore(c.match(0));
             // «visit maps» (VISIT_MULTIPLE_MAPS): its matches are map ids, any of them (20006: [2] = 1-2)
-            case Quests.VISIT_MAP_TYPE -> w("побывать на ") + String.join(w(" или "), c.matches().stream()
+            case Quests.VISIT_MAP_TYPE -> w("visit ") + String.join(w(" or "), c.matches().stream()
                     .map(m -> { try { return map(Integer.parseInt(m.strip())); } catch (RuntimeException e) { return m; } })
                     .toList());
-            case Quests.FINISH_STARTER_GATE -> w("пройти стартовые врата");
-            case Quests.VISIT_MAP_ASSET -> w("посетить ") + switch (c.match(0)) {
-                case 46 -> w("штаб компании");
-                case 48 -> w("ангар станции");
-                case 50 -> w("торговлю рудой");
-                case 53 -> w("ремонт станции");
-                default -> w("объект карты");
+            case Quests.FINISH_STARTER_GATE -> w("complete the starter gate");
+            case Quests.VISIT_MAP_ASSET -> w("visit ") + switch (c.match(0)) {
+                case 46 -> w("company HQ");
+                case 48 -> w("station hangar");
+                case 50 -> w("ore trade");
+                case 53 -> w("station repair");
+                default -> w("map object");
             };
-            case Quests.PUT_ITEM_IN_SLOT_BAR -> w("положить на панель ") + (c.matches().isEmpty() ? w("предмет")
+            case Quests.PUT_ITEM_IN_SLOT_BAR -> w("put on the action bar ") + (c.matches().isEmpty() ? w("item")
                     : item(c.matches().get(c.matches().size() - 1)));
-            case Quests.SELL_ORE -> w("продать ") + ore(c.match(0));
-            case Quests.COLLECT_LOOT -> w("собрать ") + (c.matches().isEmpty() ? w("предметы") : c.matches().get(0));
-            case Quests.REFINE_ORE -> w("переработать ") + (c.matches().isEmpty() ? w("руду") : c.matches().get(0));
-            case Quests.COLLECT_BONUS_BOX -> w("собрать бонусные ящики");
-            case Quests.SALVAGE -> w("подобрать груз с NPC") + (c.match(4) > 0 ? " (" + ore(c.match(4)) + ")" : "")
+            case Quests.SELL_ORE -> w("sell ") + ore(c.match(0));
+            case Quests.COLLECT_LOOT -> w("collect ") + (c.matches().isEmpty() ? w("items") : c.matches().get(0));
+            case Quests.REFINE_ORE -> w("refine ") + (c.matches().isEmpty() ? w("ore") : c.matches().get(0));
+            case Quests.COLLECT_BONUS_BOX -> w("collect bonus boxes");
+            case Quests.SALVAGE -> w("pick up NPC cargo") + (c.match(4) > 0 ? " (" + ore(c.match(4)) + ")" : "")
                     + (c.match(2) > 0 ? ": " + npc(c.match(2)) : "");
-            case Quests.VISIT_MAP -> w("побывать на ") + map(c.match(0));
-            case Quests.MAP, Quests.ON_MAP -> w("на карте ") + String.join(w(" или "), maps(c));
+            case Quests.VISIT_MAP -> w("visit ") + map(c.match(0));
+            case Quests.MAP, Quests.ON_MAP -> w("on map ") + String.join(w(" or "), maps(c));
             // x, y and the map (the client's CoordinatesCondition calls it z: 200 is LoW, the point of 408001 and the other
             // epic missions is there — the user's word 2026-12-01), then the radius
-            case Quests.COORDINATES -> w("долететь до ") + c.match(0) / 100 + "/" + c.match(1) / 100 + " ("
+            case Quests.COORDINATES -> w("fly to ") + c.match(0) / 100 + "/" + c.match(1) / 100 + " ("
                     + map(c.match(2)) + ")";
-            case Quests.TRAVEL -> w("пролететь");
-            case Quests.KILL_PLAYERS, Quests.KILL_PLAYER -> w("убить игроков");
-            case Quests.DAMAGE_PLAYERS -> w("урон по игрокам");
-            case Quests.AVOID_DEATH -> c.target() > 0 ? w("умереть не больше ") + (long) c.target() + w(" раз") : w("не умереть");
-            case Quests.ENDURANCE -> w("продержаться ") + seconds(c.target());
-            case Quests.REAL_TIME_HASTE -> w("успеть за ") + seconds(c.target()) + w(" (осталось ") + seconds(c.current()) + ")";
-            case Quests.MISCELLANEOUS -> w("особое условие");
+            case Quests.TRAVEL -> w("travel");
+            case Quests.KILL_PLAYERS, Quests.KILL_PLAYER -> w("kill players");
+            case Quests.DAMAGE_PLAYERS -> w("damage to players");
+            case Quests.AVOID_DEATH -> c.target() > 0 ? w("die no more than ") + (long) c.target() + w(" times") : w("do not die");
+            case Quests.ENDURANCE -> w("survive ") + seconds(c.target());
+            case Quests.REAL_TIME_HASTE -> w("finish within ") + seconds(c.target()) + w(" (left ") + seconds(c.current()) + ")";
+            case Quests.MISCELLANEOUS -> w("special condition");
             case Quests.TIMER, Quests.HASTE, Quests.COUNTDOWN -> c.target() > 0
-                    ? w("за ") + seconds(c.target()) + w(" (прошло ") + seconds(c.current()) + ")" : w("на время");
-            case Quests.LEVEL -> w("достичь ") + (long) c.target() + w(" уровня");
-            case Quests.VISIT_QUEST_GIVER -> w("к квестодателю");
-            case Quests.FINISH_GALAXY_GATE -> w("пройти врата ") + map(c.match(1));
-            case Quests.CARGO -> w("подобрать грузовые ящики");
-            case Quests.COLLECT_BUILT_RECIPE -> w("собрать скрафченное") + (c.matches().isEmpty() ? w(" (любой рецепт)")
+                    ? w("within ") + seconds(c.target()) + w(" (passed ") + seconds(c.current()) + ")" : w("timed");
+            case Quests.LEVEL -> w("reach ") + (long) c.target() + w(" level");
+            case Quests.VISIT_QUEST_GIVER -> w("to the quest giver");
+            case Quests.FINISH_GALAXY_GATE -> w("complete gate ") + map(c.match(1));
+            case Quests.CARGO -> w("pick up cargo boxes");
+            case Quests.COLLECT_BUILT_RECIPE -> w("collect crafted items") + (c.matches().isEmpty() ? w(" (any recipe)")
                     : ": " + c.matches().get(0));
-            case Quests.COMPLETED_OBJECTIVES -> w("выполнить задания квестов");
-            case Quests.COMPLETE_SEASON_PASS_QUESTS -> w("выполнить миссии Season Pass");
-            case Quests.DURING_EVENT -> w("во время события ") + (c.matches().isEmpty() ? "" : c.matches().get(0));
-            case Quests.SPEND_AMMUNITION -> w("выстрелить ") + switch (c.match(0)) {
-                case 1 -> w("лазерными боеприпасами");
-                case 2 -> w("ракетами");
-                default -> w("боеприпасами");
+            case Quests.COMPLETED_OBJECTIVES -> w("complete quest objectives");
+            case Quests.COMPLETE_SEASON_PASS_QUESTS -> w("complete Season Pass missions");
+            case Quests.DURING_EVENT -> w("during the event ") + (c.matches().isEmpty() ? "" : c.matches().get(0));
+            case Quests.SPEND_AMMUNITION -> w("fire ") + switch (c.match(0)) {
+                case 1 -> w("laser ammo");
+                case 2 -> w("rockets");
+                default -> w("ammo");
             };
-            case Quests.USE_ORE_UPDATE -> w("улучшить рудой ") + (c.matches().size() < 2 ? w("в лаборатории")
+            case Quests.USE_ORE_UPDATE -> w("upgrade with ore ") + (c.matches().size() < 2 ? w("in the lab")
                     : switch (c.matches().get(0)) {
-                        case "LASER" -> "лазеры";
-                        case "ROCKET" -> "ракеты";
-                        case "SPEED" -> "двигатель";
-                        case "SHIELD" -> "щит";
+                        case "LASER" -> "lasers";
+                        case "ROCKET" -> "rockets";
+                        case "SPEED" -> "engine";
+                        case "SHIELD" -> "shield";
                         default -> c.matches().get(0);
                     } + " (" + item("resource_ore_" + c.matches().get(1).toLowerCase()) + ")");
-            case Quests.FINISH_GALAXY_GATES -> w("пройти любые из врат");
-            case Quests.SPEND_ITEM -> w("потратить ") + (c.matches().isEmpty() ? w("предметы") : item(c.matches().get(0)));
-            default -> OTHER.containsKey(c.type()) ? w(OTHER.get(c.type())) : w("условие ") + c.type();
+            case Quests.FINISH_GALAXY_GATES -> w("complete any of the gates");
+            case Quests.SPEND_ITEM -> w("spend ") + (c.matches().isEmpty() ? w("items") : item(c.matches().get(0)));
+            default -> OTHER.containsKey(c.type()) ? w(OTHER.get(c.type())) : w("condition ") + c.type();
         };
     }
 
@@ -136,32 +136,32 @@ public final class QuestTexts {
     }
 
     /** The client's other condition types ({@code QuestConditionModule}), told by their kind only. */
-    static final Map<Integer, String> OTHER = Map.ofEntries(Map.entry(0, w("условие квеста")), Map.entry(7, w("нанести урон")),
-            Map.entry(8, w("не получать урона")), Map.entry(9, w("получить урон")), Map.entry(12, w("держаться на расстоянии")),
-            Map.entry(14, w("без топлива")), Map.entry(15, w("быть рядом")), Map.entry(17, w("побывать на разных картах")),
-            Map.entry(18, w("пустое условие")), Map.entry(20, w("боеприпасы")), Map.entry(21, w("сберечь боеприпасы")),
-            Map.entry(24, w("украсть")), Map.entry(25, w("убить")), Map.entry(26, w("нанести урон")),
-            Map.entry(31, w("урон по игрокам чужих фирм")), Map.entry(32, w("уничтожить объекты карты")),
-            Map.entry(33, w("урон по объектам карты")), Map.entry(35, w("погибнуть")), Map.entry(36, w("не убивать NPC")),
-            Map.entry(37, w("не убивать NPC")), Map.entry(38, w("не убивать игроков")), Map.entry(39, w("не наносить урон NPC")),
-            Map.entry(40, w("не наносить урон игрокам")), Map.entry(41, w("не допустить")), Map.entry(42, w("прыгнуть")),
-            Map.entry(43, w("не прыгать")), Map.entry(44, w("не двигаться")), Map.entry(45, w("множитель")),
-            Map.entry(46, w("держаться подальше")), Map.entry(47, w("быть в группе")), Map.entry(48, w("убить кого угодно")),
-            Map.entry(49, w("на сайте")), Map.entry(50, w("в клиенте")), Map.entry(54, w("особое условие")),
-            Map.entry(56, w("выполнить квест")), Map.entry(57, w("быстрая покупка")), Map.entry(58, w("вступить в группу")),
-            Map.entry(59, w("убить NPC только этими боеприпасами")), Map.entry(60, w("убить игроков только этими боеприпасами")),
-            Map.entry(64, w("честь ниже нуля")), Map.entry(65, w("особая честь")), Map.entry(66, w("быть в клане")),
-            Map.entry(68, w("пройти стартовые врата")), Map.entry(70, w("поставить предмет на панель")),
-            Map.entry(71, w("побывать на картах типа")), Map.entry(73, w("пройти портал на карты типа")),
-            Map.entry(74, w("включить объект карты")), Map.entry(75, w("посетить объект карты")),
-            Map.entry(76, w("улучшить Скайлаб до уровня")), Map.entry(78, w("захватить маяк")),
-            Map.entry(81, w("набрать влияние")), Map.entry(82, w("задание")), Map.entry(83, w("побывать в зоне помех")),
-            Map.entry(84, w("успеть до даты")), Map.entry(86, w("собрать ящики типа")), Map.entry(88, w("включить процессор")),
-            Map.entry(90, w("пройти волну врат")), Map.entry(91, w("очки Астрального вознесения")),
-            Map.entry(92, w("собрать трофейные ящики типа")), Map.entry(93, w("потратить ингредиенты рецептов")),
-            Map.entry(94, w("есть золотой пропуск")), Map.entry(96, w("войти в игру")),
-            Map.entry(98, w("получить корабль")), Map.entry(99, w("получить дизайн корабля")),
-            Map.entry(100, w("пополнение на сумму")), Map.entry(101, w("бустеры")));
+    static final Map<Integer, String> OTHER = Map.ofEntries(Map.entry(0, w("quest condition")), Map.entry(7, w("deal damage")),
+            Map.entry(8, w("take no damage")), Map.entry(9, w("take damage")), Map.entry(12, w("keep at a distance")),
+            Map.entry(14, w("without fuel")), Map.entry(15, w("stay close")), Map.entry(17, w("visit different maps")),
+            Map.entry(18, w("empty condition")), Map.entry(20, w("ammo")), Map.entry(21, w("save ammo")),
+            Map.entry(24, w("steal")), Map.entry(25, w("kill")), Map.entry(26, w("deal damage")),
+            Map.entry(31, w("damage to players of other companies")), Map.entry(32, w("destroy map objects")),
+            Map.entry(33, w("damage to map objects")), Map.entry(35, w("die")), Map.entry(36, w("do not kill NPCs")),
+            Map.entry(37, w("do not kill NPCs")), Map.entry(38, w("do not kill players")), Map.entry(39, w("do not damage NPCs")),
+            Map.entry(40, w("do not damage players")), Map.entry(41, w("prevent")), Map.entry(42, w("jump")),
+            Map.entry(43, w("do not jump")), Map.entry(44, w("do not move")), Map.entry(45, w("multiplier")),
+            Map.entry(46, w("keep away")), Map.entry(47, w("be in a group")), Map.entry(48, w("kill anyone")),
+            Map.entry(49, w("on the website")), Map.entry(50, w("in the client")), Map.entry(54, w("special condition")),
+            Map.entry(56, w("complete a quest")), Map.entry(57, w("quick buy")), Map.entry(58, w("join a group")),
+            Map.entry(59, w("kill NPCs only with this ammo")), Map.entry(60, w("kill players only with this ammo")),
+            Map.entry(64, w("honor below zero")), Map.entry(65, w("special honor")), Map.entry(66, w("be in a clan")),
+            Map.entry(68, w("complete the starter gate")), Map.entry(70, w("put an item on the action bar")),
+            Map.entry(71, w("visit maps of type")), Map.entry(73, w("jump through a portal to maps of type")),
+            Map.entry(74, w("activate a map object")), Map.entry(75, w("visit a map object")),
+            Map.entry(76, w("upgrade Skylab to level")), Map.entry(78, w("capture a beacon")),
+            Map.entry(81, w("gain influence")), Map.entry(82, w("objective")), Map.entry(83, w("visit an interference zone")),
+            Map.entry(84, w("finish before the date")), Map.entry(86, w("collect boxes of type")), Map.entry(88, w("activate the CPU")),
+            Map.entry(90, w("clear a gate wave")), Map.entry(91, w("Astral Ascension points")),
+            Map.entry(92, w("collect loot boxes of type")), Map.entry(93, w("spend recipe ingredients")),
+            Map.entry(94, w("has a Gold Pass")), Map.entry(96, w("log in to the game")),
+            Map.entry(98, w("get a ship")), Map.entry(99, w("get a ship design")),
+            Map.entry(100, w("top up by")), Map.entry(101, w("boosters")));
 
     private static List<String> npcs(Quests.Condition c) {
         List<String> out = new ArrayList<>();
@@ -185,18 +185,18 @@ public final class QuestTexts {
     private static String seconds(double ms) {
         long s = (long) (ms / 1000);
         if (s >= 3600) {
-            return s / 3600 + w(" ч") + (s % 3600 / 60 > 0 ? " " + s % 3600 / 60 + w(" мин") : "");
+            return s / 3600 + w(" h") + (s % 3600 / 60 > 0 ? " " + s % 3600 / 60 + w(" min") : "");
         }
-        return s >= 60 ? s / 60 + w(" мин") + (s % 60 > 0 ? " " + s % 60 + w(" с") : "") : s + w(" с");
+        return s >= 60 ? s / 60 + w(" min") + (s % 60 > 0 ? " " + s % 60 + w(" s") : "") : s + w(" s");
     }
 
     /** A reward in Russian, such as 425 000 000 experience. */
     public static String reward(Quests.Reward r) {
         String what = switch (r.lootId()) {
-            case "currency_experience" -> "опыта";
-            case "currency_honour" -> "чести";
-            case "currency_credits" -> "кредитов";
-            case "currency_uridium" -> "уридия";
+            case "currency_experience" -> "experience";
+            case "currency_honour" -> "honor";
+            case "currency_credits" -> "credits";
+            case "currency_uridium" -> "uridium";
             default -> r.lootId();
         };
         return String.format(java.util.Locale.ROOT, "%,d", r.amount()).replace(',', ' ') + " " + what;
@@ -206,14 +206,14 @@ public final class QuestTexts {
     public static String type(List<Integer> types) {
         for (int t : types) {
             String s = switch (t) {
-                case Quests.STARTER -> w("начальный");
-                case Quests.MISSION -> w("миссия");
-                case Quests.DAILY -> w("ежедневный");
-                case Quests.CHALLENGE -> w("испытание");
-                case Quests.EVENT -> w("событие");
-                case Quests.WEEKLY -> w("еженедельный");
+                case Quests.STARTER -> w("starter");
+                case Quests.MISSION -> w("mission");
+                case Quests.DAILY -> w("daily");
+                case Quests.CHALLENGE -> w("challenge");
+                case Quests.EVENT -> w("event");
+                case Quests.WEEKLY -> w("weekly");
                 case Quests.BATTLEPASS -> "Battle Pass";
-                case Quests.DIMINISHING -> w("убывающий");
+                case Quests.DIMINISHING -> w("decreasing");
                 case Quests.SEASONPASS -> "Season Pass";
                 default -> null;
             };
@@ -221,6 +221,6 @@ public final class QuestTexts {
                 return s;
             }
         }
-        return w("квест");
+        return w("quest");
     }
 }

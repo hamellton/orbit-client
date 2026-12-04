@@ -24,6 +24,6 @@ class ProtocolOutdatedTest {
         ProtocolOutdatedException e = assertThrows(ProtocolOutdatedException.class,
                 () -> ProtocolOutdatedException.check(vc));
         assertTrue(e.getMessage().contains("update-protocol"), e.getMessage());
-        assertTrue(e.getMessage().contains("устарела"), e.getMessage());
+        assertTrue(e.getMessage().contains("outdated"), e.getMessage());
     }
 }

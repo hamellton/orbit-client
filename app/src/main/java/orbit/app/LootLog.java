@@ -30,19 +30,19 @@ final class LootLog {
         String what;
         switch (a[3]) {
             case "CRE" -> {
-                what = "кредитов";
+                what = "credits";
                 v = num(a[4]);
             }
             case "URI" -> {
-                what = "уридия";
+                what = "uridium";
                 v = num(a[4]);
             }
             case "HON" -> {
-                what = "чести";
+                what = "honor";
                 v = num(a[4]);
             }
             case "EP" -> {
-                what = "опыта";
+                what = "experience";
                 v = num(a[4]);
             }
             case "LOT", "BAT", "ROK", "AMI" -> {
@@ -53,11 +53,11 @@ final class LootLog {
                 v = num(a[5]);
             }
             case "XEN" -> {
-                what = "доп. энергии";
+                what = "extra energy";
                 v = num(a[4]);
             }
             case "LOG" -> {
-                what = "лог-дисков";
+                what = "log disks";
                 v = num(a[4]);
             }
             default -> {
@@ -81,7 +81,7 @@ final class LootLog {
         StringJoiner j = new StringJoiner("  ·  ");
         pending.forEach((what, v) -> j.add((v > 0 ? "+" : "−") + SessionSummary.num(Math.abs(v)) + " " + what));
         pending.clear();
-        log.info("Добыча: {}", j);
+        log.info("Loot: {}", j);
     }
 
     /** Credits or uridium went down: something was paid for (a repair, a purchase, an ability…). */
@@ -89,13 +89,13 @@ final class LootLog {
         if (before.id() == 0 || after.id() != before.id()) {
             return;
         }
-        spent("кредитов", before.credits(), after.credits());
-        spent("уридия", before.uridium(), after.uridium());
+        spent("credits", before.credits(), after.credits());
+        spent("uridium", before.uridium(), after.uridium());
     }
 
     private static void spent(String what, double before, double after) {
         if (before > 0 && after >= 0 && after < before) {
-            log.info("Потрачено: {} {} (осталось {})", SessionSummary.num(before - after), what, SessionSummary.num(after));
+            log.info("Spent: {} {} (left {})", SessionSummary.num(before - after), what, SessionSummary.num(after));
         }
     }
 

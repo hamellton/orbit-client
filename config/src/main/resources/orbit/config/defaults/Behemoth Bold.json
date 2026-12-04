@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Бегемот на BL-картах, стиль «Смело»: точки ожидания у радиации и в углу кармана 2-BL, зоны на подлёт вдоль краёв, отход и от тех, кто стрелял, с запасом 150, к бегемоту напрямик по пеленгатору, коробки и в бою. Больше уридия, чаще гибнет.",
+  "description": "[Default] Behemoth on the BL maps, «Bold» style: waiting points by the radiation and in the corner of the 2-BL pocket, approach zones along the edges, backs away also from those who shot, with a 150 margin, straight to the behemoth by the locator, boxes even during a fight. More uridium, dies more often.",
   "module": "BEHEMOTH",
   "general": {
     "workingMap": 306,

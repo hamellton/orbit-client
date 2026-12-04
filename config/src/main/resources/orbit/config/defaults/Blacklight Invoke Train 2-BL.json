@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Инвоки на 2-BL под вражескими поездами: как «Blacklight Invoke 2-BL», плюс у Invoke XVI флаг «напролом» — пока инвок жив или пеленгатор ведёт к нему, без ремонта, бегства и обхода врагов, к нему в конфигурации бега, EMP-01 при врагах, когда до инвока ближе 1 500, ISH-01 при быстрой потере HP; инвок убит — всё как обычно; без запретных зон (от обидчиков уходит куда может); невидимость CL04K, пока нет боя.",
+  "description": "[Default] Invokes on 2-BL under enemy trains: as «Blacklight Invoke 2-BL», plus Invoke XVI has the «push through» flag — while the invoke is alive or the locator leads to it, no repair, no fleeing and no going around enemies, flies to it in the run configuration, EMP-01 with enemies around when the invoke is closer than 1 500, ISH-01 on fast HP loss; invoke killed — everything as usual; no forbidden zones (moves away from attackers wherever it can); CL04K cloak while not fighting.",
   "module": "KILL_COLLECT",
   "general": {
     "workingMap": 307,

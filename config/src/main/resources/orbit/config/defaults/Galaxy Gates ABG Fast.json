@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Быстрое прохождение ABG: α → β → γ; ждать волну в 33 % / 28 % карты, добивать цель с 20 % HP, бросать NPC у углов, ящики в бою только в 150; в γ преследование вплотную (100), во всех вратах не пускать NPC в угол; ремонт 30–80 %; камикадзе нет; спины только за бесплатную энергию, жизни держать ≥ 3 за уридий",
+  "description": "[Default] Fast ABG run: α → β → γ; wait for the wave at 33 % / 28 % of the map, finish off the target from 20 % HP, drop NPCs at corners, boxes during a fight only within 150; in γ chase up close (100), in all gates keep NPCs out of corners; repair 30–80 %; no kamikaze; spins only for free energy, keep ≥ 3 lives for uridium",
   "module": "GALAXY_GATE",
   "general": {
     "workingMap": 308,

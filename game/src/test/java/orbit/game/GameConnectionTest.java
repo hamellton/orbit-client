@@ -125,7 +125,7 @@ class GameConnectionTest {
             Thread t = Thread.ofVirtual().start(c::run);
 
             await(() -> gs.receivedOf(LoginRequest.class).size() >= 2, 6);
-            assertTrue(l.states.stream().anyMatch(s -> s.startsWith("RECONNECTING") && s.contains("молчит")), l.states.toString());
+            assertTrue(l.states.stream().anyMatch(s -> s.startsWith("RECONNECTING") && s.contains("silent")), l.states.toString());
             assertEquals(1, src.logins.get(), "one lost link keeps the website session");
             c.close();
             t.join(3000);
@@ -181,7 +181,7 @@ class GameConnectionTest {
             assertEquals(1, gs.receivedOf(LoginRequest.class).size(), "standing still without a flight is no hang");
             c.send(new orbit.protocol.gen.MoveRequest());
             await(() -> gs.receivedOf(LoginRequest.class).size() >= 2, 6);
-            assertTrue(l.states.stream().anyMatch(s -> s.startsWith("RECONNECTING") && s.contains("мир не обновляется")),
+            assertTrue(l.states.stream().anyMatch(s -> s.startsWith("RECONNECTING") && s.contains("the world is not updating")),
                     l.states.toString());
             c.close();
             t.join(3000);
@@ -306,7 +306,7 @@ class GameConnectionTest {
             t.join(5000);
             assertTrue(!t.isAlive(), "connection must stop on an outdated protocol");
             String last = l.states.getLast();
-            assertTrue(last.startsWith("STOPPED") && last.contains("устарела"), last);
+            assertTrue(last.startsWith("STOPPED") && last.contains("outdated"), last);
             assertEquals(1, gs.gameConnections.get(), "no reconnect attempts");
             assertTrue(gs.receivedOf(LoginRequest.class).isEmpty(), "never logs in with an outdated protocol");
         }
@@ -334,9 +334,9 @@ class GameConnectionTest {
 
     @Test
     void troubleSignsAreTold() {
-        assertEquals("Сервер выкинул из игры (KIK)", GameConnection.troubleOf("0|KIK"));
-        assertEquals("В аккаунт вошли с другого места (ERR 3)", GameConnection.troubleOf("0|ERR|3"));
-        assertEquals("Сервер написал: «Please stop botting»", GameConnection.troubleOf("0|A|STD|Please stop botting"));
+        assertEquals("The server kicked me out of the game (KIK)", GameConnection.troubleOf("0|KIK"));
+        assertEquals("Someone logged into the account from elsewhere (ERR 3)", GameConnection.troubleOf("0|ERR|3"));
+        assertEquals("The server said: «Please stop botting»", GameConnection.troubleOf("0|A|STD|Please stop botting"));
         // a gate's countdown and notices (live 2026-11-15 on gb2: « -=- 15 -=- » stopped the account)
         assertNull(GameConnection.troubleOf("0|A|STD| -=- 15 -=- "));
         assertNull(GameConnection.troubleOf("0|A|STD|-=- 0 -=-"));
@@ -345,7 +345,7 @@ class GameConnectionTest {
         assertNull(GameConnection.troubleOf("0|A|STD|5 lives left"));
         assertNull(GameConnection.troubleOf("0|A|STD|Wave 12"));
         assertNull(GameConnection.troubleOf("0|A|STD|Gate completed."));
-        assertEquals("Сервер написал: «Wave 12 please stop»", GameConnection.troubleOf("0|A|STD|Wave 12 please stop"));
+        assertEquals("The server said: «Wave 12 please stop»", GameConnection.troubleOf("0|A|STD|Wave 12 please stop"));
         // the usual lines: localized keys, rewards, a failed login (the client retries it), the logout
         assertEquals(null, GameConnection.troubleOf("0|A|STM|msg_pet_activated"));
         assertEquals(null, GameConnection.troubleOf("0|LM|ST|CRE|100|2000"));

@@ -71,7 +71,7 @@ class EternalGateTest {
         GateModule m = new GateModule(sim.ctx);
         m.tick();
         assertEquals(26, m.workingMap(), "stays till enriched");
-        assertTrue(m.status().contains("жду обогащения лазеров"), m.status());
+        assertTrue(m.status().contains("waiting for laser enrichment"), m.status());
         EnricherTest.lab(sim, new int[] {0, 6, 80_000});
         m.tick();
         assertEquals(306, m.workingMap(), "then to the BL map");

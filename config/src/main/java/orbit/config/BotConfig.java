@@ -588,10 +588,10 @@ public record BotConfig(
     /** How the ship moves while it fights an NPC (docs/FIGHT-MOVEMENT.md). */
     public enum FightMove {
         /** by the NPC's speed, seen by the bot: fast — circle, slow — hold the distance, still — stand */
-        AUTO("Авто (по скорости NPC)"),
-        CIRCLE("Кружить вокруг цели"),
-        KITE("Держать дистанцию (отходить)"),
-        STAND("Стоять на радиусе");
+        AUTO("Auto (by the NPC's speed)"),
+        CIRCLE("Circle the target"),
+        KITE("Keep the distance (back off)"),
+        STAND("Stand on the radius");
 
         public final String label;
 

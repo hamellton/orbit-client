@@ -53,21 +53,21 @@ public final class SessionPlanner {
             Schedule.Decision d = account.decide(now, seed);
             if (!d.online()) {
                 return new Plan(null, d.until(), Duration.ZERO,
-                        account.schedule().enabled() ? "перерыв" : "нет конфига");
+                        account.schedule().enabled() ? "break" : "no config");
             }
             name = d.config();
             until = d.until();
         }
         BotConfig.Session s = session.apply(name);
         if (s == null || s.workMinutes() <= 0) {
-            return new Plan(name, until, Duration.ZERO, until == null ? "без ограничения" : "по расписанию");
+            return new Plan(name, until, Duration.ZERO, until == null ? "no limit" : "by schedule");
         }
         LocalDateTime workEnd = now.plus(jittered(s.workMinutes(), s.jitterMinutes()));
         if (until != null && !workEnd.isBefore(until)) {
-            return new Plan(name, until, Duration.ZERO, "по расписанию");
+            return new Plan(name, until, Duration.ZERO, "by schedule");
         }
         Duration rest = s.breakMinutes() > 0 ? jittered(s.breakMinutes(), s.jitterMinutes()) : Duration.ZERO;
-        return new Plan(name, workEnd, rest, "сессия " + s.workMinutes() + " мин");
+        return new Plan(name, workEnd, rest, "session " + s.workMinutes() + " min");
     }
 
     /** {@code minutes} ± up to {@code jitter} minutes, at least one minute. */

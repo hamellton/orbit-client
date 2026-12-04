@@ -66,18 +66,18 @@ class ProxyConnectorTest {
             ProxyException wrong = assertThrows(ProxyException.class, () -> new ProxyConnector(
                     new ProxySpec(ProxySpec.Type.SOCKS5, "127.0.0.1", proxy.port(), USER, "bad")).open("h", 1, 3_000));
             assertEquals(ProxyException.Kind.AUTH, wrong.kind());
-            assertTrue(wrong.getMessage().contains("отклонил логин"), wrong.getMessage());
+            assertTrue(wrong.getMessage().contains("rejected the login"), wrong.getMessage());
             assertFalse(wrong.getMessage().contains("bad"));
 
             ProxyException none = assertThrows(ProxyException.class, () -> new ProxyConnector(
                     new ProxySpec(ProxySpec.Type.SOCKS5, "127.0.0.1", proxy.port(), null, null)).open("h", 1, 3_000));
             assertEquals(ProxyException.Kind.AUTH, none.kind());
-            assertTrue(none.getMessage().contains("требует логин"), none.getMessage());
+            assertTrue(none.getMessage().contains("requires a login"), none.getMessage());
 
             ProxyException refused = assertThrows(ProxyException.class, () -> new ProxyConnector(
                     new ProxySpec(ProxySpec.Type.SOCKS5, "127.0.0.1", proxy.port(), USER, PASS)).open("refused.example", 1, 3_000));
             assertEquals(ProxyException.Kind.TARGET, refused.kind());
-            assertTrue(refused.getMessage().contains("соединение отклонено"), refused.getMessage());
+            assertTrue(refused.getMessage().contains("connection refused"), refused.getMessage());
         }
     }
 
@@ -139,7 +139,7 @@ class ProxyConnectorTest {
         ProxyException e = assertThrows(ProxyException.class,
                 () -> new ProxyConnector(ProxySpec.parse("socks5://127.0.0.1:" + port)).open("h", 1, 2_000));
         assertEquals(ProxyException.Kind.UNREACHABLE, e.kind());
-        assertTrue(e.getMessage().contains("недоступен"), e.getMessage());
+        assertTrue(e.getMessage().contains("unreachable"), e.getMessage());
     }
 
     @Test
@@ -205,7 +205,7 @@ class ProxyConnectorTest {
                 // the tunnel opens, but no TLS server answers behind it: like a fake free proxy
                 ProxyException e = assertThrows(ProxyException.class, fake::check);
                 assertEquals(ProxyException.Kind.TARGET, e.kind());
-                assertTrue(e.getMessage().contains("поддельный"), e.getMessage());
+                assertTrue(e.getMessage().contains("fake"), e.getMessage());
                 assertEquals(AuthException.Reason.UNAVAILABLE, assertThrows(AuthException.class, fake::verify).reason());
             }
             try (ProxyRoute ok = ProxyRoute.of(new ProxySpec(ProxySpec.Type.SOCKS5, "127.0.0.1", proxy.port(), USER, PASS))

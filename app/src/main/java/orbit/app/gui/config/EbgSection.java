@@ -14,44 +14,44 @@ import orbit.config.BotConfig;
 
 /**
  * The Eternal Gate section (EBG, docs/EBG.md). Two levels (user's choice 2026-12-04): on top on or off, how many runs,
- * the map, the wave to stop on, the CPU craft and what then; under «Тонкая настройка» (closed at first) the CPU stock, the
+ * the map, the wave to stop on, the CPU craft and what then; under «Fine settings» (closed at first) the CPU stock, the
  * lasers enriched before a run, the Uber Kristallons, the boosters and the abilities. Writes {@code modules.gate.eternal}
  * and the gate list, the keys as before.
  */
 final class EbgSection implements Section {
 
     static final String KEY = GateSection.KEY;
-    static final String[] MAPS = {orbit.app.I18n.t("Своей компании"), "1-BL", "2-BL", "3-BL"};
-    static final String[] OUT = {orbit.app.I18n.t("Улететь на базу и выйти из игры"), orbit.app.I18n.t("Ждать на месте")};
-    static final String[] BRAKE = {orbit.app.I18n.t("Самоубийство у NPC (быстро, следующий забег сразу)"), orbit.app.I18n.t("Выйти порталом домой")};
+    static final String[] MAPS = {orbit.app.I18n.t("Own company"), "1-BL", "2-BL", "3-BL"};
+    static final String[] OUT = {orbit.app.I18n.t("Fly to base and log out"), orbit.app.I18n.t("Wait in place")};
+    static final String[] BRAKE = {orbit.app.I18n.t("Suicide at NPC (fast, next run right away)"), orbit.app.I18n.t("Leave home through the portal")};
     static final List<String> BOOSTERS = List.of("DAMAGE", "DAMAGE_LASER", "HITCHANCE_LASER", "HITPOINTS",
             "ABILITY_COOLDOWN_TIME", "DAMAGE_ROCKETS", "SHIELD", "SPEED");
-    static final String[] BOOSTERS_RU = {orbit.app.I18n.t("Урон"), orbit.app.I18n.t("Урон лазеров"), orbit.app.I18n.t("Точность лазеров"), orbit.app.I18n.t("Корпус (HP)"), orbit.app.I18n.t("Перезарядка"),
-        orbit.app.I18n.t("Урон ракет"), orbit.app.I18n.t("Щит"), orbit.app.I18n.t("Скорость")};
+    static final String[] BOOSTERS_RU = {orbit.app.I18n.t("Damage"), orbit.app.I18n.t("Laser damage"), orbit.app.I18n.t("Laser accuracy"), orbit.app.I18n.t("Hull (HP)"), orbit.app.I18n.t("Cooldown"),
+        orbit.app.I18n.t("Rocket damage"), orbit.app.I18n.t("Shield"), orbit.app.I18n.t("Speed")};
     static final int[] BOOSTERS_DEFAULT = {0, 0, 0, 1, 1, 1, 2, 2};
     static final String HARD_NPCS = "uberkristallon, strokelight barrage, uberprotegit";
 
-    private final JCheckBox on = new JCheckBox(orbit.app.I18n.t("Проходить Вечные врата (EBG)"));
+    private final JCheckBox on = new JCheckBox(orbit.app.I18n.t("Run the Eternal Gate (EBG)"));
     private final JSpinner runs = Form.number(0, 10_000, 1);
     private final JComboBox<String> map = new JComboBox<>(MAPS);
-    private final JCheckBox craft = new JCheckBox(orbit.app.I18n.t("Крафтить CPU, когда кончились (пока хватает ресурсов)"));
+    private final JCheckBox craft = new JCheckBox(orbit.app.I18n.t("Craft CPUs when they run out (while resources last)"));
     private final JSpinner craftKeep = Form.number(1, 50, 1);
     private final JComboBox<String> whenOut = new JComboBox<>(OUT);
     private final JSpinner lasersMin = Form.number(0, 100_000_000, 10_000);
     private final JSpinner lasersWait = Form.number(1, 240, 5);
-    private final JCheckBox lasersGo = new JCheckBox(orbit.app.I18n.t("Если не обогатились за это время — идти всё равно"));
+    private final JCheckBox lasersGo = new JCheckBox(orbit.app.I18n.t("If not enriched within this time, go anyway"));
     private final JSpinner brakeWave = Form.number(0, 999, 1);
     private final JComboBox<String> brakeAction = new JComboBox<>(BRAKE);
-    private final JCheckBox split = new JCheckBox(orbit.app.I18n.t("Разводить двух Uber Kristallon по разным углам (волна 47 каждого цикла)"));
-    private final JCheckBox boostAuto = new JCheckBox(orbit.app.I18n.t("Выбирать бустеры между волнами самому"));
+    private final JCheckBox split = new JCheckBox(orbit.app.I18n.t("Split the two Uber Kristallon into different corners (wave 47 of each cycle)"));
+    private final JCheckBox boostAuto = new JCheckBox(orbit.app.I18n.t("Choose boosters between waves myself"));
     private final JSpinner[] boostPrio = new JSpinner[BOOSTERS.size()];
-    private final JCheckBox ish = new JCheckBox(orbit.app.I18n.t("ISH-01 (щит) на тяжёлых NPC"));
+    private final JCheckBox ish = new JCheckBox(orbit.app.I18n.t("ISH-01 (shield) on heavy NPC"));
     private final JTextField ishNpcs = new JTextField(30);
-    private final JCheckBox emp = new JCheckBox(orbit.app.I18n.t("EMP-01 на тяжёлых NPC"));
+    private final JCheckBox emp = new JCheckBox(orbit.app.I18n.t("EMP-01 on heavy NPC"));
     private final JTextField empNpcs = new JTextField(30);
-    private final JCheckBox ability = new JCheckBox(orbit.app.I18n.t("Способность корабля (Orcus и др.) на тяжёлых NPC"));
+    private final JCheckBox ability = new JCheckBox(orbit.app.I18n.t("Ship ability (Orcus etc.) on heavy NPC"));
     private final JTextField abilityNpcs = new JTextField(30);
-    private final JCheckBox leech = new JCheckBox(orbit.app.I18n.t("Энергетическая пиявка"));
+    private final JCheckBox leech = new JCheckBox(orbit.app.I18n.t("Energy Leech"));
     private final JSpinner leechWave = Form.number(1, 999, 1);
     private final JComponent view;
 
@@ -61,45 +61,45 @@ final class EbgSection implements Section {
     EbgSection() {
         craft.addActionListener(e -> craftKeep.setEnabled(craft.isSelected()));
         JComponent top = new Form()
-                .section(orbit.app.I18n.t("Вечные врата Блэклайт"))
+                .section(orbit.app.I18n.t("Eternal Blacklight Gate"))
                 .row("", on)
-                .note(orbit.app.I18n.t("Работает с модулем «Галактические врата» (выбирается в шапке). На BL-карте бот использует CPU,")
-                        + orbit.app.I18n.t(" прыгает в портал и бьёт волны. Жизнь одна: погиб — забег окончен, следующий снова с 1-й волны."))
-                .row(orbit.app.I18n.t("Сколько забегов (0 — без конца)"), runs)
-                .row(orbit.app.I18n.t("BL-карта для входа"), map)
-                .row(orbit.app.I18n.t("Закончить забег на волне (0 — нет)"), Form.inline(brakeWave, brakeAction))
+                .note(orbit.app.I18n.t("Works with the «Galaxy Gates» module (chosen in the header). On a BL map the bot uses the CPU,")
+                        + orbit.app.I18n.t(" jumps into the portal and fights the waves. One life: died — the run is over, the next starts again from wave 1."))
+                .row(orbit.app.I18n.t("Number of runs (0 — endless)"), runs)
+                .row(orbit.app.I18n.t("BL map to enter"), map)
+                .row(orbit.app.I18n.t("End the run at wave (0 — no)"), Form.inline(brakeWave, brakeAction))
                 .row("", craft)
-                .row(orbit.app.I18n.t("CPU нет и скрафтить не из чего"), whenOut)
+                .row(orbit.app.I18n.t("No CPU and nothing to craft it from"), whenOut)
                 .row("", fineToggle)
                 .build(false);
         Form f = new Form()
                 .section("CPU")
-                .row(orbit.app.I18n.t("Держать CPU не меньше"), craftKeep)
-                .section(orbit.app.I18n.t("Лазеры перед забегом"))
-                .row(orbit.app.I18n.t("Не входить, пока на лазерах меньше, выстрелов (0 — не проверять)"), lasersMin)
-                .row(orbit.app.I18n.t("Ждать обогащения не дольше, мин"), lasersWait)
+                .row(orbit.app.I18n.t("Keep CPUs at least"), craftKeep)
+                .section(orbit.app.I18n.t("Lasers before the run"))
+                .row(orbit.app.I18n.t("Do not enter while laser ammo is below, shots (0 — do not check)"), lasersMin)
+                .row(orbit.app.I18n.t("Wait for enrichment at most, min"), lasersWait)
                 .row("", lasersGo)
-                .note(orbit.app.I18n.t("Обогащает вкладка «Обогащение». Здесь только порог: бот ждёт, пока лазеры наберут нужное, и")
-                        + orbit.app.I18n.t(" только потом летит в портал."))
-                .section(orbit.app.I18n.t("Бой"))
+                .note(orbit.app.I18n.t("Enrichment is done by the «Enrichment» tab. Only the threshold is here: the bot waits until the lasers reach the target, and")
+                        + orbit.app.I18n.t(" only then flies to the portal."))
+                .section(orbit.app.I18n.t("Combat"))
                 .row("", split)
-                .note(orbit.app.I18n.t("Бот бьёт всех NPC, кроме Abide I и Steadfast III на волне босса: волна не кончится, пока живы её")
-                        + orbit.app.I18n.t(" NPC. Как кружить (преследовать, не пускать в угол, тянуть к центру) — вкладка «Врата»."))
-                .section(orbit.app.I18n.t("Бустеры (меньше число — важнее, 0–10)"))
+                .note(orbit.app.I18n.t("The bot attacks all NPCs except Abide I and Steadfast III on the boss wave: the wave won't end while its")
+                        + orbit.app.I18n.t(" NPC. How to circle (chase, keep out of the corner, pull to the center) — tab «Gates»."))
+                .section(orbit.app.I18n.t("Boosters (lower number = more important, 0–10)"))
                 .row("", boostAuto);
         for (int i = 0; i < BOOSTERS.size(); i++) {
             boostPrio[i] = Form.number(0, 10, 1);
             f.row(BOOSTERS_RU[i], boostPrio[i]);
         }
-        f.section(orbit.app.I18n.t("Способности (имена NPC через запятую)"))
+        f.section(orbit.app.I18n.t("Abilities (NPC names, comma-separated)"))
                 .row("", Form.inline(ish, ishNpcs))
                 .row("", Form.inline(emp, empNpcs))
                 .row("", Form.inline(ability, abilityNpcs))
-                .row("", Form.inline(leech, new JLabel(orbit.app.I18n.t("с волны")), leechWave))
-                .note(orbit.app.I18n.t("Порог HP для ISH — на вкладке «Атака». По умолчанию тяжёлые: ") + HARD_NPCS + ".");
-        brakeWave.setToolTipText(orbit.app.I18n.t("Дальше волны идут всё сильнее: на этой волне забег заканчивается"));
-        brakeAction.setToolTipText(orbit.app.I18n.t("Самоубийство — корабль перестаёт стрелять, подлетает к NPC и ждёт гибели (ремонт на базе")
-                + orbit.app.I18n.t(" бесплатный). Выход — между волнами в портал домой"));
+                .row("", Form.inline(leech, new JLabel(orbit.app.I18n.t("from wave")), leechWave))
+                .note(orbit.app.I18n.t("HP threshold for ISH — on the «Attack» tab. Heavy ones by default: ") + HARD_NPCS + ".");
+        brakeWave.setToolTipText(orbit.app.I18n.t("Waves keep getting stronger: the run ends at this wave"));
+        brakeAction.setToolTipText(orbit.app.I18n.t("Suicide — the ship stops firing, flies to the NPC and waits to die (repair at base")
+                + orbit.app.I18n.t(" free). Exit — between waves through the portal home"));
         fine = f.build(false);
         fineToggle.setBorderPainted(false);
         fineToggle.setContentAreaFilled(false);
@@ -122,7 +122,7 @@ final class EbgSection implements Section {
     /** Opens or closes the fine settings. */
     void showFine(boolean open) {
         fine.setVisible(open);
-        fineToggle.setText((open ? "▾ " : "▸ ") + orbit.app.I18n.t("Тонкая настройка — все параметры") + (open ? orbit.app.I18n.t(" (свернуть)") : ""));
+        fineToggle.setText((open ? "▾ " : "▸ ") + orbit.app.I18n.t("Fine settings — all parameters") + (open ? orbit.app.I18n.t(" (collapse)") : ""));
         if (fine.getParent() != null) {
             fine.getParent().revalidate();
             fine.getParent().repaint();
@@ -141,7 +141,7 @@ final class EbgSection implements Section {
 
     @Override
     public String title() {
-        return orbit.app.I18n.t("Вечные врата");
+        return orbit.app.I18n.t("Eternal Gate");
     }
 
     @Override

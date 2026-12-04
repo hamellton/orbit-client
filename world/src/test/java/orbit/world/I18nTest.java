@@ -7,71 +7,79 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-/** The window's languages: English by default, Ukrainian, Russian; a text without a translation shows in Russian. */
+/**
+ * The window's languages: English (the code's own texts, the default), Ukrainian and Russian from their files; a text
+ * without a translation shows in English.
+ */
 class I18nTest {
 
     @AfterEach
     void back() {
-        I18n.use(I18n.Lang.RU);
+        I18n.use(I18n.Lang.EN);
     }
 
     @Test
-    void translatesByTheRussianTextAndFallsBackToIt() {
+    void translatesByTheEnglishTextAndFallsBackToIt() {
         I18n.use(I18n.Lang.EN);
-        assertEquals("Add…", I18n.t("Добавить…"));
-        assertEquals("Такого текста нет", I18n.t("Такого текста нет"), "no entry: Russian");
+        assertEquals("Add…", I18n.t("Add…"));
         I18n.use(I18n.Lang.UK);
-        assertEquals("Додати…", I18n.t("Добавить…"));
+        assertEquals("Додати…", I18n.t("Add…"));
+        assertEquals("No such text", I18n.t("No such text"), "no entry: English");
         I18n.use(I18n.Lang.RU);
-        assertEquals("Добавить…", I18n.t("Добавить…"));
+        assertEquals("Добавить…", I18n.t("Add…"));
     }
 
     @Test
-    void englishIsTheDefaultAndEveryLanguageHasItsFile() {
+    void englishIsTheDefaultAndEveryOtherLanguageHasItsFile() {
         assertEquals(I18n.Lang.EN, I18n.DEFAULT);
-        for (I18n.Lang l : new I18n.Lang[] {I18n.Lang.EN, I18n.Lang.UK}) {
+        assertTrue(I18n.load(I18n.Lang.EN).isEmpty(), "English is the code itself");
+        for (I18n.Lang l : new I18n.Lang[] {I18n.Lang.UK, I18n.Lang.RU}) {
             assertFalse(I18n.load(l).isEmpty(), l + " file");
-            assertEquals(I18n.load(I18n.Lang.EN).keySet(), I18n.load(l).keySet(), l + ": the same texts as English");
         }
+        assertEquals(I18n.load(I18n.Lang.RU).keySet(), I18n.load(I18n.Lang.UK).keySet(), "the same texts in both");
     }
 
     @Test
-    void aLineBuiltFromPiecesIsTranslatedPieceByPieceAndRussianStaysForTheLog() {
-        I18n.use(I18n.Lang.RU);
-        assertEquals("Очередь входа до 12:05", I18n.phrase("Очередь входа до 12:05"), "Russian as it is");
+    void aLineBuiltFromPiecesIsTranslatedAndEnglishStaysForTheLog() {
         I18n.use(I18n.Lang.EN);
-        String en = I18n.phrase("Очередь входа до 12:05");
-        assertFalse(en.contains("Очередь входа"), en);
-        assertTrue(en.contains("12:05"), "the numbers stay: " + en);
+        assertEquals("Login queue until 12:05", I18n.phrase("Login queue until 12:05"), "English as it is");
+        I18n.use(I18n.Lang.RU);
+        String ru = I18n.phrase("Login queue until 12:05");
+        assertFalse(ru.contains("Login queue"), ru);
+        assertTrue(ru.contains("12:05"), "the numbers stay: " + ru);
     }
 
     @Test
     void placeholdersAreFilledInOrder() {
-        I18n.use(I18n.Lang.RU);
         assertEquals("a 1 b 2", I18n.f("a {} b {}", 1, 2));
     }
 
     @Test
-    void aFormatsValuesAreFormatsToo() {
-        I18n.use(I18n.Lang.EN);
-        assertEquals("Config «Test»: error: working map 5-9 is unknown",
-                I18n.phrase("Конфиг «Test»: ошибка: рабочая карта 5-9 неизвестна"));
+    void aFormatsValuesAreTranslatedToo() {
+        I18n.use(I18n.Lang.RU);
+        assertEquals("Конфиг «Test»: ошибка: рабочая карта 5-9 неизвестна",
+                I18n.phrase("Config «Test»: error: working map 5-9 unknown"));
+    }
+
+    @Test
+    void unitsAfterNumbersAndMapWords() {
         I18n.use(I18n.Lang.UK);
-        assertEquals("Конфіг «Test» не знайдено", I18n.phrase("Конфиг «Test» не найден"));
+        String uk = I18n.phrase("Waiting for the behemoth, 7 min 32 s");
+        assertTrue(uk.contains("7 хв 32 с"), uk);
     }
 
     @Test
     void questTitlesAndItemNamesInTheWindowsLanguage() {
-        I18n.use(I18n.Lang.RU);
-        String ru = QuestTitles.of(1);
-        assertEquals(ru, QuestTitles.shown(1));
         I18n.use(I18n.Lang.EN);
-        String en = QuestTitles.shown(1);
-        assertTrue(en != null && !en.equals(ru), "English title: " + en);
-        String line = I18n.phrase("Квест 1 «" + ru + "» выполнен");
-        assertTrue(line.contains("«" + en + "»"), "the journal's quest titles: " + line);
-        assertEquals("20 Salvage Cores", ItemNames.shown("bpk_salvage-core-x20"));
+        String en = QuestTitles.of(1);
+        assertEquals("Parting Advice", en);
+        assertEquals(en, QuestTitles.shown(1));
+        I18n.use(I18n.Lang.RU);
+        assertEquals("Совет на прощание", QuestTitles.shown(1));
+        String line = I18n.phrase("Quest 1 «" + en + "» completed");
+        assertTrue(line.contains("«Совет на прощание»"), "the journal's quest titles: " + line);
+        assertEquals("20 ядер спасения", ItemNames.shown("bpk_salvage-core-x20"));
         I18n.use(I18n.Lang.UK);
-        assertEquals("Рівень 10", QuestTitles.shownFor("Уровень 10"));
+        assertEquals("Рівень 10", QuestTitles.shownFor("Level 10"));
     }
 }

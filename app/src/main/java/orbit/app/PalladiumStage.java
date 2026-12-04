@@ -57,7 +57,7 @@ public final class PalladiumStage {
                             n.path("seen").asDouble());
                 }
             } catch (IOException | RuntimeException e) {
-                LOG.warn("палладий: состояние этапа не прочитано ({}) — с начала", e.getMessage());
+                LOG.warn("palladium: stage state not read ({}) — from the start", e.getMessage());
             }
             return new State(Phase.NONE, 0, 0, "", 0, 0);
         });
@@ -76,7 +76,7 @@ public final class PalladiumStage {
             Files.createDirectories(file(account).toAbsolutePath().getParent());
             orbit.config.Json.MAPPER.writerWithDefaultPrettyPrinter().writeValue(file(account).toFile(), n);
         } catch (IOException e) {
-            LOG.warn("палладий: состояние этапа не сохранено ({})", e.getMessage());
+            LOG.warn("palladium: stage state not saved ({})", e.getMessage());
         }
     }
 
@@ -98,8 +98,8 @@ public final class PalladiumStage {
         if (holds(account) || phase(account) == Phase.DONE) {
             return;
         }
-        LOG.info("палладий: всё готово — этап начинается: на основном корабле на станцию 5-2, там ССД Vengeance (ангар {}),"
-                + " потом ССД Nostromo (ангар {})", sell, collect);
+        LOG.info("palladium: all ready — stage begins: main ship to station 5-2, then SSD Vengeance (hangar {}),"
+                + " then SSD Nostromo (hangar {})", sell, collect);
         writePair(account, collect, sell);
         save(account, new State(Phase.TRAVEL, collect, sell, sellShip, 0, 0));
         resume(account, feed, requestShip, switchConfig);
@@ -113,7 +113,7 @@ public final class PalladiumStage {
             var entry = all.account(account);
             all.with(account, entry.withPalladium(new orbit.config.AccountSettings.PalladiumShips(collect, sell))).save(file);
         } catch (IOException | RuntimeException e) {
-            LOG.warn("палладий: пару ангаров в настройки аккаунта не записать ({})", e.getMessage());
+            LOG.warn("palladium: cannot save the hangar pair to account settings ({})", e.getMessage());
         }
     }
 
@@ -171,11 +171,11 @@ public final class PalladiumStage {
                         if (h.mapId() != kit.sellMap()) {
                             if (now - orderAt > ORDER_EVERY_MS) {
                                 orderAt = now;
-                                LOG.info("палладий: лечу на 5-2 (сейчас карта {})", h.mapId());
+                                LOG.info("palladium: flying to 5-2 (now map {})", h.mapId());
                                 runner.order(BotRunner.Order.jump(kit.sellMap()));
                             }
                         } else if (h.beacon() != null && h.beacon().inStation()) {
-                            LOG.info("палладий: в станции 5-2 — пауза, ССД (варп) Vengeance (ангар {})", s.sell());
+                            LOG.info("palladium: at station 5-2 — pause, SSD (warp) Vengeance (hangar {})", s.sell());
                             runner.setPaused(true);
                             if (warp(account, feed, s.sell(), s.sellShip())) {
                                 save(account, new State(Phase.SWITCH_SELL, s.collect(), s.sell(), s.sellShip(), s.energy(), s.seen()));
@@ -185,7 +185,7 @@ public final class PalladiumStage {
                                     .min(java.util.Comparator.comparingDouble(b -> b.distance(h))).orElse(null);
                             if (base != null && now - orderAt > 30_000) {
                                 orderAt = now;
-                                LOG.info("палладий: на 5-2 — к станции {}/{}", base.x() / 100, base.y() / 100);
+                                LOG.info("palladium: on 5-2 — to station {}/{}", base.x() / 100, base.y() / 100);
                                 runner.order(BotRunner.Order.move(base.x(), base.y()));
                             }
                         }
@@ -194,7 +194,7 @@ public final class PalladiumStage {
                         // the warp done: the Vengeance is the ship now, in 5-2's station; the Nostromo warped the same way
                         if (h.shipType().equals(s.sellShip())) {
                             if (h.mapId() != kit.sellMap()) {
-                                LOG.warn("палладий: Vengeance не на 5-2 (карта {}) — модуль палладия довезёт его к торговцу сам",
+                                LOG.warn("palladium: Vengeance not on 5-2 (map {}) — the palladium module will take it to the trader itself",
                                         h.mapId());
                             }
                             runner.setPaused(true);
@@ -202,18 +202,18 @@ public final class PalladiumStage {
                                 save(account, new State(Phase.SWITCH_COLLECT, s.collect(), s.sell(), s.sellShip(), s.energy(), s.seen()));
                             }
                         } else if (now - phaseAt > 5 * 60_000L) {
-                            LOG.warn("палладий: Vengeance так и не стал кораблём за 5 мин — снова в станцию и ССД");
+                            LOG.warn("palladium: Vengeance did not become the ship in 5 min — back to the station and SSD");
                             save(account, new State(Phase.TRAVEL, s.collect(), s.sell(), s.sellShip(), s.energy(), s.seen()));
                         }
                     }
                     case SWITCH_COLLECT -> {
                         if (h.shipType().equals(kit.ship())) {
-                            LOG.info("палладий: на Nostromo — конфиг «{}», сбор палладия", kit.config());
+                            LOG.info("palladium: on Nostromo — config «{}», palladium collection", kit.config());
                             switchConfig.accept(kit.config());
                             runner.setPaused(false);
                             save(account, new State(Phase.RUN, s.collect(), s.sell(), s.sellShip(), s.energy(), s.seen()));
                         } else if (now - phaseAt > 5 * 60_000L) {
-                            LOG.warn("палладий: Nostromo так и не стал кораблём за 5 мин — ССД снова");
+                            LOG.warn("palladium: Nostromo did not become the ship in 5 min — SSD again");
                             save(account, new State(Phase.SWITCH_SELL, s.collect(), s.sell(), s.sellShip(), s.energy(), s.seen()));
                         }
                     }
@@ -225,7 +225,7 @@ public final class PalladiumStage {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (RuntimeException e) {
-            LOG.warn("палладий: наблюдение за переездом упало ({}) — продолжу со следующего обхода", e.toString());
+            LOG.warn("palladium: ship change watch failed ({}) — will continue from the next round", e.toString());
         }
     }
 
@@ -249,18 +249,18 @@ public final class PalladiumStage {
         conn.send(open);
         orbit.protocol.gen.ShipWarpWindowCommand window = await(feed, from, orbit.protocol.gen.ShipWarpWindowCommand.class);
         if (window == null) {
-            LOG.warn("палладий: окно ССД не пришло — повторю");
+            LOG.warn("palladium: SSD window did not arrive — will retry");
             return false;
         }
         orbit.protocol.gen.ShipWarpModule ship = window.ships.stream()
                 .filter(m -> m.hangarId == hangarId || shipType.equals(m.typeId)).findFirst().orElse(null);
         if (ship == null) {
-            LOG.warn("палладий: в окне ССД нет {} (ангар {}) — он не в избранном? В окне: {}", shipType, hangarId,
-                    window.ships.stream().map(m -> m.typeId + " ангар " + m.hangarId).toList());
+            LOG.warn("palladium: SSD window has no {} (hangar {}) — not in favorites? In the window: {}", shipType, hangarId,
+                    window.ships.stream().map(m -> m.typeId + " hangar " + m.hangarId).toList());
             return false;
         }
         if (!window.isNearSpacestation && ship.uridiumPrice > 0) {
-            LOG.warn("палладий: ССД {} не бесплатна ({} уридия) — станция не рядом, подлетаю", shipType, ship.uridiumPrice);
+            LOG.warn("palladium: SSD {} not free ({} uridium) — station not near, approaching", shipType, ship.uridiumPrice);
             return false;
         }
         Thread.sleep(800 + (long) (Math.random() * 1200));
@@ -268,24 +268,24 @@ public final class PalladiumStage {
         orbit.protocol.gen.ShipWarpRequest go = new orbit.protocol.gen.ShipWarpRequest();
         go.shipId = ship.shipId;
         conn.send(go);
-        LOG.info("палладий: ССД {} (ангар {}, стоит на карте {}, цена {} уридия)", shipType, ship.hangarId, ship.mapId,
+        LOG.info("palladium: SSD {} (hangar {}, standing on map {}, price {} uridium)", shipType, ship.hangarId, ship.mapId,
                 ship.uridiumPrice);
         long until = System.currentTimeMillis() + WARP_WAIT_MS;
         while (System.currentTimeMillis() < until) {
             for (PacketJournal.Entry e : feed.journal().since(sent)) {
                 if (e.packet() instanceof orbit.protocol.gen.ShipWarpCompletedCommand c) {
-                    LOG.info("палладий: ССД готова — корабль {}", c.currentShipLootId);
+                    LOG.info("palladium: SSD ready — ship {}", c.currentShipLootId);
                     return true;
                 }
                 if (e.packet() instanceof orbit.protocol.gen.ShipWarpNotAllowedCommand
                         || e.packet() instanceof orbit.protocol.gen.ShipWarpCanceledCommand) {
-                    LOG.warn("палладий: ССД {} — сервер отказал ({})", shipType, e.name());
+                    LOG.warn("palladium: SSD {} — server refused ({})", shipType, e.name());
                     return false;
                 }
             }
             Thread.sleep(300);
         }
-        LOG.warn("палладий: ССД {} — ответа нет за {} с", shipType, WARP_WAIT_MS / 1000);
+        LOG.warn("palladium: SSD {} — no answer for {} s", shipType, WARP_WAIT_MS / 1000);
         return false;
     }
 
@@ -318,7 +318,7 @@ public final class PalladiumStage {
         long target = PalladiumKit.bundled().energyTarget();
         boolean done = target > 0 && energy >= target;
         save(account, new State(done ? Phase.DONE : Phase.RUN, s.collect(), s.sell(), s.sellShip(), energy, total));
-        LOG.info("палладий: доп. энергии за этап {} из {} (≈ {} палладия){}", Math.round(energy), target,
-                Math.round(energy * 15), done ? " — этап окончен" : "");
+        LOG.info("palladium: extra energy per stage {} of {} (≈ {} palladium){}", Math.round(energy), target,
+                Math.round(energy * 15), done ? " — stage over" : "");
     }
 }

@@ -69,7 +69,7 @@ final class GameRelay {
         }
         if (hello == '<') {
             // Flash socket policy request on the game port: tunnel it verbatim
-            log.debug("[#{}] Запрос socket policy к {}", id, target);
+            log.debug("[#{}] Socket policy request to {}", id, target);
             server.getOutputStream().write(hello);
             Thread t = Thread.ofVirtual().start(() -> {
                 try {
@@ -91,13 +91,13 @@ final class GameRelay {
 
         String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
         Path file = recordDir.resolve("session-" + stamp + "-" + id + ".dorec");
-        log.info("[#{}] Игровое соединение с {} — запись в {}", id, target, file);
+        log.info("[#{}] Game connection to {} — recording to {}", id, target, file);
         try (SessionRecorder rec = new SessionRecorder(file)) {
             server.getOutputStream().write(hello);
             server.getOutputStream().flush();
             rec.record(SessionRecorder.UP, new byte[] {(byte) hello});
             if (hello != 0) {
-                log.warn("[#{}] Неожиданный байт приветствия 0x{}", id, Integer.toHexString(hello));
+                log.warn("[#{}] Unexpected greeting byte 0x{}", id, Integer.toHexString(hello));
             }
             Thread up = Thread.ofVirtual().name("up-" + id).start(() -> pump(true, clientIn, rec));
             pump(false, new BufferedInputStream(server.getInputStream()), rec);
@@ -107,7 +107,7 @@ final class GameRelay {
                 Thread.currentThread().interrupt();
             }
         } finally {
-            log.info("[#{}] Соединение закрыто. {}", id, stats.summary());
+            log.info("[#{}] Connection closed. {}", id, stats.summary());
         }
     }
 
@@ -125,9 +125,9 @@ final class GameRelay {
                 Frames.write(out, payload);
             }
         } catch (IOException e) {
-            log.debug("[#{}] {} поток завершён: {}", id, arrow, e.toString());
+            log.debug("[#{}] {} stream ended: {}", id, arrow, e.toString());
         } catch (RuntimeException e) {
-            log.error("[#{}] {} ошибка разбора, соединение закрывается", id, arrow, e);
+            log.error("[#{}] {} parse error, closing the connection", id, arrow, e);
         } finally {
             closeQuietly(client);
             closeQuietly(server);
@@ -149,8 +149,8 @@ final class GameRelay {
             if (version != null) {
                 compressionOffered = Downstream.COMPRESSION_CAPABILITY.equals(version)
                         || version.startsWith("do-lz4-");
-                log.info("[#{}] LoginRequest: версия «{}», сжатие {}", id, version,
-                        compressionOffered ? "включено" : "выключено");
+                log.info("[#{}] LoginRequest: version «{}», compression {}", id, version,
+                        compressionOffered ? "on" : "off");
             }
             byte[] sid = Secrets.sessionId(payload);
             if (sid != null) {
@@ -193,10 +193,10 @@ final class GameRelay {
             text = abbreviate(decoded.toString());
         } catch (RuntimeException e) {
             stats.decodeErrors++;
-            log.warn("[#{}] {} {}({}): поля не разобраны — {}", id, arrow, nameOf(pid), pid, e.getMessage());
+            log.warn("[#{}] {} {}({}): fields not parsed — {}", id, arrow, nameOf(pid), pid, e.getMessage());
             text = nameOf(pid);
         }
-        log.info("[#{}] {} {} ({} байт{})", id, arrow, text, packet.length, fromEnvelope ? ", lz4" : "");
+        log.info("[#{}] {} {} ({} bytes{})", id, arrow, text, packet.length, fromEnvelope ? ", lz4" : "");
     }
 
     private void publish(String arrow, byte[] packet) {
@@ -216,7 +216,7 @@ final class GameRelay {
             try {
                 t.onPacket(upstream, decoded, now);
             } catch (RuntimeException e) {
-                log.warn("Ошибка обработчика пакетов: {}", e.toString());
+                log.warn("Packet handler error: {}", e.toString());
             }
         }
     }
@@ -255,7 +255,7 @@ final class GameRelay {
         synchronized String summary() {
             long total = known + unknown;
             double pct = total == 0 ? 0 : 100.0 * unknown / total;
-            return String.format("Пакетов: %d, неизвестных: %d (%.2f%%), ошибок разбора полей: %d, сжатых блоков: %d",
+            return String.format("Packets: %d, unknown: %d (%.2f%%), field parse errors: %d, compressed blocks: %d",
                     total, unknown, pct, decodeErrors, envelopes);
         }
     }

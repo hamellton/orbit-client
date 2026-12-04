@@ -20,7 +20,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The client for «Смотреть», «Играть руками» and «Сайт» (docs/PLAN.md «Клиент для всех», a user's wish 2026-11-28): kaiserdj's
+ * The client for «Watch», «Play by hand» and «Account website» (docs/PLAN.md «Клиент для всех», a user's wish 2026-11-28): kaiserdj's
  * DarkOrbit Client {@link #VERSION} (AGPL — never bundled, fetched from its own release), installed for this user with the
  * release's own checksum checked first; or a client the user points to, kept in {@code local/client.properties}.
  */
@@ -112,7 +112,7 @@ public final class ClientSetup {
         try (OutputStream out = Files.newOutputStream(SETTINGS)) {
             p.store(out, "the client for hand play, watching and the site (ClientSetup)");
         }
-        LOG.info("Клиент: {}", program == null ? "выбор сброшен" : "указан " + program);
+        LOG.info("Client: {}", program == null ? "selection reset" : "set " + program);
         return program;
     }
 
@@ -168,7 +168,7 @@ public final class ClientSetup {
     public static Path install(Consumer<String> status) {
         Os os = Os.current();
         if (!supported()) {
-            status.accept(I18n.f("клиент выпущен только для x86-64 (внутри Flash) — на Linux {} он не запустится", System.getProperty("os.arch")));
+            status.accept(I18n.f("the client is built for x86-64 only (Flash inside) — it will not run on Linux {}", System.getProperty("os.arch")));
             return null;
         }
         Path tmp = null;
@@ -177,36 +177,36 @@ public final class ClientSetup {
                     .connectTimeout(Duration.ofSeconds(20)).build();
             String want = os.pinned;
             if (want == null) {
-                status.accept(I18n.f("скачиваю список файлов выпуска {}…", VERSION));
+                status.accept(I18n.f("downloading the file list of release {}…", VERSION));
                 HttpResponse<String> feed = http.send(HttpRequest.newBuilder(URI.create(RELEASE + os.feed))
                         .timeout(Duration.ofSeconds(60)).build(), HttpResponse.BodyHandlers.ofString());
                 want = feed.statusCode() == 200 ? checksum(feed.body(), os.asset) : null;
                 if (want == null) {
-                    status.accept(I18n.f("в выпуске {} нет файла {} (ответ {})", VERSION, os.asset, feed.statusCode()));
+                    status.accept(I18n.f("release {} has no file {} (response {})", VERSION, os.asset, feed.statusCode()));
                     return null;
                 }
             }
             tmp = Files.createTempFile("orbit-client-", "-" + os.asset);
-            status.accept(I18n.f("скачиваю {} (~125 МБ)…", os.asset));
+            status.accept(I18n.f("downloading {} (~125 MB)…", os.asset));
             HttpResponse<Path> got = http.send(HttpRequest.newBuilder(URI.create(RELEASE + os.asset))
                     .timeout(Duration.ofMinutes(20)).build(),
                     HttpResponse.BodyHandlers.ofFile(tmp));
             if (got.statusCode() != 200) {
-                status.accept(I18n.f("скачать не вышло: ответ {}", got.statusCode()));
+                status.accept(I18n.f("download failed: response {}", got.statusCode()));
                 return null;
             }
             if (!want.equals(sha512(tmp))) {
-                status.accept(I18n.t("файл не совпал с контрольной суммой — не ставлю"));
+                status.accept(I18n.t("the file does not match the checksum — not installing"));
                 return null;
             }
-            status.accept(I18n.t("контрольная сумма совпала, ставлю…"));
+            status.accept(I18n.t("the checksum matches, installing…"));
             Path place = place(os);
             switch (os) {
                 case WINDOWS -> run(new ProcessBuilder(tmp.toString(), "/S")); // the installer's own silent mode, this user
                 case MAC -> {
                     Files.createDirectories(place.getParent());
                     if (Files.exists(place)) {
-                        status.accept(I18n.f("в {} уже есть DarkOrbit Client.app — укажите его", place.getParent()));
+                        status.accept(I18n.f("{} already has DarkOrbit Client.app — choose it", place.getParent()));
                         return null;
                     }
                     run(new ProcessBuilder("ditto", "-x", "-k", tmp.toString(), place.getParent().toString()));
@@ -216,25 +216,25 @@ public final class ClientSetup {
                     Files.move(tmp, place, StandardCopyOption.REPLACE_EXISTING);
                     tmp = null;
                     if (!place.toFile().setExecutable(true)) {
-                        status.accept(I18n.f("не смог сделать {} запускаемым", place));
+                        status.accept(I18n.f("could not make {} executable", place));
                         return null;
                     }
                 }
             }
             Path program = HandPlay.program(place);
             if (program == null) {
-                status.accept(I18n.f("установка прошла, но клиента нет в {}", place));
+                status.accept(I18n.f("installed, but there is no client in {}", place));
                 return null;
             }
-            LOG.info("Клиент {} установлен: {}", VERSION, program);
-            status.accept(I18n.f("клиент {} установлен", VERSION));
+            LOG.info("Client {} set: {}", VERSION, program);
+            status.accept(I18n.f("client {} installed", VERSION));
             return program;
         } catch (IOException e) {
-            status.accept(I18n.t("не вышло: ") + I18n.phrase(e.getMessage()));
+            status.accept(I18n.t("failed: ") + I18n.phrase(e.getMessage()));
             return null;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            status.accept(I18n.t("прервано"));
+            status.accept(I18n.t("interrupted"));
             return null;
         } finally {
             if (tmp != null) {
@@ -251,10 +251,10 @@ public final class ClientSetup {
         Process p = pb.redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
         if (!p.waitFor(10, java.util.concurrent.TimeUnit.MINUTES)) {
             p.destroyForcibly();
-            throw new IOException(pb.command().get(0) + " не закончил за 10 мин");
+            throw new IOException(pb.command().get(0) + " did not finish in 10 min");
         }
         if (p.exitValue() != 0) {
-            throw new IOException(pb.command().get(0) + " завершился с кодом " + p.exitValue());
+            throw new IOException(pb.command().get(0) + " exited with code " + p.exitValue());
         }
     }
 }

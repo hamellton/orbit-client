@@ -77,7 +77,7 @@ public final class Skylab {
         }
         Info info = parse(r.body(), System.currentTimeMillis());
         if (info.modules().isEmpty() && info.ores().isEmpty()) {
-            throw new IOException("Skylab: на странице нет модулей (не та страница или сайт поменял разметку)");
+            throw new IOException("Skylab: no modules on the page (wrong page or the site changed its layout)");
         }
         return info;
     }
@@ -120,7 +120,7 @@ public final class Skylab {
             Thread.sleep(ms);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IOException("Skylab: прервано перед отправкой", e);
+            throw new IOException("Skylab: interrupted before sending", e);
         }
     }
 
@@ -131,10 +131,10 @@ public final class Skylab {
         long readMs = System.currentTimeMillis() - readAt;
         Matcher t = TOKEN.matcher(r.body());
         if (!t.find()) {
-            throw new IOException("Skylab: на странице нет токена формы");
+            throw new IOException("Skylab: no form token on the page");
         }
         if (r.body().contains("progress_timer_transportModule")) {
-            throw new IOException("Skylab: транспорт ещё в пути");
+            throw new IOException("Skylab: transport still on the way");
         }
         Map<String, String> form = new LinkedHashMap<>();
         form.put("reloadToken", t.group(1));
@@ -153,7 +153,7 @@ public final class Skylab {
         HttpSession.Response sent = http.postForm(origin + "/indexInternal.es", form, page);
         long postMs = System.currentTimeMillis() - postAt;
         if (sent.status() >= 400) {
-            throw new IOException("Skylab: HTTP " + sent.status() + " на отправку");
+            throw new IOException("Skylab: HTTP " + sent.status() + " on send");
         }
         Info before = parse(r.body(), System.currentTimeMillis());
         String afterBody = http.get(page, page).body();
@@ -165,14 +165,14 @@ public final class Skylab {
         String report = report(amounts, fast, readMs, postAt - readAt - readMs, postMs, last == null ? -1 : postAt - last,
                 sent, before, after, uridium(r.body()), uridium(afterBody));
         boolean taken = after.transporting() || left;
-        log.info("Skylab: заказ {} — {}", taken ? "принят" : "НЕ принят", report);
+        log.info("Skylab: order {} — {}", taken ? "accepted" : "NOT accepted", report);
         if (taken) { // a refused one's answer is kept by its caller (skylab-refused-*)
             keep("sent", sent.body());
         }
         if (!taken) {
             String why = siteMessage(sent.body());
-            throw new Refused("Skylab: после отправки транспорт не в пути — сайт не принял (" + amounts + ")"
-                    + (why.isEmpty() ? "" : "; сайт: «" + why + "»"), sent.body());
+            throw new Refused("Skylab: after sending the transport is not on the way — the site did not accept it (" + amounts + ")"
+                    + (why.isEmpty() ? "" : "; site: «" + why + "»"), sent.body());
         }
         return after;
     }
@@ -185,24 +185,24 @@ public final class Skylab {
     static String report(Map<String, Long> amounts, boolean fast, long readMs, long thinkMs, long postMs, long sinceLastMs,
                          HttpSession.Response sent, Info before, Info after, long uriBefore, long uriAfter) {
         StringBuilder b = new StringBuilder();
-        b.append(amounts).append(fast ? " срочно" : " обычно");
-        b.append("; чтение страницы ").append(readMs).append(" мс, до отправки ").append(thinkMs).append(" мс, отправка ")
-                .append(postMs).append(" мс");
-        b.append("; с прошлого заказа ").append(sinceLastMs < 0 ? "— (первый с запуска)" : sinceLastMs / 1000 + " с");
+        b.append(amounts).append(fast ? " urgent" : " normal");
+        b.append("; page read ").append(readMs).append(" ms, before sending ").append(thinkMs).append(" ms, sending ")
+                .append(postMs).append(" ms");
+        b.append("; since last order ").append(sinceLastMs < 0 ? "— (first since start)" : sinceLastMs / 1000 + " s");
         String path = sent.url() == null ? "?" : sent.url().getRawPath()
                 + (sent.url().getRawQuery() == null ? "" : "?" + sent.url().getRawQuery());
-        b.append("; ответ HTTP ").append(sent.status()).append(" ").append(path);
-        b.append("; транспорт в пути ").append(before.transporting() ? "да" : "нет").append(" → ")
-                .append(after.transporting() ? "да" : "нет");
+        b.append("; answer HTTP ").append(sent.status()).append(" ").append(path);
+        b.append("; transport on the way ").append(before.transporting() ? "yes" : "no").append(" → ")
+                .append(after.transporting() ? "yes" : "no");
         amounts.forEach((ore, n) -> {
             if (n > 0) {
                 Ore o0 = before.ore(ore);
                 Ore o1 = after.ore(ore);
-                b.append("; склад ").append(ore).append(" ").append(o0 == null ? "?" : o0.amount()).append(" → ")
+                b.append("; storage ").append(ore).append(" ").append(o0 == null ? "?" : o0.amount()).append(" → ")
                         .append(o1 == null ? "?" : o1.amount());
             }
         });
-        b.append("; уридий ").append(uriBefore < 0 ? "?" : uriBefore).append(" → ").append(uriAfter < 0 ? "?" : uriAfter);
+        b.append("; uridium ").append(uriBefore < 0 ? "?" : uriBefore).append(" → ").append(uriAfter < 0 ? "?" : uriAfter);
         return b.toString();
     }
 

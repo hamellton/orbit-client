@@ -82,7 +82,7 @@ class PalladiumModuleTest {
         int sent = sim.sent.size();
         sim.run(r::tick, 1_000);
         assertTrue(sim.sent.size() == sent, "reads the task first: " + sim.sent.subList(sent, sim.sent.size()));
-        assertTrue(r.status().equals("ПРОВЕРКА: соберите 3 чёрных ящика из 5, осталось 40 с"), r.status());
+        assertTrue(r.status().equals("CHECK: collect 3 black boxes of 5, left 40 s"), r.status());
         sim.run(r::tick, 20_000);
         var during = sim.sent.subList(sent, sim.sent.size());
         assertTrue(during.stream().noneMatch(p -> p instanceof orbit.protocol.gen.HarvestRequest), "no ore during the check");

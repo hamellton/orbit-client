@@ -43,7 +43,7 @@ class ReviveTest {
 
     @Test
     void describesOptions() {
-        assertEquals("у портала — 200 уридия", Revive.describe(opt(PORTAL, 200, true)));
-        assertEquals("на базе — бесплатно", Revive.describe(opt(BASE, 0, true)));
+        assertEquals("at portal — 200 uridium", Revive.describe(opt(PORTAL, 200, true)));
+        assertEquals("at the base — free", Revive.describe(opt(BASE, 0, true)));
     }
 }

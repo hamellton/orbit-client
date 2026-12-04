@@ -44,7 +44,7 @@ public final class ClientProfileTool {
             }
         }
         if (files.isEmpty()) {
-            System.err.println("Нет записей .dorec. Снимите сессию: scripts/sniff-session.sh");
+            System.err.println("No .dorec recordings. Record a session: scripts/sniff-session.sh");
             System.exit(1);
         }
         List<Recording.PacketRecord> packets = new ArrayList<>();
@@ -53,9 +53,9 @@ public final class ClientProfileTool {
         }
         ClientProfile p = ClientProfile.fromRecording(packets);
         p.save(out);
-        System.out.println("Профиль клиента сохранён в " + out + " (записей: " + files.size() + ")");
+        System.out.println("Client profile saved to " + out + " (recordings: " + files.size() + ")");
         System.out.println("  ReadyRequest: " + p.readyTypeStr());
-        System.out.println("  раскладка окон: " + (p.windowSettings() != null ? "есть" : "нет — в записях нет смены карты"));
-        System.out.println("  клавиши: " + (p.keyBindings() != null ? "есть" : "нет"));
+        System.out.println("  window layout: " + (p.windowSettings() != null ? "yes" : "none — no map change in the recordings"));
+        System.out.println("  keys: " + (p.keyBindings() != null ? "yes" : "no"));
     }
 }

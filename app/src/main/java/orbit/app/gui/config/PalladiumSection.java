@@ -17,27 +17,27 @@ final class PalladiumSection implements Section {
 
     private static final String KEY = BotConfig.Module.PALLADIUM.key();
 
-    private final JComboBox<String> way = new JComboBox<>(new String[] {orbit.app.I18n.t("Два корабля (смена ангара)"), orbit.app.I18n.t("Один корабль")});
-    private final JCheckBox portal = new JCheckBox(orbit.app.I18n.t("Перед сменой лететь к порталу"));
-    private final JCheckBox sellOnDie = new JCheckBox(orbit.app.I18n.t("Погиб с палладием — сразу на корабль продажи"));
+    private final JComboBox<String> way = new JComboBox<>(new String[] {orbit.app.I18n.t("Two ships (hangar switch)"), orbit.app.I18n.t("One ship")});
+    private final JCheckBox portal = new JCheckBox(orbit.app.I18n.t("Fly to a portal before switching"));
+    private final JCheckBox sellOnDie = new JCheckBox(orbit.app.I18n.t("Died with palladium — straight to the selling ship"));
     private final JSpinner extraWait = Form.number(0, 300, 1);
     private final JComponent view;
 
     PalladiumSection() {
         way.addActionListener(e -> enableTwoShips());
         view = new Form()
-                .section(orbit.app.I18n.t("Сбор"))
-                .note(orbit.app.I18n.t("Карта, ящик «ore_8» (палладий) и зоны — во вкладках «Общее», «Сбор», «Зоны»."))
-                .section(orbit.app.I18n.t("Продажа"))
-                .row(orbit.app.I18n.t("Как продавать"), way)
-                .note(orbit.app.I18n.t("Два корабля: трюм полон — выход из игры, на сайте активным становится корабль продажи (он стоит")
-                        + orbit.app.I18n.t(" на 5-2 у торговца), продаёт палладий, затем снова корабль сбора. Один корабль: лететь на")
-                        + orbit.app.I18n.t(" 5-2, продать, вернуться."))
-                .note(orbit.app.I18n.t("Какой корабль собирает, а какой продаёт — в настройках аккаунта («Аккаунты» → «Изменить»):")
-                        + orbit.app.I18n.t(" у каждого аккаунта свои ангары. Не выбраны — продаёт один корабль."))
+                .section(orbit.app.I18n.t("Collecting"))
+                .note(orbit.app.I18n.t("Map, box «ore_8» (palladium) and zones — in the «General», «Collect», «Zones» tabs."))
+                .section(orbit.app.I18n.t("Selling"))
+                .row(orbit.app.I18n.t("How to sell"), way)
+                .note(orbit.app.I18n.t("Two ships: cargo full, log out, the selling ship becomes active on the site (it is parked")
+                        + orbit.app.I18n.t(" on 5-2 at the trader), sells palladium, then the collecting ship again. One ship: fly to")
+                        + orbit.app.I18n.t(" 5-2, sell, come back."))
+                .note(orbit.app.I18n.t("Which ship collects and which sells — in the account settings («Accounts» → «Edit»):")
+                        + orbit.app.I18n.t(" each account has its own hangars. None selected — sells one ship."))
                 .row("", portal)
                 .row("", sellOnDie)
-                .row(orbit.app.I18n.t("Пауза после смены, с"), extraWait)
+                .row(orbit.app.I18n.t("Pause after switch, s"), extraWait)
                 .build(true);
     }
 
@@ -60,7 +60,7 @@ final class PalladiumSection implements Section {
 
     @Override
     public String title() {
-        return orbit.app.I18n.t("Палладий");
+        return orbit.app.I18n.t("Palladium");
     }
 
     @Override

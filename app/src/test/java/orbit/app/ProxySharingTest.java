@@ -29,9 +29,9 @@ class ProxySharingTest {
         assertEquals(List.of(), links.get("c").sameProxy());
         assertEquals(List.of("f"), links.get("c").sameIp(), "two proxies, one exit IP");
         assertEquals(List.of("e"), links.get("d").sameProxy(), "both without a proxy: this computer's IP");
-        assertEquals("напрямую — IP этого компьютера · один IP с «e»",
+        assertEquals("direct — this computer's IP · same IP as «e»",
                 ProxySharing.describe(ProxySpec.DIRECT, null, links.get("d")));
-        assertEquals("SOCKS5 10.0.0.1:1080 (логин u1) · DE · тот же прокси, что у «b»",
+        assertEquals("SOCKS5 10.0.0.1:1080 (login u1) · DE · same proxy as «b»",
                 ProxySharing.describe(p.get("a"), new IpHistory.Seen("5.6.7.8", "DE", 0), links.get("a")));
     }
 

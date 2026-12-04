@@ -24,22 +24,22 @@ public final class MasterPassword {
         }
         Console console = System.console();
         if (console == null) {
-            throw new VaultException("Нет консоли для ввода мастер-пароля. Запустите из терминала "
-                    + "или задайте переменную " + ENV + ".");
+            throw new VaultException("No console to enter the master password. Run it from a terminal "
+                    + "or set the variable " + ENV + ".");
         }
-        char[] first = console.readPassword("Мастер-пароль хранилища: ");
+        char[] first = console.readPassword("Vault master password: ");
         if (first == null || first.length == 0) {
-            throw new VaultException("Мастер-пароль не введён.");
+            throw new VaultException("No master password entered.");
         }
         if (confirm) {
-            char[] second = console.readPassword("Повторите мастер-пароль: ");
+            char[] second = console.readPassword("Repeat the master password: ");
             boolean same = Arrays.equals(first, second);
             if (second != null) {
                 Arrays.fill(second, '\0');
             }
             if (!same) {
                 Arrays.fill(first, '\0');
-                throw new VaultException("Пароли не совпадают.");
+                throw new VaultException("The passwords do not match.");
             }
         }
         SecretMask.register(new String(first));

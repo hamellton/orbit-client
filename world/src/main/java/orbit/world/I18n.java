@@ -89,7 +89,7 @@ public final class I18n {
 
     /** The Russian text in the language of this run. */
     public static String t(String ru) {
-        if (ru == null || current() == Lang.RU) {
+        if (ru == null || current() == Lang.EN) {
             return ru;
         }
         String s = map().get(ru);
@@ -110,7 +110,7 @@ public final class I18n {
     static final int CACHE = 20_000;
 
     public static String phrase(String ru) {
-        if (ru == null || ru.isEmpty() || current() == Lang.RU) {
+        if (ru == null || ru.isEmpty() || current() == Lang.EN) {
             return ru;
         }
         String was = done.get(ru);
@@ -127,7 +127,7 @@ public final class I18n {
 
     private static final java.util.regex.Pattern QUOTED = java.util.regex.Pattern.compile("«([^«»]{2,})»");
 
-    /** Quest titles in angle quotes («Квест 123 «Охота»») in the window's language. */
+    /** Quest titles in angle quotes («Quest 123 «Hunt»») in the window's language. */
     private static String titles(String line) {
         if (line.indexOf('«') < 0) {
             return line;
@@ -147,7 +147,7 @@ public final class I18n {
     /**
      * The log formats in this language ({@code log-templates-<code>.json}: the pieces of each {@code "… {} …"} format and
      * their translation, the longest formats first): a line that fits one gets the whole translated format with its
-     * values put in — the short joining words then come right («Цель: X в 450 (у …, мы у …)»).
+     * values put in — the short joining words then come right («Goal: X at 450 (at …, we at …)»).
      */
     private static java.util.List<Template> templates() {
         java.util.List<Template> t = templates;
@@ -181,19 +181,24 @@ public final class I18n {
     }
 
     private static String translatePhrase(String ru) {
+        pieces(""); // loads the pieces
+        String whole = phraseTexts.get(ru);
+        if (whole != null) {
+            return whole; // a line the code writes as it is: before a format «guns: {}» takes its head
+        }
         String t = templated(ru, 0);
         return units(pieces(t != null ? t : ru));
     }
 
     private static final java.util.regex.Pattern UNIT =
-            java.util.regex.Pattern.compile("(?<=\\d)(\\s?)(с|ч|мин|ч\\.|мин\\.|шт\\.)(?![А-Яа-яЁёA-Za-z])");
-    /** A short preposition before a map's name («на 3-4», «с 5-3»): the pieces file's «#на-», «#с-», «#в-», «#из-», «#к-». */
+            java.util.regex.Pattern.compile("(?<=\\d)(\\s?)(s|h|min|pcs)(?![А-Яа-яЁёA-Za-z])");
+    /** A short preposition before a map's name («on 3-4», «from 5-3»): the pieces file's «#on-», «#from-», «#to-», «#in-», «#at-». */
     private static final java.util.regex.Pattern MAP_WORD =
-            java.util.regex.Pattern.compile("(?<![А-Яа-яЁёA-Za-z])(на|с|в|из|к)(?= \\d{1,2}-(?:\\d|BL))");
+            java.util.regex.Pattern.compile("(?<![А-Яа-яЁёA-Za-z])(on|from|to|in|at)(?= \\d{1,2}-(?:\\d|BL))");
 
-    /** Units after a number («5 с», «24 ч», «7 мин») — too short to be pieces: the pieces file's «#с», «#ч», «#мин». */
+    /** Units after a number («5 s», «24 h», «7 min», «10 pcs») — too short to be pieces: the pieces file's «#s», «#h», «#min», «#pcs». */
     private static String units(String line) {
-        if (!line.matches("(?s).*[а-яё].*")) {
+        if (!line.matches("(?s).*[a-z].*")) {
             return line;
         }
         Map<String, String> m = phraseTexts;
@@ -209,7 +214,7 @@ public final class I18n {
 
     /**
      * The line through the first format it fits, its values left as they are unless a value fits a format itself
-     * («Конфиг «X»: ошибка: рабочая карта 5 неизвестна» = a format around a check's format), a few levels deep;
+     * («Config «X»: error: working map 5 unknown» = a format around a check's format), a few levels deep;
      * {@code null} when no format fits. The pieces then go over the whole line: a format's value may be cut at its first
      * space («подобрать» | «грузовые ящики 0»), and the Russian words must stay together to be found.
      */
@@ -241,7 +246,6 @@ public final class I18n {
         Map<String, String> m = phraseTexts;
         if (p == null) {
             m = new HashMap<>(loadFile("log-" + current().code));
-            m.putAll(loadFile("status-" + current().code));
             java.util.List<String> keys = new java.util.ArrayList<>(m.keySet());
             keys.removeIf(k -> k.isBlank() || k.startsWith("#")); // «#…»: units, not pieces
             keys.sort((a, b) -> b.length() - a.length());
@@ -290,7 +294,7 @@ public final class I18n {
     }
 
     public static Map<String, String> load(Lang l) {
-        if (l == Lang.RU) {
+        if (l == Lang.EN) {
             return Map.of();
         }
         return loadFile(l.code);
@@ -321,10 +325,11 @@ public final class I18n {
 
     /** Swing's own buttons (Yes, No, OK, Cancel) in the language of this run. */
     public static void swingTexts() {
-        javax.swing.UIManager.put("OptionPane.yesButtonText", t("Да"));
-        javax.swing.UIManager.put("OptionPane.noButtonText", t("Нет"));
-        javax.swing.UIManager.put("OptionPane.okButtonText", t("ОК"));
-        javax.swing.UIManager.put("OptionPane.cancelButtonText", t("Отмена"));
-        java.util.Locale.setDefault(java.util.Locale.forLanguageTag(current().code));
+        javax.swing.UIManager.put("OptionPane.yesButtonText", t("Yes"));
+        javax.swing.UIManager.put("OptionPane.noButtonText", t("No"));
+        javax.swing.UIManager.put("OptionPane.okButtonText", t("OK"));
+        javax.swing.UIManager.put("OptionPane.cancelButtonText", t("Cancel"));
+        // the window's language for Swing's own texts; numbers keep the machine's format (the bot's «3 000»)
+        java.util.Locale.setDefault(java.util.Locale.Category.DISPLAY, java.util.Locale.forLanguageTag(current().code));
     }
 }

@@ -57,7 +57,7 @@ class SkylabPlannerTest {
         assertNull(SkylabPlanner.next(fresh(all(1), Set.of("baseModule")), stages(), 100_000, 0).module());
         SkylabPlanner.Decision poor = SkylabPlanner.next(fresh(all(1), Set.of()), stages(), 10_000, 0);
         assertNull(poor.module());
-        assertTrue(poor.reason().contains("нужно 16352"), poor.reason());
+        assertTrue(poor.reason().contains("need 16352"), poor.reason());
     }
 
     @Test

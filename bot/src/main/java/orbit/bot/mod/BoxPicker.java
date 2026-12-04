@@ -182,12 +182,12 @@ public final class BoxPicker {
             if (tries == 0) {
                 // gone before the ship asked for it (another took it, or the game removed it): not ours (live
                 // 2026-11-17 on gb2: a cargo pickup logged thirty times, the cargo quest still 0/100)
-                log.info("{} исчез раньше, чем я его взял", orbit.config.LootNames.of(current));
+                log.info("{} vanished before I took it", orbit.config.LootNames.of(current));
             } else {
                 boxes++;
                 ctx.stats().boxes.incrementAndGet();
                 int n = ctx.stats().picked(orbit.config.LootNames.of(current));
-                log.info("Подобрал {} (тип {}, за сессию: {})", orbit.config.LootNames.of(current), current, n);
+                log.info("Picked up {} (type {}, per session: {})", orbit.config.LootNames.of(current), current, n);
             }
             hash = null;
         }
@@ -200,7 +200,7 @@ public final class BoxPicker {
             current = key(box);
             nearAt = 0;
             if (anyType) {
-                log.info("Ящик (любой тип): {} у {}/{}", current, box.x() / 100, box.y() / 100);
+                log.info("Box (any type): {} at {}/{}", current, box.x() / 100, box.y() / 100);
             }
             startedAt = now;
             collectAt = 0;
@@ -218,7 +218,7 @@ public final class BoxPicker {
         if (box != null && (nearAt != 0 ? now - nearAt > MAX_BOX_NS : now - startedAt > MAX_WAY_NS)) {
             // live 2026-11-13 on 3-BL: a box by a no-access wall, the ship jittering at the nearest free point never
             // came still, so no click counted — it stood 100 s
-            log.info("Не могу подобрать {} — бросаю", orbit.config.LootNames.of(current));
+            log.info("Cannot pick up {} — dropping", orbit.config.LootNames.of(current));
             ignored.put(hash, now);
             hash = null;
             ctx.nav().stop();
@@ -358,19 +358,19 @@ public final class BoxPicker {
                 continue;
             }
             double d = Math.hypot(b.x() - h.x(), b.y() - h.y());
-            String why = ignored.containsKey(b.hash()) ? "недавно не вышло подобрать"
-                    : !collects(c, w, key(b)) ? "в конфиге работы груз выключен"
-                    : orbit.world.maps.ZoneGeometry.blocked(w, b.x(), b.y()) ? "в закрытой зоне"
-                    : avoidedDeep(c, w, b.x(), b.y()) ? "в избегаемой зоне"
-                    : BotConfig.Collect.fillsCargo(key(b)) && cargoFull(c, w) ? "трюм полон (свободно " + w.cargoFree() + ")"
-                    : !cargoWanted(c, w) ? "обогащению не нужен"
-                    : !Double.isNaN(anchorX) || fight ? "дальше радиуса сбора во время работы/боя (" + (int) d + ")"
-                    : d > radius(c, b) ? "дальше радиуса сбора (" + (int) d + " > " + (int) radius(c, b) + ")"
-                    : c.collect().ignoreContested() && contested(w, b) ? "к нему летит другой игрок"
-                    : c.general().avoidMines() && orbit.bot.nav.PathFinder.nearMine(w, b.x(), b.y()) ? "у мины"
-                    : ctx.nav().inDanger(b.x(), b.y()) ? "у обидчика"
-                    : best != null ? "выбран другой ящик (" + key(best) + ")" : "не выбран";
-            log.info("Груз с корабля ({}) в {} не беру: {}", key(b), (int) d, why);
+            String why = ignored.containsKey(b.hash()) ? "recently failed to pick up"
+                    : !collects(c, w, key(b)) ? "cargo is off in the work config"
+                    : orbit.world.maps.ZoneGeometry.blocked(w, b.x(), b.y()) ? "in a closed zone"
+                    : avoidedDeep(c, w, b.x(), b.y()) ? "in an avoided zone"
+                    : BotConfig.Collect.fillsCargo(key(b)) && cargoFull(c, w) ? "cargo hold full (free " + w.cargoFree() + ")"
+                    : !cargoWanted(c, w) ? "not needed for enrichment"
+                    : !Double.isNaN(anchorX) || fight ? "beyond the collect radius during work/fight (" + (int) d + ")"
+                    : d > radius(c, b) ? "beyond the collect radius (" + (int) d + " > " + (int) radius(c, b) + ")"
+                    : c.collect().ignoreContested() && contested(w, b) ? "another player is flying to it"
+                    : c.general().avoidMines() && orbit.bot.nav.PathFinder.nearMine(w, b.x(), b.y()) ? "near a mine"
+                    : ctx.nav().inDanger(b.x(), b.y()) ? "near an offender"
+                    : best != null ? "another box chosen (" + key(best) + ")" : "not selected";
+            log.info("Cargo from the ship ({}) at {} not taking: {}", key(b), (int) d, why);
         }
         if (cargoTold.size() > 500) {
             cargoTold.clear();

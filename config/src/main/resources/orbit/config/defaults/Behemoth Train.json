@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Бегемот, когда рядом другие игроки фармят его и бьют нас: не убегать, бить дальше — урон засчитывается всем; от толпы у бегемота не уходит, ждёт в своей зоне.",
+  "description": "[Default] Behemoth when other players nearby farm it and hit us: do not run, keep attacking — the damage counts for everyone; does not leave the crowd at the behemoth, waits in its own zone.",
   "module": "BEHEMOTH",
   "general": {
     "workingMap": 306,

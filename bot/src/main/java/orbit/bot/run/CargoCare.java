@@ -78,7 +78,7 @@ final class CargoCare {
 
     /** Why a sale starts, for the log: a full hold, or the module's sale with room left (a quest's «sell ore», the palladium ship). */
     static String why(BotConfig c, WorldSnapshot w, String mode) {
-        return (full(c, w, mode) ? "Трюм полон" : "Продажа по заданию модуля") + " (свободно " + w.cargoFree() + ")";
+        return (full(c, w, mode) ? "Cargo hold full" : "Selling on the module's request") + " (free " + w.cargoFree() + ")";
     }
 
     private CargoPlan plan = new CargoPlan(BotConfig.Collect.CARGO_NONE, 0, List.of());
@@ -256,19 +256,19 @@ final class CargoCare {
                 // the very same ore aboard after a sale: the game did not take it (live 2026-11-11: palladium
                 // sold as ore every 12 s for 6 minutes) — no loop, the usual pause after a failure
                 soldList = "";
-                return fail("игра не забрала руду после продажи (" + lastList + ")");
+                return fail("the game did not take the ore after the sale (" + lastList + ")");
             }
             if (sell.isEmpty()) {
-                tell("Трюм полон, а продавать нечего (" + held(w) + ") — больше не беру груз");
+                tell("Cargo hold full and nothing to sell (" + held(w) + ") — no longer taking cargo");
                 return false;
             }
             if (BotConfig.Collect.CARGO_PET.equals(mode)) {
                 if (!pet.canTrade()) {
-                    tell("Трюм полон: продать через питомца нельзя — он не выпущен или у него нет «Торгового модуля»;"
-                            + " больше не беру груз");
+                    tell("Cargo hold full: cannot sell through the pet — it is not out or has no «Trade module»;"
+                            + " no longer picking up cargo");
                     return false;
                 }
-                log.info("{} — продаю через питомца: {}", why(c, w, mode), list(sell));
+                log.info("{} — selling via pet: {}", why(c, w, mode), list(sell));
                 pet.setTrade(true); // the trade pod opens the window and sends the prices by itself
                 step = Step.ASKED;
                 since = now;
@@ -280,10 +280,10 @@ final class CargoCare {
             }
             baseMap = plan.map() != 0 ? plan.map() : nearestBase(w.hero());
             if (baseMap == 0) {
-                tell("Трюм полон, но пути к своей базе нет — больше не беру груз");
+                tell("Cargo hold is full, but there is no route to the home base — not taking cargo any more");
                 return false;
             }
-            log.info("{} — лечу продавать на {}: {}", why(c, w, mode), ctx.maps().info(baseMap).name(), list(sell));
+            log.info("{} — flying to sell at {}: {}", why(c, w, mode), ctx.maps().info(baseMap).name(), list(sell));
             step = Step.TO_BASE;
             since = now;
             nearSince = 0;
@@ -301,7 +301,7 @@ final class CargoCare {
     private boolean toBase(WorldSnapshot w, long now) {
         if (w.hero().mapId() != baseMap) {
             if (ctx.traveler().state() == orbit.bot.nav.Traveler.State.FAILED) {
-                return fail("нет пути на " + ctx.maps().info(baseMap).name());
+                return fail("no route to " + ctx.maps().info(baseMap).name());
             }
             ctx.ship().want(ctx.config().get().general().travel());
             ctx.traveler().tick();
@@ -319,7 +319,7 @@ final class CargoCare {
                 .min(java.util.Comparator.comparingDouble(a -> Math.hypot(a.x() - h.x(), a.y() - h.y()))).orElse(null);
         if (r == null) {
             // the base's objects come a moment after the arrival
-            return ms(now - since) > 10_000 ? fail("на " + ctx.maps().info(h.mapId()).name() + " не видно переработчика") : true;
+            return ms(now - since) > 10_000 ? fail("on " + ctx.maps().info(h.mapId()).name() + " refinery not seen") : true;
         }
         double dist = Math.hypot(r.x() - h.x(), r.y() - h.y());
         // close enough once the server offers the refinery's action (the client trades only then)
@@ -329,7 +329,7 @@ final class CargoCare {
         }
         if (dist > AT_REFINERY || !offered) {
             if (nearSince != 0 && ms(now - nearSince) > 20_000) {
-                return fail("у переработчика, а сервер не предлагает торговлю");
+                return fail("at the refinery, but the server offers no trade");
             }
             if (ctx.nav().idle() || ctx.nav().destination().x() != r.x()) {
                 ctx.nav().moveTo(r.x(), r.y(), true);
@@ -339,7 +339,7 @@ final class CargoCare {
             return true;
         }
         ctx.nav().stop();
-        log.info("У переработчика — открываю торговлю");
+        log.info("At the refinery — opening trade");
         ctx.actions().activateAsset(r.id());
         ctx.actions().tradeOpen();
         step = Step.ASKED;
@@ -353,7 +353,7 @@ final class CargoCare {
             toSell.clear();
             toSell.addAll(sellable(plan, w));
             if (toSell.isEmpty()) {
-                log.info("Торговец не покупает то, что в трюме ({}) — больше не беру груз", held(w));
+                log.info("Trader does not buy what is in cargo ({}) — no longer taking cargo", held(w));
                 return done(false);
             }
             step = Step.SELLING;
@@ -364,11 +364,11 @@ final class CargoCare {
         // live, cause unknown) — the trade pod is asked for once more before giving up
         if (!base && !askedAgain && ms(now - since) > PET_ASK_AGAIN_MS) {
             askedAgain = true;
-            log.info("Торговый модуль не ответил — прошу ещё раз");
+            log.info("Trade module did not answer — asking again");
             pet.askTradeAgain();
         }
         if (ms(now - since) > (base ? ANSWER_MS : ANSWER_MS + 12_000)) {
-            return fail(base ? "торговля у переработчика не открылась" : "торговый модуль питомца не открыл торговлю");
+            return fail(base ? "refiner trade did not open" : "pet trade module did not open trade");
         }
         return base;
     }
@@ -381,10 +381,10 @@ final class CargoCare {
         if (toSell.isEmpty()) {
             ctx.actions().tradeClose();
             if (soldUnits > 0) {
-                log.info("Продал руду: {} ед. (трюм освободится, как только игра пересчитает)", soldUnits);
+                log.info("Sold ore: {} u. (cargo hold frees up once the game recounts)", soldUnits);
             }
             if (exchanged > 0) {
-                log.info("Обменял палладий: {} ед.", exchanged);
+                log.info("Exchanged palladium: {} u.", exchanged);
             }
             soldUnits = 0;
             exchanged = 0;
@@ -397,10 +397,10 @@ final class CargoCare {
             soldUnits += o[1];
         }
         if (o[0] == PALLADIUM) {
-            log.info("Меняю палладий × {}", o[1]);
+            log.info("Exchanging palladium × {}", o[1]);
             ctx.actions().exchangePalladium(o[1]);
         } else {
-            log.info("Продаю {} × {}", oreName(o[0]), o[1]);
+            log.info("Selling {} × {}", oreName(o[0]), o[1]);
             ctx.actions().tradeSell(o[0], o[1]);
         }
         nextSellAt = now + ctx.pause(700, 1_500);
@@ -422,7 +422,7 @@ final class CargoCare {
 
     private boolean fail(String why) {
         ctx.stats().selling = false;
-        log.warn("Продажа не вышла: {} — попробую через {} мин, пока не беру груз", why, RETRY_MS / 60_000);
+        log.warn("Sale failed: {} — will retry in {} min, not taking cargo for now", why, RETRY_MS / 60_000);
         failedAt = ctx.now();
         pet.setTrade(false);
         step = null;
@@ -460,7 +460,7 @@ final class CargoCare {
                 out.add(oreName(t) + " " + orbit.world.Num.group(n));
             }
         });
-        return out.isEmpty() ? "пусто" : "в трюме: " + String.join(", ", out);
+        return out.isEmpty() ? "empty" : "in cargo: " + String.join(", ", out);
     }
 
     private void tell(String s) {

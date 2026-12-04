@@ -22,7 +22,7 @@ public final class QuestTitles {
 
     private static synchronized Map<String, String> titles() {
         if (titles == null) {
-            titles = load("ru");
+            titles = load("en");
         }
         return titles;
     }
@@ -31,7 +31,7 @@ public final class QuestTitles {
     private static synchronized Map<String, String> shownTexts() {
         if (shownTexts == null) {
             String lang = I18n.current().code;
-            shownTexts = lang.equals("ru") ? titles() : load(lang);
+            shownTexts = lang.equals("en") ? titles() : load(lang);
         }
         return shownTexts;
     }

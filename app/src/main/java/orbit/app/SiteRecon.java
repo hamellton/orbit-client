@@ -50,7 +50,7 @@ public final class SiteRecon {
         Vault vault = Vault.open(Path.of("local/vault.bin"), MasterPassword.obtain(false));
         orbit.secrets.Account a = vault.get(OrbitMain.loginOf(account));
         if (a == null) {
-            System.err.println("Аккаунта нет в хранилище: " + account);
+            System.err.println("Account is not in the vault: " + account);
             System.exit(1);
         }
         Path dir = Path.of("local", "recon", java.time.LocalDate.now() + "-" + account.replace('@', '-')
@@ -67,7 +67,7 @@ public final class SiteRecon {
             if (fit) {
                 org.slf4j.MDC.put("account", account);
                 int n = LevelWatch.fitOffline(new orbit.auth.Hangars(auth.http(), origin), account);
-                System.out.println("Раскладка вне игры: перекладок " + n + " (подробно — logs/leveling-" + account + ".log)");
+                System.out.println("Offline layout: moves " + n + " (details — logs/leveling-" + account + ".log)");
                 return;
             }
             String start = origin + "/indexInternal.es?action=internalStart";
@@ -78,7 +78,7 @@ public final class SiteRecon {
                 String name = String.format("%02d-%s.html", ++n, page.replaceAll("[^A-Za-z0-9]+", "_"));
                 save(dir.resolve(name), r.body());
                 System.out.println(page + ": HTTP " + r.status() + ", " + (r.body() == null ? 0 : r.body().length())
-                        + " символов → " + name);
+                        + " characters → " + name);
             }
             if (auction) {
                 String referer = origin + "/indexInternal.es?action=internalAuction";
@@ -93,7 +93,7 @@ public final class SiteRecon {
                         String name = String.format("%02d-auction-%s-%s.json", ++n, category, list);
                         save(dir.resolve(name), r.body());
                         System.out.println("auction " + category + " " + list + ": HTTP " + r.status() + ", "
-                                + (r.body() == null ? 0 : r.body().length()) + " символов → " + name);
+                                + (r.body() == null ? 0 : r.body().length()) + " characters → " + name);
                     }
                 }
             }
@@ -103,14 +103,14 @@ public final class SiteRecon {
                 var list = hangars.listJson();
                 save(dir.resolve("hangar-list.json"), list.toPrettyString());
                 int active = orbit.bot.level.SiteHangars.list(list).activeHangar();
-                System.out.println("getHangarList: активный ангар " + active);
+                System.out.println("getHangarList: active hangar " + active);
                 if (active != 0) {
                     pause(random);
                     save(dir.resolve("hangar-" + active + ".json"), hangars.hangarJson(active).toPrettyString());
-                    System.out.println("getHangar: сохранён");
+                    System.out.println("getHangar: saved");
                 }
             }
-            System.out.println("Готово: " + dir);
+            System.out.println("Done: " + dir);
         }
     }
 

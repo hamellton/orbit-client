@@ -68,7 +68,7 @@ class SectionsTest {
                          "mapSchedule": [{"from": "08:00", "to": "12:00", "maps": [18]}, {"from": "22:00", "to": "02:00", "maps": [18, 26]}],
                          "travel": "JUMP_CPU", "jumpUridiumPerDay": 3000}"""))
                 .withModuleSettings("gate", Json.MAPPER.readTree("{\"gateId\": 71, \"kamikaze\": {\"enabled\": true, \"minNpcs\": 5}}"))
-                .withDescription("Кубы на 3-6");
+                .withDescription("Cubikons on 3-6");
         return new BotConfig(c.schema(), c.description(), c.module(), c.general(), c.npcs(), c.loot(), c.collect(), c.pet(),
                 c.safety(), c.zones(), Map.of(26, List.of(new BotConfig.SafetySpot("PORTAL", 1000, 2000, "ALWAYS", "NEVER"))),
                 c.modules(), Map.of("darkbot.GROUP", Json.MAPPER.readTree("{\"ACCEPT_INVITES\": false}")),
@@ -119,13 +119,13 @@ class SectionsTest {
         BotConfig v2 = store.load("Behemoth Bold");
         BehemothSection s = new BehemothSection();
         s.load(v2);
-        assertEquals(BehemothSection.BOLD, s.style(), "the bold default is «Смело»");
+        assertEquals(BehemothSection.BOLD, s.style(), "the bold default is «Bold»");
         var saved = s.apply(v2).moduleSettings("behemoth");
         for (String k : List.of("trainStyle", "waitInZone", "dodgeMax", "dodgeMargin", "maps")) {
             assertEquals(v2.moduleSettings("behemoth").get(k), saved.get(k), k + " kept on save");
         }
         s.load(v1);
-        assertEquals(BehemothSection.CAREFUL, s.style(), "the careful default is «Осторожно»");
+        assertEquals(BehemothSection.CAREFUL, s.style(), "the careful default is «Careful»");
         com.fasterxml.jackson.databind.node.ObjectNode own = v2.moduleSettings("behemoth").deepCopy();
         own.put("fightBoxesCrowd", false);
         s.load(v2.withModuleSettings("behemoth", own));
@@ -168,13 +168,13 @@ class SectionsTest {
 
     @Test
     void days() {
-        assertEquals(Set.of(), Days.parse("все"));
+        assertEquals(Set.of(), Days.parse("all"));
         assertEquals(Set.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY),
-                Days.parse("Пн-Пт"));
-        assertEquals(Set.of(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY, DayOfWeek.MONDAY), Days.parse("Сб-Пн"));
-        assertEquals("Пн-Пт", Days.text(Days.parse("пн-пт")));
-        assertEquals("Сб, Вс", Days.text(Days.parse("Сб, Вс")));
-        assertThrows(IllegalArgumentException.class, () -> Days.parse("Пн-Xx"));
+                Days.parse("Mon-Fri"));
+        assertEquals(Set.of(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY, DayOfWeek.MONDAY), Days.parse("Sat-Mon"));
+        assertEquals("Mon-Fri", Days.text(Days.parse("mon-fri")));
+        assertEquals("Sat, Sun", Days.text(Days.parse("Sat, Sun")));
+        assertThrows(IllegalArgumentException.class, () -> Days.parse("Mon-Xx"));
     }
 
     @Test
@@ -215,10 +215,10 @@ class SectionsTest {
         season.load(c);
         org.junit.jupiter.api.Assertions.assertFalse(season.on(), "off: nothing set");
         // the main-module choice: the header's module becomes Quests
-        click(season, "Главный модуль");
+        click(season, "Main module");
         assertEquals(BotConfig.Module.QUESTS, general.selectedModule());
         // the alongside choice: back to the module it was
-        click(season, "Попутно");
+        click(season, "Alongside");
         assertEquals(BotConfig.Module.MIMESIS, general.selectedModule());
         BotConfig out = season.apply(general.apply(c));
         org.junit.jupiter.api.Assertions.assertTrue(out.modules().get("quests").path("alongside").asBoolean());

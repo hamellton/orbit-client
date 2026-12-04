@@ -19,32 +19,32 @@ import orbit.config.BotConfig;
 final class EnrichSection implements Section {
 
     static final String[] ITEMS = {"laser", "rockets", "drive", "shield"};
-    static final String[] ITEM_LABELS = {orbit.app.I18n.t("Лазеры"), orbit.app.I18n.t("Ракеты"), orbit.app.I18n.t("Двигатели"), orbit.app.I18n.t("Щиты")};
+    static final String[] ITEM_LABELS = {orbit.app.I18n.t("Lasers"), orbit.app.I18n.t("Rockets"), orbit.app.I18n.t("Engines"), orbit.app.I18n.t("Shields")};
     static final String[] ORES = {"PROMERIUM", "SEPROM", "PROMETID", "DURANIUM"};
     static final String[] ORE_LABELS = {"Promerium", "Seprom", "Prometid", "Duranium"};
     /** The defaults: as the account's own ship was enriched (recording of 2026-11-14). */
     static final String[] DEFAULT_ORE = {"PROMERIUM", "SEPROM", "PROMERIUM", "SEPROM"};
     static final String[] SKYLAB_ORES = {"promerium", "seprom", "prometid", "duranium"};
     /** The game's units of each item's enrichment (its lab window): shots, rockets, minutes, minutes. */
-    static final String[] UNITS = {orbit.app.I18n.t("выстр."), orbit.app.I18n.t("шт."), orbit.app.I18n.t("мин."), orbit.app.I18n.t("мин.")};
+    static final String[] UNITS = {orbit.app.I18n.t("shots"), orbit.app.I18n.t("pcs"), orbit.app.I18n.t("min."), orbit.app.I18n.t("min.")};
     static final int[] DEFAULT_BELOW = {50_000, 1_000, 6_000, 6_000};
     static final int[] DEFAULT_LOAD = {10_000, 100, 1_000, 1_000};
 
-    private final JCheckBox enrich = new JCheckBox(orbit.app.I18n.t("Обогащать"));
+    private final JCheckBox enrich = new JCheckBox(orbit.app.I18n.t("Enrich"));
     private final JCheckBox[] on = new JCheckBox[4];
     private final JComboBox<String>[] ore = newCombos();
     private final JSpinner[] below = new JSpinner[4];
     private final JSpinner[] load = new JSpinner[4];
     private final JLabel[] gives = new JLabel[4];
 
-    private final JRadioButton fromHold = new JRadioButton(orbit.app.I18n.t("Только из трюма — ничего не привозить"));
-    private final JRadioButton fromSkylab = new JRadioButton(orbit.app.I18n.t("Привозить со Скайлаба в трюм текущего корабля"));
-    private final JRadioButton viaService = new JRadioButton(orbit.app.I18n.t("Пересаживаться на корабль для Скайлаба и привозить туда"));
-    private final JRadioButton normal = new JRadioButton(orbit.app.I18n.t("Обычный (бесплатно, ~10–15 мин)"));
-    private final JRadioButton fast = new JRadioButton(orbit.app.I18n.t("Быстрый (за уридий)"));
+    private final JRadioButton fromHold = new JRadioButton(orbit.app.I18n.t("Only from cargo — bring nothing"));
+    private final JRadioButton fromSkylab = new JRadioButton(orbit.app.I18n.t("Bring from Skylab into the current ship's hold"));
+    private final JRadioButton viaService = new JRadioButton(orbit.app.I18n.t("Switch to the ship for Skylab and bring there"));
+    private final JRadioButton normal = new JRadioButton(orbit.app.I18n.t("Normal (free, ~10–15 min)"));
+    private final JRadioButton fast = new JRadioButton(orbit.app.I18n.t("Fast (for uridium)"));
 
     /** A disclosure, not a tick (handy arrows): ▸ folded, ▾ open. */
-    private final javax.swing.JToggleButton more = Form.disclosure(orbit.app.I18n.t("Дополнительные настройки"));
+    private final javax.swing.JToggleButton more = Form.disclosure(orbit.app.I18n.t("Extra settings"));
     private final JSpinner keepInCargo = Form.number(0, 1_000_000, 100);
     private final JSpinner perHour = Form.number(1, 600, 1);
     private final JSpinner visitWait = Form.number(1, 240, 1);
@@ -66,11 +66,11 @@ final class EnrichSection implements Section {
 
     EnrichSection() {
         Form f = new Form()
-                .section(orbit.app.I18n.t("1. Что обогащать"))
+                .section(orbit.app.I18n.t("1. What to enrich"))
                 .row("", enrich)
-                .note(orbit.app.I18n.t("Остаток — как в лаборатории игры: у лазеров выстрелы, у ракет штуки, у двигателей и щитов")
-                        + orbit.app.I18n.t(" минуты (100 часов = 6 000 мин.). Когда остаток меньше заданного, бот кладёт руду из трюма;")
-                        + orbit.app.I18n.t(" 1 руда = 10 выстрелов, штук или минут."));
+                .note(orbit.app.I18n.t("Remaining — as in the game's lab: shots for lasers, pieces for rockets, for engines and shields")
+                        + orbit.app.I18n.t(" minutes (100 hours = 6 000 min.). When the remainder is below the set value, the bot puts ore from the cargo;")
+                        + orbit.app.I18n.t(" 1 ore = 10 shots, pieces or minutes."));
         int w = 0;
         for (int i = 0; i < 4; i++) {
             on[i] = new JCheckBox(ITEM_LABELS[i]);
@@ -83,8 +83,8 @@ final class EnrichSection implements Section {
             gives[i] = new JLabel();
             int k = i;
             load[k].addChangeListener(e -> showGives(k));
-            f.row("", Form.inline(on[i], ore[i], new JLabel(orbit.app.I18n.t("если меньше")), below[i], new JLabel(UNITS[i] + orbit.app.I18n.t(" — положить")),
-                    load[i], new JLabel(orbit.app.I18n.t("руды")), gives[i]));
+            f.row("", Form.inline(on[i], ore[i], new JLabel(orbit.app.I18n.t("if less than")), below[i], new JLabel(UNITS[i] + orbit.app.I18n.t(" — put")),
+                    load[i], new JLabel(orbit.app.I18n.t("ores")), gives[i]));
         }
         ButtonGroup src = new ButtonGroup();
         src.add(fromHold);
@@ -93,29 +93,29 @@ final class EnrichSection implements Section {
         ButtonGroup tr = new ButtonGroup();
         tr.add(normal);
         tr.add(fast);
-        f.section(orbit.app.I18n.t("2. Откуда брать руду, если в трюме её нет"))
+        f.section(orbit.app.I18n.t("2. Where to take ore from if the cargo has none"))
                 .row("", fromHold)
                 .row("", fromSkylab)
                 .row("", viaService)
-                .note(orbit.app.I18n.t("Корабль для Скайлаба выбирается в аккаунте («Аккаунты» → «Изменить» → «Скайлаб и обогащение»),")
-                        + orbit.app.I18n.t(" например Цитадель. Бот пересаживается на него в спокойный момент, а у палладия — сразу после")
-                        + orbit.app.I18n.t(" продажи, перед кораблём сбора; привозит руду, обогащает и пересаживается обратно."))
-                .section(orbit.app.I18n.t("3. Транспорт со Скайлаба"))
+                .note(orbit.app.I18n.t("The ship for Skylab is chosen in the account («Accounts» → «Edit» → «Skylab and enrichment»),")
+                        + orbit.app.I18n.t(" e.g. Citadel. The bot switches to it at a calm moment, and at palladium — right after")
+                        + orbit.app.I18n.t(" of selling, before the collecting ship; brings ore, enriches and switches back."))
+                .section(orbit.app.I18n.t("3. Transport from Skylab"))
                 .row("", normal)
                 .row("", fast);
         Form adv = new Form()
-                .row(orbit.app.I18n.t("Оставлять в трюме руды"), keepInCargo)
-                .row(orbit.app.I18n.t("Обогащений не чаще, раз в час"), perHour)
-                .row(orbit.app.I18n.t("Пересадка: ждать транспорт, мин"), visitWait)
-                .row(orbit.app.I18n.t("Пересадка: не чаще, раз в часов"), visitEvery)
-                .row(orbit.app.I18n.t("Скайлаб: проверять раз в, мин"), every)
-                .row(orbit.app.I18n.t("Оставлять на складе Скайлаба"), keepOnSkylab)
-                .row(orbit.app.I18n.t("Быстрый: если всё не влезает — ждать, пока свободно трюма, %"), fastMinFree)
-                .note(orbit.app.I18n.t("Привозить про запас по таймеру (кроме того, что нужно обогащению), только в трюм текущего")
-                        + orbit.app.I18n.t(" корабля; 0 — не возить:"));
+                .row(orbit.app.I18n.t("Keep ore in the hold"), keepInCargo)
+                .row(orbit.app.I18n.t("Enrichments at most, times per hour"), perHour)
+                .row(orbit.app.I18n.t("Ship change: wait for transport, min"), visitWait)
+                .row(orbit.app.I18n.t("Ship change: at most once every, h"), visitEvery)
+                .row(orbit.app.I18n.t("Skylab: check every, min"), every)
+                .row(orbit.app.I18n.t("Keep in Skylab storage"), keepOnSkylab)
+                .row(orbit.app.I18n.t("Fast: if it doesn't all fit, wait until cargo free, %"), fastMinFree)
+                .note(orbit.app.I18n.t("Bring in reserve on a timer (besides what enrichment needs), only into the hold of the current")
+                        + orbit.app.I18n.t(" of the ship; 0 — don't carry:"));
         for (int i = 0; i < 4; i++) {
             send[i] = Form.number(0, 10_000_000, 100);
-            adv.row(ORE_LABELS[i] + orbit.app.I18n.t(", за раз"), send[i]);
+            adv.row(ORE_LABELS[i] + orbit.app.I18n.t(", at once"), send[i]);
         }
         JComponent advanced = adv.build(false);
         advanced.setVisible(false);
@@ -128,7 +128,7 @@ final class EnrichSection implements Section {
                 advanced.getParent().repaint();
             }
         });
-        view = f.section(orbit.app.I18n.t("Дополнительно")).row("", more).wide(advanced, false).build(true);
+        view = f.section(orbit.app.I18n.t("Extra")).row("", more).wide(advanced, false).build(true);
     }
 
     private void showGives(int i) {
@@ -147,7 +147,7 @@ final class EnrichSection implements Section {
 
     @Override
     public String title() {
-        return orbit.app.I18n.t("Обогащение");
+        return orbit.app.I18n.t("Enrichment");
     }
 
     @Override

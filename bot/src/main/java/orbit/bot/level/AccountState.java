@@ -59,17 +59,17 @@ public record AccountState(int level, long credits, long uridium, int activeHang
     /** The state as one line for the leveling log. */
     public String describe() {
         List<String> parts = new ArrayList<>();
-        parts.add("уровень " + (level > 0 ? level : "?"));
-        parts.add("кредиты " + (credits >= 0 ? credits : "?"));
-        parts.add("уридий " + (uridium >= 0 ? uridium : "?"));
-        parts.add("корабль " + (activeShip.isEmpty() ? "?" : activeShip) + " (ангар " + activeHangar + ")");
-        parts.add("слоты " + slots);
+        parts.add("level " + (level > 0 ? level : "?"));
+        parts.add("credits " + (credits >= 0 ? credits : "?"));
+        parts.add("uridium " + (uridium >= 0 ? uridium : "?"));
+        parts.add("ship " + (activeShip.isEmpty() ? "?" : activeShip) + " (hangar " + activeHangar + ")");
+        parts.add("slots " + slots);
         for (int c : new int[] {1, 2}) {
-            parts.add("конфиг " + c + " " + fitted.getOrDefault(c, Map.of()));
+            parts.add("config " + c + " " + fitted.getOrDefault(c, Map.of()));
         }
-        parts.add("дроны " + (drones >= 0 ? drones : "?"));
-        parts.add("запас " + spare);
-        parts.add("корабли " + new java.util.TreeSet<>(ownedShips));
+        parts.add("drones " + (drones >= 0 ? drones : "?"));
+        parts.add("spares " + spare);
+        parts.add("ships " + new java.util.TreeSet<>(ownedShips));
         return String.join("; ", parts);
     }
 }

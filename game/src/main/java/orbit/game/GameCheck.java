@@ -56,20 +56,20 @@ public final class GameCheck {
         WorldSnapshot.Hero h = w.hero();
         List<WorldSnapshot.Ship> npcs = w.nearest(WorldSnapshot.ShipKind.NPC);
         long boxes = w.collectables().values().stream().filter(c -> c.kind() == WorldSnapshot.CollectableKind.BOX).count();
-        String nearest = npcs.isEmpty() ? "нет" : String.format("%s в %.0f", npcs.getFirst().name(),
+        String nearest = npcs.isEmpty() ? "no" : String.format("%s at %.0f", npcs.getFirst().name(),
                 npcs.getFirst().distanceTo(h.x(), h.y()));
         WorldSnapshot.Item laser = w.selected("lasers");
         WorldSnapshot.Item rocket = w.selected("rockets");
         MapCatalog.MapInfo map = MapCatalog.bundled().info(h.mapId());
-        return String.format("Мир: карта %s (%dx%d), герой %d,%d%s, HP %.0f%%, конфиг %d, трюм свободно %d из %d, "
-                        + "лазер %s, ракеты %s, предметов %d; игроков %d, NPC %d (ближайший: %s), "
-                        + "питомцев %d, ящиков %d, руды %d, порталов %d, объектов %d, зон %d%s",
-                map.name(), map.width(), map.height(), h.x(), h.y(), h.moving() ? " (летит)" : "", h.health().hpPercent() * 100, h.config(),
+        return String.format("World: map %s (%dx%d), hero %d,%d%s, HP %.0f%%, config %d, cargo free %d of %d, "
+                        + "laser %s, rockets %s, items %d; players %d, NPC %d (nearest: %s), "
+                        + "pets %d, boxes %d, ore %d, portals %d, objects %d, zones %d%s",
+                map.name(), map.width(), map.height(), h.x(), h.y(), h.moving() ? " (flying)" : "", h.health().hpPercent() * 100, h.config(),
                 w.cargoFree(), h.cargoMax(), itemText(laser), itemText(rocket), w.items().size(),
                 w.nearest(WorldSnapshot.ShipKind.PLAYER).size(), npcs.size(), nearest,
                 w.nearest(WorldSnapshot.ShipKind.PET).size(), boxes, w.collectables().size() - boxes,
                 w.portals().size(), w.assets().size(), w.zones().size(),
-                h.beacon().inStation() ? ", на станции" : h.beacon().inPeaceArea() ? ", в мирной зоне" : "");
+                h.beacon().inStation() ? ", at a station" : h.beacon().inPeaceArea() ? ", in a safe zone" : "");
     }
 
     public static void main(String[] args) throws Exception {
@@ -88,7 +88,7 @@ public final class GameCheck {
                 case "--seconds" -> seconds = Integer.parseInt(args[++i]);
                 case "--profile" -> profileFile = Path.of(args[++i]);
                 default -> {
-                    System.err.println("Неизвестный параметр: " + args[i]);
+                    System.err.println("Unknown parameter: " + args[i]);
                     System.exit(2);
                 }
             }
@@ -97,12 +97,12 @@ public final class GameCheck {
         ClientProfile profile;
         if (Files.exists(profileFile)) {
             profile = ClientProfile.load(profileFile);
-            log.info("Профиль клиента: {} (раскладка окон: {}, клавиши: {})", profileFile,
-                    profile.windowSettings() != null ? "есть" : "нет", profile.keyBindings() != null ? "есть" : "нет");
+            log.info("Client profile: {} (window layout: {}, keys: {})", profileFile,
+                    profile.windowSettings() != null ? "yes" : "no", profile.keyBindings() != null ? "yes" : "no");
         } else {
             profile = ClientProfile.minimal();
-            log.warn("Профиль клиента {} не найден — раскладка окон и клавиши отправляться не будут. "
-                    + "Создайте его из записи сниффера: client-profile recordings", profileFile);
+            log.warn("Client profile {} not found — window layout and keys will not be sent. "
+                    + "Create it from a sniffer recording: client-profile recordings", profileFile);
         }
 
         Vault vault = null;
@@ -160,7 +160,7 @@ public final class GameCheck {
                 total.incrementAndGet();
                 counts.computeIfAbsent(p.getClass().getSimpleName(), k -> new AtomicLong()).incrementAndGet();
                 if (p instanceof ShipInitializationCommand si) {
-                    log.info("Корабль: {} ({}), карта {}, позиция {}x{}, HP {}/{}, щит {}/{}", si.userName, si.typeId,
+                    log.info("Ship: {} ({}), map {}, position {}x{}, HP {}/{}, shield {}/{}", si.userName, si.typeId,
                             si.mapId, si.x, si.y, (long) si.hitPoints, (long) si.hitMax, si.shield, si.shieldMax);
                 }
             }
@@ -172,7 +172,7 @@ public final class GameCheck {
 
             @Override
             public void onState(State state, String reason) {
-                log.info("Состояние: {} — {}", state, reason);
+                log.info("State: {} — {}", state, reason);
             }
         };
 
@@ -182,11 +182,11 @@ public final class GameCheck {
         long end = System.currentTimeMillis() + Duration.ofSeconds(seconds).toMillis();
         while (System.currentTimeMillis() < end && runner.isAlive()) {
             Thread.sleep(Math.min(10_000, Math.max(1, end - System.currentTimeMillis())));
-            log.info("Получено пакетов: {}. {}", total.get(), describe(world.snapshot(System.nanoTime())));
+            log.info("Packets received: {}. {}", total.get(), describe(world.snapshot(System.nanoTime())));
         }
         conn.close();
         runner.join(5_000);
-        log.info("Итог: {} пакетов, типов {}. Чаще всего: {}", total.get(), counts.size(),
+        log.info("Result: {} packets, types {}. Most often: {}", total.get(), counts.size(),
                 counts.entrySet().stream()
                         .sorted((a, b) -> Long.compare(b.getValue().get(), a.getValue().get()))
                         .limit(8).map(e -> e.getKey() + "=" + e.getValue().get()).toList());

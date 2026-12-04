@@ -81,7 +81,7 @@ public final class ConfigWatch {
         try {
             c = store.load(name);
         } catch (java.io.IOException | RuntimeException e) {
-            log.warn("Конфиг «{}» изменён, но не читается: {} — работаю по прежнему", name, e.getMessage());
+            log.warn("Config «{}» changed but unreadable: {} — working as before", name, e.getMessage());
             return false;
         }
         if (c.equals(raw)) {
@@ -89,13 +89,13 @@ public final class ConfigWatch {
         }
         List<ConfigCheck.Problem> problems = ConfigCheck.check(c, maps);
         if (ConfigCheck.hasErrors(problems)) {
-            problems.forEach(p -> log.warn("Конфиг «{}»: {}", name, p));
-            log.warn("Изменения конфига «{}» с ошибками — работаю по прежнему", name);
+            problems.forEach(p -> log.warn("Config «{}»: {}", name, p));
+            log.warn("Config changes «{}» has errors — working as before", name);
             return false;
         }
         raw = c;
         current = override.apply(c);
-        log.info("Конфиг «{}» обновлён", name);
+        log.info("Config «{}» updated", name);
         return true;
     }
 
@@ -104,16 +104,16 @@ public final class ConfigWatch {
         try {
             c = store.load(other);
         } catch (java.io.IOException | RuntimeException e) {
-            log.warn("Конфиг «{}» не читается: {} — остаюсь на «{}»", other, e.getMessage(), name);
+            log.warn("Config «{}» unreadable: {} — staying on «{}»", other, e.getMessage(), name);
             return false;
         }
         List<ConfigCheck.Problem> problems = ConfigCheck.check(c, maps);
         if (ConfigCheck.hasErrors(problems)) {
-            problems.forEach(p -> log.warn("Конфиг «{}»: {}", other, p));
-            log.warn("Конфиг «{}» с ошибками — остаюсь на «{}»", other, name);
+            problems.forEach(p -> log.warn("Config «{}»: {}", other, p));
+            log.warn("Config «{}» has errors — staying on «{}»", other, name);
             return false;
         }
-        log.info("Конфиг сменён: «{}» → «{}»", name, other);
+        log.info("Config changed: «{}» → «{}»", name, other);
         name = other;
         modified = store.modified(other);
         raw = c;

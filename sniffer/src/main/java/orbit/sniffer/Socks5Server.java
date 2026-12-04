@@ -59,7 +59,7 @@ final class Socks5Server {
     ServerSocket bind() throws IOException {
         ServerSocket ss = new ServerSocket();
         ss.bind(new InetSocketAddress(InetAddress.getLoopbackAddress(), port));
-        log.info("SOCKS5-прокси слушает 127.0.0.1:{}", ss.getLocalPort());
+        log.info("SOCKS5 proxy listens on 127.0.0.1:{}", ss.getLocalPort());
         return ss;
     }
 
@@ -116,7 +116,7 @@ final class Socks5Server {
                 upstream.setTcpNoDelay(true);
             } catch (IOException e) {
                 reply(out, 5); // connection refused
-                log.warn("Не удалось подключиться к {}: {}", target, e.getMessage());
+                log.warn("Could not connect to {}: {}", target, e.getMessage());
                 return;
             }
             reply(out, 0);
@@ -127,14 +127,14 @@ final class Socks5Server {
                 guard.handle(client, upstream, host, dstPort);
             } else {
                 if (quiet) {
-                    log.debug("Туннель к {}", target);
+                    log.debug("Tunnel to {}", target);
                 } else {
-                    log.info("Туннель к {}", target);
+                    log.info("Tunnel to {}", target);
                 }
                 pipe(client, upstream);
             }
         } catch (IOException e) {
-            log.debug("SOCKS-сессия завершена: {}", e.toString());
+            log.debug("SOCKS session ended: {}", e.toString());
         } finally {
             close(client);
             close(upstream);

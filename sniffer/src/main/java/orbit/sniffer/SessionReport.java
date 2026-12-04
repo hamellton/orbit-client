@@ -71,10 +71,10 @@ public final class SessionReport {
         long unknown = 0;
         for (Path f : files) {
             List<PacketRecord> packets = Recording.readPackets(f);
-            System.out.printf("%n== %s: %d пакетов, %.1f с%n", f.getFileName(), packets.size(),
+            System.out.printf("%n== %s: %d packets, %.1f s%n", f.getFileName(), packets.size(),
                     packets.isEmpty() ? 0.0 : packets.getLast().nanos() / 1e9);
-            System.out.println("Начало сессии:");
-            packets.stream().limit(12).forEach(r -> System.out.printf("  %7.3f с %s %s(%d) %d байт%n",
+            System.out.println("Session start:");
+            packets.stream().limit(12).forEach(r -> System.out.printf("  %7.3f s %s %s(%d) %d bytes%n",
                     r.nanos() / 1e9, r.up() ? "→" : "←", nameOf(r.id()), r.id(), r.bytes().length));
             printKeepAlive(packets);
             if (upstreamSeconds > 0) {
@@ -103,12 +103,12 @@ public final class SessionReport {
         }
 
         long failed = failures.values().stream().mapToLong(v -> v[0]).sum();
-        System.out.printf("%n== Всего: %d пакетов, неизвестных: %d, разных типов: %d, ошибок разбора: %d%n",
+        System.out.printf("%n== Total: %d packets, unknown: %d, distinct types: %d, parse errors: %d%n",
                 total, unknown, perName.size(), failed);
         failures.forEach((k, v) -> System.out.printf("  %6d  %s — %s%n", v[0], k, failureExample.get(k)));
-        System.out.println("Клиент → сервер:");
+        System.out.println("Client → server:");
         print(perName, "→ ", Integer.MAX_VALUE);
-        System.out.println("Сервер → клиент (топ-40):");
+        System.out.println("Server → client (top 40):");
         print(perName, "← ", 40);
     }
 
@@ -135,7 +135,7 @@ public final class SessionReport {
             }
         }
         if (login < 0) {
-            System.out.println("Нет LoginRequest.");
+            System.out.println("No LoginRequest.");
             return;
         }
         long t0 = -1;
@@ -148,7 +148,7 @@ public final class SessionReport {
         if (t0 < 0) {
             return;
         }
-        System.out.printf("Исходящие за %.0f с после ответа на вход:%n", seconds);
+        System.out.printf("Outgoing in %.0f s after the login answer:%n", seconds);
         long prev = t0;
         for (PacketRecord r : packets) {
             if (!r.up() || r.nanos() < t0) {
@@ -161,9 +161,9 @@ public final class SessionReport {
             try {
                 text = PacketCodec.decode(r.bytes()).toString();
             } catch (RuntimeException e) {
-                text = nameOf(r.id()) + " (не разобран: " + e.getMessage() + ")";
+                text = nameOf(r.id()) + " (not parsed: " + e.getMessage() + ")";
             }
-            System.out.printf("  +%6.3f с (Δ%5.3f) %s%n", (r.nanos() - t0) / 1e9, (r.nanos() - prev) / 1e9, text);
+            System.out.printf("  +%6.3f s (Δ%5.3f) %s%n", (r.nanos() - t0) / 1e9, (r.nanos() - prev) / 1e9, text);
             prev = r.nanos();
         }
     }
@@ -174,7 +174,7 @@ public final class SessionReport {
                 .map(r -> r.nanos() / 1e9)
                 .toList();
         if (times.size() < 2) {
-            System.out.println("KeepAlive: " + times.size() + " шт.");
+            System.out.println("KeepAlive: " + times.size() + " pcs.");
             return;
         }
         double min = Double.MAX_VALUE;
@@ -184,6 +184,6 @@ public final class SessionReport {
             min = Math.min(min, d);
             max = Math.max(max, d);
         }
-        System.out.printf("KeepAlive: %d шт., интервал %.2f–%.2f с%n", times.size(), min, max);
+        System.out.printf("KeepAlive: %d, interval %.2f–%.2f s%n", times.size(), min, max);
     }
 }

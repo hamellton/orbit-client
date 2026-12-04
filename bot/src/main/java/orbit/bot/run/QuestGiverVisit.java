@@ -158,11 +158,11 @@ public final class QuestGiverVisit {
 
     public String status() {
         return switch (step) {
-            case TO_BASE -> "Квесты: лечу к квестодателю на " + ctx.maps().info(base).name();
-            case FIND, TO_GIVER, WAIT_ON -> "Квесты: к квестодателю";
-            case CLICKED, OPENED, READING, ACCEPTING, CLOSING -> "Квесты: у квестодателя";
-            case DONE -> "Квесты: взято " + taken.size();
-            case FAILED -> "Квесты: " + why;
+            case TO_BASE -> "Quests: flying to the quest giver on " + ctx.maps().info(base).name();
+            case FIND, TO_GIVER, WAIT_ON -> "Quests: to the quest giver";
+            case CLICKED, OPENED, READING, ACCEPTING, CLOSING -> "Quests: at the quest giver";
+            case DONE -> "Quests: taken " + taken.size();
+            case FAILED -> "Quests: " + why;
         };
     }
 
@@ -175,7 +175,7 @@ public final class QuestGiverVisit {
             started = true;
             bases.addAll(bases(h));
             if (bases.isEmpty()) {
-                return fail("нет пути на свою базу");
+                return fail("no route to the home base");
             }
             base = bases.removeFirst();
             ctx.traveler().travel(base, Double.NaN, Double.NaN);
@@ -197,7 +197,7 @@ public final class QuestGiverVisit {
     private boolean toBase(WorldSnapshot w, long now) {
         if (w.hero().mapId() != base) {
             if (ctx.traveler().state() == orbit.bot.nav.Traveler.State.FAILED) {
-                return fail("нет пути на " + ctx.maps().info(base).name());
+                return fail("no route to " + ctx.maps().info(base).name());
             }
             ctx.ship().want(ctx.config().get().general().travel());
             ctx.traveler().tick();
@@ -212,7 +212,7 @@ public final class QuestGiverVisit {
         WorldSnapshot.Asset g = w.assets().values().stream().filter(a -> a.type() == GIVER_TYPE).findFirst().orElse(null);
         if (g != null) {
             giver = g.id();
-            log.info("Квестодатель {} на {} — лечу к нему", g.name(), ctx.maps().info(base).name());
+            log.info("Quest giver {} on {} — flying to it", g.name(), ctx.maps().info(base).name());
             double a = ctx.random().nextDouble() * 2 * Math.PI;
             double r = 80 + ctx.random().nextDouble() * (NEAR - 100);
             ctx.nav().moveTo(g.x() + Math.cos(a) * r, g.y() + Math.sin(a) * r, false);
@@ -223,13 +223,13 @@ public final class QuestGiverVisit {
         if (now - at > ANSWER_MS * 1_000_000) {
             if (!bases.isEmpty()) {
                 base = bases.removeFirst();
-                log.info("На {} нет квестодателя — лечу на {}", ctx.maps().info(w.hero().mapId()).name(),
+                log.info("On {} no quest giver — flying to {}", ctx.maps().info(w.hero().mapId()).name(),
                         ctx.maps().info(base).name());
                 ctx.traveler().travel(base, Double.NaN, Double.NaN);
                 step = Step.TO_BASE;
                 return true;
             }
-            return fail("квестодатель не найден");
+            return fail("quest giver not found");
         }
         return true;
     }
@@ -273,7 +273,7 @@ public final class QuestGiverVisit {
             at = now; // switched off again before the click
         }
         if (now - at > SWITCH_ON_MS * 1_000_000) {
-            return fail("квестодатель не включился");
+            return fail("the quest giver did not switch on");
         }
         if (now - at > SWITCH_ON_MS / 2 * 1_000_000 && ctx.nav().idle()) {
             WorldSnapshot.Asset g = w.assets().get(giver);
@@ -321,7 +321,7 @@ public final class QuestGiverVisit {
                 }
             }
         }
-        log.info("Квестодатель: квестов {}, подходящих по типу {} (мест для миссий {}, для событий {})", q.offers().size(),
+        log.info("Quest giver: quests {}, matching by type {} (mission slots {}, for events {})", q.offers().size(),
                 toRead.size(), missionSlots, eventSlots);
         step = Step.READING;
         at = now;
@@ -344,7 +344,7 @@ public final class QuestGiverVisit {
         for (Quests.Condition c : q.leaves()) {
             parts.add(c.type() + ":" + c.matches());
         }
-        return " (условия сервера " + String.join("; ", parts) + ")";
+        return " (server conditions " + String.join("; ", parts) + ")";
     }
 
     private boolean reading(WorldSnapshot w, long now) {
@@ -355,10 +355,10 @@ public final class QuestGiverVisit {
                     // asked once more at the end (live 2026-11-25 on int1: no answer for 20003 while the server moved the
                     // ship twice; it had answered for the same quest before)
                     if (askedAgain.add(reading)) {
-                        log.info("Квест {}: сервер не прислал условия — спрошу ещё раз", reading);
+                        log.info("Quest {}: the server sent no conditions — will ask again", reading);
                         toRead.addLast(reading);
                     } else {
-                        log.warn("Квест {}: сервер не прислал условия", reading);
+                        log.warn("Quest {}: the server sent no conditions", reading);
                     }
                     reading = 0;
                     at = now + ctx.pause(1_000, 3_000);
@@ -369,8 +369,8 @@ public final class QuestGiverVisit {
             // «cannot do» once per quest and account (kept across restarts): every visit lists the same offers again
             String account = org.slf4j.MDC.get("account");
             if (can || firstSkip((account == null ? "" : account) + "/" + d.id())) {
-                log.info("Квест {} ({}): {} — {}{}", orbit.world.QuestTitles.label(d.id()), QuestTexts.type(d.types()),
-                        describe(d), can ? "подходит, в очередь" : "не умею, пропускаю", can ? "" : raw(d));
+                log.info("Quest {} ({}): {} — {}{}", orbit.world.QuestTitles.label(d.id()), QuestTexts.type(d.types()),
+                        describe(d), can ? "fits, queued" : "not supported, skipping", can ? "" : raw(d));
             }
             if (can) {
                 toTake.add(d.id());
@@ -408,8 +408,8 @@ public final class QuestGiverVisit {
                 .thenComparing(java.util.Comparator.<Integer>comparingLong(id -> reward(w, id, "currency_experience")).reversed())
                 .thenComparing(java.util.Comparator.<Integer>comparingLong(id -> reward(w, id, "currency_uridium")).reversed()));
         if (!sorted.equals(new ArrayList<>(toTake))) {
-            log.info("Квесты: беру сначала с лучшей наградой — {}", sorted.stream().map(id -> id + " ("
-                    + orbit.world.Num.group(reward(w, id, "currency_experience")) + " опыта)").toList());
+            log.info("Quests: taking the best reward first — {}", sorted.stream().map(id -> id + " ("
+                    + orbit.world.Num.group(reward(w, id, "currency_experience")) + " experience)").toList());
         }
         toTake.clear();
         toTake.addAll(sorted);
@@ -446,17 +446,17 @@ public final class QuestGiverVisit {
             }
             WorldSnapshot.Asset g = w.assets().get(giver);
             if (g == null) {
-                fail("квестодатель пропал из вида");
+                fail("the quest giver is out of sight");
                 return true;
             }
-            log.info("Квестодатель: корабль отнесло от него — возвращаюсь, потом беру квесты");
+            log.info("Quest giver: the ship drifted away from it — returning, then taking quests");
             backSince = now;
             ctx.nav().moveTo(g.x() + 60, g.y() + 40, false);
             return true;
         }
         if (away(w) || w.hero().moving()) {
             if (now - backSince > BACK_MS * 1_000_000) {
-                fail("не вернуться к квестодателю");
+                fail("cannot get back to the quest giver");
                 return true;
             }
             WorldSnapshot.Asset g = w.assets().get(giver);
@@ -492,7 +492,7 @@ public final class QuestGiverVisit {
                 if (away(w)) {
                     toTake.addFirst(taking); // asked from afar: asked again by the giver
                 } else {
-                    log.warn("Квест {} не взялся: сервер не ответил", taking);
+                    log.warn("Quest {} not taken: server did not answer", taking);
                 }
                 taking = 0;
             }
@@ -509,9 +509,9 @@ public final class QuestGiverVisit {
             Quests.Offer o = q.offers().stream().filter(x -> x.questId() == id).findFirst().orElse(null);
             if (o == null || o.status() != Quests.ACCEPTABLE || !slotFor(o)) {
                 // live 2026-11-12 on ru1: after three daily quests two more were left without a word
-                log.info("Квест {} не беру: {}", id, o == null ? "его больше нет в списке"
-                        : o.status() != Quests.ACCEPTABLE ? "сервер больше не даёт взять (" + status(o.status()) + ")"
-                        : "нет свободного места");
+                log.info("Quest {} not taking: {}", id, o == null ? "no longer in the list"
+                        : o.status() != Quests.ACCEPTABLE ? "the server no longer allows taking (" + status(o.status()) + ")"
+                        : "no free space");
                 continue;
             }
             taking = id;
@@ -526,10 +526,10 @@ public final class QuestGiverVisit {
 
     private static String status(int s) {
         return switch (s) {
-            case Quests.NOT_ACCEPTABLE -> "нельзя взять — лимит или условие";
-            case Quests.RUNNING -> "уже идёт";
-            case Quests.COMPLETED -> "уже выполнен";
-            default -> "статус " + s;
+            case Quests.NOT_ACCEPTABLE -> "cannot take — limit or condition";
+            case Quests.RUNNING -> "already running";
+            case Quests.COMPLETED -> "already completed";
+            default -> "status " + s;
         };
     }
 
@@ -538,7 +538,7 @@ public final class QuestGiverVisit {
             return true;
         }
         ctx.actions().questGiverClosed(giver);
-        log.info("Квестодатель: взято {}{}", taken.size(), taken.isEmpty() ? "" : " " + taken);
+        log.info("Quest giver: taken {}{}", taken.size(), taken.isEmpty() ? "" : " " + taken);
         step = Step.DONE;
         return false;
     }
@@ -546,7 +546,7 @@ public final class QuestGiverVisit {
     private boolean fail(String reason) {
         why = reason;
         step = Step.FAILED;
-        log.warn("Квесты: {}", reason);
+        log.warn("Quests: {}", reason);
         return false;
     }
 

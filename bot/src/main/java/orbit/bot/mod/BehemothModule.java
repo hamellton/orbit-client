@@ -106,7 +106,7 @@ public final class BehemothModule implements BotModule {
     private int deadMap;
     private long deadAtNanos;
     private long checkAt;
-    private String status = "Бегемот";
+    private String status = "Behemoth";
     /** Fights with players: defence, the group's, enemies, the black list (all off unless the config says). */
     private final PlayerFight players;
     /** Maps skipped until then (wall ms): too many deaths there, or too many enemies by the behemoth. */
@@ -286,7 +286,7 @@ public final class BehemothModule implements BotModule {
         if (best != null) {
             int[] was = safeSpots.put(map, best);
             if (was == null || Math.hypot(was[0] - best[0], was[1] - best[1]) > 400) {
-                log.info("{}: жду там, где врагов видели меньше всего — {}/{} ({} от места появления, рядом {} из {} отметок)",
+                log.info("{}: waiting where the fewest enemies were seen — {}/{} ({} from the spawn point, nearby {} of {} marks)",
                         info.name(), best[0] / 100, best[1] / 100, (int) Math.hypot(best[0] - sp[0], best[1] - sp[1]),
                         (int) bestHeat, (int) total);
             }
@@ -559,7 +559,7 @@ public final class BehemothModule implements BotModule {
         if (b != null) {
             spawnCircle = null; // to the behemoth itself
             if (!onBehemoth) {
-                log.info("Бегемот на карте — к нему ({} от нас, HP {})", (int) b.distanceTo(h.x(), h.y()), hp(b));
+                log.info("Behemoth on the map — heading to it ({} from us, HP {})", (int) b.distanceTo(h.x(), h.y()), hp(b));
                 onBehemoth = true;
                 fightSeenAt = ctx.now();
             }
@@ -573,7 +573,7 @@ public final class BehemothModule implements BotModule {
             }
             // v2: an earlier behemoth's boxes by it are picked up in the fight even with others there — the boxes are
             // personal, the ship flies straight through trains anyway (user's choice 2026-12-04; live that day on gb2,
-            // 3-BL 11:55: a box at 46/39, «чужие: 10 — стою с другой стороны», picked up only after the fight); v1 as
+            // 3-BL 11:55: a box at 46/39, «strangers 10 — standing on the other side», picked up only after the fight); v1 as
             // the restore point: the strangers' side first; {@code fightBoxesCrowd} off — the strangers' side first in v2
             // too (on unless turned off; the user's switch 2026-12-04 to test whether it costs deaths)
             if (newStyle(s) && on(s, "fightBoxesCrowd", true) && fightBoxes(s, w, h, b)) {
@@ -586,7 +586,7 @@ public final class BehemothModule implements BotModule {
                 return;
             }
             attacker.tick(true);
-            status = "Бой: бегемот, HP " + hp(b);
+            status = "Fight: Behemoth, HP " + hp(b);
             return;
         }
         if (onBehemoth) {
@@ -606,7 +606,7 @@ public final class BehemothModule implements BotModule {
             chosen = choose(h.mapId(), h.mapId());
             arrivedAt = 0;
             if (chosen != h.mapId()) {
-                status = "Дальше: " + ctx.maps().info(chosen).name();
+                status = "Next: " + ctx.maps().info(chosen).name();
                 return; // the runner flies there
             }
         }
@@ -633,7 +633,7 @@ public final class BehemothModule implements BotModule {
             return;
         }
         if (h.mapId() != chosen) {
-            status = "Лечу на " + ctx.maps().info(chosen).name();
+            status = "Flying to " + ctx.maps().info(chosen).name();
             return; // the runner flies there first
         }
         startWait(s, h);
@@ -693,13 +693,13 @@ public final class BehemothModule implements BotModule {
             if (boxes.busy()) {
                 boxes.clear();
                 ctx.nav().stop();
-                log.info("У ящиков бегемота враги — бросаю, назад к точке ожидания (снова гляну через {} с)",
+                log.info("Enemies at the Behemoth boxes — dropping, back to the waiting point (will look again in {} s)",
                         BOX_RETRY_NS / 1_000_000_000L);
             }
             return false;
         }
         if (boxes.tickAnyType(sp[0], sp[1], SPAWN_BOX_RADIUS)) {
-            status = "Подбираю ящик бегемота: " + boxes.currentName();
+            status = "Collecting Behemoth box: " + boxes.currentName();
             return true;
         }
         return false;
@@ -725,7 +725,7 @@ public final class BehemothModule implements BotModule {
             int before = chosen;
             chosen = choose(h.mapId(), 0);
             if (chosen != before) {
-                log.info("Пропуск карты кончился — выбираю заново: {} вместо {}", ctx.maps().info(chosen).name(),
+                log.info("Map pass expired — choosing again: {} instead of {}", ctx.maps().info(chosen).name(),
                         before == 0 ? "—" : ctx.maps().info(before).name());
             }
         }
@@ -752,7 +752,7 @@ public final class BehemothModule implements BotModule {
         long until = wallMs() + Math.max(60_000, respawn(map) - SKIP_EARLY_MS);
         skipUntil.put(map, until);
         deathsAt.remove(map);
-        log.info("{}: {} — пропускаю карту до следующего бегемота ({})", ctx.maps().info(map).name(), why,
+        log.info("{}: {} — skipping map until next Behemoth ({})", ctx.maps().info(map).name(), why,
                 clock(until - wallMs()));
     }
 
@@ -773,12 +773,12 @@ public final class BehemothModule implements BotModule {
             int limit = (int) number(s, "deathsPerSpawn", 0);
             if (on(s, "trainMode", false) && limit > 0) {
                 if (n >= limit) {
-                    skip(fightMap, "погиб у бегемота " + n + " раз");
+                    skip(fightMap, "died at the behemoth " + n + " times");
                     if (chosen == fightMap) {
                         chosen = choose(fightMap, fightMap);
                     }
                 } else {
-                    log.info("Погиб у бегемота на {}: {} из {}", ctx.maps().info(fightMap).name(), n, limit);
+                    log.info("Died at the Behemoth at {}: {} of {}", ctx.maps().info(fightMap).name(), n, limit);
                 }
             }
             fightMap = 0;
@@ -801,7 +801,7 @@ public final class BehemothModule implements BotModule {
         }
         long wall = wallMs();
         memory.killed(map, sp[0], sp[1], wall);
-        log.info("Погиб раньше бегемота на {} — считаю его гибель по своей: следующий примерно через {}",
+        log.info("Died before the Behemoth at {} — counting its death as mine: next in about {}",
                 ctx.maps().info(map).name(), clock(respawn(map)));
     }
 
@@ -830,7 +830,7 @@ public final class BehemothModule implements BotModule {
         boolean firstLook = ctx.now() - fightSeenAt < FIRST_LOOK_NS;
         if (limit > 0 && firstLook && enemies.size() > limit) {
             attacker.clear();
-            skip(h.mapId(), "у бегемота врагов " + enemies.size() + " (больше " + limit + ")");
+            skip(h.mapId(), "enemies at the behemoth " + enemies.size() + " (more than " + limit + ")");
             chosen = choose(h.mapId(), h.mapId());
             onBehemoth = false;
             return true;
@@ -841,8 +841,8 @@ public final class BehemothModule implements BotModule {
         }
         if (!trainTold) {
             trainTold = true;
-            log.info("У бегемота чужие: {} — бью дальше{}", enemies.size(),
-                    on(s, "avoidEnemyOrbit", true) ? ", стою с другой стороны от них" : "");
+            log.info("Strangers at the Behemoth: {} — keep hitting{}", enemies.size(),
+                    on(s, "avoidEnemyOrbit", true) ? ", I stand on the other side from them" : "");
         }
         if (!on(s, "avoidEnemyOrbit", true)) {
             return false;
@@ -867,7 +867,7 @@ public final class BehemothModule implements BotModule {
             ctx.nav().tick();
         }
         attacker.tick(false);
-        status = "Бой: бегемот, HP " + hp(b) + "; чужих " + enemies.size() + " — стою с другой стороны";
+        status = "Fight: Behemoth, HP " + hp(b) + "; strangers " + enemies.size() + " — standing on the other side";
         return true;
     }
 
@@ -898,7 +898,7 @@ public final class BehemothModule implements BotModule {
         if (players.targetId() != 0) {
             if (players.tick(ammo)) {
                 attacker.clear();
-                status = "Бой с игроком " + players.targetName();
+                status = "Fight with player " + players.targetName();
                 return true;
             }
         }
@@ -916,7 +916,7 @@ public final class BehemothModule implements BotModule {
             double d = e.distanceTo(h.x(), h.y());
             if (respond && d <= respondR && (e.attackTargetId() == h.id() || h.attackers().contains(e.id()))) {
                 pick = e;
-                why = "стреляет по нам — отвечаю";
+                why = "shoots at us — answering";
                 break;
             }
         }
@@ -925,13 +925,13 @@ public final class BehemothModule implements BotModule {
             double d = e.distanceTo(h.x(), h.y());
             if (defend && d <= huntR && e.attackTargetId() != 0 && group.contains(e.attackTargetId())) {
                 pick = e;
-                why = "бьёт нашу группу — защищаю";
+                why = "hits our group — defending";
             } else if (!black.isEmpty() && e.name() != null && black.contains(e.name()) && d <= huntR) {
                 pick = e;
-                why = "в чёрном списке";
+                why = "blacklisted";
             } else if (hunt && d <= huntR) {
                 pick = e;
-                why = "враг рядом — атакую";
+                why = "enemy nearby — attacking";
             }
         }
         if (pick == null) {
@@ -940,7 +940,7 @@ public final class BehemothModule implements BotModule {
         attacker.clear();
         players.target(pick, why);
         players.tick(ammo);
-        status = "Бой с игроком " + pick.name();
+        status = "Fight with player " + pick.name();
         return true;
     }
 
@@ -968,20 +968,20 @@ public final class BehemothModule implements BotModule {
             }
         }
         if (leader == null || leader.loggedOut()) {
-            String told = who.isEmpty() ? "у группы нет лидера" : who + " нет в группе";
+            String told = who.isEmpty() ? "the group has no leader" : who + " is not in the group";
             if (!told.equals(leaderTold)) {
                 leaderTold = told;
-                log.info("За лидером: {} — работаю сам", told);
+                log.info("Following the leader: {} — working myself", told);
             }
             return false;
         }
         if (!leader.name().equals(leaderTold)) {
             leaderTold = leader.name();
-            log.info("Иду за лидером {}", leader.name());
+            log.info("Following leader {}", leader.name());
         }
         if (leader.mapId() != 0 && leader.mapId() != h.mapId()) {
             chosen = leader.mapId();
-            status = "За лидером на " + ctx.maps().info(leader.mapId()).name();
+            status = "Following the leader to " + ctx.maps().info(leader.mapId()).name();
             return true; // the runner flies there
         }
         chosen = h.mapId();
@@ -996,10 +996,10 @@ public final class BehemothModule implements BotModule {
                     .findFirst().orElse(null);
             if (t != null) {
                 attacker.clear();
-                players.target(t, "его бьёт лидер");
+                players.target(t, "the leader is attacking it");
                 String ammo = text(s, "pvpAmmo", "");
                 players.tick(ammo.isBlank() ? null : ammo);
-                status = "С лидером бью игрока " + t.name();
+                status = "Attacking player with the leader " + t.name();
                 return true;
             }
         }
@@ -1012,7 +1012,7 @@ public final class BehemothModule implements BotModule {
             }
             ctx.nav().tick();
         }
-        status = "Иду за лидером " + leader.name();
+        status = "Following leader " + leader.name();
         return true;
     }
 
@@ -1051,8 +1051,8 @@ public final class BehemothModule implements BotModule {
         long toPoint = (long) (Math.hypot(p[0] - h.x(), p[1] - h.y()) / Math.max(100, h.speed()) * 1_000);
         long waitMs = due > wall ? Math.max(due - wall, toPoint) + change : toPoint + change;
         waitUntil = now + waitMs * 1_000_000L;
-        log.info("Жду бегемота на {}{}", ctx.maps().info(h.mapId()).name(),
-                due > wall ? " — по времени через " + clock(due - wall) : "");
+        log.info("Waiting for the Behemoth on {}{}", ctx.maps().info(h.mapId()).name(),
+                due > wall ? " — by time in " + clock(due - wall) : "");
     }
 
     /** Holding on this map until it is time to fly on: by its wait point, cloaked if set. */
@@ -1061,7 +1061,7 @@ public final class BehemothModule implements BotModule {
         long leaveIn = dueAt(chosen, wall) - travelMs(h.mapId(), chosen) - lead() - wall;
         if (!holdTold) {
             holdTold = true;
-            log.info("Бегемот на {} через {}, перелёт {} — жду здесь, вылет через {}", ctx.maps().info(chosen).name(),
+            log.info("Behemoth on {} in {}, flight {} — waiting here, departure in {}", ctx.maps().info(chosen).name(),
                     clock(dueAt(chosen, wall) - wall), clock(travelMs(h.mapId(), chosen)), clock(leaveIn));
         }
         if (boxRun(s, h, leaveIn)) {
@@ -1084,7 +1084,7 @@ public final class BehemothModule implements BotModule {
             ctx.ship().want(g.roam());
             cloak(s, h);
         }
-        status = "Жду вылета на " + ctx.maps().info(chosen).name() + ": " + clock(leaveIn);
+        status = "Waiting to depart to " + ctx.maps().info(chosen).name() + ": " + clock(leaveIn);
     }
 
     /**
@@ -1124,7 +1124,7 @@ public final class BehemothModule implements BotModule {
             if (++cloakMisses >= CLOAK_MISSES) {
                 cloakMisses = 0;
                 cloakRestUntil = now + CLOAK_REST_NS;
-                log.warn("Маскировка {} раза подряд не включилась (заряды уходят) — не включаю {} мин", CLOAK_MISSES,
+                log.warn("Cloak {} times in a row didn't turn on (charges spent) — not turning on {} min", CLOAK_MISSES,
                         CLOAK_REST_NS / 60_000_000_000L);
             }
         }
@@ -1139,7 +1139,7 @@ public final class BehemothModule implements BotModule {
         for (String id : orbit.config.ItemCatalog.CLOAKS) {
             WorldSnapshot.Item i = w.items().get(id);
             if (i != null && i.available() && !i.blocked() && i.counter() > 0 && i.remainingMs(now) == 0) {
-                log.info("Маскировка: {} (осталось {})", orbit.config.ItemCatalog.label(id), (long) i.counter() - 1);
+                log.info("Cloak: {} (left {})", orbit.config.ItemCatalog.label(id), (long) i.counter() - 1);
                 ctx.actions().useItem(id);
                 cloakAskedAt = now;
                 cloakCounterAtUse = i.counter();
@@ -1149,7 +1149,7 @@ public final class BehemothModule implements BotModule {
         cloakAskedAt = now; // none left: the buy list (the Purchases tab, CL04K-XL) may bring one
         if (!noCloakTold) {
             noCloakTold = true;
-            log.info("Маскировки нет (CL04K) — жду без неё; купить можно во вкладке «Покупки»");
+            log.info("No cloak (CL04K) — waiting without it; it can be bought in the «Buying» tab");
         }
     }
 
@@ -1173,7 +1173,7 @@ public final class BehemothModule implements BotModule {
         spawnCircle = null; // to the spawn itself
         boolean beaconNow = before > 0 && wall >= due - before;
         if (beaconNow && !beaconOn) {
-            log.info("Бегемот через {} — ставлю боевой маяк питомца", clock(Math.max(0, due - wall)));
+            log.info("Behemoth in {} — placing pet combat beacon", clock(Math.max(0, due - wall)));
         }
         beaconOn = beaconNow;
         // {@code closeBeforeSeconds} (not right by it but as near as the attacking ships let, and wait there; from
@@ -1192,7 +1192,7 @@ public final class BehemothModule implements BotModule {
                 closeTarget = closePoint(h.mapId());
                 if (was == null || Math.hypot(was[0] - closeTarget[0], was[1] - closeTarget[1]) > 300) {
                     int[] sp = spawnPoint(h.mapId());
-                    log.info("Бегемот через {} — встаю как можно ближе: {}/{} ({} от места появления)",
+                    log.info("Behemoth in {} — standing as close as possible: {}/{} ({} from the spawn point)",
                             clock(Math.max(0, due - wall)), closeTarget[0] / 100, closeTarget[1] / 100,
                             (int) Math.hypot(closeTarget[0] - sp[0], closeTarget[1] - sp[1]));
                 }
@@ -1210,12 +1210,12 @@ public final class BehemothModule implements BotModule {
                 ctx.nav().moveTo(target[0], target[1], true);
             }
             ctx.nav().tick();
-            status = close > 0 ? "Подлетаю к месту появления" : "Лечу ставить маяк у места появления";
+            status = close > 0 ? "Approaching the spawn point" : "Flying to place a beacon at the spawn point";
             return true;
         }
         ctx.nav().stop();
         ctx.ship().want(ctx.config().get().general().roam());
-        status = "У места появления, бегемот через " + clock(Math.max(0, due - wall));
+        status = "At the spawn point, Behemoth in " + clock(Math.max(0, due - wall));
         arrivedAt = 0; // the wait counts afresh after the window
         return true;
     }
@@ -1311,7 +1311,7 @@ public final class BehemothModule implements BotModule {
         double uri = h.uridium();
         double min = number(settings(), "rewardUridium", 5_000);
         if (lastUri >= 0 && min > 0 && uri - lastUri >= min && behemothSeenMap == h.mapId() && now - behemothSeenAt < 60_000) {
-            log.info("Бегемот засчитан: +{} уридия", String.format("%,.0f", uri - lastUri).replace(',', ' '));
+            log.info("Behemoth counted: +{} uridium", String.format("%,.0f", uri - lastUri).replace(',', ' '));
             if (killedAt < behemothSeenAt) {
                 // it left the view without the server's word: dead now
                 int[] p = behemothSeenAtPos;
@@ -1388,7 +1388,7 @@ public final class BehemothModule implements BotModule {
                 long crowd = w.ships().values().stream().filter(e -> PlayerFight.enemy(e, h, group, black)
                         && Math.hypot(e.x() - x, e.y() - y) <= radius).count();
                 if (crowd > limit) {
-                    skip(h.mapId(), "у точки пеленгатора врагов " + crowd + " (больше " + limit + ")");
+                    skip(h.mapId(), "at the enemy locator point " + crowd + " (more than " + limit + ")");
                     chosen = choose(h.mapId(), h.mapId());
                     toBehemoth = false;
                     return false;
@@ -1402,26 +1402,26 @@ public final class BehemothModule implements BotModule {
                     locatorTold = near;
                     long npcs = w.ships().values().stream().filter(v -> v.kind() == WorldSnapshot.ShipKind.NPC
                             && v.distanceTo(h.x(), h.y()) < 2_500).count();
-                    log.info("Пеленгатор: я у его точки {}/{} (корабль {}/{}), бегемота не вижу; NPC рядом {} — жду здесь",
+                    log.info("Locator: I am at its point {}/{} (ship {}/{}), Behemoth not seen; NPC nearby {} — waiting here",
                             x / 100, y / 100, h.x() / 100, h.y() / 100, npcs);
                 }
                 ctx.nav().stop();
                 ctx.ship().want(ctx.config().get().general().roam());
-                status = "У точки пеленгатора — жду, когда бегемот покажется";
+                status = "At the locator point — waiting for the Behemoth to show up";
                 return true;
             }
             String told = "point:" + h.mapId();
             if (!told.equals(locatorTold)) {
                 locatorTold = told;
-                log.info("Пеленгатор: бегемот на {} у {}/{}, в {} от нас — лечу", ctx.maps().info(h.mapId()).name(),
+                log.info("Locator: Behemoth at {} at {}/{}, in {} from us — flying", ctx.maps().info(h.mapId()).name(),
                         x / 100, y / 100, (int) dist);
             }
             spawnCircle = null; // to the behemoth the locator shows
             if (now - approachToldAt > 5_000_000_000L) {
                 approachToldAt = now;
                 // live 2026-11-14 on the VPS, 2-BL: listed 35 s, 2 000 away, never reached — where is the ship
-                log.info("К бегемоту: корабль {}/{}, цель {}/{} ({}), навигатор {}", h.x() / 100, h.y() / 100, x / 100, y / 100,
-                        (int) dist, ctx.nav().idle() ? "стоит" : "ведёт к " + (int) (ctx.nav().destination().x() / 100) + "/"
+                log.info("To the Behemoth: ship {}/{}, target {}/{} ({}), navigator {}", h.x() / 100, h.y() / 100, x / 100, y / 100,
+                        (int) dist, ctx.nav().idle() ? "idle" : "leads to " + (int) (ctx.nav().destination().x() / 100) + "/"
                                 + (int) (ctx.nav().destination().y() / 100));
             }
             ctx.ship().want(ctx.config().get().general().travel());
@@ -1430,7 +1430,7 @@ public final class BehemothModule implements BotModule {
             }
             ctx.nav().tick();
             arrivedAt = 0;
-            status = "Лечу к бегемоту по пеленгатору: " + x / 100 + "/" + y / 100;
+            status = "Flying to the Behemoth by the locator: " + x / 100 + "/" + y / 100;
             return true;
         }
         // "nothing" counts only at the wait point, said again after coming there (live 2026-11-13 on the VPS: "nothing"
@@ -1451,7 +1451,7 @@ public final class BehemothModule implements BotModule {
             noneHandled = pet.locatorNoneNanos();
             String none = "none:" + h.mapId() + ":" + waitStarted;
             if (!none.equals(locatorTold)) {
-                log.info("Пеленгатор: бегемота на {} нет — жду до конца ожидания", ctx.maps().info(h.mapId()).name());
+                log.info("Locator: Behemoth at {} none — waiting until the wait ends", ctx.maps().info(h.mapId()).name());
             }
             locatorTold = none;
         }
@@ -1497,8 +1497,8 @@ public final class BehemothModule implements BotModule {
             // for 10 s; AstraBot's kill rewards 15:03–15:18 apart) — not dated back to its coming,
             // which put the timers minutes early after a long-lived one (the VPS night of 2026-11-14/15)
             memory.killed(h.mapId(), sp[0], sp[1], killed);
-            log.info("Пеленгатор: бегемот пропал из списка на {} — убит{}, следующий через {}",
-                    ctx.maps().info(h.mapId()).name(), killed < wallMs() - 1_000 ? " (" + clock(wallMs() - killed) + " назад)" : "",
+            log.info("Locator: Behemoth vanished from the list at {} — killed{}, next in {}",
+                    ctx.maps().info(h.mapId()).name(), killed < wallMs() - 1_000 ? " (" + clock(wallMs() - killed) + " ago)" : "",
                     clock(killed + respawn(h.mapId()) - wallMs()));
             wasListedMap = 0;
         }
@@ -1519,7 +1519,7 @@ public final class BehemothModule implements BotModule {
                 emptyAt.remove(h.mapId());
                 behemothSeenAt = wallMs();
                 behemothSeenMap = h.mapId();
-                log.info("Пеленгатор: бегемот появился в списке на {} — он на карте (время появления записано)",
+                log.info("Locator: Behemoth appeared in the list at {} — it is on the map (spawn time recorded)",
                         ctx.maps().info(h.mapId()).name());
             }
             listedMap = h.mapId();
@@ -1531,8 +1531,8 @@ public final class BehemothModule implements BotModule {
         String key = (there ? "listed:" : "unlisted:") + h.mapId() + ":" + mapEnteredNanos;
         if (!key.equals(listTold)) {
             listTold = key;
-            log.info("Пеленгатор: бегемот {} в списке целей на {} {}", there ? "есть" : "не", ctx.maps().info(h.mapId()).name(),
-                    there ? "— он на карте, жду его" : "— на карте его нет");
+            log.info("Locator: Behemoth {} in the target list on {} {}", there ? "yes" : "not", ctx.maps().info(h.mapId()).name(),
+                    there ? "— it is on the map, waiting for it" : "— not on the map");
         }
         if (there) {
             return false;
@@ -1545,7 +1545,7 @@ public final class BehemothModule implements BotModule {
         chosen = next;
         arrivedAt = 0;
         waitMap = 0;
-        status = "Бегемота нет в списке пеленгатора — лечу на " + ctx.maps().info(next).name();
+        status = "Behemoth not in the locator list — flying to " + ctx.maps().info(next).name();
         return true;
     }
 
@@ -1562,12 +1562,12 @@ public final class BehemothModule implements BotModule {
         String formation = formation(text(s, "collectBoxFormation", "Veteran"));
         ctx.ship().want(new BotConfig.ShipMode(cfg, formation));
         if (boxes.tick(deadAt[0], deadAt[1])) {
-            status = "Подбираю " + boxes.currentName() + " с бегемота";
+            status = "Collecting " + boxes.currentName() + " from the Behemoth";
             return true;
         }
         if (since < BOX_APPEAR_MS) {
             ctx.nav().stop();
-            status = "Жду ящик с бегемота";
+            status = "Waiting for the box from the Behemoth";
             return true;
         }
         return false;
@@ -1605,13 +1605,13 @@ public final class BehemothModule implements BotModule {
         }
         if (nearest == null || nd >= r) {
             if (backing) {
-                log.info("Вышел из круга обидчика — к точке ожидания {}/{}", p[0] / 100, p[1] / 100);
+                log.info("Left the offender's circle — to the waiting point {}/{}", p[0] / 100, p[1] / 100);
             }
             backing = false;
             return p;
         }
         if (!backing) {
-            log.info("В круге обидчика {} ({} от него) — назад от него, потом снова к точке", nearest.name(), (int) nd);
+            log.info("In the offender's circle {} ({} from it) — backing away from it, then to the point again", nearest.name(), (int) nd);
         }
         backing = true;
         double dx = h.x() - nearest.x();
@@ -1699,7 +1699,7 @@ public final class BehemothModule implements BotModule {
         }
         if (at.stream().noneMatch(e -> Math.hypot(e[0] - p[0], e[1] - p[1]) <= radius)) {
             if (dodging) {
-                log.info("Враги отошли — назад к точке ожидания {}/{}", p[0] / 100, p[1] / 100);
+                log.info("Enemies moved away — back to the waiting point {}/{}", p[0] / 100, p[1] / 100);
             }
             dodging = false;
             dodgePoint = null;
@@ -1746,7 +1746,7 @@ public final class BehemothModule implements BotModule {
             return dodgePoint != null ? dodgePoint : new int[] {h.x(), h.y()}; // nowhere better: stay
         }
         if (!dodging) {
-            log.info("Враги в {} от точки ожидания — отхожу на {}/{} ({} от точки, {} от ближайшего врага)",
+            log.info("Enemies in {} from the waiting point — moving off to {}/{} ({} from the point, {} from the nearest enemy)",
                     (int) freeness(p, enemies), to[0] / 100, to[1] / 100, (int) Math.hypot(to[0] - p[0], to[1] - p[1]),
                     (int) freeness(to, enemies));
         }
@@ -1770,7 +1770,7 @@ public final class BehemothModule implements BotModule {
         }
         if (boxes.tickInFight(b.x(), b.y(), FIGHT_BOX_RADIUS)) {
             attacker.tick(false); // shooting on, the box picker steers
-            status = "Бой: бегемот, HP " + hp(b) + " — подбираю " + boxes.currentName();
+            status = "Fight: Behemoth, HP " + hp(b) + " — collecting " + boxes.currentName();
             return true;
         }
         return false;
@@ -1834,7 +1834,7 @@ public final class BehemothModule implements BotModule {
         if (best == 0) {
             return false;
         }
-        log.info("Окно до вылета {} — лечу за ящиками бегемота на {} (видел {} назад), потом на {}", clock(leaveIn),
+        log.info("Window before departure {} — flying for Behemoth boxes to {} (saw {} ago), then to {}", clock(leaveIn),
                 ctx.maps().info(best).name(), clock(wall - boxesSeen.get(best)), ctx.maps().info(chosen).name());
         boxesSeen.remove(best); // one run a sighting: seen again there, it is remembered again
         firstDone = true; // the box map is no place to wait for a «first» behemoth: the timers are known
@@ -1842,7 +1842,7 @@ public final class BehemothModule implements BotModule {
         chosen = best;
         arrivedAt = 0;
         waitMap = 0;
-        status = "Лечу за ящиками бегемота на " + ctx.maps().info(best).name();
+        status = "Flying for Behemoth boxes to " + ctx.maps().info(best).name();
         return true;
     }
 
@@ -1873,7 +1873,7 @@ public final class BehemothModule implements BotModule {
             WorldSnapshot.Ship t = w.ships().get(attacker.targetId());
             boolean leashed = t == null || Math.hypot(t.x() - p[0], t.y() - p[1]) <= LEASH;
             if (leashed && attacker.tick(true)) {
-                status = "Бой у точки ожидания";
+                status = "Fight at the waiting point";
                 return true;
             }
             attacker.clear();
@@ -1892,7 +1892,7 @@ public final class BehemothModule implements BotModule {
         attacker.target(t);
         attacker.tick(true);
         foughtOnTheWay = true;
-        status = "Бой у точки ожидания";
+        status = "Fight at the waiting point";
         return true;
     }
 
@@ -1939,7 +1939,7 @@ public final class BehemothModule implements BotModule {
                 .min(Comparator.comparingDouble(x -> x.distanceTo(h.x(), h.y())))
                 .orElse(null);
         if (t != null) {
-            log.info("{} стреляет по нам — отвечаю, не сходя с места", t.name());
+            log.info("{} is shooting at us — firing back without moving", t.name());
             attacker.target(t);
             attacker.tick(false);
             foughtOnTheWay = true;
@@ -1965,18 +1965,18 @@ public final class BehemothModule implements BotModule {
         }
         if (behemothSeenAt > 0 || !trainCounted.isEmpty() || dueAt(map, wallMs()) > 0) {
             firstDone = true;
-            log.info("Бегемот был — дальше по кругу, по таймерам");
+            log.info("Behemoth was here — continuing the round by the timers");
             return false;
         }
         long waited = (ctx.now() - waitStarted) / 1_000_000;
         if (waited > respawn(map) + FIRST_SPARE_MS) {
             firstDone = true;
-            log.info("На {} за {} бегемота не было — дальше по кругу", ctx.maps().info(map).name(), clock(waited));
+            log.info("On {} for {} no Behemoth — on around the loop", ctx.maps().info(map).name(), clock(waited));
             return false;
         }
         if (!firstTold) {
             firstTold = true;
-            log.info("Жду первого бегемота на {}, не улетая (до {})", ctx.maps().info(map).name(),
+            log.info("Waiting for the first Behemoth on {}, without flying off (till {})", ctx.maps().info(map).name(),
                     clock(respawn(map) + FIRST_SPARE_MS));
         }
         return true;
@@ -2012,7 +2012,7 @@ public final class BehemothModule implements BotModule {
             if (due > wall - 30_000 && due - travelMs(map, m) - lead() <= wall) {
                 if (unknownLeaveTold != m * 1000 + map) {
                     unknownLeaveTold = m * 1000 + map;
-                    log.info("{}: время неизвестно, но на {} бегемот по таймеру через {} — лечу к нему",
+                    log.info("{}: time unknown, but on {} Behemoth by timer in {} — flying to it",
                             ctx.maps().info(map).name(), ctx.maps().info(m).name(), clock(Math.max(0, due - wall)));
                 }
                 return false;
@@ -2020,8 +2020,8 @@ public final class BehemothModule implements BotModule {
         }
         if (unknownTold != map) {
             unknownTold = map;
-            log.info("{}: время бегемота неизвестно — жду здесь, пока не появится (до {}); раньше улечу только к известному"
-                    + " на другой карте", ctx.maps().info(map).name(), clock(respawn(map) + FIRST_SPARE_MS));
+            log.info("{}: Behemoth time unknown — waiting here until it appears (until {}); earlier I fly only to a known one"
+                    + " on another map", ctx.maps().info(map).name(), clock(respawn(map) + FIRST_SPARE_MS));
         }
         return true;
     }
@@ -2053,8 +2053,8 @@ public final class BehemothModule implements BotModule {
         if (limit <= 0 || wall - last < limit || !byTimers) {
             return;
         }
-        log.warn("Бегемота не видно {} — тайминги, похоже, сбились: забываю их и учу заново (на каждой карте жду до"
-                + " появления)", clock(wall - last));
+        log.warn("No Behemoth in sight {} — timings seem off: forgetting them and learning again (on each map waiting up to"
+                + " spawn)", clock(wall - last));
         for (int m : maps(s)) {
             memory.forget(m);
             relearnMaps.add(m);
@@ -2068,18 +2068,18 @@ public final class BehemothModule implements BotModule {
     private boolean relearning(int map) {
         if (dueAt(map, wallMs()) > 0 || behemothSeenMap == map && behemothSeenAt >= relearnAt) {
             relearnMaps.remove(map);
-            log.info("{}: тайминг бегемота выучен заново{}", ctx.maps().info(map).name(),
-                    relearnMaps.isEmpty() ? " — все карты, дальше по таймерам" : ", осталось " + relearnMaps.size());
+            log.info("{}: Behemoth timing learned anew{}", ctx.maps().info(map).name(),
+                    relearnMaps.isEmpty() ? " — all maps, then by timers" : ", left " + relearnMaps.size());
             return false;
         }
         long waited = (ctx.now() - waitStarted) / 1_000_000;
         if (waited > respawn(map) + FIRST_SPARE_MS) {
             relearnMaps.remove(map);
-            log.info("На {} за {} бегемота не было — дальше", ctx.maps().info(map).name(), clock(waited));
+            log.info("On {} for {} no Behemoth — moving on", ctx.maps().info(map).name(), clock(waited));
             return false;
         }
         if (relearnTold.add(map)) {
-            log.info("Учу тайминг заново: жду бегемота на {}, не улетая (до {})", ctx.maps().info(map).name(),
+            log.info("Relearning timing: waiting for the Behemoth at {}, without flying off (till {})", ctx.maps().info(map).name(),
                     clock(respawn(map) + FIRST_SPARE_MS));
         }
         return true;
@@ -2099,29 +2099,29 @@ public final class BehemothModule implements BotModule {
         }
         long left = respawn(map) + FIRST_SPARE_MS - (ctx.now() - waitStarted) / 1_000_000;
         if (waitingFirst(map)) {
-            holdNote = "первого с запуска, стою до появления (ещё до " + clock(Math.max(0, left)) + ")";
+            holdNote = "first since start, standing until it spawns (until " + clock(Math.max(0, left)) + ")";
             return false;
         }
         if (holdUnknown(map)) {
-            holdNote = "время неизвестно, стою до появления (ещё до " + clock(Math.max(0, left)) + ")";
+            holdNote = "time unknown, standing until it spawns (until " + clock(Math.max(0, left)) + ")";
             return false;
         }
         WorldSnapshot w = ctx.world().get();
         long maxLeft = Math.max(0, (waitUntil + TRAIN_WAIT_MAX_NS - ctx.now()) / 1_000_000);
         if (trainComing(w, w.hero())) {
-            holdNote = "у места появления поезд — он ждёт его (ещё до " + clock(maxLeft) + ")";
+            holdNote = "a train is at the spawn point — it is waiting for it (until " + clock(maxLeft) + ")";
             return false;
         }
         if (behemothListed && ctx.now() - waitUntil < TRAIN_WAIT_MAX_NS) {
-            holdNote = "пеленгатор видит его на карте (ещё до " + clock(maxLeft) + ")";
+            holdNote = "the locator sees it on the map (until " + clock(maxLeft) + ")";
             return false; // it is on the map by the locator's list: wait for it
         }
         if (enemyNear(w, w.hero()) && ctx.now() - waitUntil < TRAIN_WAIT_MAX_NS) {
             if (!enemyWaitTold) {
                 enemyWaitTold = true;
-                log.info("Враги рядом — не вылетаю с точки, пока не уйдут (до 3 мин)");
+                log.info("Enemies nearby — not leaving the point until they go (up to 3 min)");
             }
-            holdNote = "враги рядом — не вылетаю (ещё до " + clock(maxLeft) + ")";
+            holdNote = "enemies nearby — not launching (until " + clock(maxLeft) + ")";
             return false;
         }
         return true;
@@ -2161,13 +2161,13 @@ public final class BehemothModule implements BotModule {
                 // 40 s late, a train had killed it) — taken as killed by others when due, the next a respawn on
                 int[] sp = spawnPoint(h.mapId());
                 memory.killed(h.mapId(), sp[0], sp[1], due);
-                log.info("{}: прилетел на {} позже времени бегемота — не видел, считаю, что его убили другие: следующий через {}",
+                log.info("{}: arrived at {} past the Behemoth time — not seen, assuming others killed it: next in {}",
                         ctx.maps().info(h.mapId()).name(), clock(came - due), clock(due + respawn(h.mapId()) - wall));
             } else if (due > 0 && due <= wall && !seenHere) {
                 // here when it was due and it did not come: the timer is wrong — unknown now, not rolled on (BLCycle
                 // «post_zero_unknown»; the VPS night of 2026-11-14/15: rolled on and on, early each time)
                 memory.forgetTimes(h.mapId());
-                log.info("{}: по таймеру бегемот должен был быть {} назад, его нет — таймер неверный, забываю",
+                log.info("{}: by the timer the Behemoth should have been {} ago, it's not here — timer wrong, forgetting it",
                         ctx.maps().info(h.mapId()).name(), clock(wall - due));
                 if (holdUnknown(h.mapId())) {
                     // its time unknown now: waited on here like any map not known (the case of a timer gone wrong
@@ -2177,8 +2177,8 @@ public final class BehemothModule implements BotModule {
             }
             emptyAt.put(h.mapId(), wall);
             int next = choose(h.mapId(), h.mapId());
-            log.info("Бегемота на {} нет {} с — {}", ctx.maps().info(h.mapId()).name(), (now - waitStarted) / 1_000_000_000L,
-                    next == h.mapId() ? "жду дальше" : "лечу на " + ctx.maps().info(next).name());
+            log.info("Behemoth on {} none {} s — {}", ctx.maps().info(h.mapId()).name(), (now - waitStarted) / 1_000_000_000L,
+                    next == h.mapId() ? "still waiting" : "flying to " + ctx.maps().info(next).name());
             chosen = next;
             arrivedAt = 0;
             waitMap = 0;
@@ -2192,7 +2192,7 @@ public final class BehemothModule implements BotModule {
             }
             ctx.nav().tick();
             cloak(s, h); // on the way to the point too: NPCs by the portal lose sight of us
-            status = "Лечу ждать бегемота: " + p[0] / 100 + "/" + p[1] / 100;
+            status = "Flying to wait for the Behemoth: " + p[0] / 100 + "/" + p[1] / 100;
             return;
         }
         ctx.ship().want(g.roam());
@@ -2205,7 +2205,7 @@ public final class BehemothModule implements BotModule {
                 Long before = travel.get(key);
                 // a long flight is not averaged away: arriving late loses the behemoth to a train, early only waits
                 travel.put(key, before == null ? took : Math.max(took, (before + took) / 2));
-                log.info("Перелёт {} → {}: {}", ctx.maps().info(departFrom).name(), ctx.maps().info(h.mapId()).name(),
+                log.info("Travel {} → {}: {}", ctx.maps().info(departFrom).name(), ctx.maps().info(h.mapId()).name(),
                         clock(took));
             }
             departFrom = 0;
@@ -2222,7 +2222,7 @@ public final class BehemothModule implements BotModule {
             if (better != h.mapId() && dueAt(h.mapId(), wall) <= 0 && !behemothListed && !waitingFirst(h.mapId())
                     && !holdUnknown(h.mapId())) {
                 // here nothing is due by the clock, there one is: leave now, the flight counted
-                log.info("На {} бегемот по времени раньше — перелетаю", ctx.maps().info(better).name());
+                log.info("On {} Behemoth is due earlier — moving there", ctx.maps().info(better).name());
                 emptyAt.put(h.mapId(), wall);
                 chosen = better;
                 arrivedAt = 0;
@@ -2230,7 +2230,7 @@ public final class BehemothModule implements BotModule {
                 return;
             }
         }
-        status = holdNote != null ? "Жду бегемота: " + holdNote : "Жду бегемота, " + clock(Math.max(0, waitUntil - now) / 1_000_000);
+        status = holdNote != null ? "Waiting for the Behemoth: " + holdNote : "Waiting for the Behemoth, " + clock(Math.max(0, waitUntil - now) / 1_000_000);
     }
 
     /**
@@ -2381,7 +2381,7 @@ public final class BehemothModule implements BotModule {
                     if (list.size() >= TRAIN_MIN && (trainLeftTo != q.toId() || now - trainLeftAt > FOLLOW_MAX_NS)) {
                         trainLeftTo = q.toId();
                         trainLeftAt = now;
-                        log.info("Поезд ({} врагов) ушёл с {} на {} — бегемот, похоже, там: лечу следом через {} с",
+                        log.info("Train ({} enemies) left {} on {} — Behemoth seems to be there: following via {} s",
                                 list.size(), ctx.maps().info(h.mapId()).name(), ctx.maps().info(q.toId()).name(),
                                 FOLLOW_DELAY_NS / 1_000_000_000L);
                     }
@@ -2410,8 +2410,8 @@ public final class BehemothModule implements BotModule {
         if (there > 0 && there - wall > FOLLOW_KNOWN_MS || behemothListed || here > 0 && here - wall < FOLLOW_KNOWN_MS) {
             // its timer is known and far, or ours comes first (live 2026-11-14 on the VPS: off after a train to 3-BL, its
             // behemoth dead 2 min before, while 1-BL's came by the clock)
-            log.info("Поезд ушёл на {}, но там бегемот {} — не лечу за ним", ctx.maps().info(trainLeftTo).name(),
-                    there > 0 ? "через " + clock(there - wall) : "неизвестно когда");
+            log.info("Train left for {}, but there Behemoth {} — not following it", ctx.maps().info(trainLeftTo).name(),
+                    there > 0 ? "in " + clock(there - wall) : "unknown when");
             trainLeftTo = 0;
             return false;
         }
@@ -2420,7 +2420,7 @@ public final class BehemothModule implements BotModule {
         arrivedAt = 0;
         waitMap = 0;
         firstDone = true;
-        status = "Лечу за поездом на " + ctx.maps().info(chosen).name();
+        status = "Flying after the train to " + ctx.maps().info(chosen).name();
         return true;
     }
 
@@ -2485,7 +2485,7 @@ public final class BehemothModule implements BotModule {
             int[] sp = spawnPoint(h.mapId());
             memory.killed(h.mapId(), sp[0], sp[1], wall);
             trainCounted.put(h.mapId(), wall);
-            log.info("{}: поезд ({} врагов) у места появления {} с, бегемота не видно — считаю его убитым, следующий через {}",
+            log.info("{}: train ({} enemies) at the spawn point {} s, Behemoth not seen — counting it as killed, next in {}",
                     ctx.maps().info(h.mapId()).name(), n, (now - trainSince) / 1_000_000_000L, clock(respawn(h.mapId())));
         }
     }
@@ -2513,7 +2513,7 @@ public final class BehemothModule implements BotModule {
         if (n >= TRAIN_MIN) {
             if (!trainWaitTold) {
                 trainWaitTold = true;
-                log.info("{}: поезд ({} врагов) у места появления — бегемот, похоже, скоро здесь: жду дальше",
+                log.info("{}: train ({} enemies) at the spawn point — Behemoth seems to be coming soon: waiting on",
                         ctx.maps().info(h.mapId()).name(), n);
             }
             trainSeenMap = h.mapId();
@@ -2625,7 +2625,7 @@ public final class BehemothModule implements BotModule {
         }
         if (best != current && currentScore < SIDE_SAFE
                 && (bestScore > currentScore + SIDE_BETTER || currentScore < SIDE_CLOSE && bestScore > currentScore + 300)) {
-            log.info("Чужие у точки ожидания ({} от ближайшего) — встаю со свободной стороны {}/{} ({} от них)",
+            log.info("Strangers at the waiting point ({} from the nearest) — taking the free side {}/{} ({} from them)",
                     (int) currentScore, best[0] / 100, best[1] / 100, (int) bestScore);
             side = best;
             return best;
@@ -2688,8 +2688,8 @@ public final class BehemothModule implements BotModule {
             best = waitPoint(map);
         } else if (!java.util.Arrays.equals(best, lastPathLogged)) {
             lastPathLogged = best;
-            log.info("{}: жду в стороне от путей порталов к месту появления — {}/{} ({} от ближайшего пути, место появления"
-                    + " видно напрямую)", info.name(), best[0] / 100, best[1] / 100, (int) fromPaths(map, sp, best));
+            log.info("{}: waiting away from portal paths to the spawn point — {}/{} ({} from the nearest path, spawn point"
+                    + " seen directly)", info.name(), best[0] / 100, best[1] / 100, (int) fromPaths(map, sp, best));
         }
         if (w.zones().isEmpty() && ctx.now() - mapEnteredNanos < 10_000_000_000L) {
             return best; // the map's zones not here yet: looked at again later
@@ -2780,7 +2780,7 @@ public final class BehemothModule implements BotModule {
             }
         }
         if (best != null) {
-            log.info("{}: жду в предпочитаемой зоне конфига — {}/{} ({} от ближайшего пути других игроков)",
+            log.info("{}: waiting in the config's preferred zone — {}/{} ({} from the nearest path of other players)",
                     info.name(), best[0] / 100, best[1] / 100, (int) fromPaths(map, sp, best));
             zonePoints.put(map, best);
         }
@@ -2961,7 +2961,7 @@ public final class BehemothModule implements BotModule {
                     || !listedNow(w, h) && Math.hypot(p[0] - h.x(), p[1] - h.y()) <= SEEN_DYING;
             if (dead) {
                 boolean ours = attacker.targetId() == e.getKey() && attacker.shooting();
-                log.info("Бегемот у {}/{} уничтожен{}", p[0] / 100, p[1] / 100, ours ? "" : " (не нами)");
+                log.info("Behemoth at {}/{} destroyed{}", p[0] / 100, p[1] / 100, ours ? "" : " (not by us)");
                 if (ours) {
                     ctx.stats().killed(attacker.targetName(), attacker.fightSeconds());
                 }
@@ -3042,7 +3042,7 @@ public final class BehemothModule implements BotModule {
 
     private static String clock(long ms) {
         long sec = Math.max(0, ms / 1_000);
-        return sec >= 60 ? sec / 60 + " мин " + sec % 60 + " с" : sec + " с";
+        return sec >= 60 ? sec / 60 + " min " + sec % 60 + " s" : sec + " s";
     }
 
     private static boolean on(JsonNode s, String key, boolean def) {

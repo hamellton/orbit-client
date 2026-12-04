@@ -85,16 +85,16 @@ public final class GameConnection implements AutoCloseable {
     /** The client's texts for {@code LoginResponse.status} ({@code LoginResponseHandler.STATE2TEXT}). */
     static String loginStatus(int status) {
         return switch (status) {
-            case LoginResponse.STATUS_Error -> "ошибка сервера (Error)";
-            case LoginResponse.STATUS_ShuttingDown -> "сервер выключается (ShuttingDown)";
-            case LoginResponse.STATUS_InvalidData -> "неверные данные входа (InvalidData)";
-            case LoginResponse.STATUS_WrongInstanceId -> "не тот инстанс (WrongInstanceId)";
-            case LoginResponse.STATUS_WrongServer -> "не тот игровой сервер (WrongServer)";
-            case LoginResponse.STATUS_InvalidSessionId -> "недействительная сессия (InvalidSessionId)";
-            case LoginResponse.STATUS_ShipIsDestroyed -> "корабль уничтожен (ShipIsDestroyed)";
-            case LoginResponse.STATUS_PlayerIsLoggedOut -> "игрок вышел (PlayerIsLoggedOut)";
-            case LoginResponse.STATUS_IPRestricted -> "лимит входов с IP (IPRestricted)";
-            default -> "код " + status;
+            case LoginResponse.STATUS_Error -> "server error (Error)";
+            case LoginResponse.STATUS_ShuttingDown -> "server is shutting down (ShuttingDown)";
+            case LoginResponse.STATUS_InvalidData -> "invalid login data (InvalidData)";
+            case LoginResponse.STATUS_WrongInstanceId -> "wrong instance (WrongInstanceId)";
+            case LoginResponse.STATUS_WrongServer -> "wrong game server (WrongServer)";
+            case LoginResponse.STATUS_InvalidSessionId -> "invalid session (InvalidSessionId)";
+            case LoginResponse.STATUS_ShipIsDestroyed -> "ship destroyed (ShipIsDestroyed)";
+            case LoginResponse.STATUS_PlayerIsLoggedOut -> "player logged out (PlayerIsLoggedOut)";
+            case LoginResponse.STATUS_IPRestricted -> "login limit per IP (IPRestricted)";
+            default -> "code " + status;
         };
     }
 
@@ -143,7 +143,7 @@ public final class GameConnection implements AutoCloseable {
         closeSocket();
     }
 
-    /** The hand play (docs/PLAN.md «Играть руками»): the connection let go without a logout, no login till released. */
+    /** The hand play (docs/PLAN.md «Play by hand»): the connection let go without a logout, no login till released. */
     private volatile boolean holdAsked;
     private final Object holdLock = new Object();
 
@@ -202,11 +202,11 @@ public final class GameConnection implements AutoCloseable {
             return null;
         }
         return switch (a[1]) {
-            case "KIK" -> "Сервер выкинул из игры (KIK)";
+            case "KIK" -> "The server kicked me out of the game (KIK)";
             case "ERR" -> a.length > 2 && ("3".equals(a[2]) || "41".equals(a[2]))
-                    ? "В аккаунт вошли с другого места (ERR " + a[2] + ")" : null;
+                    ? "Someone logged into the account from elsewhere (ERR " + a[2] + ")" : null;
             case "A" -> a.length > 3 && "STD".equals(a[2]) && !restartOf(message) && !gateNotice(message)
-                    ? "Сервер написал: «" + String.join("|", java.util.Arrays.copyOfRange(a, 3, a.length)) + "»" : null;
+                    ? "The server said: «" + String.join("|", java.util.Arrays.copyOfRange(a, 3, a.length)) + "»" : null;
             default -> null;
         };
     }
@@ -294,7 +294,7 @@ public final class GameConnection implements AutoCloseable {
         long alive = worldAliveNanos;
         if (moveSentNanos > alive && now - alive > settings.stall().toNanos() && now - stallReconnectNanos > STALL_GAP_NANOS) {
             stallReconnectNanos = now;
-            throw new IOException("мир не обновляется " + settings.stall().toSeconds() + " с");
+            throw new IOException("the world is not updating " + settings.stall().toSeconds() + " s");
         }
     }
 
@@ -312,7 +312,7 @@ public final class GameConnection implements AutoCloseable {
             try {
                 Frames.write(o, bytes);
             } catch (IOException e) {
-                log.debug("Отправка не удалась: {}", e.getMessage());
+                log.debug("Sending failed: {}", e.getMessage());
                 closeSocket();
                 return;
             }
@@ -417,7 +417,7 @@ public final class GameConnection implements AutoCloseable {
                     continue;
                 }
                 if (session == null) {
-                    listener.onState(GameListener.State.AUTHENTICATING, "Вход на сайт");
+                    listener.onState(GameListener.State.AUTHENTICATING, "Site login");
                     try {
                         session = source.fresh();
                     } catch (AuthException e) {
@@ -429,9 +429,9 @@ public final class GameConnection implements AutoCloseable {
                                 ? ConnectionSettings.maintenanceWait(maintenance++, java.util.concurrent.ThreadLocalRandom.current())
                                 : max(SITE_RETRY_MIN, settings.backoff(failures++));
                         String why = e.getMessage().replaceFirst("\\.$", "");
-                        log.warn("Вход на сайт не удался: {}. Повтор через {}", why, spoken(wait));
+                        log.warn("Site login failed: {}. Retry in {}", why, spoken(wait));
                         // short, for the window: what and when the next try is
-                        listener.onState(GameListener.State.RECONNECTING, why + " — повтор в "
+                        listener.onState(GameListener.State.RECONNECTING, why + " — retry at "
                                 + java.time.LocalTime.now().plus(wait).withNano(0));
                         sleep(wait);
                         continue;
@@ -445,13 +445,13 @@ public final class GameConnection implements AutoCloseable {
                         continue; // closed by the user
                     }
                     failures = 0;
-                    listener.onState(GameListener.State.CHANGING_SERVER, "Переход на карту " + relogin.mapId());
+                    listener.onState(GameListener.State.CHANGING_SERVER, "Moving to map " + relogin.mapId());
                     try {
                         server = source.serverForMap(session, relogin.mapId());
-                        log.info("Сервер просит перейти на карту {} — подключаюсь к {}", relogin.mapId(), server);
+                        log.info("Server asks to move to map {} — connecting to {}", relogin.mapId(), server);
                     } catch (AuthException e) {
                         // a fresh login reports the server of the current map
-                        log.warn("Не удалось узнать сервер карты {}: {} Выполню вход заново.", relogin.mapId(), e.getMessage());
+                        log.warn("Failed to get the map server {}: {} Will log in again.", relogin.mapId(), e.getMessage());
                         session = null;
                     }
                     sleep(Duration.ofMillis(Math.max(0, relogin.delayMillis())));
@@ -467,9 +467,9 @@ public final class GameConnection implements AutoCloseable {
                     Duration base = kickWaits.get(Math.min(kicks.size() - 1, kickWaits.size() - 1));
                     Duration wait = base.plusMillis(
                             java.util.concurrent.ThreadLocalRandom.current().nextLong(0, base.toMillis() / 4 + 1));
-                    log.warn("{} — вход заново через {} ({}-й KIK за 30 мин)", e.getMessage(), spoken(wait),
+                    log.warn("{} — re-entry in {} ({}th KIK in 30 min)", e.getMessage(), spoken(wait),
                             kicks.size());
-                    listener.onState(GameListener.State.RECONNECTING, e.getMessage() + " — вход в "
+                    listener.onState(GameListener.State.RECONNECTING, e.getMessage() + " — entry to "
                             + java.time.LocalTime.now().plus(wait).withNano(0));
                     session = null;
                     failures = 0;
@@ -479,14 +479,14 @@ public final class GameConnection implements AutoCloseable {
                         break;
                     }
                     if (holdAsked) {
-                        log.info("Игра отдана клиенту — жду, пока его закроют");
-                        listener.onState(GameListener.State.RECONNECTING, "Играешь руками в клиенте");
+                        log.info("Game handed to the client — waiting for it to close");
+                        listener.onState(GameListener.State.RECONNECTING, "Playing by hand in the client");
                         awaitRelease();
                         if (closed.get()) {
                             break;
                         }
                         failures = 0;
-                        log.info("Клиент закрыт — вход заново");
+                        log.info("Client closed — logging in again");
                         session = null;
                         continue;
                     }
@@ -495,8 +495,8 @@ public final class GameConnection implements AutoCloseable {
                         failures = 0;
                         Duration wait = Duration.ofMillis(
                                 java.util.concurrent.ThreadLocalRandom.current().nextLong(2_000, 6_000));
-                        log.info("Плановый перевход: вход заново через {}", spoken(wait));
-                        listener.onState(GameListener.State.RECONNECTING, "Плановый перевход");
+                        log.info("Scheduled relog: logging in again in {}", spoken(wait));
+                        listener.onState(GameListener.State.RECONNECTING, "Scheduled relog");
                         session = null;
                         sleep(wait);
                         continue;
@@ -514,8 +514,8 @@ public final class GameConnection implements AutoCloseable {
                         restartNotice = 0;
                         failures = 0;
                         wait = RESTART_WAIT.plusSeconds(java.util.concurrent.ThreadLocalRandom.current().nextInt(30, 180));
-                        log.warn("Сервер перезапускается. Вход снова через {}", spoken(wait));
-                        listener.onState(GameListener.State.RECONNECTING, "Перезапуск сервера — вход в "
+                        log.warn("Server is restarting. Login again in {}", spoken(wait));
+                        listener.onState(GameListener.State.RECONNECTING, "Server restart — login in "
                                 + java.time.LocalTime.now().plus(wait).withNano(0));
                         sleep(wait);
                         continue;
@@ -523,8 +523,8 @@ public final class GameConnection implements AutoCloseable {
                     // closed right after coming in: the site's session is the likelier fault — a fresh login at once
                     boolean refresh = e instanceof LoginRejected || failures >= settings.refreshAfter()
                             || briefly && !(e instanceof Silence);
-                    String why = e instanceof LoginRejected ? e.getMessage() : "Обрыв связи: " + e.getMessage();
-                    log.warn("{}. Повтор через {} с{}", why, wait.toSeconds(), refresh ? " с новым входом на сайт" : "");
+                    String why = e instanceof LoginRejected ? e.getMessage() : "Connection lost: " + e.getMessage();
+                    log.warn("{}. Retry in {} s{}", why, wait.toSeconds(), refresh ? " s with a new site login" : "");
                     listener.onState(GameListener.State.RECONNECTING, why);
                     if (refresh) {
                         session = null;
@@ -535,7 +535,7 @@ public final class GameConnection implements AutoCloseable {
             }
         } catch (Trouble e) {
             trouble = e.getMessage();
-            log.error("Признак беды: {} — аккаунт останавливаю, без переподключения", e.getMessage());
+            log.error("Trouble sign: {} — stopping the account, no reconnect", e.getMessage());
             listener.onState(GameListener.State.STOPPED, e.getMessage());
             return;
         } catch (ProtocolOutdatedException e) {
@@ -543,7 +543,7 @@ public final class GameConnection implements AutoCloseable {
             listener.onState(GameListener.State.STOPPED, e.getMessage());
             return;
         } catch (AuthException e) {
-            log.error("Вход на сайт не удался: {}", e.getMessage());
+            log.error("Site login failed: {}", e.getMessage());
             listener.onState(GameListener.State.STOPPED, e.getMessage());
             return;
         } catch (InterruptedException e) {
@@ -551,7 +551,7 @@ public final class GameConnection implements AutoCloseable {
         } finally {
             closeSocket();
         }
-        listener.onState(GameListener.State.STOPPED, "Остановлено");
+        listener.onState(GameListener.State.STOPPED, "Stopped");
     }
 
     /**
@@ -559,7 +559,7 @@ public final class GameConnection implements AutoCloseable {
      */
     private Relogin serve(GameSession session, MapServers.Address server) throws IOException, InterruptedException {
         onlineAt = 0;
-        listener.onState(GameListener.State.CONNECTING, "Подключение к " + server);
+        listener.onState(GameListener.State.CONNECTING, "Connecting to " + server);
         currentSession = session;
         if (settings.policyRequest()) {
             requestPolicy(server);
@@ -599,15 +599,15 @@ public final class GameConnection implements AutoCloseable {
                     payload = Frames.read(in);
                 } catch (java.net.SocketTimeoutException e) {
                     if (shipReady) {
-                        throw new Silence("сервер молчит " + settings.silence().toSeconds() + " с");
+                        throw new Silence("the server is silent " + settings.silence().toSeconds() + " s");
                     }
-                    throw new LoginRejected("Сервер не принял вход за " + settings.loginTimeout().toSeconds() + " с");
+                    throw new LoginRejected("The server did not accept the login within " + settings.loginTimeout().toSeconds() + " s");
                 }
                 if (payload == null) {
                     if (!shipReady) {
-                        throw new LoginRejected("Сервер закрыл соединение при входе");
+                        throw new LoginRejected("The server closed the connection during login");
                     }
-                    throw new EOFException("сервер закрыл соединение");
+                    throw new EOFException("the server closed the connection");
                 }
                 if (payload.length == 0) {
                     continue;
@@ -618,7 +618,7 @@ public final class GameConnection implements AutoCloseable {
                         p = PacketCodec.decode(raw);
                     } catch (ProtocolException e) {
                         short id = Downstream.packetId(raw);
-                        log.warn("Пакет {} не разобран: {}", Packets.known(id) ? Packets.name(id) : "?" + id, e.getMessage());
+                        log.warn("Packet {} not parsed: {}", Packets.known(id) ? Packets.name(id) : "?" + id, e.getMessage());
                         continue;
                     }
                     if (!shipReady) {
@@ -638,12 +638,12 @@ public final class GameConnection implements AutoCloseable {
                         dead = true;
                         shipReady = true;
                         s.setSoTimeout(0);
-                        listener.onState(GameListener.State.DEAD, "Корабль уничтожен" + (ks.killerName.isBlank() ? "" : ": " + ks.killerName));
+                        listener.onState(GameListener.State.DEAD, "Ship destroyed" + (ks.killerName.isBlank() ? "" : ": " + ks.killerName));
                     } else if (p instanceof ShipInitializationCommand && dead) {
                         // repaired on this connection: the ship is back, the client re-reports its UI
                         dead = false;
                         s.setSoTimeout((int) settings.silence().toMillis());
-                        listener.onState(GameListener.State.ONLINE, "В игре, корабль восстановлен");
+                        listener.onState(GameListener.State.ONLINE, "In game, ship restored");
                         if (startupThread != null) {
                             startupThread.interrupt();
                         }
@@ -660,19 +660,19 @@ public final class GameConnection implements AutoCloseable {
                         shipReady = true;
                         onlineAt = System.nanoTime();
                         s.setSoTimeout((int) settings.silence().toMillis());
-                        listener.onState(GameListener.State.ONLINE, "В игре");
+                        listener.onState(GameListener.State.ONLINE, "In game");
                     } else if (p instanceof UserSettingsCommand us) {
                         userSettings = us;
                     } else if (p instanceof LoginResponse lr && lr.status == LoginResponse.STATUS_ShipIsDestroyed) {
                         // logged in dead (live 2026-11-11: killed at a portal while logging out): the client keeps
                         // the connection, shows the kill screen and sends the repair on it (only the repair,
                         // keep-alives and closing are allowed then). A reconnect would meet the same answer.
-                        log.info("Корабль уничтожен — жду выбора ремонта на этом соединении");
+                        log.info("Ship destroyed — waiting for a repair choice on this connection");
                         if (keepAlive == null) {
                             keepAlive = Thread.ofVirtual().name("keepalive").start(withLogContext(this::keepAliveLoop));
                         }
                     } else if (p instanceof LoginResponse lr && lr.status != LoginResponse.STATUS_Success) {
-                        throw new LoginRejected("Сервер отказал во входе: " + loginStatus(lr.status));
+                        throw new LoginRejected("The server refused the login: " + loginStatus(lr.status));
                     } else if (p instanceof LoginResponse && startupThread == null) {
                         StartupSequence.Context ctx = new StartupSequence.Context(!connectedBefore, userSettings);
                         connectedBefore = true;
@@ -681,7 +681,7 @@ public final class GameConnection implements AutoCloseable {
                     } else if (p instanceof LegacyModule lm && restartOf(lm.message)) {
                         listener.onPacket(p);
                         if (restartNotice == 0 || System.nanoTime() - restartNotice > RESTART_NOTICE_NS) {
-                            log.warn("Сервер объявил перезапуск — после обрыва подожду {} мин и войду снова",
+                            log.warn("Server announced a restart — after the drop I will wait {} min and log in again",
                                     RESTART_WAIT.toMinutes());
                         }
                         restartNotice = System.nanoTime();
@@ -692,7 +692,7 @@ public final class GameConnection implements AutoCloseable {
                     } else if (p instanceof LegacyModule lm && LOGOUT.equals(lm.message)) {
                         // the logout we asked for: the server ends the session, nothing to reconnect
                         listener.onPacket(p);
-                        listener.onState(GameListener.State.STOPPED, "Выход из игры");
+                        listener.onState(GameListener.State.STOPPED, "Logging out");
                         closed.set(true);
                         return null;
                     } else if (p instanceof LegacyModule lm && CLIENT_SETTING_HS.equals(lm.message)) {
@@ -785,7 +785,7 @@ public final class GameConnection implements AutoCloseable {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (RuntimeException e) {
-            log.warn("Стартовая последовательность прервана: {}", e.toString());
+            log.warn("Startup sequence interrupted: {}", e.toString());
         }
     }
 
@@ -815,7 +815,7 @@ public final class GameConnection implements AutoCloseable {
                 // read the policy XML until the terminating zero byte or EOF
             }
         } catch (IOException e) {
-            log.debug("Запрос policy не удался: {}", e.getMessage());
+            log.debug("Policy request failed: {}", e.getMessage());
         }
     }
 
@@ -835,7 +835,7 @@ public final class GameConnection implements AutoCloseable {
     /** A duration in Russian words, such as 15 s or 4 min 12 s. */
     static String spoken(Duration d) {
         long s = Math.round(d.toMillis() / 1000.0);
-        return s < 60 ? s + " с" : s / 60 + " мин" + (s % 60 == 0 ? "" : " " + s % 60 + " с");
+        return s < 60 ? s + " s" : s / 60 + " min" + (s % 60 == 0 ? "" : " " + s % 60 + " s");
     }
 
     private void sleep(Duration d) throws InterruptedException {

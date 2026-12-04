@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Разведка сайта только чтением (docs/LEVELING.md): магазин, аукцион, ангары аккаунта → local/recon/<дата>-<аккаунт>/.
-# Ничего не покупает и не ставит. Мастер-пароль спрашивается в терминале (или ORBIT_MASTER_PASSWORD).
-#   scripts/site-recon.sh [аккаунт] [страница …]
-# Работает с классами сборки, не трогая установленную программу (её можно не останавливать).
+# Read-only site recon (docs/LEVELING.md): shop, auction, the account's hangars → local/recon/<date>-<account>/.
+# Buys and installs nothing. The master password is asked in the terminal (or ORBIT_MASTER_PASSWORD).
+#   scripts/site-recon.sh [account] [page …]
+# Works with the build's classes without touching the installed program (it need not be stopped).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 unset ELECTRON_RUN_AS_NODE

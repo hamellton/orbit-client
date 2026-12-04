@@ -14,17 +14,17 @@ class StatsTest {
         s.cubesKilled.set(3);
         s.cubeFought(1);
         s.cubeFought(2);
-        s.picked("палладий");
+        s.picked("Palladium");
         Stats base = s.copy();
         s.kills.incrementAndGet();
         s.cubeFought(3);
-        s.picked("палладий");
-        s.picked("бонус-бокс");
+        s.picked("Palladium");
+        s.picked("bonus box");
         Stats d = s.since(base);
         assertEquals(1, d.kills.get());
         assertEquals(0, d.cubesKilled.get());
         assertEquals(1, d.cubesFought());
-        assertEquals(Map.of("палладий", 1, "бонус-бокс", 1), d.pickedSoFar());
+        assertEquals(Map.of("Palladium", 1, "bonus box", 1), d.pickedSoFar());
         assertEquals(11, s.kills.get(), "the bot's own counters go on");
     }
 

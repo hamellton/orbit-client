@@ -432,17 +432,17 @@ public record WorldSnapshot(long nanos, Hero hero, Map<Integer, Ship> ships, Map
 
         /** The task in Russian: collect 3 black boxes, or collect all red boxes. */
         public String task() {
-            String colour = pickRed() ? "красн" : "чёрн";
+            String colour = pickRed() ? "red" : "black";
             if (all()) {
-                return "соберите все " + colour + "ые ящики (" + (pickRed() ? red : black) + ")";
+                return "collect all " + colour + " boxes (" + (pickRed() ? red : black) + ")";
             }
-            return "соберите " + amount + " " + colour + (amount % 10 == 1 && amount % 100 != 11 ? "ый ящик" : "ых ящика")
-                    + " из " + (pickRed() ? red : black);
+            return "collect " + amount + " " + colour + (amount % 10 == 1 && amount % 100 != 11 ? " box" : " boxes")
+                    + " of " + (pickRed() ? red : black);
         }
 
         /** The check line in Russian: the task and the seconds left. */
         public String text(long nowNanos) {
-            return "ПРОВЕРКА: " + task() + (seconds > 0 ? ", осталось " + secondsLeft(nowNanos) + " с" : "");
+            return "CHECK: " + task() + (seconds > 0 ? ", left " + secondsLeft(nowNanos) + " s" : "");
         }
     }
 

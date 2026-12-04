@@ -51,7 +51,7 @@ public final class AuthClient {
         /** Origin of an account server, e.g. {@code int1} → {@code https://int1.darkorbit.com}. */
         String accountOrigin(String server) {
             if (!server.matches("[a-z]+\\d+")) {
-                throw new IllegalArgumentException("код сервера вида int1, de2: " + server);
+                throw new IllegalArgumentException("server code like int1, de2: " + server);
             }
             return String.format(accountOriginFormat, server);
         }
@@ -95,14 +95,14 @@ public final class AuthClient {
                 throw maintenanceError();
             }
             throw new AuthException(AuthException.Reason.UNEXPECTED_PAGE,
-                    "На сайте нет формы входа");
+                    "The site has no login form");
         }
         String action = landing.url().resolve(htmlUnescape(form.group(1))).toString();
         Map<String, String> fields = new LinkedHashMap<>();
         fields.put("username", username);
         fields.put("password", password);
         accepted = null;
-        log.info("Вход на сайт по логину…");
+        log.info("Logging in to the site by login…");
         HttpSession.Response result = request(() -> http.postForm(action, fields, landing.url().toString()));
 
         String host = result.url().getHost();
@@ -112,7 +112,7 @@ public final class AuthClient {
             if (dosid != null) {
                 SecretMask.register(dosid);
                 // the site hands out a dosid to anonymous visitors too; only the game page proves the login
-                log.info("Пароль принят, сервер аккаунта: {}", host);
+                log.info("Password accepted, account server: {}", host);
                 accepted = new Accepted(origin, dosid);
                 return loadGameSession(origin, dosid, true);
             }
@@ -130,7 +130,7 @@ public final class AuthClient {
         useClientUserAgent();
         String origin = endpoints.accountOrigin(server);
         http.setCookie(origin + "/", "dosid", dosid);
-        log.info("Вход по dosid на {}", URI.create(origin).getHost());
+        log.info("Login by dosid on {}", URI.create(origin).getHost());
         return loadGameSession(origin, dosid, false);
     }
 
@@ -150,7 +150,7 @@ public final class AuthClient {
                     + java.time.LocalDateTime.now().withNano(0) + " -->\n" + SecretMask.mask(page.body()));
             return UNEXPECTED_PAGE_FILE;
         } catch (java.io.IOException | RuntimeException e) {
-            log.debug("Страницу не сохранить: {}", e.getMessage());
+            log.debug("Page cannot be saved: {}", e.getMessage());
             return null;
         }
     }
@@ -169,18 +169,18 @@ public final class AuthClient {
             String code = loginError == null ? "" : " (loginError=" + loginError + ")";
             if (rejected && afterPasswordLogin) {
                 throw new AuthException(AuthException.Reason.UNEXPECTED_PAGE,
-                        "Пароль принят, но игра не открылась" + code);
+                        "Password accepted, but the game did not open" + code);
             }
             if (rejected) {
                 throw new AuthException(AuthException.Reason.SESSION_EXPIRED,
-                        "Сессия сайта истекла" + code);
+                        "Site session expired" + code);
             }
             Path kept = keepForDiagnosis(page);
             if (kept != null) {
-                log.warn("Незнакомая страница сайта сохранена в {}", kept);
+                log.warn("Unknown site page saved to {}", kept);
             }
             throw new AuthException(AuthException.Reason.UNEXPECTED_PAGE,
-                    "Сайт не открыл игру");
+                    "Site did not open the game");
         }
         SecretMask.register(vars.get("sessionID"));
         int userId = parseInt(vars, "userID");
@@ -189,7 +189,7 @@ public final class AuthClient {
         String cdn = vars.getOrDefault("cdn", "");
         String basePath = vars.getOrDefault("basePath", "spacemap");
         if (cdn.isEmpty()) {
-            throw new AuthException(AuthException.Reason.UNEXPECTED_PAGE, "Сайт не дал адрес cdn");
+            throw new AuthException(AuthException.Reason.UNEXPECTED_PAGE, "The site gave no cdn address");
         }
         // the client loads maps.php from its dynamicHost, set from the flashvar "host" (the account server,
         // e.g. https://ru1.darkorbit.com); the CDN copy lists the game hosts of another server
@@ -210,7 +210,7 @@ public final class AuthClient {
         }
         GameSession s = new GameSession(origin, dosid, userId, vars.get("sessionID"), instanceId, mapId,
                 addr.host(), addr.port(), vars.getOrDefault("platform", ""), mapsUrl);
-        log.info("Параметры игры получены: карта {}, сервер {}", mapId, addr);
+        log.info("Game parameters received: map {}, server {}", mapId, addr);
         return s;
     }
 
@@ -221,10 +221,10 @@ public final class AuthClient {
     private AuthException mapsMissing(HttpSession.Response maps, MapServers servers, int mapId) {
         Path kept = keepForDiagnosis(maps);
         if (kept != null) {
-            log.warn("Ответ maps.php сохранён в {}", kept);
+            log.warn("maps.php response saved to {}", kept);
         }
-        return new AuthException(AuthException.Reason.UNAVAILABLE, "Сайт не дал сервер карты " + mapId
-                + " (карт: " + servers.size() + ", HTTP " + maps.status() + ")");
+        return new AuthException(AuthException.Reason.UNAVAILABLE, "Site did not give map server " + mapId
+                + " (maps: " + servers.size() + ", HTTP " + maps.status() + ")");
     }
 
     /** Looks up the game server of a map, e.g. after {@code ReloginCommand}. */
@@ -248,7 +248,7 @@ public final class AuthClient {
 
     private static AuthException maintenanceError() {
         return new AuthException(AuthException.Reason.MAINTENANCE,
-                "Техработы на серверах игры");
+                "Maintenance on the game servers");
     }
 
     private AuthException classifyLoginFailure(HttpSession.Response result) {
@@ -256,31 +256,31 @@ public final class AuthClient {
             return maintenanceError();
         }
         String where = result.url().getHost() + result.url().getPath();
-        log.info("Ответ сайта на вход: {} (HTTP {})", where, result.status());
+        log.info("Site login response: {} (HTTP {})", where, result.status());
         Matcher form = LOGIN_FORM.matcher(result.body());
         if (form.find()) {
             String formBody = form.group(2);
             if (formBody.contains("data-sitekey") || formBody.contains("h-captcha")) {
                 return new AuthException(AuthException.Reason.CAPTCHA_REQUIRED,
-                        "Капча на сайте: укажите dosid из браузера");
+                        "Captcha on the site: enter the dosid from the browser");
             }
             return new AuthException(AuthException.Reason.INVALID_CREDENTIALS,
-                    "Неверный логин или пароль");
+                    "Wrong login or password");
         }
         if (result.status() >= 500) {
             return new AuthException(AuthException.Reason.UNAVAILABLE,
-                    "Сайт недоступен (HTTP " + result.status() + ")");
+                    "Site unavailable (HTTP " + result.status() + ")");
         }
         String lower = result.body().toLowerCase();
         if (lower.contains("banned") || lower.contains("gesperrt") || lower.contains("заблокирован")) {
-            return new AuthException(AuthException.Reason.ACCOUNT_BLOCKED, "Аккаунт заблокирован");
+            return new AuthException(AuthException.Reason.ACCOUNT_BLOCKED, "Account banned");
         }
         // live 2026-11-15 on gb2 through a new proxy: the site sent the login to tac.bpsecure.com — kept, to see what
         // it asks for
         Path kept = keepForDiagnosis(result);
         return new AuthException(AuthException.Reason.UNEXPECTED_PAGE,
-                "Вход не удался: странный ответ сайта (HTTP " + result.status() + ", " + where + ")"
-                        + (kept != null ? " — страница в " + kept : ""));
+                "Login failed: odd site answer (HTTP " + result.status() + ", " + where + ")"
+                        + (kept != null ? " — page at " + kept : ""));
     }
 
     /** The site serves the Flash game page only to the official client's user agent. */
@@ -290,7 +290,7 @@ public final class AuthClient {
                 Matcher m = CLIENT_VERSION.matcher(http.get(endpoints.clientUpdatesUrl()).body());
                 clientVersion = m.find() ? m.group(1).trim() : FALLBACK_CLIENT_VERSION;
             } catch (IOException | RuntimeException e) {
-                log.warn("Не удалось узнать версию клиента ({}), использую {}", e.getMessage(), FALLBACK_CLIENT_VERSION);
+                log.warn("Failed to get the client version ({}), using {}", e.getMessage(), FALLBACK_CLIENT_VERSION);
                 clientVersion = FALLBACK_CLIENT_VERSION;
             }
         }
@@ -306,7 +306,7 @@ public final class AuthClient {
     public record Instance(String server, int gameId, String url, boolean hasPilot) {
         @Override
         public String toString() {
-            return server + (hasPilot ? "" : " (нет пилота)"); // the url is a login link: never printed
+            return server + (hasPilot ? "" : " (no pilot)"); // the url is a login link: never printed
         }
     }
 
@@ -328,11 +328,11 @@ public final class AuthClient {
         try {
             com.fasterxml.jackson.databind.JsonNode n = INSTANCES_JSON.readTree(r.body());
             if (!"OK".equals(n.path("result").asText())) {
-                throw new AuthException(AuthException.Reason.UNEXPECTED_PAGE, "Сайт не дал список серверов");
+                throw new AuthException(AuthException.Reason.UNEXPECTED_PAGE, "The site gave no server list");
             }
             html = n.path("code").asText();
         } catch (IOException e) {
-            throw new AuthException(AuthException.Reason.UNEXPECTED_PAGE, "Список серверов не прочитан: " + e.getMessage(), e);
+            throw new AuthException(AuthException.Reason.UNEXPECTED_PAGE, "Server list not read: " + e.getMessage(), e);
         }
         return parseInstances(html);
     }
@@ -377,18 +377,18 @@ public final class AuthClient {
     public GameSession switchTo(GameSession from, String server) throws AuthException {
         Instance target = instances(from.host()).stream().filter(i -> i.server().equals(server)).findFirst()
                 .orElseThrow(() -> new AuthException(AuthException.Reason.UNEXPECTED_PAGE,
-                        "У аккаунта нет сервера " + server));
+                        "The account has no server " + server));
         if (!target.hasPilot()) {
-            throw new AuthException(AuthException.Reason.INVALID_CREDENTIALS, "Нет пилота на " + server + ": создайте его в браузере");
+            throw new AuthException(AuthException.Reason.INVALID_CREDENTIALS, "No pilot on " + server + ": create one in the browser");
         }
         String origin = endpoints.accountOrigin(server);
         request(() -> http.get(target.url(), from.host() + "/indexInternal.es?action=internalStart"));
         String dosid = http.cookie(origin + "/", "dosid");
         if (dosid == null) {
-            throw new AuthException(AuthException.Reason.UNEXPECTED_PAGE, "Сайт не открыл сервер " + server);
+            throw new AuthException(AuthException.Reason.UNEXPECTED_PAGE, "The site did not open server " + server);
         }
         SecretMask.register(dosid);
-        log.info("Перешёл на сервер {}", server);
+        log.info("Moved to server {}", server);
         return loadGameSession(origin, dosid, false);
     }
 
@@ -402,12 +402,12 @@ public final class AuthClient {
             // the site's own trouble (live 2026-11-11: nginx «503 Service Temporarily Unavailable» on the game page):
             // try again soon, it is not a failed session
             if (r.status() >= 500 && !maintenance(r)) {
-                throw new AuthException(AuthException.Reason.UNAVAILABLE, "Сайт временно недоступен (HTTP " + r.status() + ")");
+                throw new AuthException(AuthException.Reason.UNAVAILABLE, "Site temporarily unavailable (HTTP " + r.status() + ")");
             }
             return r;
         } catch (IOException e) {
             throw new AuthException(AuthException.Reason.UNAVAILABLE,
-                    "Нет связи с сайтом: " + e.getMessage(), e);
+                    "No connection to the site: " + e.getMessage(), e);
         }
     }
 
@@ -415,7 +415,7 @@ public final class AuthClient {
         try {
             return Integer.parseInt(vars.getOrDefault(key, "").trim());
         } catch (NumberFormatException e) {
-            throw new AuthException(AuthException.Reason.UNEXPECTED_PAGE, "Параметр " + key + " не число");
+            throw new AuthException(AuthException.Reason.UNEXPECTED_PAGE, "Parameter " + key + " is not a number");
         }
     }
 

@@ -24,8 +24,8 @@ class MaintenanceWaitTest {
 
     @Test
     void waitsAreSpokenForPeople() {
-        assertEquals("15 с", GameConnection.spoken(Duration.ofSeconds(15)));
-        assertEquals("1 мин", GameConnection.spoken(Duration.ofSeconds(60)));
-        assertEquals("4 мин 12 с", GameConnection.spoken(Duration.ofSeconds(252)));
+        assertEquals("15 s", GameConnection.spoken(Duration.ofSeconds(15)));
+        assertEquals("1 min", GameConnection.spoken(Duration.ofSeconds(60)));
+        assertEquals("4 min 12 s", GameConnection.spoken(Duration.ofSeconds(252)));
     }
 }

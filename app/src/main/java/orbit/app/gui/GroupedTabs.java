@@ -11,14 +11,14 @@ import javax.swing.JTabbedPane;
 
 /**
  * The accounts' tabs by groups (docs/PLAN.md «Менеджер: группы»), the same in the account manager and in the bot's window:
- * after the window's own leading tabs — «Все» (every account), a tab per group with accounts («Starters · 5»: their maps,
+ * after the window's own leading tabs — «All» (every account), a tab per group with accounts («Starters · 5»: their maps,
  * a click opens the account), then the accounts with a tab of their own: pinned, without a group, or opened from a card.
  * A tab is titled «account · server», its tooltip tells the pilot, group, config, goal or what it does, and the state.
  */
 final class GroupedTabs {
 
     final JTabbedPane pane;
-    /** The window's own tabs before the accounts' (the manager: «Аккаунты»). */
+    /** The window's own tabs before the accounts' (the manager: «Accounts»). */
     final int lead;
     final ManagerGroups groups;
     /** The × also on accounts without a group (the manager: it stops them, as before). */
@@ -75,17 +75,17 @@ final class GroupedTabs {
             sb.append(" · ").append(escape(t.feed().server()));
         }
         String g = groups.group(name);
-        sb.append(orbit.app.I18n.t("<br>Группа: ")).append(g == null ? "—" : escape(g));
+        sb.append(orbit.app.I18n.t("<br>Group: ")).append(g == null ? "—" : escape(g));
         String config = t.config() != null ? t.config().get() : null;
-        sb.append(orbit.app.I18n.t("<br>Конфиг: ")).append(config == null ? "—" : escape(config));
+        sb.append(orbit.app.I18n.t("<br>Config: ")).append(config == null ? "—" : escape(config));
         String goal = orbit.app.LevelGoals.of(name);
         if (goal == null && t.feed().runner() != null) {
             goal = orbit.world.I18n.phrase(t.feed().runner().status());
         }
         if (goal != null && !goal.isBlank()) {
-            sb.append(orbit.app.I18n.t("<br>Сейчас: ")).append(escape(goal));
+            sb.append(orbit.app.I18n.t("<br>Now: ")).append(escape(goal));
         }
-        sb.append(orbit.app.I18n.t("<br>Состояние: ")).append(escape(AccountStatus.of(t.feed()).label));
+        sb.append(orbit.app.I18n.t("<br>State: ")).append(escape(AccountStatus.of(t.feed()).label));
         return sb.append("</html>").toString();
     }
 
@@ -205,7 +205,7 @@ final class GroupedTabs {
             return;
         }
         List<MainWindow.Tab> all = List.copyOf(tabs);
-        pane.addTab(orbit.app.I18n.t("Все"), AccountStatus.dot(() -> together(all)),
+        pane.addTab(orbit.app.I18n.t("All"), AccountStatus.dot(() -> together(all)),
                 MainWindow.overview(all, i -> openAccount(nameOf(all.get(i)))));
         for (String g : groups.groups()) {
             List<MainWindow.Tab> in = tabs.stream().filter(t -> g.equals(groups.group(nameOf(t)))).toList();
@@ -214,11 +214,11 @@ final class GroupedTabs {
                 if (groupActions != null) {
                     view.putClientProperty("JTabbedPane.tabClosable", true);
                     view.putClientProperty("JTabbedPane.tabCloseToolTipText",
-                            orbit.app.I18n.t("Закрыть вкладку группы (аккаунты в игре — выйти у портала или базы, или закрыть сразу)"));
+                            orbit.app.I18n.t("Close the group tab (accounts in game — log out at a portal or base, or close at once)"));
                 }
                 groupTabs.put(view, g);
                 pane.addTab(g + " · " + in.size(), AccountStatus.dot(() -> together(in)), view);
-                pane.setToolTipTextAt(pane.getTabCount() - 1, orbit.app.I18n.t("Группа «") + g + "»: " + String.join(", ",
+                pane.setToolTipTextAt(pane.getTabCount() - 1, orbit.app.I18n.t("Group «") + g + "»: " + String.join(", ",
                         in.stream().map(GroupedTabs::nameOf).toList()));
             }
         }
@@ -229,7 +229,7 @@ final class GroupedTabs {
                 boolean grouped = groups.group(n) != null;
                 v.putClientProperty("JTabbedPane.tabClosable", grouped || closableUngrouped);
                 v.putClientProperty("JTabbedPane.tabCloseToolTipText", grouped
-                        ? orbit.app.I18n.t("Скрыть вкладку (аккаунт работает дальше, он на вкладке группы)") : orbit.app.I18n.t("Закрыть (аккаунт остановится)"));
+                        ? orbit.app.I18n.t("Hide tab (the account keeps running, it is on the group tab)") : orbit.app.I18n.t("Close (the account will stop)"));
                 pane.addTab(title(t), AccountStatus.dot(() -> statusOf(t)), v);
                 pane.setToolTipTextAt(pane.getTabCount() - 1, tooltip(t, groups));
             }
@@ -243,18 +243,18 @@ final class GroupedTabs {
         }
     }
 
-    /** «Запустить группу» / «Остановить группу» for a group's tab (none without {@link #groupActions}). */
+    /** «Start group» / «Stop group» for a group's tab (none without {@link #groupActions}). */
     private javax.swing.JComponent groupButtons(String g) {
         if (groupActions == null) {
             return null;
         }
         javax.swing.JPanel p = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 6, 0));
         p.setOpaque(false);
-        javax.swing.JButton start = new javax.swing.JButton(orbit.app.I18n.t("Запустить группу"));
-        start.setToolTipText(orbit.app.I18n.t("Остановленные аккаунты группы «") + g + orbit.app.I18n.t("», входы с паузой 15–45 с"));
+        javax.swing.JButton start = new javax.swing.JButton(orbit.app.I18n.t("Start group"));
+        start.setToolTipText(orbit.app.I18n.t("Stopped accounts of group «") + g + orbit.app.I18n.t("», logins 15–45 s apart"));
         start.addActionListener(e -> groupActions.accept(g, true));
-        javax.swing.JButton stop = new javax.swing.JButton(orbit.app.I18n.t("Остановить группу"));
-        stop.setToolTipText(orbit.app.I18n.t("Запущенные аккаунты группы «") + g + orbit.app.I18n.t("»: выйти у портала или базы, или закрыть сразу"));
+        javax.swing.JButton stop = new javax.swing.JButton(orbit.app.I18n.t("Stop group"));
+        stop.setToolTipText(orbit.app.I18n.t("Running accounts of group «") + g + orbit.app.I18n.t("»: log out at a portal or base, or close right away"));
         stop.addActionListener(e -> groupActions.accept(g, false));
         p.add(start);
         p.add(stop);

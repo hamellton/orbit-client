@@ -39,7 +39,7 @@ public final class Hangars {
     public static final class Expired extends IOException {
 
         Expired() {
-            super("сайт прислал страницу вместо списка (вход на сайт устарел)");
+            super("the site sent a page instead of the list (site login expired)");
         }
     }
 
@@ -52,7 +52,7 @@ public final class Hangars {
         private final String siteMessage;
 
         Refused(String siteMessage) {
-            super("сайт не сменил корабль: " + siteMessage);
+            super("the site did not change the ship: " + siteMessage);
             this.siteMessage = siteMessage;
         }
 
@@ -112,7 +112,7 @@ public final class Hangars {
         keep(r);
         String body = r.body() == null ? "" : r.body().strip();
         if (r.status() != 200) {
-            throw new IOException("сайт ответил HTTP " + r.status());
+            throw new IOException("the site replied HTTP " + r.status());
         }
         if (body.startsWith("<")) {
             throw new Expired();
@@ -121,10 +121,10 @@ public final class Hangars {
         try {
             root = decode(body);
         } catch (IOException | RuntimeException e) {
-            throw new IOException("ответ сайта не читается (" + body.length() + " символов)");
+            throw new IOException("the site's answer is unreadable (" + body.length() + " characters)");
         }
         if (root.path("isError").asInt(1) != 0) {
-            throw new IOException("сайт вернул ошибку (isError " + root.path("isError").asText("?") + ")");
+            throw new IOException("the site returned an error (isError " + root.path("isError").asText("?") + ")");
         }
         return root;
     }
@@ -199,7 +199,7 @@ public final class Hangars {
             if (message != null) {
                 throw new Refused(orbit.secrets.SecretMask.mask(message));
             }
-            throw new IOException("сайт не сменил корабль: "
+            throw new IOException("the site did not change the ship: "
                     + orbit.secrets.SecretMask.mask(answer.substring(0, Math.min(200, answer.length()))));
         }
     }
@@ -337,7 +337,7 @@ public final class Hangars {
         JsonNode root = call("move", "{\"action\":\"move\",\"params\":{\"hi\":" + hangarId + "},\"from\":" + from
                 + ",\"to\":" + to + "}");
         if (root.path("data").path("ret").asInt(0) != 1) {
-            throw new IOException("сайт не переложил предмет: " + root.path("data").toString()
+            throw new IOException("the site did not move the item: " + root.path("data").toString()
                     .substring(0, Math.min(200, root.path("data").toString().length())));
         }
     }
@@ -358,7 +358,7 @@ public final class Hangars {
         JsonNode root = call("move", "{\"action\":\"move\",\"params\":{\"hi\":" + hangarId + "},\"from\":" + from
                 + ",\"to\":" + to + "}");
         if (root.path("data").path("ret").asInt(0) != 1) {
-            throw new IOException("сайт не переложил предмет в дрона: " + root.path("data").toString()
+            throw new IOException("the site did not move the item into the drone: " + root.path("data").toString()
                     .substring(0, Math.min(200, root.path("data").toString().length())));
         }
     }
@@ -372,7 +372,7 @@ public final class Hangars {
         JsonNode root = call("setFavourite", "{\"params\":{\"hi\":" + activeHangar + ",\"hangarId\":" + hangarId
                 + ",\"activate\":" + on + "}}");
         if (root.path("isError").asInt(0) != 0) {
-            throw new IOException("сайт не отметил избранным: " + root.toString().substring(0, Math.min(200, root.toString().length())));
+            throw new IOException("the site did not mark it as favorite: " + root.toString().substring(0, Math.min(200, root.toString().length())));
         }
     }
 
@@ -385,7 +385,7 @@ public final class Hangars {
         JsonNode root = call("sellDrone", "{\"action\":\"sellDrone\",\"params\":{\"hi\":" + hangarId + "},\"itemId\":\""
                 + droneId + "\",\"quantity\":1}");
         if (root.path("isError").asInt(0) != 0) {
-            throw new IOException("сайт не продал дрона: " + root.toString().substring(0, Math.min(200, root.toString().length())));
+            throw new IOException("the site did not sell the drone: " + root.toString().substring(0, Math.min(200, root.toString().length())));
         }
     }
 
@@ -397,7 +397,7 @@ public final class Hangars {
         HttpSession.Response r = http.postForm(origin + PATH, form, origin + Shop.START_PAGE);
         String body = r.body() == null ? "" : r.body().strip();
         if (r.status() != 200) {
-            throw new IOException("сайт ответил HTTP " + r.status());
+            throw new IOException("the site replied HTTP " + r.status());
         }
         if (body.startsWith("<")) {
             throw new Expired();
@@ -406,10 +406,10 @@ public final class Hangars {
         try {
             root = decode(body);
         } catch (IOException | RuntimeException e) {
-            throw new IOException("ответ сайта не читается (" + body.length() + " символов)");
+            throw new IOException("the site's answer is unreadable (" + body.length() + " characters)");
         }
         if (root.path("isError").asInt(1) != 0) {
-            throw new IOException("сайт вернул ошибку: " + orbit.secrets.SecretMask.mask(root.toString()
+            throw new IOException("the site returned an error: " + orbit.secrets.SecretMask.mask(root.toString()
                     .substring(0, Math.min(200, root.toString().length()))));
         }
         return root;

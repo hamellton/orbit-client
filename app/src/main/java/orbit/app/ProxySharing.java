@@ -64,15 +64,15 @@ public final class ProxySharing {
 
     /** For the account list: type, address, country and which accounts share the proxy or IP. */
     public static String describe(ProxySpec p, IpHistory.Seen seen, Links links) {
-        StringBuilder s = new StringBuilder(p.direct() ? I18n.t("напрямую — IP этого компьютера") : p.describe());
+        StringBuilder s = new StringBuilder(p.direct() ? I18n.t("direct — this computer's IP") : p.describe());
         if (!p.direct() && seen != null && seen.country() != null) {
             s.append(" · ").append(seen.country());
         }
         if (links != null && !links.sameProxy().isEmpty()) {
-            s.append(p.direct() ? I18n.t(" · один IP с ") : I18n.t(" · тот же прокси, что у ")).append(names(links.sameProxy()));
+            s.append(p.direct() ? I18n.t(" · same IP as ") : I18n.t(" · same proxy as ")).append(names(links.sameProxy()));
         }
         if (links != null && !links.sameIp().isEmpty()) {
-            s.append(I18n.t(" · тот же IP, что у ")).append(names(links.sameIp()));
+            s.append(I18n.t(" · same IP as ")).append(names(links.sameIp()));
         }
         return s.toString();
     }

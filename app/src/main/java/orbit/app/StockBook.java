@@ -61,10 +61,10 @@ public final class StockBook {
             }
             String name = SessionSummary.clientName(id);
             if (before == null) {
-                log.info("Склад: {} — {}", name, SessionSummary.number(now));
+                log.info("Storage: {} — {}", name, SessionSummary.number(now));
             } else {
                 double d = now - before.amount();
-                log.info("Склад: {} {} → {} ({}{})", name, SessionSummary.number(before.amount()),
+                log.info("Storage: {} {} → {} ({}{})", name, SessionSummary.number(before.amount()),
                         SessionSummary.number(now), d > 0 ? "+" : "−", SessionSummary.number(Math.abs(d)));
             }
             stock.put(id, new Stock(now, nowMillis));

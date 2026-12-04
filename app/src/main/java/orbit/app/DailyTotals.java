@@ -132,22 +132,22 @@ public final class DailyTotals {
     public List<String> lines() {
         HourlyReport.Totals t = today();
         List<String> out = new ArrayList<>();
-        out.add("Уридий: " + SessionSummary.num(t.uridium()) + "   кредиты: " + SessionSummary.num(t.credits()));
-        out.add("Опыт: " + SessionSummary.num(t.experience()) + "   честь: " + SessionSummary.num(t.honor()));
+        out.add("Uridium: " + SessionSummary.num(t.uridium()) + "   credits: " + SessionSummary.num(t.credits()));
+        out.add("Experience: " + SessionSummary.num(t.experience()) + "   honor: " + SessionSummary.num(t.honor()));
         String spent = HourlyReport.spent(t.spentUridium(), t.spentCredits());
         if (spent != null) {
-            out.add("Потрачено: " + spent);
+            out.add("Spent: " + spent);
         }
-        out.add("Убито NPC " + t.kills() + (t.cubes() > 0 ? ", кубов " + t.cubes() : "")
-                + "   ремонтов " + t.repairs() + "   смертей " + t.deaths());
+        out.add("NPCs killed " + t.kills() + (t.cubes() > 0 ? ", Cubikons " + t.cubes() : "")
+                + "   repairs " + t.repairs() + "   deaths " + t.deaths());
         if (!t.picked().isEmpty()) {
             List<String> parts = new ArrayList<>();
             t.picked().forEach((n, v) -> parts.add(n + " " + v));
-            out.add("Подобрано: " + String.join(", ", parts));
+            out.add("Picked up: " + String.join(", ", parts));
         }
         t.items().forEach((id, v) -> {
             String res = SessionSummary.resource(id);
-            out.add((res != null ? "В трюме " + res : SessionSummary.itemName(id)) + ": " + SessionSummary.num(v));
+            out.add((res != null ? "In the cargo hold " + res : SessionSummary.itemName(id)) + ": " + SessionSummary.num(v));
         });
         return out;
     }

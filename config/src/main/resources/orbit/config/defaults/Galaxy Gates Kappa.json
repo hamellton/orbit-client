@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Врата κ Kappa: радиус 560 всем NPC, бить всех, портал выхода; UCB-100, запасные MCB-50; спины только за бесплатную энергию; жизни держать ≥ 3 за уридий",
+  "description": "[Default] κ Kappa gate: radius 560 for all NPCs, attack everyone, exit portal; UCB-100, spare MCB-50; spins only for free energy; keep ≥ 3 lives for uridium",
   "module": "GALAXY_GATE",
   "general": {
     "workingMap": 308,

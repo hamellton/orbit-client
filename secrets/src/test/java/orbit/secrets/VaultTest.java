@@ -59,7 +59,7 @@ class VaultTest {
         v.put("main", new Account("pilot", "secret-pass", "int1", null, null));
         v.save();
         VaultException e = assertThrows(VaultException.class, () -> Vault.open(file, "wrong".toCharArray()));
-        assertTrue(e.getMessage().contains("мастер-пароль"), e.getMessage());
+        assertTrue(e.getMessage().contains("master password"), e.getMessage());
     }
 
     @Test

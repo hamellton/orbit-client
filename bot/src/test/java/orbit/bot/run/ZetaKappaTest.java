@@ -135,9 +135,9 @@ class ZetaKappaTest {
         GateModule m = new GateModule(sim.ctx);
         GateModuleTest.run(sim, m, 3_000);
         assertNotEquals(900, m.fightTarget(), "held below 10 %: not shot");
-        assertTrue(m.status().contains("хромин-фарм"), m.status());
+        assertTrue(m.status().contains("chromin farm"), m.status());
         GateModuleTest.run(sim, m, 20_000);
-        assertTrue(m.status().contains("жду гибели"), m.status());
+        assertTrue(m.status().contains("waiting for death"), m.status());
         WorldSnapshot.Hero h = sim.world.snapshot(sim.now).hero();
         assertTrue(Math.hypot(h.x() - 12_000, h.y() - 6_000) <= 900, "by the Devourer: " + h.x() + "/" + h.y());
         assertEquals(orbit.protocol.gen.PetGearTypeModule.PETGEARTYPE_PASSIVE, m.petGear());
@@ -163,7 +163,7 @@ class ZetaKappaTest {
         hp(last, 900, 5);
         GateModule n = new GateModule(last.ctx);
         GateModuleTest.run(last, n, 15_000);
-        assertFalse(n.status().contains("жду гибели"), "the last life is never spent: " + n.status());
+        assertFalse(n.status().contains("waiting for death"), "the last life is never spent: " + n.status());
     }
 
     static void fx(Sim sim, String phase, int id) {

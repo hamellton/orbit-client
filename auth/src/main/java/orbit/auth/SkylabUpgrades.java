@@ -57,7 +57,7 @@ public final class SkylabUpgrades {
         }
         Page p = parse(r.body());
         if (p.levels().isEmpty()) {
-            throw new IOException("Skylab: на странице нет модулей");
+            throw new IOException("Skylab: no modules on the page");
         }
         return p;
     }
@@ -68,7 +68,7 @@ public final class SkylabUpgrades {
                 + "&reloadToken=" + token;
         HttpSession.Response r = http.get(url, origin + PAGE);
         if (r.status() != 200) {
-            throw new IOException("Skylab: апгрейд — HTTP " + r.status());
+            throw new IOException("Skylab: upgrade — HTTP " + r.status());
         }
         return parse(r.body());
     }

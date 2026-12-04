@@ -79,7 +79,7 @@ final class ZetaChromin {
         return suiciding;
     }
 
-    /** The farmer's word for the status: «бой», «подбираю ящик», «жду гибели». */
+    /** The farmer's word for the status: «fight», «collecting a box», «waiting for death». */
     String state() {
         return state;
     }
@@ -100,7 +100,7 @@ final class ZetaChromin {
                 .min(Comparator.comparingDouble(sh -> sh.distanceTo(h.x(), h.y()))).orElse(null);
         if (suiciding) {
             if (ms(now - suicideAt) > SUICIDE_MAX_MS) {
-                stop("за " + SUICIDE_MAX_MS / 60_000 + " мин корабль не уничтожен");
+                stop("within " + SUICIDE_MAX_MS / 60_000 + " min the ship was not destroyed");
                 return false;
             }
             WorldSnapshot.Ship near = devourer != null ? devourer : w.ships().values().stream().filter(WorldSnapshot.Ship::npc)
@@ -113,18 +113,18 @@ final class ZetaChromin {
             } else {
                 ctx.nav().stop();
             }
-            state = "жду гибели";
+            state = "waiting for death";
             return true;
         }
         if (target != null || devourer == null) {
             heldSince = 0;
-            state = "бой";
+            state = "fight";
             return false;
         }
         // the Devourer held, nothing else to shoot: its boxes, then the ship given up
         if (boxes.tick(h.x(), h.y(), boxRadius)) {
             heldSince = 0;
-            state = "подбираю ящик";
+            state = "collecting a box";
             return true;
         }
         if (heldSince == 0) {
@@ -132,20 +132,20 @@ final class ZetaChromin {
         }
         WorldSnapshot.Gate st = w.gates().gate(GateCatalog.byKey("zeta").builderId());
         if (st != null && st.lives() >= 0 && st.lives() < 2) {
-            stop("жизней " + st.lives() + " — последнюю не трачу");
+            stop("lives " + st.lives() + " — not spending the last one");
             return false;
         }
         if (ms(now - heldSince) < waitMs(s)) {
             ceaseFire(h, attacker);
             ctx.nav().stop();
-            state = "Devourer держу, жду ящики";
+            state = "holding Devourer, waiting for boxes";
             return true;
         }
         double chromin = w.gates().chromin().current();
         if (chrominAtDeath >= 0 && chromin <= chrominAtDeath) {
             noGain++;
             if (noGain >= NO_GAIN_MAX) {
-                stop(NO_GAIN_MAX + " раза подряд без хромина");
+                stop(NO_GAIN_MAX + " times in a row without chromin");
                 return false;
             }
         } else {
@@ -156,10 +156,10 @@ final class ZetaChromin {
         suicideAt = now;
         deaths++;
         ceaseFire(h, attacker);
-        log.info("Хромин-фарм: Devourer держу на {}%, ящиков нет — жду гибели у него (хромин {} из {}, жизней {})",
+        log.info("Chromin farm: holding Devourer at {}%, no boxes — waiting to die at it (chromin {} of {}, lives {})",
                 Math.round(devourer.health().hpPercent() * 100), (long) chromin, (long) w.gates().chromin().max(),
                 st != null ? st.lives() : -1);
-        state = "жду гибели";
+        state = "waiting for death";
         return true;
     }
 
@@ -173,7 +173,7 @@ final class ZetaChromin {
 
     private void stop(String why) {
         if (!off) {
-            log.warn("Хромин-фарм: {} — дальше врата как обычно (Devourer добиваю)", why);
+            log.warn("Chromin farm: {} — then gates as usual (finishing Devourer)", why);
         }
         off = true;
         suiciding = false;

@@ -109,11 +109,11 @@ public record LevelPlan(int version, long reserveCredits, long reserveUridium, L
     public static LevelPlan bundled() {
         try (InputStream in = LevelPlan.class.getResourceAsStream(RESOURCE)) {
             if (in == null) {
-                throw new IllegalStateException("нет плана прокачки " + RESOURCE);
+                throw new IllegalStateException("no leveling plan " + RESOURCE);
             }
             return read(orbit.config.Json.MAPPER.readTree(in));
         } catch (IOException e) {
-            throw new IllegalStateException("план прокачки не читается: " + e.getMessage(), e);
+            throw new IllegalStateException("the leveling plan cannot be read: " + e.getMessage(), e);
         }
     }
 

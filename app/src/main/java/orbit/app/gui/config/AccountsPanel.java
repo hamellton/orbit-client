@@ -32,7 +32,7 @@ import orbit.config.Schedule;
  */
 final class AccountsPanel {
 
-    static final String BREAK = orbit.app.I18n.t("перерыв");
+    static final String BREAK = orbit.app.I18n.t("break");
 
     private final Path file;
     private final Supplier<List<String>> configs;
@@ -40,9 +40,9 @@ final class AccountsPanel {
     private final DefaultListModel<String> names = new DefaultListModel<>();
     private final JList<String> list = new JList<>(names);
     private final JComboBox<String> config = new JComboBox<>();
-    private final JCheckBox scheduleOn = new JCheckBox(orbit.app.I18n.t("Работать по расписанию"));
+    private final JCheckBox scheduleOn = new JCheckBox(orbit.app.I18n.t("Run on schedule"));
     private final JSpinner jitter = Form.number(0, 60, 1);
-    private final DefaultTableModel entries = new DefaultTableModel(new Object[] {orbit.app.I18n.t("Дни"), orbit.app.I18n.t("С"), orbit.app.I18n.t("По"), orbit.app.I18n.t("Конфиг")}, 0);
+    private final DefaultTableModel entries = new DefaultTableModel(new Object[] {orbit.app.I18n.t("Days"), orbit.app.I18n.t("From"), orbit.app.I18n.t("To"), orbit.app.I18n.t("Config")}, 0);
     private final JTable table = new JTable(entries);
     private final JLabel now = new JLabel(" ");
     private final JComponent view;
@@ -59,9 +59,9 @@ final class AccountsPanel {
         });
         table.setRowHeight(table.getRowHeight() + 4);
 
-        JButton add = new JButton(orbit.app.I18n.t("Добавить"));
+        JButton add = new JButton(orbit.app.I18n.t("Add"));
         add.addActionListener(e -> {
-            String n = JOptionPane.showInputDialog(list, orbit.app.I18n.t("Имя аккаунта (как в vault list):"));
+            String n = JOptionPane.showInputDialog(list, orbit.app.I18n.t("Account name (as in vault list):"));
             if (n != null && !n.isBlank() && !names.contains(n.strip())) {
                 keep();
                 settings = settings.with(n.strip(), new AccountSettings.Entry(null, null));
@@ -69,11 +69,11 @@ final class AccountsPanel {
                 list.setSelectedValue(n.strip(), true);
             }
         });
-        JButton remove = new JButton(orbit.app.I18n.t("Убрать"));
+        JButton remove = new JButton(orbit.app.I18n.t("Remove"));
         remove.addActionListener(e -> {
             String n = list.getSelectedValue();
-            if (n != null && JOptionPane.showConfirmDialog(list, orbit.app.I18n.t("Убрать настройки «") + n + "»?\n"
-                    + orbit.app.I18n.t("Логин и пароль останутся."), orbit.app.I18n.t("Аккаунты"), JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
+            if (n != null && JOptionPane.showConfirmDialog(list, orbit.app.I18n.t("Remove settings «") + n + "»?\n"
+                    + orbit.app.I18n.t("Login and password will stay."), orbit.app.I18n.t("Accounts"), JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
                 settings = settings.with(n, null);
                 current = null;
                 names.removeElement(n);
@@ -83,28 +83,28 @@ final class AccountsPanel {
         left.add(new JScrollPane(list), BorderLayout.CENTER);
         left.add(Form.bar(add, remove), BorderLayout.SOUTH);
 
-        JButton addRow = new JButton(orbit.app.I18n.t("Добавить окно"));
-        addRow.addActionListener(e -> entries.addRow(new Object[] {orbit.app.I18n.t("все"), "08:00", "12:00", firstConfig()}));
-        JButton removeRow = new JButton(orbit.app.I18n.t("Удалить окно"));
+        JButton addRow = new JButton(orbit.app.I18n.t("Add window"));
+        addRow.addActionListener(e -> entries.addRow(new Object[] {orbit.app.I18n.t("all"), "08:00", "12:00", firstConfig()}));
+        JButton removeRow = new JButton(orbit.app.I18n.t("Delete window"));
         removeRow.addActionListener(e -> {
             int r = table.getSelectedRow();
             if (r >= 0) {
                 entries.removeRow(r);
             }
         });
-        JButton save = new JButton(orbit.app.I18n.t("Сохранить аккаунты"));
+        JButton save = new JButton(orbit.app.I18n.t("Save accounts"));
         save.addActionListener(e -> save());
         JScrollPane scroll = new JScrollPane(table);
         scroll.setPreferredSize(new java.awt.Dimension(520, 220));
         scroll.setMinimumSize(new java.awt.Dimension(240, 120));
         JComponent right = new Form()
-                .section(orbit.app.I18n.t("Конфиг аккаунта"))
-                .row(orbit.app.I18n.t("Конфиг"), config)
-                .section(orbit.app.I18n.t("Расписание"))
+                .section(orbit.app.I18n.t("Account config"))
+                .row(orbit.app.I18n.t("Config"), config)
+                .section(orbit.app.I18n.t("Schedule"))
                 .row("", scheduleOn)
-                .row(orbit.app.I18n.t("Разброс ±, мин"), jitter)
-                .note(orbit.app.I18n.t("Действует первое подходящее окно; «перерыв» и вне окон — не в игре."))
-                .note(orbit.app.I18n.t("Дни: «все», «Пн-Пт», «Сб, Вс». Через полночь можно: 22:00–02:00."))
+                .row(orbit.app.I18n.t("Spread ±, min"), jitter)
+                .note(orbit.app.I18n.t("The first matching window applies; «break» and outside windows = out of game."))
+                .note(orbit.app.I18n.t("Days: «all», «Mon-Fri», «Sat, Sun». Across midnight works: 22:00–02:00."))
                 .wide(Form.inline(addRow, removeRow), false)
                 .wide(scroll, true)
                 .row("", now)
@@ -125,7 +125,7 @@ final class AccountsPanel {
             settings = AccountSettings.load(file);
         } catch (IOException e) {
             settings = new AccountSettings(null);
-            JOptionPane.showMessageDialog(null, orbit.app.I18n.t("Не прочитать ") + file + ": " + orbit.app.I18n.phrase(e.getMessage()));
+            JOptionPane.showMessageDialog(null, orbit.app.I18n.t("Cannot read ") + file + ": " + orbit.app.I18n.phrase(e.getMessage()));
         }
         names.clear();
         settings.accounts().keySet().forEach(names::addElement);
@@ -194,7 +194,7 @@ final class AccountsPanel {
                     .withSchedule(new Schedule(scheduleOn.isSelected(), list, Form.intOf(jitter))));
             return true;
         } catch (RuntimeException e) {
-            JOptionPane.showMessageDialog(view, orbit.app.I18n.t("Расписание «") + current + "»: " + orbit.app.I18n.phrase(e.getMessage()), orbit.app.I18n.t("Аккаунты"),
+            JOptionPane.showMessageDialog(view, orbit.app.I18n.t("Schedule «") + current + "»: " + orbit.app.I18n.phrase(e.getMessage()), orbit.app.I18n.t("Accounts"),
                     JOptionPane.WARNING_MESSAGE);
             return false;
         }
@@ -209,7 +209,7 @@ final class AccountsPanel {
         try {
             java.time.LocalTime.parse(t);
         } catch (java.time.DateTimeException e) {
-            throw new IllegalArgumentException(orbit.app.I18n.t("время «") + v + orbit.app.I18n.t("» — нужно ЧЧ:ММ"));
+            throw new IllegalArgumentException(orbit.app.I18n.t("time «") + v + orbit.app.I18n.t("» — must be HH:MM"));
         }
         return t;
     }
@@ -220,8 +220,8 @@ final class AccountsPanel {
             return;
         }
         Schedule.Decision d = settings.account(current).decide(LocalDateTime.now(), current.hashCode());
-        String until = d.until() == null ? "" : orbit.app.I18n.t(" до ") + d.until().toLocalDate() + " " + d.until().toLocalTime().withNano(0);
-        now.setText(d.online() ? orbit.app.I18n.t("Сейчас: ") + d.config() + until : orbit.app.I18n.t("Сейчас: не в игре") + until);
+        String until = d.until() == null ? "" : orbit.app.I18n.t(" until ") + d.until().toLocalDate() + " " + d.until().toLocalTime().withNano(0);
+        now.setText(d.online() ? orbit.app.I18n.t("Now: ") + d.config() + until : orbit.app.I18n.t("Now: not in game") + until);
     }
 
     boolean save() {
@@ -233,7 +233,7 @@ final class AccountsPanel {
             showNow();
             return true;
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(view, orbit.app.I18n.t("Не сохранить ") + file + ": " + orbit.app.I18n.phrase(e.getMessage()));
+            JOptionPane.showMessageDialog(view, orbit.app.I18n.t("Cannot save ") + file + ": " + orbit.app.I18n.phrase(e.getMessage()));
             return false;
         }
     }

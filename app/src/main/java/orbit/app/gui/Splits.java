@@ -79,7 +79,7 @@ final class Splits {
         }
         Component divider = ui.getDivider();
         if (divider instanceof JComponent d) {
-            d.setToolTipText(orbit.app.I18n.t("Потяните, чтобы изменить размер · двойной щелчок — свернуть или вернуть ") + what);
+            d.setToolTipText(orbit.app.I18n.t("Drag to resize · double-click — collapse or restore ") + what);
         }
         divider.setCursor(Cursor.getPredefinedCursor(split.getOrientation() == JSplitPane.VERTICAL_SPLIT
                 ? Cursor.N_RESIZE_CURSOR : Cursor.E_RESIZE_CURSOR));
@@ -92,7 +92,7 @@ final class Splits {
             }
         });
         // the place of the last run, once the split has its size; a folded part stays folded (live 2026-11-27: the log
-        // folded on «Все», an account opened and closed, the overview made anew — the log was back: the saved place was
+        // folded on «All», an account opened and closed, the overview made anew — the log was back: the saved place was
         // the old maximum, a pixel past the new one, and the first layout wrote its own place over it)
         int saved = PREFS.getInt(key, -1);
         boolean folded = PREFS.getBoolean(key + ".folded", false);
@@ -147,8 +147,8 @@ final class Splits {
     }
 
     /**
-     * The bar over the folding part: «▾ Журнал … Свернуть» when open; folded — «▴ Журнал», the newest line, the problems
-     * shown, «Развернуть». Its timer runs only while it is on screen (no leak with a tab closed).
+     * The bar over the folding part: «▾ Journal … Collapse» when open; folded — «▴ Journal», the newest line, the problems
+     * shown, «Expand». Its timer runs only while it is on screen (no leak with a tab closed).
      */
     static final class Bar extends JPanel {
 
@@ -229,8 +229,8 @@ final class Splits {
         void folded(boolean f) {
             folded = f;
             title.setText((f ? "▴ " : "▾ ") + Character.toUpperCase(what.charAt(0)) + what.substring(1));
-            action.setText(f ? orbit.app.I18n.t("Развернуть") : orbit.app.I18n.t("Свернуть"));
-            setToolTipText(f ? orbit.app.I18n.t("Щёлкните, чтобы развернуть ") + what : orbit.app.I18n.t("Щёлкните, чтобы свернуть ") + what);
+            action.setText(f ? orbit.app.I18n.t("Expand") : orbit.app.I18n.t("Collapse"));
+            setToolTipText(f ? orbit.app.I18n.t("Click to expand ") + what : orbit.app.I18n.t("Click to collapse ") + what);
             update();
         }
 

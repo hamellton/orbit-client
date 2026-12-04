@@ -11,7 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The downloadable client's own login reward («Награда клиента», window {@code miniclient_reward}): the server sends
+ * The downloadable client's own login reward («Client reward», window {@code miniclient_reward}): the server sends
  * {@code MiniClientRewardInfoCommand{isClaimable, daysClaimed, rewardList}} on login; the window's button sends
  * {@code MiniClientRewardClaimRequest} (no fields) and the server answers {@code MiniClientRewardDayInfoCommand{daysClaimed+1,
  * isClaimable=false}} (the user's own claim, st2 2026-11-26). The bot claims like that button, as {@link DeluxeCalendar}.
@@ -54,7 +54,7 @@ public final class MiniClientReward {
         claimable = can;
         if (waiting && !can) {
             waiting = false;
-            log.info("Награда клиента: забрана — день {}{}", daysClaimed, reward(daysClaimed - 1));
+            log.info("Client reward: claimed — day {}{}", daysClaimed, reward(daysClaimed - 1));
         }
     }
 
@@ -87,11 +87,11 @@ public final class MiniClientReward {
             return;
         }
         if (++tries == MAX_TRIES) {
-            log.warn("Награда клиента: сервер не подтвердил — последняя попытка на сегодня");
+            log.warn("Client reward: server did not confirm — last attempt for today");
         }
         sentAt = nowMs;
         waiting = true;
         send.accept(new MiniClientRewardClaimRequest());
-        log.info("Награда клиента: забираю награду дня {}{}", day + 1, reward(day));
+        log.info("Client reward: claiming the day reward {}{}", day + 1, reward(day));
     }
 }

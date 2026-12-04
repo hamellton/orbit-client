@@ -38,13 +38,13 @@ public final class SnifferMain {
                 case "--direct" -> direct = args[++i];
                 case "--out" -> out = Path.of(args[++i]);
                 default -> {
-                    System.err.println("Неизвестный параметр: " + args[i]);
+                    System.err.println("Unknown parameter: " + args[i]);
                     System.exit(2);
                 }
             }
         }
         if (direct != null && direct.lastIndexOf(':') <= 0) {
-            System.err.println("Формат --direct: IP:порты, например 170.33.12.50:6001-6007");
+            System.err.println("Format of --direct: IP:ports, e.g. 170.33.12.50:6001-6007");
             System.exit(2);
         }
         start(port, direct, out).join();
@@ -57,7 +57,7 @@ public final class SnifferMain {
      * @return the thread serving SOCKS5 connections
      */
     public static Thread start(int port, String direct, Path out) throws IOException {
-        log.info("Протокол: сборка клиента {}, {} пакетов", ProtocolVersion.BUILD, ProtocolVersion.PACKET_COUNT);
+        log.info("Protocol: client build {}, {} packets", ProtocolVersion.BUILD, ProtocolVersion.PACKET_COUNT);
         if (direct != null) {
             int colon = direct.lastIndexOf(':');
             new DirectForwarder(direct.substring(0, colon),
@@ -68,7 +68,7 @@ public final class SnifferMain {
             try {
                 socks.serve();
             } catch (IOException e) {
-                log.error("SOCKS5-сервер остановлен: {}", e.getMessage());
+                log.error("SOCKS5 server stopped: {}", e.getMessage());
             }
         });
     }

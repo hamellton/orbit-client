@@ -423,7 +423,7 @@ public final class LowModule implements BotModule {
             return false;
         }
         if (suiciding) {
-            status = "LoW: выхожу — жду гибели у NPC";
+            status = "LoW: leaving — waiting to die by NPC";
             return true;
         }
         repairedHere = true;
@@ -433,10 +433,10 @@ public final class LowModule implements BotModule {
             attacker.target(t);
             attacker.repairCircle(ctx.config().get().safety().repairMode());
             attacker.tick(true);
-            status = "LoW: ремонт — кружу вокруг " + t.name() + " на 2000";
+            status = "LoW: repair — circling around " + t.name() + " at 2000";
         } else {
             ctx.nav().stop();
-            status = "LoW: ремонт на месте";
+            status = "LoW: repair on the spot";
         }
         return true;
     }
@@ -515,12 +515,12 @@ public final class LowModule implements BotModule {
         WorldSnapshot w = ctx.world().get();
         WorldSnapshot.Hero h = w.hero();
         if (w.jumpingTo() != 0) {
-            status = "Прыжок";
+            status = "Jump";
             return;
         }
         crewWord(w);
         if (leader().isEmpty()) {
-            show(crewHelper() ? "LoW: жду, пока лидер войдёт в игру" : "LoW: в настройках не указан лидер группы");
+            show(crewHelper() ? "LoW: waiting for the leader to log in" : "LoW: the group leader is not set in the settings");
             ctx.nav().tick();
             return;
         }
@@ -567,10 +567,10 @@ public final class LowModule implements BotModule {
             String why = c.take(account(), a);
             if (why == null) {
                 takeTold.remove(a);
-                log.info("LoW: запускаю помощника «{}»", a);
+                log.info("LoW: starting helper «{}»", a);
             } else if (!why.equals(takeTold.get(a))) {
                 takeTold.put(a, why);
-                log.warn("LoW: помощника «{}» не взять — {}", a, why);
+                log.warn("LoW: helper «{}» cannot be taken — {}", a, why);
             }
         }
     }
@@ -586,7 +586,7 @@ public final class LowModule implements BotModule {
         Role role = role(w);
         LowBoard b = board();
         if (rest != null) {
-            show("LoW: выхожу из игры до следующего захода");
+            show("LoW: logging out until the next run");
             ctx.nav().tick();
             return;
         }
@@ -605,16 +605,16 @@ public final class LowModule implements BotModule {
                 return;
             }
             sittingOut = true;
-            log.info("LoW: врата идут без меня — жду следующего захода на базе");
+            log.info("LoW: the gates run without me — waiting for the next run at the base");
         }
         if (sittingOut && b.phase() == LowBoard.Phase.GATHER) {
             sittingOut = false; // the leader gathers anew
         }
         if (sittingOut) {
             group.tick();
-            b.helper(h.name(), "ждёт на базе");
+            b.helper(h.name(), "waiting at the base");
             ctx.nav().tick();
-            show("LoW: врата идут без меня — жду следующего захода на базе");
+            show("LoW: the gates run without me — waiting for the next run at the base");
             return;
         }
         if (active && w.group().exists() && gateLeftByDeath) {
@@ -623,15 +623,15 @@ public final class LowModule implements BotModule {
                 reenterSince = now;
             }
             if (viaCpu()) {
-                cpuInto(w, "LoW: возвращаюсь во врата после гибели");
+                cpuInto(w, "LoW: returning to the gate after death");
                 return;
             }
             if (h.mapId() != portalMap(w)) {
-                show("LoW: погиб во вратах — лечу обратно на x-3");
+                show("LoW: died in the gates — flying back to x-3");
                 ctx.nav().tick();
                 return;
             }
-            goPortal(w, now, "LoW: возвращаюсь во врата после гибели");
+            goPortal(w, now, "LoW: returning to the gate after death");
             return;
         }
         if (b.phase() == LowBoard.Phase.STARTED && !active) {
@@ -640,10 +640,10 @@ public final class LowModule implements BotModule {
         }
         if (!b.gathering() && !(b.phase() == LowBoard.Phase.STARTED && wall() - b.startedAt() < LATE_JUMP_MS)) {
             group.tick(); // invitations still answered: the leader may be a step ahead of the board
-            b.helper(h.name(), "жду лидера");
+            b.helper(h.name(), "waiting for the leader");
             ctx.nav().tick();
-            show(b.phase() == LowBoard.Phase.IDLE ? "LoW: жду лидера (" + leader() + " не собирает группу)"
-                    : "LoW: жду, пока лидер пройдёт врата");
+            show(b.phase() == LowBoard.Phase.IDLE ? "LoW: waiting for the leader (" + leader() + " is not gathering a group)"
+                    : "LoW: waiting for the leader to complete the gates");
             return;
         }
         if (viaCpu()) {
@@ -652,25 +652,25 @@ public final class LowModule implements BotModule {
             boolean leaderIn = lead != null && lead.mapId() == GateCatalog.LOW_MAP;
             if (w.group().exists() && (leaderIn || b.phase() == LowBoard.Phase.ENTERING
                     || b.phase() == LowBoard.Phase.STARTED && wall() - b.startedAt() < LATE_JUMP_MS)) {
-                b.helper(h.name(), "прыгаю CPU");
-                cpuInto(w, "LoW: лидер вошёл — прыгаю за ним");
+                b.helper(h.name(), "jumping by CPU");
+                cpuInto(w, "LoW: the leader entered — jumping after him");
                 return;
             }
-            b.helper(h.name(), w.group().exists() ? "в группе, жду прыжка лидера" : "жду приглашения");
+            b.helper(h.name(), w.group().exists() ? "in the group, waiting for the leader's jump" : "waiting for an invite");
             standForJump(w);
-            show(w.group().exists() ? "LoW: в группе, жду прыжка лидера (войду прыжком CPU)"
-                    : "LoW: жду приглашения в группу");
+            show(w.group().exists() ? "LoW: in the group, waiting for the leader’s jump (will enter by CPU jump)"
+                    : "LoW: waiting for a group invite");
             return;
         }
         if (h.mapId() != portalMap(w)) {
-            show("LoW: лечу на x-3 к порталу");
+            show("LoW: flying to x-3 to the portal");
             ctx.nav().tick();
             return;
         }
         group.tick();
         WorldSnapshot.Portal p = portal(w);
         if (p == null) {
-            show("LoW: портала (тип 34) на " + ctx.maps().info(h.mapId()).name() + " не видно");
+            show("LoW: portal (type 34) on " + ctx.maps().info(h.mapId()).name() + " not visible");
             ctx.nav().tick();
             return;
         }
@@ -679,15 +679,15 @@ public final class LowModule implements BotModule {
         boolean follow = leaderIn || b.phase() == LowBoard.Phase.ENTERING
                 || b.phase() == LowBoard.Phase.STARTED && wall() - b.startedAt() < LATE_JUMP_MS;
         if (follow && w.group().exists()) {
-            b.helper(h.name(), "прыгаю");
+            b.helper(h.name(), "jumping");
             if (jumpInto(w, p, now)) {
-                show("LoW: лидер вошёл — прыгаю за ним");
+                show("LoW: the leader entered — jumping after him");
             }
             return;
         }
-        b.helper(h.name(), w.group().exists() ? "у портала, в группе" : "у портала, жду приглашения");
+        b.helper(h.name(), w.group().exists() ? "at the portal, in the group" : "at the portal, waiting for an invite");
         waitAt(w, p.x(), p.y());
-        show(w.group().exists() ? "LoW: у портала, жду прыжка лидера" : "LoW: у портала, жду приглашения в группу");
+        show(w.group().exists() ? "LoW: at the portal, waiting for the leader’s jump" : "LoW: at the portal, waiting for a group invite");
     }
 
     private void leaderOutside(WorldSnapshot w, LowBoard b, long now) {
@@ -700,15 +700,15 @@ public final class LowModule implements BotModule {
                 reenterSince = now;
             }
             if (viaCpu()) {
-                cpuInto(w, "LoW: возвращаюсь во врата после гибели (" + onMap(w) + " в группе ещё там)");
+                cpuInto(w, "LoW: going back into the gate after death (" + onMap(w) + " in the group still there)");
                 return;
             }
             if (h.mapId() != portalMap(w)) {
-                show("LoW: погиб во вратах — лечу обратно на x-3");
+                show("LoW: died in the gates — flying back to x-3");
                 ctx.nav().tick();
                 return;
             }
-            goPortal(w, now, "LoW: возвращаюсь во врата после гибели (" + onMap(w) + " в группе ещё там)");
+            goPortal(w, now, "LoW: going back into the gate after death (" + onMap(w) + " in the group still there)");
             return;
         }
         reenterSince = 0;
@@ -719,14 +719,14 @@ public final class LowModule implements BotModule {
         }
         boolean cpu = viaCpu();
         if (!cpu && h.mapId() != portalMap(w)) {
-            show("LoW: лечу на x-3 собирать группу");
+            show("LoW: flying to x-3 to gather the group");
             ctx.nav().tick();
             return;
         }
         group.tick();
         WorldSnapshot.Portal p = cpu ? null : portal(w);
         if (!cpu && p == null) {
-            show("LoW: портала (тип 34) на " + ctx.maps().info(h.mapId()).name() + " не видно");
+            show("LoW: portal (type 34) on " + ctx.maps().info(h.mapId()).name() + " not visible");
             ctx.nav().tick();
             return;
         }
@@ -756,17 +756,17 @@ public final class LowModule implements BotModule {
         boolean ready = g.exists() && size >= minGroup && (all || timeout);
         if (ready) {
             if (b.phase() != LowBoard.Phase.ENTERING) {
-                log.info("LoW: группа собрана ({} в группе, {} из {} {}{}) — прыгаю первым", size, present,
-                        wanted.size(), cpu ? "готовы, вход прыжком CPU" : "у портала",
-                        timeout && !all ? ", ждать дольше не стал" : "");
+                log.info("LoW: group gathered ({} in group, {} of {} {}{}) — jumping first", size, present,
+                        wanted.size(), cpu ? "ready, entering by CPU jump" : "at portal",
+                        timeout && !all ? ", did not wait longer" : "");
                 b.set(LowBoard.Phase.ENTERING, wall());
             }
             if (cpu) {
-                cpuInto(w, "LoW: прыгаю во врата первым (группа " + size + ")");
+                cpuInto(w, "LoW: jumping into the gates first (group " + size + ")");
                 return;
             }
             if (jumpInto(w, p, now)) {
-                show("LoW: прыгаю во врата первым (группа " + size + ")");
+                show("LoW: jumping into the gates first (group " + size + ")");
             }
             return;
         }
@@ -778,13 +778,13 @@ public final class LowModule implements BotModule {
         if (now - waitTold > INVITE_LOG_MS * 1_000_000) {
             waitTold = now;
             if (g.exists() && size < minGroup) {
-                log.info("LoW: в группе {} — во врата пускают от {}; жду остальных ({} из {} приглашены)", size, minGroup,
+                log.info("LoW: in the group {} — gates allow entry from {}; waiting for the rest ({} of {} invited)", size, minGroup,
                         inGroup, wanted.size());
             }
         }
-        show(cpu ? "LoW: собираю группу (вход прыжком CPU) — в группе " + (g.exists() ? size : 1) + ", приглашены "
-                + inGroup + " из " + wanted.size()
-                : "LoW: собираю группу у портала — в группе " + (g.exists() ? size : 1) + ", у портала " + present + " из "
+        show(cpu ? "LoW: gathering the group (entry by CPU jump) — in the group " + (g.exists() ? size : 1) + ", invited "
+                + inGroup + " of " + wanted.size()
+                : "LoW: gathering the group at the portal — in the group " + (g.exists() ? size : 1) + ", at the portal " + present + " of "
                 + wanted.size());
     }
 
@@ -811,7 +811,7 @@ public final class LowModule implements BotModule {
             return false;
         }
         if (reenterSince != 0 && ms(now - reenterSince) > REENTER_MS) {
-            log.info("LoW: за {} мин вернуться во врата не вышло — собираю группу заново", REENTER_MS / 60_000);
+            log.info("LoW: in {} min failed to return to the gates — gathering the group again", REENTER_MS / 60_000);
             return false;
         }
         return onMap(w) > 0;
@@ -820,7 +820,7 @@ public final class LowModule implements BotModule {
     private void goPortal(WorldSnapshot w, long now, String what) {
         WorldSnapshot.Portal p = portal(w);
         if (p == null) {
-            show(what + " — портала не видно");
+            show(what + " — portal not visible");
             ctx.nav().tick();
             return;
         }
@@ -871,7 +871,7 @@ public final class LowModule implements BotModule {
         boolean queued = low.queueNanos() > 0 && low.queueNanos() > pressedAt && ms(now - low.queueNanos()) < QUEUE_MS;
         if (queued) {
             // the server has us in the queue for an instance: no pressing again, it beams us in when found
-            status = "LoW: в очереди во врата" + (low.queuePosition() > 0 ? ", место " + low.queuePosition() : "");
+            status = "LoW: in the queue for the gates" + (low.queuePosition() > 0 ? ", place " + low.queuePosition() : "");
             if (!ctx.nav().idle()) {
                 ctx.nav().stop();
             }
@@ -886,7 +886,7 @@ public final class LowModule implements BotModule {
                 ctx.actions().jump();
                 pressedAt = now;
                 pressAt = 0;
-                log.info("LoW: прыжок в портал (тип {}) на {}/{}", p.designId(), p.x() / 100, p.y() / 100);
+                log.info("LoW: jump into the portal (type {}) to {}/{}", p.designId(), p.x() / 100, p.y() / 100);
             }
         }
         if (dist > 100 && (ctx.nav().idle() || ctx.nav().destination().x() != p.x() || ctx.nav().destination().y() != p.y())) {
@@ -905,14 +905,14 @@ public final class LowModule implements BotModule {
     private void cpuInto(WorldSnapshot w, String what) {
         if (!jumper.running() && !CpuJumper.placeForJump(w, ctx.maps())) {
             if (standForJump(w)) {
-                show(what + " — лечу к порталу для прыжка CPU");
+                show(what + " — flying to the portal for the CPU jump");
                 return;
             }
         }
         int budget = (int) Math.max(0, num(settings(), "jumpUridiumPerDay", 0));
         CpuJumper.Result r = jumper.tick(GateCatalog.LOW_MAP, budget);
         if (r == CpuJumper.Result.FAILED) {
-            show("LoW: прыжок CPU не вышел (" + jumper.failure() + ") — лечу к порталу на x-3");
+            show("LoW: CPU jump failed (" + jumper.failure() + ") — flying to the portal on x-3");
             ctx.nav().tick();
             return;
         }
@@ -920,7 +920,7 @@ public final class LowModule implements BotModule {
             ctx.nav().stop();
         }
         ctx.nav().tick();
-        show(what + " — прыжок CPU");
+        show(what + " — CPU jump");
     }
 
     /**
@@ -950,11 +950,11 @@ public final class LowModule implements BotModule {
 
     private void askRest(LowBoard b) {
         long max = (long) (num(settings(), "restMinutes", 60) * 60_000);
-        String why = "LoW: врата идут без меня — жду следующего захода";
+        String why = "LoW: the gate runs without me — waiting for the next run";
         rest = new Rest(why, () -> b.phase() == LowBoard.Phase.GATHER || b.phase() == LowBoard.Phase.IDLE
                 && wall() - b.phaseAt() > 60_000, max);
-        b.helper(ctx.world().get().hero().name(), "вышел до следующего захода");
-        log.info("{} (не дольше {} мин)", why, max / 60_000);
+        b.helper(ctx.world().get().hero().name(), "left until the next run");
+        log.info("{} (no longer than {} min)", why, max / 60_000);
     }
 
     // ---- in the gate ----
@@ -979,7 +979,7 @@ public final class LowModule implements BotModule {
             falconSeen = false;
             deathsAtEntry = ctx.stats().deaths.get();
             attacker.setAbilityPlan(null);
-            log.info("LoW: во вратах ({}), роль {}", role == Role.LEADER ? "лидер" : role == Role.MEMBER ? "участник" : "помощник",
+            log.info("LoW: in the gates ({}), role {}", role == Role.LEADER ? "leader" : role == Role.MEMBER ? "member" : "helper",
                     mode().name().toLowerCase(Locale.ROOT));
             if (role == Role.LEADER && b.phase() != LowBoard.Phase.STARTED) {
                 b.set(LowBoard.Phase.ENTERING, wall()); // back after a death: the gate stays «started»
@@ -996,21 +996,21 @@ public final class LowModule implements BotModule {
         if (role == Role.LEADER && started && !startedTold) {
             startedTold = true;
             b.set(LowBoard.Phase.STARTED, wall());
-            log.info("LoW: врата запущены ({})", online ? "сервер: brought online" : "все участники внутри");
+            log.info("LoW: gates started ({})", online ? "server: brought online" : "all members inside");
         }
         if (completed) {
             if (!completedTold) {
                 completedTold = true;
                 runs++;
                 double got = w.rewards().uridium() - uridiumAtEntry;
-                log.info("LoW: врата пройдены за {} мин (проход {}, +{} уридия)", ms(now - enteredAt) / 60_000, runs,
+                log.info("LoW: gates completed in {} min (run {}, +{} uridium)", ms(now - enteredAt) / 60_000, runs,
                         Math.round(got));
                 if (role == Role.LEADER) {
                     b.runDone(wall());
                 }
             }
             boxes.tick();
-            status = "LoW: пройдены — жду переноса на x-1";
+            status = "LoW: completed — waiting for transfer to x-1";
             return;
         }
         if (role == Role.HELPER && started && ms(now - startSeenAt) > START_GRACE_MS) {
@@ -1045,9 +1045,9 @@ public final class LowModule implements BotModule {
         WorldSnapshot.Hero h = w.hero();
         if (mode() == Mode.SOLO && w.group().exists() && !leftGroup) {
             leftGroup = true;
-            log.info("LoW: врата запущены — выхожу из группы, лидер проходит один");
+            log.info("LoW: gates started — leaving the group, the leader goes alone");
             ctx.actions().leaveGroup();
-            b.helper(h.name(), "вышел из группы");
+            b.helper(h.name(), "left the group");
             return;
         }
         String how = settings().path("helpersExit").asText("radiation").toLowerCase(Locale.ROOT);
@@ -1060,8 +1060,8 @@ public final class LowModule implements BotModule {
             attacker.clear();
             attacker.setAbilityPlan(null);
             ctx.actions().stopAttack();
-            log.info("LoW: ухожу из врат — стоп огонь, жду гибели в радиации или у NPC (выхода из врат нет, возрождение на базе)");
-            b.helper(h.name(), "покидаю врата");
+            log.info("LoW: leaving the gates — cease fire, waiting to die in radiation or at an NPC (no way out of the gates, revive at base)");
+            b.helper(h.name(), "leaving gates");
         }
         // Kentachi (2025–2026): «let the 2 alt accounts die in the radiation zone so they don't steal any alien rewards»
         double[] rad = "npc".equals(how) ? null : radiationPoint(w);
@@ -1089,7 +1089,7 @@ public final class LowModule implements BotModule {
                 }
                 ctx.nav().tick();
             }
-            status = "LoW: выхожу — жду гибели в радиации";
+            status = "LoW: leaving — waiting to die in radiation";
             return;
         }
         WorldSnapshot.Ship near = w.ships().values().stream().filter(WorldSnapshot.Ship::npc)
@@ -1104,7 +1104,7 @@ public final class LowModule implements BotModule {
             ctx.nav().stop();
         }
         ctx.nav().tick();
-        status = "LoW: выхожу — жду гибели у NPC";
+        status = "LoW: leaving — waiting to die by NPC";
     }
 
     /** This near the radiation point the ship is clicked straight in. */
@@ -1147,7 +1147,7 @@ public final class LowModule implements BotModule {
         }
         radiationTarget = best;
         if (best != null) {
-            log.info("LoW: ближайшая радиация у {}/{} (в {})", (int) best[0] / 100, (int) best[1] / 100, (int) bestD);
+            log.info("LoW: nearest radiation at {}/{} (in {})", (int) best[0] / 100, (int) best[1] / 100, (int) bestD);
         }
         return best;
     }
@@ -1166,7 +1166,7 @@ public final class LowModule implements BotModule {
         attacker.gateStyle(CENTRE);
         WorldSnapshot.Ship t = pick(c, w, started);
         if (t == null && attacker.targetId() != 0 && attacker.tick(true)) {
-            status = "LoW: бой";
+            status = "LoW: fight";
             return;
         }
         if (t != null && World.RELAY_NAME.equals(t.name()) && !relayAllowed(w, t, now)) {
@@ -1180,15 +1180,15 @@ public final class LowModule implements BotModule {
             if (boxes.busy() || !boxNearTarget(w, t, tr)) {
                 if (boxes.tickNearInFight(h.x(), h.y(), FIGHT_BOX_RADIUS)) {
                     attacker.tick(false);
-                    status = "LoW: бой, подбираю " + boxes.currentName();
+                    status = "LoW: fight, collecting " + boxes.currentName();
                     return;
                 }
             }
             mines(w, t, now);
             precision(w, t, now);
             attacker.tick(true);
-            status = World.RELAY_NAME.equals(t.name()) ? "LoW: заряжаю реле " + relayNumber(t.id())
-                    : "LoW: бой — " + t.name() + (falcon ? vagrantsNote(w) : "") + relaysNote(low);
+            status = World.RELAY_NAME.equals(t.name()) ? "LoW: charging relay " + relayNumber(t.id())
+                    : "LoW: fight — " + t.name() + (falcon ? vagrantsNote(w) : "") + relaysNote(low);
             return;
         }
         if (falconSeen && !falconPresent(w)) {
@@ -1199,14 +1199,14 @@ public final class LowModule implements BotModule {
                     ctx.nav().moveTo(falconX, falconY, false);
                 }
                 ctx.nav().tick();
-                status = "LoW: Century Falcon не видно — лечу туда, где он был" + vagrantsNote(w);
+                status = "LoW: Century Falcon not visible — flying to where it was" + vagrantsNote(w);
                 return;
             }
             falconSeen = false; // there and nothing: forget it, the usual fight again
         }
         double radius = num(settings(), "boxRadius", 1_500);
         if (boxes.tick(h.x(), h.y(), radius)) {
-            status = "LoW: подбираю " + boxes.currentName();
+            status = "LoW: collecting " + boxes.currentName();
             return;
         }
         ctx.ship().want(c.general().run());
@@ -1216,21 +1216,21 @@ public final class LowModule implements BotModule {
         ctx.nav().tick();
         boolean relays = w.ships().values().stream().anyMatch(s -> World.RELAY_NAME.equals(s.name()));
         if (!started && relays && on(settings(), "waitForAll", true)) {
-            status = "LoW: жду, пока все войдут (" + inGateCount(w) + " из " + groupSize(w) + "), реле не трогаю";
+            status = "LoW: waiting until everyone enters (" + inGateCount(w) + " of " + groupSize(w) + "), not touching the relays";
         } else {
-            status = "LoW: жду волну" + relaysNote(low);
+            status = "LoW: waiting for the wave" + relaysNote(low);
         }
     }
 
     private String relaysNote(WorldSnapshot.Low low) {
-        return low.relays() > 0 ? " (реле " + Math.min(4, low.relays()) + "/4)" : "";
+        return low.relays() > 0 ? " (relays " + Math.min(4, low.relays()) + "/4)" : "";
     }
 
     private String vagrantsNote(WorldSnapshot w) {
         long v = vagrants(w);
         int swarms = w.gates().low().swarms();
-        return (v > 0 ? ", Vagrant рядом " + v + " (оставляю " + leaveVagrants() + ")" : "")
-                + (swarms > 0 && w.gates().low().bossNanos() > enteredAt ? ", подкреплений " + swarms : "");
+        return (v > 0 ? ", Vagrant nearby " + v + " (leaving " + leaveVagrants() + ")" : "")
+                + (swarms > 0 && w.gates().low().bossNanos() > enteredAt ? ", reinforcements " + swarms : "");
     }
 
     private int inGateCount(WorldSnapshot w) {
@@ -1403,7 +1403,7 @@ public final class LowModule implements BotModule {
         if (relayWaitSince == 0) {
             relayWaitSince = now;
             attacker.clear();
-            log.info("LoW: реле {} — жду у него участников группы перед зарядом", n);
+            log.info("LoW: relay {} — waiting at it for group members before the charge", n);
         }
         boolean near = true;
         for (WorldSnapshot.Member m : w.group().members()) {
@@ -1417,7 +1417,7 @@ public final class LowModule implements BotModule {
         if (near || ms(now - relayWaitSince) > RELAY_WAIT_MS) {
             waitedRelay = n;
             relayWaitSince = 0;
-            log.info("LoW: реле {} — {}", n, near ? "все рядом, заряжаю" : "ждать дольше не стал, заряжаю");
+            log.info("LoW: relay {} — {}", n, near ? "all nearby, charging" : "not waiting longer, charging");
             return true;
         }
         WorldSnapshot.Hero h = w.hero();
@@ -1429,7 +1429,7 @@ public final class LowModule implements BotModule {
             ctx.nav().stop();
         }
         ctx.nav().tick();
-        status = "LoW: жду участников у реле " + n;
+        status = "LoW: waiting for members at relay " + n;
         return false;
     }
 
@@ -1527,7 +1527,7 @@ public final class LowModule implements BotModule {
             return;
         }
         precisionAskedAt = now;
-        log.info("LoW: ракетный прицел (Precision Targeter) — по {}", t.name());
+        log.info("LoW: rocket targeter (Precision Targeter) — at {}", t.name());
         ctx.actions().useItem(PRECISION);
     }
 
@@ -1553,7 +1553,7 @@ public final class LowModule implements BotModule {
                 && s.distanceTo(h.x(), h.y()) <= 500).count();
         if (near >= (int) num(m, "minNpcs", 4)) {
             mineAt = now;
-            log.info("LoW: мина {} — рядом {} NPC", orbit.config.ItemCatalog.label(item), near);
+            log.info("LoW: mine {} — near {} NPC", orbit.config.ItemCatalog.label(item), near);
             ctx.actions().useItem(item);
         }
     }
@@ -1581,19 +1581,19 @@ public final class LowModule implements BotModule {
         gateLeftByDeath = died;
         reenterSince = 0;
         if (cancelled) {
-            log.info("LoW: из врат перенесён через {} с без запуска — инстанс отменён (группа не собралась за 5 минут)", inMs / 1_000);
+            log.info("LoW: moved out of the gates after {} s without start — instance cancelled (group didn't gather in 5 minutes)", inMs / 1_000);
         } else if (failed) {
-            log.info("LoW: сервер: «Mission failed» — врата провалены через {} мин", inMs / 60_000);
+            log.info("LoW: server: «Mission failed» — gates failed after {} min", inMs / 60_000);
         }
         if (done && !completedTold && !died) {
             // the server's text did not come (or was not seen): alive and out of the gate — it is over
             runs++;
-            log.info("LoW: из врат перенесён живым за {} мин — считаю пройденными (проход {})", ms(ctx.now() - enteredAt) / 60_000, runs);
+            log.info("LoW: moved out of the gates alive in {} min — counting as cleared (run {})", ms(ctx.now() - enteredAt) / 60_000, runs);
             if (role(w) == Role.LEADER) {
                 board().runDone(wall());
             }
         }
-        String how = suiciding ? "ушёл гибелью" : died ? "гибель" : "перенос на x-1";
+        String how = suiciding ? "left by death" : died ? "death" : "moved to x-1";
         attacker.setAbilityPlan(null);
         attacker.gateStyle(null);
         attacker.clear();
@@ -1601,7 +1601,7 @@ public final class LowModule implements BotModule {
         suiciding = false;
         pressAt = 0;
         gatherSince = 0;
-        log.info("LoW: из врат вышел ({}){}", how, done ? " — пройдены" : "");
+        log.info("LoW: left the gates ({}){}", how, done ? " — done" : "");
     }
 
     // ---- helpers ----

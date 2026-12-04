@@ -394,7 +394,7 @@ class GateModuleTest {
         run(sim, m, 300);
         assertEquals(orbit.protocol.gen.PetGearTypeModule.PETGEARTYPE_PASSIVE, m.petGear(), "gathering: the pet passive");
         assertEquals(0, m.fightTarget(), "no shooting at them");
-        assertTrue(m.status().contains("камикадзе"), m.status());
+        assertTrue(m.status().contains("kamikaze"), m.status());
         for (int i = 0; i < 5; i++) {
             orbit.protocol.gen.ShipRemoveCommand gone = new orbit.protocol.gen.ShipRemoveCommand();
             gone.userId = 800 + i;
@@ -451,7 +451,7 @@ class GateModuleTest {
         }
         run(sim, m, 1_000);
         assertEquals(0, m.fightTarget(), "not shot: gathered");
-        assertTrue(m.status().contains("камикадзе"), m.status());
+        assertTrue(m.status().contains("kamikaze"), m.status());
         assertTrue(sim.sent.stream().noneMatch(p -> p instanceof orbit.protocol.gen.AttackLaserRequest));
     }
 
@@ -479,7 +479,7 @@ class GateModuleTest {
         run(sim, m, 30_000);
         var h = sim.world.snapshot(sim.now).hero();
         assertTrue(Math.hypot(h.x() - 9_500, h.y() - 5_500) <= 260, h.x() + "/" + h.y() + " " + m.status());
-        assertTrue(m.status().contains("жду волну"), m.status());
+        assertTrue(m.status().contains("waiting for the wave"), m.status());
     }
 
     @Test

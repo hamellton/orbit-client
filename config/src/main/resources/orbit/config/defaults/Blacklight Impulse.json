@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] gb2, 3-BL: только Impulse II, патроны MCB-25 без запасных, без покупок",
+  "description": "[Default] gb2, 3-BL: Impulse II only, MCB-25 ammo with no spare, no buying",
   "module": "KILL_COLLECT",
   "general": {
     "workingMap": 308,

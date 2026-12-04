@@ -79,10 +79,10 @@ class ProxySpecTest {
     void errorsAreForTheUser() {
         assertTrue(assertThrows(IllegalArgumentException.class, () -> ProxySpec.parse("socks4://h:1")).getMessage().contains("SOCKS4"));
         assertTrue(assertThrows(IllegalArgumentException.class, () -> ProxySpec.parse("https://h:1")).getMessage().contains("https"));
-        assertTrue(assertThrows(IllegalArgumentException.class, () -> ProxySpec.parse("h")).getMessage().contains("порт"));
-        assertTrue(assertThrows(IllegalArgumentException.class, () -> ProxySpec.parse("h:abc")).getMessage().contains("порт"));
-        assertTrue(assertThrows(IllegalArgumentException.class, () -> ProxySpec.parse("h:0")).getMessage().contains("порт"));
-        assertTrue(assertThrows(IllegalArgumentException.class, () -> ProxySpec.parse("h:1:onlyuser")).getMessage().contains("логин"));
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> ProxySpec.parse("h")).getMessage().contains("port"));
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> ProxySpec.parse("h:abc")).getMessage().contains("port"));
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> ProxySpec.parse("h:0")).getMessage().contains("port"));
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> ProxySpec.parse("h:1:onlyuser")).getMessage().contains("login"));
     }
 
     @Test
@@ -90,7 +90,7 @@ class ProxySpecTest {
         ProxySpec s = ProxySpec.parse("h.example:1:u:Vv7#kq");
         assertFalse(s.toString().contains("Vv7#kq"));
         assertFalse(s.describe().contains("Vv7#kq"));
-        assertEquals("прокси h.example:1 (логин u)", s.describe());
+        assertEquals("proxy h.example:1 (login u)", s.describe());
 
         Account a = new Account("pilot", null, "int1", null, "h.example:1:u:Vv7#kq");
         assertFalse(a.toString().contains("Vv7#kq"));

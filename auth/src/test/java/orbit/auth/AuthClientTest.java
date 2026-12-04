@@ -117,7 +117,7 @@ class AuthClientTest {
         AuthException e = assertThrows(AuthException.class, () -> client().loginWithDosid("int1", DOSID));
         assertEquals(AuthException.Reason.MAINTENANCE, e.reason());
         org.junit.jupiter.api.Assertions.assertTrue(e.retryable(), "a maintenance is retried later");
-        org.junit.jupiter.api.Assertions.assertTrue(e.getMessage().contains("Техработы"), e.getMessage());
+        org.junit.jupiter.api.Assertions.assertTrue(e.getMessage().contains("Maintenance"), e.getMessage());
         AuthException p = assertThrows(AuthException.class, () -> client().loginWithPassword("pilot", "right"));
         assertEquals(AuthException.Reason.MAINTENANCE, p.reason(), "after a password login too");
     }

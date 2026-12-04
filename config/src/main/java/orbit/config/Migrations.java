@@ -16,7 +16,7 @@ final class Migrations {
     static BotConfig read(ObjectNode tree) throws IOException {
         int schema = tree.path("schema").asInt(1);
         if (schema > BotConfig.SCHEMA) {
-            throw new IOException("Конфиг новой версии (схема " + schema + ") — обновите бота");
+            throw new IOException("Config from a newer version (schema " + schema + ") — update the bot");
         }
         if (schema < 2) {
             // 2: enemy bases are kept off (500, like AstraBot) unless a config says otherwise
@@ -41,7 +41,7 @@ final class Migrations {
         try {
             return Json.MAPPER.treeToValue(tree, BotConfig.class);
         } catch (JsonProcessingException e) {
-            throw new IOException("Конфиг повреждён: " + e.getOriginalMessage(), e);
+            throw new IOException("Config is damaged: " + e.getOriginalMessage(), e);
         }
     }
 }

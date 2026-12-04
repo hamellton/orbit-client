@@ -49,13 +49,13 @@ public final class BidPlanner {
 
         public String describe() {
             List<String> parts = new ArrayList<>();
-            parts.add("бюджет " + budget);
+            parts.add("budget " + budget);
             for (Bid b : bids) {
-                parts.add((b.now() ? "поставил бы сейчас " : "поставил бы позже ") + b.credits() + " на " + b.lot().name() + " ("
-                        + b.lot().loot() + ", " + b.lot().auction() + ", сейчас " + b.lot().current() + ", цель " + b.goal() + ")");
+                parts.add((b.now() ? "would bid now " : "would bid later ") + b.credits() + " on " + b.lot().name() + " ("
+                        + b.lot().loot() + ", " + b.lot().auction() + ", now " + b.lot().current() + ", target " + b.goal() + ")");
             }
             for (AuctionBoard.Lot l : kept) {
-                parts.add("веду " + l.name() + " за " + l.mine());
+                parts.add("leading " + l.name() + " for " + l.mine());
             }
             parts.addAll(notes);
             return String.join("; ", parts);
@@ -96,7 +96,7 @@ public final class BidPlanner {
         List<String> notes = new ArrayList<>();
         List<Bid> bids = new ArrayList<>();
         if (budget < 0) {
-            notes.add("кредиты не известны — ставок не считаю");
+            notes.add("credits unknown — not counting bids");
             return new Plan(bids, kept, notes, budget);
         }
         long free = budget;
@@ -122,7 +122,7 @@ public final class BidPlanner {
                 long b = bidFor(l);
                 long cap = caps.isEmpty() ? Long.MAX_VALUE : caps.getOrDefault(l.name(), NO_HISTORY_CAP);
                 if (b > cap) {
-                    tooDear.add(l.name() + ": нужно " + b + ", потолок " + cap + " (медиана хроники)");
+                    tooDear.add(l.name() + ": need " + b + ", ceiling " + cap + " (history median)");
                     continue;
                 }
                 if (b <= free) {
@@ -130,12 +130,12 @@ public final class BidPlanner {
                     bid = b;
                     break;
                 }
-                tooDear.add(l.name() + ": нужно " + b);
+                tooDear.add(l.name() + ": need " + b);
             }
             if (leads || pick == null) {
                 if (!leads && !tooDear.isEmpty()) {
                     takenLoot.addAll(g.auction());
-                    notes.add(String.join(", ", tooDear) + ", свободно " + free + " — не ставлю");
+                    notes.add(String.join(", ", tooDear) + ", free " + free + " — not bidding");
                 }
                 if (leads) {
                     takenLoot.addAll(g.auction());
@@ -144,19 +144,19 @@ public final class BidPlanner {
             }
             takenLoot.addAll(g.auction());
             if (IRIS.equals(pick.loot()) && s.drones() >= DRONE_PLACES) {
-                notes.add("под Iris нет места (дронов " + s.drones() + ") — сначала продать один Flax");
+                notes.add("no room for Iris (drones " + s.drones() + ") — sell one Flax first");
             }
             long left = board.secondsLeft(pick.auction());
             long window = "day".equals(pick.auction()) ? DAY_WINDOW_S : "hour".equals(pick.auction()) ? HOUR_WINDOW_S : 0;
             boolean now = left >= 0 && left <= window;
             if (!now && left >= 0) {
-                notes.add(pick.name() + ": до конца " + left / 60 + " мин — ставка в последние " + window / 60 + " мин");
+                notes.add(pick.name() + ": ends in " + left / 60 + " min — bid in the last " + window / 60 + " min");
             }
             bids.add(new Bid(pick, bid, g.id(), now));
             free -= bid;
         }
         if (bids.isEmpty() && kept.isEmpty() && notes.isEmpty()) {
-            notes.add("на аукционе нет нужного по плану");
+            notes.add("nothing the plan needs at the auction");
         }
         return new Plan(bids, kept, notes, budget);
     }

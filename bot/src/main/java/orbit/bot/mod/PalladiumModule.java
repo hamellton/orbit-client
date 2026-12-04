@@ -112,7 +112,7 @@ public final class PalladiumModule implements BotModule {
         this.active = active;
         if (!toldNoShips && settings().path("twoShips").asBoolean(true) && !twoShips()) {
             toldNoShips = true;
-            log.warn("Палладий: два корабля, но ангары сбора и продажи для аккаунта не выбраны — продаю одним кораблём");
+            log.warn("Palladium: two ships, but the collecting and selling hangars are not chosen for the account — selling with one ship");
         }
         if (!twoShips() || active == 0) {
             return 0;
@@ -142,7 +142,7 @@ public final class PalladiumModule implements BotModule {
 
     @Override
     public String status() {
-        return onSellShip(active) ? "Палладий: корабль продажи" : "Палладий: " + work.status();
+        return onSellShip(active) ? "Palladium: selling ship" : "Palladium: " + work.status();
     }
 
     @Override

@@ -134,10 +134,10 @@ final class CloakCare {
     /** What the trip is doing, for the runner's status line. */
     String status() {
         if (petTrip && !cloakTrip) {
-            return "Снимаю лазеры питомца на базе";
+            return "Removing pet lasers at the base";
         }
-        return petTrip ? "Маскировка кончилась — ставлю процессор, снимаю лазеры питомца"
-                : "Маскировка кончилась — ставлю новый процессор";
+        return petTrip ? "Cloak ran out — equipping the CPU, removing the pet's lasers"
+                : "Cloak ran out — fitting a new CPU";
     }
 
     /** No charges left in any cloaking CPU, by the item bar; false while the item bar is not there. */
@@ -184,7 +184,7 @@ final class CloakCare {
                     || w.jumpingTo() != 0 // mid-jump the map is about to change (live 2026-11-14: decided on 2-8 as it left)
                     || ms(now - startedAt) < SETTLE_MS || ms(now - failedAt) < RETRY_MS) {
                 if (plan != null && hangar == null && empty(w)) {
-                    tell("Маскировка кончилась, а сайт аккаунта недоступен — новый процессор не поставить");
+                    tell("Cloak ran out and the account's site is unavailable — cannot install a new CPU");
                 }
                 return false;
             }
@@ -192,13 +192,13 @@ final class CloakCare {
             petTrip = petNeed;
             baseMap = homeBase(w.hero());
             if (baseMap == 0) {
-                return fail("нет пути на свою x-8");
+                return fail("no route to own x-8");
             }
             if (petNeed) {
-                log.info("У питомца стоят лазеры ({}) — лечу на {} снять их{}", count(pl), ctx.maps().info(baseMap).name(),
-                        cloakNeed ? " и поставить новый процессор маскировки" : "");
+                log.info("Pet has lasers ({}) — flying to {} remove them{}", count(pl), ctx.maps().info(baseMap).name(),
+                        cloakNeed ? " and fit a new cloaking processor" : "");
             } else {
-                log.info("Маскировка кончилась — лечу на {} за новым процессором (окно до бегемота есть)",
+                log.info("Cloak ran out — flying to {} for a new processor (there's a window before the Behemoth)",
                         ctx.maps().info(baseMap).name());
             }
             step = Step.TO_BASE;
@@ -211,7 +211,7 @@ final class CloakCare {
             ctx.traveler().travel(baseMap, Double.NaN, Double.NaN);
         }
         if (ms(now - tripAt) > TRIP_MS) {
-            return fail("за " + TRIP_MS / 60_000 + " мин не вышло");
+            return fail("within " + TRIP_MS / 60_000 + " min it did not work");
         }
         return switch (step) {
             case TO_BASE -> toBase(w, now);
@@ -228,7 +228,7 @@ final class CloakCare {
         if (w.hero().mapId() != baseMap) {
             orbit.bot.nav.Traveler.State s = ctx.traveler().state();
             if (s == orbit.bot.nav.Traveler.State.FAILED) {
-                return fail("нет пути на " + ctx.maps().info(baseMap).name());
+                return fail("no route to " + ctx.maps().info(baseMap).name());
             }
             if (s != orbit.bot.nav.Traveler.State.TRAVELLING) {
                 ctx.traveler().travel(baseMap, Double.NaN, Double.NaN); // after a revive or a pause
@@ -255,7 +255,7 @@ final class CloakCare {
                 .filter(a -> (a.type() == HQ || "HQ".equalsIgnoreCase(a.name())) && (a.factionId() == 0 || a.factionId() == h.factionId()))
                 .min(Comparator.comparingDouble(a -> Math.hypot(a.x() - h.x(), a.y() - h.y()))).orElse(null);
         if (hq == null) {
-            return ms(now - since) > 10_000 ? fail("на " + ctx.maps().info(h.mapId()).name() + " не видно штаба базы") : true;
+            return ms(now - since) > 10_000 ? fail("on " + ctx.maps().info(h.mapId()).name() + " base HQ not seen") : true;
         }
         if (Math.hypot(hq.x() - h.x(), hq.y() - h.y()) > SafePlaces.AT_BASE) {
             if (ctx.nav().idle() || ctx.nav().destination().x() != hq.x()) {
@@ -278,14 +278,14 @@ final class CloakCare {
         } else if (ms(now - since) < STATION_MS) {
             return true;
         } else {
-            log.info("У штаба {} с, а игра не говорит «в станции» — пробую всё равно", STATION_MS / 1000);
+            log.info("At HQ {} s, and the game doesn't say «at station» — trying anyway", STATION_MS / 1000);
         }
         if (petTrip) {
-            log.info("На базе — снимаю на сайте лазеры питомца");
+            log.info("At base — removing pet lasers on the site");
             petOffSite(now);
             return true;
         }
-        log.info("На базе — смотрю на сайте запасные процессоры маскировки");
+        log.info("At base — checking spare cloak processors on the site");
         askSite(now);
         return true;
     }
@@ -300,7 +300,7 @@ final class CloakCare {
             return;
         }
         if (petAsked && petError != null) {
-            log.warn("Лазеры питомца на сайте не прочитать: {} — посмотрю через {} мин", petError, RETRY_MS / 60_000);
+            log.warn("Cannot read pet lasers on the site: {} — will check in {} min", petError, RETRY_MS / 60_000);
             petError = null;
         }
         petAsked = true;
@@ -312,9 +312,9 @@ final class CloakCare {
             try {
                 java.util.Map<Integer, List<String>> pl = site.petLasers();
                 if (pl.isEmpty()) {
-                    log.info("У питомца лазеров нет — снимать нечего");
+                    log.info("Pet has no lasers — nothing to remove");
                 } else {
-                    log.info("У питомца стоят лазеры: {} — сниму на базе в свободное окно", configsText(pl));
+                    log.info("Pet has lasers: {} — will remove at base in a free window", configsText(pl));
                 }
                 petLasers = pl;
             } catch (Exception e) {
@@ -339,7 +339,7 @@ final class CloakCare {
                 gap();
                 java.util.Map<Integer, List<String>> after = site.petLasers();
                 if (!after.isEmpty()) {
-                    throw new java.io.IOException("после снятия у питомца ещё стоят лазеры: " + configsText(after));
+                    throw new java.io.IOException("after removal the pet still has lasers: " + configsText(after));
                 }
             }
             petLasers = java.util.Map.of();
@@ -351,17 +351,17 @@ final class CloakCare {
             return true;
         }
         if (error != null) {
-            return fail("лазеры питомца: " + error);
+            return fail("pet lasers: " + error);
         }
         if (petRemoved > 0) {
-            log.info("Лазеры питомца сняты на сайте ({} шт.)", petRemoved);
+            log.info("Pet lasers removed on the site ({} pcs.)", petRemoved);
             needRelogin = true;
         } else {
-            log.info("У питомца лазеров уже нет");
+            log.info("Pet has no lasers anymore");
         }
         petTrip = false;
         if (cloakTrip && empty(w)) {
-            log.info("Смотрю на сайте запасные процессоры маскировки");
+            log.info("Checking spare cloak CPUs on the site");
             askSite(now);
         } else {
             cloakTrip = false;
@@ -386,23 +386,23 @@ final class CloakCare {
             return true;
         }
         if (error != null) {
-            return fail("сайт: " + error);
+            return fail("site: " + error);
         }
         List<HangarAccess.Cpu> cpus = answer;
         if (cpus == null) {
-            return fail("сайт не ответил");
+            return fail("the site did not answer");
         }
         HangarAccess.Cpu spare = best(cpus);
         if (spare != null) {
-            log.info("Запасной процессор маскировки: {} зарядов — ставлю", spare.charges());
+            log.info("Spare cloak processor: {} charges — placing", spare.charges());
             fitAll(cpus, spare, now);
             return true;
         }
         CloakPlan plan = currentPlan;
         if (crafted || plan == null || !plan.craft()) {
-            return fail(crafted ? "после крафта запасного процессора на сайте нет" : "запасного процессора нет, крафт выключен");
+            return fail(crafted ? "after crafting there is no spare CPU on the site" : "no spare CPU, crafting is off");
         }
-        log.info("Запасного процессора нет — крафчу {} шт.", plan.amount());
+        log.info("No spare processor — crafting {} pcs.", plan.amount());
         buildAsked = false;
         collectAsked = false;
         go(Step.CRAFT, now);
@@ -412,7 +412,7 @@ final class CloakCare {
     private boolean craft(WorldSnapshot w, long now) {
         WorldSnapshot.Recipe r = w.inventory().recipes().get(RECIPE);
         if (r == null) {
-            return ms(now - since) > 10_000 ? fail("рецепта процессора маскировки нет в сборке игры") : true;
+            return ms(now - since) > 10_000 ? fail("the cloak CPU recipe is not in the game build") : true;
         }
         switch (r.state()) {
             case AVAILABLE -> {
@@ -427,17 +427,17 @@ final class CloakCare {
                     // collected: the new CPU is in the inventory a moment later
                     crafted = true;
                     if (ms(now - since) > 3_000) {
-                        log.info("Скрафтил — смотрю на сайте ещё раз");
+                        log.info("Crafted — checking the site again");
                         askSite(now);
                     }
                 } else if (ms(now - since) > BUILD_START_MS) {
-                    return fail("сборка не началась (не хватает ресурсов?)");
+                    return fail("assembly did not start (not enough resources?)");
                 }
             }
             case BUILDING -> {
                 buildAsked = true;
                 if (ms(now - since) > BUILD_MS) {
-                    return fail("сборка идёт дольше " + BUILD_MS / 60_000 + " мин");
+                    return fail("assembly takes longer than " + BUILD_MS / 60_000 + " min");
                 }
             }
             case READY -> {
@@ -450,10 +450,10 @@ final class CloakCare {
                 }
             }
             case UNAVAILABLE -> {
-                return fail(r.unavailable() == 0 ? "процессоров маскировки уже максимум" : "рецепт процессора исчерпан");
+                return fail(r.unavailable() == 0 ? "cloak CPUs already at maximum" : "CPU recipe exhausted");
             }
             default -> {
-                return ms(now - since) > 10_000 ? fail("рецепт процессора в непонятном состоянии") : true;
+                return ms(now - since) > 10_000 ? fail("the CPU recipe is in an unclear state") : true;
             }
         }
         return true;
@@ -493,7 +493,7 @@ final class CloakCare {
             List<HangarAccess.Cpu> after = site.cpus(CLOAK);
             HangarAccess.Cpu now2 = after.stream().filter(c -> c.id().equals(spare.id())).findFirst().orElse(null);
             if (now2 == null || !now2.configs().containsAll(configs)) {
-                throw new java.io.IOException("после установки процессор не в конфигах " + configs);
+                throw new java.io.IOException("after equipping, the CPU is not in configs " + configs);
             }
             answer = after;
         });
@@ -515,7 +515,7 @@ final class CloakCare {
                 if (attempt >= RETRY_WAITS_MS.length) {
                     throw e;
                 }
-                log.info("Сайт: «{}» — повторю через {} с", e.getMessage(), RETRY_WAITS_MS[attempt] / 1000);
+                log.info("Site: «{}» — will retry in {} s", e.getMessage(), RETRY_WAITS_MS[attempt] / 1000);
                 if (SITE_GAP_MAX_MS > 0) {
                     Thread.sleep(RETRY_WAITS_MS[attempt]);
                 }
@@ -536,9 +536,9 @@ final class CloakCare {
             return true;
         }
         if (error != null) {
-            return fail("установка: " + error);
+            return fail("install: " + error);
         }
-        log.info("Процессор маскировки поставлен на сайте ({} зарядов) — жду, пока игра его увидит", charges);
+        log.info("Cloak CPU set on the site ({} charges) — waiting for the game to see it", charges);
         go(Step.GAME, now);
         return true;
     }
@@ -547,28 +547,28 @@ final class CloakCare {
         boolean cloakOk = !cloakTrip || !empty(w);
         if (!refreshed) {
             if (cloakOk && !needRelogin) {
-                log.info(cloakTrip ? "Маскировка снова есть — возвращаюсь к работе" : "Возвращаюсь к работе");
+                log.info(cloakTrip ? "Cloak available again — back to work" : "Back to work");
                 return done();
             }
             if (needRelogin || ms(now - since) > GAME_MS) {
                 Runnable r = refresh;
                 if (r == null) {
-                    return needRelogin && cloakOk ? done() : fail("игра не видит новый процессор, а перевойти нельзя");
+                    return needRelogin && cloakOk ? done() : fail("the game does not see the new CPU and relogging is not possible");
                 }
                 refreshed = true;
                 since = now;
-                log.info(needRelogin ? "Перевхожу, чтобы игра перечитала оснащение питомца"
-                        : "Игра не видит новый процессор — перевхожу, чтобы она перечитала оснащение");
+                log.info(needRelogin ? "Relogging so the game rereads the pet's equipment"
+                        : "The game does not see the new processor — relogging so it rereads the equipment");
                 Thread.ofVirtual().name("refresh").start(r);
             }
             return true;
         }
         if (cloakOk && w.hero().id() != 0 && ms(now - since) > RELOGIN_MS) {
-            log.info(cloakTrip ? "Маскировка снова есть — возвращаюсь к работе" : "Перевошёл — возвращаюсь к работе");
+            log.info(cloakTrip ? "Cloak available again — back to work" : "Relogged — back to work");
             return done();
         }
         if (ms(now - since) > AFTER_REFRESH_MS) {
-            return cloakTrip ? fail("и после перевхода игра не видит новый процессор") : done();
+            return cloakTrip ? fail("and after relogin the game does not see the new CPU") : done();
         }
         return true;
     }
@@ -608,9 +608,9 @@ final class CloakCare {
     }
 
     private boolean fail(String why) {
-        String what = petTrip && cloakTrip ? "Процессор маскировки не поставлен, лазеры питомца не сняты"
-                : petTrip ? "Лазеры питомца не сняты" : "Новый процессор маскировки не поставлен";
-        log.warn("{}: {} — попробую через {} мин", what, why, RETRY_MS / 60_000);
+        String what = petTrip && cloakTrip ? "Cloak CPU not fitted, pet lasers not removed"
+                : petTrip ? "Pet lasers not removed" : "New cloak CPU not equipped";
+        log.warn("{}: {} — will retry in {} min", what, why, RETRY_MS / 60_000);
         failedAt = ctx.now();
         step = null;
         cloakTrip = false;
@@ -629,7 +629,7 @@ final class CloakCare {
 
     /** The charges per config, e.g. "config 1: 7 pcs, config 2: 7 pcs". */
     private static String configsText(java.util.Map<Integer, List<String>> pl) {
-        return String.join(", ", pl.entrySet().stream().map(e -> "конфиг " + e.getKey() + ": " + e.getValue().size() + " шт.")
+        return String.join(", ", pl.entrySet().stream().map(e -> "config " + e.getKey() + ": " + e.getValue().size() + " pcs.")
                 .toList());
     }
 

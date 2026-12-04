@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] CUBIKON — кубы на 3-6 (Венера, VRU)\n\nКопия CUBIKON_TEST. Кубы: UCB-100 + SAB, ракеты PLT-2026.\nБой — конфигурация 1, формация «Сверло»; перелёты и ожидание на спотах — конфигурация 2, «Кольцо»;\nбегство — конфигурация 2 (щитовая).\nЗакупка выключена (другой сервер — включить, когда проверим).",
+  "description": "[Default] CUBIKON — cubes on 3-6 (Venus, VRU)\n\nCopy of CUBIKON_TEST. Cubes: UCB-100 + SAB, PLT-2026 rockets.\nFight — configuration 1, «Drill» formation; flights and waiting at spots — configuration 2, «Ring»;\nfleeing — configuration 2 (shield).\nBuying is off (another server — turn on once we have checked).",
   "module": "CUBIKON",
   "general": {
     "workingMap": 26,
