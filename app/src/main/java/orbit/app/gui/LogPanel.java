@@ -879,6 +879,26 @@ public final class LogPanel extends JPanel {
         revalidate();
     }
 
+    /** The newest row as the folded log's bar shows it: its time and text; {@code ""} when there is none. */
+    public String newestLine() {
+        if (model.rows.isEmpty()) {
+            return "";
+        }
+        LogEntry e = model.rows.get(model.rows.size() - 1);
+        return new java.text.SimpleDateFormat("HH:mm").format(new java.util.Date(e.last())) + "  " + e.text();
+    }
+
+    /** How many rows shown now are problems (warnings, errors). */
+    public int problemsShown() {
+        int n = 0;
+        for (LogEntry e : model.rows) {
+            if (e.problem()) {
+                n++;
+            }
+        }
+        return n;
+    }
+
     private void jumpToProblem(int dir) {
         int from = list.getSelectedIndex();
         int n = model.rows.size();
