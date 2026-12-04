@@ -109,6 +109,65 @@ class NavigatorTest {
         assertTrue(Math.hypot(m.targetX - 10500, m.targetY - 6300) <= Navigator.CLICK_SPREAD + 1);
     }
 
+    private static MapAddPOICommand wall(String id) {
+        MapAddPOICommand poi = new MapAddPOICommand();
+        poi.poiId = id;
+        poi.poiType = new POITypeModule();
+        poi.poiType.typeValue = (short) POITypeModule.POITYPE_NO_ACCESS;
+        poi.shape = (short) MapAddPOICommand.SHAPETYPE_RECTANGLE;
+        poi.shapeCoordinates = List.of(5000, 1000, 9000, 9000);
+        poi.active = true;
+        return poi;
+    }
+
+    @Test
+    void onAMapNeverSeenNoClickUntilTheServerHasSentItsWalls() {
+        // live 2026-12-04 on 3-BL: a route made before the walls came went straight through the long wall
+        Navigator nav = navigator(9, 3000, 3000);
+        nav.setMapZones(world::zonesReady, m -> null);
+        nav.moveTo(11000, 3000, false);
+        for (int i = 0; i < 20; i++) { // 2 s
+            nav.tick();
+            now += 100 * MS;
+        }
+        assertTrue(sent.isEmpty(), "waits for the walls");
+        world.apply(wall("w"), now);
+        world.apply(new orbit.protocol.gen.POIReadyCommand(), now);
+        WorldSnapshot.Zone zone = world.snapshot(now).zones().get("w");
+        for (long t = 0; t < 120_000 && !nav.idle(); t += 100) {
+            nav.tick();
+            now += 100 * MS;
+            WorldSnapshot.Hero h = world.snapshot(now).hero();
+            assertTrue(!ZoneGeometry.contains(zone, h.x(), h.y()), "through the wall at " + h.x() + "," + h.y());
+        }
+        assertTrue(nav.idle(), "arrived round the wall");
+    }
+
+    @Test
+    void rememberedWallsAreFlownRoundAtOnceBeforeTheServersCome() {
+        Navigator nav = navigator(9, 3000, 3000);
+        WorldSnapshot.Zone known = new WorldSnapshot.Zone("known-0", POITypeModule.POITYPE_NO_ACCESS,
+                MapAddPOICommand.SHAPETYPE_RECTANGLE, List.of(5000, 1000, 9000, 9000), false, true);
+        nav.setMapZones(world::zonesReady, m -> List.of(known));
+        nav.moveTo(11000, 3000, false);
+        nav.tick();
+        assertEquals(1, sent.size(), "no waiting: the map's walls are known");
+        MoveRequest m = sent.getFirst();
+        assertTrue(!ZoneGeometry.contains(known, m.targetX, m.targetY) && (m.targetY < 1000 || m.targetY > 9000
+                || m.targetX < 5000), "the first click goes round the remembered wall: " + m.targetX + "," + m.targetY);
+        nav.setMapZones(world::zonesReady, x -> null);
+        // without them it would wait; a map never seen times out after 5 s and flies anyway
+        Navigator lone = navigator(9, 3000, 3000);
+        lone.setMapZones(() -> false, x -> null);
+        sent.clear();
+        lone.moveTo(4000, 3000, false);
+        for (int i = 0; i < 55 && sent.isEmpty(); i++) {
+            lone.tick();
+            now += 100 * MS;
+        }
+        assertEquals(1, sent.size(), "flies after the 5 s wait");
+    }
+
     @Test
     void aSquareWallsCornerIsNotCut() {
         // live 2026-11-18: with the next corner clicked half a second ahead the ship cut a corner through the wall

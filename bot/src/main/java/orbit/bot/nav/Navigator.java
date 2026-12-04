@@ -147,6 +147,18 @@ public final class Navigator {
 
     /** The server's zones the current route was planned with. */
     private java.util.Set<String> plannedZones = java.util.Set.of();
+    /**
+     * The map's walls before the server has sent them (live 2026-12-04 on gb2, 3-BL: a route made right after a revive,
+     * before the walls came, went straight through the long wall): {@code zonesReady} — the server's
+     * {@code POIReadyCommand} came; {@code knownZones} — the walls remembered from earlier visits ({@code null}: never
+     * on the map). Remembered — flown by at once; unknown — no click until the server's come, {@link #ZONES_WAIT_MS} at most.
+     */
+    private java.util.function.BooleanSupplier zonesReady = () -> true;
+    private java.util.function.IntFunction<List<WorldSnapshot.Zone>> knownZones = m -> null;
+    private long zonesWaitSince;
+    private int zonesWaitMap;
+    /** Waiting for the server's walls of a map never seen this long at most, then flown without them. */
+    static final long ZONES_WAIT_MS = 5_000;
 
     private static java.util.Set<String> zoneKey(WorldSnapshot w) {
         java.util.Set<String> k = new java.util.HashSet<>();
@@ -176,6 +188,45 @@ public final class Navigator {
         }
         log.info("Сервер прислал зону на пути — перестраиваю маршрут");
         return true;
+    }
+
+    /** Where the map's walls come from before the server has sent them all (see {@link #zonesReady}). */
+    public void setMapZones(java.util.function.BooleanSupplier ready,
+                            java.util.function.IntFunction<List<WorldSnapshot.Zone>> known) {
+        zonesReady = ready;
+        knownZones = known;
+    }
+
+    /**
+     * The snapshot to plan the route by: as it is once the server has sent the map's walls; before that with the walls
+     * remembered from earlier visits added; {@code null} — never on this map and the server's walls not here yet: no click
+     * now (at most {@link #ZONES_WAIT_MS}, then without them).
+     */
+    private WorldSnapshot planningWorld(WorldSnapshot w, WorldSnapshot.Hero h, long now) {
+        if (zonesReady.getAsBoolean()) {
+            zonesWaitSince = 0;
+            return w;
+        }
+        List<WorldSnapshot.Zone> known = knownZones.apply(h.mapId());
+        if (known != null) {
+            java.util.Map<String, WorldSnapshot.Zone> all = new java.util.LinkedHashMap<>(w.zones());
+            for (WorldSnapshot.Zone z : known) {
+                all.putIfAbsent(z.id(), z);
+            }
+            return w.withZones(all);
+        }
+        if (zonesWaitSince == 0 || zonesWaitMap != h.mapId()) {
+            zonesWaitSince = now;
+            zonesWaitMap = h.mapId();
+            log.debug("Жду стены карты от сервера — карта новая, своих стен нет");
+        }
+        if (now - zonesWaitSince < ZONES_WAIT_MS * 1_000_000) {
+            return null;
+        }
+        if (now - zonesWaitSince < ZONES_WAIT_MS * 1_000_000 + 150_000_000L) {
+            log.warn("Сервер не прислал стены карты за {} с — лечу без них", ZONES_WAIT_MS / 1000);
+        }
+        return w;
     }
 
     /**
@@ -361,18 +412,22 @@ public final class Navigator {
         if (now - lastSendNanos < MIN_INTERVAL_MS * 1_000_000 || (now < retryAtNanos && !turn && !mineAhead && !newSpeed)) {
             return;
         }
-        PathFinder paths = PathFinder.of(w, catalog, false, avoidMines.getAsBoolean(), baseRadius.getAsInt(),
+        WorldSnapshot pw = planningWorld(w, h, now);
+        if (pw == null) {
+            return; // a new map: the server's walls first
+        }
+        PathFinder paths = PathFinder.of(pw, catalog, false, avoidMines.getAsBoolean(), baseRadius.getAsInt(),
                 avoided.apply(h.mapId()), preferred.apply(h.mapId()), players.get());
-        plannedZones = zoneKey(w);
+        plannedZones = zoneKey(pw);
         List<double[]> route = paths.path(h.x(), h.y(), d.x(), d.y());
         if (route.isEmpty()) {
             // the soft bars may close every way (live 2026-11-13 on the VPS, 2-BL: a train's circles, 17 stations' and
             // the config's avoided zone — the ship stood in a corner without end): without them, then also through the
             // server's danger zones; walls and closed zones stay
-            PathFinder relaxed = PathFinder.of(w, catalog, false, false, 0, null, preferred.apply(h.mapId()), List.of());
+            PathFinder relaxed = PathFinder.of(pw, catalog, false, false, 0, null, preferred.apply(h.mapId()), List.of());
             route = relaxed.path(h.x(), h.y(), d.x(), d.y());
             if (route.isEmpty()) {
-                relaxed = PathFinder.of(w, catalog, true, false, 0, null, null, List.of());
+                relaxed = PathFinder.of(pw, catalog, true, false, 0, null, null, List.of());
                 route = relaxed.path(h.x(), h.y(), d.x(), d.y());
             }
             if (!route.isEmpty()) {
@@ -409,7 +464,7 @@ public final class Navigator {
         noteFlip(h, next, why, d, now);
         clickWhy = why + (route.size() > 1 ? ", обход: " + (route.size() - 1) + " угл." : "");
         viaWaypoint = route.size() > 1;
-        click(w, paths, next[0], next[1], Math.hypot(next[0] - h.x(), next[1] - h.y()), viaWaypoint);
+        click(pw, paths, next[0], next[1], Math.hypot(next[0] - h.x(), next[1] - h.y()), viaWaypoint);
         lastSendNanos = now;
         // if the ship does not start (or stops short), click again after a human pause
         retryAtNanos = now + (RETRY_MIN_MS + (long) (random.nextDouble() * (RETRY_MAX_MS - RETRY_MIN_MS))) * 1_000_000;

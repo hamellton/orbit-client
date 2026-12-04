@@ -574,6 +574,11 @@ public final class WorldFeed {
         return clock.getAsLong();
     }
 
+    /** The server has sent all zones of the current map ({@link World#zonesReady}). */
+    public boolean zonesReady() {
+        return world.zonesReady();
+    }
+
     /** The world as of now (by the feed's clock). */
     public WorldSnapshot snapshot() {
         return world.snapshot(now());

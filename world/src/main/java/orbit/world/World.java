@@ -171,6 +171,7 @@ public final class World {
     private final Map<Integer, Portal> portals = new LinkedHashMap<>();
     private final Map<Integer, Asset> assets = new LinkedHashMap<>();
     private final Map<String, Zone> zones = new LinkedHashMap<>();
+    private boolean zonesReady;
     private Group group = Group.NONE;
     private WorldSnapshot.Pet pet = WorldSnapshot.Pet.NONE;
     /** Map assets (portals, stations…) whose action the server currently offers: id → since when. */
@@ -214,6 +215,7 @@ public final class World {
                 hero.formationNanos = nanos;
             }
             case ReloginCommand p -> clearMap();
+            case orbit.protocol.gen.POIReadyCommand p -> zonesReady = true; // the client assembles the map's zones on it
             case BeaconCommand p -> beacon(p, nanos);
             case ShipCreateCommand p -> createShip(p, nanos);
             case MoveCommand p -> moveShip(p, nanos);
@@ -764,6 +766,14 @@ public final class World {
 
     private List<WorldSnapshot.BoxCheck.CheckBox> layOutCheckBoxes(int cx, int cy, int radius, int black, int red) {
         return layOutCheckBoxes(cx, cy, radius, black, red, checkBoxRandom);
+    }
+
+    /**
+     * The server has sent all zones (walls) of the map: {@code POIReadyCommand} after the {@code MapAddPOICommand}s, 1–3 s
+     * after the map is entered (the client assembles its zones on it); false again on every map load.
+     */
+    public synchronized boolean zonesReady() {
+        return zonesReady;
     }
 
     public synchronized WorldSnapshot snapshot(long nanos) {
@@ -1784,6 +1794,7 @@ public final class World {
 
     /** Everything that belongs to the current map; the hero and the group survive a map change. */
     private void clearMap() {
+        zonesReady = false;
         boxCheck = null; // the check's boxes belong to the map the client leaves
         quests.clearMap();
         activatable.clear();
