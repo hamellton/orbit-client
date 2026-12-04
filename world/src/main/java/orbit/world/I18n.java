@@ -31,15 +31,6 @@ public final class I18n {
             return label;
         }
 
-        /** «The language changes after a restart», in this language. */
-        public String restartNote() {
-            return switch (this) {
-                case EN -> "The language will change after the program restarts.";
-                case UK -> "Мова зміниться після перезапуску програми.";
-                case RU -> "Язык сменится после перезапуска программы.";
-            };
-        }
-
         static Lang of(String code) {
             for (Lang l : values()) {
                 if (l.code.equalsIgnoreCase(code)) {
@@ -71,7 +62,7 @@ public final class I18n {
         return l;
     }
 
-    /** The language for the next start, remembered on this machine (the windows change after a restart). */
+    /** The language remembered on this machine for the next starts ({@link #switchTo} changes this run's too). */
     public static void choose(Lang l) {
         PREFS.put(KEY, l.code);
         try {
@@ -81,13 +72,7 @@ public final class I18n {
         }
     }
 
-    /** The language chosen for the next start (may differ from {@link #current()} until a restart). */
-    public static Lang chosen() {
-        Lang saved = Lang.of(PREFS.get(KEY, ""));
-        return saved != null ? saved : current();
-    }
-
-    /** The Russian text in the language of this run. */
+    /** The English text in the language of this run. */
     public static String t(String ru) {
         if (ru == null || current() == Lang.EN) {
             return ru;
@@ -311,6 +296,29 @@ public final class I18n {
         }
     }
 
+    /** Values translated once per language ({@link #cached}): emptied when the language changes. */
+    private static final java.util.concurrent.ConcurrentHashMap<String, Object> CACHED =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * A value built from translated texts (a list of choices, a column's titles): built again after the language
+     * changes, the same object within one language (code may compare it by identity).
+     */
+    @SuppressWarnings("unchecked")
+    public static <T> T cached(String key, java.util.function.Supplier<T> build) {
+        return (T) CACHED.computeIfAbsent(current().code + "|" + key, k -> build.get());
+    }
+
+    /**
+     * Switches the windows' language at once (no restart): every cache of translated text is emptied; the windows are
+     * built again by the caller. The choice is remembered on the machine as with {@link #choose}.
+     */
+    public static void switchTo(Lang l) {
+        choose(l);
+        use(l);
+        swingTexts();
+    }
+
     /** For tests: this run's language. */
     public static void use(Lang l) {
         current = l;
@@ -321,6 +329,7 @@ public final class I18n {
         done.clear();
         QuestTitles.reset();
         ItemNames.reset();
+        CACHED.clear();
     }
 
     /** Swing's own buttons (Yes, No, OK, Cancel) in the language of this run. */

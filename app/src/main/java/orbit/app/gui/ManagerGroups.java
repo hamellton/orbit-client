@@ -37,8 +37,10 @@ final class ManagerGroups {
     /** Who hears that the groups changed (another window's group choice): their tabs follow. */
     private static final List<Runnable> LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
-    static void onChange(Runnable r) {
+    /** @return how to stop hearing */
+    static Runnable onChange(Runnable r) {
         LISTENERS.add(r);
+        return () -> LISTENERS.remove(r);
     }
 
     /** The file read again (another window saved it). */

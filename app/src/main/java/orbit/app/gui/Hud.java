@@ -215,11 +215,11 @@ final class Hud {
             }
             case LAB -> {
                 WorldSnapshot.Lab lab = w.inventory().lab();
-                for (int i = 0; i < LAB_ITEMS.size(); i++) {
+                for (int i = 0; i < LAB_ITEMS().size(); i++) {
                     WorldSnapshot.Enrichment e = lab.items().get(i);
                     if (e != null && e.left() > 0) {
-                        rows.add(new String[] {LAB_ITEMS.get(i), orbit.app.log.Friendly.short_(e.left()) + " "
-                                + LAB_UNITS.get(i)});
+                        rows.add(new String[] {LAB_ITEMS().get(i), orbit.app.log.Friendly.short_(e.left()) + " "
+                                + LAB_UNITS().get(i)});
                     }
                 }
                 return rows.isEmpty() ? null : rows(orbit.app.I18n.t("Enrichment"), "", false, LAB_BAR, rows);
@@ -471,9 +471,15 @@ final class Hud {
     static final Color LAB_BAR = new Color(0xd29a3a);
 
     /** The lab's items in the window's words (LabItemModule: laser 0, rockets 1, drive 2, shield 3). */
-    static final List<String> LAB_ITEMS = List.of(orbit.app.I18n.t("Lasers"), orbit.app.I18n.t("Rockets"), orbit.app.I18n.t("Engines"), orbit.app.I18n.t("Shields"));
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static List<String> LAB_ITEMS() {
+        return orbit.world.I18n.cached("orbit/app/gui/Hud.java#LAB_ITEMS", () -> List.of(orbit.app.I18n.t("Lasers"), orbit.app.I18n.t("Rockets"), orbit.app.I18n.t("Engines"), orbit.app.I18n.t("Shields")));
+    }
     /** The game's units of what is left (its lab window, 2026-11-15): shots, rockets, minutes, minutes. */
-    static final List<String> LAB_UNITS = List.of(orbit.app.I18n.t("shots"), orbit.app.I18n.t("pcs"), orbit.app.I18n.t("min."), orbit.app.I18n.t("min."));
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static List<String> LAB_UNITS() {
+        return orbit.world.I18n.cached("orbit/app/gui/Hud.java#LAB_UNITS", () -> List.of(orbit.app.I18n.t("shots"), orbit.app.I18n.t("pcs"), orbit.app.I18n.t("min."), orbit.app.I18n.t("min.")));
+    }
 
     /** OreTypeModule numbers of the enriching ores. */
     static String oreName(int ore) {
@@ -505,7 +511,7 @@ final class Hud {
         return new Card() {
             @Override
             public int height(int width) {
-                return pad + head + LAB_ITEMS.size() * line + pad - 4;
+                return pad + head + LAB_ITEMS().size() * line + pad - 4;
             }
 
             @Override
@@ -514,13 +520,13 @@ final class Hud {
                 heading(g, x, y, width, orbit.app.I18n.t("Enrichment"), age + orbit.app.I18n.t(" · every 5 min"));
                 g.setFont(font(Font.PLAIN, 11f));
                 int ry = y + pad + head;
-                for (int i = 0; i < LAB_ITEMS.size(); i++) {
+                for (int i = 0; i < LAB_ITEMS().size(); i++) {
                     WorldSnapshot.Enrichment e = lab.items().get(i);
                     boolean has = e != null && e.left() > 0;
                     g.setFont(font(Font.PLAIN, 11f));
                     g.setColor(DIM);
-                    g.drawString(LAB_ITEMS.get(i), x + pad, ry + 10);
-                    String v = has ? oreName(e.ore()) + "  " + money(e.left()) + " " + LAB_UNITS.get(i) : orbit.app.I18n.t("no");
+                    g.drawString(LAB_ITEMS().get(i), x + pad, ry + 10);
+                    String v = has ? oreName(e.ore()) + "  " + money(e.left()) + " " + LAB_UNITS().get(i) : orbit.app.I18n.t("no");
                     value(g, v, x + width - pad, ry + 10, has ? TEXT : DIM);
                     ry += line;
                 }
@@ -529,13 +535,16 @@ final class Hud {
     }
 
     /** The page names of the Skylab's modules, in the window's words. */
-    static final Map<String, String> SKYLAB_MODULES = Map.ofEntries(Map.entry("baseModule", orbit.app.I18n.t("base")),
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static Map<String, String> SKYLAB_MODULES() {
+        return orbit.world.I18n.cached("orbit/app/gui/Hud.java#SKYLAB_MODULES", () -> Map.ofEntries(Map.entry("baseModule", orbit.app.I18n.t("base")),
             Map.entry("solarModule", orbit.app.I18n.t("solar")), Map.entry("storageModule", orbit.app.I18n.t("storage")),
             Map.entry("transportModule", orbit.app.I18n.t("transport")), Map.entry("xenoModule", orbit.app.I18n.t("xeno")),
             Map.entry("prometiumCollector", orbit.app.I18n.t("collecting prometium")), Map.entry("enduriumCollector", orbit.app.I18n.t("collecting endurium")),
             Map.entry("terbiumCollector", orbit.app.I18n.t("collecting terbium")), Map.entry("prometidRefinery", "prometid"),
             Map.entry("duraniumRefinery", "duranium"), Map.entry("promeriumRefinery", "promerium"),
-            Map.entry("sepromRefinery", "seprom"));
+            Map.entry("sepromRefinery", "seprom")));
+    }
 
     /**
      * The Skylab card (everything shown in the bot, for every account): the website's Skylab, read by
@@ -549,7 +558,7 @@ final class Hud {
         List<String> modules = new ArrayList<>();
         int top = 0;
         for (orbit.auth.Skylab.Module m : s.modules()) {
-            String name = SKYLAB_MODULES.getOrDefault(m.name(), m.name());
+            String name = SKYLAB_MODULES().getOrDefault(m.name(), m.name());
             if (m.level() >= 20 && m.active()) {
                 top++;
             } else {
@@ -1043,14 +1052,17 @@ final class Hud {
     }
 
     /** The client's booty key codes ({@code ServerCommands.BOOTY_KEYS_*}). */
-    private static final Map<String, String> KEY_NAMES = Map.ofEntries(
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    private static Map<String, String> KEY_NAMES() {
+        return orbit.world.I18n.cached("orbit/app/gui/Hud.java#KEY_NAMES", () -> Map.ofEntries(
             Map.entry("BK", orbit.app.I18n.t("green")), Map.entry("BKB", orbit.app.I18n.t("blue")), Map.entry("BKR", orbit.app.I18n.t("red")),
             Map.entry("BKS", orbit.app.I18n.t("silver")), Map.entry("BKM", orbit.app.I18n.t("masquerade")), Map.entry("BKPR", orbit.app.I18n.t("Prometheus")),
             Map.entry("BKBB", orbit.app.I18n.t("black")), Map.entry("BKBLC", orbit.app.I18n.t("EBG cipher")), Map.entry("BKBLD", orbit.app.I18n.t("EBG decryptor")),
             Map.entry("BKP", orbit.app.I18n.t("prosperity")), Map.entry("BKA", orbit.app.I18n.t("astral")), Map.entry("BKAP", orbit.app.I18n.t("astral prime")),
             Map.entry("BKE", orbit.app.I18n.t("empyrean")), Map.entry("BKL", orbit.app.I18n.t("lucent")), Map.entry("BKPG", orbit.app.I18n.t("Perseus")),
             Map.entry("BKLL", orbit.app.I18n.t("laurel")), Map.entry("BKEB", orbit.app.I18n.t("echo blue")), Map.entry("BKEG", orbit.app.I18n.t("echo green")),
-            Map.entry("BKEP", orbit.app.I18n.t("echo purple")), Map.entry("BKER", orbit.app.I18n.t("echo red")), Map.entry("BKAPO", orbit.app.I18n.t("Apollo")));
+            Map.entry("BKEP", orbit.app.I18n.t("echo purple")), Map.entry("BKER", orbit.app.I18n.t("echo red")), Map.entry("BKAPO", orbit.app.I18n.t("Apollo"))));
+    }
 
     /** The keys line (green 12, blue 3, ...), the ones the account has, the common ones first. */
     static String keys(Map<String, Integer> keys) {
@@ -1058,7 +1070,7 @@ final class Hud {
         StringBuilder sb = new StringBuilder();
         java.util.function.BiConsumer<String, Integer> add = (code, n) -> {
             if (n != null && n > 0) {
-                sb.append(sb.isEmpty() ? "" : "  ·  ").append(KEY_NAMES.getOrDefault(code, code)).append(" ").append(n);
+                sb.append(sb.isEmpty() ? "" : "  ·  ").append(KEY_NAMES().getOrDefault(code, code)).append(" ").append(n);
             }
         };
         order.forEach(code -> add.accept(code, keys.get(code)));
@@ -1413,9 +1425,9 @@ final class Hud {
                         day.items().getOrDefault(id, 0.0), true));
             }
             if (loot.size() > shown) {
-                rows.add(StatRow.group(MORE + (loot.size() - shown) + orbit.app.I18n.t(" — show all")));
+                rows.add(StatRow.group(MORE() + (loot.size() - shown) + orbit.app.I18n.t(" — show all")));
             } else if (allLoot && loot.size() > STAT_LOOT_ROWS + 1) {
-                rows.add(StatRow.group(LESS));
+                rows.add(StatRow.group(LESS()));
             }
         }
         Font labelFont = font(Font.PLAIN, 11f);
@@ -1491,7 +1503,7 @@ final class Hud {
                 int stripe = 0;
                 for (StatRow row : rows) {
                     if (row.group) {
-                        boolean link = row.label.startsWith(MORE) || row.label.equals(LESS);
+                        boolean link = row.label.startsWith(MORE()) || row.label.equals(LESS());
                         g.setFont(headFont);
                         g.setColor(link ? ACCENT_LINK : new Color(0xa78bfa));
                         g.drawString(row.label, x + pad, ry + 11);
@@ -1537,8 +1549,14 @@ final class Hud {
 
     /** At most this many loot rows in Totals; the rest as "N more", a click opens them all ({@link #allLoot}). */
     static final int STAT_LOOT_ROWS = 8;
-    static final String MORE = orbit.app.I18n.t("more ");
-    static final String LESS = orbit.app.I18n.t("collapse");
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String MORE() {
+        return orbit.world.I18n.cached("orbit/app/gui/Hud.java#MORE", () -> orbit.app.I18n.t("more "));
+    }
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String LESS() {
+        return orbit.world.I18n.cached("orbit/app/gui/Hud.java#LESS", () -> orbit.app.I18n.t("collapse"));
+    }
     static final Color ACCENT_LINK = new Color(0x7aa7d6);
 
     /** One row of the Totals card: a name with the session's and today's value, or a group's heading. */

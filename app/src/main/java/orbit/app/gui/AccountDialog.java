@@ -398,7 +398,10 @@ final class AccountDialog {
         }
     }
 
-    private static final ShipItem NO_SHIP = new ShipItem(0, orbit.app.I18n.t("— not chosen"));
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    private static ShipItem NO_SHIP() {
+        return orbit.world.I18n.cached("orbit/app/gui/AccountDialog.java#NO_SHIP", () -> new ShipItem(0, orbit.app.I18n.t("— not chosen")));
+    }
 
     /** The lists from the known ships; a chosen id the list does not have yet is kept as a hangar with that id. */
     private void fillShips(java.util.List<AccountSettings.Ship> ships, AccountSettings.PalladiumShips chosen) {
@@ -407,7 +410,7 @@ final class AccountDialog {
         int service = idOf(serviceShip) != 0 ? idOf(serviceShip) : serviceInitial;
         int startOn = idOf(startShip) != 0 ? idOf(startShip) : startInitial;
         java.util.List<ShipItem> items = new java.util.ArrayList<>();
-        items.add(NO_SHIP);
+        items.add(NO_SHIP());
         for (int i = 0; i < ships.size(); i++) {
             items.add(new ShipItem(ships.get(i).id(), orbit.app.I18n.t("Hangar ") + (i + 1) + ": " + ships.get(i).label()));
         }

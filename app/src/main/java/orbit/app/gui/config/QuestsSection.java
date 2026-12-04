@@ -83,7 +83,7 @@ final class QuestsSection implements Section {
         table.setAutoCreateRowSorter(true);
         table.setFillsViewportHeight(true);
         table.getColumnModel().getColumn(5).setCellEditor(new javax.swing.DefaultCellEditor(
-                new javax.swing.JComboBox<>(Marks.MARKS)));
+                new javax.swing.JComboBox<>(Marks.MARKS())));
         int[] widths = {70, 200, 90, 360, 240, 100};
         for (int i = 0; i < widths.length; i++) {
             table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
@@ -186,9 +186,15 @@ final class QuestsSection implements Section {
     static final class Marks extends javax.swing.table.AbstractTableModel {
 
         static final String NONE = "—";
-        static final String[] MARKS = {NONE, orbit.app.I18n.t("First"), orbit.app.I18n.t("Do not do"), orbit.app.I18n.t("Cancel")};
+        /** Translated anew after a change of the window's language; the same object within one language. */
+        static String[] MARKS() {
+            return orbit.world.I18n.cached("orbit/app/gui/config/QuestsSection.java#MARKS", () -> new String[] {NONE, orbit.app.I18n.t("First"), orbit.app.I18n.t("Do not do"), orbit.app.I18n.t("Cancel")});
+        }
         static final String[] KEYS = {null, "first", "skip", "cancel"};
-        private static final String[] COLUMNS = {"№", orbit.app.I18n.t("Name"), orbit.app.I18n.t("Type"), orbit.app.I18n.t("Conditions"), orbit.app.I18n.t("Reward"), orbit.app.I18n.t("Mark")};
+        /** Translated anew after a change of the window's language; the same object within one language. */
+        private static String[] COLUMNS() {
+            return orbit.world.I18n.cached("orbit/app/gui/config/QuestsSection.java#COLUMNS", () -> new String[] {"№", orbit.app.I18n.t("Name"), orbit.app.I18n.t("Type"), orbit.app.I18n.t("Conditions"), orbit.app.I18n.t("Reward"), orbit.app.I18n.t("Mark")});
+        }
         private final List<Object[]> rows = new java.util.ArrayList<>();
 
         void load(Map<Integer, orbit.world.QuestCatalog.Entry> seen, List<Integer> first, List<Integer> skip,
@@ -200,7 +206,7 @@ final class QuestsSection implements Section {
             ids.addAll(cancel);
             for (int id : ids) {
                 orbit.world.QuestCatalog.Entry e = seen.get(id);
-                String mark = first.contains(id) ? MARKS[1] : skip.contains(id) ? MARKS[2] : cancel.contains(id) ? MARKS[3] : NONE;
+                String mark = first.contains(id) ? MARKS()[1] : skip.contains(id) ? MARKS()[2] : cancel.contains(id) ? MARKS()[3] : NONE;
                 String title = orbit.world.QuestTitles.shown(id);
                 rows.add(new Object[] {id, title == null ? "" : title,
                     e == null ? "?" : e.type() + (e.minLevel() > 0 ? orbit.app.I18n.t(", lvl ") + e.minLevel() : ""),
@@ -213,7 +219,7 @@ final class QuestsSection implements Section {
         List<Integer> marked(String key) {
             List<Integer> out = new java.util.ArrayList<>();
             for (Object[] r : rows) {
-                int i = java.util.Arrays.asList(MARKS).indexOf(String.valueOf(r[5]));
+                int i = java.util.Arrays.asList(MARKS()).indexOf(String.valueOf(r[5]));
                 if (i > 0 && key.equals(KEYS[i])) {
                     out.add((Integer) r[0]);
                 }
@@ -228,12 +234,12 @@ final class QuestsSection implements Section {
 
         @Override
         public int getColumnCount() {
-            return COLUMNS.length;
+            return COLUMNS().length;
         }
 
         @Override
         public String getColumnName(int c) {
-            return COLUMNS[c];
+            return COLUMNS()[c];
         }
 
         @Override

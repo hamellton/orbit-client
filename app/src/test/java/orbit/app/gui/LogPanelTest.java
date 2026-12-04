@@ -87,7 +87,7 @@ class LogPanelTest {
         assertEquals(130 * 60_000L, LogPanel.parsePeriod("2h10m"));
         assertEquals(null, LogPanel.parsePeriod("вчера"));
         assertEquals(null, LogPanel.parsePeriod("0"));
-        for (String p : LogPanel.PERIODS) {
+        for (String p : LogPanel.PERIODS()) {
             assertEquals(true, LogPanel.parsePeriod(p) != null, p);
         }
         assertEquals("2 h 10 min", LogPanel.periodText(130 * 60_000L));

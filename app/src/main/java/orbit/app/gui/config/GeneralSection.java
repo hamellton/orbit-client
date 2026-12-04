@@ -17,11 +17,14 @@ import orbit.world.maps.MapCatalog;
  */
 final class GeneralSection implements Section {
 
-    static final String[] MODULE_NAMES = {orbit.app.I18n.t("Kill and collect"), orbit.app.I18n.t("NPC kill"), orbit.app.I18n.t("Box collecting"), orbit.app.I18n.t("Cubikons"), orbit.app.I18n.t("Gates (GG)"),
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] MODULE_NAMES() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/GeneralSection.java#MODULE_NAMES", () -> new String[] {orbit.app.I18n.t("Kill and collect"), orbit.app.I18n.t("NPC kill"), orbit.app.I18n.t("Box collecting"), orbit.app.I18n.t("Cubikons"), orbit.app.I18n.t("Gates (GG)"),
             orbit.app.I18n.t("Palladium"), orbit.app.I18n.t("Quests"), orbit.app.I18n.t("Behemoth"), orbit.app.I18n.t("LoW (group gate)"),
-            orbit.app.I18n.t("Mimesis (freighter escort)"), orbit.app.I18n.t("Not supported")};
+            orbit.app.I18n.t("Mimesis (freighter escort)"), orbit.app.I18n.t("Not supported")});
+    }
 
-    private final JComboBox<String> module = new JComboBox<>(MODULE_NAMES);
+    private final JComboBox<String> module = new JComboBox<>(MODULE_NAMES());
     private final MapBox map;
     private final ModeRow offensive = new ModeRow();
     private final ModeRow roam = new ModeRow();

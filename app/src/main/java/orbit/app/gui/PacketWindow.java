@@ -192,6 +192,7 @@ final class PacketWindow {
         f.setSize(new Dimension(1100, 700));
         f.setLocationByPlatform(true);
         OPEN.put(key, f);
+        LanguageSwitch.track(f, () -> open(feed));
         f.setVisible(true);
     }
 
@@ -226,7 +227,10 @@ final class PacketWindow {
     }
 
     private static final class Model extends AbstractTableModel {
-        private static final String[] COLUMNS = {orbit.app.I18n.t("Time"), "", orbit.app.I18n.t("Packet"), orbit.app.I18n.t("Fields")};
+        /** Translated anew after a change of the window's language; the same object within one language. */
+        private static String[] COLUMNS() {
+            return orbit.world.I18n.cached("orbit/app/gui/PacketWindow.java#COLUMNS", () -> new String[] {orbit.app.I18n.t("Time"), "", orbit.app.I18n.t("Packet"), orbit.app.I18n.t("Fields")});
+        }
         List<PacketJournal.Entry> rows = List.of();
 
         void set(List<PacketJournal.Entry> next) {
@@ -241,12 +245,12 @@ final class PacketWindow {
 
         @Override
         public int getColumnCount() {
-            return COLUMNS.length;
+            return COLUMNS().length;
         }
 
         @Override
         public String getColumnName(int c) {
-            return COLUMNS[c];
+            return COLUMNS()[c];
         }
 
         @Override

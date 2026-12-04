@@ -21,27 +21,39 @@ import orbit.config.BotConfig;
 final class EbgSection implements Section {
 
     static final String KEY = GateSection.KEY;
-    static final String[] MAPS = {orbit.app.I18n.t("Own company"), "1-BL", "2-BL", "3-BL"};
-    static final String[] OUT = {orbit.app.I18n.t("Fly to base and log out"), orbit.app.I18n.t("Wait in place")};
-    static final String[] BRAKE = {orbit.app.I18n.t("Suicide at NPC (fast, next run right away)"), orbit.app.I18n.t("Leave home through the portal")};
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] MAPS() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/EbgSection.java#MAPS", () -> new String[] {orbit.app.I18n.t("Own company"), "1-BL", "2-BL", "3-BL"});
+    }
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] OUT() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/EbgSection.java#OUT", () -> new String[] {orbit.app.I18n.t("Fly to base and log out"), orbit.app.I18n.t("Wait in place")});
+    }
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] BRAKE() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/EbgSection.java#BRAKE", () -> new String[] {orbit.app.I18n.t("Suicide at NPC (fast, next run right away)"), orbit.app.I18n.t("Leave home through the portal")});
+    }
     static final List<String> BOOSTERS = List.of("DAMAGE", "DAMAGE_LASER", "HITCHANCE_LASER", "HITPOINTS",
             "ABILITY_COOLDOWN_TIME", "DAMAGE_ROCKETS", "SHIELD", "SPEED");
-    static final String[] BOOSTERS_RU = {orbit.app.I18n.t("Damage"), orbit.app.I18n.t("Laser damage"), orbit.app.I18n.t("Laser accuracy"), orbit.app.I18n.t("Hull (HP)"), orbit.app.I18n.t("Cooldown"),
-        orbit.app.I18n.t("Rocket damage"), orbit.app.I18n.t("Shield"), orbit.app.I18n.t("Speed")};
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] BOOSTERS_RU() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/EbgSection.java#BOOSTERS_RU", () -> new String[] {orbit.app.I18n.t("Damage"), orbit.app.I18n.t("Laser damage"), orbit.app.I18n.t("Laser accuracy"), orbit.app.I18n.t("Hull (HP)"), orbit.app.I18n.t("Cooldown"),
+        orbit.app.I18n.t("Rocket damage"), orbit.app.I18n.t("Shield"), orbit.app.I18n.t("Speed")});
+    }
     static final int[] BOOSTERS_DEFAULT = {0, 0, 0, 1, 1, 1, 2, 2};
     static final String HARD_NPCS = "uberkristallon, strokelight barrage, uberprotegit";
 
     private final JCheckBox on = new JCheckBox(orbit.app.I18n.t("Run the Eternal Gate (EBG)"));
     private final JSpinner runs = Form.number(0, 10_000, 1);
-    private final JComboBox<String> map = new JComboBox<>(MAPS);
+    private final JComboBox<String> map = new JComboBox<>(MAPS());
     private final JCheckBox craft = new JCheckBox(orbit.app.I18n.t("Craft CPUs when they run out (while resources last)"));
     private final JSpinner craftKeep = Form.number(1, 50, 1);
-    private final JComboBox<String> whenOut = new JComboBox<>(OUT);
+    private final JComboBox<String> whenOut = new JComboBox<>(OUT());
     private final JSpinner lasersMin = Form.number(0, 100_000_000, 10_000);
     private final JSpinner lasersWait = Form.number(1, 240, 5);
     private final JCheckBox lasersGo = new JCheckBox(orbit.app.I18n.t("If not enriched within this time, go anyway"));
     private final JSpinner brakeWave = Form.number(0, 999, 1);
-    private final JComboBox<String> brakeAction = new JComboBox<>(BRAKE);
+    private final JComboBox<String> brakeAction = new JComboBox<>(BRAKE());
     private final JCheckBox split = new JCheckBox(orbit.app.I18n.t("Split the two Uber Kristallon into different corners (wave 47 of each cycle)"));
     private final JCheckBox boostAuto = new JCheckBox(orbit.app.I18n.t("Choose boosters between waves myself"));
     private final JSpinner[] boostPrio = new JSpinner[BOOSTERS.size()];
@@ -89,7 +101,7 @@ final class EbgSection implements Section {
                 .row("", boostAuto);
         for (int i = 0; i < BOOSTERS.size(); i++) {
             boostPrio[i] = Form.number(0, 10, 1);
-            f.row(BOOSTERS_RU[i], boostPrio[i]);
+            f.row(BOOSTERS_RU()[i], boostPrio[i]);
         }
         f.section(orbit.app.I18n.t("Abilities (NPC names, comma-separated)"))
                 .row("", Form.inline(ish, ishNpcs))
@@ -173,7 +185,7 @@ final class EbgSection implements Section {
         JsonNode e = s.path("eternal");
         Form.set(runs, e.path("runs").asInt(0));
         String m = e.path("map").asText("own");
-        map.setSelectedItem("own".equalsIgnoreCase(m) ? MAPS[0] : m);
+        map.setSelectedItem("own".equalsIgnoreCase(m) ? MAPS()[0] : m);
         craft.setSelected(b(e, "craft", false));
         Form.set(craftKeep, e.path("craftKeep").asInt(1));
         whenOut.setSelectedIndex("wait".equalsIgnoreCase(e.path("whenOut").asText("logout")) ? 1 : 0);

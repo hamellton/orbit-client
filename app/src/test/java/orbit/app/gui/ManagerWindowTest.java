@@ -180,6 +180,35 @@ class ManagerWindowTest {
     }
 
     @Test
+    void theLanguageChangesWithoutARestartAndTheAccountsGoOn(@TempDir Path dir) throws Exception {
+        Map<String, Fake> fakes = new HashMap<>();
+        ManagerWindow w = new ManagerWindow(vault(dir), n -> fakes.computeIfAbsent(n, Fake::new));
+        w.refresh();
+        assertNull(w.startOne("beta", 0, false));
+        w.pane.setSelectedIndex(2);
+        try {
+            for (int round = 0; round < 3; round++) {
+                orbit.world.I18n.use(orbit.world.I18n.Lang.RU);
+                w = w.rebuilt();
+                assertEquals("Аккаунты", w.pane.getTitleAt(0));
+                assertEquals(3, w.pane.getTabCount(), "«All» and the account's tab again");
+                assertEquals(2, w.pane.getSelectedIndex(), "the same tab selected");
+                orbit.world.I18n.use(orbit.world.I18n.Lang.UK);
+                w = w.rebuilt();
+                assertEquals("Акаунти", w.pane.getTitleAt(0));
+                orbit.world.I18n.use(orbit.world.I18n.Lang.EN);
+                w = w.rebuilt();
+                assertEquals("Accounts", w.pane.getTitleAt(0));
+            }
+            assertEquals(List.of(0L), fakes.get("beta").starts, "the account was started once and never touched");
+            assertEquals(ManagedAccount.Phase.RUNNING, fakes.get("beta").phase);
+            assertNotNull(w.startOne("beta", 0, false), "the same runner: still running");
+        } finally {
+            orbit.world.I18n.use(orbit.world.I18n.Lang.EN);
+        }
+    }
+
+    @Test
     void closingAStoppedAccountsTab(@TempDir Path dir) throws Exception {
         Map<String, Fake> fakes = new HashMap<>();
         ManagerWindow w = new ManagerWindow(vault(dir), n -> fakes.computeIfAbsent(n, Fake::new));

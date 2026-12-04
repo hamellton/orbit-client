@@ -38,11 +38,34 @@ final class GroupedTabs {
         this.lead = lead;
         this.groups = groups;
         this.closableUngrouped = closableUngrouped;
-        ManagerGroups.onChange(() -> javax.swing.SwingUtilities.invokeLater(() -> {
+        unlisten = ManagerGroups.onChange(() -> javax.swing.SwingUtilities.invokeLater(() -> {
+            if (retired) {
+                return;
+            }
             groups.reload();
             reopen();
             rebuild();
         }));
+    }
+
+    /** The window was built again (another language): these tabs are gone and listen to nothing more. */
+    private boolean retired;
+    private Runnable unlisten = () -> { };
+
+    /** Every tab after the leading ones removed and its view disposed (timers, log listeners); nothing rebuilt after. */
+    void retire() {
+        retired = true;
+        unlisten.run();
+        for (int i = pane.getTabCount() - 1; i >= lead; i--) {
+            Component c = pane.getComponentAt(i);
+            pane.removeTabAt(i);
+            if (!(c instanceof AccountView)) {
+                MainWindow.disposeOverview(c);
+            }
+        }
+        views.values().forEach(AccountView::dispose);
+        views.clear();
+        tabs.clear();
     }
 
     /** The account's name: the manager's, else the feed's (the bot's window), else its title. */

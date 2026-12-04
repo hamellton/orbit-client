@@ -81,8 +81,11 @@ public final class LogPanel extends JPanel {
     private static final Color[] ACCOUNT_COLORS = {new Color(0x38bdf8), new Color(0xf472b6), new Color(0xa3e635),
             new Color(0xfbbf24), new Color(0xc084fc), new Color(0x2dd4bf), new Color(0xfb923c), new Color(0x60a5fa)};
     /** The ready periods; any other can be typed in (hours, minutes in Russian units; a bare number = minutes). */
-    static final String[] PERIODS = {orbit.app.I18n.t("All time"), orbit.app.I18n.t("5 min"), orbit.app.I18n.t("10 min"), orbit.app.I18n.t("15 min"), orbit.app.I18n.t("20 min"), orbit.app.I18n.t("30 min"), orbit.app.I18n.t("1 h"), orbit.app.I18n.t("2 h"),
-            orbit.app.I18n.t("3 h"), orbit.app.I18n.t("6 h"), orbit.app.I18n.t("12 h"), orbit.app.I18n.t("24 h")};
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] PERIODS() {
+        return orbit.world.I18n.cached("orbit/app/gui/LogPanel.java#PERIODS", () -> new String[] {orbit.app.I18n.t("All time"), orbit.app.I18n.t("5 min"), orbit.app.I18n.t("10 min"), orbit.app.I18n.t("15 min"), orbit.app.I18n.t("20 min"), orbit.app.I18n.t("30 min"), orbit.app.I18n.t("1 h"), orbit.app.I18n.t("2 h"),
+            orbit.app.I18n.t("3 h"), orbit.app.I18n.t("6 h"), orbit.app.I18n.t("12 h"), orbit.app.I18n.t("24 h")});
+    }
     private static final java.util.regex.Pattern PERIOD_PART =
             java.util.regex.Pattern.compile("(\\d+(?:[.,]\\d+)?)\\s*(сут|дн|доб|д|год|час|ч|хв|мин|м|сек|с|d|h|m|s)?[а-яіїєґa-z]*");
     private static final Preferences PREFS = Preferences.userRoot().node("orbit/log");
@@ -333,7 +336,7 @@ public final class LogPanel extends JPanel {
             refreshAccounts();
             bar.add(accounts);
         }
-        JComboBox<String> period = new JComboBox<>(PERIODS);
+        JComboBox<String> period = new JComboBox<>(PERIODS());
         period.setEditable(true);
         period.setPrototypeDisplayValue(orbit.app.I18n.t("All time  "));
         period.setToolTipText(orbit.app.I18n.t("Time span to show: pick or type your own — «2h 10m», «45m», «1.5h», «90» (minutes)"));

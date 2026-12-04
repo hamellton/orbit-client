@@ -29,10 +29,19 @@ final class GateSection implements Section {
     /** The gates the module knows, the first test's first (docs/GALAXY-GATES.md). */
     static final List<String> ALL = List.of("alpha", "beta", "gamma", "zeta", "kappa", "trinity", "delta", "epsilon",
             "lambda", "kronos", "hades", "kuiper");
-    static final String[] SPINS = {"1", "5", "10", "100", orbit.app.I18n.t("By assembly progress")};
-    static final String[] MULTI = {orbit.app.I18n.t("Do not use"), orbit.app.I18n.t("from x2"), orbit.app.I18n.t("from x3"), orbit.app.I18n.t("from x4"), orbit.app.I18n.t("from x5"), orbit.app.I18n.t("from x6")};
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] SPINS() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/GateSection.java#SPINS", () -> new String[] {"1", "5", "10", "100", orbit.app.I18n.t("By assembly progress")});
+    }
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] MULTI() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/GateSection.java#MULTI", () -> new String[] {orbit.app.I18n.t("Do not use"), orbit.app.I18n.t("from x2"), orbit.app.I18n.t("from x3"), orbit.app.I18n.t("from x4"), orbit.app.I18n.t("from x5"), orbit.app.I18n.t("from x6")});
+    }
     static final String[] TRINITY = {"Hellfire", "Genome"};
-    static final String[] DIFFICULTY = {orbit.app.I18n.t("highest unlocked"), "1 (I)", "2 (II)", "3 (III)", "4 (IV)", "5 (V)"};
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] DIFFICULTY() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/GateSection.java#DIFFICULTY", () -> new String[] {orbit.app.I18n.t("highest unlocked"), "1 (I)", "2 (II)", "3 (III)", "4 (IV)", "5 (V)"});
+    }
 
     /** One row of the gate list. */
     static final class Row {
@@ -56,12 +65,12 @@ final class GateSection implements Section {
     private final JCheckBox energyOnly = new JCheckBox(orbit.app.I18n.t("Only for free energy"));
     private final JSpinner maxSpinCost = Form.number(0, 10_000, 5);
     private final JSpinner minUridium = Form.number(0, 1_000_000_000, 100_000);
-    private final JComboBox<String> spinMode = new JComboBox<>(SPINS);
+    private final JComboBox<String> spinMode = new JComboBox<>(SPINS());
     private final JSpinner spins100 = Form.percent();
     private final JSpinner spins10 = Form.percent();
     private final JSpinner spins5 = Form.percent();
     private final JSpinner spinDelay = Form.number(100, 5_000, 50);
-    private final JComboBox<String> multiplier = new JComboBox<>(MULTI);
+    private final JComboBox<String> multiplier = new JComboBox<>(MULTI());
 
     private final JCheckBox buyLives = new JCheckBox(orbit.app.I18n.t("Buy lives for uridium, keep at least"));
     private final JSpinner keepLives = Form.number(1, 20, 1);
@@ -120,7 +129,7 @@ final class GateSection implements Section {
     private final JSpinner[] railX = {Form.percent(), Form.percent()};
     private final JSpinner[] railY = {Form.percent(), Form.percent()};
     private final JSpinner[] railRadius = {Form.number(100, 10_000, 100), Form.number(100, 10_000, 100)};
-    private final JComboBox<String> trinityDifficulty = new JComboBox<>(DIFFICULTY);
+    private final JComboBox<String> trinityDifficulty = new JComboBox<>(DIFFICULTY());
     private final JCheckBox trinityUpgrade = new JCheckBox(orbit.app.I18n.t("Upgrade the OS module with prisms"));
     private final JCheckBox trinitySkip = new JCheckBox(orbit.app.I18n.t("Speed up the module upgrade for xiralite"));
     private final ItemBox trinityLaser = new ItemBox(orbit.config.ItemCatalog.LASERS, true);
@@ -416,7 +425,7 @@ final class GateSection implements Section {
         maxSpinCost.setEnabled(b && !energyOnly.isSelected());
         minUridium.setEnabled(b && !energyOnly.isSelected());
         spinMode.setEnabled(b);
-        boolean progress = spinMode.getSelectedIndex() == SPINS.length - 1;
+        boolean progress = spinMode.getSelectedIndex() == SPINS().length - 1;
         spins100.setEnabled(b && progress);
         spins10.setEnabled(b && progress);
         spins5.setEnabled(b && progress);
@@ -511,7 +520,7 @@ final class GateSection implements Section {
         boolean progress = m.path("spins100").asDouble(0) > 0 || m.path("spins10").asDouble(0) > 0
                 || m.path("spins5").asDouble(0) > 0;
         int amount = m.path("spinAmount").asInt(1);
-        spinMode.setSelectedIndex(progress ? SPINS.length - 1 : amount >= 100 ? 3 : amount >= 10 ? 2 : amount >= 5 ? 1 : 0);
+        spinMode.setSelectedIndex(progress ? SPINS().length - 1 : amount >= 100 ? 3 : amount >= 10 ? 2 : amount >= 5 ? 1 : 0);
         Form.setFraction(spins100, m.path("spins100").asDouble(0));
         Form.setFraction(spins10, m.path("spins10").asDouble(0));
         Form.setFraction(spins5, m.path("spins5").asDouble(0));
@@ -626,8 +635,8 @@ final class GateSection implements Section {
         m.put("extraEnergyOnly", energyOnly.isSelected());
         m.put("maxSpinCost", Form.intOf(maxSpinCost));
         m.put("minUridium", Form.intOf(minUridium));
-        boolean progress = spinMode.getSelectedIndex() == SPINS.length - 1;
-        m.put("spinAmount", progress ? 1 : Integer.parseInt(SPINS[spinMode.getSelectedIndex()]));
+        boolean progress = spinMode.getSelectedIndex() == SPINS().length - 1;
+        m.put("spinAmount", progress ? 1 : Integer.parseInt(SPINS()[spinMode.getSelectedIndex()]));
         m.put("spins100", progress ? Form.fraction(spins100) : 0);
         m.put("spins10", progress ? Form.fraction(spins10) : 0);
         m.put("spins5", progress ? Form.fraction(spins5) : 0);

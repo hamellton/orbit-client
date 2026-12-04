@@ -54,7 +54,15 @@ public final class ManagerWindow {
 
     private final Vault vault;
     private final Function<String, ManagedAccount> factory;
-    private final Map<String, ManagedAccount> managed = new LinkedHashMap<>();
+    /** The accounts' runners: the bots themselves, kept when the window is built again for another language. */
+    private final Map<String, ManagedAccount> managed;
+    /** Built again for another language ({@link #relanguage}): this one's timers and listeners do nothing more. */
+    private boolean retired;
+    private Timer refreshTimer;
+    private Timer titleTimer;
+    private Runnable onClosed = () -> { };
+    private java.awt.event.WindowListener closer;
+    private Runnable viewUnlisten = () -> { };
     /** Made in {@link #show}: none in tests and snapshots (no screen there). */
     private JFrame frame;
     final JTabbedPane pane = new JTabbedPane();
@@ -72,8 +80,14 @@ public final class ManagerWindow {
             new String[] {orbit.app.I18n.t("All"), orbit.app.I18n.t("Running"), orbit.app.I18n.t("Stopped"), orbit.app.I18n.t("With problems")});
     private final javax.swing.JComboBox<String> serverFilter = new javax.swing.JComboBox<>();
     private final javax.swing.JComboBox<String> moduleFilter = new javax.swing.JComboBox<>();
-    static final String ANY = orbit.app.I18n.t("All");
-    static final String NO_GROUP = orbit.app.I18n.t("No group");
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String ANY() {
+        return orbit.world.I18n.cached("orbit/app/gui/ManagerWindow.java#ANY", () -> orbit.app.I18n.t("All"));
+    }
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String NO_GROUP() {
+        return orbit.world.I18n.cached("orbit/app/gui/ManagerWindow.java#NO_GROUP", () -> orbit.app.I18n.t("No group"));
+    }
     /** The config → module names, read again every half minute (the list refreshes each second). */
     private final Map<String, String> moduleOf = new java.util.HashMap<>();
     private long modulesAt;
@@ -84,6 +98,11 @@ public final class ManagerWindow {
     java.nio.file.Path picksFile = java.nio.file.Path.of(System.getProperty("orbit.manager.file", "local/manager.properties"));
 
     ManagerWindow(Vault vault, Function<String, ManagedAccount> factory) {
+        this(vault, factory, new LinkedHashMap<>());
+    }
+
+    private ManagerWindow(Vault vault, Function<String, ManagedAccount> factory, Map<String, ManagedAccount> managed) {
+        this.managed = managed;
         this.vault = vault;
         this.factory = factory;
         orbit.app.gui.config.AccountNames.source(() -> new ArrayList<>(vault.accounts().keySet()));
@@ -186,17 +205,13 @@ public final class ManagerWindow {
     }
 
     private void show(Runnable onClosed) {
+        this.onClosed = onClosed;
         frame = new JFrame(AppIcon.NAME);
         frame.setContentPane(pane);
         frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
-        frame.addWindowListener(new java.awt.event.WindowAdapter() {
-            @Override
-            public void windowClosing(java.awt.event.WindowEvent e) {
-                close(onClosed);
-            }
-        });
-        new Timer(1_000, e -> refresh()).start();
-        MinimapBackgrounds.onLoaded(() -> SwingUtilities.invokeLater(frame::repaint));
+        attach();
+        JFrame f = frame;
+        MinimapBackgrounds.onLoaded(() -> SwingUtilities.invokeLater(f::repaint));
         Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
         frame.setMinimumSize(new Dimension(640, 360));
         frame.setSize(Math.min(1440, (int) (screen.width * 0.85)), Math.min(920, (int) (screen.height * 0.85)));
@@ -207,7 +222,102 @@ public final class ManagerWindow {
         if (model.names.isEmpty()) {
             SwingUtilities.invokeLater(this::add);
         }
-        new Timer(1_000, e -> refreshTitle()).start();
+    }
+
+    /** This instance takes the frame: its close button and its one-second refreshes. */
+    private void attach() {
+        closer = new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                close(onClosed);
+            }
+        };
+        frame.addWindowListener(closer);
+        refreshTimer = new Timer(1_000, e -> refresh());
+        refreshTimer.start();
+        titleTimer = new Timer(1_000, e -> refreshTitle());
+        titleTimer.start();
+    }
+
+    /**
+     * The window's language changed (user's choice 2026-12-05): the window is built again in the new language on the
+     * same frame, with the same account tabs, filters and selection; the other windows close and open again where they
+     * were. The accounts (their runners) go on untouched — only the windows over them are new. A «save?» cancelled in
+     * the config window keeps the old language.
+     */
+    private void relanguage(orbit.world.I18n.Lang l, javax.swing.JComboBox<orbit.world.I18n.Lang> picker) {
+        if (!LanguageSwitch.mayCloseAll()) {
+            picker.setSelectedItem(orbit.app.I18n.current());
+            return;
+        }
+        List<Runnable> again = LanguageSwitch.closeAll();
+        orbit.world.I18n.switchTo(l);
+        rebuilt();
+        again.forEach(Runnable::run);
+        org.slf4j.LoggerFactory.getLogger(ManagerWindow.class).info("Window language: {}", l.code);
+    }
+
+    /** This window built again in the current language (tests: without a frame). */
+    ManagerWindow rebuilt() {
+        ManagerWindow next = new ManagerWindow(vault, factory, managed);
+        next.takeOver(this);
+        return next;
+    }
+
+    /** Takes the old window's frame, tabs and state; the old one is retired (its views disposed, its timers stopped). */
+    private void takeOver(ManagerWindow old) {
+        old.retired = true;
+        old.viewUnlisten.run();
+        if (old.frame != null) {
+            old.refreshTimer.stop();
+            old.titleTimer.stop();
+            old.frame.removeWindowListener(old.closer);
+        }
+        String selectedTab = old.pane.getSelectedIndex() <= 0 ? null : old.grouped.nameAt(old.pane.getSelectedIndex());
+        String selectedGroup = old.grouped.groupAt(old.pane.getSelectedIndex());
+        String selectedRow = old.selected();
+        java.util.Set<String> wasOpen = new java.util.LinkedHashSet<>(old.grouped.open);
+        for (String n : old.grouped.views.keySet()) {
+            ensureTab(account(n));
+        }
+        grouped.open.clear();
+        grouped.open.addAll(wasOpen);
+        grouped.closedGroups.addAll(old.grouped.closedGroups);
+        closingGroups.addAll(old.closingGroups);
+        alertsShown.putAll(old.alertsShown);
+        old.grouped.retire();
+        grouped.rebuild();
+        search.setText(old.search.getText());
+        frame = old.frame;
+        onClosed = old.onClosed;
+        if (frame != null) {
+            frame.setContentPane(pane);
+            attach();
+        }
+        refresh();
+        groupFilter.setSelectedIndex(Math.min(old.groupFilter.getSelectedIndex(), groupFilter.getItemCount() - 1));
+        stateFilter.setSelectedIndex(old.stateFilter.getSelectedIndex());
+        serverFilter.setSelectedIndex(Math.min(old.serverFilter.getSelectedIndex(), serverFilter.getItemCount() - 1));
+        moduleFilter.setSelectedIndex(Math.min(old.moduleFilter.getSelectedIndex(), moduleFilter.getItemCount() - 1));
+        if (selectedRow != null) {
+            select(selectedRow);
+        }
+        if (selectedTab != null && grouped.views.containsKey(selectedTab) && grouped.open.contains(selectedTab)) {
+            pane.setSelectedComponent(grouped.views.get(selectedTab));
+        } else if (selectedGroup != null) {
+            for (int i = 0; i < pane.getTabCount(); i++) {
+                if (selectedGroup.equals(grouped.groupAt(i))) {
+                    pane.setSelectedIndex(i);
+                }
+            }
+        } else if (old.pane.getSelectedIndex() > 0 && old.pane.getSelectedIndex() < pane.getTabCount()) {
+            pane.setSelectedIndex(old.pane.getSelectedIndex()); // «All» and the like: the same place
+        }
+        if (frame != null) {
+            frame.revalidate();
+            frame.repaint();
+            fitAtQuietMoments();
+        }
     }
 
     // ---- the accounts page ----
@@ -264,12 +374,11 @@ public final class ManagerWindow {
         }
         // the window's language (user's choice 2026-12-04): remembered on this machine, taken at the next start
         javax.swing.JComboBox<orbit.world.I18n.Lang> lang = new javax.swing.JComboBox<>(orbit.world.I18n.Lang.values());
-        lang.setSelectedItem(orbit.app.I18n.chosen());
+        lang.setSelectedItem(orbit.app.I18n.current());
         lang.setToolTipText("Language · Мова · Язык");
         lang.addActionListener(e -> {
-            if (lang.getSelectedItem() instanceof orbit.world.I18n.Lang l && l != orbit.app.I18n.chosen()) {
-                orbit.app.I18n.choose(l);
-                JOptionPane.showMessageDialog(frame, l.restartNote(), l.label, JOptionPane.INFORMATION_MESSAGE);
+            if (lang.getSelectedItem() instanceof orbit.world.I18n.Lang l && l != orbit.app.I18n.current() && frame != null) {
+                SwingUtilities.invokeLater(() -> relanguage(l, lang)); // after the list has closed
             }
         });
         bar.add(lang);
@@ -882,14 +991,14 @@ public final class ManagerWindow {
             servers.add(String.valueOf(r[C_SERVER]));
             modules.add(String.valueOf(r[C_MODULE]));
         }
-        List<String> g = new ArrayList<>(List.of(ANY));
+        List<String> g = new ArrayList<>(List.of(ANY()));
         g.addAll(gs);
-        g.add(NO_GROUP);
+        g.add(NO_GROUP());
         fill(groupFilter, g);
-        List<String> sv = new ArrayList<>(List.of(ANY));
+        List<String> sv = new ArrayList<>(List.of(ANY()));
         sv.addAll(servers);
         fill(serverFilter, sv);
-        List<String> md = new ArrayList<>(List.of(ANY));
+        List<String> md = new ArrayList<>(List.of(ANY()));
         md.addAll(modules);
         fill(moduleFilter, md);
     }
@@ -909,7 +1018,7 @@ public final class ManagerWindow {
         }
         box.removeAllItems();
         items.forEach(box::addItem);
-        box.setSelectedItem(keep != null && items.contains(keep) ? keep : ANY);
+        box.setSelectedItem(keep != null && items.contains(keep) ? keep : ANY());
         for (var l : listeners) {
             box.addActionListener(l);
         }
@@ -935,20 +1044,20 @@ public final class ManagerWindow {
             }
         }
         String g = (String) groupFilter.getSelectedItem();
-        if (g != null && !ANY.equals(g) && !(NO_GROUP.equals(g) ? String.valueOf(r[C_GROUP]).isEmpty() : g.equals(r[C_GROUP]))) {
+        if (g != null && !ANY().equals(g) && !(NO_GROUP().equals(g) ? String.valueOf(r[C_GROUP]).isEmpty() : g.equals(r[C_GROUP]))) {
             return false;
         }
         String sv = (String) serverFilter.getSelectedItem();
-        if (sv != null && !ANY.equals(sv) && !sv.equals(String.valueOf(r[C_SERVER]))) {
+        if (sv != null && !ANY().equals(sv) && !sv.equals(String.valueOf(r[C_SERVER]))) {
             return false;
         }
         String md = (String) moduleFilter.getSelectedItem();
-        if (md != null && !ANY.equals(md) && !md.equals(String.valueOf(r[C_MODULE]))) {
+        if (md != null && !ANY().equals(md) && !md.equals(String.valueOf(r[C_MODULE]))) {
             return false;
         }
         String st = (String) stateFilter.getSelectedItem();
         ManagedAccount a = row < model.names.size() ? account(model.names.get(row)) : null;
-        if (st == null || ANY.equals(st) || a == null) {
+        if (st == null || ANY().equals(st) || a == null) {
             return true;
         }
         // the items are shown translated, so compare with the same translations
@@ -995,11 +1104,11 @@ public final class ManagerWindow {
     /** The group chosen in the «Group» filter, or {@code null} (with a word why). */
     private List<String> chosenGroup(String what) {
         String g = (String) groupFilter.getSelectedItem();
-        if (g == null || ANY.equals(g)) {
+        if (g == null || ANY().equals(g)) {
             JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("Choose a group in the «Group» filter."), what, JOptionPane.INFORMATION_MESSAGE);
             return null;
         }
-        return model.names.stream().filter(n -> NO_GROUP.equals(g) ? groups.group(n) == null : g.equals(groups.group(n)))
+        return model.names.stream().filter(n -> NO_GROUP().equals(g) ? groups.group(n) == null : g.equals(groups.group(n)))
                 .toList();
     }
 
@@ -1202,8 +1311,11 @@ public final class ManagerWindow {
     }
 
     static final class Model extends AbstractTableModel {
-        private static final String[] COLUMNS = {"✓", orbit.app.I18n.t("Account"), orbit.app.I18n.t("Group"), orbit.app.I18n.t("Login"), orbit.app.I18n.t("Server"), orbit.app.I18n.t("Proxy"), orbit.app.I18n.t("Config"), orbit.app.I18n.t("Module"),
-            orbit.app.I18n.t("Goal / now"), orbit.app.I18n.t("Schedule"), orbit.app.I18n.t("State"), orbit.app.I18n.t("Session"), orbit.app.I18n.t("Totals")};
+        /** Translated anew after a change of the window's language; the same object within one language. */
+        private static String[] COLUMNS() {
+            return orbit.world.I18n.cached("orbit/app/gui/ManagerWindow.java#COLUMNS", () -> new String[] {"✓", orbit.app.I18n.t("Account"), orbit.app.I18n.t("Group"), orbit.app.I18n.t("Login"), orbit.app.I18n.t("Server"), orbit.app.I18n.t("Proxy"), orbit.app.I18n.t("Config"), orbit.app.I18n.t("Module"),
+            orbit.app.I18n.t("Goal / now"), orbit.app.I18n.t("Schedule"), orbit.app.I18n.t("State"), orbit.app.I18n.t("Session"), orbit.app.I18n.t("Totals")});
+        }
         List<String> names = List.of();
         List<Object[]> rows = List.of();
         /** Names without a tick; everything else is ticked (so new accounts are). */
@@ -1257,12 +1369,12 @@ public final class ManagerWindow {
 
         @Override
         public int getColumnCount() {
-            return COLUMNS.length;
+            return COLUMNS().length;
         }
 
         @Override
         public String getColumnName(int column) {
-            return COLUMNS[column];
+            return COLUMNS()[column];
         }
 
         @Override
@@ -1292,11 +1404,18 @@ public final class ManagerWindow {
      * the window visibly changing while resizing was not wanted). Same fit as the bot's window.
      */
     private void fitAtQuietMoments() {
-        Timer later = new Timer(150, e -> MainWindow.fitOnce(frame, pane));
+        Timer later = new Timer(150, e -> {
+            if (!retired) {
+                MainWindow.fitOnce(frame, pane);
+            }
+        });
         later.setRepeats(false);
         pane.addChangeListener(e -> later.restart());
         boolean[] mapOnly = {ViewSettings.shared().mapOnlyNow()};
-        ViewSettings.shared().onChange(() -> SwingUtilities.invokeLater(() -> {
+        viewUnlisten = ViewSettings.shared().onChange(() -> SwingUtilities.invokeLater(() -> {
+            if (retired) {
+                return;
+            }
             boolean now = ViewSettings.shared().mapOnlyNow();
             if (now && !mapOnly[0]) {
                 later.restart(); // turned on: once, after the parts around the map are gone

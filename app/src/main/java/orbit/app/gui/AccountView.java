@@ -154,7 +154,8 @@ final class AccountView extends JPanel {
             repaint();
         };
         apply.run();
-        ViewSettings.shared().onChange(() -> SwingUtilities.invokeLater(apply));
+        onDispose.add(ViewSettings.shared().onChange(() -> SwingUtilities.invokeLater(apply)));
+        onDispose.add(side::dispose);
         timer(REFRESH_MS, e -> {
             if (MainWindow.onScreen(this)) {
                 map.repaint(); // a hidden tab or a minimized window is not drawn

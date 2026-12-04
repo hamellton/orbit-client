@@ -25,13 +25,19 @@ final class CollectSection implements Section {
     private final JComponent view;
     static final String[] CARGO = {BotConfig.Collect.CARGO_NONE, BotConfig.Collect.CARGO_STOP, BotConfig.Collect.CARGO_BASE,
             BotConfig.Collect.CARGO_PET};
-    static final String[] CARGO_NAMES = {orbit.app.I18n.t("Do nothing"), orbit.app.I18n.t("Stop collecting cargo"), orbit.app.I18n.t("Sell at base"),
-            orbit.app.I18n.t("Sell via PET (trade module)")};
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] CARGO_NAMES() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/CollectSection.java#CARGO_NAMES", () -> new String[] {orbit.app.I18n.t("Do nothing"), orbit.app.I18n.t("Stop collecting cargo"), orbit.app.I18n.t("Sell at base"),
+            orbit.app.I18n.t("Sell via PET (trade module)")});
+    }
     /** The ores the trade window buys, in the game's numbers, with their names. */
     static final int[] ORES = {0, 1, 2, 4, 5, 6, 7, 28};
-    static final String[] ORE_NAMES = {orbit.app.I18n.t("Prometium"), orbit.app.I18n.t("Endurium"), orbit.app.I18n.t("Terbium"), orbit.app.I18n.t("Prometid"), orbit.app.I18n.t("Duranium"), orbit.app.I18n.t("Promerium"), orbit.app.I18n.t("Seprom"),
-            orbit.app.I18n.t("Osmium")};
-    private final javax.swing.JComboBox<String> cargo = new javax.swing.JComboBox<>(CARGO_NAMES);
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] ORE_NAMES() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/CollectSection.java#ORE_NAMES", () -> new String[] {orbit.app.I18n.t("Prometium"), orbit.app.I18n.t("Endurium"), orbit.app.I18n.t("Terbium"), orbit.app.I18n.t("Prometid"), orbit.app.I18n.t("Duranium"), orbit.app.I18n.t("Promerium"), orbit.app.I18n.t("Seprom"),
+            orbit.app.I18n.t("Osmium")});
+    }
+    private final javax.swing.JComboBox<String> cargo = new javax.swing.JComboBox<>(CARGO_NAMES());
     private final JSpinner cargoFullAt = Form.number(0, 100_000, 50);
     private final JCheckBox[] sell = new JCheckBox[ORES.length];
     /** the reference plugin's booty keys whose chest is collected while the account has such a key, with a reserve and a limit. */
@@ -71,7 +77,7 @@ final class CollectSection implements Section {
         scroll.setPreferredSize(new java.awt.Dimension(600, 300));
         scroll.setMinimumSize(new java.awt.Dimension(240, 140));
         for (int i = 0; i < ORES.length; i++) {
-            sell[i] = new JCheckBox(ORE_NAMES[i]);
+            sell[i] = new JCheckBox(ORE_NAMES()[i]);
         }
         keyTable.setFillsViewportHeight(true);
         JScrollPane keyScroll = new JScrollPane(keyTable);
@@ -163,7 +169,10 @@ final class CollectSection implements Section {
     /** One row a booty key: its name, its chest, watched, reserve, the session's limit. */
     static final class Keys extends AbstractTableModel {
 
-        private static final String[] COLUMNS = {orbit.app.I18n.t("Keys"), orbit.app.I18n.t("Chest"), orbit.app.I18n.t("Take"), orbit.app.I18n.t("Keep in reserve"), orbit.app.I18n.t("Spend per session")};
+        /** Translated anew after a change of the window's language; the same object within one language. */
+        private static String[] COLUMNS() {
+            return orbit.world.I18n.cached("orbit/app/gui/config/CollectSection.java#COLUMNS", () -> new String[] {orbit.app.I18n.t("Keys"), orbit.app.I18n.t("Chest"), orbit.app.I18n.t("Take"), orbit.app.I18n.t("Keep in reserve"), orbit.app.I18n.t("Spend per session")});
+        }
         private final List<orbit.config.BoxCatalog.BootyKey> list = orbit.config.BoxCatalog.bootyKeys();
         private final boolean[] on = new boolean[list.size()];
         private final int[] keep = new int[list.size()];
@@ -207,12 +216,12 @@ final class CollectSection implements Section {
 
         @Override
         public int getColumnCount() {
-            return COLUMNS.length;
+            return COLUMNS().length;
         }
 
         @Override
         public String getColumnName(int c) {
-            return COLUMNS[c];
+            return COLUMNS()[c];
         }
 
         @Override
@@ -257,7 +266,10 @@ final class CollectSection implements Section {
     /** Rows {type, collect, wait, priority}; shown with the box's name after its type. */
     private static final class Boxes extends AbstractTableModel {
 
-        private static final String[] COLUMNS = {orbit.app.I18n.t("Box"), orbit.app.I18n.t("Name"), orbit.app.I18n.t("Collect"), orbit.app.I18n.t("Wait, ms"), orbit.app.I18n.t("Priority")};
+        /** Translated anew after a change of the window's language; the same object within one language. */
+        private static String[] COLUMNS() {
+            return orbit.world.I18n.cached("orbit/app/gui/config/CollectSection.java#COLUMNS#2", () -> new String[] {orbit.app.I18n.t("Box"), orbit.app.I18n.t("Name"), orbit.app.I18n.t("Collect"), orbit.app.I18n.t("Wait, ms"), orbit.app.I18n.t("Priority")});
+        }
         private final List<Object[]> rows = new ArrayList<>();
 
         void load(Map<String, BotConfig.BoxRule> m) {
@@ -302,12 +314,12 @@ final class CollectSection implements Section {
 
         @Override
         public int getColumnCount() {
-            return COLUMNS.length;
+            return COLUMNS().length;
         }
 
         @Override
         public String getColumnName(int c) {
-            return COLUMNS[c];
+            return COLUMNS()[c];
         }
 
         @Override

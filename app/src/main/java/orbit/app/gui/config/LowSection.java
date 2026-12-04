@@ -18,58 +18,85 @@ import orbit.config.BotConfig;
 final class LowSection implements Section {
 
     static final String KEY = BotConfig.Module.LOW.key();
-    static final String[] MODES = {
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] MODES() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/LowSection.java#MODES", () -> new String[] {
         orbit.app.I18n.t("The leader passes alone: after the start the helpers leave the group and go"),
         orbit.app.I18n.t("The leader alone, helpers stay in the group (anchor: the leader comes back after death)"),
-        orbit.app.I18n.t("All together in a group (reward is shared)")};
+        orbit.app.I18n.t("All together in a group (reward is shared)")});
+    }
     static final String[] MODE_KEYS = {"solo", "anchor", "together"};
-    static final String[] EXITS = {
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] EXITS() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/LowSection.java#EXITS", () -> new String[] {
         orbit.app.I18n.t("Die in radiation, revive at base and log out until the next run"),
         orbit.app.I18n.t("Die to NPC without shooting (if no radiation is visible), and log out until the next run"),
-        orbit.app.I18n.t("Stay in the Gates and fight NPC ourselves (own rewards)")};
+        orbit.app.I18n.t("Stay in the Gates and fight NPC ourselves (own rewards)")});
+    }
     static final String[] EXIT_KEYS = {"radiation", "npc", "stay"};
-    static final String[] RELAYS = {orbit.app.I18n.t("Do not wait"), orbit.app.I18n.t("At relay 1"), orbit.app.I18n.t("At relay 2"), orbit.app.I18n.t("At relay 3"), orbit.app.I18n.t("At relay 4")};
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] RELAYS() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/LowSection.java#RELAYS", () -> new String[] {orbit.app.I18n.t("Do not wait"), orbit.app.I18n.t("At relay 1"), orbit.app.I18n.t("At relay 2"), orbit.app.I18n.t("At relay 3"), orbit.app.I18n.t("At relay 4")});
+    }
     static final String[] MINES = {"ammunition_mine_ddm-01", "ammunition_mine_acm-01", "ammunition_mine_empm-01",
         "ammunition_mine_sabm-01", "ammunition_mine_slm-01", "ammunition_mine_smb-01"};
-    static final String[] MINES_RU = {orbit.app.I18n.t("DDM-01 (damage)"), "ACM-01", orbit.app.I18n.t("EMPM-01 (EMP)"), orbit.app.I18n.t("SABM-01 (shield)"), orbit.app.I18n.t("SLM-01 (slowdown)"),
-        "SMB-01"};
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] MINES_RU() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/LowSection.java#MINES_RU", () -> new String[] {orbit.app.I18n.t("DDM-01 (damage)"), "ACM-01", orbit.app.I18n.t("EMPM-01 (EMP)"), orbit.app.I18n.t("SABM-01 (shield)"), orbit.app.I18n.t("SLM-01 (slowdown)"),
+        "SMB-01"});
+    }
 
-    static final String[] ENTRIES = {orbit.app.I18n.t("Fly to x-3 and jump through the portal"),
-        orbit.app.I18n.t("CPU jump straight into the gate: vouchers, then uridium")};
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] ENTRIES() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/LowSection.java#ENTRIES", () -> new String[] {orbit.app.I18n.t("Fly to x-3 and jump through the portal"),
+        orbit.app.I18n.t("CPU jump straight into the gate: vouchers, then uridium")});
+    }
     static final String[] ENTRY_KEYS = {"portal", "cpu"};
 
     /** The gate's NPCs, weakest first, as the ability and leech lists name them. */
     static final String[] NPCS = {"Vagrant", "Marauder", "Outcast", "Corsair", "Hooligan", "Ravager", "Convict",
         "Century Falcon"};
 
-    static final String[] PAYS = {orbit.app.I18n.t("for credits (1 000 000 cr., 500 seprom, 5 log disks)"), orbit.app.I18n.t("for uridium (6 500)")};
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] PAYS() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/LowSection.java#PAYS", () -> new String[] {orbit.app.I18n.t("for credits (1 000 000 cr., 500 seprom, 5 log disks)"), orbit.app.I18n.t("for uridium (6 500)")});
+    }
     static final String[] PAY_KEYS = {"credits", "uridium"};
 
-    static final String[] FALCON_TARGETS = {
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] FALCON_TARGETS() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/LowSection.java#FALCON_TARGETS", () -> new String[] {
         orbit.app.I18n.t("Nearest target (escort down to N, the boss in between)"),
-        orbit.app.I18n.t("Boss first (others by distance, Vagrants last)")};
+        orbit.app.I18n.t("Boss first (others by distance, Vagrants last)")});
+    }
     static final String[] FALCON_TARGET_KEYS = {"nearest", "boss"};
 
-    static final String[] PRECISION_PAYS = {orbit.app.I18n.t("for credits (20 000)"), orbit.app.I18n.t("for uridium (250)")};
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] PRECISION_PAYS() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/LowSection.java#PRECISION_PAYS", () -> new String[] {orbit.app.I18n.t("for credits (20 000)"), orbit.app.I18n.t("for uridium (250)")});
+    }
 
-    static final String[] BETWEEN = {orbit.app.I18n.t("Wait at the base, in game"), orbit.app.I18n.t("Log out and log back in when the leader gathers the group")};
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] BETWEEN() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/LowSection.java#BETWEEN", () -> new String[] {orbit.app.I18n.t("Wait at the base, in game"), orbit.app.I18n.t("Log out and log back in when the leader gathers the group")});
+    }
     static final String[] BETWEEN_KEYS = {"base", "logout"};
 
     private final javax.swing.JPanel helpers = new javax.swing.JPanel(new orbit.app.gui.WrapLayout(
             java.awt.FlowLayout.LEFT, 10, 2));
     private final java.util.List<JCheckBox> helperBoxes = new java.util.ArrayList<>();
-    private final JComboBox<String> between = new JComboBox<>(BETWEEN);
-    private final JComboBox<String> mode = new JComboBox<>(MODES);
-    private final JComboBox<String> entry = new JComboBox<>(ENTRIES);
+    private final JComboBox<String> between = new JComboBox<>(BETWEEN());
+    private final JComboBox<String> mode = new JComboBox<>(MODES());
+    private final JComboBox<String> entry = new JComboBox<>(ENTRIES());
     private final JSpinner jumpUridium = Form.number(0, 1_000_000, 500);
-    private final JComboBox<String> exit = new JComboBox<>(EXITS);
+    private final JComboBox<String> exit = new JComboBox<>(EXITS());
     private final JSpinner restMinutes = Form.number(5, 600, 5);
     private final JSpinner minGroup = Form.number(1, 8, 1);
     private final JSpinner gatherMinutes = Form.number(1, 60, 1);
     private final JCheckBox waitForAll = new JCheckBox(orbit.app.I18n.t("Do not charge the relay until all group members have entered"));
-    private final JComboBox<String> waitAtRelay = new JComboBox<>(RELAYS);
+    private final JComboBox<String> waitAtRelay = new JComboBox<>(RELAYS());
     private final JSpinner leaveVagrants = Form.number(0, 20, 1);
-    private final JComboBox<String> falconTarget = new JComboBox<>(FALCON_TARGETS);
+    private final JComboBox<String> falconTarget = new JComboBox<>(FALCON_TARGETS());
     private final JSpinner chaseMax = Form.number(0, 10_000, 100);
     private final JCheckBox followLeader = new JCheckBox(orbit.app.I18n.t("Members hit the same target as the leader"));
     private final JSpinner boxRadius = Form.number(0, 10_000, 100);
@@ -80,17 +107,17 @@ final class LowSection implements Section {
     private final JCheckBox[] abilityOn = boxes();
     private final JCheckBox[] leechOn = boxes();
     private final JCheckBox craftLeech = new JCheckBox(orbit.app.I18n.t("Craft the leech"));
-    private final JComboBox<String> leechPay = new JComboBox<>(PAYS);
+    private final JComboBox<String> leechPay = new JComboBox<>(PAYS());
     private final JSpinner leechBelow = Form.number(1, 1_000, 1);
     private final JSpinner leechAmount = Form.number(1, 100, 1);
     private final JCheckBox precision = new JCheckBox(orbit.app.I18n.t("Rocket targeter (Precision Targeter) in combat when ready"));
     private final JCheckBox craftPrecision = new JCheckBox(orbit.app.I18n.t("Craft the targeter"));
-    private final JComboBox<String> precisionPay = new JComboBox<>(PRECISION_PAYS);
+    private final JComboBox<String> precisionPay = new JComboBox<>(PRECISION_PAYS());
     private final JSpinner precisionBelow = Form.number(1, 1_000, 1);
     private final JSpinner precisionAmount = Form.number(1, 100, 1);
     private final JCheckBox mines = new JCheckBox(orbit.app.I18n.t("Lay mines when NPC near the ship are at least"));
     private final JSpinner minesNpcs = Form.number(1, 30, 1);
-    private final JComboBox<String> mineItem = new JComboBox<>(MINES_RU);
+    private final JComboBox<String> mineItem = new JComboBox<>(MINES_RU());
     private final JComponent view;
 
     LowSection() {
