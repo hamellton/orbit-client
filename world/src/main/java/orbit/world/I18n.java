@@ -101,17 +101,93 @@ public final class I18n {
 
     /**
      * A line the bot built from pieces (its status, the account's state) in the language of this run: each known Russian
-     * piece ({@code orbit/i18n/status-<code>.json}) replaced inside it, the longest first; numbers, names and pieces not
+     * piece ({@code orbit/i18n/status-<code>.json} and {@code log-<code>.json} — the journal) replaced inside it, the longest first; numbers, names and pieces not
      * known stay. The bot and the log keep the Russian line, only the window shows this.
      */
+    /** Lines translated already (the journal draws the same rows again and again); emptied at {@link #CACHE} lines. */
+    private static final java.util.concurrent.ConcurrentHashMap<String, String> done =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    static final int CACHE = 20_000;
+
     public static String phrase(String ru) {
         if (ru == null || ru.isEmpty() || current() == Lang.RU) {
             return ru;
         }
+        String was = done.get(ru);
+        if (was != null) {
+            return was;
+        }
+        String out = translatePhrase(ru);
+        if (done.size() >= CACHE) {
+            done.clear(); // bounded: a long run never grows it past this
+        }
+        done.put(ru, out);
+        return out;
+    }
+
+    /** A log message's format: its pieces around the values, and the pieces translated. */
+    private record Template(java.util.regex.Pattern pattern, java.util.List<String> translated) {
+    }
+
+    private static volatile java.util.List<Template> templates;
+
+    /**
+     * The log formats in this language ({@code log-templates-<code>.json}: the pieces of each {@code "… {} …"} format and
+     * their translation, the longest formats first): a line that fits one gets the whole translated format with its
+     * values put in — the short joining words then come right («Цель: X в 450 (у …, мы у …)»).
+     */
+    private static java.util.List<Template> templates() {
+        java.util.List<Template> t = templates;
+        if (t == null) {
+            java.util.List<Template> out = new java.util.ArrayList<>();
+            try (InputStream in = I18n.class.getResourceAsStream("/orbit/i18n/log-templates-" + current().code + ".json")) {
+                if (in != null) {
+                    var list = new ObjectMapper().readTree(in);
+                    for (var e : list) {
+                        StringBuilder re = new StringBuilder("^");
+                        java.util.List<String> tr = new java.util.ArrayList<>();
+                        var ps = e.path("p");
+                        for (int i = 0; i < ps.size(); i++) {
+                            if (i > 0) {
+                                re.append("(.*?)");
+                            }
+                            re.append(java.util.regex.Pattern.quote(ps.get(i).asText()));
+                            tr.add(e.path("t").get(i).asText());
+                        }
+                        out.add(new Template(java.util.regex.Pattern.compile(re.append("$").toString(),
+                                java.util.regex.Pattern.DOTALL), tr));
+                    }
+                }
+            } catch (java.io.IOException | RuntimeException e) {
+                // no templates: pieces only
+            }
+            t = java.util.List.copyOf(out);
+            templates = t;
+        }
+        return t;
+    }
+
+    private static String translatePhrase(String ru) {
+        for (Template tm : templates()) {
+            java.util.regex.Matcher m = tm.pattern().matcher(ru);
+            if (m.matches()) {
+                StringBuilder out = new StringBuilder(tm.translated().get(0));
+                for (int i = 1; i < tm.translated().size(); i++) {
+                    out.append(pieces(m.group(i))).append(tm.translated().get(i));
+                }
+                return out.toString();
+            }
+        }
+        return pieces(ru);
+    }
+
+    /** The known pieces replaced inside the line (the values of a format, or a line no format fits). */
+    private static String pieces(String ru) {
         java.util.regex.Pattern p = phrases;
         Map<String, String> m = phraseTexts;
         if (p == null) {
-            m = new HashMap<>(loadFile("status-" + current().code));
+            m = new HashMap<>(loadFile("log-" + current().code));
+            m.putAll(loadFile("status-" + current().code));
             java.util.List<String> keys = new java.util.ArrayList<>(m.keySet());
             keys.removeIf(String::isBlank);
             keys.sort((a, b) -> b.length() - a.length());
@@ -183,6 +259,8 @@ public final class I18n {
         texts = null;
         phrases = null;
         phraseTexts = null;
+        templates = null;
+        done.clear();
     }
 
     /** Swing's own buttons (Yes, No, OK, Cancel) in the language of this run. */

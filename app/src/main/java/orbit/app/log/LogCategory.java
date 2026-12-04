@@ -29,8 +29,9 @@ public enum LogCategory {
         this.color = new Color(rgb);
     }
 
+    /** In the window's language (docs/I18N.md). */
     public String label() {
-        return label;
+        return orbit.world.I18n.t(label);
     }
 
     public Color color() {
