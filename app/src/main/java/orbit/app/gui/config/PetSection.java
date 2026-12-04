@@ -21,19 +21,19 @@ final class PetSection implements Section {
         return out.toArray(String[]::new);
     }
 
-    private final JCheckBox enabled = new JCheckBox(orbit.app.I18n.t("Выпускать питомца"));
+    private final JCheckBox enabled = new JCheckBox(orbit.app.I18n.t("Launch the pet"));
     private final ItemBox gear = new ItemBox(ItemCatalog.PET_GEARS, true);
     /** The locator's target: a button with the chosen NPC; a click opens the list with a search field. */
     private final javax.swing.JButton locator = new javax.swing.JButton();
-    private final JCheckBox repair = new JCheckBox(orbit.app.I18n.t("Чинить уничтоженного"));
-    private final JCheckBox buyFuel = new JCheckBox(orbit.app.I18n.t("Покупать топливо, когда кончилось"));
-    private final JCheckBox combo = new JCheckBox(orbit.app.I18n.t("Комбо-ремонт при HP ниже"));
+    private final JCheckBox repair = new JCheckBox(orbit.app.I18n.t("Repair destroyed"));
+    private final JCheckBox buyFuel = new JCheckBox(orbit.app.I18n.t("Buy fuel when it runs out"));
+    private final JCheckBox combo = new JCheckBox(orbit.app.I18n.t("Combo repair when HP below"));
     private final JSpinner comboBelow = Form.percent();
-    private final javax.swing.JCheckBox hpLink = new javax.swing.JCheckBox(orbit.app.I18n.t("HP Link в бою, когда HP корабля ниже"));
+    private final javax.swing.JCheckBox hpLink = new javax.swing.JCheckBox(orbit.app.I18n.t("HP Link in combat when ship HP is below"));
     private final JSpinner hpLinkBelow = Form.percent();
-    private final JCheckBox kamikaze = new JCheckBox(orbit.app.I18n.t("Камикадзе, когда рядом враги"));
+    private final JCheckBox kamikaze = new JCheckBox(orbit.app.I18n.t("Kamikaze when enemies are near"));
     private final JSpinner kamikazeNpcs = Form.number(0, 100, 1);
-    private final JCheckBox kamikazeFlagged = new JCheckBox(orbit.app.I18n.t("NPC с флагом KAMIKAZE (список NPC)"));
+    private final JCheckBox kamikazeFlagged = new JCheckBox(orbit.app.I18n.t("NPCs flagged KAMIKAZE (NPC list)"));
     private final JSpinner kamikazeRadius = Form.number(100, 3_000, 50);
     private final JSpinner kamikazeEvery = Form.number(0, 120, 1);
     private final JComponent view;
@@ -42,9 +42,9 @@ final class PetSection implements Section {
 
     PetSection() {
         locator.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        locator.setToolTipText(orbit.app.I18n.t("Кого ищет пеленгатор — откроется список с поиском"));
+        locator.setToolTipText(orbit.app.I18n.t("Whom the locator searches for — opens a list with search"));
         locator.addActionListener(e -> {
-            NpcPicker.Pick pick = NpcPicker.pick(locator, orbit.app.I18n.t("Цель пеленгатора"), java.util.List.of(locatorTargets()),
+            NpcPicker.Pick pick = NpcPicker.pick(locator, orbit.app.I18n.t("Locator target"), java.util.List.of(locatorTargets()),
                     locator.getText().replaceFirst(" ▾$", ""), false, NpcPicker.byMap(npcs));
             String chosen = pick == null ? null : pick.item();
             if (chosen != null) {
@@ -55,28 +55,28 @@ final class PetSection implements Section {
         gear.addActionListener(e -> sync());
         combo.addActionListener(e -> sync());
         kamikaze.addActionListener(e -> sync());
-        kamikazeNpcs.setToolTipText(orbit.app.I18n.t("0 — не считать NPC; удобно во вратах"));
-        buyFuel.setToolTipText(orbit.app.I18n.t("Клавиша игры «купить топливо»; цену игра берёт сама"));
-        combo.setToolTipText(orbit.app.I18n.t("Сервер чинит, только если по кораблю ~11 с не стреляли; потом бот вернёт режим"));
+        kamikazeNpcs.setToolTipText(orbit.app.I18n.t("0 — don't count NPC; handy in gates"));
+        buyFuel.setToolTipText(orbit.app.I18n.t("Game key «buy fuel»; the game sets the price itself"));
+        combo.setToolTipText(orbit.app.I18n.t("The server repairs only if the ship has not been hit for ~11 s; then the bot restores the mode"));
         view = new Form()
-                .section(orbit.app.I18n.t("Питомец"))
+                .section(orbit.app.I18n.t("PET"))
                 .row("", enabled)
-                .row(orbit.app.I18n.t("Режим"), gear)
-                .row(orbit.app.I18n.t("Цель локатора"), locator)
+                .row(orbit.app.I18n.t("Mode"), gear)
+                .row(orbit.app.I18n.t("Locator target"), locator)
                 .row("", repair)
                 .row("", buyFuel)
                 .row("", Form.inline(combo, comboBelow, new javax.swing.JLabel("%")))
                 .row("", Form.inline(hpLink, hpLinkBelow, new javax.swing.JLabel("%")))
-                .note(orbit.app.I18n.t("HP Link: идущий не прерывается, на перезарядке не просится; сначала чинится питомец,")
-                        + orbit.app.I18n.t(" если у него меньше 97,5 % HP. Галочка HP Link в строке NPC просит его и без порога."))
-                .note(orbit.app.I18n.t("Комбо-ремонт — когда по кораблю ~11 с не стреляли."))
-                .section(orbit.app.I18n.t("Камикадзе"))
+                .note(orbit.app.I18n.t("HP Link: a running one isn't interrupted, not requested while recharging; the pet is repaired first,")
+                        + orbit.app.I18n.t(" if it has less than 97.5 % HP. The HP Link checkbox in the NPC row asks for it even without the threshold."))
+                .note(orbit.app.I18n.t("Combo repair — when the ship has not been shot at for ~11 s."))
+                .section(orbit.app.I18n.t("Kamikaze"))
                 .row("", kamikaze)
-                .row(orbit.app.I18n.t("NPC рядом, не меньше"), kamikazeNpcs)
+                .row(orbit.app.I18n.t("NPCs nearby, at least"), kamikazeNpcs)
                 .row("", kamikazeFlagged)
-                .row(orbit.app.I18n.t("Радиус вокруг питомца"), kamikazeRadius)
-                .row(orbit.app.I18n.t("Не чаще раза в, мин"), kamikazeEvery)
-                .note(orbit.app.I18n.t("Хватит одного условия. 0 мин — по кулдауну игры. Потом — основной режим; питомца бот чинит."))
+                .row(orbit.app.I18n.t("Radius around the pet"), kamikazeRadius)
+                .row(orbit.app.I18n.t("No more often than once in, min"), kamikazeEvery)
+                .note(orbit.app.I18n.t("One condition is enough. 0 min — by the game's cooldown. Then — the main mode; the bot repairs the pet."))
                 .build(true);
     }
 
@@ -98,7 +98,7 @@ final class PetSection implements Section {
 
     @Override
     public String title() {
-        return orbit.app.I18n.t("Питомец");
+        return orbit.app.I18n.t("PET");
     }
 
     @Override
@@ -135,12 +135,12 @@ final class PetSection implements Section {
         String text = locator.getText().replaceFirst(" ▾$", "");
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\((\\d+)\\)$").matcher(text);
         if (!m.find()) {
-            throw new IllegalArgumentException(orbit.app.I18n.t("Питомец: выберите цель пеленгатора из списка"));
+            throw new IllegalArgumentException(orbit.app.I18n.t("PET: choose a locator target from the list"));
         }
         BotConfig.Kamikaze k = new BotConfig.Kamikaze(kamikaze.isSelected(), Form.intOf(kamikazeNpcs),
                 kamikazeFlagged.isSelected(), Form.intOf(kamikazeRadius), Form.intOf(kamikazeEvery));
         if (k.enabled() && k.minNpcs() == 0 && !k.flagged()) {
-            throw new IllegalArgumentException(orbit.app.I18n.t("Питомец: для камикадзе задайте число NPC или флаг KAMIKAZE"));
+            throw new IllegalArgumentException(orbit.app.I18n.t("PET: for kamikaze set an NPC count or the KAMIKAZE flag"));
         }
         return c.withPet(new BotConfig.Pet(enabled.isSelected(), gear.get(), Integer.parseInt(m.group(1)),
                 !repair.isSelected(), combo.isSelected() ? Form.fraction(comboBelow) : 0, k, buyFuel.isSelected(),

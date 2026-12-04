@@ -22,17 +22,17 @@ public final class ItemCatalog {
 
     /** Boosters of the website shop by code ({@code internalDockBooster}); in game {@code booster_<code>}. */
     public static final List<Item> BOOSTERS = List.of(
-            new Item("DMG-B01", "DMG-B01 — урон"), new Item("DMG-B02", "DMG-B02 — урон"),
-            new Item("SHD-B01", "SHD-B01 — щит"), new Item("SHD-B02", "SHD-B02 — щит"),
-            new Item("HP-B01", "HP-B01 — прочность"), new Item("HP-B02", "HP-B02 — прочность"),
-            new Item("REP-B01", "REP-B01 — ремонт"), new Item("REP-B02", "REP-B02 — ремонт"),
-            new Item("SREG-B01", "SREG-B01 — восстановление щита"), new Item("SREG-B02", "SREG-B02 — восстановление щита"),
-            new Item("EP-B01", "EP-B01 — опыт"), new Item("EP-B02", "EP-B02 — опыт"),
-            new Item("HON-B01", "HON-B01 — честь"), new Item("HON-B02", "HON-B02 — честь"),
-            new Item("RES-B01", "RES-B01 — ресурсы"), new Item("RES-B02", "RES-B02 — ресурсы"),
-            new Item("CD-B01", "CD-B01 — перезарядка способностей"), new Item("CD-B02", "CD-B02 — перезарядка способностей"),
-            new Item("PRC-B00", "PRC-B00 — точность"), new Item("DMG-H01", "DMG-H01 — урон (H)"),
-            new Item("DMG-PVP01", "DMG-PVP01 — урон по игрокам"));
+            new Item("DMG-B01", "DMG-B01 — damage"), new Item("DMG-B02", "DMG-B02 — damage"),
+            new Item("SHD-B01", "SHD-B01 — shield"), new Item("SHD-B02", "SHD-B02 — shield"),
+            new Item("HP-B01", "HP-B01 — hit points"), new Item("HP-B02", "HP-B02 — hit points"),
+            new Item("REP-B01", "REP-B01 — repair"), new Item("REP-B02", "REP-B02 — repair"),
+            new Item("SREG-B01", "SREG-B01 — shield regeneration"), new Item("SREG-B02", "SREG-B02 — shield regeneration"),
+            new Item("EP-B01", "EP-B01 — experience"), new Item("EP-B02", "EP-B02 — experience"),
+            new Item("HON-B01", "HON-B01 — honor"), new Item("HON-B02", "HON-B02 — honor"),
+            new Item("RES-B01", "RES-B01 — resources"), new Item("RES-B02", "RES-B02 — resources"),
+            new Item("CD-B01", "CD-B01 — ability cooldown"), new Item("CD-B02", "CD-B02 — ability cooldown"),
+            new Item("PRC-B00", "PRC-B00 — accuracy"), new Item("DMG-H01", "DMG-H01 — damage (H)"),
+            new Item("DMG-PVP01", "DMG-PVP01 — damage to players"));
 
     /** The game's loot id of a shop booster: {@code DMG-B01} → {@code booster_dmg-b01}. */
     public static String boosterLootId(String code) {
@@ -51,9 +51,9 @@ public final class ItemCatalog {
 
     /** Special ammunition the shop sells that the bot uses (EMP-01 by the flag {@code USE_EMP}). */
     public static final List<Item> SPECIAL = List.of(new Item("ammunition_specialammo_emp-01", "EMP-01"),
-            new Item("equipment_extra_cpu_cl04k-xl", "CL04K-XL (маскировка)"),
-            new Item("equipment_extra_cpu_cl04k-m", "CL04K-M (маскировка)"),
-            new Item("equipment_extra_cpu_cl04k-xs", "CL04K-XS (маскировка)"));
+            new Item("equipment_extra_cpu_cl04k-xl", "CL04K-XL (cloak)"),
+            new Item("equipment_extra_cpu_cl04k-m", "CL04K-M (cloak)"),
+            new Item("equipment_extra_cpu_cl04k-xs", "CL04K-XS (cloak)"));
 
     /**
      * The cloaking CPU in the game's item bar: one item for any size, its counter the fitted CPU's charges (recorded
@@ -75,13 +75,13 @@ public final class ItemCatalog {
 
     /** Pet modes ({@code PetGearTypeModule}) the configs use. */
     public static final List<Item> PET_GEARS = List.of(
-            new Item("PASSIVE", "Пассивный"), new Item("GUARD", "Охрана"), new Item("AUTO_LOOT", "Автосбор"),
-            new Item("AUTO_RESOURCE_COLLECTION", "Сбор ресурсов"), new Item("ENEMY_LOCATOR", "Поиск врагов (Enemy Locator)"),
-            new Item("RESOURCE_LOCATOR", "Поиск ресурсов"), new Item("TRADE_POD", "Торговый модуль"),
-            new Item("REPAIR_PET", "Ремонт питомца"), new Item("KAMIKAZE", "Камикадзе"), new Item("COMBO_SHIP_REPAIR", "Ремонт корабля"),
-            new Item("COMBO_GUARD", "Комбо-охрана"), new Item("FRIENDLY_SACRIFICE", "Жертва ради союзника"),
-            new Item("HP_LINK", "Связь HP"), new Item("MEGA_MINE", "Мега-мина"), new Item("COMBAT_BEACON", "Боевой маяк"),
-            new Item("HP_BEACON", "Маяк HP"), new Item("HEAT_RELEASE", "Сброс тепла"));
+            new Item("PASSIVE", "Passive"), new Item("GUARD", "Guard"), new Item("AUTO_LOOT", "Auto-looter"),
+            new Item("AUTO_RESOURCE_COLLECTION", "Resource collector"), new Item("ENEMY_LOCATOR", "Enemy search (Enemy Locator)"),
+            new Item("RESOURCE_LOCATOR", "Resource locator"), new Item("TRADE_POD", "Trade module"),
+            new Item("REPAIR_PET", "PET repair"), new Item("KAMIKAZE", "Kamikaze"), new Item("COMBO_SHIP_REPAIR", "Ship repair"),
+            new Item("COMBO_GUARD", "Combo guard"), new Item("FRIENDLY_SACRIFICE", "Sacrifice for an ally"),
+            new Item("HP_LINK", "HP link"), new Item("MEGA_MINE", "Mega mine"), new Item("COMBAT_BEACON", "Combat beacon"),
+            new Item("HP_BEACON", "HP beacon"), new Item("HEAT_RELEASE", "Heat release"));
 
     static {
         Map<String, String> f = new LinkedHashMap<>();
@@ -169,7 +169,7 @@ public final class ItemCatalog {
             return "—";
         }
         if (CLOAK_BAR.equals(id)) {
-            return "CL04K (маскировка)";
+            return "CL04K (cloak)";
         }
         for (List<Item> list : List.of(LASERS, ROCKETS, LAUNCHER, SPECIAL, FORMATIONS, PET_GEARS)) {
             for (Item i : list) {

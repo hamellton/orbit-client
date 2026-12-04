@@ -38,8 +38,8 @@ final class PlayerPicker {
 
     /** The list with the button under it. */
     static JComponent withButton(JTextArea list) {
-        JButton add = new JButton(orbit.app.I18n.t("Из игры…"));
-        add.setToolTipText(orbit.app.I18n.t("Игроки рядом и встреченные, друзья, клан, группа"));
+        JButton add = new JButton(orbit.app.I18n.t("Leaving the game…"));
+        add.setToolTipText(orbit.app.I18n.t("Players nearby and met, friends, clan, group"));
         add.addActionListener(e -> pick(list));
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 2));
         buttons.add(add);
@@ -56,31 +56,31 @@ final class PlayerPicker {
         for (WorldFeed f : feeds) {
             String hero = f.snapshot().hero().name();
             if (hero != null && !hero.isBlank()) {
-                put(out, new Row(hero, "", orbit.app.I18n.t("свой аккаунт (") + f.title() + ")"));
+                put(out, new Row(hero, "", orbit.app.I18n.t("own account (") + f.title() + ")"));
             }
         }
         for (WorldFeed f : feeds) {
             WorldSnapshot w = f.snapshot();
             String who = f.title();
-            w.group().members().forEach(m -> put(out, new Row(m.name(), "", orbit.app.I18n.t("группа (") + who + ")")));
+            w.group().members().forEach(m -> put(out, new Row(m.name(), "", orbit.app.I18n.t("group (") + who + ")")));
             for (WorldSnapshot.Ship s : w.ships().values()) {
                 if (s.kind() == WorldSnapshot.ShipKind.PLAYER && s.id() != w.hero().id()) {
                     int d = (int) s.distanceTo(w.hero().x(), w.hero().y());
-                    put(out, new Row(s.name(), tag(s.clanTag()), orbit.app.I18n.t("рядом с ") + who + ", " + d));
+                    put(out, new Row(s.name(), tag(s.clanTag()), orbit.app.I18n.t("near ") + who + ", " + d));
                     clan(clans, s.clanTag(), who);
                 }
             }
             for (WorldSnapshot.Contact c : w.contacts()) {
-                String kind = c.friend() ? orbit.app.I18n.t("друг") : c.clanMember() ? orbit.app.I18n.t("соклановец") : null;
+                String kind = c.friend() ? orbit.app.I18n.t("friend") : c.clanMember() ? orbit.app.I18n.t("clanmate") : null;
                 if (kind != null) {
-                    put(out, new Row(c.name(), tag(c.clanTag()), kind + " (" + who + ")" + (c.online() ? orbit.app.I18n.t(", в сети") : "")));
+                    put(out, new Row(c.name(), tag(c.clanTag()), kind + " (" + who + ")" + (c.online() ? orbit.app.I18n.t(", online") : "")));
                 }
             }
         }
         for (WorldFeed f : feeds) {
             for (WorldFeed.SeenPlayer p : f.seenPlayers()) {
                 long min = Math.max(0, (nowMillis - p.atMillis()) / 60_000);
-                put(out, new Row(p.name(), tag(p.clanTag()), orbit.app.I18n.t("встречен ") + (min == 0 ? orbit.app.I18n.t("только что") : min + orbit.app.I18n.t(" мин назад"))
+                put(out, new Row(p.name(), tag(p.clanTag()), orbit.app.I18n.t("met ") + (min == 0 ? orbit.app.I18n.t("just now") : min + orbit.app.I18n.t(" min ago"))
                         + " (" + f.title() + ")"));
                 clan(clans, p.clanTag(), f.title());
             }
@@ -99,7 +99,7 @@ final class PlayerPicker {
     private static void clan(Map<String, Row> clans, String tag, String who) {
         if (tag != null && !tag.isBlank()) {
             String t = "[" + tag + "]";
-            clans.putIfAbsent(t.toLowerCase(Locale.ROOT), new Row(t, t, orbit.app.I18n.t("весь клан (") + who + ")"));
+            clans.putIfAbsent(t.toLowerCase(Locale.ROOT), new Row(t, t, orbit.app.I18n.t("whole clan (") + who + ")"));
         }
     }
 
@@ -123,7 +123,7 @@ final class PlayerPicker {
     private static void pick(JTextArea list) {
         List<Row> rows = rows(WorldFeed.live().stream().filter(f -> f.account() != null).toList(),
                 System.currentTimeMillis());
-        DefaultTableModel model = new DefaultTableModel(new Object[] {"", orbit.app.I18n.t("Игрок или клан"), orbit.app.I18n.t("Клан"), orbit.app.I18n.t("Откуда")}, 0) {
+        DefaultTableModel model = new DefaultTableModel(new Object[] {"", orbit.app.I18n.t("Player or clan"), orbit.app.I18n.t("Clan"), orbit.app.I18n.t("From")}, 0) {
             @Override
             public Class<?> getColumnClass(int c) {
                 return c == 0 ? Boolean.class : String.class;
@@ -140,16 +140,16 @@ final class PlayerPicker {
         table.getColumnModel().getColumn(0).setMaxWidth(30);
         table.getColumnModel().getColumn(1).setPreferredWidth(180);
         table.getColumnModel().getColumn(3).setPreferredWidth(300);
-        JDialog d = new JDialog(SwingUtilities.getWindowAncestor(list), orbit.app.I18n.t("Игроки из игры"),
+        JDialog d = new JDialog(SwingUtilities.getWindowAncestor(list), orbit.app.I18n.t("Players from the game"),
                 java.awt.Dialog.ModalityType.APPLICATION_MODAL);
         JPanel p = new JPanel(new BorderLayout(0, 8));
         p.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         p.add(new JLabel(rows.isEmpty()
-                ? orbit.app.I18n.t("Пока никого: игроки появятся, когда аккаунт их увидит.")
-                : orbit.app.I18n.t("Отметьте игроков или кланы.")), BorderLayout.NORTH);
+                ? orbit.app.I18n.t("Nobody yet: players appear once the account sees them.")
+                : orbit.app.I18n.t("Check players or clans.")), BorderLayout.NORTH);
         p.add(new JScrollPane(table), BorderLayout.CENTER);
-        JButton ok = new JButton(orbit.app.I18n.t("Добавить"));
-        JButton cancel = new JButton(orbit.app.I18n.t("Отмена"));
+        JButton ok = new JButton(orbit.app.I18n.t("Add"));
+        JButton cancel = new JButton(orbit.app.I18n.t("Cancel"));
         ok.addActionListener(e -> {
             List<String> chosen = new ArrayList<>();
             for (int i = 0; i < model.getRowCount(); i++) {

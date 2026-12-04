@@ -91,15 +91,15 @@ public final class OrbitMain {
 
     private static void usage() {
         System.err.println("""
-                Режимы:
-                  orbit                                    окно аккаунтов: добавить, прокси, запуск и остановка
-                  orbit bot --account <имя> [--account <имя2> …] [--config <конфиг>] [--minutes N] [--headless]
-                                                           бот входит в игру и работает по конфигу (N минут, затем выход)
-                  orbit observe [--direct IP:порты]        окно бота по трафику официального клиента (через сниффер)
-                  orbit replay <запись.dorec> [--speed N]  проиграть запись сниффера
-                  orbit render <запись.dorec> --at <сек> [--out файл.png]  мини-карта на момент записи
-                  orbit configs                            окно конфигов, аккаунтов и расписания
-                  orbit proxy-check --account <имя> […]    проверить прокси аккаунтов (без входа в игру)""");
+                Modes:
+                  orbit                                    accounts window: add, proxy, start and stop
+                  orbit bot --account <name> [--account <name2> …] [--config <config>] [--minutes N] [--headless]
+                                                           the bot logs in and works by the config (N minutes, then logs out)
+                  orbit observe [--direct IP:ports]        bot window over the official client's traffic (through the sniffer)
+                  orbit replay <recording.dorec> [--speed N]  replay a sniffer recording
+                  orbit render <recording.dorec> --at <sec> [--out file.png]  minimap at a moment of the recording
+                  orbit configs                            configs, accounts and schedule window
+                  orbit proxy-check --account <name> […]   check the accounts' proxies (without logging in)""");
         System.exit(2);
     }
 
@@ -108,7 +108,7 @@ public final class OrbitMain {
     /** Each account's proxy: reaches the game's site? which public IP? No website login. */
     private static void proxyCheck(Options o) throws Exception {
         if (o.accounts.isEmpty()) {
-            System.err.println("Укажите аккаунт: --account <имя> (прокси задаётся: vault set-proxy <имя>)");
+            System.err.println("Specify an account: --account <name> (proxy is set by: vault set-proxy <name>)");
             System.exit(2);
         }
         char[] master = MasterPassword.obtain(false);
@@ -116,7 +116,7 @@ public final class OrbitMain {
         try {
             vault = Vault.open(o.vault, master);
         } catch (VaultException e) {
-            System.err.println("Хранилище: " + e.getMessage());
+            System.err.println("Vault: " + e.getMessage());
             System.exit(1);
             return;
         } finally {
@@ -126,7 +126,7 @@ public final class OrbitMain {
         for (String account : o.accounts) {
             orbit.secrets.Account a = vault.get(loginOf(account));
             if (a == null) {
-                System.out.println(account + ": нет в хранилище");
+                System.out.println(account + ": not in the vault");
                 failed++;
                 continue;
             }
@@ -134,18 +134,18 @@ public final class OrbitMain {
             try {
                 spec = a.proxySpec();
             } catch (IllegalArgumentException e) {
-                System.out.println(account + ": прокси не разбирается — " + e.getMessage());
+                System.out.println(account + ": proxy cannot be parsed — " + e.getMessage());
                 failed++;
                 continue;
             }
             if (spec.direct()) {
-                System.out.println(account + ": без прокси (напрямую)");
+                System.out.println(account + ": no proxy (direct)");
                 continue;
             }
             try (ProxyRoute route = ProxyRoute.of(spec)) {
                 System.out.println(account + ": " + route.check().describe());
             } catch (java.io.IOException e) {
-                System.out.println(account + ": " + spec.describe() + " — ошибка: " + e.getMessage());
+                System.out.println(account + ": " + spec.describe() + " — error: " + e.getMessage());
                 failed++;
             }
         }
@@ -160,7 +160,7 @@ public final class OrbitMain {
      */
     private static void manager(Options o) throws Exception {
         if (java.awt.GraphicsEnvironment.isHeadless()) {
-            System.err.println("Окно аккаунтов недоступно без экрана — используйте orbit bot --headless");
+            System.err.println("The accounts window is unavailable without a screen — use orbit bot --headless");
             System.exit(2);
         }
         Vault vault = orbit.app.gui.VaultDialog.open(o.vault);
@@ -170,7 +170,7 @@ public final class OrbitMain {
         }
         ClientProfile profile = Files.exists(o.profile) ? ClientProfile.load(o.profile) : ClientProfile.minimal();
         if (profile.windowSettings() == null) {
-            log.warn("Профиль клиента {} не найден — раскладка окон и клавиши отправляться не будут", o.profile);
+            log.warn("Client profile {} not found — window layout and keys will not be sent", o.profile);
         }
         CountDownLatch closed = new CountDownLatch(1);
         // orbit manager --account a --account b: these start at once (a restart on a server without anybody at it)
@@ -194,7 +194,7 @@ public final class OrbitMain {
 
     private static void bot(Options o) throws Exception {
         if (o.account == null) {
-            System.err.println("Укажите аккаунт: --account <имя> (vault add <имя>)");
+            System.err.println("Specify the account: --account <name> (vault add <name>)");
             System.exit(2);
         }
         boolean devScenario = o.fly != null || o.go != null || o.hunt != null || o.then != null || o.logout
@@ -207,7 +207,7 @@ public final class OrbitMain {
         try {
             vault = Vault.open(o.vault, master);
         } catch (VaultException e) {
-            System.err.println("Хранилище: " + e.getMessage());
+            System.err.println("Vault: " + e.getMessage());
             System.exit(1);
             return;
         } finally {
@@ -215,8 +215,8 @@ public final class OrbitMain {
         }
         ClientProfile profile = Files.exists(o.profile) ? ClientProfile.load(o.profile) : ClientProfile.minimal();
         if (profile.windowSettings() == null) {
-            log.warn("Профиль клиента {} не найден — раскладка окон и клавиши отправляться не будут "
-                    + "(создайте его: client-profile recordings).", o.profile);
+            log.warn("Client profile {} not found — window layout and keys will not be sent "
+                    + "(create it: client-profile recordings).", o.profile);
         }
         // one account with a config or a timetable runs like several: the same window, a config switch
         if (!devScenario && (o.accounts.size() > 1 || hasPlan(o, o.account))) {
@@ -279,7 +279,7 @@ public final class OrbitMain {
      *                ({@code main@ru5}); logs, tabs, stop files and the Accounts list use the whole string
      */
     private static Rig rig(String account, Vault vault) throws AuthException {
-        return rig(account, vault, new WorldFeed("бот, " + account, account));
+        return rig(account, vault, new WorldFeed("bot, " + account, account));
     }
 
     /** The same with a feed that outlives one start (the manager keeps an account's tab across restarts). */
@@ -308,7 +308,7 @@ public final class OrbitMain {
                 } else if (state == State.ONLINE || state == State.DEAD || state == State.STOPPED) {
                     feed.setLinkLost(false);
                 }
-                log.info("Состояние: {} — {}", state, reason);
+                log.info("State: {} — {}", state, reason);
             }
         };
         SessionSource source = new SessionSource() {
@@ -338,9 +338,9 @@ public final class OrbitMain {
         }
         String before = IpHistory.shared().record(account, route.externalIp(), route.country());
         if (before != null) {
-            String why = "страна IP сменилась: была " + before + ", теперь " + route.country() + " (IP " + route.externalIp()
-                    + ") — проверьте прокси";
-            log.warn("Прокси: {}", why);
+            String why = "IP country changed: was " + before + ", now " + route.country() + " (IP " + route.externalIp()
+                    + ") — check the proxy";
+            log.warn("Proxy: {}", why);
             feed.warn(why);
         }
     }
@@ -356,18 +356,18 @@ public final class OrbitMain {
             spec = a == null ? orbit.secrets.ProxySpec.DIRECT : a.proxySpec();
         } catch (IllegalArgumentException e) {
             throw new AuthException(AuthException.Reason.PROXY_REJECTED,
-                    "Неверный прокси: " + e.getMessage());
+                    "Wrong proxy: " + e.getMessage());
         }
         if (spec.direct()) {
             return ProxyRoute.none();
         }
         try {
             ProxyRoute route = ProxyRoute.of(spec);
-            log.info("Аккаунт «{}»: {}", account, spec.describe());
+            log.info("Account «{}»: {}", account, spec.describe());
             MinimapBackgrounds.useProxy(route.selector());
             return route;
         } catch (java.io.IOException e) {
-            throw new AuthException(AuthException.Reason.UNAVAILABLE, "Прокси не запустился: " + e.getMessage(), e);
+            throw new AuthException(AuthException.Reason.UNAVAILABLE, "Proxy did not start: " + e.getMessage(), e);
         }
     }
 
@@ -381,13 +381,13 @@ public final class OrbitMain {
     public static List<orbit.config.AccountSettings.Ship> siteShips(Vault vault, String account) throws java.io.IOException {
         orbit.secrets.Account a = vault.get(loginOf(account));
         if (a == null) {
-            throw new java.io.IOException("аккаунта нет в хранилище");
+            throw new java.io.IOException("account is not in the vault");
         }
         orbit.secrets.ProxySpec spec;
         try {
             spec = a.proxySpec();
         } catch (IllegalArgumentException e) {
-            throw new java.io.IOException("неверный прокси: " + e.getMessage());
+            throw new java.io.IOException("invalid proxy: " + e.getMessage());
         }
         try (ProxyRoute route = spec.direct() ? ProxyRoute.none() : ProxyRoute.of(spec)) {
             route.verify();
@@ -421,11 +421,11 @@ public final class OrbitMain {
         boolean gui = !o.headless && !java.awt.GraphicsEnvironment.isHeadless();
         for (String account : o.accounts) {
             if (vault.get(loginOf(account)) == null) {
-                log.error("Аккаунта «{}» нет в хранилище — пропускаю", loginOf(account));
+                log.error("Account «{}» not in the vault — skipping", loginOf(account));
                 continue;
             }
             if (!hasPlan(o, account)) {
-                log.warn("У аккаунта «{}» нет конфига — пропускаю", account);
+                log.warn("Account «{}» has no config — skipping", account);
                 continue;
             }
             Rig rig = rig(account, vault);
@@ -434,11 +434,11 @@ public final class OrbitMain {
             org.slf4j.MDC.remove("account");
             all.add(run);
             tabs.add(new MainWindow.Tab(rig.feed(), run.close(), run.config(), run.switchConfig()));
-            log.info("Аккаунт «{}»: старт через {} с", account, delay / 1_000);
+            log.info("Account «{}»: start in {} s", account, delay / 1_000);
             delay += 15_000 + random.nextInt(30_000);
         }
         if (all.isEmpty()) {
-            System.err.println("Ни один аккаунт не запущен");
+            System.err.println("No account started");
             System.exit(2);
         }
         if (gui) {
@@ -449,7 +449,7 @@ public final class OrbitMain {
         for (Sessions r : all) {
             r.thread().join();
         }
-        log.info("Все аккаунты остановлены");
+        log.info("All accounts stopped");
         System.exit(0);
     }
 
@@ -469,12 +469,12 @@ public final class OrbitMain {
             private int active() throws java.io.IOException {
                 if (hangar == 0) {
                     hangar = site().list().stream().filter(orbit.auth.Hangars.Hangar::active).findFirst()
-                            .orElseThrow(() -> new java.io.IOException("на сайте не понять активный корабль")).id();
+                            .orElseThrow(() -> new java.io.IOException("cannot tell the active ship on the site")).id();
                     try {
                         Thread.sleep(3_000 + (long) (Math.random() * 3_000));
                     } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
-                        throw new java.io.IOException("прервано");
+                        throw new java.io.IOException("interrupted");
                     }
                 }
                 return hangar;
@@ -541,11 +541,11 @@ public final class OrbitMain {
             public String buy(String item, int amount) throws java.io.IOException {
                 orbit.auth.Shop.Item i = items.get(item);
                 if (i == null) {
-                    throw new java.io.IOException("нет в магазине");
+                    throw new java.io.IOException("not in the shop");
                 }
                 String answer = shop().purchase(i, amount);
                 if (orbit.auth.Shop.isError(answer)) {
-                    throw new java.io.IOException("магазин отказал: " + answer);
+                    throw new java.io.IOException("the shop refused: " + answer);
                 }
                 return answer;
             }
@@ -560,7 +560,7 @@ public final class OrbitMain {
         var acc = orbit.config.AccountSettings.load(orbit.config.AccountSettings.DEFAULT_FILE).account(account);
         boolean plan = acc.config() != null || (acc.schedule().enabled() && !acc.schedule().entries().isEmpty());
         if (!plan) {
-            log.info("Конфиг не выбран (--config или «Аккаунты» в orbit configs) — бот только держит связь");
+            log.info("No config chosen (--config or «Accounts» in orbit configs) — the bot only keeps the connection");
         }
         return plan;
     }
@@ -574,22 +574,22 @@ public final class OrbitMain {
             if (exitOnError) {
                 throw e;
             }
-            log.error("Конфиг «{}»: {}", name, e.getMessage());
+            log.error("Config «{}»: {}", name, e.getMessage());
             return null;
         }
         List<orbit.config.ConfigCheck.Problem> problems = orbit.config.ConfigCheck.check(c, orbit.world.maps.MapCatalog.bundled());
         for (orbit.config.ConfigCheck.Problem p : problems) {
-            log.warn("Конфиг «{}»: {}", name, p);
+            log.warn("Config «{}»: {}", name, p);
         }
         if (orbit.config.ConfigCheck.hasErrors(problems)) {
             if (exitOnError) {
-                System.err.println("Конфиг «" + name + "» с ошибками — бот не запущен");
+                System.err.println("Config «" + name + "» has errors — bot not started");
                 System.exit(2);
             }
-            log.error("Конфиг «{}» с ошибками — сессия пропущена", name);
+            log.error("Config «{}» has errors — session skipped", name);
             return null;
         }
-        log.info("Конфиг «{}»: модуль {}, карта {}", name, c.module(),
+        log.info("Config «{}»: module {}, map {}", name, c.module(),
                 orbit.world.maps.MapCatalog.bundled().info(c.general().workingMap()).name());
         return c;
     }
@@ -646,7 +646,7 @@ public final class OrbitMain {
         java.util.concurrent.atomic.AtomicReference<java.util.function.Consumer<String>> switcher =
                 new java.util.concurrent.atomic.AtomicReference<>();
         java.util.concurrent.atomic.AtomicReference<GameConnection> currentConn = new java.util.concurrent.atomic.AtomicReference<>();
-        // «Играть руками»: the window hands this account's game to the official client and back
+        // «Play by hand»: the window hands this account's game to the official client and back
         HandPlay.register(accountName, currentConn::get, feed::runner, rig.route(), feed);
         // the account's site of the last game session (the hangars are switched there between sessions)
         java.util.concurrent.atomic.AtomicReference<String> lastHost = new java.util.concurrent.atomic.AtomicReference<>();
@@ -687,7 +687,7 @@ public final class OrbitMain {
             try {
                 if (startDelayMs > 0) {
                     restUntil(feed, closed, stopFile, java.time.LocalDateTime.now().plusNanos(startDelayMs * 1_000_000),
-                            "Очередь входа");
+                            "Login queue");
                 }
                 boolean rested = false;
                 int failures = 0; // sessions in a row whose game connection ended by itself
@@ -696,7 +696,7 @@ public final class OrbitMain {
                     java.time.LocalDateTime now = java.time.LocalDateTime.now();
                     var plan = crewLeader != null
                             ? new orbit.config.SessionPlanner.Plan(crewConfig, null, java.time.Duration.ZERO,
-                                    "помощник LoW для «" + crewLeader + "»")
+                                    "LoW helper for «" + crewLeader + "»")
                             : planner.next(now, name -> {
                                 try {
                                     return orbit.config.ConfigStore.openDefault().load(name).session();
@@ -717,7 +717,7 @@ public final class OrbitMain {
                         // after a break the accounts would all log in the same second: keep their queue
                         rested = false;
                         long queue = startDelayMs + java.util.concurrent.ThreadLocalRandom.current().nextLong(3_000, 20_000);
-                        restUntil(feed, closed, stopFile, earlier(now.plusNanos(queue * 1_000_000), limit), "Очередь входа");
+                        restUntil(feed, closed, stopFile, earlier(now.plusNanos(queue * 1_000_000), limit), "Login queue");
                         continue;
                     }
                     String cfgName = chosen.get() != null ? chosen.get() : plan.config();
@@ -725,7 +725,7 @@ public final class OrbitMain {
                     orbit.config.BotConfig cfg = loadConfig(cfgName, false);
                     if (cfg == null) {
                         afterShipChange = null;
-                        restUntil(feed, closed, stopFile, now.plusMinutes(1), "Ошибка в конфиге «" + cfgName + "»");
+                        restUntil(feed, closed, stopFile, now.plusMinutes(1), "Error in config «" + cfgName + "»");
                         continue;
                     }
                     long end = plan.until() == null ? Long.MAX_VALUE
@@ -791,21 +791,21 @@ public final class OrbitMain {
                     current.set(null);
                     if (conn.trouble() != null) {
                         // a kick, a login from elsewhere, a typed server line: no retries, a person checks first
-                        log.error("Аккаунт остановлен: {}. Повторов входа не будет — проверьте аккаунт", conn.trouble());
+                        log.error("Account stopped: {}. No more login retries — check the account", conn.trouble());
                         feed.alert(conn.trouble());
                         break;
                     }
                     int wantHangar = run.runner().hangarRequest();
                     // a stop asked for while it logged out for the ship change wins over the change (live 2026-12-04 on
-                    // the Oracle: the stop file came 4 s after «смена корабля», was taken, and the account logged in again)
+                    // the Oracle: the stop file came 4 s after «ship change», was taken, and the account logged in again)
                     if (wantHangar != 0 && !closed.get() && !run.commanded().get() && lastHost.get() != null) {
                         // the module asked for another ship (two-ship palladium): switch it on the site, log in again
                         if (!switchHangar(auth, source, lastHost.get(), wantHangar, cfg, feed,
                                 () -> closed.get() || java.nio.file.Files.exists(stopFile), SWITCH_GAP_MS,
                                 SWITCH_REFUSED_FIRST_MS)) {
                             if (!closed.get() && !java.nio.file.Files.exists(stopFile)) {
-                                log.error("Корабль на сайте не сменился — аккаунт остановлен, чтобы не входить и выходить"
-                                        + " по кругу; проверьте корабли палладия в настройках аккаунта");
+                                log.error("Ship not changed on the site — account stopped so as not to log in and out"
+                                        + " in a loop; check the palladium ships in the account settings");
                             }
                             break;
                         }
@@ -821,13 +821,13 @@ public final class OrbitMain {
                         // the login failed or the server ended the session: try again later, a few times
                         String reason = feed.state();
                         if (++failures >= MAX_FAILED_SESSIONS) {
-                            log.error("Связь с игрой не удалась {} раза подряд — аккаунт остановлен: {}", failures, reason);
+                            log.error("Game connection failed {} times in a row — account stopped: {}", failures, reason);
                             break;
                         }
-                        log.warn("Связь с игрой закончилась ({}) — повтор через {} мин (попытка {} из {})", reason,
+                        log.warn("Game connection ended ({}) — retry in {} min (attempt {} of {})", reason,
                                 RETRY_AFTER_FAILURE.toMinutes(), failures, MAX_FAILED_SESSIONS);
                         restUntil(feed, closed, stopFile, earlier(java.time.LocalDateTime.now().plus(RETRY_AFTER_FAILURE),
-                                limit), "Повтор входа");
+                                limit), "Retrying login");
                         continue;
                     }
                     failures = 0;
@@ -837,7 +837,7 @@ public final class OrbitMain {
                     }
                     if (run.runner().finished()) {
                         // the module's work is over (EBG: the runs done, no CPU left): out, not in again
-                        log.info("Работа модуля окончена — аккаунт остановлен");
+                        log.info("Module work finished — account stopped");
                         break;
                     }
                     orbit.bot.run.BotModule.Rest rest = run.runner().restRequest();
@@ -853,21 +853,21 @@ public final class OrbitMain {
                     if (honorBreak > 0) {
                         // honor lost for a kill: out for a while, then the same plan again (a new session)
                         restUntil(feed, closed, stopFile, earlier(java.time.LocalDateTime.now().plusMinutes(honorBreak), limit),
-                                "Перерыв: минус честь");
+                                "Break: negative honor");
                         rested = true;
                         continue;
                     }
                     if (!plan.breakAfter().isZero() && System.currentTimeMillis() >= end - 1_000) {
                         restUntil(feed, closed, stopFile, earlier(java.time.LocalDateTime.now().plus(plan.breakAfter()), limit),
-                                "Перерыв");
+                                "Break");
                     }
                 }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             } catch (RuntimeException | java.io.IOException e) {
-                log.error("Ошибка расписания сессий", e);
+                log.error("Session schedule error", e);
             }
-            log.info("Сессии завершены");
+            log.info("Sessions ended");
             if (!closed.get()) {
                 endedByItself.run(); // limit, command, failure
             }
@@ -891,7 +891,7 @@ public final class OrbitMain {
                 all.with(accountName, all.account(accountName).withConfig(name))
                         .save(file);
             } catch (java.io.IOException e) {
-                log.warn("Не сохранить выбор конфига: {}", e.getMessage());
+                log.warn("Cannot save the config choice: {}", e.getMessage());
             }
             ModuleRun run = current.get();
             if (run != null) {
@@ -912,9 +912,9 @@ public final class OrbitMain {
             GameConnection c = currentConn.get();
             if (c != null) {
                 if (feed.sessionStartNanos() != 0 && !feed.loggedOut()) {
-                    log.warn("Экстренная остановка: соединение закрыто без выхода у портала");
+                    log.warn("Emergency stop: connection closed without logout at the portal");
                 } else {
-                    log.info("Остановлен (ещё не в игре)");
+                    log.info("Stopped (not in game yet)");
                 }
                 c.close();
             }
@@ -951,10 +951,10 @@ public final class OrbitMain {
                 var pair = accountShips(accountName); // the reference bot's pair may have just been moved to the account
                 ships.setPalladium(pair.palladiumCollect(), pair.palladiumSell());
                 if (!HANGAR_SHAPE_LOGGED.getAndSet(true)) {
-                    log.info("Ангары: поля ответа сайта (без значений) — {}", orbit.auth.Hangars.lastShape());
+                    log.info("Hangars: site response fields (no values) — {}", orbit.auth.Hangars.lastShape());
                 }
                 var active = list.stream().filter(orbit.auth.Hangars.Hangar::active).findFirst().orElse(null);
-                log.info("Ангары: кораблей {}; сейчас {}", list.size(), active == null ? "не понять"
+                log.info("Hangars: ships {}; now {}", list.size(), active == null ? "unclear"
                         : new orbit.config.AccountSettings.Ship(active.id(), active.ship(), active.design()).label());
                 if (active != null) {
                     runner.setActiveHangar(active.id());
@@ -962,7 +962,7 @@ public final class OrbitMain {
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             } catch (java.io.IOException | RuntimeException e) {
-                log.warn("Ангары с сайта не прочитать: {}", e.getMessage());
+                log.warn("Hangars cannot be read from the site: {}", e.getMessage());
             }
         });
     }
@@ -973,7 +973,7 @@ public final class OrbitMain {
             private orbit.auth.Skylab site() throws java.io.IOException {
                 var session = conn.session();
                 if (session == null || session.host() == null) {
-                    throw new java.io.IOException("нет игровой сессии");
+                    throw new java.io.IOException("no game session");
                 }
                 return new orbit.auth.Skylab(auth.http(), session.host()).keepAnswersIn(Path.of("local", "debug"));
             }
@@ -1036,7 +1036,7 @@ public final class OrbitMain {
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 } catch (RuntimeException e) {
-                    log.warn("Календарь Monthly Deluxe: не вышло ({})", e.getMessage());
+                    log.warn("Monthly Deluxe calendar: failed ({})", e.getMessage());
                 }
             });
             try {
@@ -1051,17 +1051,17 @@ public final class OrbitMain {
                             var r = new orbit.auth.DailyLogin(auth.http(), session.host()).claim();
                             if (r.booked()) {
                                 rememberCalendar(accountName, today);
-                                log.info("Календарь входа: награда за {} забрана", today);
+                                log.info("Login calendar: reward for {} claimed", today);
                             } else if (r.already()) {
                                 rememberCalendar(accountName, today);
-                                log.info("Календарь входа: награда за {} уже была забрана раньше", today);
+                                log.info("Login calendar: reward for {} was already taken earlier", today);
                             } else {
-                                log.warn("Календарь входа: сайт ответил {} ({}) — повторю через 30 мин", r.status(),
+                                log.warn("Login calendar: site replied {} ({}) — will retry in 30 min", r.status(),
                                         r.error().isEmpty() ? r.answer() : r.error());
                                 next = CALENDAR_RETRY_MS;
                             }
                         } catch (java.io.IOException | RuntimeException e) {
-                            log.warn("Календарь входа: не вышло ({}) — повторю через 30 мин", e.getMessage());
+                            log.warn("Login calendar: failed ({}) — will retry in 30 min", e.getMessage());
                             next = CALENDAR_RETRY_MS;
                         }
                     }
@@ -1101,7 +1101,7 @@ public final class OrbitMain {
                     p.store(w, "server day of the last claimed login calendar reward, per account");
                 }
             } catch (java.io.IOException e) {
-                log.warn("Календарь входа: день не записан ({})", e.getMessage());
+                log.warn("Login calendar: day not booked ({})", e.getMessage());
             }
         }
     }
@@ -1135,7 +1135,7 @@ public final class OrbitMain {
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             } catch (RuntimeException e) {
-                log.warn("Обогащение не запросить: {}", e.getMessage());
+                log.warn("Cannot request enrichment: {}", e.getMessage());
             }
         });
     }
@@ -1154,10 +1154,10 @@ public final class OrbitMain {
                 var session = conn.session();
                 if (session != null && session.host() != null) {
                     feed.setSkylab(new orbit.auth.Skylab(auth.http(), session.host()).read());
-                    log.info("Обновил по кнопке: обогащение запрошено, Skylab прочитан");
+                    log.info("Refreshed by the button: enrichment requested, Skylab read");
                 }
             } catch (java.io.IOException | RuntimeException e) {
-                log.warn("Обновить не вышло: {}", e.getMessage());
+                log.warn("Refresh failed: {}", e.getMessage());
             }
         });
     }
@@ -1190,11 +1190,11 @@ public final class OrbitMain {
                             if (!told) {
                                 told = true;
                                 long top = info.modules().stream().filter(m -> m.level() >= 20).count();
-                                log.info("Skylab: модулей {}, на 20-м уровне {}; транспорт {}", info.modules().size(), top,
-                                        info.transporting() ? "в пути" : "свободен");
+                                log.info("Skylab: modules {}, at level 20 {}; transport {}", info.modules().size(), top,
+                                        info.transporting() ? "on the way" : "free");
                             }
                         } catch (java.io.IOException | RuntimeException e) {
-                            log.warn("Skylab с сайта не прочитать: {}", e.getMessage());
+                            log.warn("Skylab cannot be read from the site: {}", e.getMessage());
                         }
                     }
                     Thread.sleep(SKYLAB_EVERY_MS + (long) (random.nextDouble() * SKYLAB_SPREAD_MS));
@@ -1234,9 +1234,9 @@ public final class OrbitMain {
                     if (!game.isAlive()) {
                         return;
                     }
-                    log.info("Плановый перевход (раз в ~40 мин), момент спокойный{}",
+                    log.info("Scheduled relog (every ~40 min), quiet moment{}",
                             System.currentTimeMillis() - waited > 10_000
-                                    ? " — ждал его " + (System.currentTimeMillis() - waited) / 1000 + " с" : "");
+                                    ? " — waited for it " + (System.currentTimeMillis() - waited) / 1000 + " s" : "");
                     conn.refresh();
                 }
             } catch (InterruptedException e) {
@@ -1279,7 +1279,7 @@ public final class OrbitMain {
             ships.setServiceShip(entry.serviceShip());
             ships.setStartShip(entry.startShip());
         } catch (java.io.IOException e) {
-            log.warn("Настройки аккаунта не прочитать: {}", e.getMessage());
+            log.warn("Cannot read account settings: {}", e.getMessage());
         }
         return ships;
     }
@@ -1306,14 +1306,14 @@ public final class OrbitMain {
                 ships.forEach(x -> ids.add(x.id()));
                 if (pair.usable() && ids.contains(c) && ids.contains(sell)) {
                     next = next.withPalladium(pair);
-                    log.info("Ангары палладия из конфига перенесены в настройки аккаунта");
+                    log.info("Palladium hangars moved from the config to the account settings");
                 }
             }
             if (!next.equals(all.accounts().get(accountName))) {
                 all.with(accountName, next).save(file);
             }
         } catch (java.io.IOException | RuntimeException e) {
-            log.warn("Список кораблей не сохранить: {}", e.getMessage());
+            log.warn("Ship list cannot be saved: {}", e.getMessage());
         }
     }
 
@@ -1328,7 +1328,7 @@ public final class OrbitMain {
     static final int SWITCH_TRIES = 3;
     static final long SWITCH_GAP_MS = 15_000;
     /**
-     * A switch the site refuses with its own text («можно ещё раз через …») is asked again this long at most — the reference bot
+     * A switch the site refuses with its own text («можно ещё раз через …» (can again in …)) is asked again this long at most — the reference bot
      * asks again till it passes (live 2026-11-22 on int1: three tries within a minute, the account stopped).
      */
     static final long SWITCH_REFUSED_MAX_MS = 15 * 60_000;
@@ -1339,7 +1339,7 @@ public final class OrbitMain {
     /**
      * Makes {@code want} the active ship on the site, then waits the module's extra pause (the reference plugin's 5 s); a ship
      * the account does not have is never asked for. A failure is tried again after a pause, a few times; the site's
-     * own refusal ({@link orbit.auth.Hangars.Refused}, «можно ещё раз через …») is asked again after the wait it names
+     * own refusal ({@link orbit.auth.Hangars.Refused}, «можно ещё раз через …» (can again in …)) is asked again after the wait it names
      * (else a growing pause) for up to {@link #SWITCH_REFUSED_MAX_MS}, the stop of the account ending it. A stale site login (a page instead of the list, after a long session) is
      * renewed once by a new site login, the same one a game login does.
      *
@@ -1354,7 +1354,7 @@ public final class OrbitMain {
             WorldFeed feed, java.util.function.BooleanSupplier stopped, long gapMs, long refusedFirstMs)
             throws InterruptedException {
         var hangars = new orbit.auth.Hangars(auth.http(), host);
-        feed.setState("Смена корабля");
+        feed.setState("Ship change");
         boolean renewed = false;
         long refusedSince = 0;
         long refusedPause = refusedFirstMs;
@@ -1367,7 +1367,7 @@ public final class OrbitMain {
             try {
                 var list = hangars.list();
                 if (list.stream().noneMatch(h -> h.id() == want)) {
-                    log.error("Ангара {} у аккаунта нет — корабль не меняю", want);
+                    log.error("Hangar {} not on the account — keeping the ship", want);
                     return false;
                 }
                 int active = list.stream().filter(orbit.auth.Hangars.Hangar::active).mapToInt(orbit.auth.Hangars.Hangar::id)
@@ -1377,20 +1377,20 @@ public final class OrbitMain {
                         return false;
                     }
                     hangars.activate(active, want);
-                    log.info("Корабль сменён на сайте: ангар {} → {}", active, want);
+                    log.info("Ship changed on the site: hangar {} → {}", active, want);
                 }
                 break;
             } catch (orbit.auth.Hangars.Expired e) {
                 if (renewed) {
-                    log.warn("Корабль не сменить: вход на сайт устарел и после нового входа");
+                    log.warn("Cannot change ship: site login expired even after a new login");
                     return false;
                 }
                 renewed = true;
-                log.info("Вход на сайт устарел — вхожу на сайт заново, чтобы сменить корабль");
+                log.info("Site login expired — logging in to the site again to change the ship");
                 try {
                     source.fresh();
                 } catch (orbit.auth.AuthException a) {
-                    log.warn("Корабль не сменить: новый вход на сайт не удался — {}", a.getMessage());
+                    log.warn("Cannot change ship: new site login failed — {}", a.getMessage());
                     return false;
                 }
                 attempt = 0; // the tries start again with the new login
@@ -1404,20 +1404,20 @@ public final class OrbitMain {
                     refusedPause = Math.min(refusedPause * 2, SWITCH_REFUSED_CAP_MS);
                 }
                 if (now - refusedSince + wait > SWITCH_REFUSED_MAX_MS) {
-                    log.warn("Корабль не сменить: сайт отказывает {} мин — «{}»", (now - refusedSince) / 60_000,
+                    log.warn("Cannot change ship: site refuses {} min — «{}»", (now - refusedSince) / 60_000,
                             e.siteMessage());
                     return false;
                 }
-                log.warn("Сайт пока не даёт сменить корабль: «{}» — ещё раз через {} с", e.siteMessage(), wait / 1000);
-                feed.setState("Смена корабля: сайт просит подождать");
+                log.warn("Site does not allow a ship change yet: «{}» — again in {} s", e.siteMessage(), wait / 1000);
+                feed.setState("Ship change: the site asks to wait");
                 next = wait;
                 attempt = 0; // a refusal is no failed try
             } catch (java.io.IOException e) {
                 if (attempt >= SWITCH_TRIES) {
-                    log.warn("Корабль не сменить: {}", e.getMessage());
+                    log.warn("Cannot change ship: {}", e.getMessage());
                     return false;
                 }
-                log.warn("Корабль не сменить: {} — ещё раз через {} с", e.getMessage(), gapMs / 1000);
+                log.warn("Cannot change ship: {} — again in {} s", e.getMessage(), gapMs / 1000);
             }
         }
         var s = cfg.modules().get(orbit.config.BotConfig.Module.PALLADIUM.key());
@@ -1447,7 +1447,7 @@ public final class OrbitMain {
     }
 
     private static String capitalized(String s) {
-        return s == null || s.isEmpty() ? "Не в игре" : Character.toUpperCase(s.charAt(0)) + s.substring(1);
+        return s == null || s.isEmpty() ? "Not in game" : Character.toUpperCase(s.charAt(0)) + s.substring(1);
     }
 
     /** Offline until a moment (or a stop): the window shows why and until when. */
@@ -1461,8 +1461,8 @@ public final class OrbitMain {
                                   java.time.LocalDateTime until, String why, java.util.function.BooleanSupplier wake)
             throws InterruptedException {
         java.time.LocalDateTime end = until == null ? java.time.LocalDateTime.now().plusMinutes(1) : until;
-        String text = why + (wake != null ? ", не дольше чем" : "") + " до " + end.toLocalTime().withNano(0);
-        log.info("Не в игре: {}", text);
+        String text = why + (wake != null ? ", no longer than" : "") + " until " + end.toLocalTime().withNano(0);
+        log.info("Offline: {}", text);
         feed.setState(text);
         feed.setAction(null);
         while (!closed.get() && java.time.LocalDateTime.now().isBefore(end) && (wake == null || !wake.getAsBoolean())) {
@@ -1490,7 +1490,7 @@ public final class OrbitMain {
             stopRequested.set(true);
             try {
                 if (!done.await(2, java.util.concurrent.TimeUnit.MINUTES)) {
-                    log.warn("Выход из игры не завершился за две минуты — закрываю соединение");
+                    log.warn("Logout did not finish in two minutes — closing the connection");
                 }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
@@ -1580,7 +1580,7 @@ public final class OrbitMain {
                     if (connectionOver.getAsBoolean()) {
                         connectionEnded.set(!stopRequested.get());
                         if (!stopRequested.get()) {
-                            log.warn("Вход в игру не состоялся: {}", feed.state());
+                            log.warn("Game login failed: {}", feed.state());
                         }
                         return;
                     }
@@ -1590,17 +1590,17 @@ public final class OrbitMain {
                             try {
                                 Files.deleteIfExists(stopFile);
                             } catch (java.io.IOException e) {
-                                log.warn("Не удалить {}: {}", stopFile, e.getMessage());
+                                log.warn("Cannot delete {}: {}", stopFile, e.getMessage());
                             }
                         }
-                        log.info("Остановлен до входа в игру");
+                        log.info("Stopped before entering the game");
                         return;
                     }
                     Thread.sleep(500);
                 }
                 Thread.sleep(4_000 + random.nextInt(3_000)); // look around after logging in
                 if (until != Long.MAX_VALUE) {
-                    log.info("Бот работает до {} ({}), затем выйдет из игры",
+                    log.info("Bot runs until {} ({}), then will leave the game",
                             java.time.LocalTime.ofInstant(java.time.Instant.ofEpochMilli(until),
                                     java.time.ZoneId.systemDefault()).withNano(0), untilReason);
                 }
@@ -1621,7 +1621,7 @@ public final class OrbitMain {
                             accountsStamp = stamp;
                             var fresh = accountShips(account);
                             if (fresh.serviceShip() != ships.serviceShip()) {
-                                log.info("Корабль для Скайлаба: ангар {}", fresh.serviceShip() == 0 ? "не выбран"
+                                log.info("Skylab ship: hangar {}", fresh.serviceShip() == 0 ? "not selected"
                                         : String.valueOf(fresh.serviceShip()));
                                 ships.setServiceShip(fresh.serviceShip());
                             }
@@ -1636,32 +1636,32 @@ public final class OrbitMain {
                         try {
                             Files.deleteIfExists(stopFile);
                         } catch (java.io.IOException e) {
-                            log.warn("Не удалить {}: {}", stopFile, e.getMessage());
+                            log.warn("Cannot delete {}: {}", stopFile, e.getMessage());
                         }
                         commanded.set(true);
-                        runner.stopWhenFree("по команде");
+                        runner.stopWhenFree("on command");
                     }
                     if (stopRequested.get()) {
                         // the stop button: everything dropped, straight to the portal (live 2026-11-16: the cube camp
                         // "finished the fight" for three more cubes, its Protegits never stop shooting); in a gate
                         // the stop still plays the stage on till the home portal
-                        runner.stop("по кнопке");
+                        runner.stop("by the button");
                     } else if (System.currentTimeMillis() > until) {
-                        runner.stopWhenFree("время вышло");
+                        runner.stopWhenFree("time is up");
                     }
                     // not in a galaxy gate: there the stop plays the stage on, and a ship left amid NPCs needs the reconnect
                     if (runner.state() == orbit.bot.run.BotRunner.State.STOPPING && feed.linkLost()
                             && !orbit.config.GateCatalog.instanced(feed.snapshot().hero().mapId())) {
                         // the link lost while logging out: nothing to log out from — not a reconnect for an hour (live
                         // 2026-11-15 on gb2: stopped at 16:01, the network gone at 16:11, retries till 17:01)
-                        log.info("Связь оборвалась во время выхода — сессию закрываю без переподключения");
+                        log.info("Connection dropped during logout — closing session without reconnect");
                         conn.close();
                         break;
                     }
                     if (connectionOver.getAsBoolean() && !feed.loggedOut()) {
                         if (!stopRequested.get()) {
                             connectionEnded.set(true);
-                            log.warn("Связь с игрой закончилась без выхода: {}", feed.state());
+                            log.warn("Game connection ended without logout: {}", feed.state());
                         }
                         break; // no connection: nothing to fly or log out with
                     }
@@ -1672,15 +1672,15 @@ public final class OrbitMain {
                     }
                     Thread.sleep(100);
                 }
-                log.info("Бот завершил работу: {}", runner.status());
+                log.info("Bot finished: {}", runner.status());
                 // a ship change goes on with the same session: no session summary then (live 2026-11-16: the zeros
                 // logged at the Skylab's ship change read as the session's results gone)
-                log.info(runner.hangarRequest() != 0 ? "Смена корабля — сессия продолжается, пока: {}" : "Итог сессии: {}",
+                log.info(runner.hangarRequest() != 0 ? "Ship change — session continues for now: {}" : "Session result: {}",
                         feed.summary());
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             } catch (RuntimeException e) {
-                log.error("Ошибка в цикле бота", e);
+                log.error("Error in the bot loop", e);
             } finally {
                 feed.setRunner(null);
                 if (!stopRequested.get()) {
@@ -1710,22 +1710,22 @@ public final class OrbitMain {
                     Thread.sleep(500);
                 }
                 Thread.sleep(4_000 + random.nextInt(3_000));
-                log.info("Тест полёта: лечу к {}/{}", (int) x / 100, (int) y / 100);
-                feed.setAction("лечу к " + (int) x / 100 + "/" + (int) y / 100);
+                log.info("Flight test: flying to {}/{}", (int) x / 100, (int) y / 100);
+                feed.setAction("flying to " + (int) x / 100 + "/" + (int) y / 100);
                 nav.moveTo(x, y, false);
                 long nextLog = 0;
                 while (!nav.idle()) {
                     nav.tick();
                     if (System.currentTimeMillis() > nextLog) {
                         var h = feed.snapshot().hero();
-                        log.info("Полёт: {}/{}, осталось {}, кликов {}", h.x() / 100, h.y() / 100,
+                        log.info("Flight: {}/{}, left {}, clicks {}", h.x() / 100, h.y() / 100,
                                 (int) nav.remaining(), nav.clicks());
                         nextLog = System.currentTimeMillis() + 5_000;
                     }
                     Thread.sleep(100);
                 }
                 var h = feed.snapshot().hero();
-                log.info("Тест полёта: прибыл в {}/{} ({} кликов)", h.x() / 100, h.y() / 100, nav.clicks());
+                log.info("Flight test: arrived at {}/{} ({} clicks)", h.x() / 100, h.y() / 100, nav.clicks());
                 feed.setAction(null);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
@@ -1749,7 +1749,7 @@ public final class OrbitMain {
                 String[] parts = target.trim().split(":");
                 orbit.world.maps.MapCatalog.MapInfo map = catalog.byName(parts[0].trim());
                 if (map == null) {
-                    throw new IllegalArgumentException("неизвестная карта: " + parts[0]);
+                    throw new IllegalArgumentException("unknown map: " + parts[0]);
                 }
                 double x = Double.NaN;
                 double y = Double.NaN;
@@ -1796,8 +1796,8 @@ public final class OrbitMain {
                     String name = h.length > 1 ? h[1].trim().toLowerCase() : "";
                     orbit.bot.act.Hunter hunter = new orbit.bot.act.Hunter(feed::snapshot, actions, nav, random,
                             System::nanoTime, ship -> ship.name().toLowerCase().contains(name), count);
-                    log.info("Охота: {} NPC{}", count, name.isEmpty() ? "" : " «" + name + "»");
-                    feed.setAction("охота");
+                    log.info("Hunt: {} NPC{}", count, name.isEmpty() ? "" : " «" + name + "»");
+                    feed.setAction("hunting");
                     long nextLog = 0;
                     long until = System.currentTimeMillis() + 15 * 60_000;
                     while (hunter.state() == orbit.bot.act.Hunter.State.HUNTING && System.currentTimeMillis() < until) {
@@ -1808,7 +1808,7 @@ public final class OrbitMain {
                         }
                         if (hero.mapId() != huntMap) {
                             // destroyed and repaired elsewhere: back to the hunting ground
-                            log.info("Не на карте охоты — лечу обратно на {}", catalog.info(huntMap).name());
+                            log.info("Not on the hunting map — flying back to {}", catalog.info(huntMap).name());
                             if (!travel(feed, traveler, List.of(new Leg(catalog.info(huntMap), Double.NaN, Double.NaN)), catalog, actions)) {
                                 return;
                             }
@@ -1816,13 +1816,13 @@ public final class OrbitMain {
                         }
                         hunter.tick();
                         if (System.currentTimeMillis() > nextLog) {
-                            log.info("Охота: убито {}, ящиков {}, HP {}%", hunter.kills(), hunter.boxes(),
+                            log.info("Hunt: killed {}, boxes {}, HP {}%", hunter.kills(), hunter.boxes(),
                                     (int) (hero.health().hpPercent() * 100));
                             nextLog = System.currentTimeMillis() + 10_000;
                         }
                         Thread.sleep(100);
                     }
-                    log.info("Охота: {} — убито {}, ящиков {}", hunter.state(), hunter.kills(), hunter.boxes());
+                    log.info("Hunt: {} — killed {}, boxes {}", hunter.state(), hunter.kills(), hunter.boxes());
                     nav.stop();
                 }
                 if (!travel(feed, traveler, after, catalog, actions)) {
@@ -1830,18 +1830,18 @@ public final class OrbitMain {
                 }
                 if (logout) {
                     Thread.sleep(1_000 + random.nextInt(2_000));
-                    log.info("Выход из игры");
-                    feed.setAction("выход");
+                    log.info("Logging out");
+                    feed.setAction("exit");
                     actions.logout();
                     long until = System.currentTimeMillis() + 60_000;
                     while (!feed.loggedOut() && System.currentTimeMillis() < until) {
                         Thread.sleep(200);
                     }
-                    log.info(feed.loggedOut() ? "Выход выполнен" : "Сервер не завершил сессию за минуту");
+                    log.info(feed.loggedOut() ? "Logged out" : "Server did not end the session within a minute");
                     conn.close();
                     System.exit(0);
                 }
-                log.info("Сценарий завершён");
+                log.info("Scenario finished");
                 feed.setAction(null);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
@@ -1869,11 +1869,11 @@ public final class OrbitMain {
         }
         var bot = feed.snapshot().items().get("equipment_extra_repbot_rep");
         if (bot == null || !bot.available()) {
-            log.warn("Прочность {}%, робота-ремонтника нет — лечу так", (int) (h.health().hpPercent() * 100));
+            log.warn("Durability {}%, no repair robot — flying as is", (int) (h.health().hpPercent() * 100));
             return;
         }
-        log.info("Прочность {}% — чинюсь перед перелётом", (int) (h.health().hpPercent() * 100));
-        feed.setAction("ремонт");
+        log.info("Durability {}% — repairing before the flight", (int) (h.health().hpPercent() * 100));
+        feed.setAction("repair");
         long until = System.currentTimeMillis() + 3 * 60_000;
         long pressed = 0;
         while (System.currentTimeMillis() < until) {
@@ -1889,7 +1889,7 @@ public final class OrbitMain {
             }
             Thread.sleep(500);
         }
-        log.info("Прочность {}%", (int) (feed.snapshot().hero().health().hpPercent() * 100));
+        log.info("Durability {}%", (int) (feed.snapshot().hero().health().hpPercent() * 100));
     }
 
     /** Runs legs one after another; waits through a death and repair. False if a leg cannot be done. */
@@ -1898,9 +1898,9 @@ public final class OrbitMain {
             throws InterruptedException {
         for (Leg leg : legs) {
             healUp(feed, actions);
-            log.info("Перелёт на {}{}", leg.map().name(),
+            log.info("Travel to {}{}", leg.map().name(),
                     Double.isNaN(leg.x()) ? "" : " " + (int) leg.x() / 100 + "/" + (int) leg.y() / 100);
-            feed.setAction("перелёт на " + leg.map().name());
+            feed.setAction("travel to " + leg.map().name());
             traveler.travel(leg.map().id(), leg.x(), leg.y());
             long nextLog = 0;
             while (traveler.state() == orbit.bot.nav.Traveler.State.TRAVELLING) {
@@ -1912,18 +1912,18 @@ public final class OrbitMain {
                 traveler.tick();
                 if (System.currentTimeMillis() > nextLog) {
                     var h = feed.snapshot().hero();
-                    log.info("Перелёт: {} {}/{}, прыжков {}", catalog.info(h.mapId()).name(), h.x() / 100, h.y() / 100,
+                    log.info("Travel: {} {}/{}, jumps {}", catalog.info(h.mapId()).name(), h.x() / 100, h.y() / 100,
                             traveler.jumps());
                     nextLog = System.currentTimeMillis() + 10_000;
                 }
                 Thread.sleep(100);
             }
             if (traveler.state() != orbit.bot.nav.Traveler.State.ARRIVED) {
-                log.warn("Перелёт не удался: {}", traveler.failure());
+                log.warn("Travel failed: {}", traveler.failure());
                 return false;
             }
             var h = feed.snapshot().hero();
-            log.info("Прибыл: {} {}/{}", catalog.info(h.mapId()).name(), h.x() / 100, h.y() / 100);
+            log.info("Arrived: {} {}/{}", catalog.info(h.mapId()).name(), h.x() / 100, h.y() / 100);
         }
         return true;
     }
@@ -1949,20 +1949,20 @@ public final class OrbitMain {
                             if (gate != null && gate.affordable() && gate.price() == 0 && gate.cooldownSeconds() == 0) {
                                 free = gate;
                             } else if (gate != null) {
-                                log.warn("Ремонт у портала: цена {}, ожидание {} с — не беру, выбираю бесплатный", gate.price(),
+                                log.warn("Repair at portal: price {}, waiting {} s — not taking, choosing a free one", gate.price(),
                                         gate.cooldownSeconds());
                             } else {
-                                log.info("Ремонта у портала нет — беру бесплатный");
+                                log.info("No repair at portal — taking the free one");
                             }
                         }
                         int f = w.hero().factionId() != 0 ? w.hero().factionId() : faction;
                         if (free == null) {
-                            log.warn("Бесплатного ремонта нет — жду решения игрока");
+                            log.warn("No free repair — waiting for the player's choice");
                         } else if (f == 0) {
-                            log.warn("Фракция неизвестна — укажите --faction 1|2|3");
+                            log.warn("Faction unknown — specify --faction 1|2|3");
                         } else {
                             Thread.sleep(3_000 + random.nextInt(5_000));
-                            log.info("Ремонт: {}", free.button());
+                            log.info("Repair: {}", free.button());
                             conn.repair(free.type(), f);
                             Thread.sleep(15_000);
                             continue;
@@ -1980,7 +1980,7 @@ public final class OrbitMain {
     // ---- observer ----
 
     private static void observe(Options o) throws Exception {
-        WorldFeed feed = new WorldFeed("наблюдение за клиентом");
+        WorldFeed feed = new WorldFeed("watching the client");
         PacketTap.register((upstream, p, nanos) -> {
             if (upstream) {
                 feed.onSent(p, nanos);
@@ -1989,8 +1989,8 @@ public final class OrbitMain {
             }
         });
         Thread socks = SnifferMain.start(o.port, o.direct, o.out);
-        feed.setState("Жду клиент: 127.0.0.1:" + o.port + (o.direct != null ? " и " + o.direct : ""));
-        log.info("Сниффер запущен: socks5://127.0.0.1:{}; запустите клиент через scripts/sniff-session.sh --observe", o.port);
+        feed.setState("Waiting for the client: 127.0.0.1:" + o.port + (o.direct != null ? " and " + o.direct : ""));
+        log.info("Sniffer started: socks5://127.0.0.1:{}; start the client via scripts/sniff-session.sh --observe", o.port);
         runUntilClosed(feed, o.headless, () -> System.exit(0), socks);
     }
 
@@ -2002,7 +2002,7 @@ public final class OrbitMain {
         }
         Path file = Path.of(o.positional.getFirst());
         List<Recording.PacketRecord> packets = Recording.readPackets(file);
-        WorldFeed feed = new WorldFeed("запись " + file.getFileName());
+        WorldFeed feed = new WorldFeed("recording " + file.getFileName());
         long base = System.nanoTime();
         double speed = o.speed;
         feed.setClock(() -> base + (long) ((System.nanoTime() - base) * speed));
@@ -2021,14 +2021,14 @@ public final class OrbitMain {
                         feed.onPacket(p, at);
                     }
                 }
-                feed.setState("Запись закончилась");
+                feed.setState("Recording ended");
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             } catch (RuntimeException e) {
-                log.error("Запись не проигрывается: {}", e.toString());
+                log.error("Recording cannot be played: {}", e.toString());
             }
         });
-        feed.setState("Проигрываю " + file.getFileName() + (speed != 1 ? " ×" + speed : ""));
+        feed.setState("Replaying " + file.getFileName() + (speed != 1 ? " ×" + speed : ""));
         runUntilClosed(feed, o.headless, () -> System.exit(0), player);
     }
 
@@ -2039,7 +2039,7 @@ public final class OrbitMain {
             usage();
         }
         Path file = Path.of(o.positional.getFirst());
-        WorldFeed feed = new WorldFeed("запись " + file.getFileName());
+        WorldFeed feed = new WorldFeed("recording " + file.getFileName());
         long at = (long) (o.at * 1e9);
         for (Recording.PacketRecord r : Recording.readPackets(file)) {
             if (r.nanos() > at) {
@@ -2056,11 +2056,11 @@ public final class OrbitMain {
         Path out = o.out.toString().endsWith(".png") ? o.out : Path.of("minimap.png");
         // a *window*.png output: the whole account view (map, cards, log), to check the layout
         java.awt.image.BufferedImage img = out.getFileName().toString().contains("window")
-                ? MainWindow.snapshot(List.of(new MainWindow.Tab(feed, () -> { }, () -> "запись", n -> { })), 0, 1600, 1000)
+                ? MainWindow.snapshot(List.of(new MainWindow.Tab(feed, () -> { }, () -> "recording", n -> { })), 0, 1600, 1000)
                 : MainWindow.renderMinimap(feed, 1000, 624);
         javax.imageio.ImageIO.write(img, "png", out.toFile());
         System.out.println(GameCheck.describe(feed.snapshot()));
-        System.out.println("Сохранено: " + out);
+        System.out.println("Saved: " + out);
     }
 
     // ---- common ----
@@ -2135,7 +2135,7 @@ public final class OrbitMain {
                     case "--minutes" -> minutes = Integer.parseInt(args.get(++i));
                     default -> {
                         if (args.get(i).startsWith("--")) {
-                            System.err.println("Неизвестный параметр: " + args.get(i));
+                            System.err.println("Unknown parameter: " + args.get(i));
                             System.exit(2);
                         }
                         positional.add(args.get(i));
@@ -2143,7 +2143,7 @@ public final class OrbitMain {
                 }
             }
             if (speed <= 0) {
-                throw new IllegalArgumentException("--speed должен быть больше 0");
+                throw new IllegalArgumentException("--speed must be greater than 0");
             }
             return new Options(account, vault, profile, headless, port, direct, out, speed, at, fly, go, repairFree, faction,
                     hunt, then, logout, repairAt, config, minutes, List.copyOf(accounts), List.copyOf(positional));

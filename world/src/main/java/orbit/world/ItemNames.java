@@ -22,7 +22,7 @@ public final class ItemNames {
 
     private static synchronized Map<String, String> names() {
         if (names == null) {
-            names = load("ru");
+            names = load("en");
         }
         return names;
     }
@@ -31,7 +31,7 @@ public final class ItemNames {
     private static synchronized Map<String, String> shownTexts() {
         if (shownTexts == null) {
             String lang = I18n.current().code;
-            shownTexts = lang.equals("ru") ? names() : load(lang);
+            shownTexts = lang.equals("en") ? names() : load(lang);
         }
         return shownTexts;
     }
@@ -71,7 +71,7 @@ public final class ItemNames {
     /** The item's name in the window's language (the game's English texts; Ukrainian translated), else the Russian one. */
     public static String shown(String lootId) {
         String ru = of(lootId);
-        if (ru == null || I18n.current() == I18n.Lang.RU) {
+        if (ru == null || I18n.current() == I18n.Lang.EN) {
             return ru;
         }
         Map<String, String> m = shownTexts();
@@ -88,7 +88,7 @@ public final class ItemNames {
 
     /** A Russian item name in the window's language ({@code null} if it is no name the texts know). */
     public static synchronized String shownFor(String russian) {
-        if (I18n.current() == I18n.Lang.RU) {
+        if (I18n.current() == I18n.Lang.EN) {
             return null;
         }
         if (byRussian == null) {

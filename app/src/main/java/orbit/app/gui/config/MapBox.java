@@ -25,7 +25,7 @@ final class MapBox extends JComboBox<MapCatalog.MapInfo> {
     }
 
     static String label(MapCatalog.MapInfo m) {
-        return m.known() ? m.name() + "  (" + m.id() + ")" : orbit.app.I18n.t("карта ") + m.id();
+        return m.known() ? m.name() + "  (" + m.id() + ")" : orbit.app.I18n.t("map ") + m.id();
     }
 
     void setMap(int id) {

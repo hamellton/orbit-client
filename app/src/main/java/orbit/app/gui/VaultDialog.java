@@ -27,17 +27,17 @@ import orbit.secrets.VaultException;
 public final class VaultDialog {
 
     private final Path file;
-    private final JDialog dialog = new JDialog((java.awt.Frame) null, orbit.app.I18n.t("iBot — хранилище"), true);
+    private final JDialog dialog = new JDialog((java.awt.Frame) null, orbit.app.I18n.t("iBot — vault"), true);
     private final JLabel title = new JLabel();
     private final JLabel intro = new JLabel();
     private final JLabel where = new JLabel();
     private final JPasswordField password = new JPasswordField(24);
     private final JPasswordField repeat = new JPasswordField(24);
-    private final JLabel passwordLabel = new JLabel(orbit.app.I18n.t("Мастер-пароль"));
-    private final JLabel repeatLabel = new JLabel(orbit.app.I18n.t("Повторите мастер-пароль"));
+    private final JLabel passwordLabel = new JLabel(orbit.app.I18n.t("Master password"));
+    private final JLabel repeatLabel = new JLabel(orbit.app.I18n.t("Repeat the master password"));
     private final JLabel error = new JLabel(" ");
     private final JButton ok = new JButton();
-    private final JButton fresh = new JButton(orbit.app.I18n.t("Забыл пароль…"));
+    private final JButton fresh = new JButton(orbit.app.I18n.t("Forgot password…"));
     private Vault vault;
 
     /**
@@ -58,7 +58,7 @@ public final class VaultDialog {
         error.setForeground(new java.awt.Color(0xff6b5b));
         for (JPasswordField f : new JPasswordField[] {password, repeat}) {
             f.putClientProperty("JPasswordField.showRevealButton", true); // FlatLaf: the eye to see what was typed
-            f.putClientProperty("JTextField.placeholderText", orbit.app.I18n.t("пароль"));
+            f.putClientProperty("JTextField.placeholderText", orbit.app.I18n.t("password"));
             f.setPreferredSize(new Dimension(360, 32));
         }
 
@@ -94,13 +94,13 @@ public final class VaultDialog {
         c.insets = new java.awt.Insets(0, 0, 0, 0);
         form.add(error, c);
 
-        JButton cancel = new JButton(orbit.app.I18n.t("Выход"));
+        JButton cancel = new JButton(orbit.app.I18n.t("Logout"));
         cancel.addActionListener(e -> dialog.dispose());
         ok.addActionListener(e -> submit());
         ok.putClientProperty("JButton.buttonType", "default");
         ok.setPreferredSize(new Dimension(120, 32));
         cancel.setPreferredSize(new Dimension(90, 32));
-        fresh.setToolTipText(orbit.app.I18n.t("Создать новое хранилище; старое не удаляется — сохранится рядом"));
+        fresh.setToolTipText(orbit.app.I18n.t("Create a new vault; the old one is not deleted — it is kept beside it"));
         fresh.putClientProperty("JButton.buttonType", "borderless");
         fresh.setForeground(Theme.DIM);
         fresh.addActionListener(e -> startOver());
@@ -167,16 +167,16 @@ public final class VaultDialog {
 
     private void mode() {
         boolean create = creating();
-        title.setText(create ? orbit.app.I18n.t("Новое хранилище Orbit") : orbit.app.I18n.t("Хранилище Orbit"));
+        title.setText(create ? orbit.app.I18n.t("New iBot vault") : orbit.app.I18n.t("iBot vault"));
         intro.setText(create
-                ? orbit.app.I18n.t("<html>Придумайте мастер-пароль: им будут зашифрованы логины, пароли и прокси аккаунтов.<br>")
-                        + orbit.app.I18n.t("Забытый мастер-пароль восстановить нельзя.</html>")
-                : orbit.app.I18n.t("<html>Введите мастер-пароль, чтобы открыть логины, пароли и прокси аккаунтов.</html>"));
-        where.setText(orbit.app.I18n.t("Файл: ") + file.toAbsolutePath());
+                ? orbit.app.I18n.t("<html>Choose a master password: the accounts' logins, passwords and proxies will be encrypted with it.<br>")
+                        + orbit.app.I18n.t("A forgotten master password cannot be recovered.</html>")
+                : orbit.app.I18n.t("<html>Enter the master password to open the accounts' logins, passwords and proxies.</html>"));
+        where.setText(orbit.app.I18n.t("File: ") + file.toAbsolutePath());
         repeat.setVisible(create);
         repeatLabel.setVisible(create);
         fresh.setVisible(!create);
-        ok.setText(create ? orbit.app.I18n.t("Создать") : orbit.app.I18n.t("Открыть"));
+        ok.setText(create ? orbit.app.I18n.t("Create") : orbit.app.I18n.t("Open"));
         error.setText(" ");
         password.setText("");
         repeat.setText("");
@@ -189,11 +189,11 @@ public final class VaultDialog {
         char[] r = repeat.getPassword();
         try {
             if (p.length == 0) {
-                error.setText(orbit.app.I18n.t("Введите мастер-пароль"));
+                error.setText(orbit.app.I18n.t("Enter the master password"));
                 return;
             }
             if (creating() && !Arrays.equals(p, r)) {
-                error.setText(orbit.app.I18n.t("Пароли не совпадают"));
+                error.setText(orbit.app.I18n.t("The passwords do not match"));
                 return;
             }
             boolean create = creating();
@@ -219,15 +219,15 @@ public final class VaultDialog {
         Path aside = file.resolveSibling(file.getFileName().toString().replaceFirst("\\.bin$", "")
                 + ".old-" + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))
                 + ".bin");
-        int answer = JOptionPane.showConfirmDialog(dialog, orbit.app.I18n.t("<html>Создать новое хранилище?<br>Старое сохранится в ") + aside.getFileName() + orbit.app.I18n.t(", аккаунты — добавить заново.</html>"),
-                orbit.app.I18n.t("Новое хранилище"), JOptionPane.OK_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE);
+        int answer = JOptionPane.showConfirmDialog(dialog, orbit.app.I18n.t("<html>Create a new vault?<br>The old one will be kept in ") + aside.getFileName() + orbit.app.I18n.t(", add the accounts again.</html>"),
+                orbit.app.I18n.t("New vault"), JOptionPane.OK_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE);
         if (answer != JOptionPane.OK_OPTION) {
             return;
         }
         try {
             Files.move(file, aside);
         } catch (java.io.IOException e) {
-            error.setText(Theme.wrapped(orbit.app.I18n.t("Не переименовать ") + file + ": " + orbit.app.I18n.phrase(e.getMessage()), 360));
+            error.setText(Theme.wrapped(orbit.app.I18n.t("Cannot rename ") + file + ": " + orbit.app.I18n.phrase(e.getMessage()), 360));
             dialog.pack();
             return;
         }

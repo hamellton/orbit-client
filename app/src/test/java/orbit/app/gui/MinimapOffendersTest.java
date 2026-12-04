@@ -19,7 +19,7 @@ class MinimapOffendersTest {
 
     @Test
     void aRememberedPlayerIsDrawnWithHisCircleAndName() throws Exception {
-        WorldFeed feed = new WorldFeed("бот");
+        WorldFeed feed = new WorldFeed("bot");
         long t = System.nanoTime();
         orbit.protocol.gen.ShipInitializationCommand si = new orbit.protocol.gen.ShipInitializationCommand();
         si.userId = 1;

@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Палладий: корабль собирает палладий на 5-3 и сдаёт его на базе 5-2. Нужен сборщик ресурсов у питомца; предпочитаемая зона — палладиевое поле на 5-3.",
+  "description": "[Default] Palladium: the ship collects palladium on 5-3 and hands it in at the 5-2 base. The pet needs a resource collector; preferred zone — the palladium field on 5-3.",
   "module": "PALLADIUM",
   "general": {
     "workingMap": 93,

@@ -135,7 +135,7 @@ public final class ShipSetup {
         WorldSnapshot w = world.get();
         WorldSnapshot.Hero h = w.hero();
         if (h.config() != 0 && h.config() != mode.config() && now - configAt > CONFIG_GAP_MS * 1_000_000) {
-            log.info("Конфигурация {}", mode.config());
+            log.info("Configuration {}", mode.config());
             actions.switchConfig(mode.config());
             configAt = now;
             return;
@@ -150,7 +150,7 @@ public final class ShipSetup {
                 missingSince = now;
             } else if (now - missingSince > MISSING_WARN_MS * 1_000_000 && !f.equals(missingTold)) {
                 missingTold = f;
-                log.warn("Формации {} нет на панели игры — оставляю текущую", orbit.config.ItemCatalog.label(f));
+                log.warn("Formations {} not on the game bar — keeping the current one", orbit.config.ItemCatalog.label(f));
             }
             // the server answers a formation change with DroneFormationChangeCommand at once; the item bar's
             // «selected» may come much later, so the answer counts — asking again every few seconds did not help
@@ -163,7 +163,7 @@ public final class ShipSetup {
                     if (table == null) {
                         ids.put(asked, h.formation());
                     }
-                    log.debug("Формация {}: сервер подтвердил (№{})", asked, h.formation());
+                    log.debug("Formation {}: the server confirmed (#{})", asked, h.formation());
                     asked = null;
                     unanswered = 0;
                     readyTold = false;
@@ -184,8 +184,8 @@ public final class ShipSetup {
                     unavailableSince = now;
                 } else if (now - unavailableSince > MISSING_WARN_MS * 1_000_000 && !f.equals(unavailableTold)) {
                     unavailableTold = f;
-                    log.warn("Формация {} на панели есть, но недоступна (не куплена или заблокирована){} — оставляю текущую",
-                            orbit.config.ItemCatalog.label(f), item.buyable() ? ", её можно купить" : "");
+                    log.warn("Formation {} is on the bar but unavailable (not bought or locked){} — keeping the current one",
+                            orbit.config.ItemCatalog.label(f), item.buyable() ? ", it can be bought" : "");
                 }
             } else {
                 unavailableSince = 0;
@@ -197,19 +197,19 @@ public final class ShipSetup {
                     && now - configAt > FORMATION_AFTER_CONFIG_MS * 1_000_000) {
                 if (item.timerState() != orbit.protocol.gen.TimerStateModule.TIMERSTATE_READY && !readyTold) {
                     readyTold = true;
-                    log.warn("Формация {}: «готово» от сервера не пришло за {} с — пробую всё равно",
+                    log.warn("Formation {}: no «done» from the server within {} s — trying anyway",
                             orbit.config.ItemCatalog.label(f), FORMATION_READY_WAIT_MS / 1_000);
                 }
                 if (f.equals(asked)) {
                     unanswered++;
                     if (unanswered == 1) {
-                        log.warn("Формация {}: сервер не ответил (на корабле №{}, ждём №{}) — повторяю всё реже",
+                        log.warn("Formation {}: the server did not answer (on ship #{}, waiting for #{}) — retrying less and less often",
                                 orbit.config.ItemCatalog.label(f), h.formation(), known);
                     } else {
-                        log.debug("Формация {}: повтор {}", orbit.config.ItemCatalog.label(f), unanswered);
+                        log.debug("Formation {}: retry {}", orbit.config.ItemCatalog.label(f), unanswered);
                     }
                 } else {
-                    log.info("Формация {}", orbit.config.ItemCatalog.label(f));
+                    log.info("Formation {}", orbit.config.ItemCatalog.label(f));
                 }
                 actions.useItem(f);
                 formationAt = now;

@@ -89,13 +89,13 @@ public final class Shop {
     private Map<String, Item> page(String path) throws IOException {
         HttpSession.Response r = http.get(origin + path, origin + START_PAGE);
         if (r.status() != 200) {
-            throw new IOException("магазин ответил " + r.status());
+            throw new IOException("the shop replied " + r.status());
         }
         try {
             return parse(r.body());
         } catch (IOException e) {
             keep(r.body());
-            throw new IOException(e.getMessage() + " (страница сохранена в " + LAST_PAGE + ")", e);
+            throw new IOException(e.getMessage() + " (page saved in " + LAST_PAGE + ")", e);
         }
     }
 
@@ -153,7 +153,7 @@ public final class Shop {
     public Map<String, Item> byLoot(String tab) throws IOException {
         HttpSession.Response r = http.get(origin + tabPage(tab), origin + START_PAGE);
         if (r.status() != 200) {
-            throw new IOException("магазин ответил " + r.status());
+            throw new IOException("the shop replied " + r.status());
         }
         return parseByLoot(r.body());
     }
@@ -224,7 +224,7 @@ public final class Shop {
         HttpSession.Response r = http.postForm(origin + "/ajax/shop.php", purchaseForm(item, amount, level), origin + tabPage(tab));
         String body = r.body() == null ? "" : r.body().strip();
         if (r.status() != 200) {
-            throw new IOException("покупка: ответ " + r.status());
+            throw new IOException("purchase: answer " + r.status());
         }
         return SecretMask.mask(body.length() > 400 ? body.substring(0, 400) + "…" : body);
     }
@@ -241,7 +241,7 @@ public final class Shop {
         HttpSession.Response r = http.postForm(origin + "/ajax/shop.php", form, origin + AMMO_PAGE);
         String body = r.body() == null ? "" : r.body().strip();
         if (r.status() != 200) {
-            throw new IOException("покупка: ответ " + r.status());
+            throw new IOException("purchase: answer " + r.status());
         }
         String shortBody = body.length() > 300 ? body.substring(0, 300) + "…" : body;
         return SecretMask.mask(shortBody);
@@ -276,7 +276,7 @@ public final class Shop {
         int at = html.indexOf("Shop.Parameters");
         int start = at < 0 ? -1 : html.indexOf('{', at);
         if (start < 0) {
-            throw new IOException("на странице магазина нет Shop.Parameters");
+            throw new IOException("the shop page has no Shop.Parameters");
         }
         int depth = 0;
         int end = -1;
@@ -301,7 +301,7 @@ public final class Shop {
             }
         }
         if (end < 0) {
-            throw new IOException("Shop.Parameters не разобран");
+            throw new IOException("Shop.Parameters not parsed");
         }
         return JSON.readTree(html.substring(start, end + 1)).path("itemData");
     }

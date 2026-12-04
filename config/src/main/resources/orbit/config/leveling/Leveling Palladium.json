@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Leveling] Этап «Палладий» прокачки (docs/LEVELING.md «План v2», ПД7): копия конфига пользователя PALLADIUM_GE1, только чтение. Сбор палладия на 5-3 кораблём сбора (Nostromo), продажа у торговца на 5-2 кораблём продажи (Vengeance, стоит там); ангары сбора и продажи бот берёт сам (комплект Nostromo, ССД на 5-2). P.E.T. — механизм сбора ресурсов, топливо докупается.",
+  "description": "[Leveling] «Palladium» stage of leveling (docs/LEVELING.md «План v2», ПД7): copy of the user's config PALLADIUM_GE1, read-only. Collects palladium on 5-3 with the collecting ship (Nostromo), sells at the trader on 5-2 with the selling ship (Vengeance, parked there); the bot takes the collecting and selling hangars itself (Nostromo kit, ship warp on 5-2). P.E.T. — resource collector gear, fuel is bought as needed.",
   "module": "PALLADIUM",
   "general": {
     "workingMap": 93,

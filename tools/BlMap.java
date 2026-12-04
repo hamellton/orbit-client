@@ -93,7 +93,7 @@ public class BlMap {
                 int[] q = portals[m][p];
                 if (noTrain[m][p]) {
                     dot(g, q[0], q[1], oy, new Color(0xff5aa0), 9);
-                    label(g, q[0], q[1], oy, "П " + pnames[m][p] + " (поезда не ходят)", new Color(0xff8cc0));
+                    label(g, q[0], q[1], oy, "P " + pnames[m][p] + " (no trains)", new Color(0xff8cc0));
                     continue;
                 }
                 List<double[]> r;
@@ -123,28 +123,28 @@ public class BlMap {
                 g.setStroke(new BasicStroke(2, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 1, new float[] {8, 6}, 0));
                 g.draw(path);
                 dot(g, q[0], q[1], oy, new Color(0xff5aa0), 9);
-                label(g, q[0], q[1], oy, "П " + pnames[m][p], new Color(0xff8cc0));
+                label(g, q[0], q[1], oy, "P " + pnames[m][p], new Color(0xff8cc0));
                 double len = 0;
                 for (int i = 1; i < r.size(); i++) len += Math.hypot(r.get(i)[0] - r.get(i - 1)[0], r.get(i)[1] - r.get(i - 1)[1]);
-                System.out.printf("%s маршрут от %s: %d углов, длина %d%n", names[m], pnames[m][p], r.size() - 2, (int) len);
+                System.out.printf("%s route from %s: %d corners, length %d%n", names[m], pnames[m][p], r.size() - 2, (int) len);
             }
             // spawn and its 1 500 circle
             g.setColor(new Color(255, 170, 40, 160));
             g.setStroke(new BasicStroke(2, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 1, new float[] {5, 5}, 0));
             g.draw(new Ellipse2D.Double((s[0] - 1500) * K, oy + (s[1] - 1500) * K, 3000 * K, 3000 * K));
             dot(g, s[0], s[1], oy, new Color(0xffaa28), 14);
-            label(g, s[0], s[1], oy, "S бегемот", new Color(0xffc060));
+            label(g, s[0], s[1], oy, "S behemoth", new Color(0xffc060));
             // current wait point
             int[] wc = waitCfg[m];
             g.setColor(new Color(0x5aa0ff));
             g.fill(new Rectangle2D.Double(wc[0] * K - 7, oy + wc[1] * K - 7, 14, 14));
-            label(g, wc[0], wc[1], oy, "Ж сейчас", new Color(0x8cc0ff));
+            label(g, wc[0], wc[1], oy, "N now", new Color(0x8cc0ff));
             // the points the user approved (2026-11-20), fixed; their distance from the real routes
             double[][][] fixedPts = {
                 {{20200, 4300}, {20400, 7100}, {19300, 1900}, {20400, 4600}},
                 {{6000, 3500}, {5300, 5700}, {5400, 4700}, {6900, 600}}, // 2-BL B: by the pocket's left wall (the user, 2026-11-20)
                 {{3100, 3100}, {5700, 2500}, {2300, 700}, {4700, 600}}};
-            String[] fl = {"A1 сбоку", "A2 сбоку", "B у стены", "C край (радиация)"};
+            String[] fl = {"A1 side", "A2 side", "B at wall", "C edge (radiation)"};
             Color[] fc = {new Color(0x3ce07a), new Color(0x3ce07a), new Color(0xf0e040), new Color(0xb070ff)};
             Color[] lc = {new Color(0x7af0a8), new Color(0x7af0a8), new Color(0xf6ec80), new Color(0xc9a0ff)};
             if (v5) {
@@ -182,12 +182,12 @@ public class BlMap {
                         if (Math.hypot(q[0] - wp[0], q[1] - wp[1]) < 800 || Math.hypot(q[0] - f[0], q[1] - f[1]) < 800) continue;
                         dmin = Math.min(dmin, toRoutes(routes, q[0], q[1]));
                     }
-                    System.out.printf("%s путь бота от %d/%d к %d/%d: ближе всего к маршруту поезда %d%n", names[m], f[0] / 100,
+                    System.out.printf("%s bot path from %d/%d to %d/%d: closest to a train route %d%n", names[m], f[0] / 100,
                             f[1] / 100, wp[0] / 100, wp[1] / 100, (int) dmin);
                 }
                 g.setColor(new Color(0x2f7fff));
                 g.fill(new Ellipse2D.Double(wp[0] * K - 9, oy + wp[1] * K - 9, 18, 18));
-                label(g, wp[0], wp[1], oy, "W ждать", new Color(0x9cc8ff));
+                label(g, wp[0], wp[1], oy, "W wait", new Color(0x9cc8ff));
             }
             if (v4) {
                 // where a train standing at the spawn (its players ~600 round it) and the trains on their way reach with
@@ -202,8 +202,8 @@ public class BlMap {
                     g.draw(new Ellipse2D.Double((wp[0] - DODGE) * K, oy + (wp[1] - DODGE) * K, 2 * DODGE * K, 2 * DODGE * K));
                     g.setColor(new Color(0x2f7fff));
                     g.fill(new Ellipse2D.Double(wp[0] * K - 9, oy + wp[1] * K - 9, 18, 18));
-                    label(g, wp[0], wp[1], oy, "W ждать (новая)", new Color(0x9cc8ff));
-                    System.out.printf("%s W %d/%d — до бегемота %d, до маршрута %d%n", names[m], (int) wp[0] / 100,
+                    label(g, wp[0], wp[1], oy, "W wait (new)", new Color(0x9cc8ff));
+                    System.out.printf("%s W %d/%d — to the behemoth %d, to the route %d%n", names[m], (int) wp[0] / 100,
                             (int) wp[1] / 100, (int) Math.hypot(wp[0] - s[0], wp[1] - s[1]), (int) toRoutes(routes, wp[0], wp[1]));
                 }
             }
@@ -214,10 +214,10 @@ public class BlMap {
                     wallNear(s, routes), edgeOff(s, routes)};
                 for (int i = 0; i < 4; i++) {
                     double[] pt = pts[i];
-                    if (pt == null) { System.out.printf("%s %s — нет подходящей%n", names[m], fl[i].split(" ")[0]); continue; }
+                    if (pt == null) { System.out.printf("%s %s — no suitable one%n", names[m], fl[i].split(" ")[0]); continue; }
                     dot(g, pt[0], pt[1], oy, fc[i], 14);
                     label(g, pt[0], pt[1], oy, fl[i], lc[i]);
-                    System.out.printf("%s %s %d/%d — до маршрута %d, до бегемота %d%n", names[m], fl[i].split(" ")[0],
+                    System.out.printf("%s %s %d/%d — to the route %d, to the behemoth %d%n", names[m], fl[i].split(" ")[0],
                             (int) pt[0] / 100, (int) pt[1] / 100, (int) toRoutes(routes, pt[0], pt[1]),
                             (int) Math.hypot(pt[0] - s[0], pt[1] - s[1]));
                 }
@@ -236,14 +236,14 @@ public class BlMap {
                     g.setStroke(new BasicStroke(2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] {4, 4}, 0));
                     g.draw(new Line2D.Double(pt[0] * K, oy + pt[1] * K, np[0] * K, oy + np[1] * K));
                     dot(g, np[0], np[1], oy, fc[i], 14);
-                    label(g, np[0], np[1], oy, fl[i].split(" ")[0] + "* " + fl[i].substring(fl[i].indexOf(' ') + 1) + " (новая)", lc[i]);
-                    System.out.printf("%s %s %d/%d (%d от маршрута) -> %d/%d (%d от маршрута, %d от бегемота)%n", names[m],
+                    label(g, np[0], np[1], oy, fl[i].split(" ")[0] + "* " + fl[i].substring(fl[i].indexOf(' ') + 1) + " (new)", lc[i]);
+                    System.out.printf("%s %s %d/%d (%d from the route) -> %d/%d (%d from the route, %d from the behemoth)%n", names[m],
                             fl[i].split(" ")[0], (int) pt[0] / 100, (int) pt[1] / 100, (int) dmin, (int) np[0] / 100,
                             (int) np[1] / 100, (int) toRoutes(routes, np[0], np[1]), (int) Math.hypot(np[0] - s[0], np[1] - s[1]));
                 } else {
                     dot(g, pt[0], pt[1], oy, fc[i], 12);
                     label(g, pt[0], pt[1], oy, fl[i], lc[i]);
-                    System.out.printf("%s %s %d/%d — до маршрута поезда %d%n", names[m], fl[i].split(" ")[0], (int) pt[0] / 100, (int) pt[1] / 100, (int) dmin);
+                    System.out.printf("%s %s %d/%d — to the train route %d%n", names[m], fl[i].split(" ")[0], (int) pt[0] / 100, (int) pt[1] / 100, (int) dmin);
                 }
             }
             // nearest portal
@@ -256,7 +256,7 @@ public class BlMap {
             g.setStroke(new BasicStroke(3));
             int[] bp = portals[m][best];
             g.draw(new Ellipse2D.Double(bp[0] * K - 16, oy + bp[1] * K - 16, 32, 32));
-            label(g, bp[0], bp[1] + 900, oy, "D ближайший портал", Color.WHITE);
+            label(g, bp[0], bp[1] + 900, oy, "D nearest portal", Color.WHITE);
             g.setClip(null);
             g.setFont(new Font("SansSerif", Font.BOLD, 20));
             g.setColor(Color.WHITE);
@@ -265,27 +265,27 @@ public class BlMap {
         }
         int ly = 3 * (ph + 40) + 30;
         g.setFont(new Font("SansSerif", Font.PLAIN, 15));
-        String[] leg = {"S — место появления бегемота, пунктир — круг 1 500 вокруг него;  П — порталы;  красные полосы — маршруты поездов «портал → бегемот» в обход стен (±1 000)",
-            "Ж — точка ожидания сейчас (конфиг);  A1/A2 — стоять сбоку от бегемота, на 1 700 от него, в стороне от маршрутов поездов",
-            "B — отход к стене (за стену от маршрутов поездов), C — отход к краю карты (у радиации), D — ближайший портал (прыжок, крайний случай)",
-            "серое — стены сервера (туда нельзя), зелёная рамка — край карты (дальше радиация)"};
+        String[] leg = {"S — behemoth spawn point, dashed — 1 500 circle around it;  P — portals;  red bands — train routes «portal → behemoth» around the walls (±1 000)",
+            "N — current waiting point (config);  A1/A2 — stand beside the behemoth, 1 700 from it, away from the train routes",
+            "B — retreat to a wall (behind the wall from the train routes), C — retreat to the map edge (by the radiation), D — nearest portal (jump, last resort)",
+            "grey — server walls (no entry), green frame — map edge (radiation beyond)"};
         g.setColor(new Color(0xdfe6ee));
         for (int i = 0; i < leg.length; i++) g.drawString(leg[i], 10, ly + i * 24);
         if (v2) {
             g.setColor(new Color(0xdfe6ee));
-            g.drawString("A1*/B*/C* — новые точки вместо тех, что были ближе 500 к маршруту поезда (серые, стрелка «было → стало»)", 10, ly + 4 * 24);
+            g.drawString("A1*/B*/C* — new points instead of those closer than 500 to a train route (grey, arrow «was → now»)", 10, ly + 4 * 24);
         }
         if (v3) {
             g.setColor(new Color(0xdfe6ee));
-            g.drawString("Вариант 3: все точки заново по маршрутам — A 1 300–2 000 от бегемота и 1 000+ от поездов, B у стены 1 500–3 000, C у края; 1 200+ от поездов", 10, ly + 4 * 24);
+            g.drawString("Variant 3: all points anew by the routes — A 1 300–2 000 from the behemoth and 1 000+ from trains, B at a wall 1 500–3 000, C at the edge; 1 200+ from trains", 10, ly + 4 * 24);
         }
         if (v4) {
             g.setColor(new Color(0xdfe6ee));
-            g.drawString("Вариант 4 (радиус обидчиков 1 200): оранжевое — куда достаёт поезд, стоящий у бегемота; W — ждать вне этого и 1 500+ от маршрутов; синий пунктир — куда можно отойти (2 500)", 10, ly + 4 * 24);
+            g.drawString("Variant 4 (offenders' radius 1 200): orange — where a train standing at the behemoth reaches; W — wait outside it and 1 500+ from the routes; blue dashed — where one may retreat (2 500)", 10, ly + 4 * 24);
         }
         if (v5) {
             g.setColor(new Color(0xdfe6ee));
-            g.drawString("Вариант 5: фиолетовое — запретные зоны конфига; голубое — путь бота от порталов (и воскрешения) до точки ожидания W в обход стен и зон", 10, ly + 4 * 24);
+            g.drawString("Variant 5: purple — the config's forbidden zones; light blue — the bot's path from the portals (and revival) to the waiting point W around walls and zones", 10, ly + 4 * 24);
         }
         ImageIO.write(out, "png", new File(dir + (v5 ? "/bl-maps-v5.png" : v4 ? "/bl-maps-v4.png" : v3 ? "/bl-maps-v3.png" : v2 ? "/bl-maps-v2.png" : "/bl-maps.png")));
         System.exit(0);
@@ -321,7 +321,7 @@ public class BlMap {
         return best;
     }
 
-    /** The offenders' radius tried (the config's «Обходить», 1 200) and a train's players about the spawn. */
+    /** The offenders' radius tried (the config's «Avoid», 1 200) and a train's players about the spawn. */
     static final double RADIUS = 1_200;
     static final double TRAIN_SPREAD = 600;
     /** How far the ship may step aside from the wait point ({@code dodgeMax}). */

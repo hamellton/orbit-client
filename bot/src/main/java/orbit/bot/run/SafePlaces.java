@@ -52,7 +52,7 @@ public final class SafePlaces {
         List<Place> out = new ArrayList<>();
         for (WorldSnapshot.Asset a : w.assets().values()) {
             if (BASE_PARTS.contains(a.type()) && (a.factionId() == 0 || a.factionId() == h.factionId())) {
-                out.add(new Place(a.x(), a.y(), a.factionId() == 0 ? "общую базу" : "свою базу", null, false));
+                out.add(new Place(a.x(), a.y(), a.factionId() == 0 ? "the shared base" : "own base", null, false));
             }
         }
         return out;
@@ -108,7 +108,7 @@ public final class SafePlaces {
         WorldSnapshot.Hero h = w.hero();
         if (workMap > 0 && workMap != h.mapId()) {
             Place back = usablePortals(w, maps, closed).stream().filter(p -> p.toId() == workMap)
-                    .map(p -> new Place(p.x(), p.y(), "портал на " + p.toName(), p, true))
+                    .map(p -> new Place(p.x(), p.y(), "portal to " + p.toName(), p, true))
                     .min(Comparator.comparingDouble(pl -> pl.distance(h))).orElse(null);
             if (back != null) {
                 return back;
@@ -118,7 +118,7 @@ public final class SafePlaces {
         List<Place> standOnly = new ArrayList<>();
         for (MapCatalog.Portal p : usablePortals(w, maps, closed)) {
             boolean back = !Safety.oneWay(maps, p, h);
-            Place place = new Place(p.x(), p.y(), "портал на " + p.toName(), p, back || oneWayJumps);
+            Place place = new Place(p.x(), p.y(), "portal to " + p.toName(), p, back || oneWayJumps);
             (back || oneWayJumps ? good : standOnly).add(place);
         }
         Comparator<Place> near = Comparator.comparingDouble(pl -> pl.distance(h));
@@ -137,7 +137,7 @@ public final class SafePlaces {
                 .filter(SafePlaces::ordinary)
                 .filter(p -> p.faction() == 0 || p.faction() == h.factionId())
                 .filter(p -> orbit.bot.nav.Router.openKnown(p.toId(), h.factionId(), h.level()))
-                .map(p -> new Place(p.x(), p.y(), "портал на " + p.toName(), p, false))
+                .map(p -> new Place(p.x(), p.y(), "portal to " + p.toName(), p, false))
                 .min(near).orElse(null);
     }
 
@@ -154,7 +154,7 @@ public final class SafePlaces {
         WorldSnapshot.Hero h = w.hero();
         return usablePortals(w, maps, closed).stream()
                 .filter(p -> !orbit.bot.nav.Router.blacklight(p.toId()))
-                .map(p -> new Place(p.x(), p.y(), "портал на " + p.toName(), p, true))
+                .map(p -> new Place(p.x(), p.y(), "portal to " + p.toName(), p, true))
                 .min(Comparator.comparingDouble(pl -> pl.distance(h))).orElse(null);
     }
 

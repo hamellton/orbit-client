@@ -40,7 +40,7 @@ class BehemothModuleTest {
         sim.run(m::tick, 30_000);
         var h = sim.hero();
         assertTrue(Math.hypot(h.x() - 5_700, h.y() - 2_600) <= 300, "at 3-BL's wait point: " + h);
-        assertTrue(m.status().startsWith("Жду бегемота"), m.status());
+        assertTrue(m.status().startsWith("Waiting for the Behemoth"), m.status());
     }
 
     @Test
@@ -84,7 +84,7 @@ class BehemothModuleTest {
         d.destroyedUserId = 77;
         sim.world.apply(d, sim.now);
         sim.run(m::tick, 2_000);
-        assertTrue(m.status().contains("ящик"), m.status());
+        assertTrue(m.status().contains("box"), m.status());
         assertEquals(1, mem.spawns(308).size());
         assertTrue(mem.spawns(308).getFirst().lastKill() > 0, "its death remembered");
         sim.run(m::tick, 30_000);
@@ -192,7 +192,7 @@ class BehemothModuleTest {
         var h = sim.hero();
         assertEquals(77, h.selected(), m.status());
         assertTrue(h.x() > 8_300, "east of the behemoth, away from the train in the west: " + h);
-        assertTrue(m.status().contains("другой стороны"), m.status());
+        assertTrue(m.status().contains("other side"), m.status());
     }
 
     @Test
@@ -243,7 +243,7 @@ class BehemothModuleTest {
         locatorPet(sim);
         m.workingMap();
         sim.run(m::tick, 8_000);
-        assertTrue(m.status().startsWith("Жду вылета"), m.status());
+        assertTrue(m.status().startsWith("Waiting to depart"), m.status());
         targets(sim, 178, 175);
         sim.npc(77, BEHEMOTH, 6_000, 3_000);
         for (int i = 0; i < 3; i++) {
@@ -255,7 +255,7 @@ class BehemothModuleTest {
         sim.world.apply(gone, sim.now); // out of sight, still listed
         sim.run(m::tick, 3_000);
         assertEquals(306, m.workingMap(), "skipped here: off to 1-BL at once");
-        assertTrue(!m.status().contains("пеленгатор") && !m.status().startsWith("Жду вылета"), m.status());
+        assertTrue(!m.status().contains("locator") && !m.status().startsWith("Waiting to depart"), m.status());
     }
 
     @Test
@@ -450,7 +450,7 @@ class BehemothModuleTest {
         here.run(f::tick, 20_000);
         var h = here.hero();
         assertTrue(Math.hypot(h.x() - 9_000, h.y() - 6_000) <= 450, "by the leader: " + h);
-        assertTrue(f.status().contains("за лидером"), f.status());
+        assertTrue(f.status().contains("Following leader"), f.status());
     }
 
     @Test
@@ -465,7 +465,7 @@ class BehemothModuleTest {
         BehemothModule m = new BehemothModule(sim.ctx, mem);
         assertEquals(308, m.workingMap(), "4 min to go, the flight 90 s: waits here");
         sim.run(m::tick, 10_000);
-        assertTrue(m.status().startsWith("Жду вылета на 2-BL"), m.status());
+        assertTrue(m.status().startsWith("Waiting to depart to 2-BL"), m.status());
         sim.run(m::tick, 140_000);
         assertEquals(307, m.workingMap(), "time to go");
     }
@@ -676,7 +676,7 @@ class BehemothModuleTest {
         sim.run(m::tick, 6_000);
         locator(sim, 15_000, 9_000);
         sim.run(m::tick, 1_000);
-        assertTrue(m.status().contains("по пеленгатору"), m.status());
+        assertTrue(m.status().contains("by the locator"), m.status());
         assertEquals(15_000, (int) sim.ctx.nav().destination().x());
     }
 
@@ -745,7 +745,7 @@ class BehemothModuleTest {
         assertTrue(Math.hypot(h.x() - 5_700, h.y() - 2_600) > 3_000, "away from the train at the wait point: " + h);
         double fromSpawn = Math.hypot(h.x() - 4_700, h.y() - 3_900);
         assertTrue(fromSpawn > 1_600 && fromSpawn < 2_400, "on the ring round the spawn: " + h + ", " + (int) fromSpawn);
-        assertTrue(m.status().startsWith("Жду бегемота"), m.status());
+        assertTrue(m.status().startsWith("Waiting for the Behemoth"), m.status());
     }
 
     @Test
@@ -884,7 +884,7 @@ class BehemothModuleTest {
         }
         var h = sim.hero();
         assertTrue(Math.hypot(h.x() - 9_000, h.y() - 6_000) < 900, "by the locator's point: " + h);
-        assertTrue(m.status().contains("пеленгатора"), m.status());
+        assertTrue(m.status().contains("locator"), m.status());
     }
 
     @Test
@@ -934,7 +934,7 @@ class BehemothModuleTest {
         m.workingMap();
         sim.run(m::tick, 5 * 60_000);
         assertEquals(308, m.workingMap(), "nothing known here or anywhere: waiting on");
-        assertTrue(m.status().startsWith("Жду бегемота: время неизвестно"), "why, not «0 с»: " + m.status());
+        assertTrue(m.status().startsWith("Waiting for the Behemoth: time unknown"), "why, not «0 s»: " + m.status());
     }
 
     @Test
@@ -1265,7 +1265,7 @@ class BehemothModuleTest {
 
     @Test
     void inV2AnEarlierBoxIsPickedUpInTheFightEvenWithATrainByTheBehemoth() throws Exception {
-        // live 2026-12-04 on gb2, 3-BL 11:55: «чужие: 10 — стою с другой стороны», the box at 46/39 left till after the fight
+        // live 2026-12-04 on gb2, 3-BL 11:55: «strangers 10 — standing on the other side», the box at 46/39 left till after the fight
         for (String style : new String[] {"v2", "v1", "v2 off"}) {
             Sim sim = new Sim(with(config(300), "{\"trainMode\": true, \"avoidEnemyOrbit\": true, \"trainStyle\": \""
                     + style.substring(0, 2) + "\", \"fightBoxesCrowd\": " + !style.endsWith("off") + "}"), 308, 8_000, 5_700);
@@ -1374,7 +1374,7 @@ class BehemothModuleTest {
         gone.userId = 77;
         sim.world.apply(gone, sim.now); // out of view, no destruction
         sim.run(m::tick, 2_000);
-        assertTrue(!m.status().contains("ящик"), "listed still: no box wait, " + m.status());
+        assertTrue(!m.status().contains("box"), "listed still: no box wait, " + m.status());
         assertEquals(307, m.workingMap(), "and the map is kept");
         assertTrue(mem.spawns(307).stream().noneMatch(k -> k.lastKill() > 0), "no death written");
         targets(sim, 175);
@@ -1421,7 +1421,7 @@ class BehemothModuleTest {
         sim.run(m::tick, 40_000);
         var h = sim.hero();
         assertTrue(Math.hypot(h.x() - 5_800, h.y() - 2_700) > 1_900, "kept off the enemy: " + h);
-        assertTrue(m.status().startsWith("Жду бегемота"), "waiting at a point: " + m.status());
+        assertTrue(m.status().startsWith("Waiting for the Behemoth"), "waiting at a point: " + m.status());
     }
 
     @Test
@@ -1537,10 +1537,10 @@ class BehemothModuleTest {
         sim.run(m::tick, 2_000);
         locator(sim, -1, -1);
         sim.run(m::tick, 3_000);
-        assertTrue(m.status().contains("пеленгатор"), "still after the behemoth: " + m.status());
+        assertTrue(m.status().contains("locator"), "still after the behemoth: " + m.status());
         assertEquals(15_000, (int) sim.ctx.nav().destination().x());
         sim.run(m::tick, 10_000);
-        assertTrue(!m.status().contains("по пеленгатору"), "no point for over 10 s: given up, " + m.status());
+        assertTrue(!m.status().contains("by the locator"), "no point for over 10 s: given up, " + m.status());
     }
 
     @Test
@@ -1647,11 +1647,11 @@ class BehemothModuleTest {
         locatorPet(sim);
         m.workingMap();
         sim.run(m::tick, 8_000);
-        assertTrue(m.status().startsWith("Жду вылета"), m.status());
+        assertTrue(m.status().startsWith("Waiting to depart"), m.status());
         targets(sim, 178, 175);
         locator(sim, 15_000, 9_000);
         sim.run(m::tick, 1_000);
-        assertTrue(m.status().contains("пеленгатор"), "after the one here: " + m.status());
+        assertTrue(m.status().contains("locator"), "after the one here: " + m.status());
     }
 
     @Test

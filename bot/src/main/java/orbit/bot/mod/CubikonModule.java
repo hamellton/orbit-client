@@ -172,7 +172,7 @@ public final class CubikonModule implements BotModule {
         WorldSnapshot.Ship cube = findCubikon(c, w);
         if (cube != null) {
             if (!onCube) {
-                log.info("Cubikon на карте — к нему ({} от нас)", (int) cube.distanceTo(h.x(), h.y()));
+                log.info("Cubikon on the map — heading to it ({} from us)", (int) cube.distanceTo(h.x(), h.y()));
                 onCube = true;
             }
             arrivedAt = 0;
@@ -184,7 +184,7 @@ public final class CubikonModule implements BotModule {
             double reach = Targets.radius(c, cube, h.mapId()) + 50;
             boolean onBox = boxesOk && boxes.tick(cube.x(), cube.y(), reach);
             attacker.tick(!onBox);
-            status = onBox ? "Подбираю " + boxes.currentName() + " у куба" : "Бой: Cubikon";
+            status = onBox ? "Collecting " + boxes.currentName() + " at the Cubikon cube" : "Fight: Cubikon";
             return;
         }
         if (onCube) {
@@ -195,13 +195,13 @@ public final class CubikonModule implements BotModule {
             // the cube is dead: on to the next spawn whoever shoots at us; its boxes are still picked up
             attacker.clear();
             if (setting(s, "collectBoxes", true) && boxes.tick(deadAt[0], deadAt[1])) {
-                status = "Подбираю " + boxes.currentName() + " с куба";
+                status = "Collecting " + boxes.currentName() + " from the Cubikon cube";
                 return;
             }
             // a full hold is not waited out, even while the pet sells: on at once (user's choice, 2026-11-12)
             if (setting(s, "collectBoxes", true) && ctx.now() - deadAtNanos < BOX_WAIT_MS * 1_000_000) {
                 ctx.nav().stop();
-                status = "Жду ящик с куба";
+                status = "Waiting for the box from the Cubikon cube";
                 return; // the box drops a moment after the kill
             }
             if (followLead(c, w, h)) {
@@ -219,7 +219,7 @@ public final class CubikonModule implements BotModule {
         }
         double leash = setting(s, "waitKillRange", DEFAULT_WAIT_KILL_RANGE);
         if (attacker.targetId() != 0 && !onLeash(w, leash)) {
-            log.info("Цель уводит от спауна — бросаю её и возвращаюсь");
+            log.info("Target leads away from the spawn — dropping it and returning");
             attacker.clear();
             ctx.nav().stop();
         }
@@ -231,7 +231,7 @@ public final class CubikonModule implements BotModule {
             attacker.clear(); // killed: camp() flies back to the spot
         }
         if (attacker.targetId() != 0) {
-            status = "Бой у спауна";
+            status = "Fight at the spawn";
             return;
         }
         String waitKill = waitKill(s);
@@ -240,12 +240,12 @@ public final class CubikonModule implements BotModule {
             if (t != null) {
                 attacker.target(t);
                 attacker.tick(chase);
-                status = "Бой у спауна";
+                status = "Fight at the spawn";
                 return;
             }
         }
         if (setting(s, "collectBoxes", true) && spot != null && boxes.tick(spot[0], spot[1])) {
-            status = "Подбираю " + boxes.currentName();
+            status = "Collecting " + boxes.currentName();
             return;
         }
         camp(s, h);
@@ -293,14 +293,14 @@ public final class CubikonModule implements BotModule {
         double dist = Math.hypot(lead[0] - h.x(), lead[1] - h.y());
         if (!leadTold) {
             leadTold = true;
-            log.info("Пеленгатор нашёл Cubikon на {}/{}, в {} от нас — лечу к нему", lead[0] / 100, lead[1] / 100,
+            log.info("Locator found Cubikon at {}/{}, in {} from us — flying to it", lead[0] / 100, lead[1] / 100,
                     String.format("%,d", (int) dist).replace(',', ' '));
         }
         attacker.clear();
         moveOn = false;
         if (dist < IN_VIEW / 2) {
             // close enough to see it: it would be in the world now
-            log.info("Пеленгатор: долетел до {}/{}, но куба там нет — ищу по спотам", lead[0] / 100, lead[1] / 100);
+            log.info("Locator: reached {}/{}, but no Cubikon there — searching spots", lead[0] / 100, lead[1] / 100);
             emptyLead = lead;
             emptyLeadAt = wallMs();
             leadTold = false;
@@ -313,7 +313,7 @@ public final class CubikonModule implements BotModule {
             ctx.nav().moveTo(lead[0], lead[1], false);
         }
         ctx.nav().tick();
-        status = "Лечу к кубу по пеленгатору: " + lead[0] / 100 + "/" + lead[1] / 100;
+        status = "Flying to the Cubikon cube by the locator: " + lead[0] / 100 + "/" + lead[1] / 100;
     }
 
     @Override
@@ -385,7 +385,7 @@ public final class CubikonModule implements BotModule {
             long respawn = memory.mapRespawn(h.mapId());
             long last = memory.lastActivity(h.mapId());
             if (learn && last > 0 && respawn > 0 && now - last > respawn) {
-                log.info("Кубы: на {} не был {} мин — время спаунов устарело, проверяю заново",
+                log.info("Cubikons: on {} was not {} min — spawn times outdated, checking again",
                         ctx.maps().info(h.mapId()).name(), (now - last) / 60_000);
                 memory.forgetTimes(h.mapId());
                 emptyAt.clear();
@@ -415,7 +415,7 @@ public final class CubikonModule implements BotModule {
             // the server says so (wherever we are), or it vanished right next to us
             boolean dead = w.destroyed().containsKey(e.getKey()) || Math.hypot(p[0] - h.x(), p[1] - h.y()) <= SEEN_DYING;
             if (dead) {
-                log.info("Cubikon у {}/{} уничтожен — лечу на следующий спаун", p[0] / 100, p[1] / 100);
+                log.info("Cubikon at {}/{} destroyed — flying to the next spawn", p[0] / 100, p[1] / 100);
                 if (attacker.targetId() == e.getKey() && attacker.shooting()) {
                     ctx.stats().cubesKilled.incrementAndGet();
                     ctx.stats().killed(attacker.targetName(), attacker.fightSeconds());
@@ -463,7 +463,7 @@ public final class CubikonModule implements BotModule {
                 ctx.nav().moveTo(spot[0], spot[1], dist < 2_500);
             }
             ctx.nav().tick();
-            status = "Лечу на " + spot[0] / 100 + "/" + spot[1] / 100;
+            status = "Flying to " + spot[0] / 100 + "/" + spot[1] / 100;
             return;
         }
         if (arrivedAt == 0) {
@@ -473,14 +473,14 @@ public final class CubikonModule implements BotModule {
                 waitUntil = now + LOOK_MS * 1_000_000L + ctx.pause(0, 3_000); // the look starts on arrival
             }
             ctx.nav().stop();
-            log.info("На спауне {}/{} — жду куб", spot[0] / 100, spot[1] / 100);
+            log.info("At the spawn {}/{} — waiting for Cubikon", spot[0] / 100, spot[1] / 100);
         }
         if (waitUntil != Long.MAX_VALUE && now >= waitUntil) {
             spot = null;
             arrivedAt = 0;
             return;
         }
-        status = "Жду куб на " + spot[0] / 100 + "/" + spot[1] / 100;
+        status = "Waiting for the Cubikon cube on " + spot[0] / 100 + "/" + spot[1] / 100;
     }
 
     private void choose(JsonNode s, WorldSnapshot.Hero h, boolean learned, int waitSec) {
@@ -577,10 +577,10 @@ public final class CubikonModule implements BotModule {
         waitUntil = now + waitMs * 1_000_000L + ctx.pause(0, 5_000);
         lookOnly = waitMs <= LOOK_MS; // a short look counts from the arrival
         if (bestReady > 0) {
-            log.info("Куб на {}/{} ожидается через {} с — лечу туда", best[0] / 100, best[1] / 100,
+            log.info("Cubikon on {}/{} expected in {} s — flying there", best[0] / 100, best[1] / 100,
                     Math.max(0, bestReady - wall) / 1_000);
         } else {
-            log.info("Проверяю спаун {}/{} — что там, неизвестно", best[0] / 100, best[1] / 100);
+            log.info("Checking spawn {}/{} — unknown what is there", best[0] / 100, best[1] / 100);
         }
     }
 
@@ -606,7 +606,7 @@ public final class CubikonModule implements BotModule {
             }
             long flight = (long) (Math.hypot(k.x() - h.x(), k.y() - h.y()) / speed * 1_000) + LEAD_MS;
             if (due - wall <= flight) {
-                log.info("Куб на {}/{} будет через {} с, лететь туда {} с — перелетаю (здесь куба нет)",
+                log.info("Cubikon on {}/{} will be in {} s, flying there {} s — moving on (no Cubikon here)",
                         k.x() / 100, k.y() / 100, (due - wall) / 1_000, (flight - LEAD_MS) / 1_000);
                 return true;
             }

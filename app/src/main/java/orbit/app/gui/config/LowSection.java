@@ -19,40 +19,40 @@ final class LowSection implements Section {
 
     static final String KEY = BotConfig.Module.LOW.key();
     static final String[] MODES = {
-        orbit.app.I18n.t("Лидер проходит один: помощники после запуска выходят из группы и уходят"),
-        orbit.app.I18n.t("Лидер один, помощники остаются в группе (якорь: лидер вернётся после гибели)"),
-        orbit.app.I18n.t("Все вместе в группе (награда делится)")};
+        orbit.app.I18n.t("The leader passes alone: after the start the helpers leave the group and go"),
+        orbit.app.I18n.t("The leader alone, helpers stay in the group (anchor: the leader comes back after death)"),
+        orbit.app.I18n.t("All together in a group (reward is shared)")};
     static final String[] MODE_KEYS = {"solo", "anchor", "together"};
     static final String[] EXITS = {
-        orbit.app.I18n.t("Погибнуть в радиации, возродиться на базе и выйти из игры до следующего захода"),
-        orbit.app.I18n.t("Погибнуть у NPC, не стреляя (если радиации не видно), и выйти из игры до следующего захода"),
-        orbit.app.I18n.t("Остаться во вратах и бить NPC самим (свои награды)")};
+        orbit.app.I18n.t("Die in radiation, revive at base and log out until the next run"),
+        orbit.app.I18n.t("Die to NPC without shooting (if no radiation is visible), and log out until the next run"),
+        orbit.app.I18n.t("Stay in the Gates and fight NPC ourselves (own rewards)")};
     static final String[] EXIT_KEYS = {"radiation", "npc", "stay"};
-    static final String[] RELAYS = {orbit.app.I18n.t("Не ждать"), orbit.app.I18n.t("У реле 1"), orbit.app.I18n.t("У реле 2"), orbit.app.I18n.t("У реле 3"), orbit.app.I18n.t("У реле 4")};
+    static final String[] RELAYS = {orbit.app.I18n.t("Do not wait"), orbit.app.I18n.t("At relay 1"), orbit.app.I18n.t("At relay 2"), orbit.app.I18n.t("At relay 3"), orbit.app.I18n.t("At relay 4")};
     static final String[] MINES = {"ammunition_mine_ddm-01", "ammunition_mine_acm-01", "ammunition_mine_empm-01",
         "ammunition_mine_sabm-01", "ammunition_mine_slm-01", "ammunition_mine_smb-01"};
-    static final String[] MINES_RU = {orbit.app.I18n.t("DDM-01 (урон)"), "ACM-01", orbit.app.I18n.t("EMPM-01 (ЭМИ)"), orbit.app.I18n.t("SABM-01 (щит)"), orbit.app.I18n.t("SLM-01 (замедление)"),
+    static final String[] MINES_RU = {orbit.app.I18n.t("DDM-01 (damage)"), "ACM-01", orbit.app.I18n.t("EMPM-01 (EMP)"), orbit.app.I18n.t("SABM-01 (shield)"), orbit.app.I18n.t("SLM-01 (slowdown)"),
         "SMB-01"};
 
-    static final String[] ENTRIES = {orbit.app.I18n.t("Лететь на x-3 и прыгнуть в портал"),
-        orbit.app.I18n.t("Прыжок CPU прямо во врата: купоны, потом уридий")};
+    static final String[] ENTRIES = {orbit.app.I18n.t("Fly to x-3 and jump through the portal"),
+        orbit.app.I18n.t("CPU jump straight into the gate: vouchers, then uridium")};
     static final String[] ENTRY_KEYS = {"portal", "cpu"};
 
     /** The gate's NPCs, weakest first, as the ability and leech lists name them. */
     static final String[] NPCS = {"Vagrant", "Marauder", "Outcast", "Corsair", "Hooligan", "Ravager", "Convict",
         "Century Falcon"};
 
-    static final String[] PAYS = {orbit.app.I18n.t("за кредиты (1 000 000 кр., 500 сепрома, 5 лог-дисков)"), orbit.app.I18n.t("за уридий (6 500)")};
+    static final String[] PAYS = {orbit.app.I18n.t("for credits (1 000 000 cr., 500 seprom, 5 log disks)"), orbit.app.I18n.t("for uridium (6 500)")};
     static final String[] PAY_KEYS = {"credits", "uridium"};
 
     static final String[] FALCON_TARGETS = {
-        orbit.app.I18n.t("Ближайшая цель (свиту бьём до N, босса между ними)"),
-        orbit.app.I18n.t("Босс первым (остальные по расстоянию, Vagrant последними)")};
+        orbit.app.I18n.t("Nearest target (escort down to N, the boss in between)"),
+        orbit.app.I18n.t("Boss first (others by distance, Vagrants last)")};
     static final String[] FALCON_TARGET_KEYS = {"nearest", "boss"};
 
-    static final String[] PRECISION_PAYS = {orbit.app.I18n.t("за кредиты (20 000)"), orbit.app.I18n.t("за уридий (250)")};
+    static final String[] PRECISION_PAYS = {orbit.app.I18n.t("for credits (20 000)"), orbit.app.I18n.t("for uridium (250)")};
 
-    static final String[] BETWEEN = {orbit.app.I18n.t("Ждать на базе, в игре"), orbit.app.I18n.t("Выйти из игры и войти, когда лидер соберёт группу")};
+    static final String[] BETWEEN = {orbit.app.I18n.t("Wait at the base, in game"), orbit.app.I18n.t("Log out and log back in when the leader gathers the group")};
     static final String[] BETWEEN_KEYS = {"base", "logout"};
 
     private final javax.swing.JPanel helpers = new javax.swing.JPanel(new orbit.app.gui.WrapLayout(
@@ -66,80 +66,80 @@ final class LowSection implements Section {
     private final JSpinner restMinutes = Form.number(5, 600, 5);
     private final JSpinner minGroup = Form.number(1, 8, 1);
     private final JSpinner gatherMinutes = Form.number(1, 60, 1);
-    private final JCheckBox waitForAll = new JCheckBox(orbit.app.I18n.t("Не заряжать реле, пока не вошли все участники группы"));
+    private final JCheckBox waitForAll = new JCheckBox(orbit.app.I18n.t("Do not charge the relay until all group members have entered"));
     private final JComboBox<String> waitAtRelay = new JComboBox<>(RELAYS);
     private final JSpinner leaveVagrants = Form.number(0, 20, 1);
     private final JComboBox<String> falconTarget = new JComboBox<>(FALCON_TARGETS);
     private final JSpinner chaseMax = Form.number(0, 10_000, 100);
-    private final JCheckBox followLeader = new JCheckBox(orbit.app.I18n.t("Участники бьют ту же цель, что и лидер"));
+    private final JCheckBox followLeader = new JCheckBox(orbit.app.I18n.t("Members hit the same target as the leader"));
     private final JSpinner boxRadius = Form.number(0, 10_000, 100);
-    private final JCheckBox emp = new JCheckBox(orbit.app.I18n.t("EMP-01 на Century Falcon при HP ниже, %"));
+    private final JCheckBox emp = new JCheckBox(orbit.app.I18n.t("EMP-01 on Century Falcon at HP below, %"));
     private final JSpinner empBelow = Form.number(1, 99, 5);
-    private final JCheckBox ish = new JCheckBox(orbit.app.I18n.t("ISH-01 на Century Falcon при HP ниже, %"));
+    private final JCheckBox ish = new JCheckBox(orbit.app.I18n.t("ISH-01 on Century Falcon at HP below, %"));
     private final JSpinner ishBelow = Form.number(1, 99, 5);
     private final JCheckBox[] abilityOn = boxes();
     private final JCheckBox[] leechOn = boxes();
-    private final JCheckBox craftLeech = new JCheckBox(orbit.app.I18n.t("Крафтить пиявку"));
+    private final JCheckBox craftLeech = new JCheckBox(orbit.app.I18n.t("Craft the leech"));
     private final JComboBox<String> leechPay = new JComboBox<>(PAYS);
     private final JSpinner leechBelow = Form.number(1, 1_000, 1);
     private final JSpinner leechAmount = Form.number(1, 100, 1);
-    private final JCheckBox precision = new JCheckBox(orbit.app.I18n.t("Ракетный прицел (Precision Targeter) в бою, когда готов"));
-    private final JCheckBox craftPrecision = new JCheckBox(orbit.app.I18n.t("Крафтить прицел"));
+    private final JCheckBox precision = new JCheckBox(orbit.app.I18n.t("Rocket targeter (Precision Targeter) in combat when ready"));
+    private final JCheckBox craftPrecision = new JCheckBox(orbit.app.I18n.t("Craft the targeter"));
     private final JComboBox<String> precisionPay = new JComboBox<>(PRECISION_PAYS);
     private final JSpinner precisionBelow = Form.number(1, 1_000, 1);
     private final JSpinner precisionAmount = Form.number(1, 100, 1);
-    private final JCheckBox mines = new JCheckBox(orbit.app.I18n.t("Ставить мины, когда рядом с кораблём NPC не меньше"));
+    private final JCheckBox mines = new JCheckBox(orbit.app.I18n.t("Lay mines when NPC near the ship are at least"));
     private final JSpinner minesNpcs = Form.number(1, 30, 1);
     private final JComboBox<String> mineItem = new JComboBox<>(MINES_RU);
     private final JComponent view;
 
     LowSection() {
         Form top = new Form()
-                .section(orbit.app.I18n.t("Группа"))
-                .note(orbit.app.I18n.t("Работает с модулем «LoW (групповые врата)» (выбирается в шапке). Во врата пускают группу от трёх:")
-                        + orbit.app.I18n.t(" лидер входит первым, помощники — за ним. Этот конфиг ставится только лидеру, запускать нужно")
-                        + orbit.app.I18n.t(" только его: помощников он запускает сам, если они не в работе. Остановили лидера — помощники")
-                        + orbit.app.I18n.t(" тоже остановятся."))
-                .row(orbit.app.I18n.t("Помощники (аккаунты)"), helpers)
-                .row(orbit.app.I18n.t("Как проходить"), mode)
-                .row(orbit.app.I18n.t("Вход во врата"), entry)
-                .row(orbit.app.I18n.t("Помощники после запуска"), exit)
-                .row(orbit.app.I18n.t("Прыгать, когда в группе не меньше"), minGroup);
+                .section(orbit.app.I18n.t("Group"))
+                .note(orbit.app.I18n.t("Works with the «LoW (group gate)» module (chosen in the header). The gate admits a group of three or more:")
+                        + orbit.app.I18n.t(" the leader enters first, helpers — after him. This config is set only on the leader, start")
+                        + orbit.app.I18n.t(" only him: he starts the helpers himself if they are not running. Stopping the leader — helpers")
+                        + orbit.app.I18n.t(" stop too."))
+                .row(orbit.app.I18n.t("Helpers (accounts)"), helpers)
+                .row(orbit.app.I18n.t("How to pass"), mode)
+                .row(orbit.app.I18n.t("Gate entry"), entry)
+                .row(orbit.app.I18n.t("Helpers after start"), exit)
+                .row(orbit.app.I18n.t("Jump when the group has at least"), minGroup);
         Form fine = new Form()
-                .section(orbit.app.I18n.t("Группа подробно"))
-                .row(orbit.app.I18n.t("Уридия на прыжки CPU в день (без купонов)"), jumpUridium)
-                .note(orbit.app.I18n.t("Прыжок CPU — с портала или со своей станции: после прохода сразу назад, без перелёта на x-3; группа")
-                        + orbit.app.I18n.t(" собирается где угодно. Нет CPU, цены на LoW, купонов и уридия в лимите или прыжок не вышел —")
-                        + orbit.app.I18n.t(" 10 минут летаем к порталу на x-3. У помощника остаются свой конфиг (ремонт, покупки, питомец)")
-                        + orbit.app.I18n.t(" и свой прокси."))
-                .row(orbit.app.I18n.t("Между заходами помощники"), between)
-                .row(orbit.app.I18n.t("Вне игры не дольше, мин"), restMinutes)
-                .row(orbit.app.I18n.t("Ждать участников у портала не дольше, мин"), gatherMinutes)
-                .section(orbit.app.I18n.t("Во вратах"))
+                .section(orbit.app.I18n.t("Group details"))
+                .row(orbit.app.I18n.t("Uridium for CPU jumps per day (without vouchers)"), jumpUridium)
+                .note(orbit.app.I18n.t("CPU jump — from a portal or your own station: back right after the run, no flight to x-3; group")
+                        + orbit.app.I18n.t(" is collected anywhere. No CPU, LoW price, coupons and uridium within the limit, or the jump failed —")
+                        + orbit.app.I18n.t(" 10 minutes we fly to the portal on x-3. The helper keeps its own config (repair, buying, pet)")
+                        + orbit.app.I18n.t(" and its own proxy."))
+                .row(orbit.app.I18n.t("Between runs the helpers"), between)
+                .row(orbit.app.I18n.t("Out of game at most, min"), restMinutes)
+                .row(orbit.app.I18n.t("Wait for members at the portal at most, min"), gatherMinutes)
+                .section(orbit.app.I18n.t("In gates"))
                 .row("", waitForAll)
-                .row(orbit.app.I18n.t("Ждать участников перед зарядом реле"), waitAtRelay)
-                .row(orbit.app.I18n.t("Цель при живом Century Falcon"), falconTarget)
-                .row(orbit.app.I18n.t("Оставлять Vagrant живыми при живом Century Falcon"), leaveVagrants)
-                .note(orbit.app.I18n.t("Реле заряжаются по порядку 4, 2, 3, 1 и только когда NPC нет. Пока жив босс и рядом осталось столько")
-                        + orbit.app.I18n.t(" Vagrant или меньше, их не трогаем — иначе босс зовёт новую стаю."))
-                .row(orbit.app.I18n.t("Не гнаться за убежавшим NPC дальше (0 — всегда)"), chaseMax)
+                .row(orbit.app.I18n.t("Wait for members before charging the relay"), waitAtRelay)
+                .row(orbit.app.I18n.t("Target while Century Falcon is alive"), falconTarget)
+                .row(orbit.app.I18n.t("Leave Vagrants alive while the Century Falcon is alive"), leaveVagrants)
+                .note(orbit.app.I18n.t("Relays are charged in order 4, 2, 3, 1 and only when there are no NPC. While the boss is alive and this many remain nearby")
+                        + orbit.app.I18n.t(" Vagrant or fewer, we leave them alone — otherwise the boss calls a new pack."))
+                .row(orbit.app.I18n.t("Do not chase a fleeing NPC further than (0 — always)"), chaseMax)
                 .row("", followLeader)
-                .row(orbit.app.I18n.t("Радиус сбора ящиков между волнами"), boxRadius)
-                .section(orbit.app.I18n.t("Спасение жизни на боссе"))
+                .row(orbit.app.I18n.t("Box collecting radius between waves"), boxRadius)
+                .section(orbit.app.I18n.t("Life saver on the boss"))
                 .row("", Form.inline(emp, empBelow))
                 .row("", Form.inline(ish, ishBelow))
-                .row(orbit.app.I18n.t("Способность корабля (Orcus и др.) на"), Form.inline(abilityOn))
-                .row(orbit.app.I18n.t("Энергетическая пиявка на"), Form.inline(leechOn))
-                .row("", Form.inline(craftLeech, leechPay, new JLabel(orbit.app.I18n.t("когда меньше")), leechBelow, new JLabel(orbit.app.I18n.t("по")),
+                .row(orbit.app.I18n.t("Ship ability (Orcus etc.) on"), Form.inline(abilityOn))
+                .row(orbit.app.I18n.t("Energy Leech on"), Form.inline(leechOn))
+                .row("", Form.inline(craftLeech, leechPay, new JLabel(orbit.app.I18n.t("when less than")), leechBelow, new JLabel(orbit.app.I18n.t("by")),
                         leechAmount))
                 .row("", precision)
-                .row("", Form.inline(craftPrecision, precisionPay, new JLabel(orbit.app.I18n.t("когда меньше")), precisionBelow,
-                        new JLabel(orbit.app.I18n.t("по")), precisionAmount))
-                .note(orbit.app.I18n.t("Проверено так: способность — на Convict и Century Falcon, пиявка — на Century Falcon, крафт пиявки за")
-                        + orbit.app.I18n.t(" кредиты, когда их меньше 5, по одной; прицел (обычные ракеты бьют без промахов на время) —")
-                        + orbit.app.I18n.t(" жмётся, когда готов, крафт прицела выключен. Жмутся, когда готовы и цель под огнём."))
-                .section(orbit.app.I18n.t("Мины"))
-                .row("", Form.inline(mines, minesNpcs, new JLabel(orbit.app.I18n.t("мина")), mineItem));
+                .row("", Form.inline(craftPrecision, precisionPay, new JLabel(orbit.app.I18n.t("when less than")), precisionBelow,
+                        new JLabel(orbit.app.I18n.t("by")), precisionAmount))
+                .note(orbit.app.I18n.t("Tested like this: the ability — on Convict and Century Falcon, the leech — on Century Falcon, leech craft for")
+                        + orbit.app.I18n.t(" credits when fewer than 5, one at a time; sight (normal rockets hit without misses for a while) —")
+                        + orbit.app.I18n.t(" is pressed when ready, sight crafting is off. Pressed when ready and the target is under fire."))
+                .section(orbit.app.I18n.t("Mines"))
+                .row("", Form.inline(mines, minesNpcs, new JLabel(orbit.app.I18n.t("mine")), mineItem));
         entry.addActionListener(e -> jumpUridium.setEnabled(entry.getSelectedIndex() == 1));
         view = new TwoLevel(top, fine).view();
     }
@@ -224,7 +224,7 @@ final class LowSection implements Section {
             helpers.add(box);
         }
         if (all.isEmpty()) {
-            helpers.add(new JLabel(orbit.app.I18n.t("Аккаунтов нет — добавьте их в окне аккаунтов")));
+            helpers.add(new JLabel(orbit.app.I18n.t("No accounts: add them in the accounts window")));
         }
         helpers.revalidate();
         between.setSelectedIndex(index(BETWEEN_KEYS, s.path("between").asText("base"), 0));

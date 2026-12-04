@@ -18,9 +18,9 @@ class BoxCatalogTest {
         assertFalse(BoxCatalog.collectable("firework"));
         assertTrue(BoxCatalog.collectable("SOLAR_CLASH"));
         assertTrue(BoxCatalog.collectable("SOMETHING_NEW"), "unknown types as the config says");
-        assertEquals("ящик с инвоков и бегемота", LootNames.of("SOLAR_CLASH"));
-        assertEquals("бонус-бокс (яйцо)", LootNames.of("ALIEN_EGG"));
-        assertEquals("бонус-бокс", LootNames.of("BONUS_BOX"), "the names the log had stay");
+        assertEquals("box from Invokes and Behemoth", LootNames.of("SOLAR_CLASH"));
+        assertEquals("bonus box (egg)", LootNames.of("ALIEN_EGG"));
+        assertEquals("bonus box", LootNames.of("BONUS_BOX"), "the names the log had stay");
     }
 
     @Test

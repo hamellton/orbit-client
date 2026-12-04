@@ -183,7 +183,7 @@ public final class MainWindow {
     }
 
     private static String title(List<Tab> tabs) {
-        return tabs.size() == 1 ? "iBot — " + tabs.getFirst().feed().title() : orbit.app.I18n.t("iBot — аккаунтов: ") + tabs.size();
+        return tabs.size() == 1 ? "iBot — " + tabs.getFirst().feed().title() : orbit.app.I18n.t("iBot — accounts: ") + tabs.size();
     }
 
     private static JComponent content(List<Tab> tabs) {
@@ -194,7 +194,7 @@ public final class MainWindow {
         pane.putClientProperty("JTabbedPane.tabType", "card");
         pane.putClientProperty("JTabbedPane.scrollButtonsPolicy", "asNeeded");
         pane.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
-        // the accounts by groups, as in the account manager: «Все», a tab per group, own tabs of the pinned and ungrouped
+        // the accounts by groups, as in the account manager: «All», a tab per group, own tabs of the pinned and ungrouped
         GroupedTabs grouped = new GroupedTabs(pane, 0, ManagerGroups.openDefault(), false);
         tabs.forEach(grouped::add);
         pane.putClientProperty("JTabbedPane.tabCloseCallback",
@@ -254,7 +254,7 @@ public final class MainWindow {
         JPanel choose = new JPanel(new WrapLayout(FlowLayout.LEFT, 10, 6));
         choose.setBackground(HEADER);
         choose.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, LINE));
-        JLabel show = new JLabel(orbit.app.I18n.t("Показывать:"));
+        JLabel show = new JLabel(orbit.app.I18n.t("Show:"));
         show.setForeground(Hud.DIM);
         choose.add(show);
         List<JCheckBox> boxes = new ArrayList<>();
@@ -307,7 +307,7 @@ public final class MainWindow {
         page.putClientProperty(OVERVIEW_LOG, log);
         javax.swing.JSplitPane split = new javax.swing.JSplitPane(javax.swing.JSplitPane.VERTICAL_SPLIT, grid, log);
         split.setResizeWeight(0.62);
-        Splits.setup(split, "overview-log", orbit.app.I18n.t("журнал"), true);
+        Splits.setup(split, "overview-log", orbit.app.I18n.t("log"), true);
         split.setBorder(BorderFactory.createEmptyBorder());
         split.setContinuousLayout(true);
         page.add(split, BorderLayout.CENTER);

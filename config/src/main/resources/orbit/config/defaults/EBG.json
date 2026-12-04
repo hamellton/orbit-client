@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Вечные врата Блэклайт: вход со своей BL-карты по CPU, бить всех, кроме Abide I и Steadfast III, разводить Uber Kristallon, бустеры между волнами, конец забега на 256-й волне (самоубийство). Конфигурация 1 + Moth, ремонт 40→65 %, MCB-50, на тяжёлых UCB-100. Сделайте копию под свой корабль и аккаунт (обогащение лазеров, крафт CPU, число забегов).",
+  "description": "[Default] Eternal Blacklight Gate: entry from its own BL map by CPU, attack everyone except Abide I and Steadfast III, pull Uber Kristallon apart, boosters between waves, run ends on wave 256 (self-destruct). Configuration 1 + Moth, repair 40→65 %, MCB-50, UCB-100 on heavy ones. Make a copy for your own ship and account (laser enrichment, CPU craft, number of runs).",
   "module": "GALAXY_GATE",
   "general": {
     "workingMap": 306,

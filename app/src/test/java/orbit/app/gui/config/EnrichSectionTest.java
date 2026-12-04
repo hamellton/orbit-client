@@ -38,7 +38,7 @@ class EnrichSectionTest {
         var k = out.moduleSettings("skylab");
         assertEquals(1000, k.path("ores").path("promerium").asInt());
         assertEquals(30, k.path("everyMinutes").asInt());
-        assertEquals(true, k.path("enabled").asBoolean(), "«привозить в трюм текущего корабля»");
+        assertEquals(true, k.path("enabled").asBoolean(), "«bring from Skylab into the current ship's hold»");
         assertEquals(false, out.moduleSettings("enrich").path("visit").asBoolean(true));
     }
 }

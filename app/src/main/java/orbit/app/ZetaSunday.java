@@ -20,7 +20,7 @@ final class ZetaSunday {
     static final ZoneId SERVER = ZoneId.of("Europe/Berlin");
 
     /** The gate module's status when the builder has no energy left (GateModule.spin). */
-    static final String NO_ENERGY = "спинить нечем";
+    static final String NO_ENERGY = "nothing to spin with";
 
     enum Want { NONE, ZETA, BACK }
 

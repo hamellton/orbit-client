@@ -17,69 +17,69 @@ import orbit.config.BotConfig;
 final class MimesisSection implements Section {
 
     static final String KEY = "mimesis";
-    static final String[] BETWEEN = {orbit.app.I18n.t("Фармить ключи на рабочей карте"), orbit.app.I18n.t("Ждать на x-1 у входа"),
-        orbit.app.I18n.t("Выходить из игры до следующего фрейтера")};
+    static final String[] BETWEEN = {orbit.app.I18n.t("Farm keys on the working map"), orbit.app.I18n.t("Wait on x-1 at the entry"),
+        orbit.app.I18n.t("Log out until the next freighter")};
     static final String[] BETWEEN_KEYS = {"farm", "wait", "logout"};
 
     private final JComboBox<String> between = new JComboBox<>(BETWEEN);
     private final JSpinner startTravel = Form.number(0, 900, 30);
     private final JSpinner minKeys = Form.number(1, 100, 1);
     private final JSpinner stayHp = Form.number(0, 100, 5);
-    private final JCheckBox ignoreNpc = new JCheckBox(orbit.app.I18n.t("Не бить NPC после фрейтера"));
-    private final JCheckBox ignoreBoxes = new JCheckBox(orbit.app.I18n.t("Не собирать ящики после фрейтера"));
-    private final JCheckBox emaa = new JCheckBox(orbit.app.I18n.t("EMAA-20 по Мимесисам (×7 урона), пока есть"));
-    static final String[] EMAA_MODES = {orbit.app.I18n.t("только по тяжёлым"), orbit.app.I18n.t("по всем Мимесисам")};
+    private final JCheckBox ignoreNpc = new JCheckBox(orbit.app.I18n.t("Do not attack NPCs after the freighter"));
+    private final JCheckBox ignoreBoxes = new JCheckBox(orbit.app.I18n.t("Do not collect boxes after the freighter"));
+    private final JCheckBox emaa = new JCheckBox(orbit.app.I18n.t("EMAA-20 on Mimesis (×7 damage), while available"));
+    static final String[] EMAA_MODES = {orbit.app.I18n.t("only at heavy ones"), orbit.app.I18n.t("over all Mimesis runs")};
     private final JComboBox<String> emaaMode = new JComboBox<>(EMAA_MODES);
     private final JSpinner emaaMin = Form.number(0, 1_000_000, 500);
-    private final JCheckBox craft = new JCheckBox(orbit.app.I18n.t("Крафтить EMAA-20 из Byte Remnant (10 000 за 1 500 Byte и 15 000 уридия)"));
+    private final JCheckBox craft = new JCheckBox(orbit.app.I18n.t("Craft EMAA-20 from Byte Remnant (10 000 for 1 500 Byte and 15 000 uridium)"));
     private final JSpinner craftBelow = Form.number(1, 1_000_000, 1_000);
-    private final JCheckBox emp = new JCheckBox(orbit.app.I18n.t("EMP-01, когда HP ниже, %"));
+    private final JCheckBox emp = new JCheckBox(orbit.app.I18n.t("EMP-01 when HP below, %"));
     private final JSpinner empBelow = Form.number(0, 100, 5);
-    private final JCheckBox ish = new JCheckBox(orbit.app.I18n.t("ISH-01, когда HP ниже, %"));
+    private final JCheckBox ish = new JCheckBox(orbit.app.I18n.t("ISH-01 when HP below, %"));
     private final JSpinner ishBelow = Form.number(0, 100, 5);
-    private final JCheckBox leech = new JCheckBox(orbit.app.I18n.t("Энергетическая пиявка, когда HP ниже, %"));
+    private final JCheckBox leech = new JCheckBox(orbit.app.I18n.t("Energy Leech when HP below, %"));
     private final JSpinner leechBelow = Form.number(0, 100, 5);
-    private final JCheckBox solace = new JCheckBox(orbit.app.I18n.t("Лечение Solace, когда HP ниже, %"));
+    private final JCheckBox solace = new JCheckBox(orbit.app.I18n.t("Solace heal when HP below, %"));
     private final JSpinner solaceBelow = Form.number(0, 100, 5);
-    private final JCheckBox ability = new JCheckBox(orbit.app.I18n.t("Боевая способность (Solaris+ и др.), когда NPC рядом не меньше"));
+    private final JCheckBox ability = new JCheckBox(orbit.app.I18n.t("Combat ability (Solaris+ etc.) when NPCs nearby at least"));
     private final JSpinner abilityNpc = Form.number(1, 30, 1);
-    private final JCheckBox hpLink = new JCheckBox(orbit.app.I18n.t("Питомец в HP Link, когда HP корабля ниже, %"));
+    private final JCheckBox hpLink = new JCheckBox(orbit.app.I18n.t("PET in HP Link when ship HP below, %"));
     private final JSpinner hpLinkHero = Form.number(0, 100, 5);
     private final JSpinner hpLinkPet = Form.number(0, 100, 5);
     private final JComponent view;
 
     MimesisSection() {
         Form top = new Form()
-                .section(orbit.app.I18n.t("Мимесис — эскорт EM Freighter"))
-                .note(orbit.app.I18n.t("Работает с модулем «Мимесис» (выбирается в шапке). Бот кружит вокруг фрейтера на 350–900, бьёт NPC")
-                        + orbit.app.I18n.t(" не дальше 2 000 от него (сначала тех, кто бьёт фрейтер), ящики — не дальше 2 500; фрейтер довезён")
-                        + orbit.app.I18n.t(" и вокруг пусто — выход порталом. Каждый час вход открыт 5 минут, нужен Escort Key.")
-                        + orbit.app.I18n.t(" Воскрешение ставьте «на месте»: с базы на карту эскорта обратно не пустят."))
-                .row(orbit.app.I18n.t("Между рейсами"), between)
-                .row(orbit.app.I18n.t("Идти, когда ключей не меньше"), minKeys)
-                .row("", Form.inline(emaa, new JLabel(orbit.app.I18n.t("не меньше")), emaaMin))
-                .row("", Form.inline(craft, new JLabel(orbit.app.I18n.t("держать не меньше")), craftBelow));
+                .section(orbit.app.I18n.t("Mimesis — EM Freighter escort"))
+                .note(orbit.app.I18n.t("Works with the «Mimesis» module (chosen in the header). The bot circles the freighter at 350–900, hits NPC")
+                        + orbit.app.I18n.t(" no farther than 2 000 from it (first those hitting the freighter), boxes — no farther than 2 500; the freighter delivered")
+                        + orbit.app.I18n.t(" and nothing around — exit through the portal. Every hour the entrance is open for 5 minutes, an Escort Key is needed.")
+                        + orbit.app.I18n.t(" Set revive to «on the spot»: from the base you won't be let back onto the escort map."))
+                .row(orbit.app.I18n.t("Between trips"), between)
+                .row(orbit.app.I18n.t("Go when there are at least this many keys"), minKeys)
+                .row("", Form.inline(emaa, new JLabel(orbit.app.I18n.t("at least")), emaaMin))
+                .row("", Form.inline(craft, new JLabel(orbit.app.I18n.t("keep at least")), craftBelow));
         Form fine = new Form()
-                .section(orbit.app.I18n.t("Рейс"))
-                .row(orbit.app.I18n.t("Вылетать ко входу на x-1 за, с"), startTravel)
-                .section(orbit.app.I18n.t("После фрейтера"))
-                .row(orbit.app.I18n.t("Уйти сразу, если HP ниже, %"), stayHp)
+                .section(orbit.app.I18n.t("Run"))
+                .row(orbit.app.I18n.t("Fly to the entry on x-1, s before"), startTravel)
+                .section(orbit.app.I18n.t("After the freighter"))
+                .row(orbit.app.I18n.t("Leave at once if HP below, %"), stayHp)
                 .row("", ignoreNpc)
                 .row("", ignoreBoxes)
-                .section(orbit.app.I18n.t("Патроны"))
-                .row(orbit.app.I18n.t("EMAA-20 — по кому"), emaaMode)
-                .note(orbit.app.I18n.t("Тяжёлые: Terror, Reflector, Cloning, Medic, Inspirit, Hardy, Obscured, Mirror, Marker, Piercing,")
-                        + orbit.app.I18n.t(" Hounding, Sniper; остальным — патроны конфига (вкладка «Атака»). Нет EMAA-20 или меньше порога —")
-                        + orbit.app.I18n.t(" бьёт патронами конфига."))
-                .section(orbit.app.I18n.t("Способности в рейсе"))
+                .section(orbit.app.I18n.t("Ammo"))
+                .row(orbit.app.I18n.t("EMAA-20 — at whom"), emaaMode)
+                .note(orbit.app.I18n.t("Heavy: Terror, Reflector, Cloning, Medic, Inspirit, Hardy, Obscured, Mirror, Marker, Piercing,")
+                        + orbit.app.I18n.t(" Hounding, Sniper; the others get the config's ammo (tab «Attack»). No EMAA-20 or fewer than the threshold —")
+                        + orbit.app.I18n.t(" hits with the config's ammo."))
+                .section(orbit.app.I18n.t("Abilities during the run"))
                 .row("", Form.inline(emp, empBelow))
                 .row("", Form.inline(ish, ishBelow))
                 .row("", Form.inline(leech, leechBelow))
                 .row("", Form.inline(solace, solaceBelow))
                 .row("", Form.inline(ability, abilityNpc))
-                .row("", Form.inline(hpLink, hpLinkHero, new JLabel(orbit.app.I18n.t("HP питомца не ниже, %")), hpLinkPet))
-                .note(orbit.app.I18n.t("Лимиты расхода EMP-01 и ISH-01 — на вкладке «Атака». Способность — только когда игра показывает")
-                        + orbit.app.I18n.t(" её готовой."));
+                .row("", Form.inline(hpLink, hpLinkHero, new JLabel(orbit.app.I18n.t("Pet HP not below, %")), hpLinkPet))
+                .note(orbit.app.I18n.t("EMP-01 and ISH-01 spending limits — in the «Attack» tab. The ability — only when the game shows")
+                        + orbit.app.I18n.t(" it when ready."));
         view = new TwoLevel(top, fine).view();
     }
 
@@ -95,7 +95,7 @@ final class MimesisSection implements Section {
 
     @Override
     public String title() {
-        return orbit.app.I18n.t("Мимесис");
+        return orbit.app.I18n.t("Mimesis");
     }
 
     @Override

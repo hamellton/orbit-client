@@ -160,7 +160,7 @@ public final class Safety {
             oneWayTold = false;
             ctx.stats().repairs.incrementAndGet();
             repairMap = h.mapId();
-            log.info("HP {}% — во вратах: чинюсь, кружа вокруг цели на 2000", pct(hp));
+            log.info("HP {}% — in gates: repairing while circling the target at 2000", pct(hp));
         }
         if (!repairing) {
             double limit = attacked || fighting ? s.repairHpMin() : s.repairHpNoNpc();
@@ -171,7 +171,7 @@ public final class Safety {
             double early = attacked && !almostDead && limit > 0 && earlyRepair.getAsBoolean()
                     ? Math.min(EARLY_MAX, hpLossPerSecond(now) * EARLY_SECONDS) : 0;
             if (early > 0.02 && hp >= limit && hp < limit + early) {
-                log.info("Теряю {}% HP в секунду — ухожу на ремонт раньше", pct(hpLossPerSecond(now)));
+                log.info("Losing {}% HP per second — going to repair earlier", pct(hpLossPerSecond(now)));
             }
             limit += early;
             // «repaired» already (a target not above the start, as the palladium profile: below 15 %, up to 0 %):
@@ -187,11 +187,11 @@ public final class Safety {
                 repairMap = h.mapId();
                 ctx.nav().stop();
                 if (orbit.config.GateCatalog.instanced(h.mapId())) {
-                    log.info("HP {}% — во вратах: отхожу от NPC и чинюсь там же (порталы не трогаю)", pct(hp));
+                    log.info("HP {}% — in gates: backing off from NPC and repairing there (not touching portals)", pct(hp));
                 } else {
                     SafePlaces.Place to = SafePlaces.nearest(w, ctx.maps(), ctx.stats().closedPortals, s.oneWayJumps(),
                             repairMap);
-                    log.info("HP {}% — ухожу на ремонт{}", pct(hp), to == null ? "" : ": " + to.name());
+                    log.info("HP {}% — going to repair{}", pct(hp), to == null ? "" : ": " + to.name());
                 }
             } else {
                 return false;
@@ -201,16 +201,16 @@ public final class Safety {
             repairing = false;
             blOrigin = 0;
             blReturned = false;
-            log.info("Отремонтирован: {}", health(h));
+            log.info("Repaired: {}", health(h));
             return false;
         }
         if (stalled(h, s, hp, attacked, now)) {
             repairing = false;
             blOrigin = 0;
             blReturned = false;
-            log.warn("Ремонт не идёт: {} — {} с не растут, по кораблю не стреляют; цель HP {}%{} — продолжаю без ремонта",
+            log.warn("Repair not going: {} — {} s not growing, ship not under fire; target HP {}%{} — continuing without repair",
                     health(h), STALL_MS / 1000, pct(s.repairHpMax()),
-                    s.repairToShield() > 0 ? ", щит " + pct(s.repairToShield()) + "%" : "");
+                    s.repairToShield() > 0 ? ", shield " + pct(s.repairToShield()) + "%" : "");
             return false;
         }
         ctx.ship().want(s.repairMode());
@@ -252,17 +252,17 @@ public final class Safety {
                 // 5-2 → 5-3 has no way back but the whole loop round the pirate maps (live 2026-11-12): stay in the
                 // portal's shelter and heal here
                 if (!oneWayTold) {
-                    log.warn("На портале под огнём, HP {}%, но {} — не прыгаю, лечусь здесь", pct(hp),
-                            backInto ? "на " + portal.toName() + " только что убежал от огня"
-                                    : oneWay(ctx.maps(), portal, h) ? "с " + portal.toName() + " обратно не вернуться"
-                                    : "портал на " + portal.toName() + " не пускает");
+                    log.warn("On the portal under fire, HP {}%, but {} — not jumping, healing here", pct(hp),
+                            backInto ? "on " + portal.toName() + " just escaped from fire"
+                                    : oneWay(ctx.maps(), portal, h) ? "from " + portal.toName() + " no way back"
+                                    : "portal to " + portal.toName() + " won't let in");
                     oneWayTold = true;
                 }
             } else if (jumpAt == 0) {
                 jumpAt = now + ctx.react(200, 700);
             } else if (now >= jumpAt) {
-                log.warn("На портале под огнём, HP {}% — прыгаю на {}{}", pct(hp), portal.toName(),
-                        bl ? " и сразу обратно" : "");
+                log.warn("On the portal under fire, HP {}% — jumping to {}{}", pct(hp), portal.toName(),
+                        bl ? " and straight back" : "");
                 ctx.actions().jump();
                 jumpedAt = now;
                 jumpAt = 0;
@@ -316,14 +316,14 @@ public final class Safety {
     private static String health(WorldSnapshot.Hero h) {
         orbit.world.Health x = h.health();
         StringBuilder b = new StringBuilder("HP ").append(pct(x.hpPercent())).append("% (").append(orbit.world.Num.group(x.hp()))
-                .append(" из ").append(orbit.world.Num.group(x.hpMax())).append(")");
+                .append(" of ").append(orbit.world.Num.group(x.hpMax())).append(")");
         if (x.shieldMax() > 0) {
-            b.append(", щит ").append(pct(x.shieldPercent())).append("% (").append(orbit.world.Num.group(x.shield())).append(" из ")
+            b.append(", shield ").append(pct(x.shieldPercent())).append("% (").append(orbit.world.Num.group(x.shield())).append(" of ")
                     .append(orbit.world.Num.group(x.shieldMax())).append(")");
         } else {
-            b.append(", щита нет");
+            b.append(", no shield");
         }
-        return b.append(", конфигурация ").append(h.config()).toString();
+        return b.append(", configuration ").append(h.config()).toString();
     }
 
     /** The BL map a repair jump left (the reference bot's prevMap), 0 none; {@link #blReturned} — back on it already. */
@@ -369,7 +369,7 @@ public final class Safety {
             return true;
         }
         if (now - jumpedAt > BL_BACK_NS) {
-            log.info("Прыгаю обратно на {} — ремонт у портала там", back.toName());
+            log.info("Jumping back to {} — repair at the portal there", back.toName());
             ctx.actions().jump();
             jumpedAt = now;
             jumpedFrom = h.mapId();
@@ -494,9 +494,9 @@ public final class Safety {
             int n = failedJumps.merge(key, 1, Integer::sum);
             if (n >= FAILS_TO_CLOSE) {
                 ctx.stats().closedPortals.add(key);
-                log.warn("Портал на {} не пускает ({} раза) — больше туда не прыгаю", jumpedVia.toName(), n);
+                log.warn("Portal at {} won't let in ({} times) — not jumping there anymore", jumpedVia.toName(), n);
             } else {
-                log.info("Прыжок на {} не вышел — попробую ещё раз", jumpedVia.toName());
+                log.info("Jump to {} did not exit — will try again", jumpedVia.toName());
             }
         } else if (h.mapId() != jumpedFrom) {
             failedJumps.remove(SafePlaces.key(jumpedFrom, jumpedVia));
@@ -537,15 +537,15 @@ public final class Safety {
             return; // one press at a time, like a player
         }
         double shield = w.hero().health().shieldPercent();
-        if (heal.hpBelow() >= 0 && hp < heal.hpBelow() && use(w, HP_ABILITIES, now, "лечение", hp)) {
+        if (heal.hpBelow() >= 0 && hp < heal.hpBelow() && use(w, HP_ABILITIES, now, "healing", hp)) {
             return;
         }
         if (heal.shieldBelow() >= 0 && shield >= 0 && shield < heal.shieldBelow()
-                && use(w, SHIELD_ABILITIES, now, "щит", shield)) {
+                && use(w, SHIELD_ABILITIES, now, "shield", shield)) {
             return;
         }
         if (heal.hpPodBelow() >= 0 && hp < heal.hpPodBelow()) {
-            use(w, POD_ABILITIES, now, "капсула", hp);
+            use(w, POD_ABILITIES, now, "pod", hp);
         }
     }
 
@@ -555,7 +555,7 @@ public final class Safety {
             long last = abilityAt.getOrDefault(id, Long.MIN_VALUE / 2);
             if (a != null && a.available() && !a.blocked() && a.remainingMs(now) == 0
                     && now - last > ABILITY_GAP_MS * 1_000_000) {
-                log.info("Способность: {} ({}, {}%)", id, what, pct(level));
+                log.info("Ability: {} ({}, {}%)", id, what, pct(level));
                 ctx.actions().useItem(id);
                 abilityAt.put(id, now);
                 anyAbilityAt = now;
@@ -583,7 +583,7 @@ public final class Safety {
         }
         WorldSnapshot.Item bot = w.items().get(REPAIR_BOT);
         if (bot != null && bot.available() && bot.remainingMs(now) == 0) {
-            log.info("Ремонт роботом ({})", health(w.hero()));
+            log.info("Robot repair ({})", health(w.hero()));
             ctx.actions().useItem(REPAIR_BOT);
             healedAt = now;
         }
@@ -651,7 +651,7 @@ public final class Safety {
         }
         if (finishTold != h.attackTargetId()) {
             finishTold = h.attackTargetId();
-            log.info("HP {}% — сначала добиваю цель ({}%, ~{} с), ремонт после; до {}% ещё ~{} с", pct(hp), pct(last[2]),
+            log.info("HP {}% — finishing the target first ({}%, ~{} s), repair after; until {}% more ~{} s", pct(hp), pct(last[2]),
                     Math.round(toKill), pct(floor), toFloor == Double.MAX_VALUE ? "∞" : String.valueOf(Math.round(toFloor)));
         }
         return true;

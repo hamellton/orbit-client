@@ -32,8 +32,8 @@ public final class FitPlanner {
         }
 
         public String describe() {
-            return (toShip ? "поставить " : "снять ") + loot + " (" + itemId + ") " + (toShip ? "в" : "из")
-                    + (droneId != null ? " дрон " + droneId + ", конфиг " + config : " конфиг " + config + " " + slotset);
+            return (toShip ? "equip " : "remove ") + loot + " (" + itemId + ") " + (toShip ? "to" : "from")
+                    + (droneId != null ? " drone " + droneId + ", config " + config : " config " + config + " " + slotset);
         }
     }
 

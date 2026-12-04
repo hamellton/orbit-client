@@ -35,7 +35,7 @@ import orbit.world.maps.MapCatalog;
  */
 public final class ConfigWindow {
 
-    /** The module's name as the config window shows it («Квесты», «Палладий»…). */
+    /** The module's name as the config window shows it («Quests», «Palladium»…). */
     public static String moduleName(orbit.config.BotConfig.Module m) {
         return m == null ? "—" : GeneralSection.MODULE_NAMES[Math.min(m.ordinal(), GeneralSection.MODULE_NAMES.length - 1)];
     }
@@ -43,7 +43,7 @@ public final class ConfigWindow {
 
     private final ConfigStore store;
     private final MapCatalog maps;
-    private final JFrame frame = new JFrame(orbit.app.I18n.t("iBot — конфиги"));
+    private final JFrame frame = new JFrame(orbit.app.I18n.t("iBot — configs"));
     /** The folders and their configs (configs sorted into folders). */
     private final javax.swing.tree.DefaultMutableTreeNode root = new javax.swing.tree.DefaultMutableTreeNode();
     private final javax.swing.tree.DefaultTreeModel model = new javax.swing.tree.DefaultTreeModel(root);
@@ -59,7 +59,7 @@ public final class ConfigWindow {
             if (name != null) {
                 return name;
             }
-            return folder.isEmpty() ? orbit.app.I18n.t("Без папки") : ConfigStore.isProgramFolder(folder) ? "🔒 " + folder : folder;
+            return folder.isEmpty() ? orbit.app.I18n.t("No folder") : ConfigStore.isProgramFolder(folder) ? "🔒 " + folder : folder;
         }
     }
     private final List<Section> sections = new ArrayList<>();
@@ -130,16 +130,16 @@ public final class ConfigWindow {
             }
         });
         JPanel buttons = new JPanel(new java.awt.GridLayout(0, 1, 0, 4));
-        buttons.add(button(orbit.app.I18n.t("Новый"), this::create));
-        buttons.add(button(orbit.app.I18n.t("Копия"), this::copy));
-        buttons.add(button(orbit.app.I18n.t("В папку…"), this::moveToFolder));
-        buttons.add(button(orbit.app.I18n.t("Новая папка"), this::createFolder));
-        buttons.add(button(orbit.app.I18n.t("Переименовать"), this::rename));
-        buttons.add(button(orbit.app.I18n.t("Удалить"), this::delete));
+        buttons.add(button(orbit.app.I18n.t("New"), this::create));
+        buttons.add(button(orbit.app.I18n.t("Copy"), this::copy));
+        buttons.add(button(orbit.app.I18n.t("To folder…"), this::moveToFolder));
+        buttons.add(button(orbit.app.I18n.t("New folder"), this::createFolder));
+        buttons.add(button(orbit.app.I18n.t("Rename"), this::rename));
+        buttons.add(button(orbit.app.I18n.t("Delete"), this::delete));
         // the import of a profile (importDarkBot) stays, its button not shown (user's choice 2026-12-04); the configs CLI imports too
         JPanel left = new JPanel(new BorderLayout(0, 8));
         left.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 0));
-        left.add(new JLabel(orbit.app.I18n.t("Конфиги")), BorderLayout.NORTH);
+        left.add(new JLabel(orbit.app.I18n.t("Configs")), BorderLayout.NORTH);
         left.add(new JScrollPane(list), BorderLayout.CENTER);
         left.add(buttons, BorderLayout.SOUTH);
 
@@ -149,11 +149,11 @@ public final class ConfigWindow {
         check.setMinimumSize(new Dimension(0, 0)); // a narrow window cuts it with «…»; the tooltip has it all
         javax.swing.ToolTipManager.sharedInstance().registerComponent(check);
         bottom.add(check, BorderLayout.CENTER);
-        saveButton = button(orbit.app.I18n.t("Сохранить"), this::save);
+        saveButton = button(orbit.app.I18n.t("Save"), this::save);
         // the main action in the accent colour
         saveButton.setBackground(new java.awt.Color(0x0e4a66));
         saveButton.setForeground(orbit.app.gui.Theme.TEXT);
-        bottom.add(Form.bar(button(orbit.app.I18n.t("Проверить"), this::runCheck), button(orbit.app.I18n.t("Отменить"), this::revert),
+        bottom.add(Form.bar(button(orbit.app.I18n.t("Check"), this::runCheck), button(orbit.app.I18n.t("Cancel"), this::revert),
                 saveButton), BorderLayout.EAST);
         JPanel right = new JPanel(new BorderLayout(0, 6));
         right.setBorder(BorderFactory.createEmptyBorder(8, 0, 0, 0));
@@ -192,8 +192,8 @@ public final class ConfigWindow {
         pages.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
         pages.setBackground(orbit.app.gui.Theme.SURFACE);
         pages.setOpaque(true);
-        pages.addTab(orbit.app.I18n.t("Конфиги"), split);
-        pages.addTab(orbit.app.I18n.t("Аккаунты"), accounts.view());
+        pages.addTab(orbit.app.I18n.t("Configs"), split);
+        pages.addTab(orbit.app.I18n.t("Accounts"), accounts.view());
         pages.addChangeListener(e -> accounts.refreshConfigs());
 
         frame.setContentPane(pages);
@@ -228,7 +228,7 @@ public final class ConfigWindow {
             orbit.app.gui.Theme.setup();
             ConfigWindow w = new ConfigWindow(store, accountsFile, MapCatalog.bundled());
             if (forWhom != null) {
-                w.frame.setTitle(orbit.app.I18n.t("iBot — конфиг аккаунта ") + forWhom);
+                w.frame.setTitle(orbit.app.I18n.t("iBot — account config ") + forWhom);
             }
             if (select != null && w.names.contains(select)) {
                 w.current = null;
@@ -303,11 +303,11 @@ public final class ConfigWindow {
         header.setBorder(BorderFactory.createEmptyBorder(0, 0, 4, 8));
         header.add(title, BorderLayout.NORTH);
         JPanel row = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 8, 0));
-        JLabel m = new JLabel(orbit.app.I18n.t("Модуль:"));
+        JLabel m = new JLabel(orbit.app.I18n.t("Module:"));
         m.setFont(m.getFont().deriveFont(java.awt.Font.BOLD));
         row.add(m);
         row.add(general.moduleBox());
-        JLabel k = new JLabel(orbit.app.I18n.t("Рабочая карта:"));
+        JLabel k = new JLabel(orbit.app.I18n.t("Working map:"));
         k.setFont(k.getFont().deriveFont(java.awt.Font.BOLD));
         row.add(k);
         row.add(general.mapBox());
@@ -345,7 +345,7 @@ public final class ConfigWindow {
                     h.setForeground(orbit.app.gui.Theme.DIM);
                     h.setBorder(BorderFactory.createEmptyBorder(i == 0 ? 6 : 14, 10, 4, 6));
                     if (g == Section.Group.EXTRA) {
-                        h.setText(orbit.app.I18n.t("<html>ПОПУТНО <font color='#5d6878'>· при любом модуле</font></html>"));
+                        h.setText(orbit.app.I18n.t("<html>ALONGSIDE <font color='#5d6878'>· with any module</font></html>"));
                     }
                     return h;
                 }
@@ -355,7 +355,7 @@ public final class ConfigWindow {
                     text = on == null ? sec.title() : (on ? "<html><font color='#6ec878'>●</font>&nbsp; " : "<html>"
                             + "<font color='#7a8794'>○</font>&nbsp; ") + escape(sec.title());
                 } else {
-                    text = orbit.app.I18n.t("Своих настроек нет");
+                    text = orbit.app.I18n.t("No own settings");
                 }
                 JLabel c = (JLabel) super.getListCellRendererComponent(l, text, i, sel, focus);
                 c.setBorder(BorderFactory.createEmptyBorder(4, 20, 4, 6));
@@ -408,9 +408,9 @@ public final class ConfigWindow {
             }
             if (g == Section.Group.MODULE && navModel.size() == before) {
                 navModel.addElement(NO_OWN);
-                noOwn.setText(orbit.app.I18n.t("<html><b>У модуля «") + GeneralSection.MODULE_NAMES[m.ordinal()] + orbit.app.I18n.t("» своих настроек нет.")
-                        + orbit.app.I18n.t("</b><br><br>Какие NPC бить — раздел «Атака», какие ящики собирать — «Сбор», корабль,")
-                        + orbit.app.I18n.t(" формации и сессии — «Общее».</html>"));
+                noOwn.setText(orbit.app.I18n.t("<html><b>Module «") + GeneralSection.MODULE_NAMES[m.ordinal()] + orbit.app.I18n.t("» has no settings of its own.")
+                        + orbit.app.I18n.t("</b><br><br>Which NPC to hit — section «Attack», which boxes to collect — «Collecting», ship,")
+                        + orbit.app.I18n.t(" formations and sessions — «General».</html>"));
             }
         }
         for (int i = 0; i < navModel.size(); i++) {
@@ -472,7 +472,7 @@ public final class ConfigWindow {
                 root.add(f);
             }
         } catch (IOException ex) {
-            JOptionPane.showMessageDialog(frame, orbit.app.I18n.phrase(ex.getMessage()), orbit.app.I18n.t("Конфиги"), JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.phrase(ex.getMessage()), orbit.app.I18n.t("Configs"), JOptionPane.ERROR_MESSAGE);
         }
         model.reload();
         for (int i = 0; i < list.getRowCount(); i++) {
@@ -485,7 +485,7 @@ public final class ConfigWindow {
         if (target == null) {
             current = null;
             loaded = null;
-            title.setText(orbit.app.I18n.t("Конфигов нет — создайте или импортируйте"));
+            title.setText(orbit.app.I18n.t("No configs — create or import one"));
             nav.setEnabled(false);
             return;
         }
@@ -504,7 +504,7 @@ public final class ConfigWindow {
         try {
             loaded = store.load(name);
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(frame, orbit.app.I18n.phrase(e.getMessage()), orbit.app.I18n.t("Конфиг"), JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.phrase(e.getMessage()), orbit.app.I18n.t("Config"), JOptionPane.ERROR_MESSAGE);
             selectConfig(current);
             return;
         }
@@ -516,7 +516,7 @@ public final class ConfigWindow {
         rebuildNav();
         baseline = collect(loaded);
         String folder = store.folderOf(name);
-        title.setText(readOnly ? "🔒 " + folder + " / " + name + orbit.app.I18n.t(" — конфиг программы, только просмотр («Копия» — чтобы менять)")
+        title.setText(readOnly ? "🔒 " + folder + " / " + name + orbit.app.I18n.t(" — program config, view only («Copy» to change)")
                 : (folder.isEmpty() ? "" : folder + " / ") + name);
         if (readOnly) {
             setFormEnabled(false);
@@ -600,7 +600,7 @@ public final class ConfigWindow {
         if (!dirty()) {
             return true;
         }
-        int a = JOptionPane.showConfirmDialog(frame, orbit.app.I18n.t("Сохранить «") + current + "»?", orbit.app.I18n.t("Конфиг"),
+        int a = JOptionPane.showConfirmDialog(frame, orbit.app.I18n.t("Save «") + current + "»?", orbit.app.I18n.t("Config"),
                 JOptionPane.YES_NO_CANCEL_OPTION);
         if (a == JOptionPane.YES_OPTION) {
             return save();
@@ -612,7 +612,7 @@ public final class ConfigWindow {
         if (!accounts.dirty()) {
             return true;
         }
-        int a = JOptionPane.showConfirmDialog(frame, orbit.app.I18n.t("Сохранить аккаунты?"), orbit.app.I18n.t("Аккаунты"),
+        int a = JOptionPane.showConfirmDialog(frame, orbit.app.I18n.t("Save accounts?"), orbit.app.I18n.t("Accounts"),
                 JOptionPane.YES_NO_CANCEL_OPTION);
         if (a == JOptionPane.YES_OPTION) {
             return accounts.save();
@@ -633,9 +633,9 @@ public final class ConfigWindow {
             runCheck();
             return true;
         } catch (IllegalArgumentException e) {
-            JOptionPane.showMessageDialog(frame, orbit.app.I18n.phrase(e.getMessage()), orbit.app.I18n.t("Не сохранено"), JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.phrase(e.getMessage()), orbit.app.I18n.t("Not saved"), JOptionPane.WARNING_MESSAGE);
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(frame, orbit.app.I18n.phrase(e.getMessage()), orbit.app.I18n.t("Не сохранено"), JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.phrase(e.getMessage()), orbit.app.I18n.t("Not saved"), JOptionPane.ERROR_MESSAGE);
         }
         return false;
     }
@@ -663,7 +663,7 @@ public final class ConfigWindow {
         }
         if (problems.isEmpty()) {
             check.setForeground(new Color(110, 200, 120));
-            check.setText(orbit.app.I18n.t("Проверка: замечаний нет"));
+            check.setText(orbit.app.I18n.t("Check: no remarks"));
             return;
         }
         StringBuilder b = new StringBuilder("<html>");
@@ -681,7 +681,7 @@ public final class ConfigWindow {
 
     private String askName(String question, String initial) {
         while (true) {
-            String n = (String) JOptionPane.showInputDialog(frame, question, orbit.app.I18n.t("Конфиг"), JOptionPane.PLAIN_MESSAGE, null,
+            String n = (String) JOptionPane.showInputDialog(frame, question, orbit.app.I18n.t("Config"), JOptionPane.PLAIN_MESSAGE, null,
                     null, initial);
             if (n == null) {
                 return null;
@@ -690,7 +690,7 @@ public final class ConfigWindow {
             try {
                 ConfigStore.checkName(n);
                 if (store.exists(n)) {
-                    JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("Конфиг «") + n + orbit.app.I18n.t("» уже есть"));
+                    JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("Config «") + n + orbit.app.I18n.t("» already exists"));
                     continue;
                 }
                 return n;
@@ -725,13 +725,13 @@ public final class ConfigWindow {
     /** A folder chosen from the own ones, or a new one typed in; {@code null} cancelled. */
     private String askFolder(String question, String initial) {
         List<String> folders = userFolders();
-        String none = orbit.app.I18n.t("— без папки");
+        String none = orbit.app.I18n.t("— no folder");
         List<String> shown = new ArrayList<>();
         folders.forEach(f -> shown.add(f.isEmpty() ? none : f));
         javax.swing.JComboBox<String> box = new javax.swing.JComboBox<>(shown.toArray(new String[0]));
         box.setEditable(true);
         box.setSelectedItem(initial == null || initial.isEmpty() ? none : initial);
-        int ok = JOptionPane.showConfirmDialog(frame, new Object[] {question, box}, orbit.app.I18n.t("Папка"), JOptionPane.OK_CANCEL_OPTION,
+        int ok = JOptionPane.showConfirmDialog(frame, new Object[] {question, box}, orbit.app.I18n.t("Folder"), JOptionPane.OK_CANCEL_OPTION,
                 JOptionPane.PLAIN_MESSAGE);
         if (ok != JOptionPane.OK_OPTION || box.getSelectedItem() == null) {
             return null;
@@ -745,7 +745,7 @@ public final class ConfigWindow {
             return;
         }
         String folder = targetFolder();
-        String n = askName(orbit.app.I18n.t("Имя нового конфига") + (folder.isEmpty() ? "" : orbit.app.I18n.t(" в «") + folder + "»") + ":", "");
+        String n = askName(orbit.app.I18n.t("New config name") + (folder.isEmpty() ? "" : orbit.app.I18n.t(" in «") + folder + "»") + ":", "");
         if (n == null) {
             return;
         }
@@ -762,12 +762,12 @@ public final class ConfigWindow {
         if (current == null || !confirmLeave()) {
             return;
         }
-        String n = askName(orbit.app.I18n.t("Имя копии «") + current + "»:", current + orbit.app.I18n.t(" копия"));
+        String n = askName(orbit.app.I18n.t("Name of the copy «") + current + "»:", current + orbit.app.I18n.t(" copy"));
         if (n == null) {
             return;
         }
         String from = store.folderOf(current);
-        String folder = askFolder(orbit.app.I18n.t("В какую папку положить «") + n + "»:", ConfigStore.isProgramFolder(from) ? ""
+        String folder = askFolder(orbit.app.I18n.t("Which folder to put «") + n + "»:", ConfigStore.isProgramFolder(from) ? ""
                 : from);
         if (folder == null) {
             return;
@@ -786,10 +786,10 @@ public final class ConfigWindow {
             return;
         }
         if (store.isDefault(current)) {
-            JOptionPane.showMessageDialog(frame, "«" + current + orbit.app.I18n.t("» — конфиг программы: его не переносят, сделайте копию"));
+            JOptionPane.showMessageDialog(frame, "«" + current + orbit.app.I18n.t("» is a program config: it cannot be moved, make a copy"));
             return;
         }
-        String folder = askFolder(orbit.app.I18n.t("Перенести «") + current + orbit.app.I18n.t("» в папку:"), store.folderOf(current));
+        String folder = askFolder(orbit.app.I18n.t("Move «") + current + orbit.app.I18n.t("» to folder:"), store.folderOf(current));
         if (folder == null) {
             return;
         }
@@ -804,7 +804,7 @@ public final class ConfigWindow {
     }
 
     private void createFolder() {
-        String f = (String) JOptionPane.showInputDialog(frame, orbit.app.I18n.t("Имя новой папки:"), orbit.app.I18n.t("Папка"), JOptionPane.PLAIN_MESSAGE,
+        String f = (String) JOptionPane.showInputDialog(frame, orbit.app.I18n.t("New folder name:"), orbit.app.I18n.t("Folder"), JOptionPane.PLAIN_MESSAGE,
                 null, null, "");
         if (f == null || f.isBlank()) {
             return;
@@ -829,10 +829,10 @@ public final class ConfigWindow {
             return;
         }
         if (store.isDefault(current)) {
-            JOptionPane.showMessageDialog(frame, "«" + current + orbit.app.I18n.t("» — конфиг программы: его не переименовывают, сделайте копию"));
+            JOptionPane.showMessageDialog(frame, "«" + current + orbit.app.I18n.t("» is a program config: it cannot be renamed, make a copy"));
             return;
         }
-        String n = askName(orbit.app.I18n.t("Новое имя «") + current + "»:", current);
+        String n = askName(orbit.app.I18n.t("New name «") + current + "»:", current);
         if (n == null) {
             return;
         }
@@ -849,7 +849,7 @@ public final class ConfigWindow {
         if (folder.isEmpty() || ConfigStore.isProgramFolder(folder)) {
             return;
         }
-        String to = (String) JOptionPane.showInputDialog(frame, orbit.app.I18n.t("Новое имя папки «") + folder + "»:", orbit.app.I18n.t("Папка"),
+        String to = (String) JOptionPane.showInputDialog(frame, orbit.app.I18n.t("New folder name «") + folder + "»:", orbit.app.I18n.t("Folder"),
                 JOptionPane.PLAIN_MESSAGE, null, null, folder);
         if (to == null || to.isBlank() || to.strip().equals(folder)) {
             return;
@@ -884,10 +884,10 @@ public final class ConfigWindow {
             return;
         }
         if (store.isDefault(current)) {
-            JOptionPane.showMessageDialog(frame, "«" + current + orbit.app.I18n.t("» — конфиг программы: его не удаляют"));
+            JOptionPane.showMessageDialog(frame, "«" + current + orbit.app.I18n.t("» is a program config: it cannot be deleted"));
             return;
         }
-        if (JOptionPane.showConfirmDialog(frame, orbit.app.I18n.t("Удалить конфиг «") + current + "»?", orbit.app.I18n.t("Конфиг"),
+        if (JOptionPane.showConfirmDialog(frame, orbit.app.I18n.t("Delete config «") + current + "»?", orbit.app.I18n.t("Config"),
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE) != JOptionPane.OK_OPTION) {
             return;
         }
@@ -907,7 +907,7 @@ public final class ConfigWindow {
         }
         JFileChooser ch = new JFileChooser();
         ch.setFileSelectionMode(JFileChooser.FILES_AND_DIRECTORIES);
-        ch.setDialogTitle(orbit.app.I18n.t("Папка с профилями или файл профиля (.json)"));
+        ch.setDialogTitle(orbit.app.I18n.t("Profiles folder or profile file (.json)"));
         if (ch.showOpenDialog(frame) != JFileChooser.APPROVE_OPTION) {
             return;
         }
@@ -917,7 +917,7 @@ public final class ConfigWindow {
         try {
             List<Path> files = java.nio.file.Files.isDirectory(source) ? DarkBotImport.profiles(source) : List.of(source);
             if (files.isEmpty()) {
-                JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("Профилей нет: выберите папку с профилями или configs"));
+                JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("No profiles: choose a profiles folder or configs"));
                 return;
             }
             Boolean overwrite = null;
@@ -925,11 +925,11 @@ public final class ConfigWindow {
                 String name = DarkBotImport.nameOf(f);
                 if (store.exists(name)) {
                     if (overwrite == null) {
-                        overwrite = JOptionPane.showConfirmDialog(frame, orbit.app.I18n.t("Конфиги уже есть (например «") + name
-                                + orbit.app.I18n.t("»). Заменить?"), orbit.app.I18n.t("Импорт"), JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
+                        overwrite = JOptionPane.showConfirmDialog(frame, orbit.app.I18n.t("Configs already exist (e.g. «") + name
+                                + orbit.app.I18n.t("»). Replace?"), orbit.app.I18n.t("Import"), JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
                     }
                     if (!overwrite) {
-                        report.append(name).append(orbit.app.I18n.t(": уже есть, пропущен\n"));
+                        report.append(name).append(orbit.app.I18n.t(": already exists, skipped\n"));
                         continue;
                     }
                 }
@@ -940,12 +940,12 @@ public final class ConfigWindow {
                 r.report().forEach(l -> report.append("   ").append(l).append('\n'));
             }
         } catch (IOException | RuntimeException e) {
-            report.append(orbit.app.I18n.t("Ошибка: ")).append(orbit.app.I18n.phrase(e.getMessage()));
+            report.append(orbit.app.I18n.t("Error: ")).append(orbit.app.I18n.phrase(e.getMessage()));
         }
         current = null;
         reloadList(last);
         javax.swing.JTextArea text = new javax.swing.JTextArea(report.toString(), 20, 80);
         text.setEditable(false);
-        JOptionPane.showMessageDialog(frame, new JScrollPane(text), orbit.app.I18n.t("Импорт профилей"), JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(frame, new JScrollPane(text), orbit.app.I18n.t("Import profiles"), JOptionPane.INFORMATION_MESSAGE);
     }
 }

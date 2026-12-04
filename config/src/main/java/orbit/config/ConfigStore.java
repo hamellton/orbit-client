@@ -83,7 +83,7 @@ public final class ConfigStore {
 
     public static void checkName(String name) {
         if (name == null || !NAME.matcher(name).matches() || name.startsWith(".") || name.isBlank()) {
-            throw new IllegalArgumentException("Имя конфига: буквы, цифры, пробел, _ - .");
+            throw new IllegalArgumentException("Config name: letters, digits, space, _ - .");
         }
     }
 
@@ -92,10 +92,10 @@ public final class ConfigStore {
             return; // the top level
         }
         if (!NAME.matcher(folder).matches() || folder.startsWith(".") || folder.isBlank()) {
-            throw new IllegalArgumentException("Имя папки: буквы, цифры, пробел, _ - .");
+            throw new IllegalArgumentException("Folder name: letters, digits, space, _ - .");
         }
         if (folder.equalsIgnoreCase(DEFAULT_FOLDER) || folder.equalsIgnoreCase(LEVELING_FOLDER)) {
-            throw new IllegalArgumentException("Папка «" + folder + "» — для конфигов программы");
+            throw new IllegalArgumentException("Folder «" + folder + "» is reserved for program configs");
         }
     }
 
@@ -227,7 +227,7 @@ public final class ConfigStore {
         if (d != null) {
             return Migrations.read((ObjectNode) Json.MAPPER.readTree(d));
         }
-        throw new IOException("Конфиг «" + name + "» не найден");
+        throw new IOException("Config «" + name + "» not found");
     }
 
     /** Saves where the config is (a new one at the top level). */
@@ -248,7 +248,7 @@ public final class ConfigStore {
     private void save(Path f, String name, BotConfig config) throws IOException {
         refuseDefault(name);
         if (find(name) == null && taken(name) != null) {
-            throw new IOException("Конфиг «" + taken(name) + "» уже есть (имя отличается только регистром)");
+            throw new IOException("Config «" + taken(name) + "» already exists (the name differs only in case)");
         }
         Files.createDirectories(f.getParent());
         Path tmp = f.resolveSibling(f.getFileName() + ".tmp");
@@ -312,11 +312,11 @@ public final class ConfigStore {
         checkFolder(from);
         checkFolder(to);
         if (from.isEmpty() || to.isEmpty()) {
-            throw new IOException("Верхний уровень не переименовать");
+            throw new IOException("The top level cannot be renamed");
         }
         Path t = dir.resolve(to);
         if (Files.exists(t)) {
-            throw new IOException("Папка «" + to + "» уже есть");
+            throw new IOException("Folder «" + to + "» already exists");
         }
         Files.move(dir.resolve(from), t);
     }
@@ -330,7 +330,7 @@ public final class ConfigStore {
         Path f = dir.resolve(folder);
         try (DirectoryStream<Path> in = Files.newDirectoryStream(f, "*.json")) {
             if (in.iterator().hasNext()) {
-                throw new IOException("В папке «" + folder + "» есть конфиги — сначала перенесите или удалите их");
+                throw new IOException("Folder «" + folder + "» has configs — move or delete them first");
             }
         }
         Files.deleteIfExists(f);
@@ -339,7 +339,7 @@ public final class ConfigStore {
     private void refuseExisting(String name) throws IOException {
         if (exists(name) || taken(name) != null) {
             String other = taken(name);
-            throw new IOException("Конфиг «" + (other != null ? other : name) + "» уже есть");
+            throw new IOException("Config «" + (other != null ? other : name) + "» already exists");
         }
     }
 
@@ -355,15 +355,15 @@ public final class ConfigStore {
 
     private void refuseDefault(String name) throws IOException {
         if (isDefault(name) || defaults.containsKey(name) && find(name) == null) {
-            throw new IOException("«" + name + "» — конфиг программы (папка " + defaultFolder.getOrDefault(name, DEFAULT_FOLDER)
-                    + "): его не меняют — сделайте копию");
+            throw new IOException("«" + name + "» is a program config (folder " + defaultFolder.getOrDefault(name, DEFAULT_FOLDER)
+                    + "): it cannot be changed, make a copy");
         }
     }
 
     private Path existing(String name) throws IOException {
         Path f = find(name);
         if (f == null) {
-            throw new IOException("Конфиг «" + name + "» не найден");
+            throw new IOException("Config «" + name + "» not found");
         }
         return f;
     }

@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * The relay for one official client the app starts (the hand play, docs/PLAN.md «Играть руками»): a SOCKS5 port for the
+ * The relay for one official client the app starts (the hand play, docs/PLAN.md «Play by hand»): a SOCKS5 port for the
  * site and the game ports on loopback for the Flash sockets (the client maps {@code *.prod.darkorbit.com} to 127.0.0.1),
  * everything out through {@link Upstream} (the account's proxy), the game packets to {@code tap}, recorded in
  * {@code recordDir} with the session masked.
@@ -62,7 +62,7 @@ public final class HandRelay implements AutoCloseable {
         HandRelay r = new HandRelay();
         Upstream noGame = (host, port) -> {
             if (GAME_TARGET.matcher(host + ":" + port).matches()) {
-                throw new IOException("игровой сервер закрыт для зеркала: " + host + ":" + port);
+                throw new IOException("the game server is closed to the mirror: " + host + ":" + port);
             }
             return upstream.open(host, port);
         };

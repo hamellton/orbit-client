@@ -117,15 +117,15 @@ public final class SpawnMemory {
                 Data d = JSON.readValue(file.toFile(), Data.class);
                 d.maps().forEach((k, v) -> m.maps.put(k, new ArrayList<>(v)));
             } catch (IOException e) {
-                log.warn("Не прочитать {}: {} — начинаю заново", file, e.getMessage());
+                log.warn("Cannot read {}: {} — starting over", file, e.getMessage());
             }
         }
         return m;
     }
 
     /** What the log calls the NPC: the cube by default, the behemoth for the behemoth module (two word forms). */
-    private String of = "куба";
-    private String it = "Куб";
+    private String of = "Cubikon";
+    private String it = "Cubikon";
 
     public SpawnMemory named(String of, String it) {
         this.of = of;
@@ -143,7 +143,7 @@ public final class SpawnMemory {
         int i = find(list, x, y);
         if (i < 0) {
             list.add(new Spawn(x, y, 1, nowMs, 0, List.of()));
-            log.info("Новый спаун {}: {}/{}", of, x / 100, y / 100);
+            log.info("New spawn {}: {}/{}", of, x / 100, y / 100);
         } else {
             Spawn s = list.get(i);
             List<Long> samples = new ArrayList<>(s.respawnMs());
@@ -152,7 +152,7 @@ public final class SpawnMemory {
                 while (samples.size() > SAMPLES) {
                     samples.removeFirst();
                 }
-                log.info("{} вернулся на {}/{} через {} мин", it, s.x() / 100, s.y() / 100, (nowMs - s.lastKill()) / 60_000);
+                log.info("{} returned to {}/{} in {} min", it, s.x() / 100, s.y() / 100, (nowMs - s.lastKill()) / 60_000);
             }
             list.set(i, new Spawn(s.x(), s.y(), s.seen() + 1, nowMs, s.lastKill(), samples));
         }
@@ -243,7 +243,7 @@ public final class SpawnMemory {
                 Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (IOException e) {
-            log.warn("Не сохранить {}: {}", file, e.getMessage());
+            log.warn("Cannot save {}: {}", file, e.getMessage());
         }
     }
 

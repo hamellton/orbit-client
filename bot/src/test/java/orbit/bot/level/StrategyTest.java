@@ -28,7 +28,7 @@ class StrategyTest {
         Strategy.Decision d = decide(0, "1-1", false, Strategy.Rates.UNKNOWN);
         assertEquals(Strategy.Mode.QUESTS, d.mode());
         assertEquals("Leveling MMO Quests", d.config());
-        assertTrue(d.reason().contains("не измерен"), d.reason());
+        assertTrue(d.reason().contains("not measured"), d.reason());
     }
 
     @Test
@@ -79,7 +79,7 @@ class StrategyTest {
                 Strategy.Rates.UNKNOWN, turn).config(), "the next two hours: x-7");
         AccountState low = new AccountState(11, 0, 0, 1, "ship_goliath", Set.of("ship_goliath"),
                 Map.of("lasers", 15, "generators", 15, "drones", 8), fitted, Map.of("drone_iris", 8), 8);
-        assertTrue(Advisor.farmStageMissing(low, plan).contains("уровень 11"));
+        assertTrue(Advisor.farmStageMissing(low, plan).contains("level 11"));
         AccountState fewIris = new AccountState(12, 0, 0, 1, "ship_goliath", Set.of("ship_goliath"),
                 Map.of("lasers", 15, "generators", 15, "drones", 8), fitted, Map.of("drone_iris", 7, "drone_flax", 1), 8);
         assertTrue(Advisor.farmStageMissing(fewIris, plan).contains("Ц6"), "seven Iris: no farm stage yet");

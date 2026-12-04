@@ -36,7 +36,7 @@ public final class VaultTool {
         try {
             System.exit(run(args));
         } catch (VaultException e) {
-            System.err.println("Ошибка: " + e.getMessage());
+            System.err.println("Error: " + e.getMessage());
             System.exit(1);
         }
     }
@@ -59,13 +59,13 @@ public final class VaultTool {
             }
         }
         if (positional.isEmpty()) {
-            System.err.println("Команды: list, add <имя>, import <имя> <файл>, set-dosid <имя>, set-server <имя> <сервер>, set-proxy <имя>, remove <имя>");
+            System.err.println("Commands: list, add <name>, import <name> <file>, set-dosid <name>, set-server <name> <server>, set-proxy <name>, remove <name>");
             return 2;
         }
         String command = positional.get(0);
         boolean creating = !Files.exists(file);
         if (creating && !command.equals("add") && !command.equals("import")) {
-            System.out.println("Хранилище " + file + " ещё не создано. Добавьте аккаунт: vault add <имя>");
+            System.out.println("Vault " + file + " is not created yet. Add an account: vault add <name>");
             return 1;
         }
         char[] master = MasterPassword.obtain(creating);
@@ -79,7 +79,7 @@ public final class VaultTool {
         switch (command) {
             case "list" -> {
                 if (vault.accounts().isEmpty()) {
-                    System.out.println("Аккаунтов нет.");
+                    System.out.println("No accounts.");
                 }
                 for (Map.Entry<String, Account> e : vault.accounts().entrySet()) {
                     System.out.println(e.getKey() + ": " + e.getValue());
@@ -89,9 +89,9 @@ public final class VaultTool {
             case "add" -> {
                 String name = arg(positional, 1);
                 Console c = console();
-                String username = c.readLine("Логин: ").strip();
-                String password = new String(c.readPassword("Пароль (Enter — только dosid): "));
-                String dosid = new String(c.readPassword("dosid (Enter — пропустить): ")).strip();
+                String username = c.readLine("Login: ").strip();
+                String password = new String(c.readPassword("Password (Enter — dosid only): "));
+                String dosid = new String(c.readPassword("dosid (Enter — skip): ")).strip();
                 vault.put(name, new Account(username, password.isEmpty() ? null : password, server,
                         dosid.isEmpty() ? null : dosid, proxy));
             }
@@ -102,15 +102,15 @@ public final class VaultTool {
                 try {
                     lines = Files.readAllLines(creds);
                 } catch (IOException e) {
-                    throw new VaultException("Не удалось прочитать " + creds + ": " + e.getMessage(), e);
+                    throw new VaultException("Could not read " + creds + ": " + e.getMessage(), e);
                 }
                 if (lines.size() < 2 || lines.get(0).isBlank() || lines.get(1).isBlank()) {
-                    throw new VaultException("В " + creds + " нужны логин (строка 1) и пароль (строка 2).");
+                    throw new VaultException("" + creds + " needs a login (line 1) and a password (line 2).");
                 }
                 String dosid = lines.size() > 2 ? dosidOf(lines.get(2)) : null;
                 vault.put(name, new Account(lines.get(0).strip(), lines.get(1).strip(), server, dosid, proxy));
-                System.out.println("Импортировано" + (dosid != null ? " (с dosid)" : "") + ". Файл " + creds
-                        + " теперь можно удалить.");
+                System.out.println("Imported" + (dosid != null ? " (with dosid)" : "") + ". The file " + creds
+                        + " can now be deleted.");
             }
             case "set-dosid" -> {
                 String name = arg(positional, 1);
@@ -124,36 +124,36 @@ public final class VaultTool {
                 String name = arg(positional, 1);
                 String to = arg(positional, 2).strip().toLowerCase(java.util.Locale.ROOT);
                 if (!to.matches("[a-z]+\\d+")) {
-                    throw new VaultException("Код сервера вида int1, ru5: " + to);
+                    throw new VaultException("Server code like int1, ru5: " + to);
                 }
                 vault.put(name, existing(vault, name).withServer(to));
-                System.out.println("Аккаунт «" + name + "»: сервер по умолчанию " + to
-                        + " (сохранённые сессии других серверов остаются; другой сервер — --account " + name + "@ru5).");
+                System.out.println("Account «" + name + "»: default server " + to
+                        + " (saved sessions of other servers stay; another server — --account " + name + "@ru5).");
             }
             case "set-proxy" -> {
                 String name = arg(positional, 1);
                 Account a = existing(vault, name);
-                System.out.println("Форматы: socks5://логин:пароль@адрес:порт, http://…, адрес:порт:логин:пароль, адрес:порт.");
-                System.out.println("Без socks5:// или http:// тип определится при первом подключении.");
-                String text = checkedProxy(new String(console().readPassword("Прокси (Enter — без прокси): ")));
+                System.out.println("Formats: socks5://login:password@address:port, http://…, address:port:login:password, address:port.");
+                System.out.println("Without socks5:// or http:// the type is found at the first connection.");
+                String text = checkedProxy(new String(console().readPassword("Proxy (Enter — no proxy): ")));
                 Account updated = a.withProxy(text);
                 vault.put(name, updated);
-                System.out.println("Аккаунт «" + name + "»: " + updated.proxySpec().describe()
-                        + ". Проверка — при запуске бота (или orbit proxy-check --account " + name + ").");
+                System.out.println("Account «" + name + "»: " + updated.proxySpec().describe()
+                        + ". Checked when the bot starts (or orbit proxy-check --account " + name + ").");
             }
             case "remove" -> {
                 String name = arg(positional, 1);
                 if (!vault.remove(name)) {
-                    throw new VaultException("Аккаунт «" + name + "» не найден.");
+                    throw new VaultException("Account «" + name + "» not found.");
                 }
             }
             default -> {
-                System.err.println("Неизвестная команда: " + command);
+                System.err.println("Unknown command: " + command);
                 return 2;
             }
         }
         vault.save();
-        System.out.println("Сохранено в " + vault.file());
+        System.out.println("Saved to " + vault.file());
         return 0;
     }
 
@@ -162,21 +162,21 @@ public final class VaultTool {
         try {
             return ProxySpec.parse(text).direct() ? null : text.strip();
         } catch (IllegalArgumentException e) {
-            throw new VaultException("Прокси не подходит: " + e.getMessage() + ".");
+            throw new VaultException("The proxy does not fit: " + e.getMessage() + ".");
         }
     }
 
     private static Account existing(Vault vault, String name) throws VaultException {
         Account a = vault.get(name);
         if (a == null) {
-            throw new VaultException("Аккаунт «" + name + "» не найден.");
+            throw new VaultException("Account «" + name + "» not found.");
         }
         return a;
     }
 
     private static String arg(List<String> positional, int i) throws VaultException {
         if (positional.size() <= i) {
-            throw new VaultException("Не хватает параметра команды " + positional.get(0) + ".");
+            throw new VaultException("Missing a parameter of command " + positional.get(0) + ".");
         }
         return positional.get(i);
     }
@@ -184,7 +184,7 @@ public final class VaultTool {
     private static Console console() throws VaultException {
         Console c = System.console();
         if (c == null) {
-            throw new VaultException("Для ввода нужна консоль: запустите из терминала.");
+            throw new VaultException("Input needs a console: run it from a terminal.");
         }
         return c;
     }

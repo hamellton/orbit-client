@@ -35,7 +35,7 @@ class BehemothBreaksTest {
 
         @Override
         public String status() {
-            return "инвоки";
+            return "invokes";
         }
 
         @Override

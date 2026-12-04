@@ -42,13 +42,13 @@ public final class PilotName {
     /** Why a name cannot be sent at all ({@code null}: it can). */
     public static String invalid(String name) {
         if (name == null || name.isBlank()) {
-            return "имя пустое";
+            return "the name is empty";
         }
         if (!name.equals(name.strip())) {
-            return "пробелы в начале или в конце";
+            return "spaces at the start or end";
         }
         if (name.length() > MAX_LENGTH) {
-            return "длиннее " + MAX_LENGTH + " знаков";
+            return "longer than " + MAX_LENGTH + " characters";
         }
         return null;
     }
@@ -62,10 +62,10 @@ public final class PilotName {
         String page = origin + PAGE;
         HttpSession.Response r = http.get(page, origin + "/indexInternal.es?action=internalStart");
         if (r.status() != 200) {
-            throw new IOException("досье пилота: HTTP " + r.status());
+            throw new IOException("pilot profile: HTTP " + r.status());
         }
         if (!r.body().contains("changeUsername")) {
-            throw new IOException("на странице досье пилота нет смены имени");
+            throw new IOException("the pilot profile page has no name change");
         }
         pause();
         Map<String, String> form = new LinkedHashMap<>();
@@ -74,7 +74,7 @@ public final class PilotName {
         form.put("userName", name);
         HttpSession.Response sent = http.postForm(origin + "/indexInternal.es", form, page);
         if (sent.status() != 200) {
-            throw new IOException("смена имени: HTTP " + sent.status());
+            throw new IOException("name change: HTTP " + sent.status());
         }
         return parse(sent.body());
     }
@@ -84,10 +84,10 @@ public final class PilotName {
         try {
             n = JSON.readTree(body == null ? "" : body.strip());
         } catch (com.fasterxml.jackson.core.JacksonException e) {
-            throw new IOException("смена имени: сайт ответил не JSON");
+            throw new IOException("name change: the site did not reply with JSON");
         }
         if (n == null || !n.has("status")) {
-            throw new IOException("смена имени: в ответе сайта нет status");
+            throw new IOException("name change: no status in the site's answer");
         }
         String message = n.path("message").asText("").replaceAll("<[^>]*>", " ").replaceAll("\\s+", " ").strip();
         return new Result("OK".equalsIgnoreCase(n.path("status").asText()), message);
@@ -103,7 +103,7 @@ public final class PilotName {
             Thread.sleep(ms);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IOException("смена имени прервана", e);
+            throw new IOException("name change interrupted", e);
         }
     }
 

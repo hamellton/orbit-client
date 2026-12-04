@@ -67,7 +67,7 @@ final class QuestBook {
                 Quests.Quest quest = quest(q.quest);
                 boolean fresh = active.put(quest.id(), quest) == null;
                 if (fresh && offersNanos != 0) {
-                    log.info("Квест {} взят: {}", QuestTitles.label(quest.id()), describe(quest));
+                    log.info("Quest {} taken: {}", QuestTitles.label(quest.id()), describe(quest));
                 }
                 markOffer(quest.id(), Quests.RUNNING);
             }
@@ -75,17 +75,17 @@ final class QuestBook {
                     u.state.active, u.state.completed);
             case QuestCompletedCommand c -> {
                 Quests.Quest q = active.remove(c.id);
-                log.info("Квест {} выполнен{}", QuestTitles.label(c.id), q == null ? "" : ": " + rewards(q));
+                log.info("Quest {} completed{}", QuestTitles.label(c.id), q == null ? "" : ": " + rewards(q));
                 markOffer(c.id, Quests.COMPLETED);
             }
             case QuestFailedCommand f -> {
                 active.remove(f.id);
                 failed.add(f.id);
-                log.warn("Квест {} провален", QuestTitles.label(f.id));
+                log.warn("Quest {} failed", QuestTitles.label(f.id));
             }
             case QuestCancelledCommand c -> {
                 active.remove(c.id);
-                log.info("Квест {} отменён", QuestTitles.label(c.id));
+                log.info("Quest {} cancelled", QuestTitles.label(c.id));
             }
             case QuestPrivilegeCommand pr -> privileged = pr.questId;
             case QuestListCommand l -> {
@@ -278,10 +278,10 @@ final class QuestBook {
                 Quests.Condition now = find(changed, conditionId);
                 if (was != null && now != null && now.target() > 0 && !QuestTexts.isTime(now)
                         && (long) was.current() != (long) now.current() && worthTelling(was, now)) {
-                    log.info("Квест {}: {}", QuestTitles.label(q.id()), describe(now));
+                    log.info("Quest {}: {}", QuestTitles.label(q.id()), describe(now));
                 }
                 if (was != null && now != null && !was.completed() && now.completed() && !now.bound()) {
-                    log.info("Квест {}: условие выполнено — {}", QuestTitles.label(q.id()), describe(now));
+                    log.info("Quest {}: condition met — {}", QuestTitles.label(q.id()), describe(now));
                 }
                 return;
             }

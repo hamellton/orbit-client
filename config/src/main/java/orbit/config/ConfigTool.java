@@ -46,7 +46,7 @@ public final class ConfigTool {
                 default -> usage();
             }
         } catch (IllegalArgumentException | IOException e) {
-            System.err.println("Ошибка: " + e.getMessage());
+            System.err.println("Error: " + e.getMessage());
             System.exit(1);
         }
     }
@@ -54,7 +54,7 @@ public final class ConfigTool {
     private static void list(ConfigStore store) throws IOException {
         List<String> names = store.list();
         if (names.isEmpty()) {
-            System.out.println("Конфигов нет (" + store.dir() + ")");
+            System.out.println("No configs (" + store.dir() + ")");
         }
         MapCatalog maps = MapCatalog.bundled();
         for (String n : names) {
@@ -67,7 +67,7 @@ public final class ConfigTool {
         List<ConfigCheck.Problem> problems = ConfigCheck.check(c, MapCatalog.bundled());
         problems.forEach(p -> System.out.println("  " + p));
         if (problems.isEmpty()) {
-            System.out.println("  замечаний нет");
+            System.out.println("  no remarks");
         }
         return !ConfigCheck.hasErrors(problems);
     }
@@ -84,7 +84,7 @@ public final class ConfigTool {
         for (Path f : files) {
             String name = prefix + DarkBotImport.nameOf(f);
             if (store.exists(name) && !overwrite) {
-                System.out.println(name + ": уже есть, пропущен (--overwrite чтобы заменить)");
+                System.out.println(name + ": already exists, skipped (--overwrite to replace)");
                 continue;
             }
             DarkBotImport.Result r = DarkBotImport.read(f);
@@ -97,7 +97,7 @@ public final class ConfigTool {
 
     private static void assign(ConfigStore store, String account, String config) throws IOException {
         if (!store.exists(config)) {
-            throw new IOException("Конфиг «" + config + "» не найден");
+            throw new IOException("Config «" + config + "» not found");
         }
         AccountSettings s = AccountSettings.load(AccountSettings.DEFAULT_FILE);
         AccountSettings.Entry e = s.account(account);
@@ -110,32 +110,32 @@ public final class ConfigTool {
         LocalDateTime now = LocalDateTime.now();
         s.accounts().forEach((name, e) -> {
             Schedule.Decision d = e.decide(now, name.hashCode());
-            String state = d.online() ? "сейчас: " + d.config() : "сейчас: перерыв";
+            String state = d.online() ? "now: " + d.config() : "now: break";
             if (d.until() != null) {
-                state += " до " + d.until().withNano(0);
+                state += " until " + d.until().withNano(0);
             }
-            System.out.printf("%-20s конфиг %-20s расписание %-5s %s%n", name, e.config(),
-                    e.schedule().enabled() ? "вкл" : "выкл", state);
+            System.out.printf("%-20s config %-20s schedule %-5s %s%n", name, e.config(),
+                    e.schedule().enabled() ? "on" : "off", state);
         });
     }
 
     private static String arg(String[] args, int i) {
         if (i >= args.length) {
-            throw new IllegalArgumentException("не хватает аргументов");
+            throw new IllegalArgumentException("not enough arguments");
         }
         return args[i];
     }
 
     private static void usage() {
         System.out.println("""
-                configs list                         — конфиги в local/configs
-                configs show <имя>                   — конфиг целиком (JSON)
-                configs check <имя>                  — проверка перед запуском
-                configs import-darkbot <папка|файл> [--overwrite] [--prefix П]
-                                                     — импорт профилей the reference bot (credentials.json не читается)
-                configs copy|rename <из> <в>
-                configs delete <имя>
-                configs assign <аккаунт> <конфиг>    — конфиг аккаунта (local/accounts.json)
-                configs accounts                     — аккаунты, их конфиги и расписание""");
+                configs list                         — configs in local/configs
+                configs show <name>                  — the whole config (JSON)
+                configs check <name>                 — checks before a start
+                configs import-darkbot <folder|file> [--overwrite] [--prefix P]
+                                                     — import the reference bot profiles (credentials.json is not read)
+                configs copy|rename <from> <to>
+                configs delete <name>
+                configs assign <account> <config>    — an account's config (local/accounts.json)
+                configs accounts                     — accounts, their configs and schedule""");
     }
 }

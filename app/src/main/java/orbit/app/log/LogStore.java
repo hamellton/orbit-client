@@ -197,7 +197,7 @@ public final class LogStore {
         }
     }
 
-    static final String LOOT = "Добыча:";
+    static final String LOOT = "Loot:";
     /** All rows, oldest first. */
     public List<LogEntry> rows() {
         synchronized (rows) {

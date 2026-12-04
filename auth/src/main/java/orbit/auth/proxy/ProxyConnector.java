@@ -86,10 +86,10 @@ public final class ProxyConnector {
             }
         } catch (SocketTimeoutException e) {
             throw new ProxyException(ProxyException.Kind.TARGET,
-                    "прокси не ответил за " + timeoutMs / 1000 + " с", e);
+                    "the proxy did not answer in " + timeoutMs / 1000 + " s", e);
         } catch (EOFException e) {
             throw new ProxyException(ProxyException.Kind.PROTOCOL,
-                    "прокси оборвал соединение", e);
+                    "the proxy dropped the connection", e);
         } finally {
             if (!s.isClosed()) {
                 s.setSoTimeout(before);
@@ -102,7 +102,7 @@ public final class ProxyConnector {
             s.connect(new InetSocketAddress(p.host(), p.port()), timeoutMs);
         } catch (IOException e) {
             throw new ProxyException(ProxyException.Kind.UNREACHABLE,
-                    "прокси недоступен: " + reason(e), e);
+                    "proxy unreachable: " + reason(e), e);
         }
     }
 
@@ -125,7 +125,7 @@ public final class ProxyConnector {
         }
         ProxySpec resolved = p.withType(found);
         spec = resolved;
-        log.info("Прокси {}: тип определён — {}", p.address(), found == ProxySpec.Type.SOCKS5 ? "SOCKS5" : "HTTP");
+        log.info("Proxy {}: type determined — {}", p.address(), found == ProxySpec.Type.SOCKS5 ? "SOCKS5" : "HTTP");
         return resolved;
     }
 
@@ -142,24 +142,24 @@ public final class ProxyConnector {
             version = readByte(in);
             method = readByte(in);
         } catch (SocketTimeoutException | EOFException e) {
-            throw new ProxyException(ProxyException.Kind.PROTOCOL, "прокси не SOCKS5 — укажите http://", e);
+            throw new ProxyException(ProxyException.Kind.PROTOCOL, "the proxy is not SOCKS5 — use http://", e);
         }
         if (version != 5) {
-            throw new ProxyException(ProxyException.Kind.PROTOCOL, "это не SOCKS5-прокси" + (version == 'H' ? " — укажите http://" : ""));
+            throw new ProxyException(ProxyException.Kind.PROTOCOL, "this is not a SOCKS5 proxy" + (version == 'H' ? " — use http://" : ""));
         }
         if (method == 0xFF) {
             throw new ProxyException(ProxyException.Kind.AUTH, p.hasCredentials()
-                    ? "прокси не принимает логин и пароль"
-                    : "прокси требует логин и пароль");
+                    ? "the proxy does not accept a login and password"
+                    : "the proxy requires a login and password");
         }
         if (method == 2) {
             if (!p.hasCredentials()) {
-                throw new ProxyException(ProxyException.Kind.AUTH, "прокси требует логин и пароль");
+                throw new ProxyException(ProxyException.Kind.AUTH, "the proxy requires a login and password");
             }
             byte[] user = p.user().getBytes(StandardCharsets.UTF_8);
             byte[] pass = (p.password() == null ? "" : p.password()).getBytes(StandardCharsets.UTF_8);
             if (user.length > 255 || pass.length > 255) {
-                throw new ProxyException(ProxyException.Kind.AUTH, "логин или пароль прокси длиннее 255 байт");
+                throw new ProxyException(ProxyException.Kind.AUTH, "proxy login or password longer than 255 bytes");
             }
             ByteArrayOutputStream auth = new ByteArrayOutputStream();
             auth.write(1);
@@ -171,11 +171,11 @@ public final class ProxyConnector {
             out.flush();
             readByte(in);
             if (readByte(in) != 0) {
-                throw new ProxyException(ProxyException.Kind.AUTH, "прокси отклонил логин или пароль");
+                throw new ProxyException(ProxyException.Kind.AUTH, "the proxy rejected the login or password");
             }
         } else if (method != 0) {
             throw new ProxyException(ProxyException.Kind.PROTOCOL,
-                    "прокси: неизвестный способ входа " + method);
+                    "proxy: unknown auth method " + method);
         }
 
         ByteArrayOutputStream req = new ByteArrayOutputStream();
@@ -187,7 +187,7 @@ public final class ProxyConnector {
         } else {
             byte[] name = host.getBytes(StandardCharsets.US_ASCII);
             if (name.length > 255) {
-                throw new ProxyException(ProxyException.Kind.TARGET, "имя хоста длиннее 255 байт: " + host);
+                throw new ProxyException(ProxyException.Kind.TARGET, "host name longer than 255 bytes: " + host);
             }
             req.write(3);
             req.write(name.length);
@@ -207,26 +207,26 @@ public final class ProxyConnector {
             case 4 -> 16;
             case 3 -> readByte(in);
             default -> throw new ProxyException(ProxyException.Kind.PROTOCOL,
-                    "прокси: неизвестный тип адреса " + atyp);
+                    "proxy: unknown address type " + atyp);
         };
         in.readNBytes(skip + 2);
         if (rep != 0) {
             throw new ProxyException(ProxyException.Kind.TARGET,
-                    "прокси не подключился к " + host + ":" + port + ": " + socksReply(rep));
+                    "the proxy did not connect to " + host + ":" + port + ": " + socksReply(rep));
         }
     }
 
     static String socksReply(int rep) {
         return switch (rep) {
-            case 1 -> "внутренняя ошибка прокси";
-            case 2 -> "запрещено правилами прокси";
-            case 3 -> "сеть недоступна";
-            case 4 -> "хост недоступен";
-            case 5 -> "соединение отклонено";
-            case 6 -> "истекло время (TTL)";
-            case 7 -> "команда не поддерживается";
-            case 8 -> "тип адреса не поддерживается";
-            default -> "код " + rep;
+            case 1 -> "proxy internal error";
+            case 2 -> "forbidden by the proxy rules";
+            case 3 -> "network unreachable";
+            case 4 -> "host unreachable";
+            case 5 -> "connection refused";
+            case 6 -> "time expired (TTL)";
+            case 7 -> "command not supported";
+            case 8 -> "address type not supported";
+            default -> "code " + rep;
         };
     }
 
@@ -263,19 +263,19 @@ public final class ProxyConnector {
         try {
             head = readHead(s.getInputStream());
         } catch (EOFException e) {
-            throw new ProxyException(ProxyException.Kind.PROTOCOL, "прокси не HTTP — укажите socks5://", e);
+            throw new ProxyException(ProxyException.Kind.PROTOCOL, "the proxy is not HTTP — use socks5://", e);
         }
         String status = head.lines().findFirst().orElse("");
         String[] parts = status.split(" ", 3);
         if (parts.length < 2 || !parts[0].startsWith("HTTP/")) {
-            throw new ProxyException(ProxyException.Kind.PROTOCOL, "это не HTTP-прокси"
-                    + (status.isEmpty() || status.charAt(0) == 5 ? " — укажите socks5://" : ""));
+            throw new ProxyException(ProxyException.Kind.PROTOCOL, "this is not an HTTP proxy"
+                    + (status.isEmpty() || status.charAt(0) == 5 ? " — use socks5://" : ""));
         }
         int code;
         try {
             code = Integer.parseInt(parts[1]);
         } catch (NumberFormatException e) {
-            throw new ProxyException(ProxyException.Kind.PROTOCOL, "прокси ответил непонятно: " + status);
+            throw new ProxyException(ProxyException.Kind.PROTOCOL, "unclear proxy answer: " + status);
         }
         if (code / 100 == 2) {
             return;
@@ -283,12 +283,12 @@ public final class ProxyConnector {
         String phrase = parts.length > 2 ? " (" + code + " " + parts[2] + ")" : " (" + code + ")";
         throw switch (code) {
             case 407 -> new ProxyException(ProxyException.Kind.AUTH, p.hasCredentials()
-                    ? "прокси отклонил логин или пароль"
-                    : "прокси требует логин и пароль");
+                    ? "the proxy rejected the login or password"
+                    : "the proxy requires a login and password");
             case 403, 405 -> new ProxyException(ProxyException.Kind.TARGET,
-                    "прокси запретил соединение с " + target + phrase);
+                    "the proxy refused the connection to " + target + phrase);
             default -> new ProxyException(ProxyException.Kind.TARGET,
-                    "прокси не подключился к " + target + phrase);
+                    "the proxy did not connect to " + target + phrase);
         };
     }
 
@@ -306,7 +306,7 @@ public final class ProxyConnector {
             }
             head.write(b);
             if (head.size() > MAX_HEAD) {
-                throw new IOException("слишком длинный ответ прокси");
+                throw new IOException("proxy answer too long");
             }
             matched = (b == '\r' && (matched == 0 || matched == 2)) || (b == '\n' && (matched == 1 || matched == 3))
                     ? matched + 1 : b == '\r' ? 1 : 0;
@@ -325,13 +325,13 @@ public final class ProxyConnector {
     static String reason(IOException e) {
         String m = e.getMessage();
         if (e instanceof SocketTimeoutException) {
-            return "нет ответа";
+            return "no answer";
         }
         if (e instanceof java.net.UnknownHostException) {
-            return "адрес не найден (" + m + ")";
+            return "address not found (" + m + ")";
         }
         if (e instanceof java.net.ConnectException) {
-            return "соединение отклонено";
+            return "connection refused";
         }
         return m == null ? e.getClass().getSimpleName() : m;
     }

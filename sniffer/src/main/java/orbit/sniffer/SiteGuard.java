@@ -50,7 +50,7 @@ public final class SiteGuard {
         } catch (IOException e) {
             throw e;
         } catch (Exception e) {
-            throw new IOException("сертификат для окна сайта не готов: " + e.getMessage(), e);
+            throw new IOException("the certificate for the site window is not ready: " + e.getMessage(), e);
         }
     }
 
@@ -63,7 +63,7 @@ public final class SiteGuard {
                 "PKCS12", "-storepass", new String(STORE_PASSWORD), "-keypass", new String(STORE_PASSWORD))
                 .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
         if (p.waitFor() != 0 || !Files.exists(keystore)) {
-            throw new IOException("keytool не создал сертификат");
+            throw new IOException("keytool did not create the certificate");
         }
     }
 
@@ -87,7 +87,7 @@ public final class SiteGuard {
         }
         String text = new String(head, StandardCharsets.ISO_8859_1);
         if (blocked(text)) {
-            LOG.info("Окно сайта: «Выйти» не пропущено — сессия бота остаётся");
+            LOG.info("Site window: «Log out» blocked — the bot's session stays");
             toClient.write(("HTTP/1.1 302 Found\r\nLocation: /indexInternal.es?action=internalStart\r\nContent-Length: 0\r\n"
                     + "Connection: close\r\n\r\n").getBytes(StandardCharsets.ISO_8859_1));
             toClient.flush();
@@ -128,7 +128,7 @@ public final class SiteGuard {
                 return b.toByteArray();
             }
             if (b.size() > 64 * 1024) {
-                throw new IOException("слишком длинный заголовок запроса");
+                throw new IOException("request header too long");
             }
         }
         return null;

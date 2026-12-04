@@ -51,7 +51,7 @@ class SwitchHangarTest {
                 }
             };
             String host = "http://127.0.0.1:" + server.getAddress().getPort();
-            boolean ok = OrbitMain.switchHangar(auth, source, host, 7, BotConfig.empty(), new WorldFeed("тест", "t"));
+            boolean ok = OrbitMain.switchHangar(auth, source, host, 7, BotConfig.empty(), new WorldFeed("test", "t"));
             assertTrue(ok);
             assertEquals(1, logins.get());
             assertEquals(2, lists.get());
@@ -84,7 +84,7 @@ class SwitchHangarTest {
         try {
             AuthClient auth = new AuthClient(new HttpSession("", java.net.Proxy.NO_PROXY), AuthClient.Endpoints.production());
             String host = "http://127.0.0.1:" + server.getAddress().getPort();
-            boolean ok = OrbitMain.switchHangar(auth, null, host, 7, BotConfig.empty(), new WorldFeed("тест", "t"),
+            boolean ok = OrbitMain.switchHangar(auth, null, host, 7, BotConfig.empty(), new WorldFeed("test", "t"),
                     () -> false, 10, 10);
             assertTrue(ok, "the third ask passes");
             assertEquals(3, switches.get());
@@ -114,7 +114,7 @@ class SwitchHangarTest {
             String host = "http://127.0.0.1:" + server.getAddress().getPort();
             long until = System.currentTimeMillis() + 2_000;
             long t0 = System.currentTimeMillis();
-            boolean ok = OrbitMain.switchHangar(auth, null, host, 7, BotConfig.empty(), new WorldFeed("тест", "t"),
+            boolean ok = OrbitMain.switchHangar(auth, null, host, 7, BotConfig.empty(), new WorldFeed("test", "t"),
                     () -> System.currentTimeMillis() > until, 10, 10);
             assertTrue(!ok && System.currentTimeMillis() - t0 < 10_000, "the stop ends the 600 s wait");
         } finally {

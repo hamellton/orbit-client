@@ -182,7 +182,7 @@ class ServiceVisitTest {
             public void transport(Map<String, Long> amounts, boolean fast) throws java.io.IOException {
                 sent.add(Map.copyOf(amounts));
                 if (sent.size() == 1) {
-                    throw new java.io.IOException("Skylab: после отправки транспорт не в пути — сайт не принял (" + amounts + ")");
+                    throw new java.io.IOException("Skylab: after sending the transport is not on the way — the site did not accept it (" + amounts + ")");
                 }
             }
         });
@@ -232,7 +232,7 @@ class ServiceVisitTest {
             public void transport(Map<String, Long> amounts, boolean fast) throws java.io.IOException {
                 kinds.add(fast);
                 if (kinds.size() <= 2) {
-                    throw new java.io.IOException("Skylab: после отправки транспорт не в пути — сайт не принял (" + amounts + ")");
+                    throw new java.io.IOException("Skylab: after sending the transport is not on the way — the site did not accept it (" + amounts + ")");
                 }
             }
         });
@@ -266,7 +266,7 @@ class ServiceVisitTest {
             @Override
             public void transport(Map<String, Long> amounts, boolean fast) throws java.io.IOException {
                 sends.incrementAndGet();
-                throw new java.io.IOException("Skylab: после отправки транспорт не в пути — сайт не принял (" + amounts + ")");
+                throw new java.io.IOException("Skylab: after sending the transport is not on the way — the site did not accept it (" + amounts + ")");
             }
         });
         assertEquals(CITADEL, v.tick(WORK, true).switchTo());

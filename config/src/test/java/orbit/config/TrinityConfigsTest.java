@@ -17,11 +17,11 @@ class TrinityConfigsTest {
     void onlyTheGateModuleWithTrinityAloneFits(@TempDir Path dir) throws IOException {
         ConfigStore store = new ConfigStore(dir, true);
         assertNull(TrinityConfigs.problem(store.load(AccountSettings.Trinity.DEFAULT_CONFIG)), "the program's own one");
-        assertTrue(TrinityConfigs.problem(store.load("Galaxy Gates Zeta")).contains("не только"));
-        assertEquals("модуль не «Врата»", TrinityConfigs.problem(store.load("Cubikon")));
+        assertTrue(TrinityConfigs.problem(store.load("Galaxy Gates Zeta")).contains("more than"));
+        assertEquals("module is not «Gates»", TrinityConfigs.problem(store.load("Cubikon")));
         Files.writeString(dir.resolve("off.json"),
                 "{\"module\": \"GALAXY_GATE\", \"modules\": {\"gate\": {\"gates\": [{\"gate\": \"trinity\", \"on\": false}]}}}");
-        assertEquals("в списке врат нет Trinity Trials", TrinityConfigs.problem(store.load("off")));
+        assertEquals("no Trinity Trials in the gate list", TrinityConfigs.problem(store.load("off")));
         Files.writeString(dir.resolve("mine.json"),
                 "{\"module\": \"GALAXY_GATE\", \"modules\": {\"gate\": {\"gates\": [\"trinity\", {\"gate\": \"alpha\", \"on\": false}]}}}");
         assertNull(TrinityConfigs.problem(store.load("mine")), "a switched-off gate beside it is no harm");

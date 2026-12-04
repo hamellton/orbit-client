@@ -366,10 +366,10 @@ public final class MimesisModule implements BotModule {
         boolean first = emaaWas == null;
         emaaWas = emaa;
         if (emaa) {
-            log.info("Мимесис: EMAA-20 есть ({}) — бью им {}", orbit.world.Num.group(stock.counter()),
-                    "all".equalsIgnoreCase(em.path("mode").asText("heavy")) ? "всех Мимесисов" : "тяжёлых Мимесисов");
+            log.info("Mimesis: EMAA-20 available ({}) — hitting with it {}", orbit.world.Num.group(stock.counter()),
+                    "all".equalsIgnoreCase(em.path("mode").asText("heavy")) ? "all Mimesis" : "heavy Mimesis");
         } else if (!first || stock != null) {
-            log.info("Мимесис: EMAA-20 {} — бью патронами конфига", stock == null ? "нет" : "меньше "
+            log.info("Mimesis: EMAA-20 {} — hitting with config ammo", stock == null ? "no" : "less than "
                     + em.path("min").asInt(1_000) + " (" + (long) stock.counter() + ")");
         }
     }
@@ -569,10 +569,10 @@ public final class MimesisModule implements BotModule {
             return null;
         }
         restWakeMs = System.currentTimeMillis() + (long) (away * 1000);
-        log.info("Мимесис: до следующего фрейтера {} мин — выхожу из игры, вернусь за {} с до него",
+        log.info("Mimesis: until the next freighter {} min — logging out, will be back in {} s to it",
                 Math.round(away / 60), startTravel() + 120);
         long wake = restWakeMs;
-        return new Rest("Мимесис: жду следующего фрейтера", () -> System.currentTimeMillis() >= wake,
+        return new Rest("Mimesis: waiting for the next freighter", () -> System.currentTimeMillis() >= wake,
                 (long) (away * 1000) + 60_000);
     }
 
@@ -627,7 +627,7 @@ public final class MimesisModule implements BotModule {
         WorldSnapshot w = ctx.world().get();
         WorldSnapshot.Hero h = w.hero();
         if (w.jumpingTo() != 0) {
-            status = "Прыжок";
+            status = "Jump";
             return;
         }
         if (!busy()) {
@@ -650,22 +650,22 @@ public final class MimesisModule implements BotModule {
         String keys = keysText(w);
         if ("farm".equals(b)) {
             farm.tick();
-            status = "Мимесис: фарм ключей" + keys + nextText(w) + " · " + farm.status();
+            status = "Mimesis: farming keys" + keys + nextText(w) + " · " + farm.status();
             return;
         }
         ctx.nav().tick();
-        status = "Мимесис: жду фрейтера" + keys + nextText(w);
-        tellOnce("Мимесис: жду фрейтера" + keys + ("logout".equals(b) ? " (выход из игры, когда до него далеко)" : ""));
+        status = "Mimesis: waiting for the freighter" + keys + nextText(w);
+        tellOnce("Mimesis: waiting for the freighter" + keys + ("logout".equals(b) ? " (log out of the game when it is far)" : ""));
     }
 
     private String keysText(WorldSnapshot w) {
         int k = w.gates().escort().keys();
-        return k >= 0 ? " (ключей " + k + ")" : "";
+        return k >= 0 ? " (keys " + k + ")" : "";
     }
 
     private String nextText(WorldSnapshot w) {
         double s = toSpawn(w);
-        return s > 0 ? ", фрейтер через " + (long) (s / 60) + " мин" : "";
+        return s > 0 ? ", freighter in " + (long) (s / 60) + " min" : "";
     }
 
     // ---- the entry ----
@@ -675,7 +675,7 @@ public final class MimesisModule implements BotModule {
         WorldSnapshot.Hero h = w.hero();
         long now = ctx.now();
         if (h.mapId() != homeMap(h)) {
-            status = "Мимесис: лечу на " + ctx.maps().info(homeMap(h)).name() + " ко входу";
+            status = "Mimesis: flying to " + ctx.maps().info(homeMap(h)).name() + " to the entrance";
             tellOnce(status);
             ctx.nav().tick();
             return;
@@ -695,14 +695,14 @@ public final class MimesisModule implements BotModule {
             if (now >= pressAt) {
                 if (++tries > ENTRY_TRIES) {
                     windowDone = true;
-                    log.warn("Мимесис: в портал эскорта не пускает ({} попыток) — жду следующего фрейтера", ENTRY_TRIES);
+                    log.warn("Mimesis: escort portal does not let in ({} attempts) — waiting for the next freighter", ENTRY_TRIES);
                     return;
                 }
                 keysAtStart = w.gates().escort().keys();
                 ctx.actions().jump();
                 pressedAt = now;
                 pressAt = 0;
-                log.info("Мимесис: прыгаю в портал эскорта (ключей {})", keysAtStart);
+                log.info("Mimesis: jumping into the escort portal (keys {})", keysAtStart);
             }
         }
         ctx.ship().want(ctx.config().get().general().travel());
@@ -712,9 +712,9 @@ public final class MimesisModule implements BotModule {
             ctx.nav().moveTo(px, py, true);
         }
         ctx.nav().tick();
-        status = open ? "Мимесис: вход открыт — в портал" + keysText(w)
-                : "Мимесис: жду у портала, фрейтер через " + (long) toSpawn(w) + " с" + keysText(w);
-        tellOnce(open ? "Мимесис: вход открыт — лечу в портал" : "Мимесис: у входа на x-1 — жду фрейтера");
+        status = open ? "Mimesis: entrance open — into the portal" + keysText(w)
+                : "Mimesis: waiting at the portal, freighter in " + (long) toSpawn(w) + " s" + keysText(w);
+        tellOnce(open ? "Mimesis: entry open — flying into the portal" : "Mimesis: at the entrance on x-1 — waiting for the freighter");
     }
 
     // ---- the run ----
@@ -727,14 +727,14 @@ public final class MimesisModule implements BotModule {
         tries = 0;
         wasFar = false;
         freighterAt = null;
-        log.info("Мимесис: рейс {} начат — {} (ключей {})", runs, ctx.maps().info(w.hero().mapId()).name(),
+        log.info("Mimesis: run {} started — {} (keys {})", runs, ctx.maps().info(w.hero().mapId()).name(),
                 w.gates().escort().keys());
     }
 
     private void runOver(WorldSnapshot w) {
         inRun = false;
         WorldSnapshot.Escort e = w.gates().escort();
-        log.info("Мимесис: рейс {} окончен за {} мин — очки за рейс {}, всего {}", runs,
+        log.info("Mimesis: run {} finished in {} min — points per run {}, total {}", runs,
                 (ctx.now() - runSince) / 60_000_000_000L, e.runScore(), e.totalScore());
         attacker.clear();
         boxes.clear();
@@ -778,7 +778,7 @@ public final class MimesisModule implements BotModule {
             return;
         }
         if (box && !on(after, "ignoreBoxes", false) && boxes.tickAnywhere()) {
-            status = "Мимесис: подбираю " + boxes.currentName();
+            status = "Mimesis: collecting " + boxes.currentName();
             return;
         }
         if (freighterAt != null && fr == null && !portals) {
@@ -789,11 +789,11 @@ public final class MimesisModule implements BotModule {
                 ctx.nav().moveTo(freighterAt[0], freighterAt[1], false);
             }
             ctx.nav().tick();
-            status = "Мимесис: ищу фрейтер";
+            status = "Mimesis: looking for the freighter";
             return;
         }
         ctx.nav().tick();
-        status = portals ? "Мимесис: рейс окончен, жду" : "Мимесис: жду фрейтер";
+        status = portals ? "Mimesis: run over, waiting" : "Mimesis: waiting for the freighter";
     }
 
     /** the reference plugin's shouldLeave: the hull below {@code after.stayHp}, or no NPC (or ignored) and no box (or ignored). */
@@ -827,7 +827,7 @@ public final class MimesisModule implements BotModule {
                 ctx.actions().jump();
                 pressedAt = now;
                 pressAt = 0;
-                tellOnce("Мимесис: фрейтер довезён — выхожу порталом");
+                tellOnce("Mimesis: freighter delivered — leaving through the portal");
             }
         }
         ctx.ship().want(ctx.config().get().general().travel());
@@ -835,7 +835,7 @@ public final class MimesisModule implements BotModule {
             ctx.nav().moveTo(p.x(), p.y(), true);
         }
         ctx.nav().tick();
-        status = "Мимесис: выхожу порталом";
+        status = "Mimesis: leaving through the portal";
     }
 
     /**
@@ -874,7 +874,7 @@ public final class MimesisModule implements BotModule {
             ctx.ship().want(c.general().roam());
             ctx.nav().tick();
             guarding = true;
-            status = wasFar ? "Мимесис: назад к фрейтеру" : "Мимесис: охраняю фрейтер" + score(w);
+            status = wasFar ? "Mimesis: back to the freighter" : "Mimesis: guarding the freighter" + score(w);
             return;
         }
         guarding = false;
@@ -884,11 +884,11 @@ public final class MimesisModule implements BotModule {
             return;
         }
         if (boxes.tick(fr.x(), fr.y(), BOX_RANGE)) {
-            status = "Мимесис: подбираю " + boxes.currentName() + score(w);
+            status = "Mimesis: collecting " + boxes.currentName() + score(w);
             return;
         }
         ctx.nav().tick();
-        status = "Мимесис: охраняю фрейтер" + score(w);
+        status = "Mimesis: guarding the freighter" + score(w);
     }
 
     /** A point of the orbit: the freighter → ship angle ± 0.05 (with no enemies anywhere round), 350–900 off it. */
@@ -910,18 +910,18 @@ public final class MimesisModule implements BotModule {
         if (boxes.busy() || boxes.available(h.x(), h.y(), radius)) {
             if (boxes.tickNearInFight(h.x(), h.y(), radius)) {
                 attacker.tick(false);
-                status = "Мимесис: бой, подбираю " + boxes.currentName() + score(w);
+                status = "Mimesis: fight, collecting " + boxes.currentName() + score(w);
                 return;
             }
         }
         attacker.tick(true);
         abilities(w);
-        status = "Мимесис: бой — " + t.name() + score(w);
+        status = "Mimesis: fight — " + t.name() + score(w);
     }
 
     private static String score(WorldSnapshot w) {
         WorldSnapshot.Escort e = w.gates().escort();
-        return e.scoreNanos() != 0 ? " · очки " + e.runScore() : "";
+        return e.scoreNanos() != 0 ? " · points " + e.runScore() : "";
     }
 
     /**
@@ -988,7 +988,7 @@ public final class MimesisModule implements BotModule {
             attacker.target(t);
             attacker.repairCircle(ctx.config().get().safety().repairMode());
             attacker.tick(true);
-            status = "Мимесис: ремонт — кружу вокруг " + t.name() + " на 2000";
+            status = "Mimesis: repairing — circling around " + t.name() + " at 2000";
         } else if (fr != null) {
             WorldSnapshot.Hero h = w.hero();
             if (ctx.nav().idle() || Math.hypot(ctx.nav().destination().x() - fr.x(), ctx.nav().destination().y() - fr.y())
@@ -996,10 +996,10 @@ public final class MimesisModule implements BotModule {
                 orbit(fr, h, true);
             }
             ctx.nav().tick();
-            status = "Мимесис: ремонт у фрейтера";
+            status = "Mimesis: repair at the freighter";
         } else {
             ctx.nav().stop();
-            status = "Мимесис: ремонт на месте";
+            status = "Mimesis: repair on the spot";
         }
         return true;
     }
@@ -1031,11 +1031,11 @@ public final class MimesisModule implements BotModule {
             return;
         }
         JsonNode leech = s.path("leech");
-        if (on(leech, "on", true) && hp < pct(leech, "below", 30) && use(w, List.of(LEECH), now, "энергетическая пиявка")) {
+        if (on(leech, "on", true) && hp < pct(leech, "below", 30) && use(w, List.of(LEECH), now, "energy leech")) {
             return;
         }
         JsonNode solace = s.path("solace");
-        if (on(solace, "on", true) && hp < pct(solace, "below", 60) && use(w, SOLACE, now, "лечение Solace")) {
+        if (on(solace, "on", true) && hp < pct(solace, "below", 60) && use(w, SOLACE, now, "Solace heal")) {
             return;
         }
         JsonNode ab = s.path("ability");
@@ -1043,7 +1043,7 @@ public final class MimesisModule implements BotModule {
             long crowd = w.ships().values().stream().filter(x -> x.npc() && !freighter(x)
                     && Math.hypot(x.x() - h.x(), x.y() - h.y()) <= CROWD_NEAR).count();
             if (crowd >= Math.max(1, ab.path("minNpc").asInt(5))) {
-                use(w, CROWD_ABILITIES, now, "способность корабля, NPC рядом " + crowd);
+                use(w, CROWD_ABILITIES, now, "ship ability, NPCs nearby " + crowd);
             }
         }
     }
@@ -1056,7 +1056,7 @@ public final class MimesisModule implements BotModule {
                     || i.remainingMs(now) != 0 || i.maxCounter() > 0 && i.counter() <= 0) {
                 continue;
             }
-            log.info("Мимесис: {} — {}", what, orbit.config.ItemCatalog.friendly(id));
+            log.info("Mimesis: {} — {}", what, orbit.config.ItemCatalog.friendly(id));
             ctx.actions().useItem(id);
             askedItem.put(id, now);
             return true;

@@ -39,10 +39,10 @@ public final class AbilityUse {
     static synchronized String limited(int pilot, String item, BotConfig.Spend s, long nowMs) {
         ArrayDeque<Long> u = uses(pilot, item, nowMs);
         if (s.perDay() > 0 && u.size() >= s.perDay()) {
-            return "за сутки уже " + u.size() + " (лимит " + s.perDay() + ")";
+            return "today already " + u.size() + " (limit " + s.perDay() + ")";
         }
         if (s.perHour() > 0 && u.stream().filter(t -> nowMs - t < HOUR_MS).count() >= s.perHour()) {
-            return "за час уже " + s.perHour() + " (лимит)";
+            return "this hour already " + s.perHour() + " (limit)";
         }
         return null;
     }

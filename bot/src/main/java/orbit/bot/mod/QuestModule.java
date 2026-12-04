@@ -117,7 +117,7 @@ public final class QuestModule implements BotModule {
     private int activeSeen = -1;
     private Work work;
     private KillModule worker;
-    private String status = "Квесты";
+    private String status = "Quests";
     private String told = "";
     /** Map → conditions whose NPCs were not found there this session. */
     private final Map<Integer, Set<Integer>> notThere = new java.util.HashMap<>();
@@ -300,7 +300,7 @@ public final class QuestModule implements BotModule {
         if (due && next != null && next.map() == w.hero().mapId()
                 && orbit.bot.run.SafePlaces.hardToLeave(w, ctx.maps())) {
             if (!giverLaterTold) {
-                log.info("Квесты: к квестодателю позже — с {} обратно только кругом, сначала доделаю квесты здесь",
+                log.info("Quests: to the quest giver later — from {} back only the long way round, finishing quests here first",
                         ctx.maps().info(w.hero().mapId()).name());
                 giverLaterTold = true;
             }
@@ -310,8 +310,8 @@ public final class QuestModule implements BotModule {
         }
         if (due && !busy()) {
             visitedOnce = true;
-            startVisit(finishedOne ? "квест сдан — за следующим" : next == null ? "нет квестов, которые бот умеет"
-                    : "пора посмотреть новые квесты");
+            startVisit(finishedOne ? "quest handed in — on to the next" : next == null ? "no quests the bot can do"
+                    : "time to check new quests");
             return;
         }
         if (next == null && farm != null) {
@@ -321,39 +321,39 @@ public final class QuestModule implements BotModule {
                 }
                 worker = null;
                 work = farm;
-                log.info("Квесты: делать нечего — бью {} на {}, к квестодателю через {} мин", farm.names(),
+                log.info("Quests: nothing to do — killing {} on {}, to quest giver via {} min", farm.names(),
                         ctx.maps().info(farm.map()).name(), revisit / 4 / 60_000_000_000L);
             }
             if (w.hero().mapId() != farm.map()) {
-                status = "Квесты: делать нечего — лечу на " + ctx.maps().info(farm.map()).name();
+                status = "Quests: nothing to do — flying to " + ctx.maps().info(farm.map()).name();
                 return; // the runner flies to workingMap
             }
             if (worker == null) {
                 worker = new KillModule(questContext(farm), true, true);
             }
             worker.tick();
-            status = "Квесты: делать нечего — бью на " + ctx.maps().info(farm.map()).name()
+            status = "Quests: nothing to do — fighting on " + ctx.maps().info(farm.map()).name()
                     + (worker.status().isEmpty() ? "" : " · " + worker.status());
             return;
         }
         if (next == null) {
             work = null;
             worker = null;
-            status = "Квесты: нечего делать — жду";
+            status = "Quests: nothing to do — waiting";
             long asideLeft = asideLeftNs(q);
             if (asideLeft > 0) {
-                status = "Квесты: остались только отложенные — снова возьму их через " + (asideLeft / 60_000_000_000L + 1) + " мин";
+                status = "Quests: only postponed ones left — will take them again in " + (asideLeft / 60_000_000_000L + 1) + " min";
                 // once per wait, not every minute as the minutes change (the status shows them)
                 long until = now + asideLeft;
                 if (Math.abs(until - asideToldUntil) > 120_000_000_000L) {
                     asideToldUntil = until;
                     told = "";
-                    tell("Квесты: остались только отложенные — снова возьму их через " + (asideLeft / 60_000_000_000L + 1)
-                            + " мин, к квестодателю через " + revisit / 6 / 60_000_000_000L + " мин");
+                    tell("Quests: only postponed ones left — will take them again in " + (asideLeft / 60_000_000_000L + 1)
+                            + " min, to the quest giver in " + revisit / 6 / 60_000_000_000L + " min");
                 }
             } else {
-                tell("Квесты: среди взятых нет тех, что бот умеет — снова к квестодателю через "
-                        + revisit / 6 / 60_000_000_000L + " мин");
+                tell("Quests: none of the taken ones are doable by the bot — back to the quest giver in "
+                        + revisit / 6 / 60_000_000_000L + " min");
             }
             return;
         }
@@ -361,11 +361,11 @@ public final class QuestModule implements BotModule {
             if (work == null || work.quest() != next.quest() || work.condition() != next.condition()
                     || work.kind() != next.kind() || work.map() != next.map()) {
                 Quests.Condition c = condition(q.active().get(next.quest()), next.condition());
-                log.info("Квест {}: начинаю — {} {}/{}, {} на {}{}", orbit.world.QuestTitles.label(next.quest()), QuestTexts.condition(c), (long) c.current(),
-                        (long) c.target(), what(next.kind()), next.map() > 0 ? ctx.maps().info(next.map()).name() : "станции",
+                log.info("Quest {}: starting — {} {}/{}, {} on {}{}", orbit.world.QuestTitles.label(next.quest()), QuestTexts.condition(c), (long) c.current(),
+                        (long) c.target(), what(next.kind()), next.map() > 0 ? ctx.maps().info(next.map()).name() : "station",
                         // the server's fields of a cargo condition (faction, ship type, NPC, loot type, ore): which
                         // NPCs carry what is known nowhere else (2026-11-17)
-                        next.kind() == Kind.SALVAGE ? " (условие сервера: " + c.matches() + ")" : "");
+                        next.kind() == Kind.SALVAGE ? " (server condition: " + c.matches() + ")" : "");
             }
             if (worker != null) {
                 worker.pause();
@@ -397,17 +397,17 @@ public final class QuestModule implements BotModule {
                     worker = new KillModule(questContext(work), kill, true);
                 }
                 worker.tick();
-                status = "Квест " + named(work.quest()) + ": " + progress + (worker.status().isEmpty() ? "" : " · " + worker.status());
+                status = "Quest " + named(work.quest()) + ": " + progress + (worker.status().isEmpty() ? "" : " · " + worker.status());
             }
             case SELL -> {
                 // the runner's cargo care sells (cargoPlan); here the ship waits by the work
                 ctx.nav().tick();
-                status = "Квест " + named(work.quest()) + ": " + progress + " · продаю";
+                status = "Quest " + named(work.quest()) + ": " + progress + " · selling";
             }
             case REFINE -> {
                 long n = canRefine(w, work.ore());
                 if (n > 0 && now - refinedAt > 3_000_000_000L) {
-                    log.info("Квест {}: перерабатываю в трюме {} {}", named(work.quest()), n,
+                    log.info("Quest {}: refining in the cargo {} {}", named(work.quest()), n,
                             QuestTexts.ore(oldOre(work.ore())));
                     ctx.actions().labRefine(work.ore(), n);
                     refinedAt = now;
@@ -417,7 +417,7 @@ public final class QuestModule implements BotModule {
                     }
                 }
                 ctx.nav().tick();
-                status = "Квест " + named(work.quest()) + ": " + progress + " · перерабатываю в трюме";
+                status = "Quest " + named(work.quest()) + ": " + progress + " · refining in the hold";
             }
             case SKYLAB -> {
                 long left = Math.max(0, (long) (c.target() - c.current()));
@@ -431,23 +431,23 @@ public final class QuestModule implements BotModule {
                     wayCheckAt = now;
                 }
                 ctx.nav().tick();
-                status = "Квест " + named(work.quest()) + ": " + progress + " · жду руду со Скайлаба";
+                status = "Quest " + named(work.quest()) + ": " + progress + " · waiting for ore from Skylab";
             }
             case SLOTBAR -> {
                 slotBar(w, c, now);
                 ctx.nav().tick();
-                status = "Квест " + named(work.quest()) + ": " + progress + " · кладу на панель";
+                status = "Quest " + named(work.quest()) + ": " + progress + " · putting on the panel";
             }
             case GIVER -> {
                 // at once the first time; again for the same quest only after a while (a visit did not count it: an
                 // earlier condition still open) — a visit for other reasons does not hold it back (live 2026-11-25: the
                 // ship stood still for minutes after taking the quests)
                 int quest = work.quest();
-                status = "Квест " + named(quest) + ": " + progress + " · к квестодателю";
+                status = "Quest " + named(quest) + ": " + progress + " · to the quest giver";
                 if (visit == null && (giverFor != quest || now - giverAt > GIVER_GAP_NS)) {
                     giverFor = quest;
                     giverAt = now;
-                    startVisit("квест " + named(quest) + " просит вернуться к квестодателю"); // clears the work
+                    startVisit("quest " + named(quest) + " asks to return to the quest giver"); // clears the work
                 }
             }
             case GATE -> {
@@ -458,24 +458,24 @@ public final class QuestModule implements BotModule {
                 }
                 // what the map shows, once per change: to learn how the starter gate is entered
                 String seen = w.portals().values().stream().map(p -> p.id() + ":" + p.designId() + "@" + p.x() + "," + p.y())
-                        .sorted().toList() + " активные " + w.activatable().keySet();
+                        .sorted().toList() + " active " + w.activatable().keySet();
                 if (!seen.equals(gateSeen)) {
                     gateSeen = seen;
-                    log.info("Квест {}: стартовые врата — порталы на карте {}: {}", named(work.quest()),
+                    log.info("Quest {}: start gates — portals on map {}: {}", named(work.quest()),
                             ctx.maps().info(w.hero().mapId()).name(), seen);
                 }
                 if (Double.isNaN(work.x())) {
                     if (gateSince == 0) {
                         gateSince = now;
                     } else if (now - gateSince > GATE_WAIT_NS) {
-                        log.warn("Квест {}: портала стартовых врат на карте нет — откладываю квест", named(work.quest()));
+                        log.warn("Quest {}: no start gates portal on the map — postponing the quest", named(work.quest()));
                         aside(work.quest());
                         gateSince = 0;
                         work = null;
                         return;
                     }
                     ctx.nav().tick();
-                    status = "Квест " + named(work.quest()) + ": " + progress + " · жду портал стартовых врат";
+                    status = "Quest " + named(work.quest()) + ": " + progress + " · waiting for the starter gate portal";
                     return;
                 }
                 gateSince = 0;
@@ -485,7 +485,7 @@ public final class QuestModule implements BotModule {
                 }
                 if (d < 400 && now - gateJumpAt > 5_000_000_000L) {
                     if (gatePresses >= GATE_PRESSES) {
-                        log.warn("Квест {}: портал стартовых врат не пускает после {} нажатий — откладываю квест",
+                        log.warn("Quest {}: the start gates portal does not let in after {} presses — postponing the quest",
                                 named(work.quest()), gatePresses);
                         aside(work.quest());
                         gatePresses = 0;
@@ -494,11 +494,11 @@ public final class QuestModule implements BotModule {
                     }
                     gatePresses++;
                     gateJumpAt = now;
-                    log.info("Квест {}: прыгаю в стартовые врата", named(work.quest()));
+                    log.info("Quest {}: jumping into the start gates", named(work.quest()));
                     ctx.actions().jump();
                 }
                 ctx.nav().tick();
-                status = "Квест " + named(work.quest()) + ": " + progress + " · лечу в стартовые врата";
+                status = "Quest " + named(work.quest()) + ": " + progress + " · flying to the starter gates";
             }
             case MAP -> {
                 if (!Double.isNaN(work.x()) && ctx.nav().idle()
@@ -506,7 +506,7 @@ public final class QuestModule implements BotModule {
                     ctx.nav().moveTo(work.x(), work.y(), false);
                 }
                 ctx.nav().tick();
-                status = "Квест " + named(work.quest()) + ": " + progress;
+                status = "Quest " + named(work.quest()) + ": " + progress;
             }
             default -> {
             }
@@ -533,9 +533,9 @@ public final class QuestModule implements BotModule {
         }
         boolean skylab = k[2] >= 0;
         (skylab ? skylabNoCount : refineNoCount).add(c.id());
-        log.warn("Квест {}: {} не засчитывается ({}) — {}", named(quest),
-                skylab ? "руда со Скайлаба" : "переработка в трюме", QuestTexts.condition(c),
-                skylab ? "перерабатываю сам" : "везу со Скайлаба, если включён");
+        log.warn("Quest {}: {} does not count ({}) — {}", named(quest),
+                skylab ? "ore from Skylab" : "refining in cargo", QuestTexts.condition(c),
+                skylab ? "refining myself" : "bring from Skylab, if enabled");
         if (work != null && work.quest() == quest) {
             if (worker != null) {
                 worker.pause();
@@ -569,7 +569,7 @@ public final class QuestModule implements BotModule {
         }
         if (target == 0) {
             if (locatorOn() && work.npc() > 0 && !ctx.config().get().pet().enabled()) {
-                tell("Квесты: пеленгатор включён, но питомец в конфиге выключен — NPC квеста ищу без него");
+                tell("Quests: the locator is on but the pet is off in the config — looking for the quest NPC without it");
             }
             return false;
         }
@@ -600,7 +600,7 @@ public final class QuestModule implements BotModule {
         WorldSnapshot.Hero h = w.hero();
         double dist = Math.hypot(lead[0] - h.x(), lead[1] - h.y());
         if (dist < LEAD_REACHED) {
-            log.info("Пеленгатор: долетел до {}/{}, но {} там нет — ищу дальше сам", lead[0] / 100, lead[1] / 100,
+            log.info("Locator: reached {}/{}, but {} not there — searching on myself", lead[0] / 100, lead[1] / 100,
                     String.join(", ", work.names()));
             emptyLead = lead;
             emptyLeadAt = now;
@@ -609,7 +609,7 @@ public final class QuestModule implements BotModule {
         }
         if (!leadTold) {
             leadTold = true;
-            log.info("Пеленгатор нашёл {} на {}/{}, в {} от нас — лечу", QuestTexts.npc(work.npc()), lead[0] / 100,
+            log.info("Locator found {} on {}/{}, in {} from us — flying", QuestTexts.npc(work.npc()), lead[0] / 100,
                     lead[1] / 100, String.format("%,d", (int) dist).replace(',', ' '));
         }
         ctx.ship().want(ctx.config().get().general().travel());
@@ -617,7 +617,7 @@ public final class QuestModule implements BotModule {
             ctx.nav().moveTo(lead[0], lead[1], false);
         }
         ctx.nav().tick();
-        status = "Квест " + named(work.quest()) + ": " + progress + " · лечу по пеленгатору";
+        status = "Quest " + named(work.quest()) + ": " + progress + " · flying by the locator";
         return true;
     }
 
@@ -641,7 +641,7 @@ public final class QuestModule implements BotModule {
         if (picked - cargoFrom < CARGO_TRIES) {
             return false;
         }
-        log.warn("Квест {}: на {} подобрал {} грузов, а «{}» не растёт ({}/{}) — здесь в грузе не то, пробую другую карту",
+        log.warn("Quest {}: on {} picked up {} cargo, and «{}» not growing ({}/{}) — keeping the config",
                 work.quest(), ctx.maps().info(work.map()).name(), picked - cargoFrom, QuestTexts.condition(c),
                 (long) c.current(), (long) c.target());
         notThere.computeIfAbsent(work.map(), k -> new TreeSet<>()).add(work.condition());
@@ -681,10 +681,10 @@ public final class QuestModule implements BotModule {
             return false;
         }
         Quests.Quest quest = ctx.world().get().quests().active().get(work.quest());
-        log.warn("Квест {}: убито {}, а «{}» не растёт ({}/{}) — откладываю до конца сессии; условия сервера: {}",
+        log.warn("Quest {}: killed {}, and «{}» not growing ({}/{}) — postponing till end of session; server conditions: {}",
                 named(work.quest()), kills - killFrom, QuestTexts.condition(c), (long) c.current(), (long) c.target(),
                 quest == null ? "?" : quest.all().stream().map(x -> x.type() + ":" + x.matches()
-                        + (x.mandatory() ? "" : "(необяз.)") + (x.active() ? "" : "(неакт.)")).toList());
+                        + (x.mandatory() ? "" : "(opt.)") + (x.active() ? "" : "(inact.)")).toList());
         aside(work.quest());
         killFrom = -1;
         if (worker != null) {
@@ -726,7 +726,7 @@ public final class QuestModule implements BotModule {
         if (now - stuckSince < minutes * 60_000_000_000L) {
             return false;
         }
-        log.warn("Квест {}: «{}» не сдвинулось за {} мин ({}/{}) — откладываю до конца сессии, новые квесты он не держит",
+        log.warn("Quest {}: «{}» did not move in {} min ({}/{}) — postponing till end of session, it holds no new quests",
                 named(work.quest()), QuestTexts.condition(c), minutes, (long) c.current(), (long) c.target());
         aside(work.quest());
         stuckQuest = 0;
@@ -837,12 +837,12 @@ public final class QuestModule implements BotModule {
             // set aside every 10 min «to try another map» there was none of) — it goes on searching here
             onMapSince = now;
             if (aloneTold.add(work.condition())) {
-                log.info("Квест {}: на {} {} мин не видно {} — других карт с ним нет, ищу дальше здесь", work.quest(),
+                log.info("Quest {}: on {} {} min not seen {} — no other maps with it, searching on here", work.quest(),
                         ctx.maps().info(work.map()).name(), NOT_THERE_MS / 60_000, String.join(", ", work.names()));
             }
             return false;
         }
-        log.warn("Квест {}: на {} за {} мин не видно {} — пробую другую карту", work.quest(),
+        log.warn("Quest {}: on {} for {} min not seen {} — trying another map", work.quest(),
                 ctx.maps().info(work.map()).name(), NOT_THERE_MS / 60_000, String.join(", ", work.names()));
         notThere.computeIfAbsent(work.map(), k -> new TreeSet<>()).add(work.condition());
         if (worker != null) {
@@ -893,7 +893,7 @@ public final class QuestModule implements BotModule {
         }
         java.util.Map<Integer, String> why = new java.util.LinkedHashMap<>();
         for (int id : ids("cancel")) {
-            why.put(id, "отмечен «Отменить»");
+            why.put(id, "marked «Cancel»");
         }
         if (settings().path("cancelUndoable").asBoolean(false)) {
             // «cancelUndoable» (the leveling quests configs, user's rule 2026-12-01): a giver's quest the bot cannot do is
@@ -914,7 +914,7 @@ public final class QuestModule implements BotModule {
                 seen.add(x.id());
                 long since = undoableSince.computeIfAbsent(x.id(), k -> now);
                 if (now - since >= UNDOABLE_NS) {
-                    why.putIfAbsent(x.id(), "бот его выполнить не может, освобождаю место; до конца сессии не беру");
+                    why.putIfAbsent(x.id(), "the bot cannot do it, freeing the slot; not taking it till the end of the session");
                     cancelled.add(x.id());
                 }
             }
@@ -925,7 +925,7 @@ public final class QuestModule implements BotModule {
             q.active().values().forEach(x -> {
                 String uber = uberOf(x);
                 if (uber != null) {
-                    why.putIfAbsent(x.id(), "в нём Uber NPC (" + uber + ")");
+                    why.putIfAbsent(x.id(), "Uber NPC in it (" + uber + ")");
                 }
             });
         }
@@ -938,7 +938,7 @@ public final class QuestModule implements BotModule {
             if (asked != null && now - asked < 30_000_000_000L) {
                 continue;
             }
-            log.info("Квест {} отменяю — {}", id, e.getValue());
+            log.info("Quest {} cancelling — {}", id, e.getValue());
             ctx.actions().questCancel(id);
             cancelAskedAt.put(id, now);
             nextCancelAt = now + ctx.pause(2_000, 4_000);
@@ -964,21 +964,21 @@ public final class QuestModule implements BotModule {
 
     private static String what(Kind k) {
         return switch (k) {
-            case KILL, DAMAGE -> "бью";
-            case SALVAGE -> "бью и подбираю груз";
-            case BOX, ORE -> "собираю";
-            case SELL -> "продаю";
-            case MAP -> "лечу";
-            case REFINE -> "перерабатываю в трюме";
-            case SKYLAB -> "везу со Скайлаба";
-            case GIVER -> "лечу к квестодателю";
-            case SLOTBAR -> "кладу на панель";
-            case GATE -> "лечу в стартовые врата";
+            case KILL, DAMAGE -> "attacking";
+            case SALVAGE -> "shooting and picking up cargo";
+            case BOX, ORE -> "collecting";
+            case SELL -> "selling";
+            case MAP -> "flying";
+            case REFINE -> "refining in the cargo hold";
+            case SKYLAB -> "bringing from Skylab";
+            case GIVER -> "flying to the quest giver";
+            case SLOTBAR -> "putting on the slot bar";
+            case GATE -> "flying into the starting gate";
         };
     }
 
     private void startVisit(String why) {
-        log.info("Квесты: к квестодателю — {}", why);
+        log.info("Quests: to the quest giver — {}", why);
         if (worker != null) {
             worker.pause();
         }
@@ -1000,7 +1000,7 @@ public final class QuestModule implements BotModule {
         }
         wk = choose(w, true);
         if (wk != null && asideTold.add(wk.quest())) {
-            log.info("Квесты: кроме отложенных делать нечего — снова беру {}", orbit.world.QuestTitles.label(wk.quest()));
+            log.info("Quests: nothing to do but the postponed — taking again {}", orbit.world.QuestTitles.label(wk.quest()));
         }
         return wk;
     }
@@ -1094,7 +1094,7 @@ public final class QuestModule implements BotModule {
     private void noteFailed(Quests q) {
         for (int id : q.failed()) {
             if (failed.add(id)) {
-                log.info("Квест {} провален — до конца сессии его больше не беру", orbit.world.QuestTitles.label(id));
+                log.info("Quest {} failed — not taking it again this session", orbit.world.QuestTitles.label(id));
             }
         }
     }
@@ -1203,7 +1203,7 @@ public final class QuestModule implements BotModule {
             slot = emptySlot(slots);
         }
         slotBarAt = now;
-        log.info("Квест {}: кладу {} на панель {} в ячейку {} (на панели: {})", named(work.quest()), item, bar, slot, slots);
+        log.info("Quest {}: putting {} to the bar {} into slot {} (on the bar: {})", named(work.quest()), item, bar, slot, slots);
         ctx.actions().slotBarPut(item, bar, slot);
     }
 
@@ -1644,7 +1644,7 @@ public final class QuestModule implements BotModule {
             boolean grew = all.addAll(npcs);
             if (gateFight == null || grew) {
                 gateFight = new Work(0, 0, Kind.KILL, STARTER_GATE_MAP, Set.copyOf(all), Double.NaN, Double.NaN, -1);
-                log.info("Стартовые врата: бью {}", npcs);
+                log.info("Starter gates: attacking {}", npcs);
             }
             work = gateFight;
             if (worker == null) {
@@ -1653,7 +1653,7 @@ public final class QuestModule implements BotModule {
                         ctx.repair(), ctx.ship(), ctx.dataDir(), ctx.stats(), ctx.ships()), true, true);
             }
             worker.tick();
-            status = "Стартовые врата: бой · " + worker.status();
+            status = "Starter gates: fight · " + worker.status();
             return;
         }
         if (gateEmptySince == 0) {
@@ -1666,7 +1666,7 @@ public final class QuestModule implements BotModule {
         work = new Work(0, 0, Kind.GATE, STARTER_GATE_MAP, Set.of(), Double.NaN, Double.NaN, -1);
         if (now - gateEmptySince < GATE_EMPTY_NS) {
             ctx.nav().tick();
-            status = "Стартовые врата: жду NPC";
+            status = "Starter gates: waiting for NPC";
             return;
         }
         WorldSnapshot.Portal out = w.portals().values().stream()
@@ -1674,9 +1674,9 @@ public final class QuestModule implements BotModule {
                 .orElse(null);
         if (out == null) {
             ctx.nav().tick();
-            status = "Стартовые врата: NPC нет, портала нет — жду";
+            status = "Starter gates: no NPC, no portal — waiting";
             if (now - gateEmptySince > 6 * GATE_EMPTY_NS) {
-                tell("Стартовые врата: NPC нет, портала выхода не видно");
+                tell("Starter gates: no NPC, exit portal not visible");
             }
             return;
         }
@@ -1686,11 +1686,11 @@ public final class QuestModule implements BotModule {
         }
         if (d < 400 && now - gateJumpAt > 5_000_000_000L) {
             gateJumpAt = now;
-            log.info("Стартовые врата: NPC нет — выхожу через портал ({}/{})", out.x() / 100, out.y() / 100);
+            log.info("Starter gates: no NPC — leaving through the portal ({}/{})", out.x() / 100, out.y() / 100);
             ctx.actions().jump();
         }
         ctx.nav().tick();
-        status = "Стартовые врата: выхожу";
+        status = "Starter gates: leaving";
     }
 
     /**

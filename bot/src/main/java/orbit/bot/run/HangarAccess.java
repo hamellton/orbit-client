@@ -31,6 +31,6 @@ public interface HangarAccess {
 
     /** Takes {@code ids} out of the pet's lasers in {@code config} to the inventory, in one move. */
     default void petLasersOff(int config, List<String> ids) throws IOException {
-        throw new IOException("снимать лазеры питомца здесь нельзя");
+        throw new IOException("pet lasers cannot be removed here");
     }
 }

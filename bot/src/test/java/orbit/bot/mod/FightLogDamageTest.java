@@ -45,15 +45,15 @@ class FightLogDamageTest {
         WorldSnapshot s0 = w.snapshot(0);
         FightLog f = new FightLog();
         f.begin(s0.ships().get(77), s0.hero(), 0);
-        f.sample(s0, s0.ships().get(77), 600, "кружу", 0);
+        f.sample(s0, s0.ships().get(77), 600, "circling", 0);
         hit(w, 1, 77, 1_000);
         hit(w, 900, 77, 3_000);
         hit(w, 900, 1, 2_500);
         WorldSnapshot s1 = w.snapshot(0);
-        f.sample(s1, s1.ships().get(77), 600, "кружу", 1_000_000_000L);
+        f.sample(s1, s1.ships().get(77), 600, "circling", 1_000_000_000L);
         String line = f.damageLine();
-        assertTrue(line.startsWith("наш урон 1 000"), line);
-        assertTrue(line.contains("25% всего урона по ней (4 000)"), line);
-        assertTrue(line.contains("урон по нам: Train 2 500"), line);
+        assertTrue(line.startsWith("our damage 1 000"), line);
+        assertTrue(line.contains("25% of all damage to it (4 000)"), line);
+        assertTrue(line.contains("damage to us: Train 2 500"), line);
     }
 }

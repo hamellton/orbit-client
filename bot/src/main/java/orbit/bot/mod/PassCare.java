@@ -58,7 +58,7 @@ final class PassCare {
         }
         Quests.Passes p = w.quests().passes();
         if (on(settings, "season") && p.seasonClaimable() > 0 && ms(now - seasonAt) > RETRY_MS) {
-            log.info("Season Pass: забираю награды уровней ({})", p.seasonClaimable());
+            log.info("Season Pass: claiming level rewards ({})", p.seasonClaimable());
             ctx.actions().seasonClaimAll();
             seasonAt = now;
             done(now);
@@ -78,7 +78,7 @@ final class PassCare {
                 if (ms(now - rerollAt.getOrDefault(q.id(), Long.MIN_VALUE / 2)) < 5 * RETRY_MS) {
                     continue;
                 }
-                log.info("Season Pass: миссию {} бот не умеет — бесплатно перевыбираю (осталось {})",
+                log.info("Season Pass: mission {} the bot can't do — rerolling for free (left {})",
                         QuestTitles.label(q.id()), daily ? p.dailyLeft() : p.weeklyLeft());
                 ctx.actions().seasonFreeReroll(q.id());
                 rerollAt.put(q.id(), now);
@@ -88,7 +88,7 @@ final class PassCare {
         }
         if (on(settings, "battlepass") && p.bpPurchased() && !p.bpToCollect().isEmpty()
                 && ms(now - battlePassAt) > RETRY_MS) {
-            log.info("Battle Pass: забираю награды ({})", p.bpToCollect().size());
+            log.info("Battle Pass: claiming rewards ({})", p.bpToCollect().size());
             ctx.actions().battlePassCollect();
             battlePassAt = now;
             done(now);
@@ -97,7 +97,7 @@ final class PassCare {
         if (on(settings, "trek")) {
             for (int[] s : p.trekSectors()) {
                 if (s[2] == 1 && s[3] == 0 && ms(now - trekAt.getOrDefault(s[0], Long.MIN_VALUE / 2)) > RETRY_MS) {
-                    log.info("Galaxy Trek: забираю награду за сектор ({}/{})", s[1], s[0]);
+                    log.info("Galaxy Trek: claiming the sector reward ({}/{})", s[1], s[0]);
                     ctx.actions().trekSectorReward(s[0]);
                     trekAt.put(s[0], now);
                     done(now);
@@ -109,10 +109,10 @@ final class PassCare {
         if (picks && on(settings, "diminishing") && d != null && p.diminishingStatus() == Quests.ACCEPTABLE
                 && ms(now - diminishingAt.getOrDefault(d.id(), Long.MIN_VALUE / 2)) > RETRY_MS) {
             if (doable.test(d)) {
-                log.info("Убывающий квест {}: принимаю", QuestTitles.label(d.id()));
+                log.info("Expiring quest {}: accepting", QuestTitles.label(d.id()));
                 ctx.actions().diminishingAccept(d.id());
             } else {
-                log.info("Убывающий квест {}: бот его не умеет — не принимаю", QuestTitles.label(d.id()));
+                log.info("Expiring quest {}: the bot cannot do it — not accepting", QuestTitles.label(d.id()));
             }
             diminishingAt.put(d.id(), now);
             done(now);

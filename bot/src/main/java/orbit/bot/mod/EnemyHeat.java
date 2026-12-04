@@ -47,7 +47,7 @@ public final class EnemyHeat {
                     h.maps.put(Integer.parseInt(e.getKey()), g);
                 });
             } catch (java.io.IOException | RuntimeException e) {
-                log.warn("Не прочитал {}: {}", file.getFileName(), e.toString());
+                log.warn("Did not read {}: {}", file.getFileName(), e.toString());
             }
         }
         return h;
@@ -129,7 +129,7 @@ public final class EnemyHeat {
             orbit.config.Json.MAPPER.writeValue(tmp.toFile(), n);
             Files.move(tmp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         } catch (java.io.IOException | RuntimeException e) {
-            log.warn("Не записал {}: {}", file.getFileName(), e.toString());
+            log.warn("Did not write {}: {}", file.getFileName(), e.toString());
         }
     }
 }

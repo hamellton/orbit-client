@@ -78,14 +78,14 @@ public final class Revive {
     public String limitReason() {
         BotConfig.Safety s = ctx.config().get().safety();
         if (s.maxDeaths() > 0 && deaths >= s.maxDeaths()) {
-            return "лимит смертей (" + deaths + ")";
+            return "death limit (" + deaths + ")";
         }
         int perPlayer = s.maxDeathsPerPlayer();
         if (perPlayer > 0) {
             for (var e : byPlayer.entrySet()) {
                 if (e.getValue() >= perPlayer) {
-                    return "лимит смертей от одного игрока: " + e.getKey() + " уничтожил корабль " + e.getValue()
-                            + " раз (лимит " + perPlayer + ")";
+                    return "death limit from one player: " + e.getKey() + " destroyed the ship " + e.getValue()
+                            + " times (limit " + perPlayer + ")";
                 }
             }
         }
@@ -107,7 +107,7 @@ public final class Revive {
             if (dead) {
                 dead = false;
                 resumeAt = now + Math.max(0, s.waitAfterReviveSec()) * 1_000_000_000L + ctx.react(0, 3_000);
-                log.info("Снова в игре");
+                log.info("Back in game");
             }
             return now < resumeAt;
         }
@@ -117,7 +117,7 @@ public final class Revive {
             ctx.stats().deaths.incrementAndGet();
             ctx.nav().stop();
             repairAt = now + Math.max(0, s.waitBeforeReviveSec()) * 1_000_000_000L + ctx.react(2_000, 6_000);
-            log.warn("Корабль уничтожен ({}) — смертей {}", death == null ? "?" : death.killer(), deaths);
+            log.warn("Ship destroyed ({}) — deaths {}", death == null ? "?" : death.killer(), deaths);
             killerCounted = false;
             paidThisDeath = false;
             if (streak > 0 && wallMs() - paidAtMs > Math.max(1, s.paidReviveMinutes()) * 60_000L) {
@@ -125,7 +125,7 @@ public final class Revive {
                 saveStreak();
             }
             if (death != null) {
-                log.info("Варианты ремонта: {}", death.options().stream().map(Revive::describe).toList());
+                log.info("Repair options: {}", death.options().stream().map(Revive::describe).toList());
             }
         }
         if (death != null && !killerCounted) {
@@ -137,7 +137,7 @@ public final class Revive {
                 int n = byPlayer.merge(death.killer(), 1, Integer::sum);
                 int perPlayer = s.maxDeathsPerPlayer();
                 if (perPlayer > 0) {
-                    log.info("От игрока {}: {} из {} смертей до остановки", death.killer(), n, perPlayer);
+                    log.info("From player {}: {} of {} deaths before stop", death.killer(), n, perPlayer);
                 }
             }
         }
@@ -149,22 +149,22 @@ public final class Revive {
         }
         String wanted = s.revive();
         if (!"BASE".equals(wanted) && s.paidRevives() > 0 && streak >= s.paidRevives()) {
-            log.info("Платных возрождений подряд: {} (лимит из конфига) — сейчас на базе бесплатно, потом снова как в конфиге",
+            log.info("Paid revives in a row: {} (config limit) — free at base now, then as in the config again",
                     streak);
             wanted = "BASE";
         }
         WorldSnapshot.RepairOption pick = choose(death, wanted);
         int faction = w.hero().factionId();
         if (pick == null) {
-            log.warn("Подходящего ремонта нет — жду");
+            log.warn("No suitable repair — waiting");
             repairedAt = now;
             return true;
         }
         if (faction == 0) {
             // logged in dead: no ship yet, so no faction — the client sends what it knows then, 0 as in its login
-            log.info("Фракция ещё неизвестна (вошёл с уничтоженным кораблём) — ремонт без неё");
+            log.info("Faction still unknown (logged in with a destroyed ship) — repair without it");
         }
-        log.info("Ремонт: {}", describe(pick));
+        log.info("Repair: {}", describe(pick));
         ctx.repair().take(pick.type(), faction);
         repairedAt = now;
         if (base(pick)) {
@@ -196,7 +196,7 @@ public final class Revive {
             streak = n.path("streak").asInt(0);
             paidAtMs = n.path("paidAt").asLong(0);
         } catch (java.io.IOException e) {
-            log.warn("Не прочитать {}: {}", f, e.getMessage());
+            log.warn("Cannot read {}: {}", f, e.getMessage());
         }
     }
 
@@ -209,7 +209,7 @@ public final class Revive {
             java.nio.file.Files.createDirectories(f.toAbsolutePath().getParent());
             java.nio.file.Files.writeString(f, "{\"streak\": " + streak + ", \"paidAt\": " + paidAtMs + "}\n");
         } catch (java.io.IOException e) {
-            log.warn("Не записать {}: {}", f, e.getMessage());
+            log.warn("Cannot write {}: {}", f, e.getMessage());
         }
     }
 
@@ -256,15 +256,15 @@ public final class Revive {
     static String describe(WorldSnapshot.RepairOption o) {
         String place = switch (o.type()) {
             case KillScreenOptionTypeModule.OPTIONTYPE_BASIC_REPAIR, KillScreenOptionTypeModule.OPTIONTYPE_FREE_PHOENIX,
-                 KillScreenOptionTypeModule.OPTIONTYPE_BASIC_FULL_REPAIR -> "на базе";
-            case KillScreenOptionTypeModule.OPTIONTYPE_AT_JUMPGATE_REPAIR -> "у портала";
-            case KillScreenOptionTypeModule.OPTIONTYPE_AT_DEATHLOCATION_REPAIR -> "на месте гибели";
-            default -> "вариант " + o.type();
+                 KillScreenOptionTypeModule.OPTIONTYPE_BASIC_FULL_REPAIR -> "at the base";
+            case KillScreenOptionTypeModule.OPTIONTYPE_AT_JUMPGATE_REPAIR -> "at portal";
+            case KillScreenOptionTypeModule.OPTIONTYPE_AT_DEATHLOCATION_REPAIR -> "at the death spot";
+            default -> "option " + o.type();
         };
-        String price = o.price() <= 0 ? "бесплатно"
-                : o.price() + (o.priceType() == orbit.protocol.gen.PriceModule.CURRENCYTYPE_URIDIUM ? " уридия" : " кредитов");
-        return place + " — " + price + (o.affordable() ? "" : " (не хватает)")
-                + (o.cooldownSeconds() > 0 ? " (через " + o.cooldownSeconds() + " с)" : "");
+        String price = o.price() <= 0 ? "free"
+                : o.price() + (o.priceType() == orbit.protocol.gen.PriceModule.CURRENCYTYPE_URIDIUM ? " uridium" : " credits");
+        return place + " — " + price + (o.affordable() ? "" : " (not enough)")
+                + (o.cooldownSeconds() > 0 ? " (in " + o.cooldownSeconds() + " s)" : "");
     }
 
     private static boolean free(WorldSnapshot.RepairOption o) {

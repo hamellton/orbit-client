@@ -116,7 +116,7 @@ public final class SkylabCare {
             try {
                 SkylabAccess.Stock st = a.stock();
                 if (st.transporting()) {
-                    log.info("Скайлаб: транспорт ещё в пути — жду");
+                    log.info("Skylab: transport still on the way — waiting");
                     return;
                 }
                 Map<String, Long> send = new LinkedHashMap<>();
@@ -126,8 +126,8 @@ public final class SkylabCare {
                     long there = Math.max(0, st.ores().getOrDefault(e.getKey(), 0L) - keep);
                     if (there < e.getValue()) {
                         // a warning, not a refusal: what there is goes
-                        tellOnce("Скайлаб: на складе " + e.getKey() + " " + there + " из нужных " + e.getValue()
-                                + " — везу сколько есть");
+                        tellOnce("Skylab: in storage " + e.getKey() + " " + there + " of the needed " + e.getValue()
+                                + " — carrying what there is");
                     }
                     long n = Math.min(e.getValue(), there);
                     total += n;
@@ -142,26 +142,26 @@ public final class SkylabCare {
                     // the paid one only into a hold at least half free (a Citadel without premium has an 8 000
                     // hold; at least 50 % of a big hold free), else not in small paid trips
                     if (fast && cargoMax > 0 && room * 100 < (long) fastMinFree * cargoMax) {
-                        tellOnce("Скайлаб: быстрый транспорт — в трюме свободно " + room + " из " + cargoMax + " (меньше "
-                                + fastMinFree + " %), нужно " + total + " — жду, пока освободится");
+                        tellOnce("Skylab: fast transport — free in the cargo hold " + room + " of " + cargoMax + " (less than "
+                                + fastMinFree + " %), need " + total + " — waiting until it frees up");
                         return;
                     }
-                    tellOnce("Скайлаб: в трюме свободно " + room + " из нужных " + total + " — везу " + sending);
+                    tellOnce("Skylab: free in cargo hold " + room + " of the needed " + total + " — carrying " + sending);
                 }
                 if (send.isEmpty()) {
-                    tellOnce(room == 0 ? "Скайлаб: в трюме нет места — жду"
-                            : "Скайлаб: везти нечего — на складе " + st.ores() + ", нужно " + want);
+                    tellOnce(room == 0 ? "Skylab: no room in the cargo hold — waiting"
+                            : "Skylab: nothing to carry — in storage " + st.ores() + ", need " + want);
                     return;
                 }
                 a.transport(send, fast);
                 told = "";
-                log.info("Скайлаб: отправил в трюм {}{}", send, fast ? " (быстро)" : "");
+                log.info("Skylab: sent to cargo {}{}", send, fast ? " (fast)" : "");
             } catch (java.io.IOException | RuntimeException e) {
                 // refused or failed: the next try after the check's interval, told once (no uridium for the quick one
                 // would else be asked every 2 min)
                 failedUntil = ctx.now() + Math.max(1, s.path("everyMinutes").asLong(20)) * 60_000_000_000L;
-                tellOnce("Скайлаб: не отправить — " + e.getMessage() + (fast ? " (быстрый: хватает ли уридия?)" : "")
-                        + "; снова через " + s.path("everyMinutes").asLong(20) + " мин");
+                tellOnce("Skylab: cannot send — " + e.getMessage() + (fast ? " (fast: is there enough uridium?)" : "")
+                        + "; again in " + s.path("everyMinutes").asLong(20) + " min");
             } finally {
                 busy = false;
             }

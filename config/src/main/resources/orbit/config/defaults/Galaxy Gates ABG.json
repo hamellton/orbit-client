@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Врата GG на gb2 (тест): α → β → γ; спины только за бесплатную энергию; жизни держать ≥ 3 за уридий",
+  "description": "[Default] GG gates on gb2 (test): α → β → γ; spins only for free energy; keep ≥ 3 lives for uridium",
   "module": "GALAXY_GATE",
   "general": {
     "workingMap": 308,

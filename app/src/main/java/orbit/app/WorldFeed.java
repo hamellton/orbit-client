@@ -25,7 +25,7 @@ public final class WorldFeed {
     private final LootLog loot = new LootLog();
     private final AtomicLong packets = new AtomicLong();
     private final String mode;
-    private volatile String state = "Запуск";
+    private volatile String state = "Starting";
     /** The server ended the session after a logout ({@code 0|l}). */
     private volatile boolean loggedOut;
     /** When the first ship initialisation arrived (session start), 0 before. */
@@ -249,7 +249,7 @@ public final class WorldFeed {
         return deluxe;
     }
 
-    /** The last packets both ways, for the «Пакеты» window. */
+    /** The last packets both ways, for the «Packets» window. */
     public PacketJournal journal() {
         return journal;
     }
@@ -257,7 +257,7 @@ public final class WorldFeed {
     private final PacketJournal journal = new PacketJournal();
     private final MirrorCapture mirror = new MirrorCapture();
 
-    /** The bot's login and live packets for a watching client («Смотреть»). */
+    /** The bot's login and live packets for a watching client («Watch»). */
     public MirrorCapture mirror() {
         return mirror;
     }
@@ -280,7 +280,7 @@ public final class WorldFeed {
         }
         if (learnNpcMaps && p instanceof orbit.protocol.gen.AssetCreateCommand a && a.type != null && a.type.typeValue == 34
                 && orbit.world.maps.GiverMaps.shared().learn(world.snapshot(nanos).hero().mapId())) {
-            log.info("Квестодатель {} есть на {} — запомнил", a.userName,
+            log.info("Quest giver {} available on {} — noted", a.userName,
                     MapCatalog.bundled().info(world.snapshot(nanos).hero().mapId()).name());
         }
         if (learnNpcMaps && p instanceof orbit.protocol.gen.AddOreCommand o && o.oreType != null) {
@@ -322,16 +322,16 @@ public final class WorldFeed {
         switch (p) {
             case ShipInitializationCommand si -> {
                 String where = maps.info(si.mapId).name();
-                log.info("Корабль {} на карте {} ({}/{})", si.userName, where, si.x / 100, si.y / 100);
+                log.info("Ship {} on map {} ({}/{})", si.userName, where, si.x / 100, si.y / 100);
                 // no portal is learned as the way back from where the ship arrived: a portal does not always have one
                 // (the three 4-5 portals to 5-1: none back, the guess sent the ship to them again and again, 2026-11-26)
                 jumpedFrom = 0;
-                if (!mode.startsWith("бот")) {
-                    state = "В игре: " + where;
+                if (!mode.startsWith("bot")) {
+                    state = "In game: " + where;
                 }
             }
             case JumpInitiatedCommand j -> {
-                log.info("Прыжок на карту {}", maps.info(j.mapId).name());
+                log.info("Jump to map {}", maps.info(j.mapId).name());
                 // through a portal the data does not know (5-2 → 5-1, live 2026-11-12): remember where it leads
                 WorldSnapshot ws = world.snapshot(now());
                 WorldSnapshot.Hero hh = ws.hero();
@@ -344,7 +344,7 @@ public final class WorldFeed {
                         .min(java.util.Comparator.comparingDouble(g -> Math.hypot(g.x() - hh.x(), g.y() - hh.y())))
                         .ifPresent(g -> {
                             if (maps.learn(hh.mapId(), g.x(), g.y(), j.mapId, g.factionId())) {
-                                log.info("Запомнил портал: {} ({}/{}) ведёт на {}", maps.info(hh.mapId()).name(),
+                                log.info("Remembered portal: {} ({}/{}) leads to {}", maps.info(hh.mapId()).name(),
                                         g.x() / 100, g.y() / 100, maps.info(j.mapId).name());
                             }
                         });
@@ -352,46 +352,46 @@ public final class WorldFeed {
             // a gate's or event map's portal by its type, as the reference bot knows them
             case orbit.protocol.gen.JumpgateCreateCommand jg when orbit.world.maps.PortalTypes.gate(jg.designId) != null
                     && world.snapshot(now()).hero().mapId() > 0 ->
-                    log.debug("Портал на {} на {}: {}/{}", orbit.world.maps.PortalTypes.gate(jg.designId),
+                    log.debug("Portal at {} on {}: {}/{}", orbit.world.maps.PortalTypes.gate(jg.designId),
                             maps.info(world.snapshot(now()).hero().mapId()).name(), jg.x / 100, jg.y / 100);
             // other types without a company: newer gates and events the reference bot does not list either (300, 304, 307, 55 on 3-1)
             case orbit.protocol.gen.JumpgateCreateCommand jg when jg.factionId == 0 && jg.designId != 1
                     && maps.portalNear(world.snapshot(now()).hero().mapId(), jg.x, jg.y, 400) == null
                     && world.snapshot(now()).hero().mapId() > 0 ->
-                    log.debug("Портал врат или события (тип {}) на {}: {}/{}", jg.designId,
+                    log.debug("Gate or event portal (type {}) to {}: {}/{}", jg.designId,
                             maps.info(world.snapshot(now()).hero().mapId()).name(), jg.x / 100, jg.y / 100);
             case orbit.protocol.gen.JumpgateCreateCommand jg when maps.portalNear(
                     world.snapshot(now()).hero().mapId(), jg.x, jg.y, 400) == null && world.snapshot(now()).hero().mapId() > 0 ->
-                    log.info("Портал без названия на {}: {}/{} (компания {}, тип {}) — куда ведёт, узнаю после прыжка",
+                    log.info("Unnamed portal at {}: {}/{} (company {}, type {}) — will learn where it leads after the jump",
                             maps.info(world.snapshot(now()).hero().mapId()).name(), jg.x / 100, jg.y / 100, jg.factionId,
                             jg.designId);
             // a base's HQ, refinery and repair dock with their company: where the ship can repair safely
             case orbit.protocol.gen.AssetCreateCommand a when a.type != null
                     && java.util.Set.of(46, 47, 50, 51, 52, 53, 54).contains((int) a.type.typeValue) -> {
                 int mine = world.snapshot(now()).hero().factionId();
-                log.info("Станция {} на {}: {} ({}/{})", a.userName, maps.info(world.snapshot(now()).hero().mapId()).name(),
-                        a.factionId == 0 ? "общая" : a.factionId == mine ? "своя" : "чужая, компания " + a.factionId,
+                log.info("Station {} on {}: {} ({}/{})", a.userName, maps.info(world.snapshot(now()).hero().mapId()).name(),
+                        a.factionId == 0 ? "shared" : a.factionId == mine ? "own" : "foreign, company " + a.factionId,
                         a.posX / 100, a.posY / 100);
             }
             case orbit.protocol.gen.LegacyModule m when "0|l".equals(m.message) -> {
                 loggedOut = true;
                 endSession();
-                log.info("Сервер завершил сессию (выход)");
+                log.info("Server ended the session (logout)");
             }
             case orbit.protocol.gen.KillScreenPostCommand k -> {
                 WorldSnapshot.Death d = world.snapshot(now()).death();
-                log.warn("Корабль уничтожен ({}). Варианты: {}", k.killerName, d == null ? "—"
-                        : d.options().stream().map(o -> o.button() + (o.price() > 0 ? " за " + o.price() : "")
-                                + (o.cooldownSeconds() > 0 ? " через " + o.cooldownSeconds() + " с" : "")).toList());
-                if (!mode.startsWith("бот")) {
-                    state = "Корабль уничтожен";
+                log.warn("Ship destroyed ({}). Options: {}", k.killerName, d == null ? "—"
+                        : d.options().stream().map(o -> o.button() + (o.price() > 0 ? " for " + o.price() : "")
+                                + (o.cooldownSeconds() > 0 ? " in " + o.cooldownSeconds() + " s" : "")).toList());
+                if (!mode.startsWith("bot")) {
+                    state = "Ship destroyed";
                 }
             }
-            case ReloginCommand r -> log.info("Переход на карту {} (другой сервер)", maps.info(r.mapID).name());
+            case ReloginCommand r -> log.info("Moving to map {} (other server)", maps.info(r.mapID).name());
             case ShipDestroyedCommand d when d.destroyedUserId == heroId && heroId != 0 -> {
-                log.warn("Корабль уничтожен");
-                if (!mode.startsWith("бот")) {
-                    state = "Корабль уничтожен";
+                log.warn("Ship destroyed");
+                if (!mode.startsWith("bot")) {
+                    state = "Ship destroyed";
                 }
             }
             default -> {
@@ -414,7 +414,7 @@ public final class WorldFeed {
         alertStopped = true;
         alert = why;
         alertAt = System.nanoTime();
-        state = "Остановлен: " + why;
+        state = "Stopped: " + why;
     }
 
     /** A warning the window shows once; the account goes on (docs/PLAN.md, proxies: the proxy's country changed). */
@@ -549,13 +549,13 @@ public final class WorldFeed {
         if (a != null) {
             return a;
         }
-        if (!mode.startsWith("бот")) {
-            return "Ведёт игрок";
+        if (!mode.startsWith("bot")) {
+            return "Player in control";
         }
         if (loggedOut) {
-            return "Не в игре";
+            return "Not in game";
         }
-        return stats != null ? "Ожидание" : "Только держит связь";
+        return stats != null ? "Waiting" : "Only keeps the connection";
     }
 
     public String mode() {

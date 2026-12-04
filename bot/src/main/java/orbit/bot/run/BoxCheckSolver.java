@@ -63,8 +63,8 @@ final class BoxCheckSolver {
             nextAt = now + read;
             WorldSnapshot.Hero h = w.hero();
             double off = Math.hypot(h.x() - c.x(), h.y() - c.y());
-            log.info("Выполняю проверку: {}; корабль {}/{}, {} от центра круга (радиус {}){}", c.task(), h.x() / 100,
-                    h.y() / 100, (int) off, c.radius(), h.moving() ? ", летит — останавливаю" : "");
+            log.info("Running check: {}; ship {}/{}, {} from the circle center (radius {}){}", c.task(), h.x() / 100,
+                    h.y() / 100, (int) off, c.radius(), h.moving() ? ", flying — stopping" : "");
             ctx.actions().halt();
         }
         WorldSnapshot.Hero h = w.hero();
@@ -74,7 +74,7 @@ final class BoxCheckSolver {
         if (c.left() == 0) {
             if (!doneLogged) {
                 doneLogged = true;
-                log.info("Ящики проверки собраны — жду ответа сервера");
+                log.info("Check boxes collected — waiting for the server's answer");
             }
             return;
         }
@@ -87,7 +87,7 @@ final class BoxCheckSolver {
             }
             if (!h.moving() && Math.hypot(h.x() - target.x(), h.y() - target.y()) <= ON_BOX) {
                 ctx.actions().pickCheckBox(target.index());
-                log.info("Ящик проверки собран ({} {}), осталось {}", target.red() ? "красный" : "чёрный", target.index(),
+                log.info("Check box collected ({} {}), left {}", target.red() ? "red" : "black", target.index(),
                         c.left() - 1);
                 flyingTo = null;
                 nextAt = now + ctx.pause(NEXT_MIN_MS, NEXT_MAX_MS);
@@ -100,17 +100,17 @@ final class BoxCheckSolver {
             }
             double dist = Math.hypot(h.x() - target.x(), h.y() - target.y());
             if (tries >= TRIES) {
-                log.warn("Не долетаю до ящика проверки ({} {}): корабль {}/{}, до ящика {}, до центра {} — собираю отсюда",
-                        target.red() ? "красный" : "чёрный", target.index(), h.x() / 100, h.y() / 100, (int) dist,
+                log.warn("Cannot reach the check box ({} {}): ship {}/{}, to box {}, to center {} — collecting from here",
+                        target.red() ? "red" : "black", target.index(), h.x() / 100, h.y() / 100, (int) dist,
                         (int) Math.hypot(h.x() - c.x(), h.y() - c.y()));
                 ctx.actions().pickCheckBox(target.index());
                 flyingTo = null;
                 nextAt = now + ctx.pause(NEXT_MIN_MS, NEXT_MAX_MS);
                 return;
             }
-            log.info("Корабль не на ящике проверки ({} {}): {}/{}, до ящика {}{} — кликаю снова",
-                    target.red() ? "красный" : "чёрный", target.index(), h.x() / 100, h.y() / 100, (int) dist,
-                    h.moving() ? ", летит не туда" : "");
+            log.info("Ship is not on the check box ({} {}): {}/{}, to box {}{} — clicking again",
+                    target.red() ? "red" : "black", target.index(), h.x() / 100, h.y() / 100, (int) dist,
+                    h.moving() ? ", flying the wrong way" : "");
             ctx.actions().flyToCheckBox(target.x(), target.y());
             clickedAt = now;
             tries++;

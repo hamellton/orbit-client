@@ -26,18 +26,18 @@ final class QuestsSection implements Section {
     static final Map<String, String> KINDS = new LinkedHashMap<>();
 
     static {
-        TYPES.put("DAILY", orbit.app.I18n.t("Ежедневные"));
-        TYPES.put("WEEKLY", orbit.app.I18n.t("Еженедельные"));
-        TYPES.put("EVENT", orbit.app.I18n.t("Событийные"));
-        TYPES.put("MISSION", orbit.app.I18n.t("Миссии (цепочки)"));
-        TYPES.put("CHALLENGE", orbit.app.I18n.t("Испытания"));
-        KINDS.put("KILL", orbit.app.I18n.t("Убить NPC"));
-        KINDS.put("DAMAGE", orbit.app.I18n.t("Урон по NPC"));
-        KINDS.put("SALVAGE", orbit.app.I18n.t("Подобрать груз с убитых NPC (и грузовые ящики Season Pass)"));
-        KINDS.put("BOX", orbit.app.I18n.t("Собрать бонусные ящики"));
-        KINDS.put("ORE", orbit.app.I18n.t("Собрать руду"));
-        KINDS.put("SELL", orbit.app.I18n.t("Продать руду"));
-        KINDS.put("MAP", orbit.app.I18n.t("Побывать на карте, долететь до точки"));
+        TYPES.put("DAILY", orbit.app.I18n.t("Daily"));
+        TYPES.put("WEEKLY", orbit.app.I18n.t("Weekly"));
+        TYPES.put("EVENT", orbit.app.I18n.t("Event"));
+        TYPES.put("MISSION", orbit.app.I18n.t("Missions (chains)"));
+        TYPES.put("CHALLENGE", orbit.app.I18n.t("Trials"));
+        KINDS.put("KILL", orbit.app.I18n.t("Kill NPC"));
+        KINDS.put("DAMAGE", orbit.app.I18n.t("Damage to NPC"));
+        KINDS.put("SALVAGE", orbit.app.I18n.t("Pick up cargo from killed NPC (and Season Pass cargo boxes)"));
+        KINDS.put("BOX", orbit.app.I18n.t("Collect bonus boxes"));
+        KINDS.put("ORE", orbit.app.I18n.t("Collect ore"));
+        KINDS.put("SELL", orbit.app.I18n.t("Sell ore"));
+        KINDS.put("MAP", orbit.app.I18n.t("Visit the map, reach the point"));
     }
 
     static final List<String> DEFAULT_TYPES = List.of("DAILY", "WEEKLY", "EVENT", "MISSION");
@@ -47,39 +47,39 @@ final class QuestsSection implements Section {
     private final Map<String, JCheckBox> types = new LinkedHashMap<>();
     private final Map<String, JCheckBox> kinds = new LinkedHashMap<>();
     private final JSpinner revisit = Form.number(30, 1_440, 10);
-    private final JCheckBox locator = new JCheckBox(orbit.app.I18n.t("Искать NPC квеста пеленгатором питомца"));
+    private final JCheckBox locator = new JCheckBox(orbit.app.I18n.t("Search for quest NPCs with the pet's locator"));
     private final Marks marks = new Marks();
     private final javax.swing.JTable table = new javax.swing.JTable(marks);
     private final JComponent view;
 
     QuestsSection() {
-        Form f = new Form().section(orbit.app.I18n.t("Какие квесты брать"));
+        Form f = new Form().section(orbit.app.I18n.t("Which quests to take"));
         TYPES.forEach((k, label) -> {
             JCheckBox b = new JCheckBox(label);
             types.put(k, b);
             f.row("", b);
         });
-        f.note(orbit.app.I18n.t("Квесты берутся у квестодателя своей базы (x-8, иначе x-1). Миссии — пока есть свободные места,")
-                + orbit.app.I18n.t(" ежедневные и еженедельные места не занимают."));
-        f.section(orbit.app.I18n.t("Что делать по квестам"));
+        f.note(orbit.app.I18n.t("Quests are taken from the quest giver of your base (x-8, else x-1). Missions — while there are free slots,")
+                + orbit.app.I18n.t(" daily and weekly ones take no slots."));
+        f.section(orbit.app.I18n.t("What to do with quests"));
         KINDS.forEach((k, label) -> {
             JCheckBox b = new JCheckBox(label);
             kinds.put(k, b);
             f.row("", b);
         });
-        f.note(orbit.app.I18n.t("Берутся только квесты, все условия которых бот умеет. Не делает никогда: убить игроков или урон по")
-                + orbit.app.I18n.t(" ним, пройти врата. NPC — на ближайшей карте, где их видели; патроны, безопасность и ящики — из")
-                + orbit.app.I18n.t(" этого конфига."));
+        f.note(orbit.app.I18n.t("Only quests whose conditions the bot can all do are taken. Never does: kill players or damage to")
+                + orbit.app.I18n.t(" it, pass the gates. NPC — on the nearest map where they were seen; ammo, safety and boxes — from")
+                + orbit.app.I18n.t(" of this config."));
         f.row("", locator);
-        f.note(orbit.app.I18n.t("Пока бот бьёт NPC квеста, питомец в режиме «Пеленгатор врагов» на этого NPC, и бот летит туда, куда")
-                + orbit.app.I18n.t(" он показывает. Потом питомец возвращается к режиму из раздела «Питомец». Питомец должен быть там")
-                + orbit.app.I18n.t(" включён; продажа через торговый модуль и камикадзе важнее пеленгатора."));
-        f.note(orbit.app.I18n.t("Миссии Season Pass, Battle Pass и Galaxy Trek бот делает как обычные квесты — брать их не нужно.")
-                + orbit.app.I18n.t(" Награды пропусков и крафт для квестов — раздел «Сезон и квесты»."));
-        f.section(orbit.app.I18n.t("Квесты по номерам"));
-        f.note(orbit.app.I18n.t("Все квесты, что бот видел у квестодателя или взял (local/quests-seen.json). «Первым» — взять и делать")
-                + orbit.app.I18n.t(" раньше всех; «Не делать» — не брать, а взятый не трогать (прогресс сохраняется); «Отменить» — отменить")
-                + orbit.app.I18n.t(" взятый (прогресс пропадёт) и не брать. Названий сервер не присылает — квест узнаётся по условиям."));
+        f.note(orbit.app.I18n.t("While the bot fights quest NPC, the PET is in «Enemy locator» mode on that NPC, and the bot flies where")
+                + orbit.app.I18n.t(" it shows. Then the pet returns to the mode from the «Pet» section. The pet must be there")
+                + orbit.app.I18n.t(" is on; selling through the trade module and kamikaze matter more than the locator."));
+        f.note(orbit.app.I18n.t("The bot does Season Pass, Battle Pass and Galaxy Trek missions like normal quests — no need to take them.")
+                + orbit.app.I18n.t(" Pass rewards and crafting for quests — section «Season and quests»."));
+        f.section(orbit.app.I18n.t("Quests by number"));
+        f.note(orbit.app.I18n.t("All quests the bot has seen at the quest giver or taken (local/quests-seen.json). «First»: take and do")
+                + orbit.app.I18n.t(" before all others; «Don't do» — don't take, and leave a taken one alone (progress is kept); «Cancel» — cancel")
+                + orbit.app.I18n.t(" taken (progress is lost) and don't take. The server sends no names — a quest is recognized by its conditions."));
         table.setAutoCreateRowSorter(true);
         table.setFillsViewportHeight(true);
         table.getColumnModel().getColumn(5).setCellEditor(new javax.swing.DefaultCellEditor(
@@ -91,9 +91,9 @@ final class QuestsSection implements Section {
         javax.swing.JScrollPane scroll = new javax.swing.JScrollPane(table);
         scroll.setPreferredSize(new java.awt.Dimension(900, 260));
         f.wide(scroll, true);
-        f.section(orbit.app.I18n.t("Квестодатель"));
-        f.row(orbit.app.I18n.t("Заглядывать снова раз в, мин"), revisit);
-        f.note(orbit.app.I18n.t("И после каждого сданного квеста — за следующим в цепочке; если делать нечего — раз в час."));
+        f.section(orbit.app.I18n.t("Quest giver"));
+        f.row(orbit.app.I18n.t("Check again every, min"), revisit);
+        f.note(orbit.app.I18n.t("And after each handed-in quest — for the next one in the chain; if there is nothing to do — once an hour."));
         view = f.build(true);
     }
 
@@ -109,7 +109,7 @@ final class QuestsSection implements Section {
 
     @Override
     public String title() {
-        return orbit.app.I18n.t("Квесты");
+        return orbit.app.I18n.t("Quests");
     }
 
     @Override
@@ -186,9 +186,9 @@ final class QuestsSection implements Section {
     static final class Marks extends javax.swing.table.AbstractTableModel {
 
         static final String NONE = "—";
-        static final String[] MARKS = {NONE, orbit.app.I18n.t("Первым"), orbit.app.I18n.t("Не делать"), orbit.app.I18n.t("Отменить")};
+        static final String[] MARKS = {NONE, orbit.app.I18n.t("First"), orbit.app.I18n.t("Do not do"), orbit.app.I18n.t("Cancel")};
         static final String[] KEYS = {null, "first", "skip", "cancel"};
-        private static final String[] COLUMNS = {"№", orbit.app.I18n.t("Название"), orbit.app.I18n.t("Тип"), orbit.app.I18n.t("Условия"), orbit.app.I18n.t("Награда"), orbit.app.I18n.t("Отметка")};
+        private static final String[] COLUMNS = {"№", orbit.app.I18n.t("Name"), orbit.app.I18n.t("Type"), orbit.app.I18n.t("Conditions"), orbit.app.I18n.t("Reward"), orbit.app.I18n.t("Mark")};
         private final List<Object[]> rows = new java.util.ArrayList<>();
 
         void load(Map<Integer, orbit.world.QuestCatalog.Entry> seen, List<Integer> first, List<Integer> skip,
@@ -203,8 +203,8 @@ final class QuestsSection implements Section {
                 String mark = first.contains(id) ? MARKS[1] : skip.contains(id) ? MARKS[2] : cancel.contains(id) ? MARKS[3] : NONE;
                 String title = orbit.world.QuestTitles.shown(id);
                 rows.add(new Object[] {id, title == null ? "" : title,
-                    e == null ? "?" : e.type() + (e.minLevel() > 0 ? orbit.app.I18n.t(", ур. ") + e.minLevel() : ""),
-                    e == null ? orbit.app.I18n.t("(бот его ещё не видел)") : e.conditions(), e == null ? "" : e.rewards(), mark});
+                    e == null ? "?" : e.type() + (e.minLevel() > 0 ? orbit.app.I18n.t(", lvl ") + e.minLevel() : ""),
+                    e == null ? orbit.app.I18n.t("(the bot hasn't seen it yet)") : e.conditions(), e == null ? "" : e.rewards(), mark});
             }
             fireTableDataChanged();
         }

@@ -112,7 +112,7 @@ final class ManagerGroups {
                 presets.add(new Preset(p.path("name").asText(), List.copyOf(accounts), config));
             }
         } catch (IOException | RuntimeException e) {
-            org.slf4j.LoggerFactory.getLogger(ManagerGroups.class).warn("Не прочитать {}: {}", file, e.getMessage());
+            org.slf4j.LoggerFactory.getLogger(ManagerGroups.class).warn("Cannot read {}: {}", file, e.getMessage());
         }
     }
 
@@ -139,7 +139,7 @@ final class ManagerGroups {
             orbit.config.Json.MAPPER.writerWithDefaultPrettyPrinter().writeValue(file.toFile(), root);
             LISTENERS.forEach(Runnable::run);
         } catch (IOException e) {
-            org.slf4j.LoggerFactory.getLogger(ManagerGroups.class).warn("Не сохранить {}: {}", file, e.getMessage());
+            org.slf4j.LoggerFactory.getLogger(ManagerGroups.class).warn("Cannot save {}: {}", file, e.getMessage());
         }
     }
 }

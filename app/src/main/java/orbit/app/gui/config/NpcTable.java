@@ -15,12 +15,12 @@ import orbit.world.maps.MapCatalog;
 /** The NPC list of a config as an editable table (like the reference bot's NPC list). */
 final class NpcTable extends AbstractTableModel {
 
-    static final String[] COLUMNS = {"NPC", orbit.app.I18n.t("Бить"), orbit.app.I18n.t("Приоритет"), orbit.app.I18n.t("Радиус"), "SAB", orbit.app.I18n.t("Патроны"), orbit.app.I18n.t("Ракеты"), orbit.app.I18n.t("Ракетомёт"), orbit.app.I18n.t("Карты"),
-            orbit.app.I18n.t("Флаги"), orbit.app.I18n.t("Движение"), orbit.app.I18n.t("Формация")};
+    static final String[] COLUMNS = {"NPC", orbit.app.I18n.t("Attack"), orbit.app.I18n.t("Priority"), orbit.app.I18n.t("Radius"), "SAB", orbit.app.I18n.t("Ammo"), orbit.app.I18n.t("Rockets"), orbit.app.I18n.t("Rocket launcher"), orbit.app.I18n.t("Maps"),
+            orbit.app.I18n.t("Flags"), orbit.app.I18n.t("Movement"), orbit.app.I18n.t("Formation")};
     /** The Movement cell for an NPC with no choice of its own: the config's in-fight movement. */
-    static final String CONFIG_MOVE = orbit.app.I18n.t("как в конфиге");
-    static final String NO_ROCKETS = orbit.app.I18n.t("без ракет");
-    static final String DEFAULT_AMMO = orbit.app.I18n.t("общие");
+    static final String CONFIG_MOVE = orbit.app.I18n.t("as in config");
+    static final String NO_ROCKETS = orbit.app.I18n.t("no rockets");
+    static final String DEFAULT_AMMO = orbit.app.I18n.t("shared");
 
     private static final class Row {
         String name;
@@ -80,7 +80,7 @@ final class NpcTable extends AbstractTableModel {
                 continue;
             }
             if (out.containsKey(name)) {
-                throw new IllegalArgumentException("NPC «" + name + orbit.app.I18n.t("» в списке дважды"));
+                throw new IllegalArgumentException("NPC «" + name + orbit.app.I18n.t("» is listed twice"));
             }
             // a number left as shown keeps the file's own (0 stays «recommended», the learning goes on from there)
             int radius = r.radius == r.shownAtLoad && name.equals(r.name) ? r.ownRadius : r.radius;
@@ -279,7 +279,7 @@ final class NpcTable extends AbstractTableModel {
 
     String mapsText(Set<Integer> maps) {
         if (maps.isEmpty()) {
-            return orbit.app.I18n.t("все");
+            return orbit.app.I18n.t("all");
         }
         return maps.stream().map(id -> catalog.info(id).known() ? catalog.info(id).name() : String.valueOf(id))
                 .collect(Collectors.joining(", "));
@@ -289,7 +289,7 @@ final class NpcTable extends AbstractTableModel {
     Set<Integer> parseMaps(String text) {
         Set<Integer> out = new LinkedHashSet<>();
         String t = text.strip();
-        if (t.isEmpty() || t.equalsIgnoreCase("все") || t.equalsIgnoreCase("all") || t.equalsIgnoreCase("усі") || t.equalsIgnoreCase(orbit.app.I18n.t("все"))) {
+        if (t.isEmpty() || t.equalsIgnoreCase("все") || t.equalsIgnoreCase("all") || t.equalsIgnoreCase("усі") || t.equalsIgnoreCase(orbit.app.I18n.t("all"))) {
             return out;
         }
         for (String part : t.split("[,;]+")) {
@@ -303,7 +303,7 @@ final class NpcTable extends AbstractTableModel {
             } else if (p.matches("-?\\d+")) {
                 out.add(Integer.parseInt(p));
             } else {
-                javax.swing.JOptionPane.showMessageDialog(null, orbit.app.I18n.t("Карта «") + p + orbit.app.I18n.t("» неизвестна"), orbit.app.I18n.t("Список NPC"),
+                javax.swing.JOptionPane.showMessageDialog(null, orbit.app.I18n.t("Map «") + p + orbit.app.I18n.t("» is unknown"), orbit.app.I18n.t("NPC list"),
                         javax.swing.JOptionPane.WARNING_MESSAGE);
             }
         }

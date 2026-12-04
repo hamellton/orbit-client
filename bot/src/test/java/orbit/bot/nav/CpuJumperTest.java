@@ -113,7 +113,7 @@ class CpuJumperTest {
         assertEquals(CpuJumper.Result.DONE, run(j, 22, 1_000, 30_000), "back to 2-6 for 375 more");
         CpuJumper.Result third = run(j, 26, 1_000, 30_000);
         assertEquals(CpuJumper.Result.FAILED, third);
-        assertTrue(j.failure().contains("осталось 250"), j.failure());
+        assertTrue(j.failure().contains("today is 250"), j.failure());
         assertTrue(!j.worthTrying(26), "portals to 3-6 for a while");
     }
 
@@ -123,7 +123,7 @@ class CpuJumperTest {
         sent.clear();
         CpuJumper home = jumper(true, 481, 0);
         assertEquals(CpuJumper.Result.FAILED, run(home, 1, 0, 2_000), "1-1: -1 in the table");
-        assertTrue(home.failure().contains("прыжком нельзя"), home.failure());
+        assertTrue(home.failure().contains("cannot be reached by a jump"), home.failure());
         sent.clear();
         CpuJumper silent = jumper(true, 481, 0);
         answers = false;
@@ -162,7 +162,7 @@ class CpuJumperTest {
         CpuJumper j = jumper(true, 481, 0);
         countdown = -1; // as the server seems to answer a ship under fire
         assertEquals(CpuJumper.Result.FAILED, run(j, 26, 0, 5_000), "no waiting out a countdown that is not there");
-        assertTrue(j.failure().contains("отменил"), j.failure());
+        assertTrue(j.failure().contains("cancelled"), j.failure());
         now += 3 * 60_000 * MS;
         assertTrue(j.worthTrying(26), "two minutes later the jump is tried again, not after ten");
     }

@@ -48,17 +48,17 @@ public final class Advisor {
         for (LevelPlan.Goal g : plan.goals()) {
             if (g.side()) {
                 Check c = check(s, g);
-                side.add(g.id() + " «" + g.title() + "»: " + (c.done() ? "есть" : c.known() ? c.detail() : "не умею проверить ("
-                        + c.detail() + ")") + (c.done() || g.auction().isEmpty() ? "" : ", аукцион: " + String.join(", ", g.auction())));
+                side.add(g.id() + " «" + g.title() + "»: " + (c.done() ? "yes" : c.known() ? c.detail() : "cannot check ("
+                        + c.detail() + ")") + (c.done() || g.auction().isEmpty() ? "" : ", auction: " + String.join(", ", g.auction())));
             }
         }
         Purchase other = otherCurrency(s, plan, main);
         if (other == null) {
             other = sideBuy(s, plan);
         }
-        String text = main.text() + (other == null ? "" : " | в другой валюте: купил бы " + other.amount() + " × " + other.item()
-                + " за " + other.total() + (other.uridium() ? " уридия" : " кредитов"))
-                + (side.isEmpty() ? "" : " | попутно: " + String.join("; ", side));
+        String text = main.text() + (other == null ? "" : " | in the other currency I would buy " + other.amount() + " × " + other.item()
+                + " for " + other.total() + (other.uridium() ? " uridium" : " credits"))
+                + (side.isEmpty() ? "" : " | along the way: " + String.join("; ", side));
         return new Advice(main.goal(), main.done(), main.missing(), main.refit(), main.purchase(), text, other);
     }
 
@@ -155,7 +155,7 @@ public final class Advisor {
     public static String farmStageMissing(AccountState s, LevelPlan plan) {
         List<String> lacking = new ArrayList<>();
         if (s.level() < FARM_LEVEL) {
-            lacking.add("уровень " + s.level() + " из " + FARM_LEVEL);
+            lacking.add("level " + s.level() + " of " + FARM_LEVEL);
         }
         for (String id : FARM_KIT) {
             LevelPlan.Goal g = goal(plan, id);
@@ -220,68 +220,68 @@ public final class Advisor {
             }
             String head = g.id() + " «" + g.title() + "»";
             if (!c.known()) {
-                return new Advice(g, done, 0, 0, null, head + ": не умею проверить (" + c.detail() + ") — дальше не иду");
+                return new Advice(g, done, 0, 0, null, head + ": cannot check (" + c.detail() + ") — not going further");
             }
             Purchase p = null;
             StringBuilder text = new StringBuilder(head + ": " + c.detail());
             if (c.refit() > 0) {
-                text.append("; поставить из запаса ").append(c.refit());
+                text.append("; fit from spares ").append(c.refit());
             }
             if (c.missing() > 0 && g.buy() != null) {
                 LevelPlan.Buy b = g.buy();
                 long money = b.uridium() ? s.uridium() : s.credits();
                 long reserve = b.uridium() ? plan.reserveUridium() : plan.reserveCredits();
-                String cur = b.uridium() ? "уридия" : "кредитов";
+                String cur = b.uridium() ? "uridium" : "credits";
                 if (money < 0) {
-                    text.append("; денег не знаю — не решаю");
+                    text.append("; money unknown — not deciding");
                 } else {
                     long free = Math.max(0, money - reserve);
                     int can = (int) Math.min(c.missing(), b.price() <= 0 ? c.missing() : free / b.price());
                     if (can > 0) {
                         p = new Purchase(b.item(), can, b.price(), b.uridium());
-                        text.append("; купил бы ").append(can).append(" × ").append(b.item()).append(" за ")
+                        text.append("; would buy ").append(can).append(" × ").append(b.item()).append(" for ")
                                 .append(p.total()).append(' ').append(cur);
                     } else {
-                        text.append("; копить ещё ").append(b.price() - free).append(' ').append(cur)
-                                .append(" до первой (цена ").append(b.price()).append(", резерв ").append(reserve).append(')');
+                        text.append("; save up another ").append(b.price() - free).append(' ').append(cur)
+                                .append(" until the first (price ").append(b.price()).append(", reserve ").append(reserve).append(')');
                     }
                     if (can < c.missing()) {
-                        text.append("; на все ").append(c.missing()).append(" нужно ")
-                                .append(Math.max(0, b.price() * c.missing() - free)).append(" сверх свободных");
+                        text.append("; for all ").append(c.missing()).append(" need ")
+                                .append(Math.max(0, b.price() * c.missing() - free)).append(" beyond the free ones");
                     }
                 }
             } else if (c.missing() > 0) {
-                text.append("; покупки в плане нет");
+                text.append("; no purchase in the plan");
             }
             if (!g.auction().isEmpty()) {
-                text.append("; аукцион: ").append(String.join(", ", g.auction()));
+                text.append("; auction: ").append(String.join(", ", g.auction()));
             }
             if (!g.farm().isEmpty()) {
-                text.append("; фарм: ").append(g.farm());
+                text.append("; farm: ").append(g.farm());
             }
             return new Advice(g, done, c.missing(), c.refit(), p, text.toString());
         }
-        return new Advice(null, done, 0, 0, null, "все цели плана выполнены");
+        return new Advice(null, done, 0, 0, null, "all plan goals done");
     }
 
     static Check check(AccountState s, LevelPlan.Goal g) {
         return switch (g.kind()) {
-            case LEVEL -> s.level() <= 0 ? new Check(false, false, 0, 0, "уровень не известен")
-                    : new Check(s.level() >= g.min(), true, 0, 0, "уровень " + s.level() + " из " + g.min());
+            case LEVEL -> s.level() <= 0 ? new Check(false, false, 0, 0, "level unknown")
+                    : new Check(s.level() >= g.min(), true, 0, 0, "level " + s.level() + " of " + g.min());
             case SHIP -> {
                 boolean has = g.accepted().stream().anyMatch(s.ownedShips()::contains);
-                yield new Check(has, true, has ? 0 : 1, 0, has ? "есть" : "нет корабля");
+                yield new Check(has, true, has ? 0 : 1, 0, has ? "yes" : "no ship");
             }
             case FILL -> fill(s, g);
             case HAS -> {
                 int n = owned(s, g.accepted());
                 int need = Math.max(1, g.min());
-                yield new Check(n >= need, true, Math.max(0, need - n), 0, "есть " + n + " из " + need);
+                yield new Check(n >= need, true, Math.max(0, need - n), 0, "have " + n + " of " + need);
             }
-            case DRONES -> s.drones() < 0 ? new Check(false, false, 0, 0, "дроны не известны")
+            case DRONES -> s.drones() < 0 ? new Check(false, false, 0, 0, "drones unknown")
                     : new Check(s.drones() >= g.min(), true, Math.max(0, g.min() - s.drones()), 0,
-                            "дронов " + s.drones() + " из " + g.min());
-            case UNKNOWN -> new Check(false, false, 0, 0, g.why().isEmpty() ? "проверки нет" : g.why());
+                            "drones " + s.drones() + " of " + g.min());
+            case UNKNOWN -> new Check(false, false, 0, 0, g.why().isEmpty() ? "no check" : g.why());
         };
     }
 
@@ -305,7 +305,7 @@ public final class Advisor {
     private static Check fill(AccountState s, LevelPlan.Goal g) {
         int slots = s.slots(g.slotset());
         if (slots <= 0 || s.fitted().isEmpty()) {
-            return new Check(false, false, 0, 0, "слоты «" + g.slotset() + "» или снаряжение корабля не известны");
+            return new Check(false, false, 0, 0, "slots «" + g.slotset() + "» or the ship's equipment are unknown");
         }
         int most = 0;
         int least = slots;
@@ -318,7 +318,7 @@ public final class Advisor {
         int missing = Math.max(0, slots - owned);
         int refit = Math.max(0, Math.min(slots, owned) - least);
         boolean done = least >= slots;
-        return new Check(done, true, missing, refit, "«" + g.slotset() + "»: подходящих " + least + "–" + most + " из " + slots
-                + " по конфигам " + g.configs() + ", в запасе " + s.spareOf(g.accepted()));
+        return new Check(done, true, missing, refit, "«" + g.slotset() + "»: suitable " + least + "–" + most + " of " + slots
+                + " by configs " + g.configs() + ", in reserve " + s.spareOf(g.accepted()));
     }
 }

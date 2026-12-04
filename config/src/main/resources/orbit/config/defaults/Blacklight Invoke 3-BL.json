@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Инвоки на 3-BL: NPC и ящики, патруль по 4 угловым точкам предпочитаемой зоны, запретные зоны отрезают бегемота и толпу игроков; Invoke XVI первым, Impulse II тоже; ЭМИ и стенка от игроков; возрождение у портала. Зоны и точки есть для всех BL-карт.",
+  "description": "[Default] Invokes on 3-BL: NPCs and boxes, patrol over 4 corner points of the preferred zone, forbidden zones cut off the behemoth and crowds of players; Invoke XVI first, Impulse II too; EMP and a wall against players; revive at the portal. Zones and points exist for all BL maps.",
   "module": "KILL_COLLECT",
   "general": {
     "workingMap": 308,

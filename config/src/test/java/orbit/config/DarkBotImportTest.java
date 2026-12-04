@@ -99,7 +99,7 @@ class DarkBotImportTest {
         assertNull(c.loot().ammo(), "ammunition is chosen by name, not by key");
         assertEquals("ammunition_laser_sab-50", c.loot().sab());
         assertEquals(0.8, c.loot().sabBelow());
-        assertTrue(r.report().stream().anyMatch(l -> l.contains("клавишами")));
+        assertTrue(r.report().stream().anyMatch(l -> l.contains("by keys")));
         assertNull(c.loot().rsb());
         assertFalse(c.loot().groupNpcs());
 

@@ -69,10 +69,10 @@ public final class GroupWatch {
             answered.add(inv.inviterId());
             answerAt.remove(inv.inviterId());
             if (accept) {
-                log.info("Принимаю приглашение в группу от {}", inv.inviterName());
+                log.info("Accepting group invite from {}", inv.inviterName());
                 ctx.actions().acceptInvitation(inv.inviterId());
             } else {
-                log.info("Отклоняю приглашение в группу от {}", inv.inviterName());
+                log.info("Declining a group invitation from {}", inv.inviterName());
                 ctx.actions().rejectInvitation(inv.inviterId());
             }
             return true;
@@ -90,7 +90,7 @@ public final class GroupWatch {
         if (group.exists() && g.leaveWithoutListed() && !g.players().isEmpty()
                 && group.members().stream().noneMatch(m -> m.id() != h.id() && listed(g.players(), m.name(), w, m.id()))
                 && now - leftAt > 60_000_000_000L) {
-            log.info("В группе нет никого из списка — выхожу из группы");
+            log.info("No one from the list in the group — leaving the group");
             ctx.actions().leaveGroup();
             leftAt = now;
             return true;
@@ -98,7 +98,7 @@ public final class GroupWatch {
         if (leader && g.kickUnlisted() && !g.players().isEmpty()) {
             for (WorldSnapshot.Member m : group.members()) {
                 if (m.id() != h.id() && !listed(g.players(), m.name(), w, m.id())) {
-                    log.info("Исключаю из группы {} (нет в списке)", m.name());
+                    log.info("Removing from the group {} (not in the list)", m.name());
                     ctx.actions().kick(m.id());
                     return true;
                 }
@@ -106,7 +106,7 @@ public final class GroupWatch {
         }
         if (leader && g.openInvites() != null && modeSetFor != group.id()) {
             modeSetFor = group.id();
-            log.info("Приглашать в группу могут: {}", g.openInvites() ? "все" : "только лидер");
+            log.info("Group invites allowed from: {}", g.openInvites() ? "all" : "leader only");
             ctx.actions().invitationMode(g.openInvites());
             return true;
         }
@@ -114,7 +114,7 @@ public final class GroupWatch {
             for (WorldSnapshot.Member m : group.members()) {
                 if (m.id() != h.id() && m.name().equalsIgnoreCase(g.leader())) {
                     leadGivenIn = group.id();
-                    log.info("Передаю лидерство {}", m.name());
+                    log.info("Passing leadership {}", m.name());
                     ctx.actions().changeLeader(m.id());
                     return true;
                 }
@@ -131,7 +131,7 @@ public final class GroupWatch {
                 if (!inGroup && !pending && (last == null || now - last > INVITE_AGAIN_MS * 1_000_000)
                         && !p.equalsIgnoreCase(h.name())) {
                     invitedAt.put(p.toLowerCase(Locale.ROOT), now);
-                    log.info("Приглашаю в группу {}", p);
+                    log.info("Inviting to group {}", p);
                     ctx.actions().invite(p);
                     return true;
                 }

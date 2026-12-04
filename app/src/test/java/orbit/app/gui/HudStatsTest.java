@@ -53,14 +53,14 @@ class HudStatsTest {
         paint(shortCard);
         int shortH = shortCard.height(360);
         java.awt.Point more = link(shortCard);
-        assertNotNull(more, "«ещё 4» is there to click");
+        assertNotNull(more, "«more 4» is there to click");
         assertTrue(shortCard.click(more));
         Hud.Card all = stats(hud, feed);
         paint(all);
         int line = all.height(360) - shortH;
         assertTrue(line > 0, "taller with all the loot");
         java.awt.Point less = link(all);
-        assertNotNull(less, "«свернуть» at the end");
+        assertNotNull(less, "«collapse» at the end");
         assertTrue(all.click(less));
         Hud.Card again = stats(hud, feed);
         assertEquals(shortH, again.height(360), "short again");

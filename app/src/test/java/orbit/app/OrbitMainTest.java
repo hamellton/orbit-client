@@ -31,7 +31,7 @@ class OrbitMainTest {
     @Test
     void minimapDrawsHeroShipsAndPortalsWithoutAWindow() {
         System.setProperty("java.awt.headless", "true");
-        WorldFeed feed = new WorldFeed("тест");
+        WorldFeed feed = new WorldFeed("test");
         ShipInitializationCommand si = new ShipInitializationCommand();
         si.userId = 1;
         si.mapId = 9;

@@ -59,7 +59,7 @@ class OffendersTest {
         BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
         shoots(sim, 77);
         sim.run(r::tick, 1_000);
-        assertTrue(r.status().startsWith("Ухожу от Hunter"), r.status());
+        assertTrue(r.status().startsWith("Moving away from Hunter"), r.status());
         sim.run(r::tick, 30_000);
         var h = sim.world.snapshot(sim.now).hero();
         assertTrue(Math.hypot(h.x() - 21_500, h.y() - 7_000) > 2_500, "out of his circle: " + h.x() + "/" + h.y());
@@ -74,7 +74,7 @@ class OffendersTest {
         BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
         shoots(sim, 77);
         sim.run(r::tick, 8_000);
-        assertFalse(r.status().startsWith("Ухожу"), r.status());
+        assertFalse(r.status().startsWith("Moving away"), r.status());
         assertTrue(harvested(sim, 0).contains("near"), "works by him as before");
     }
 
@@ -104,7 +104,7 @@ class OffendersTest {
         o.observe(sim.world.snapshot(sim.now)); // a fresh memory does not know him…
         assertEquals(0, o.circles().size());
         sim.run(r::tick, 500); // …the runner's does
-        assertTrue(r.status().startsWith("Ухожу от -TЄЯЯØЯ-") || sim.ctx.nav().inDanger(21_000, 7_000), r.status());
+        assertTrue(r.status().startsWith("Moving away from -TЄЯЯØЯ-") || sim.ctx.nav().inDanger(21_000, 7_000), r.status());
     }
 
     @Test
@@ -120,7 +120,7 @@ class OffendersTest {
         second.carryOver(first);
         player(next, 77, "Hunter", 21_000, 7_000);
         second.tick();
-        assertTrue(second.status().startsWith("Ухожу от Hunter"), second.status());
+        assertTrue(second.status().startsWith("Moving away from Hunter"), second.status());
         assertEquals(first.deaths(), second.deaths());
     }
 
@@ -152,7 +152,7 @@ class OffendersTest {
         ore(sim, "far", 14_000, 7_000);
         BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
         sim.run(r::tick, 1_000);
-        assertTrue(r.status().startsWith("Ухожу от станция [CBS]"), r.status());
+        assertTrue(r.status().startsWith("Moving away from station [CBS]"), r.status());
         sim.run(r::tick, 30_000);
         var h = sim.world.snapshot(sim.now).hero();
         assertTrue(Math.hypot(h.x() - 21_000, h.y() - 7_000) > BotConfig.Flee.STATION_RADIUS, h.x() + "/" + h.y());

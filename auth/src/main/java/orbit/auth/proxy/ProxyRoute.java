@@ -84,7 +84,7 @@ public final class ProxyRoute implements AutoCloseable {
 
     /** The route and its address in Russian for the window: via SOCKS5 1.2.3.4:1080 or direct, then IP and country. */
     public String describe() {
-        String d = direct() ? "напрямую, без прокси" : "через " + connector.spec().describe();
+        String d = direct() ? "direct, no proxy" : "in " + connector.spec().describe();
         return externalIp == null ? d : d + " · IP " + externalIp + (country != null ? " (" + country + ")" : "");
     }
 
@@ -96,8 +96,8 @@ public final class ProxyRoute implements AutoCloseable {
         }
 
         public String describe() {
-            return spec.describe() + " работает" + (ip != null ? " · IP " + ip : "") + (country != null ? " (" + country + ")" : "")
-                    + " · " + millis + " мс";
+            return spec.describe() + " works" + (ip != null ? " · IP " + ip : "") + (country != null ? " (" + country + ")" : "")
+                    + " · " + millis + " ms";
         }
     }
 
@@ -121,7 +121,7 @@ public final class ProxyRoute implements AutoCloseable {
         }
         try {
             Check c = check();
-            log.info("Прокси {}", c.describe());
+            log.info("Proxy {}", c.describe());
         } catch (ProxyException e) {
             boolean hopeless = e.kind() == ProxyException.Kind.AUTH || e.kind() == ProxyException.Kind.PROTOCOL;
             throw new AuthException(hopeless ? AuthException.Reason.PROXY_REJECTED : AuthException.Reason.UNAVAILABLE,
@@ -130,7 +130,7 @@ public final class ProxyRoute implements AutoCloseable {
     }
 
     private static String capitalized(String s) {
-        return s == null || s.isEmpty() ? "Прокси не работает" : Character.toUpperCase(s.charAt(0)) + s.substring(1);
+        return s == null || s.isEmpty() ? "Proxy not working" : Character.toUpperCase(s.charAt(0)) + s.substring(1);
     }
 
     /** What proves a tunnel reaches the real target (tests use a plain exchange). */
@@ -159,13 +159,13 @@ public final class ProxyRoute implements AutoCloseable {
                 probe.run(s);
             } catch (IOException e) {
                 throw new ProxyException(ProxyException.Kind.TARGET,
-                        "прокси поддельный или перегружен: сайт не отвечает", e);
+                        "proxy is fake or overloaded: the site does not answer", e);
             }
         } catch (ProxyException e) {
             throw e;
         } catch (IOException e) {
             throw new ProxyException(ProxyException.Kind.TARGET,
-                    "через прокси сайт недоступен: " + ProxyConnector.reason(e), e);
+                    "site unreachable through the proxy: " + ProxyConnector.reason(e), e);
         }
         long millis = (System.nanoTime() - start) / 1_000_000;
         String[] geo = lookupGeo();
@@ -186,7 +186,7 @@ public final class ProxyRoute implements AutoCloseable {
                     .header("Accept", "application/json").GET().build(), HttpResponse.BodyHandlers.ofString());
             return r.statusCode() == 200 ? parseGeo(r.body()) : null;
         } catch (IOException e) {
-            log.debug("Страну IP через прокси не узнать: {}", e.getMessage());
+            log.debug("Cannot get IP country through proxy: {}", e.getMessage());
             return null;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -226,7 +226,7 @@ public final class ProxyRoute implements AutoCloseable {
             String body = r.body().strip();
             return r.statusCode() == 200 && body.matches("[0-9a-fA-F.:]{3,45}") ? body : null;
         } catch (IOException e) {
-            log.debug("Внешний IP через прокси не узнать: {}", e.getMessage());
+            log.debug("Cannot get the external IP through the proxy: {}", e.getMessage());
             return null;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

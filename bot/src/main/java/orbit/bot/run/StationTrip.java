@@ -48,16 +48,16 @@ final class StationTrip {
             }
             baseMap = nearestBase(w.hero());
             if (baseMap == 0) {
-                return fail("нет пути на свою базу");
+                return fail("no route to the home base");
             }
-            log.info("Станция базы: лечу к штабу на {} ({})", ctx.maps().info(baseMap).name(), stats.stationWhy);
+            log.info("Base station: flying to HQ at {} ({})", ctx.maps().info(baseMap).name(), stats.stationWhy);
             on = true;
             there = false;
             tripAt = now;
             ctx.traveler().travel(baseMap, Double.NaN, Double.NaN);
         }
         if (!wanted) {
-            log.info("Станция базы: дело сделано — назад к работе");
+            log.info("Base station: done — back to work");
             on = false;
             return false;
         }
@@ -67,13 +67,13 @@ final class StationTrip {
         }
         WorldSnapshot.Hero h = w.hero();
         if (!there && ms(now - tripAt) > TRIP_MS) {
-            return fail("за " + TRIP_MS / 60_000 + " мин не долетел");
+            return fail("within " + TRIP_MS / 60_000 + " min did not arrive");
         }
         if (h.mapId() != baseMap) {
             there = false;
             orbit.bot.nav.Traveler.State s = ctx.traveler().state();
             if (s == orbit.bot.nav.Traveler.State.FAILED) {
-                return fail("нет пути на " + ctx.maps().info(baseMap).name());
+                return fail("no route to " + ctx.maps().info(baseMap).name());
             }
             if (s != orbit.bot.nav.Traveler.State.TRAVELLING) {
                 ctx.traveler().travel(baseMap, Double.NaN, Double.NaN);
@@ -91,7 +91,7 @@ final class StationTrip {
                         && (a.factionId() == 0 || a.factionId() == h.factionId()))
                 .min(Comparator.comparingDouble(a -> Math.hypot(a.x() - h.x(), a.y() - h.y()))).orElse(null);
         if (hq == null) {
-            return ms(now - tripAt) > TRIP_MS ? fail("не видно штаба базы") : true;
+            return ms(now - tripAt) > TRIP_MS ? fail("base HQ not visible") : true;
         }
         if (Math.hypot(hq.x() - h.x(), hq.y() - h.y()) > SafePlaces.AT_BASE) {
             if (ctx.nav().idle() || ctx.nav().destination().x() != hq.x()) {
@@ -105,16 +105,16 @@ final class StationTrip {
             there = true;
             arrivedAt = now;
             ctx.nav().stop();
-            log.info("Станция базы: у штаба — жду");
+            log.info("Base station: at HQ — waiting");
         }
         if (ms(now - arrivedAt) > STAY_MS) {
-            return fail("у штаба " + STAY_MS / 60_000 + " мин, а дело не сделано");
+            return fail("at HQ " + STAY_MS / 60_000 + " min, and the job isn't done");
         }
         return true;
     }
 
     private boolean fail(String why) {
-        log.warn("Станция базы: {} — попробую через {} мин", why, RETRY_MS / 60_000);
+        log.warn("Base station: {} — will retry in {} min", why, RETRY_MS / 60_000);
         failedAt = ctx.now();
         on = false;
         return false;

@@ -129,7 +129,7 @@ public final class TrinityDaily {
 
         void loop(AtomicBoolean closed) {
             if (state.running()) {
-                LOG.info("Trinity: продолжаю проход после перезапуска (вернусь на «{}»)", state.before());
+                LOG.info("Trinity: continuing the run after a restart (will return to «{}»)", state.before());
             }
             while (!closed.get()) {
                 try {
@@ -155,7 +155,7 @@ public final class TrinityDaily {
             if (!state.ready() && READY.getOrDefault(account, false)) {
                 state = state.withReady();
                 save();
-                LOG.info("Trinity: Goliath и все лазеры за кредиты — теперь каждый день прохожу Trinity Trials");
+                LOG.info("Trinity: Goliath and all lasers for credits — now doing Trinity Trials every day");
             }
             if (state.running()) {
                 running(w, inGate, today, stepMs);
@@ -191,7 +191,7 @@ public final class TrinityDaily {
             switchedNanos = w.nanos();
             onlineMs = 0;
             outOfGateMs = 0;
-            LOG.info("Trinity: новый день — переключаю «{}» → «{}», после прохода верну", now, cfg);
+            LOG.info("Trinity: new day — switching «{}» → «{}», will return after the run", now, cfg);
             if (stage) {
                 shipToMain(w, false); // held still and the switch asked before the gate module gets the config
             }
@@ -235,7 +235,7 @@ public final class TrinityDaily {
                 return true;
             }
             shipAskedMs = now;
-            LOG.info("Trinity: этап «Палладий» — на основной корабль (ангар {}), после прохода назад на палладий", main);
+            LOG.info("Trinity: «Palladium» stage — to the main ship (hangar {}), after the run back to palladium", main);
             runner.requestShip(main);
             return true;
         }
@@ -262,7 +262,7 @@ public final class TrinityDaily {
         private void running(WorldSnapshot w, boolean inGate, String today, long stepMs) {
             String now = playing.get();
             if (now != null && !now.equals(state.config())) {
-                LOG.info("Trinity: конфиг сменили на «{}» во время прохода — назад не переключаю", now);
+                LOG.info("Trinity: config changed to «{}» during the run — not switching back", now);
                 finish(today, false);
                 return;
             }
@@ -279,14 +279,14 @@ public final class TrinityDaily {
             WorldSnapshot.Trinity window = w.gates().trinity();
             boolean fresh = window.nanos() != 0 && window.nanos() > switchedNanos;
             if (fresh && !inGate && !anyFree(window)) {
-                LOG.info("Trinity: бесплатных входов на сегодня больше нет — возвращаю «{}»", state.before());
+                LOG.info("Trinity: no more free entries today — returning «{}»", state.before());
                 finish(today, true);
             } else if (!fresh && outOfGateMs >= NO_WINDOW_MS && onlineMs >= NO_WINDOW_MS) {
-                LOG.warn("Trinity: окно не пришло за {} мин — Trinity на сервере нет? Возвращаю «{}»", NO_WINDOW_MS / 60_000,
+                LOG.warn("Trinity: no window within {} min — no Trinity on the server? Returning «{}»", NO_WINDOW_MS / 60_000,
                         state.before());
                 finish(today, true);
             } else if (onlineMs >= LIMIT_MS && !inGate) {
-                LOG.warn("Trinity: {} мин на конфиге Trinity — хватит, возвращаю «{}»", LIMIT_MS / 60_000, state.before());
+                LOG.warn("Trinity: {} min on the Trinity config — enough, returning «{}»", LIMIT_MS / 60_000, state.before());
                 finish(today, true);
             }
         }
@@ -318,7 +318,7 @@ public final class TrinityDaily {
                 var all = AccountSettings.load(file);
                 all.with(account, all.account(account).withConfig(was.beforeAccount())).save(file);
             } catch (IOException | RuntimeException e) {
-                LOG.warn("Trinity: конфиг аккаунта в настройки не вернуть ({})", e.getMessage());
+                LOG.warn("Trinity: cannot return the account config to the settings ({})", e.getMessage());
             }
         }
 
@@ -352,8 +352,8 @@ public final class TrinityDaily {
             boolean fallbackFits = !name.equals(fallback) && problem(store, fallback) == null;
             if (!today.equals(warnedDay)) {
                 warnedDay = today;
-                LOG.warn("Trinity: конфиг «{}» не для Trinity ({}){}", name, problem,
-                        fallbackFits ? " — беру «" + fallback + "»" : " — сегодня не прохожу");
+                LOG.warn("Trinity: config «{}» not for Trinity ({}){}", name, problem,
+                        fallbackFits ? " — taking «" + fallback + "»" : " — not doing today");
             }
             return fallbackFits ? fallback : null;
         }
@@ -365,13 +365,13 @@ public final class TrinityDaily {
 
     static String problem(ConfigStore store, String name) {
         if (name == null || !store.exists(name)) {
-            return "такого конфига нет";
+            return "no such config";
         }
         try {
             BotConfig c = store.load(name);
             return TrinityConfigs.problem(c);
         } catch (IOException e) {
-            return "не читается: " + e.getMessage();
+            return "cannot be read: " + e.getMessage();
         }
     }
 
@@ -411,7 +411,7 @@ public final class TrinityDaily {
                 p.store(out, "the daily Trinity Trials run (TrinityDaily)");
             }
         } catch (IOException e) {
-            LOG.warn("Trinity: не записал {} ({})", f.getFileName(), e.getMessage());
+            LOG.warn("Trinity: did not save {} ({})", f.getFileName(), e.getMessage());
         }
     }
 

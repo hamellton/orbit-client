@@ -54,7 +54,7 @@ public final class GeneratorMain {
         }
         write(pkgDir.resolve("Packets.java"), emitter.registry());
         write(pkgDir.resolve("ProtocolVersion.java"), emitter.version(meta, packetsFile.getFileName().toString(), jsonSha));
-        System.out.printf("Сгенерировано %d классов пакетов из %s (сборка %s)%n",
+        System.out.printf("Generated %d packet classes from %s (build %s)%n",
                 model.modules().size(), packetsFile.getFileName(), meta.path("build").asText());
         if (args.length == 3) {
             older(protocolDir, Path.of(args[2]), meta.path("versionHash").asText(), om);
@@ -105,7 +105,7 @@ public final class GeneratorMain {
             index.append(first ? "\n" : ",\n").append("        new Protocol(\"").append(e.getKey()).append("\", \"")
                     .append(build).append("\", \"").append(pkg).append("\", ").append(pkg).append(".Packets.REGISTRY)");
             first = false;
-            System.out.printf("Старый протокол: %d классов из %s (сборка %s) в %s%n", model.modules().size(),
+            System.out.printf("Old protocol: %d classes from %s (build %s) into %s%n", model.modules().size(),
                     packetsFile.getFileName(), build, pkg);
         }
         index.append(");\n\n    private Legacy() {\n    }\n}\n");

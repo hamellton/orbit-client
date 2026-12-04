@@ -64,27 +64,27 @@ public final class LogRules {
 
     /** Words that decide the category whoever logged them. */
     private static final List<Map.Entry<Pattern, LogCategory>> BY_TEXT = List.of(
-            Map.entry(p("^(Сводка |Итог сессии)"), LogCategory.SUMMARY),
-            Map.entry(p("Корабль уничтожен"), LogCategory.SAFETY),
-            Map.entry(p("^(Прыжок на карту|Переход на карту)"), LogCategory.MOVE),
-            Map.entry(p("^Квестодатель"), LogCategory.QUESTS),
-            Map.entry(p("^(Состояние:|Ангары:|Вход )"), LogCategory.CONNECTION),
-            Map.entry(p("^Корабль сменён"), LogCategory.SHIP),
-            Map.entry(p("^Добыча"), LogCategory.REWARDS),
-            Map.entry(p("^Календарь (входа|Monthly Deluxe)"), LogCategory.REWARDS),
-            Map.entry(p("^Скорость корабля"), LogCategory.SHIP));
+            Map.entry(p("^(Summary |Session result)"), LogCategory.SUMMARY),
+            Map.entry(p("Ship destroyed"), LogCategory.SAFETY),
+            Map.entry(p("^(Jump to map|Moving to map)"), LogCategory.MOVE),
+            Map.entry(p("^Quest giver"), LogCategory.QUESTS),
+            Map.entry(p("^(Login|Monthly Deluxe) calendar"), LogCategory.REWARDS),
+            Map.entry(p("^(State:|Hangars:|Logging in|Site login|Login )"), LogCategory.CONNECTION),
+            Map.entry(p("^Ship changed"), LogCategory.SHIP),
+            Map.entry(p("^Loot"), LogCategory.REWARDS),
+            Map.entry(p("^Ship speed"), LogCategory.SHIP));
 
     /** Plain lines that still go to the journal. */
     private static final Pattern JOURNAL = p(String.join("|",
-            "^Квест .* (взят|выполнен|отменён|провален)", "^Квест .* отменяю", "^Квест .*: (начинаю|условие выполнено)", "^Квестодатель: взято",
-            "^(Season Pass|Battle Pass|Galaxy Trek|Убывающий квест)",
-            "^Снова в игре", "^Ремонт: ", "^Убит .* раз подряд", "Корабль уничтожен",
-            "^Бот завершил работу", "^Итог сессии", "^Сводка ", "^Остановка:", "^Остановлен", "^Аккаунт «",
-            "^Модуль:", "^Конфиг «", "^Меняю корабль", "^Корабль сменён", "^Бот работает до", "^Пауза",
-            "^Связь восстановлена", "^Выхожу из игры", "^Лечу на рабочую карту",
-            "^Трюм полон", "^Продал", "^Обменял", "^Покупаю", "^Потрачено", "^Торговец не покупает",
-            "^Выполняю проверку", "^Ящики проверки собраны",
-            "^Прыжок на карту", "^Добыча:", "^Склад: ", "^Календарь входа: награда", "^Календарь Monthly Deluxe"));
+            "^Quest .* (taken|completed|cancelled|failed)", "^Quest .* cancelling", "^Quest .*: (starting|condition met)", "^Quest giver: taken",
+            "^(Season Pass|Battle Pass|Galaxy Trek|Expiring quest)",
+            "^Back in game", "^Repair: ", "^Killed .* times in a row", "Ship destroyed",
+            "^Bot finished", "^Session result", "^Summary ", "^Stop:", "^Stopped", "^Account «",
+            "^Module:", "^Config «", "^Changing ship", "^Ship changed", "^Bot runs until", "^Pause",
+            "^Connection restored", "^Logging out", "^Flying to the work map",
+            "^(?:Cargo hold full|Cargo full|Hold full|The hold is full)", "^Sold", "^Exchanged", "^Buying", "^Spent", "^Trader does not buy",
+            "^Running check", "^Check boxes collected",
+            "^Jump to map", "^Loot:", "^Storage: ", "^Login calendar: reward", "^Monthly Deluxe calendar"));
 
     /**
      * Never in the journal: warnings of the everyday kind (they would bury the real ones) and the echoes of one
@@ -92,8 +92,8 @@ public final class LogRules {
      * the journal keeps one ship-destroyed line with the killer and the death count).
      */
     private static final Pattern NOT_JOURNAL = p(String.join("|",
-            "бросаю цель$", "^Нет пути к", "сервер не ответил за", "^Диагностика", "Мина на пути",
-            "^Состояние:", "жду выбора ремонта", "^Корабль уничтожен$", "\\. Варианты: "));
+            "dropping the target$", "^No path to", "server did not respond in", "^Diagnostics", "Mine on the way",
+            "^State:", "waiting for repair choice", "^Ship destroyed$", "\\. Options: "));
 
     private static Pattern p(String regex) {
         return Pattern.compile(regex);

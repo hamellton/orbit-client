@@ -30,29 +30,29 @@ final class FlagsEditor extends AbstractCellEditor implements TableCellEditor {
     /** What a flag does, in plain words; the ones the bot does not act on yet say so. */
     static String describe(BotConfig.NpcFlag f) {
         return switch (f) {
-            case IGNORE_OWNERSHIP -> orbit.app.I18n.t("бить, даже если его начал другой игрок");
-            case IGNORE_ATTACKED -> orbit.app.I18n.t("бить, даже если его бьют другие");
-            case AGGRESSIVE_FOLLOW -> orbit.app.I18n.t("почти убитого (< 25 %) бить ближе — радиус × 0,75");
-            case NO_CIRCLE -> orbit.app.I18n.t("не кружить вокруг");
-            case KAMIKAZE -> orbit.app.I18n.t("камикадзе питомца рядом с ним");
-            case PASSIVE -> orbit.app.I18n.t("бить, только если он стреляет в нас");
-            case IGNORE_BOXES -> orbit.app.I18n.t("в бою с ним — только ящики рядом с ним");
-            case ATTACK_SECOND -> orbit.app.I18n.t("второй целью в группе — пока не работает");
-            case PET_LOCATOR -> orbit.app.I18n.t("искать пеленгатором питомца, когда его не видно");
-            case USE_EMP -> orbit.app.I18n.t("EMP-01 раз за бой, когда он в радиусе (чужие теряют прицел)");
-            case USE_ISH -> orbit.app.I18n.t("ISH-01, когда HP корабля ниже порога (вкладка «Убивать»)");
-            case HP_LINK -> orbit.app.I18n.t("питомец в режиме HP Link, пока бьём его");
-            case USE_LEECH -> orbit.app.I18n.t("техника «Энергетическая пиявка», когда готова");
-            case USE_ABILITY -> orbit.app.I18n.t("способность корабля (Venom, Sentinel, Solace, Spectrum…), когда готова");
-            case USE_RSB -> orbit.app.I18n.t("RSB по нему (если хоть у одного NPC стоит — RSB только по отмеченным)");
-            case HOLD_TARGET -> orbit.app.I18n.t("держать цель до смерти, не бросать, даже если она долго не теряет HP (врата)");
-            case RUSH -> orbit.app.I18n.t("напролом: без ремонта, бегства и обхода врагов, ИМП и стенка, пока он жив");
-            case CUSTOM_RAIL -> orbit.app.I18n.t("быстрые врата: кружить с притяжением к кольцу 1 (вкладка «Врата»)");
-            case CUSTOM_RAIL_2 -> orbit.app.I18n.t("быстрые врата: кружить с притяжением к кольцу 2 (вкладка «Врата»)");
-            case NO_RUSH -> orbit.app.I18n.t("быстрые врата: не добивать — не держать цель и не сужать круг, когда он почти убит");
-            case PRIORITY_KILL -> orbit.app.I18n.t("быстрые врата: держать цель до смерти, как только он потерял хоть сколько HP (не на ремонте)");
-            case FOLLOW -> orbit.app.I18n.t("врата: преследовать — бить с радиуса преследования (вкладка «Врата»), ближе своего, сразу за ним");
-            case NO_CORNER -> orbit.app.I18n.t("врата: не пускать в угол — у края карты держаться с его стороны к центру врат");
+            case IGNORE_OWNERSHIP -> orbit.app.I18n.t("attack even if another player started it");
+            case IGNORE_ATTACKED -> orbit.app.I18n.t("attack even if others are attacking it");
+            case AGGRESSIVE_FOLLOW -> orbit.app.I18n.t("attack an almost dead one (< 25 %) closer — radius × 0.75");
+            case NO_CIRCLE -> orbit.app.I18n.t("don't circle around");
+            case KAMIKAZE -> orbit.app.I18n.t("pet kamikaze near it");
+            case PASSIVE -> orbit.app.I18n.t("attack only if it shoots at us");
+            case IGNORE_BOXES -> orbit.app.I18n.t("while fighting it — only boxes near it");
+            case ATTACK_SECOND -> orbit.app.I18n.t("as second target in a group — not working yet");
+            case PET_LOCATOR -> orbit.app.I18n.t("search with the pet's locator when it is not visible");
+            case USE_EMP -> orbit.app.I18n.t("EMP-01 once per fight when it's in range (others lose their lock)");
+            case USE_ISH -> orbit.app.I18n.t("ISH-01 when ship HP is below the threshold (tab «Kill»)");
+            case HP_LINK -> orbit.app.I18n.t("pet in HP Link mode while we attack it");
+            case USE_LEECH -> orbit.app.I18n.t("the «Energy Leech» tech when ready");
+            case USE_ABILITY -> orbit.app.I18n.t("ship ability (Venom, Sentinel, Solace, Spectrum…) when ready");
+            case USE_RSB -> orbit.app.I18n.t("RSB on it (if set for any NPC, RSB only on the ticked ones)");
+            case HOLD_TARGET -> orbit.app.I18n.t("hold the target until it dies, don't drop it even if it loses no HP for a long time (gates)");
+            case RUSH -> orbit.app.I18n.t("head-on: no repair, fleeing or avoiding enemies, EMP and wall while it is alive");
+            case CUSTOM_RAIL -> orbit.app.I18n.t("fast gates: circle pulled toward ring 1 (the «Gates» tab)");
+            case CUSTOM_RAIL_2 -> orbit.app.I18n.t("fast gates: circle pulled toward ring 2 (the «Gates» tab)");
+            case NO_RUSH -> orbit.app.I18n.t("fast gates: don't finish off — don't hold the target or tighten the circle when it is almost dead");
+            case PRIORITY_KILL -> orbit.app.I18n.t("fast gates: hold the target until it dies once it has lost any HP (not while repairing)");
+            case FOLLOW -> orbit.app.I18n.t("gates: chase — attack from the chase radius (the «Gates» tab), closer than our own, right behind it");
+            case NO_CORNER -> orbit.app.I18n.t("gates: don't let it reach a corner — at the map edge stay on its side toward the gate center");
         };
     }
 
@@ -101,7 +101,7 @@ final class FlagsEditor extends AbstractCellEditor implements TableCellEditor {
         for (JCheckBox b : boxes) {
             b.setSelected(now.contains(b.getActionCommand()));
         }
-        button.setText(value.isEmpty() ? orbit.app.I18n.t("выбрать…") : value);
+        button.setText(value.isEmpty() ? orbit.app.I18n.t("choose…") : value);
         SwingUtilities.invokeLater(() -> {
             if (button.isShowing()) {
                 popup.show(button, 0, button.getHeight());

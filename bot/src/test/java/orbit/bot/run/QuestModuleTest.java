@@ -45,7 +45,7 @@ class QuestModuleTest {
         sim.run(m::tick, 3_000);
         assertEquals(map, m.workingMap());
         assertEquals(501, sim.world.snapshot(sim.now).hero().selectedId(), "the quest's NPC, not the config's Streuner");
-        assertTrue(m.status().startsWith("Квест «Protegit: команда «Удалить»»: убить Protegit 0/35 000"), m.status());
+        assertTrue(m.status().startsWith("Quest «Purge the Protegit»: kill Protegit 0/35 000"), m.status());
     }
 
     @Test
@@ -70,7 +70,7 @@ class QuestModuleTest {
         Sim sim = new Sim(BotConfig.empty(), MapCatalog.bundled().byName("3-8").id(), 5_000, 5_000);
         QuestModule m = new QuestModule(sim.ctx, NpcMaps.shared(), orbit.world.maps.OreMaps.inMemory());
         m.tick();
-        assertTrue(m.status().startsWith("Квесты:"), m.status());
+        assertTrue(m.status().startsWith("Quests:"), m.status());
         assertEquals(0, m.workingMap(), "the visit flies itself");
     }
 
@@ -85,7 +85,7 @@ class QuestModuleTest {
         m.visited(sim.now);
         sim.run(m::tick, 3_000);
         assertEquals(501, sim.world.snapshot(sim.now).hero().selectedId());
-        assertTrue(m.status().startsWith("Квест 201: урон по Protegit"), m.status());
+        assertTrue(m.status().startsWith("Quest 201: damage to Protegit"), m.status());
     }
 
     @Test
@@ -272,7 +272,7 @@ class QuestModuleTest {
         m.visited(sim.now);
         sim.run(m::tick, 3_000);
         assertEquals(800, sim.world.snapshot(sim.now).hero().selectedId());
-        assertTrue(m.status().startsWith("Квест «Лордакии - источник неприятностей (3)»: подобрать груз с NPC: Saimon"), m.status());
+        assertTrue(m.status().startsWith("Quest «Trouble-making Lordakia (3)»: pick up NPC cargo: Saimon"), m.status());
 
         // the cargo it leaves is picked up
         Sim box = new Sim(BotConfig.empty(), map, 10_000, 6_000);
@@ -349,7 +349,7 @@ class QuestModuleTest {
         u.y = 9_000;
         sim.world.apply(u, sim.now);
         sim.run(m::tick, 2_000);
-        assertTrue(m.status().contains("по пеленгатору"), m.status());
+        assertTrue(m.status().contains("by the locator"), m.status());
         var h = sim.world.snapshot(sim.now).hero();
         assertTrue(h.targetX() > 10_000 && h.targetY() > 6_000, "towards the point: " + h.targetX() + "/" + h.targetY());
         // off the checkbox: the config's pet mode, no locator
@@ -428,7 +428,7 @@ class QuestModuleTest {
         QuestModule m = new QuestModule(sim.ctx, NpcMaps.shared(), orbit.world.maps.OreMaps.inMemory());
         m.visited(sim.now);
         sim.run(m::tick, 5_000);
-        assertTrue(m.status().startsWith("Квест «Безмолвный саботаж»"), "the first one, not the Protegit at hand: " + m.status());
+        assertTrue(m.status().startsWith("Quest «Silent Sabotage»"), "the first one, not the Protegit at hand: " + m.status());
         assertTrue(sim.sent.stream().anyMatch(p -> p instanceof orbit.protocol.gen.QuestCancelRequest r && r.questId == 120032));
         assertTrue(sim.sent.stream().noneMatch(p -> p instanceof orbit.protocol.gen.QuestCancelRequest r && r.questId == 122001),
                 "skipped, not cancelled");
@@ -774,7 +774,7 @@ class QuestModuleTest {
         init.quest = d;
         sim.world.apply(init, sim.now);
         var quest = sim.world.snapshot(sim.now).quests().active().get(408001);
-        assertEquals("долететь до 170/65 (LoW)", orbit.world.QuestTexts.condition(quest.leaves().get(1)));
+        assertEquals("fly to 170/65 (LoW)", orbit.world.QuestTexts.condition(quest.leaves().get(1)));
         QuestModule m = new QuestModule(sim.ctx, NpcMaps.shared(), orbit.world.maps.OreMaps.inMemory());
         m.visited(sim.now);
         sim.run(m::tick, 2_000);
@@ -838,7 +838,7 @@ class QuestModuleTest {
         m.visited(sim.now);
         sim.run(m::tick, 3_000);
         assertEquals(map37, m.workingMap());
-        assertTrue(m.status().startsWith("Квесты: делать нечего — бью на 3-7"), m.status());
+        assertTrue(m.status().startsWith("Quests: nothing to do — fighting on 3-7"), m.status());
         assertEquals(501, sim.world.snapshot(sim.now).hero().selectedId(), "the Kristallon fought");
     }
 
@@ -865,7 +865,7 @@ class QuestModuleTest {
         takeOnMaps(sim, 801, 6, 10, map33);
         var quest = sim.world.snapshot(sim.now).quests().active().get(801);
         assertEquals(1, quest.leaves().size(), "the kill is the work, the map its bound");
-        assertEquals("убить Saimon (на 3-3)", orbit.world.QuestTexts.condition(quest.leaves().getFirst()));
+        assertEquals("kill Saimon (on 3-3)", orbit.world.QuestTexts.condition(quest.leaves().getFirst()));
         QuestModule m = new QuestModule(sim.ctx, NpcMaps.shared(), orbit.world.maps.OreMaps.inMemory());
         m.visited(sim.now);
         m.tick();

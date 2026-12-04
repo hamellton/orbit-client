@@ -13,12 +13,12 @@ public final class CraftCatalog {
 
     public static final List<Recipe> RECIPES = List.of(
             new Recipe("recipe_blueprint-cloakcpu-blacklight", "equipment_extra_cpu_cl04k-xl",
-                    "Процессор маскировки CL04K-XL (BL)"),
+                    "Cloaking CPU CL04K-XL (BL)"),
             new Recipe("recipe_blueprint-rsb75-blacklight", "ammunition_laser_rsb-75", "RSB-75 (BL)"),
             new Recipe("recipe_blueprint-a-bl-laser-ammo", "ammunition_laser_a-bl", "A-BL"),
-            new Recipe("recipe_blueprint-seprom-blacklight", "resource_ore_seprom", "Сепром (BL)"),
-            new Recipe("recipe_blueprint-eternal-cpu", "", "Процессор ЕБГ (Eternal CPU)"),
-            new Recipe("recipe_blueprint-prometheus-laser", "equipment_weapon_laser_pr-l", "Лазер «Прометей»"));
+            new Recipe("recipe_blueprint-seprom-blacklight", "resource_ore_seprom", "Seprom (BL)"),
+            new Recipe("recipe_blueprint-eternal-cpu", "", "EBG CPU (Eternal CPU)"),
+            new Recipe("recipe_blueprint-prometheus-laser", "equipment_weapon_laser_pr-l", "«Prometheus» laser"));
 
     private CraftCatalog() {
     }

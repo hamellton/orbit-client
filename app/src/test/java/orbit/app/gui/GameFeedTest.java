@@ -9,9 +9,9 @@ class GameFeedTest {
 
     @Test
     void theGamesLinesInItsWords() {
-        assertEquals("Вы получили 26 880 опыта", MinimapPanel.noteText(new World.GameNote(0, "experience", 26_880, null)));
-        assertEquals("Вы получили 100 уридия", MinimapPanel.noteText(new World.GameNote(0, "uridium", 100, null)));
-        assertEquals("Потрачено 500 уридия", MinimapPanel.noteText(new World.GameNote(0, "uridium", -500, null)));
+        assertEquals("You received 26 880 experience", MinimapPanel.noteText(new World.GameNote(0, "experience", 26_880, null)));
+        assertEquals("You received 100 uridium", MinimapPanel.noteText(new World.GameNote(0, "uridium", 100, null)));
+        assertEquals("Spent 500 uridium", MinimapPanel.noteText(new World.GameNote(0, "uridium", -500, null)));
         assertEquals("-=- 5 -=-", MinimapPanel.noteText(new World.GameNote(0, null, 0, "-=- 5 -=-")));
     }
 
@@ -41,7 +41,7 @@ class GameFeedTest {
         assertEquals(1, notes.size(), notes.toString());
         assertEquals("ore_8", notes.getFirst().item());
         assertEquals(3, notes.getFirst().amount());
-        assertEquals("Вы получили " + orbit.config.LootNames.of("ore_8") + ": 3", MinimapPanel.noteText(notes.getFirst()));
+        assertEquals("You received " + orbit.config.LootNames.of("ore_8") + ": 3", MinimapPanel.noteText(notes.getFirst()));
     }
 
     private static orbit.protocol.gen.AttributeOreCountUpdateCommand ores(int type, double count) {
@@ -55,7 +55,7 @@ class GameFeedTest {
     }
 
     private static java.awt.image.BufferedImage cell(int width, int height, boolean notes) {
-        orbit.app.WorldFeed feed = new orbit.app.WorldFeed("тест");
+        orbit.app.WorldFeed feed = new orbit.app.WorldFeed("test");
         feed.setClock(() -> 2_000_000_000L);
         orbit.protocol.gen.ShipInitializationCommand si = new orbit.protocol.gen.ShipInitializationCommand();
         si.userId = 1;
@@ -72,7 +72,7 @@ class GameFeedTest {
                 feed.onPacket(lm, 1_900_000_000L);
             }
         }
-        MinimapPanel panel = new MinimapPanel(feed, true, () -> "конфиг");
+        MinimapPanel panel = new MinimapPanel(feed, true, () -> "config");
         panel.setSize(width, height);
         java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(width, height,
                 java.awt.image.BufferedImage.TYPE_INT_RGB);

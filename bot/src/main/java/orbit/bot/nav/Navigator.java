@@ -105,7 +105,7 @@ public final class Navigator {
                     && Math.hypot(a.x() - h.x(), a.y() - h.y()) > r
                     && distanceToSegment(a.x(), a.y(), h.x(), h.y(), x, y) < r) {
                 if (basesTold.add(a.id())) {
-                    log.info("Вражеская база на пути у {}/{} — облетаю", a.x() / 100, a.y() / 100);
+                    log.info("Enemy base on the way at {}/{} — flying around", a.x() / 100, a.y() / 100);
                 }
                 return true;
             }
@@ -127,7 +127,7 @@ public final class Navigator {
             // outside the ring: the way crosses it; inside: the way leads closer to the mine than the ship is now
             if (d > r ? pass < r : d > PathFinder.MINE_CLOSE + 40 && pass < d - 60) {
                 if (minesTold.add(m.hash())) {
-                    log.info("Мина на пути у {}/{} — облетаю", m.x() / 100, m.y() / 100);
+                    log.info("Mine on the way at {}/{} — flying around", m.x() / 100, m.y() / 100);
                 }
                 return true;
             }
@@ -177,7 +177,7 @@ public final class Navigator {
      * The destination lies in an obstacle (a mine's ring, a wall, the config's avoided zone; an enemy base not — a portal
      * by one is flown into) and the ship stands at the nearest free point to it: as near as it gets, so arrived. Else the
      * ship stood at the edge and clicked on without end (live 2026-12-04 on gb2, 3-BL: a roam point 300 from a mine,
-     * 2.5 min at 198/11 with «корабль не летит к клику»).
+     * 2.5 min at 198/11 with «the ship is not flying to the click»).
      */
     private boolean blockedGoalReached(WorldSnapshot w, WorldSnapshot.Hero h, Destination d) {
         PathFinder p = PathFinder.of(w, catalog, false, avoidMines.getAsBoolean(), 0, avoided.apply(h.mapId()),
@@ -216,7 +216,7 @@ public final class Navigator {
             plannedZones = now; // the new zones are not in the way
             return false;
         }
-        log.info("Сервер прислал зону на пути — перестраиваю маршрут");
+        log.info("Server sent a zone on the way — rerouting");
         return true;
     }
 
@@ -248,13 +248,13 @@ public final class Navigator {
         if (zonesWaitSince == 0 || zonesWaitMap != h.mapId()) {
             zonesWaitSince = now;
             zonesWaitMap = h.mapId();
-            log.debug("Жду стены карты от сервера — карта новая, своих стен нет");
+            log.debug("Waiting for the map walls from the server — new map, no own walls");
         }
         if (now - zonesWaitSince < ZONES_WAIT_MS * 1_000_000) {
             return null;
         }
         if (now - zonesWaitSince < ZONES_WAIT_MS * 1_000_000 + 150_000_000L) {
-            log.warn("Сервер не прислал стены карты за {} с — лечу без них", ZONES_WAIT_MS / 1000);
+            log.warn("Server did not send map walls in {} s — flying without them", ZONES_WAIT_MS / 1000);
         }
         return w;
     }
@@ -356,7 +356,7 @@ public final class Navigator {
         m.targetY = h.y();
         clickX = h.x();
         clickY = h.y();
-        noteClick(world.get(), h, h.x(), h.y(), "стоп", clock.getAsLong());
+        noteClick(world.get(), h, h.x(), h.y(), "stop", clock.getAsLong());
         sender.accept(m);
         lastSendNanos = clock.getAsLong();
     }
@@ -415,14 +415,14 @@ public final class Navigator {
         long now = clock.getAsLong();
         double dist = Math.hypot(d.x() - h.x(), d.y() - h.y());
         if (dist <= arriveRadius(h, d) && !h.moving()) {
-            log.debug("Прибыл в {}/{}", (int) d.x() / 100, (int) d.y() / 100);
+            log.debug("Arrived at {}/{}", (int) d.x() / 100, (int) d.y() / 100);
             destination = null;
             stillSince = 0;
             return;
         }
         if (!h.moving() && clicks > 0 && dist <= BLOCKED_GOAL_NEAR && blockedGoalReached(w, h, d)) {
-            log.info("Точка {}/{} в препятствии (мина, стена, запретная зона) — стою у ближайшего свободного места {}/{}, "
-                    + "считаю, что прибыл", (int) d.x() / 100, (int) d.y() / 100, (int) h.x() / 100, (int) h.y() / 100);
+            log.info("Point {}/{} in an obstacle (mine, wall, forbidden zone) — standing at the nearest free spot {}/{}, "
+                    + "assuming arrived", (int) d.x() / 100, (int) d.y() / 100, (int) h.x() / 100, (int) h.y() / 100);
             destination = null;
             stillSince = 0;
             return;
@@ -444,10 +444,10 @@ public final class Navigator {
         if (flyingToClick && !refine && !turn && !mineAhead && !newSpeed) {
             return; // on course
         }
-        String why = !flyingToClick ? (clicks == 0 ? "новая цель" : "корабль не летит к клику")
-                : turn ? "угол обхода" : refine ? "уточнение" : newSpeed ? "сменилась скорость"
-                : mineOnCourse(w, h, clickX, clickY) ? "мина на курсе" : baseOnCourse(w, h, clickX, clickY, d)
-                ? "база на курсе" : playerOnCourse(h, clickX, clickY, d) ? "круг игрока на курсе" : "новая зона сервера";
+        String why = !flyingToClick ? (clicks == 0 ? "new target" : "the ship is not flying to the click")
+                : turn ? "detour corner" : refine ? "refinement" : newSpeed ? "speed changed"
+                : mineOnCourse(w, h, clickX, clickY) ? "mine on course" : baseOnCourse(w, h, clickX, clickY, d)
+                ? "base on the course" : playerOnCourse(h, clickX, clickY, d) ? "a player's circle on the course" : "new server zone";
         if (now - lastSendNanos < MIN_INTERVAL_MS * 1_000_000 || (now < retryAtNanos && !turn && !mineAhead && !newSpeed)) {
             return;
         }
@@ -472,7 +472,7 @@ public final class Navigator {
             if (!route.isEmpty()) {
                 if (now - noWayLoggedNanos > 10_000_000_000L) {
                     noWayLoggedNanos = now;
-                    log.warn("Нет пути к {}/{} в обход игроков, баз и запретной зоны — иду напрямик ({})", (int) d.x() / 100,
+                    log.warn("No path to {}/{} around players, bases and the forbidden zone — going straight ({})", (int) d.x() / 100,
                             (int) d.y() / 100, paths.explain(h.x(), h.y(), d.x(), d.y()));
                 }
                 paths = relaxed;
@@ -481,9 +481,9 @@ public final class Navigator {
         if (route.isEmpty()) {
             if (now - noWayLoggedNanos > 10_000_000_000L) {
                 noWayLoggedNanos = now;
-                log.warn("Нет пути к {}/{} — {}", (int) d.x() / 100, (int) d.y() / 100, paths.explain(h.x(), h.y(), d.x(), d.y()));
+                log.warn("No path to {}/{} — {}", (int) d.x() / 100, (int) d.y() / 100, paths.explain(h.x(), h.y(), d.x(), d.y()));
             } else {
-                log.debug("Нет пути к {}/{}", (int) d.x() / 100, (int) d.y() / 100);
+                log.debug("No path to {}/{}", (int) d.x() / 100, (int) d.y() / 100);
             }
             destination = null;
             return;
@@ -501,7 +501,7 @@ public final class Navigator {
             next = route.getFirst();
         }
         noteFlip(h, next, why, d, now);
-        clickWhy = why + (route.size() > 1 ? ", обход: " + (route.size() - 1) + " угл." : "");
+        clickWhy = why + (route.size() > 1 ? ", detour: " + (route.size() - 1) + " corners" : "");
         viaWaypoint = route.size() > 1;
         click(pw, paths, next[0], next[1], Math.hypot(next[0] - h.x(), next[1] - h.y()), viaWaypoint);
         lastSendNanos = now;
@@ -574,9 +574,9 @@ public final class Navigator {
             double y = h.y() + (ty - h.y()) * i / 20.0;
             crosses = inWall(walls, x, y);
         }
-        clickLog.addLast(now / 1_000_000 + " мс: " + h.x() / 100 + "/" + h.y() / 100 + " → " + tx / 100 + "/" + ty / 100
-                + " (" + why + ", скорость " + h.speed() + (h.moving() ? ", летел к " + h.targetX() / 100 + "/"
-                + h.targetY() / 100 : ", стоял") + (crosses ? ", ПРЯМАЯ ЧЕРЕЗ СТЕНУ" : "") + ")");
+        clickLog.addLast(now / 1_000_000 + " ms: " + h.x() / 100 + "/" + h.y() / 100 + " → " + tx / 100 + "/" + ty / 100
+                + " (" + why + ", speed " + h.speed() + (h.moving() ? ", was flying to " + h.targetX() / 100 + "/"
+                + h.targetY() / 100 : ", was standing") + (crosses ? ", STRAIGHT LINE THROUGH A WALL" : "") + ")");
         while (clickLog.size() > CLICK_LOG) {
             clickLog.removeFirst();
         }
@@ -617,10 +617,10 @@ public final class Navigator {
         boolean in = inWall(walls(w, h.mapId()), h.x(), h.y());
         if (in && !wallTold) {
             Destination d = destination;
-            log.warn("Корабль в стене (по расчёту) у {}/{}{}, цель {}, стены сервера {}{}; клики: {}", h.x() / 100,
-                    h.y() / 100, h.moving() ? ", летит к " + h.targetX() / 100 + "/" + h.targetY() / 100 : ", стоит",
-                    d == null ? "нет" : (int) d.x() / 100 + "/" + (int) d.y() / 100, w.zones().size(),
-                    zonesReady.getAsBoolean() ? "" : " (ещё не все)", String.join(" | ", clickLog));
+            log.warn("Ship in a wall (by estimate) at {}/{}{}, target {}, server walls {}{}; clicks: {}", h.x() / 100,
+                    h.y() / 100, h.moving() ? ", flying to " + h.targetX() / 100 + "/" + h.targetY() / 100 : ", standing",
+                    d == null ? "no" : (int) d.x() / 100 + "/" + (int) d.y() / 100, w.zones().size(),
+                    zonesReady.getAsBoolean() ? "" : " (not all yet)", String.join(" | ", clickLog));
         }
         wallTold = in;
     }
@@ -647,9 +647,9 @@ public final class Navigator {
         }
         stallTold = true;
         String in = circleAt(h.x(), h.y());
-        log.info("Навигатор: стою {} мс у {}/{}{}, цель {}/{} в {} — последний клик: {}", ms, (int) h.x() / 100,
-                (int) h.y() / 100, in == null ? "" : " (в круге " + in + ")", (int) d.x() / 100, (int) d.y() / 100,
-                (int) dist, clickWhy.isEmpty() ? "не было" : clickWhy);
+        log.info("Navigator: standing {} ms at {}/{}{}, target {}/{} at {} — last click: {}", ms, (int) h.x() / 100,
+                (int) h.y() / 100, in == null ? "" : " (in circle " + in + ")", (int) d.x() / 100, (int) d.y() / 100,
+                (int) dist, clickWhy.isEmpty() ? "none" : clickWhy);
     }
 
     /** A click that turns the ship back within a few seconds of the last: told with both reasons. */
@@ -668,8 +668,8 @@ public final class Navigator {
                 && now - flipToldNanos > FLIP_MS * 1_000_000) {
             flipToldNanos = now;
             String in = circleAt(h.x(), h.y());
-            log.info("Навигатор: разворот у {}/{}{} к {}/{} (цель {}/{}) — {}, прошлый клик: {}", (int) h.x() / 100,
-                    (int) h.y() / 100, in == null ? "" : " (в круге " + in + ")", (int) next[0] / 100, (int) next[1] / 100,
+            log.info("Navigator: turning at {}/{}{} to {}/{} (target {}/{}) — {}, previous click: {}", (int) h.x() / 100,
+                    (int) h.y() / 100, in == null ? "" : " (in circle " + in + ")", (int) next[0] / 100, (int) next[1] / 100,
                     (int) d.x() / 100, (int) d.y() / 100, why, clickWhy);
         }
         lastDirX = dx;
@@ -681,7 +681,7 @@ public final class Navigator {
     private String circleAt(double x, double y) {
         for (double[] p : players.get()) {
             if (Math.hypot(p[0] - x, p[1] - y) <= p[2]) {
-                return "r " + (int) p[2] + " у " + (int) p[0] / 100 + "/" + (int) p[1] / 100;
+                return "r " + (int) p[2] + " at " + (int) p[0] / 100 + "/" + (int) p[1] / 100;
             }
         }
         return null;

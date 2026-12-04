@@ -1,4 +1,4 @@
-# Обновление данных карт (размеры, типы) из клиента после патча игры (Windows). Подробности: tools/update_maps.py
+# Refreshes the map data (sizes, types) from the client after a game patch (Windows). Details: tools/update_maps.py
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root

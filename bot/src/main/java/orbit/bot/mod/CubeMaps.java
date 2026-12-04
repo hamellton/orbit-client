@@ -77,7 +77,7 @@ public final class CubeMaps {
                     out.add(new Window(LocalTime.parse(w.path("from").asText()), LocalTime.parse(w.path("to").asText()), maps));
                 }
             } catch (java.time.DateTimeException e) {
-                log.warn("Расписание карт: окно «{}–{}» не понять — пропускаю", w.path("from").asText(), w.path("to").asText());
+                log.warn("Map schedule: window «{}–{}» unclear — skipping", w.path("from").asText(), w.path("to").asText());
             }
         }
         return out;
@@ -108,7 +108,7 @@ public final class CubeMaps {
             return remember(heroMap, null); // a cube under fire is finished first, whatever the plan says now
         }
         if (cubeHere && maps.contains(heroMap)) {
-            return remember(heroMap, "куб здесь");
+            return remember(heroMap, "cube here");
         }
         if (maps.size() == 1) {
             return remember(maps.getFirst(), null);
@@ -129,7 +129,7 @@ public final class CubeMaps {
                 bestAt = at;
             }
         }
-        return remember(best, best == heroMap ? null : "куб там через " + Math.max(0, (bestAt - nowMs) / 1000) + " с");
+        return remember(best, best == heroMap ? null : "cube there in " + Math.max(0, (bestAt - nowMs) / 1000) + " s");
     }
 
     /** A cube died on {@code map}: in turn order the camp moves on to the next map. */
@@ -183,7 +183,7 @@ public final class CubeMaps {
         target = map;
         if (map != told) {
             if (told != 0 && why != null) {
-                log.info("Кубы: дальше на {} ({})", catalog.info(map).name(), why);
+                log.info("Cubikons: next on {} ({})", catalog.info(map).name(), why);
             }
             told = map;
         }

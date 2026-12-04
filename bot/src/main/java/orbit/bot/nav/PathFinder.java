@@ -212,9 +212,9 @@ public final class PathFinder {
         }
         long serverZones = w.zones().values().stream().filter(WorldSnapshot.Zone::active).count();
         int enemyBases = bases.size() - (avoided == null || avoided.isEmpty() ? 0 : rects(avoided, map.width(), map.height()).size());
-        pf.summary = "зоны сервера " + serverZones + " (" + w.zones().values().stream().filter(WorldSnapshot.Zone::active)
-                .map(z -> z.type() + (z.inverted() ? "i" : "")).distinct().toList() + "), чужие базы " + enemyBases
-                + ", мины " + (avoidMines ? w.mines().size() : 0) + ", запретная зона конфига " + (pf.grid != null ? "есть" : "нет");
+        pf.summary = "server zones " + serverZones + " (" + w.zones().values().stream().filter(WorldSnapshot.Zone::active)
+                .map(z -> z.type() + (z.inverted() ? "i" : "")).distinct().toList() + "), enemy bases " + enemyBases
+                + ", mines " + (avoidMines ? w.mines().size() : 0) + ", config forbidden zone " + (pf.grid != null ? "yes" : "no");
         return pf;
     }
 
@@ -371,9 +371,9 @@ public final class PathFinder {
 
     /** Why there may be no way: the start's and the goal's freedom and the obstacles. */
     public String explain(double sx, double sy, double gx, double gy) {
-        return "старт " + (int) sx / 100 + "/" + (int) sy / 100 + (free(sx, sy) ? " свободен" : " в препятствии")
-                + ", цель " + (free(gx, gy) ? "свободна" : (nearestFree(gx, gy) == null ? "в препятствии, рядом свободного нет"
-                : "в препятствии")) + "; " + summary;
+        return "start " + (int) sx / 100 + "/" + (int) sy / 100 + (free(sx, sy) ? " free" : " in an obstacle")
+                + ", target " + (free(gx, gy) ? "free" : (nearestFree(gx, gy) == null ? "in an obstacle, no free spot nearby"
+                : "in an obstacle")) + "; " + summary;
     }
 
     public boolean free(double x, double y) {

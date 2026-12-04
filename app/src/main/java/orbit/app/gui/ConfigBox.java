@@ -57,8 +57,8 @@ public final class ConfigBox extends JComboBox<String> {
 
     /** The folder as the config window names it. */
     static String folderLabel(String folder) {
-        return folder.isEmpty() ? orbit.app.I18n.t("Без папки") : orbit.config.ConfigStore.isProgramFolder(folder)
-                ? "🔒 " + folder + orbit.app.I18n.t(" (программы)") : "📁 " + folder;
+        return folder.isEmpty() ? orbit.app.I18n.t("No folder") : orbit.config.ConfigStore.isProgramFolder(folder)
+                ? "🔒 " + folder + orbit.app.I18n.t(" (program)") : "📁 " + folder;
     }
 
     /**

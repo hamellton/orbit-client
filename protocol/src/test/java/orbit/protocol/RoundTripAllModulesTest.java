@@ -100,7 +100,7 @@ class RoundTripAllModulesTest {
             return rnd.nextFloat() * 1000f;
         }
         if (type == String.class) {
-            return rnd.nextBoolean() ? "" : "тест-" + rnd.nextInt(1000);
+            return rnd.nextBoolean() ? "" : "test-" + rnd.nextInt(1000);
         }
         if (type == List.class) {
             Type elem = ((ParameterizedType) generic).getActualTypeArguments()[0];

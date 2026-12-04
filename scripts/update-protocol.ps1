@@ -1,5 +1,5 @@
-# Обновление протокола после патча игры (Windows). Подробности: tools/update_protocol.py
-# Требуется: Python 3, JDK 21 (JAVA_HOME), JPEXS FFDec (FFDEC_JAR), git.
+# Updates the protocol after a game patch (Windows). Details: tools/update_protocol.py
+# Requires: Python 3, JDK 21 (JAVA_HOME), JPEXS FFDec (FFDEC_JAR), git.
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root

@@ -62,7 +62,7 @@ class RecordedTrafficTest {
                 }
             }
         }
-        System.out.printf("Записанный трафик: %d файлов, %d пакетов, ошибок %d%n", files.size(), total,
+        System.out.printf("Recorded traffic: %d files, %d packets, %d errors%n", files.size(), total,
                 failures.values().stream().mapToInt(Integer::intValue).sum());
         assertTrue(total > 0, "recordings contain no packets");
         assertEquals(Map.of(), failures, String.join("\n", examples));

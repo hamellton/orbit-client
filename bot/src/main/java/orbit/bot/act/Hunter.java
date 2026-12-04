@@ -47,7 +47,7 @@ public final class Hunter {
     private long pressedAt;
     private long nextApproach;
     private String boxHash;
-    private String boxName = "ящик";
+    private String boxName = "box";
     private long collectAt;
     private long collectedAt;
     private long repairedAt = Long.MIN_VALUE / 2;
@@ -95,7 +95,7 @@ public final class Hunter {
         repairIfHurt(w, now);
         if (targetId != 0 && !w.ships().containsKey(targetId)) {
             kills++;
-            log.info("Цель уничтожена ({} из {})", kills, killsWanted);
+            log.info("Target destroyed ({} of {})", kills, killsWanted);
             targetId = 0;
             nav.stop();
         }
@@ -119,14 +119,14 @@ public final class Hunter {
             selectAt = now + ms(300, 900);
             pressAt = 0;
             pressedAt = 0;
-            log.info("Цель: {} в {}", next.name(), (int) next.distanceTo(h.x(), h.y()));
+            log.info("Target: {} at {}", next.name(), (int) next.distanceTo(h.x(), h.y()));
         }
         Ship t = w.ships().get(targetId);
         if (t == null) {
             return;
         }
         if (t.lockedByOther() && h.attackTargetId() != targetId) {
-            log.info("{} атакует другой игрок — ищу другую цель", t.name());
+            log.info("{} is attacked by another player — looking for another target", t.name());
             targetId = 0;
             return;
         }
@@ -170,7 +170,7 @@ public final class Hunter {
                     margin + random.nextDouble() * (map.height() - 2 * margin)};
             roamUntil = now + 90_000_000_000L;
             nav.moveTo(roamTo[0], roamTo[1], false);
-            log.info("Целей не видно — облетаю карту, к {}/{}", (int) roamTo[0] / 100, (int) roamTo[1] / 100);
+            log.info("No targets in sight — circling the map, to {}/{}", (int) roamTo[0] / 100, (int) roamTo[1] / 100);
         }
         nav.tick();
     }
@@ -191,7 +191,7 @@ public final class Hunter {
         WorldSnapshot.Hero h = w.hero();
         if (boxHash != null && !w.collectables().containsKey(boxHash)) {
             boxes++;
-            log.info("Подобрал {} (всего {})", boxName, boxes);
+            log.info("Picked up {} (total {})", boxName, boxes);
             boxHash = null;
         }
         if (boxHash == null) {
@@ -228,7 +228,7 @@ public final class Hunter {
         WorldSnapshot.Item bot = w.items().get(REPAIR_BOT);
         if (hp >= 0 && hp < REPAIR_BELOW && h.attackers().isEmpty() && bot != null && bot.available()
                 && bot.remainingMs(now) == 0 && now - repairedAt > 10_000_000_000L) {
-            log.info("Ремонт роботом (HP {}%)", (int) (hp * 100));
+            log.info("Robot repair (HP {}%)", (int) (hp * 100));
             actions.useItem(REPAIR_BOT);
             repairedAt = now;
         }

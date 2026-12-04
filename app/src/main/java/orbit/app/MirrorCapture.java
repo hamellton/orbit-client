@@ -15,7 +15,7 @@ import orbit.protocol.gen.ShipInitializationCommand;
 import orbit.protocol.gen.VersionCommand;
 
 /**
- * What a client watching the bot needs (docs/PLAN.md «Смотреть»): the server's packets of the bot's last login — the head
+ * What a client watching the bot needs (docs/PLAN.md «Watch»): the server's packets of the bot's last login — the head
  * (the version, the login answer, settings, the UI) and the current map as it is now, not its history: the boxes, ships,
  * mines, assets and gates that are there (a create without its remove), each item's and window's last state, each ship's last
  * move, the last beacon; the passing packets (shots, hits, sounds, keep-alives) left out. A replay of the whole history made
@@ -211,7 +211,7 @@ public final class MirrorCapture {
     public synchronized String describe() {
         Map<String, Integer> n = new java.util.TreeMap<>();
         state.values().forEach(p -> n.merge(p.getClass().getSimpleName(), 1, Integer::sum));
-        return "кораблей с движением " + moves.size() + ", " + n;
+        return "ships with movement " + moves.size() + ", " + n;
     }
 
     /** The bot is on a map (a client can be shown it). */

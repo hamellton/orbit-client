@@ -64,7 +64,7 @@ public final class DeluxeCalendar {
         claimable = c.isClaimable;
         if (waiting && !c.isClaimable) {
             waiting = false;
-            log.info("Календарь Monthly Deluxe: награда дня {} забрана (забрано дней: {})", today, claimedDays);
+            log.info("Monthly Deluxe calendar: day reward {} claimed (days claimed: {})", today, claimedDays);
         }
     }
 
@@ -83,7 +83,7 @@ public final class DeluxeCalendar {
         if (pass <= 0) {
             if (!toldNoPass) {
                 toldNoPass = true;
-                log.info("Календарь Monthly Deluxe: пропуска нет — забирать нечего");
+                log.info("Monthly Deluxe calendar: no pass — nothing to claim");
             }
             return;
         }
@@ -98,11 +98,11 @@ public final class DeluxeCalendar {
             return;
         }
         if (++tries == MAX_TRIES) {
-            log.warn("Календарь Monthly Deluxe: сервер не подтвердил награду дня {} — последняя попытка за день", today);
+            log.warn("Monthly Deluxe calendar: server did not confirm the day reward {} — last attempt of the day", today);
         }
         sentAt = nowMs;
         waiting = true;
         send.accept(new MonthlyDeluxeClaimRequest());
-        log.info("Календарь Monthly Deluxe: забираю награду дня {}", today);
+        log.info("Monthly Deluxe calendar: claiming the day reward {}", today);
     }
 }

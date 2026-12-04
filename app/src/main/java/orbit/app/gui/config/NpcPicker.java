@@ -48,7 +48,7 @@ final class NpcPicker {
                      java.util.Map<Integer, java.util.Set<String>> byMap) {
         JDialog d = new JDialog(SwingUtilities.getWindowAncestor(parent), title, JDialog.ModalityType.APPLICATION_MODAL);
         JTextField search = new JTextField();
-        search.putClientProperty("JTextField.placeholderText", custom ? orbit.app.I18n.t("поиск или своё имя") : orbit.app.I18n.t("поиск"));
+        search.putClientProperty("JTextField.placeholderText", custom ? orbit.app.I18n.t("search or your own name") : orbit.app.I18n.t("search"));
         DefaultListModel<String> model = new DefaultListModel<>();
         JList<String> list = new JList<>(model);
         list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -59,10 +59,10 @@ final class NpcPicker {
         java.util.List<Integer> maps = byMap.keySet().stream().filter(m -> catalog.info(m).known())
                 .sorted(java.util.Comparator.comparing(m -> catalog.info(m).name())).toList();
         javax.swing.JComboBox<String> mapBox = new javax.swing.JComboBox<>();
-        mapBox.addItem(orbit.app.I18n.t("Все карты"));
+        mapBox.addItem(orbit.app.I18n.t("All maps"));
         maps.forEach(m -> mapBox.addItem(catalog.info(m).name()));
         mapBox.setVisible(!maps.isEmpty());
-        mapBox.setToolTipText(orbit.app.I18n.t("Только NPC, которых видели на этой карте (бот запоминает их сам)"));
+        mapBox.setToolTipText(orbit.app.I18n.t("Only NPC seen on this map (the bot remembers them itself)"));
         Runnable filter = () -> {
             String q = search.getText().strip().toLowerCase(Locale.ROOT);
             int mi = mapBox.getSelectedIndex();
@@ -104,9 +104,9 @@ final class NpcPicker {
         search.getActionMap().put("down", act(() -> list.setSelectedIndex(Math.min(model.size() - 1, list.getSelectedIndex() + 1)), list));
         search.getActionMap().put("up", act(() -> list.setSelectedIndex(Math.max(0, list.getSelectedIndex() - 1)), list));
         search.addActionListener(e -> ok.run());
-        JButton choose = new JButton(custom ? orbit.app.I18n.t("Добавить") : orbit.app.I18n.t("Выбрать"));
+        JButton choose = new JButton(custom ? orbit.app.I18n.t("Add") : orbit.app.I18n.t("Choose"));
         choose.addActionListener(e -> ok.run());
-        JButton cancel = new JButton(orbit.app.I18n.t("Отмена"));
+        JButton cancel = new JButton(orbit.app.I18n.t("Cancel"));
         cancel.addActionListener(e -> d.dispose());
         d.getRootPane().registerKeyboardAction(e -> d.dispose(), KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
                 JComponent.WHEN_IN_FOCUSED_WINDOW);

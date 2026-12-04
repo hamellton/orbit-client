@@ -26,7 +26,7 @@ public final class SkylabDump {
         Vault vault = Vault.open(Path.of("local/vault.bin"), MasterPassword.obtain(false));
         orbit.secrets.Account a = vault.get(OrbitMain.loginOf(account));
         if (a == null) {
-            System.err.println("Аккаунта нет в хранилище: " + account);
+            System.err.println("Account is not in the vault: " + account);
             System.exit(1);
         }
         var spec = a.proxySpec();
@@ -40,7 +40,7 @@ public final class SkylabDump {
                     origin + "/indexInternal.es?action=internalStart");
             Path out = Path.of("local", "skylab-" + account + ".html");
             Files.writeString(out, r.body(), StandardCharsets.UTF_8);
-            System.out.println("Skylab: HTTP " + r.status() + ", " + r.body().length() + " символов → " + out);
+            System.out.println("Skylab: HTTP " + r.status() + ", " + r.body().length() + " characters → " + out);
         }
     }
 }

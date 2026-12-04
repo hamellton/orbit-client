@@ -13,13 +13,13 @@ class WorldFeedTest {
     @Test
     void sessionClockStopsWithTheAccount() {
         AtomicLong clock = new AtomicLong(100 * SECOND);
-        WorldFeed feed = new WorldFeed("бот, test", "test");
+        WorldFeed feed = new WorldFeed("bot, test", "test");
         feed.setClock(clock::get);
         ShipInitializationCommand ship = new ShipInitializationCommand();
         ship.userName = "pilot";
         ship.mapId = 1;
         feed.onPacket(ship, clock.get());
-        assertEquals("Только держит связь", feed.action());
+        assertEquals("Only keeps the connection", feed.action());
 
         clock.addAndGet(90 * SECOND);
         assertEquals(90 * SECOND, feed.sessionNanos());
@@ -27,7 +27,7 @@ class WorldFeedTest {
         feed.stopped();
         clock.addAndGet(600 * SECOND);
         assertEquals(90 * SECOND, feed.sessionNanos(), "frozen after the stop");
-        assertEquals("Не в игре", feed.action());
+        assertEquals("Not in game", feed.action());
 
         feed.newSession();
         assertEquals(0, feed.sessionNanos(), "a new start begins from zero");

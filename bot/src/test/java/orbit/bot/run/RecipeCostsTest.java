@@ -34,7 +34,7 @@ class RecipeCostsTest {
         resource(sim, "resource_collectable_eternal-fragment", 120);
         resource(sim, "resource_collectable_rinusk", 900);
         String lack = CraftWatch.lacking(sim.world.snapshot(sim.now), "recipe_blueprint-eternal-cpu", 1);
-        assertTrue(lack != null && lack.contains("120 из 500"), lack);
+        assertTrue(lack != null && lack.contains("120 of 500"), lack);
         resource(sim, "resource_collectable_eternal-fragment", 700);
         String credits = CraftWatch.lacking(sim.world.snapshot(sim.now), "recipe_blueprint-eternal-cpu", 1);
         assertTrue(credits == null || credits.contains("150 000"), "only the credits, if the sim has none: " + credits);

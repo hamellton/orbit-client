@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Справочник предметов (docs/ITEMS.md, docs/items/*.md) из последней разведки сайта (scripts/site-recon.sh) и текстов игры.
-#   scripts/update-items-doc.sh [папка разведки]
+# Item reference (docs/ITEMS.md, docs/items/*.md) from the latest site recon (scripts/site-recon.sh) and the game's texts.
+#   scripts/update-items-doc.sh [recon folder]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 dir="${1:-$(ls -d local/recon/*/ | sort | tail -1)}"

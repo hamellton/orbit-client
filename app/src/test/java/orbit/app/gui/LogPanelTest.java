@@ -15,11 +15,11 @@ class LogPanelTest {
     private static LogStore sample() {
         LogStore s = new LogStore();
         long t = System.currentTimeMillis() - 60_000;
-        s.add("4", I, "orbit.bot.mod.BoxPicker", "Подобрал палладий (за сессию: 1)", "", t);
-        s.add("4", I, "orbit.bot.mod.BoxPicker", "Подобрал палладий (за сессию: 2)", "", t + 1);
-        s.add("4", I, "orbit.bot.run.CargoCare", "Трюм полон (свободно 0) — лечу продавать на 5-2", "", t + 2);
-        s.add("5", LogEntry.Level.WARN, "orbit.bot.run.BuyWatch", "Бустер X: не хватает уридия", "", t + 3);
-        s.add(null, I, "orbit.app.OrbitMain", "Программа запущена", "", t + 4);
+        s.add("4", I, "orbit.bot.mod.BoxPicker", "Picked up Palladium (per session: 1)", "", t);
+        s.add("4", I, "orbit.bot.mod.BoxPicker", "Picked up Palladium (per session: 2)", "", t + 1);
+        s.add("4", I, "orbit.bot.run.CargoCare", "Cargo hold full (free 0) — flying to sell at 5-2", "", t + 2);
+        s.add("5", LogEntry.Level.WARN, "orbit.bot.run.BuyWatch", "Booster X: not enough uridium", "", t + 3);
+        s.add(null, I, "orbit.app.OrbitMain", "Program started", "", t + 4);
         return s;
     }
 
@@ -36,13 +36,13 @@ class LogPanelTest {
         assertEquals(4, all.shown().size(), "the pickups are one row");
         assertEquals(2, all.shown().getFirst().count());
         all.setMode(LogPanel.Mode.JOURNAL);
-        assertEquals(List.of("Трюм полон (свободно 0) — лечу продавать на 5-2", "⚠ Бустер X: не хватает уридия"), texts(all));
+        assertEquals(List.of("Cargo hold full (free 0) — flying to sell at 5-2", "⚠ Booster X: not enough uridium"), texts(all));
         all.setMode(LogPanel.Mode.PROBLEMS);
-        assertEquals(List.of("Бустер X: не хватает уридия"), texts(all));
+        assertEquals(List.of("Booster X: not enough uridium"), texts(all));
         all.setMode(LogPanel.Mode.ALL);
-        all.setQuery("палладий");
-        assertEquals(List.of("Подобрал палладий (за сессию: 2)"), texts(all));
-        all.setQuery("торговля");
+        all.setQuery("Palladium");
+        assertEquals(List.of("Picked up Palladium (per session: 2)"), texts(all));
+        all.setQuery("trade");
         assertEquals(2, all.shown().size(), "a subject's name finds its lines (the hold and the booster)");
 
         // the manager's tab: the account's own lines only; the bot window's: and those of no account
@@ -65,20 +65,20 @@ class LogPanelTest {
         LogPanel p = new LogPanel(s, "4", true);
         p.setMode(LogPanel.Mode.ALL);
         long t = System.currentTimeMillis();
-        s.add("4", I, "orbit.bot.mod.BoxPicker", "Подобрал палладий (за сессию: 3)", "", t);
-        s.add("4", I, "orbit.bot.run.Safety", "HP 20% — ухожу на ремонт", "", t + 1);
+        s.add("4", I, "orbit.bot.mod.BoxPicker", "Picked up Palladium (per session: 3)", "", t);
+        s.add("4", I, "orbit.bot.run.Safety", "HP 20% — going to repair", "", t + 1);
         p.drainNow();
         assertEquals(3, p.shown().size());
         assertEquals(3, p.shown().getFirst().count());
-        assertEquals("HP 20% — ухожу на ремонт", p.shown().getLast().text());
+        assertEquals("HP 20% — going to repair", p.shown().getLast().text());
         p.dispose();
     }
 
     @Test
     void periodsInWords() {
-        assertEquals(0L, LogPanel.parsePeriod("За всё время"));
+        assertEquals(0L, LogPanel.parsePeriod("All time"));
         assertEquals(0L, LogPanel.parsePeriod(""));
-        assertEquals(5 * 60_000L, LogPanel.parsePeriod("5 мин"));
+        assertEquals(5 * 60_000L, LogPanel.parsePeriod("5 min"));
         assertEquals(130 * 60_000L, LogPanel.parsePeriod("2ч 10м"));
         assertEquals(130 * 60_000L, LogPanel.parsePeriod("2 часа 10 минут"));
         assertEquals(90 * 60_000L, LogPanel.parsePeriod("1.5ч"));
@@ -90,16 +90,16 @@ class LogPanelTest {
         for (String p : LogPanel.PERIODS) {
             assertEquals(true, LogPanel.parsePeriod(p) != null, p);
         }
-        assertEquals("2 ч 10 мин", LogPanel.periodText(130 * 60_000L));
-        assertEquals("1 д 6 ч", LogPanel.periodText(30 * 3_600_000L));
+        assertEquals("2 h 10 min", LogPanel.periodText(130 * 60_000L));
+        assertEquals("1 d 6 h", LogPanel.periodText(30 * 3_600_000L));
     }
 
     @Test
     void aLogoutCountsDownFromTheGamesTime() {
         // the logout is a countdown: 20 s, 5 s with premium
-        org.junit.jupiter.api.Assertions.assertEquals("⏱ Выход из игры … через 14 с",
-                LogPanel.countdown("⏱ Выход из игры (20 с)", 6));
-        org.junit.jupiter.api.Assertions.assertEquals("⏱ Выход из игры … через 0 с",
-                LogPanel.countdown("⏱ Выход из игры (5 с)", 9));
+        org.junit.jupiter.api.Assertions.assertEquals("⏱ Logging out … in 14 s",
+                LogPanel.countdown("⏱ Logging out (20 s)", 6));
+        org.junit.jupiter.api.Assertions.assertEquals("⏱ Logging out … in 0 s",
+                LogPanel.countdown("⏱ Logging out (5 s)", 9));
     }
 }

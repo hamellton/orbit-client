@@ -9,25 +9,25 @@ import java.util.stream.Collectors;
 /** Days of a timetable window as text in Russian short day names: all, a range, a list. */
 final class Days {
 
-    static final List<String> SHORT = List.of(orbit.app.I18n.t("Пн"), orbit.app.I18n.t("Вт"), orbit.app.I18n.t("Ср"), orbit.app.I18n.t("Чт"), orbit.app.I18n.t("Пт"), orbit.app.I18n.t("Сб"), orbit.app.I18n.t("Вс"));
+    static final List<String> SHORT = List.of(orbit.app.I18n.t("Mon"), orbit.app.I18n.t("Tue"), orbit.app.I18n.t("Wed"), orbit.app.I18n.t("Thu"), orbit.app.I18n.t("Fri"), orbit.app.I18n.t("Sat"), orbit.app.I18n.t("Sun"));
 
     private Days() {
     }
 
     static String text(Set<DayOfWeek> days) {
         if (days.isEmpty() || days.size() == 7) {
-            return orbit.app.I18n.t("все");
+            return orbit.app.I18n.t("all");
         }
         EnumSet<DayOfWeek> d = EnumSet.copyOf(days);
         if (d.equals(EnumSet.range(DayOfWeek.MONDAY, DayOfWeek.FRIDAY))) {
-            return orbit.app.I18n.t("Пн-Пт");
+            return orbit.app.I18n.t("Mon-Fri");
         }
         return d.stream().map(x -> SHORT.get(x.ordinal())).collect(Collectors.joining(", "));
     }
 
     static Set<DayOfWeek> parse(String text) {
         String t = text.strip();
-        if (t.isEmpty() || t.equalsIgnoreCase(orbit.app.I18n.t("все"))) {
+        if (t.isEmpty() || t.equalsIgnoreCase(orbit.app.I18n.t("all"))) {
             return Set.of();
         }
         EnumSet<DayOfWeek> out = EnumSet.noneOf(DayOfWeek.class);
@@ -54,6 +54,6 @@ final class Days {
                 return i;
             }
         }
-        throw new IllegalArgumentException(orbit.app.I18n.t("день «") + s + orbit.app.I18n.t("»: нужно Пн…Вс, «Пн-Пт» или «все»"));
+        throw new IllegalArgumentException(orbit.app.I18n.t("day «") + s + orbit.app.I18n.t("»: must be Mon…Sun, «Mon-Fri» or «all»"));
     }
 }

@@ -121,7 +121,7 @@ final class GateKamikaze {
         int min = Math.max(1, k.path("minNpcs").asInt(5));
         if (valid.size() < min) {
             if (stage == Stage.GATHERING) {
-                log.info("Камикадзе: NPC для взрыва меньше {} — обычный бой", min);
+                log.info("Kamikaze: NPCs to blow up fewer than {} — normal fight", min);
             }
             stage = stage == Stage.PRIMED ? Stage.PRIMED : Stage.INACTIVE;
             primed = stage == Stage.PRIMED;
@@ -129,7 +129,7 @@ final class GateKamikaze {
             return false;
         }
         if (stage != Stage.GATHERING) {
-            log.info("Камикадзе: {} NPC для взрыва — собираю их в кучу (питомец пассивный, по ним не стреляю)", valid.size());
+            log.info("Kamikaze: {} NPCs for the blast — gathering them in a pile (pet passive, not shooting them)", valid.size());
             orbitAngle = Double.NaN;
         }
         if (stage == Stage.PRIMED) {
@@ -179,7 +179,7 @@ final class GateKamikaze {
                     stage = Stage.ACTIVE;
                     activeSince = now;
                     petSeenAlive = pet.alive() && pet.active();
-                    log.info("Камикадзе: {} NPC в куче (разброс {}), HP {}% — стою, питомец «Камикадзе»", valid.size(),
+                    log.info("Kamikaze: {} NPCs in a pile (spread {}), HP {}% — standing still, pet «Kamikaze»", valid.size(),
                             (int) spread(valid), Math.round(share(h.health().hpPercent()) * 100));
                     ctx.nav().stop();
                     gear = PetGearTypeModule.PETGEARTYPE_KAMIKAZE;
@@ -190,15 +190,15 @@ final class GateKamikaze {
         if (ms(now - toldAt) >= 10_000) {
             // why no blast yet, every 10 s (live 2026-11-15 on gb2: circling Kristallins with nothing said)
             toldAt = now;
-            log.info("Камикадзе: жду — с флагом {}, стреляют {}, в счёт {}, разброс {} (нужно ≤ {}), ближний в {}, HP {}%, щит {}%,"
-                            + " питомец HP {}% (нужно < {}%), перезарядка {}", flagged.size(), aiming(w, h, now), valid.size(),
+            log.info("Kamikaze: waiting — with flag {}, firing {}, towards {}, spread {} (need ≤ {}), nearest at {}, HP {}%, shield {}%,"
+                            + " pet HP {}% (need < {}%), reload {}", flagged.size(), aiming(w, h, now), valid.size(),
                     (int) spread(valid), (int) k.path("tight").asDouble(TIGHT),
                     near == null ? -1 : (int) Math.hypot(near.x() - h.x(), near.y() - h.y()),
                     Math.round(share(h.health().hpPercent()) * 100), Math.round(share(h.health().shieldPercent()) * 100),
                     Math.round(pet.health().hpPercent() * 100), Math.round(PET_LOW * 100),
-                    now < cooldownUntil ? "своя" : !gameReady ? "игры" : "нет");
+                    now < cooldownUntil ? "own" : !gameReady ? "the game" : "no");
             if (!petOut) {
-                log.info("Камикадзе: питомец не выпущен — жду его");
+                log.info("Kamikaze: pet not launched — waiting for it");
             }
         }
         gather(w, h, k.path("orbit").asDouble(ORBIT));
@@ -223,7 +223,7 @@ final class GateKamikaze {
             ctx.actions().attackRocket(own);
             if (ms(now - rocketToldAt) >= 10_000) {
                 rocketToldAt = now;
-                log.info("Камикадзе: питомец HP {}% — бью его ракетами до < {}% (условие взрыва)",
+                log.info("Kamikaze: pet HP {}% — hitting it with rockets to < {}% (explosion condition)",
                         Math.round(pet.health().hpPercent() * 100), Math.round(PET_LOW * 100));
             }
         }
@@ -240,13 +240,13 @@ final class GateKamikaze {
             long cd = cooldownMs(k);
             cooldownUntil = now + cd * 1_000_000;
             stage = Stage.INACTIVE;
-            log.info(dead ? "Камикадзе: питомец взорвался — следующий через {} с, обычный бой"
-                    : "Камикадзе: HP/щит упали — бросаю, следующий через {} с", cd / 1000);
+            log.info(dead ? "Kamikaze: pet exploded — next in {} s, normal fight"
+                    : "Kamikaze: HP/shield dropped — giving up, next in {} s", cd / 1000);
             return false;
         }
         if (ms(now - activeSince) > ACTIVE_TIMEOUT_MS) {
             stage = Stage.INACTIVE;
-            log.info("Камикадзе: за {} с взрыва нет — снова собираю", ACTIVE_TIMEOUT_MS / 1000);
+            log.info("Kamikaze: in {} s no blast — gathering again", ACTIVE_TIMEOUT_MS / 1000);
             return false;
         }
         ctx.nav().stop();

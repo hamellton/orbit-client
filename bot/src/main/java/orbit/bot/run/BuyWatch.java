@@ -82,13 +82,13 @@ final class BuyWatch {
             n.properties().forEach(e -> {
                 if (wall - e.getValue().asLong() < NO_EFFECT_KEEP_MS && !fired(e.getKey())) {
                     noEffect.add(e.getKey());
-                    log.info("{}: куплено раньше, но в игре не появилось — не покупаю до {}", ItemCatalog.label(e.getKey()),
+                    log.info("{}: bought before but did not appear in the game — not buying until {}", ItemCatalog.label(e.getKey()),
                             java.time.Instant.ofEpochMilli(e.getValue().asLong() + NO_EFFECT_KEEP_MS)
                                     .atZone(java.time.ZoneId.systemDefault()).toLocalDateTime().withNano(0));
                 }
             });
         } catch (java.io.IOException | RuntimeException e) {
-            log.warn("Не прочитал {}: {}", noEffectFile.getFileName(), e.toString());
+            log.warn("Did not read {}: {}", noEffectFile.getFileName(), e.toString());
         }
     }
 
@@ -105,7 +105,7 @@ final class BuyWatch {
             orbit.config.Json.MAPPER.writeValue(tmp.toFile(), n);
             java.nio.file.Files.move(tmp, noEffectFile, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         } catch (java.io.IOException | RuntimeException e) {
-            log.warn("Не записал {}: {}", noEffectFile.getFileName(), e.toString());
+            log.warn("Did not write {}: {}", noEffectFile.getFileName(), e.toString());
         }
     }
 
@@ -149,16 +149,16 @@ final class BuyWatch {
         long keep = l.path("keepCredits").asLong(0);
         double credits = credits(w);
         if (keep > 0 && credits < 0) {
-            return "баланс кредитов неизвестен";
+            return "credit balance unknown";
         }
         if (keep > 0 && credits < keep) {
-            return "кредитов " + orbit.world.Num.group(credits) + " — покупаю, когда будет от " + orbit.world.Num.group(keep);
+            return "credits " + orbit.world.Num.group(credits) + " — buying when there are at least " + orbit.world.Num.group(keep);
         }
         long every = l.path("everyMin").asLong(0) * 60_000L;
         Long last = boughtAt.get(item);
         if (every > 0 && last != null && System.currentTimeMillis() - last < every) {
-            return "куплено " + (System.currentTimeMillis() - last) / 60_000 + " мин назад — не чаще раза в "
-                    + every / 60_000 + " мин";
+            return "bought " + (System.currentTimeMillis() - last) / 60_000 + " min ago — no more than once per "
+                    + every / 60_000 + " min";
         }
         return null;
     }
@@ -214,7 +214,7 @@ final class BuyWatch {
         if (lastBuy != null && !seen.equals(lastBuy)) {
             // the purchases were changed (2026-11-19: the uridium reserve lowered on int7, the boosters
             // still waited 10 min for their next try): the waits are over, checked now
-            log.info("Покупки в конфиге изменены — проверяю сразу");
+            log.info("Purchases in the config changed — checking now");
             triedAt.clear();
             nextCheck = Math.min(nextCheck, now);
         }
@@ -241,7 +241,7 @@ final class BuyWatch {
                 bought.remove(id);
                 noEffect.add(id);
                 saveNoEffect(id);
-                log.warn("{}: куплено, но в игре не прибавилось — в этом запуске больше не покупаю (проверьте ангар)",
+                log.warn("{}: bought but nothing added in the game — not buying again this run (check the hangar)",
                         ItemCatalog.label(id));
             }
         });
@@ -271,7 +271,7 @@ final class BuyWatch {
             if (item == null) {
                 // unknown is not zero: never buy what the game has not counted
                 if (told.add("?" + r.item())) {
-                    log.warn("{}: игра не прислала количество — не покупаю", ItemCatalog.label(r.item()));
+                    log.warn("{}: the game sent no amount — not buying", ItemCatalog.label(r.item()));
                 }
                 continue;
             }
@@ -282,7 +282,7 @@ final class BuyWatch {
             }
             if (shop == null) {
                 if (told.add(r.item())) {
-                    log.warn("Пора докупить {}: осталось {}, по конфигу купить {} (магазин недоступен)",
+                    log.warn("Time to restock {}: left {}, by config buy {} (shop unavailable)",
                             ItemCatalog.label(r.item()), (long) left, r.amount());
                 }
                 continue;
@@ -323,7 +323,7 @@ final class BuyWatch {
         }
         if (!w.boosters().known()) {
             if (told.add("?boosters")) {
-                log.info("Бустеры: игра ещё не прислала, какие активны — жду");
+                log.info("Boosters: the game has not sent which are active yet — waiting");
             }
             return;
         }
@@ -345,10 +345,10 @@ final class BuyWatch {
                 }
                 if (since < BOOSTER_HOLD_MS) {
                     if (told.add("held:" + code)) {
-                        log.warn("Бустер {} куплен, но игра не показывает его своим со временем ({}) — новый не покупаю {} ч",
-                                code, have == null ? "в списке бустеров его нет" : "есть как «" + have.kind() + "», "
-                                        + (have.secondsLeft() < 0 ? "без времени" : "осталось " + have.secondsLeft() + " с")
-                                        + ", количество " + have.amount(), BOOSTER_HOLD_MS / 3_600_000);
+                        log.warn("Booster {} bought, but the game still doesn't show it as ours ({}) — not buying a new one {} h",
+                                code, have == null ? "not in the booster list" : "present as «" + have.kind() + "», "
+                                        + (have.secondsLeft() < 0 ? "no time" : "left " + have.secondsLeft() + " s")
+                                        + ", amount " + have.amount(), BOOSTER_HOLD_MS / 3_600_000);
                     }
                     continue;
                 }
@@ -357,7 +357,7 @@ final class BuyWatch {
             }
             if (shop == null) {
                 if (told.add("b:" + code)) {
-                    log.warn("Пора купить бустер {} (магазин недоступен)", code);
+                    log.warn("Time to buy booster {} (shop unavailable)", code);
                 }
                 continue;
             }
@@ -388,29 +388,29 @@ final class BuyWatch {
         try {
             ShopAccess.Offer o = s.boosterOffers().get(code);
             if (o == null || o.price() <= 0) {
-                log.warn("Бустер {}: в магазине такого нет — не покупаю", code);
+                log.warn("Booster {}: the shop has no such item — not buying", code);
                 return;
             }
             if (!o.uridium()) {
-                log.warn("Бустер {}: продаётся не за уридий — не покупаю", code);
+                log.warn("Booster {}: not sold for uridium — not buying", code);
                 return;
             }
             if (uridium < 0) {
-                log.warn("Бустер {}: баланс уридия неизвестен — не покупаю", code);
+                log.warn("Booster {}: uridium balance unknown — not buying", code);
                 return;
             }
             if (uridium - o.price() < b.keepUridium()) {
-                log.warn("Бустер {}: не хватает уридия (есть {}, запас {}, цена {})", code, orbit.world.Num.group(uridium),
+                log.warn("Booster {}: not enough uridium (have {}, stock {}, price {})", code, orbit.world.Num.group(uridium),
                         orbit.world.Num.group(b.keepUridium()), orbit.world.Num.group(o.price()));
                 return;
             }
-            log.info("Покупаю бустер {} за {} уридия (у бустера оставалось {}, уридия {})", code, orbit.world.Num.group(o.price()),
+            log.info("Buying booster {} for {} uridium (booster had {}, uridium {})", code, orbit.world.Num.group(o.price()),
                     clock(left), orbit.world.Num.group(uridium));
             String answer = s.buy(o.item(), 1);
             boosterBought.put(code, ctx.now());
             told(answer, -1, uridium);
         } catch (java.io.IOException | RuntimeException e) {
-            log.warn("Бустер {}: покупка не удалась — {}", code, e.getMessage());
+            log.warn("Booster {}: purchase failed — {}", code, e.getMessage());
         }
     }
 
@@ -450,13 +450,13 @@ final class BuyWatch {
     /** The shop's answer in words, what the purchase cost and what is left (its {@code userBalance}). */
     private void told(String answer, double creditsBefore, double uridiumBefore) {
         java.util.regex.Matcher m = MESSAGE.matcher(answer);
-        log.info("Магазин: {}", m.find() ? unescape(m.group(1)) : answer);
+        log.info("Shop: {}", m.find() ? unescape(m.group(1)) : answer);
         WorldSnapshot w = ctx.world().get();
         java.util.regex.Matcher u = BALANCE_URIDIUM.matcher(answer);
         if (u.find()) {
             double left = Double.parseDouble(u.group(1));
             if (uridiumBefore > left) {
-                log.info("Потрачено: {} уридия (осталось {})", orbit.world.Num.group(uridiumBefore - left),
+                log.info("Spent: {} uridium (left {})", orbit.world.Num.group(uridiumBefore - left),
                         orbit.world.Num.group(left));
             }
             shopUridium = left;
@@ -466,7 +466,7 @@ final class BuyWatch {
         if (c.find()) {
             double left = Double.parseDouble(c.group(1));
             if (creditsBefore > left) {
-                log.info("Потрачено: {} кредитов (осталось {})", orbit.world.Num.group(creditsBefore - left),
+                log.info("Spent: {} credits (left {})", orbit.world.Num.group(creditsBefore - left),
                         orbit.world.Num.group(left));
             }
             shopCredits = left;
@@ -533,7 +533,7 @@ final class BuyWatch {
         try {
             ShopAccess.Offer o = s.offers().get(r.item());
             if (o == null || o.price() < 0) {
-                log.warn("{}: в магазине такого нет — не покупаю", name);
+                log.warn("{}: the shop has no such item — not buying", name);
                 return;
             }
             int amount = r.amount();
@@ -542,14 +542,14 @@ final class BuyWatch {
             }
             double balance = o.uridium() ? uridium : credits;
             double keep = o.uridium() ? b.keepUridium() : b.keepCredits();
-            String currency = o.uridium() ? "уридия" : "кредитов";
+            String currency = o.uridium() ? "uridium" : "credits";
             if (balance < 0) {
-                log.warn("{}: баланс {} неизвестен — не покупаю", name, currency);
+                log.warn("{}: balance {} unknown — not buying", name, currency);
                 return;
             }
             if (balance == 0) {
                 // a known zero is not «unknown» (live 2026-11-30, ste3 spent its last credits on LCB-10)
-                log.warn("{}: {} нет (0) — не покупаю", name, currency);
+                log.warn("{}: {} none (0) — not buying", name, currency);
                 return;
             }
             double spendable = balance - keep;
@@ -557,17 +557,17 @@ final class BuyWatch {
                 amount = (int) Math.floor(spendable / o.price());
             }
             if (amount <= 0) {
-                log.warn("{}: не хватает {} (есть {}, запас {}, цена {} за шт.)", name, currency, (long) balance,
+                log.warn("{}: missing {} (have {}, stock {}, price {} each)", name, currency, (long) balance,
                         (long) keep, o.price());
                 return;
             }
             long cost = (long) Math.ceil(o.price() * amount);
-            log.info("Покупаю {} ×{} за {} {} (осталось {})", name, amount, cost, currency, left);
+            log.info("Buying {} ×{} for {} {} (left {})", name, amount, cost, currency, left);
             String answer = decoded(s.buy(r.item(), amount));
             boughtAt.put(r.item(), System.currentTimeMillis());
             if (refused(answer)) {
                 java.util.regex.Matcher m = MESSAGE.matcher(answer);
-                log.warn("{}: магазин отказал ({}) — не куплено, попробую позже", name,
+                log.warn("{}: the shop refused ({}) — not bought, will try later", name,
                         m.find() ? unescape(m.group(1)) : answer);
                 return;
             }
@@ -576,7 +576,7 @@ final class BuyWatch {
             }
             told(answer, credits, uridium);
         } catch (java.io.IOException | RuntimeException e) {
-            log.warn("{}: покупка не удалась — {}", name, e.getMessage());
+            log.warn("{}: purchase failed — {}", name, e.getMessage());
         }
     }
 }

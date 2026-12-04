@@ -86,7 +86,7 @@ public final class MinimapBackgrounds {
                         .timeout(Duration.ofSeconds(20)).GET().build(), HttpResponse.BodyHandlers.ofByteArray());
                 String type = r.headers().firstValue("content-type").orElse("");
                 if (r.statusCode() != 200 || !type.startsWith("image/")) {
-                    log.debug("Фона миникарты {} нет ({})", mapId, r.statusCode());
+                    log.debug("Minimap background {} none ({})", mapId, r.statusCode());
                     return null;
                 }
                 Files.createDirectories(DIR);
@@ -96,7 +96,7 @@ public final class MinimapBackgrounds {
             }
             return ImageIO.read(file.toFile());
         } catch (IOException e) {
-            log.debug("Фон миникарты {} не загрузить: {}", mapId, e.getMessage());
+            log.debug("Minimap background {} cannot load: {}", mapId, e.getMessage());
             return null;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

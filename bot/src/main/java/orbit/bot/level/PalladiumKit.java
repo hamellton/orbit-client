@@ -105,8 +105,8 @@ public final class PalladiumKit {
     public static List<LevelPlan.Goal> auctionGoals(List<String> missing) {
         List<LevelPlan.Goal> out = new ArrayList<>();
         for (String loot : missing) {
-            out.add(new LevelPlan.Goal("ПД2 " + loot, "Комплект Nostromo: второй " + loot + " (аукцион)",
-                    LevelPlan.Kind.UNKNOWN, "", List.of(), Set.of(loot), 2, "комплект Nostromo", null, List.of(loot), "", true));
+            out.add(new LevelPlan.Goal("ПД2 " + loot, "Nostromo kit: second " + loot + " (auction)",
+                    LevelPlan.Kind.UNKNOWN, "", List.of(), Set.of(loot), 2, "Nostromo kit", null, List.of(loot), "", true));
         }
         return out;
     }

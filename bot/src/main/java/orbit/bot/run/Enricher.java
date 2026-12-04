@@ -24,7 +24,7 @@ public final class Enricher {
 
     /** The config's keys of the lab items, by their number. */
     public static final String[] ITEMS = {"laser", "rockets", "drive", "shield"};
-    static final String[] ITEM_NAMES = {"лазеры", "ракеты", "двигатели", "щиты"};
+    static final String[] ITEM_NAMES = {"lasers", "rockets", "engines", "shields"};
 
     /** The ores the lab takes, the config's names → {@code OreTypeModule} numbers. */
     public static final Map<String, Integer> ORES = Map.of("PROMETID", 4, "DURANIUM", 5, "PROMERIUM", 6, "SEPROM", 7);
@@ -147,11 +147,11 @@ public final class Enricher {
             long have = w.inventory().ore(ore) - keep;
             if (have <= 0) {
                 missing.merge(ore, load, Long::sum);
-                tellOnce("Обогащение: " + ITEM_NAMES[item] + " — " + orbit.world.Num.group(left) + ", а " + oreName(ore) + " в трюме нет");
+                tellOnce("Enrichment: " + ITEM_NAMES[item] + " — " + orbit.world.Num.group(left) + ", but " + oreName(ore) + " is not in the cargo hold");
                 continue;
             }
             if (sent.size() >= perHour) {
-                tellOnce("Обогащение: за час уже " + sent.size() + " раз — жду (настройка «не чаще»)");
+                tellOnce("Enrichment: this hour already " + sent.size() + " times — waiting (setting «not more often»)");
                 return;
             }
             long amount = Math.min(load, have);
@@ -159,7 +159,7 @@ public final class Enricher {
             sentAt = now;
             sent.addLast(now);
             told.clear();
-            log.info("Обогащение: {} ← {} {} (было {})", ITEM_NAMES[item], oreName(ore), amount, left);
+            log.info("Enrichment: {} ← {} {} (was {})", ITEM_NAMES[item], oreName(ore), amount, left);
             return; // one at a time: the lab's answer first
         }
     }
@@ -256,7 +256,7 @@ public final class Enricher {
             case 5 -> "Duranium";
             case 6 -> "Promerium";
             case 7 -> "Seprom";
-            default -> "руда №" + ore;
+            default -> "ore #" + ore;
         };
     }
 

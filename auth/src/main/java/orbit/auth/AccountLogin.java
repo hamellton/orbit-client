@@ -33,12 +33,12 @@ public final class AccountLogin {
         Account a = vault.get(name);
         if (a == null) {
             throw new AuthException(AuthException.Reason.INVALID_CREDENTIALS,
-                    "Аккаунта «" + name + "» нет в хранилище");
+                    "Account «" + name + "» is not in the vault");
         }
         this.server = server == null || server.isBlank() ? a.home() : server;
         if (a.password() == null && a.serversWithDosid().isEmpty()) {
             throw new AuthException(AuthException.Reason.INVALID_CREDENTIALS,
-                    "У «" + name + "» нет ни пароля, ни dosid");
+                    "For «" + name + "» has neither a password nor a dosid");
         }
     }
 
@@ -62,7 +62,7 @@ public final class AccountLogin {
                 if (e.reason() != AuthException.Reason.SESSION_EXPIRED) {
                     throw e;
                 }
-                log.info("Сохранённая сессия сайта для {} устарела", server);
+                log.info("Saved site session for {} outdated", server);
                 remember(server, null);
             }
         }
@@ -80,11 +80,11 @@ public final class AccountLogin {
                 remember(other, null);
                 continue;
             }
-            log.info("Вошёл на {} — перехожу на {}", other, server);
+            log.info("Entered {} — switching to {}", other, server);
             return remember(server, client.switchTo(there, server));
         }
         if (a.password() == null) {
-            throw new AuthException(AuthException.Reason.SESSION_EXPIRED, "Сессия устарела, пароля нет: обновите dosid");
+            throw new AuthException(AuthException.Reason.SESSION_EXPIRED, "Session expired, no password: update dosid");
         }
         // a password login lands on the server played last
         GameSession s;
@@ -109,7 +109,7 @@ public final class AccountLogin {
         String host = java.net.URI.create(s.host()).getHost();
         String landed = host == null || !host.contains(".") ? host : host.substring(0, host.indexOf('.'));
         remember(landed, s);
-        log.info("Сайт открыл {}, нужен {} — перехожу", landed, server);
+        log.info("Site opened {}, need {} — switching", landed, server);
         return remember(server, client.switchTo(s, server));
     }
 
@@ -134,7 +134,7 @@ public final class AccountLogin {
         try {
             vault.save();
         } catch (VaultException e) {
-            log.warn("Не удалось обновить хранилище: {}", e.getMessage());
+            log.warn("Failed to update the vault: {}", e.getMessage());
         }
     }
 }

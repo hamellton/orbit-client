@@ -52,7 +52,7 @@ public final class PlayerFight {
         pressAt = 0;
         seenAt = ctx.now();
         WorldSnapshot.Hero h = ctx.world().get().hero();
-        log.info("Игрок {} — {} ({} от нас)", s.name(), why, (int) s.distanceTo(h.x(), h.y()));
+        log.info("Player {} — {} ({} from us)", s.name(), why, (int) s.distanceTo(h.x(), h.y()));
     }
 
     public void clear() {
@@ -74,11 +74,11 @@ public final class PlayerFight {
         long now = ctx.now();
         if (t == null) {
             if (w.destroyed().containsKey(targetId)) {
-                log.info("Игрок {} уничтожен", targetName);
+                log.info("Player {} destroyed", targetName);
             } else if (now - seenAt < 3_000_000_000L) {
                 return true; // out of sight for a moment
             } else {
-                log.info("Игрок {} пропал из вида", targetName);
+                log.info("Player {} went out of sight", targetName);
             }
             clear();
             return false;
@@ -86,7 +86,7 @@ public final class PlayerFight {
         seenAt = now;
         double dist = t.distanceTo(h.x(), h.y());
         if (dist > LOST) {
-            log.info("Игрок {} ушёл ({} от нас) — бросаю", t.name(), (int) dist);
+            log.info("Player {} left ({} from us) — giving up", t.name(), (int) dist);
             clear();
             return false;
         }

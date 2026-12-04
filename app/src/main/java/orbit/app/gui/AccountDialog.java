@@ -43,13 +43,13 @@ final class AccountDialog {
     private final JPasswordField password = new JPasswordField(20);
     private final JComboBox<String> server = new JComboBox<>(SERVERS);
     private final JPasswordField proxy = new JPasswordField(28);
-    private final JCheckBox showProxy = new JCheckBox(orbit.app.I18n.t("показать"));
+    private final JCheckBox showProxy = new JCheckBox(orbit.app.I18n.t("show"));
     private final JLabel proxyResult = new JLabel(" ");
     private final ConfigBox config = new ConfigBox();
     private final javax.swing.JSpinner clickHold = new javax.swing.JSpinner(
             new javax.swing.SpinnerNumberModel(1.0, 0.0, 30.0, 0.5));
-    private final JCheckBox calendar = new JCheckBox(orbit.app.I18n.t("забирать награду календаря входа"), true);
-    private final JCheckBox trinity = new JCheckBox(orbit.app.I18n.t("каждый день проходить Trinity Trials (бесплатные входы)"));
+    private final JCheckBox calendar = new JCheckBox(orbit.app.I18n.t("claim the login calendar reward"), true);
+    private final JCheckBox trinity = new JCheckBox(orbit.app.I18n.t("play Trinity Trials every day (free entries)"));
     private final ConfigBox trinityConfig = new ConfigBox();
     private final JLabel error = new JLabel(" ");
     private final JComboBox<ShipItem> collectShip = new JComboBox<>();
@@ -66,7 +66,7 @@ final class AccountDialog {
         this.vault = vault;
         this.editing = editing;
         dialog = new JDialog(javax.swing.SwingUtilities.getWindowAncestor(parent),
-                editing == null ? orbit.app.I18n.t("Новый аккаунт") : orbit.app.I18n.t("Аккаунт «") + editing + "»", java.awt.Dialog.ModalityType.APPLICATION_MODAL);
+                editing == null ? orbit.app.I18n.t("New account") : orbit.app.I18n.t("Account «") + editing + "»", java.awt.Dialog.ModalityType.APPLICATION_MODAL);
         echo = proxy.getEchoChar();
         server.setEditable(true);
         error.setForeground(new java.awt.Color(0xff6b5b));
@@ -83,7 +83,7 @@ final class AccountDialog {
             login.setText(a.username());
             server.setSelectedItem(a.home());
             proxy.setText(a.proxy() == null ? "" : a.proxy());
-            password.putClientProperty("JTextField.placeholderText", a.password() != null ? orbit.app.I18n.t("не менять") : orbit.app.I18n.t("не задан"));
+            password.putClientProperty("JTextField.placeholderText", a.password() != null ? orbit.app.I18n.t("do not change") : orbit.app.I18n.t("not set"));
             try {
                 AccountSettings.Entry entry = AccountSettings.load(AccountSettings.DEFAULT_FILE).account(editing);
                 String c = entry.config();
@@ -104,71 +104,71 @@ final class AccountDialog {
         } else {
             fillShips(java.util.List.of(), null);
             server.setSelectedItem("int1");
-            name.putClientProperty("JTextField.placeholderText", orbit.app.I18n.t("напр. main"));
+            name.putClientProperty("JTextField.placeholderText", orbit.app.I18n.t("e.g. main"));
         }
-        proxy.putClientProperty("JTextField.placeholderText", orbit.app.I18n.t("пусто — напрямую"));
+        proxy.putClientProperty("JTextField.placeholderText", orbit.app.I18n.t("empty — direct"));
 
-        JButton check = new JButton(orbit.app.I18n.t("Проверить"));
+        JButton check = new JButton(orbit.app.I18n.t("Check"));
         check.addActionListener(e -> checkProxy(check));
 
         JPanel form = new JPanel(new GridBagLayout());
         int row = 0;
-        row = row(form, row, orbit.app.I18n.t("Имя"), name, orbit.app.I18n.t("Имя в боте: вкладка, журнал"));
-        row = row(form, row, orbit.app.I18n.t("Логин"), login, null);
-        row = row(form, row, orbit.app.I18n.t("Пароль"), password, null);
-        row = row(form, row, orbit.app.I18n.t("Сервер"), server, orbit.app.I18n.t("Напр. int1 (GE1) или ru1"));
+        row = row(form, row, orbit.app.I18n.t("Name"), name, orbit.app.I18n.t("The name in the bot: tab, log"));
+        row = row(form, row, orbit.app.I18n.t("Login"), login, null);
+        row = row(form, row, orbit.app.I18n.t("Password"), password, null);
+        row = row(form, row, orbit.app.I18n.t("Server"), server, orbit.app.I18n.t("E.g. int1 (GE1) or ru1"));
         JPanel proxyRow = new JPanel(new BorderLayout(6, 0));
         proxyRow.add(proxy, BorderLayout.CENTER);
         proxyRow.add(showProxy, BorderLayout.EAST);
-        row = row(form, row, orbit.app.I18n.t("Прокси"), proxyRow, orbit.app.I18n.t("socks5://логин:пароль@адрес:порт или адрес:порт:логин:пароль"));
+        row = row(form, row, orbit.app.I18n.t("Proxy"), proxyRow, orbit.app.I18n.t("socks5://login:password@host:port or host:port:login:password"));
         JPanel checkRow = new JPanel(new BorderLayout(8, 0));
         checkRow.add(check, BorderLayout.WEST);
         checkRow.add(proxyResult, BorderLayout.CENTER);
         row = row(form, row, "", checkRow, null);
-        row = row(form, row, orbit.app.I18n.t("Конфиг"), config, orbit.app.I18n.t("Что бот делает в игре"));
-        row = row(form, row, orbit.app.I18n.t("После клика по карте ждать, с"), clickHold,
-                orbit.app.I18n.t("Корабль долетел, куда вы кликнули, — столько стоит, потом бот продолжает (по умолчанию 1 с)"));
-        row = row(form, row, orbit.app.I18n.t("Календарь"), calendar,
-                orbit.app.I18n.t("Раз в игровые сутки бот отмечает вход на сайте: пропущенный день — потерянная награда"));
+        row = row(form, row, orbit.app.I18n.t("Config"), config, orbit.app.I18n.t("What the bot does in the game"));
+        row = row(form, row, orbit.app.I18n.t("After a map click wait, s"), clickHold,
+                orbit.app.I18n.t("The ship reached where you clicked — it waits this long, then the bot goes on (1 s by default)"));
+        row = row(form, row, orbit.app.I18n.t("Calendar"), calendar,
+                orbit.app.I18n.t("Once a game day the bot books the login on the site: a missed day is a lost reward"));
         row = row(form, row, "Trinity Trials", trinity,
-                orbit.app.I18n.t("После 00:00 по серверу бот сам переключается на конфиг Trinity, проходит бесплатные входы дня (ключи не")
-                        + orbit.app.I18n.t(" тратит) и возвращается к прежнему конфигу. Врата (Galaxy Gates, LoW, EBG) дожидается, остальное прерывает"));
-        row = row(form, row, orbit.app.I18n.t("Конфиг для Trinity"), trinityConfig,
-                orbit.app.I18n.t("Только конфиги модуля «Врата», где в списке одни Trinity Trials; по умолчанию — «")
-                        + orbit.config.AccountSettings.Trinity.DEFAULT_CONFIG + orbit.app.I18n.t("» программы"));
-        JLabel start = new JLabel(orbit.app.I18n.t("Запуск"));
+                orbit.app.I18n.t("After 00:00 server time the bot switches to the Trinity config itself, plays the day's free entries (keys are not")
+                        + orbit.app.I18n.t(" spent) and returns to the previous config. It waits for gates (Galaxy Gates, LoW, EBG) to end, stops anything else"));
+        row = row(form, row, orbit.app.I18n.t("Config for Trinity"), trinityConfig,
+                orbit.app.I18n.t("Only configs of the «Gates» module with Trinity Trials alone in the list; by default — «")
+                        + orbit.config.AccountSettings.Trinity.DEFAULT_CONFIG + orbit.app.I18n.t("» of the program"));
+        JLabel start = new JLabel(orbit.app.I18n.t("Starting"));
         start.setFont(start.getFont().deriveFont(java.awt.Font.BOLD));
         row = row(form, row, "", start, null);
-        row = row(form, row, orbit.app.I18n.t("Запускать на"), startShip, orbit.app.I18n.t("Бот сам сделает этот корабль активным на сайте при запуске")
-                + orbit.app.I18n.t(" (выход, смена, вход). В палладии с двумя кораблями главнее корабль сбора. «Не выбран» — на текущем"));
-        JLabel palladium = new JLabel(orbit.app.I18n.t("Палладий, два корабля"));
+        row = row(form, row, orbit.app.I18n.t("Run on"), startShip, orbit.app.I18n.t("The bot makes this ship active on the site at start")
+                + orbit.app.I18n.t(" (log out, switch, log in). With two palladium ships the collecting ship comes first. «Not chosen» — the current one"));
+        JLabel palladium = new JLabel(orbit.app.I18n.t("Palladium, two ships"));
         palladium.setFont(palladium.getFont().deriveFont(java.awt.Font.BOLD));
         row = row(form, row, "", palladium, null);
-        row = row(form, row, orbit.app.I18n.t("Корабль сбора"), collectShip, orbit.app.I18n.t("Собирает палладий на 5-3"));
-        row = row(form, row, orbit.app.I18n.t("Корабль продажи"), sellShip, orbit.app.I18n.t("Стоит на 5-2 у торговца и продаёт палладий"));
-        JLabel service = new JLabel(orbit.app.I18n.t("Скайлаб и обогащение"));
+        row = row(form, row, orbit.app.I18n.t("Collecting ship"), collectShip, orbit.app.I18n.t("Collects palladium on 5-3"));
+        row = row(form, row, orbit.app.I18n.t("Selling ship"), sellShip, orbit.app.I18n.t("Stands at the 5-2 trader and sells palladium"));
+        JLabel service = new JLabel(orbit.app.I18n.t("Skylab and enrichment"));
         service.setFont(service.getFont().deriveFont(java.awt.Font.BOLD));
         row = row(form, row, "", service, null);
-        row = row(form, row, orbit.app.I18n.t("Корабль"), serviceShip, orbit.app.I18n.t("С большим трюмом (Цитадель): бот в спокойный момент пересаживается")
-                + orbit.app.I18n.t(" на него, привозит руду со Скайлаба, обогащает и пересаживается обратно (вкладка конфига «Обогащение»)"));
-        JButton refresh = new JButton(orbit.app.I18n.t("Обновить с сайта"));
+        row = row(form, row, orbit.app.I18n.t("Ship"), serviceShip, orbit.app.I18n.t("With a big hold (Citadel): at a quiet moment the bot switches")
+                + orbit.app.I18n.t(" to it, brings ore from the Skylab, enriches and switches back (config tab «Enrichment»)"));
+        JButton refresh = new JButton(orbit.app.I18n.t("Update from the site"));
         refresh.setEnabled(editing != null && !running); // a running account refreshes the list at each login
         refresh.addActionListener(e -> refreshShips(refresh));
         JPanel shipsRow = new JPanel(new BorderLayout(8, 0));
         shipsRow.add(refresh, BorderLayout.WEST);
         shipsRow.add(shipsResult, BorderLayout.CENTER);
-        row = row(form, row, "", shipsRow, running ? orbit.app.I18n.t("Аккаунт запущен: список обновляется при каждом входе бота")
-                : orbit.app.I18n.t("Вход на сайт (без игры), как у бота: сохранённый вход, иначе пароль; через прокси аккаунта"));
+        row = row(form, row, "", shipsRow, running ? orbit.app.I18n.t("The account is running: the list updates at each bot login")
+                : orbit.app.I18n.t("Site login (no game), as the bot does: the saved login, else the password; through the account's proxy"));
         if (running) {
-            JLabel note = new JLabel(orbit.app.I18n.t("Логин, пароль и прокси — со следующего запуска"));
+            JLabel note = new JLabel(orbit.app.I18n.t("Login, password and proxy — from the next start"));
             note.setForeground(Hud.DIM);
             row = row(form, row, "", note, null);
         }
         row(form, row, "", error, null);
 
-        JButton cancel = new JButton(orbit.app.I18n.t("Отмена"));
+        JButton cancel = new JButton(orbit.app.I18n.t("Cancel"));
         cancel.addActionListener(e -> dialog.dispose());
-        JButton ok = new JButton(editing == null ? orbit.app.I18n.t("Добавить") : orbit.app.I18n.t("Сохранить"));
+        JButton ok = new JButton(editing == null ? orbit.app.I18n.t("Add") : orbit.app.I18n.t("Save"));
         ok.addActionListener(e -> save());
         JPanel buttons = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
         buttons.add(cancel);
@@ -230,16 +230,16 @@ final class AccountDialog {
         try {
             spec = ProxySpec.parse(proxyText());
         } catch (IllegalArgumentException e) {
-            showResult(false, orbit.app.I18n.t("Ошибка: ") + orbit.app.I18n.phrase(e.getMessage()));
+            showResult(false, orbit.app.I18n.t("Error: ") + orbit.app.I18n.phrase(e.getMessage()));
             return;
         }
         if (spec.direct()) {
-            showResult(true, orbit.app.I18n.t("Без прокси — напрямую"));
+            showResult(true, orbit.app.I18n.t("No proxy — direct"));
             return;
         }
         button.setEnabled(false);
         proxyResult.setForeground(Hud.DIM);
-        proxyResult.setText(orbit.app.I18n.t("Проверяю…"));
+        proxyResult.setText(orbit.app.I18n.t("Checking…"));
         new SwingWorker<String, Void>() {
             private boolean good;
 
@@ -285,37 +285,37 @@ final class AccountDialog {
         char[] pw = password.getPassword();
         try {
             if (!n.matches("[\\p{L}\\p{N}_.-]{1,64}")) {
-                showError(orbit.app.I18n.t("Имя: буквы, цифры, _ . - (до 64)"));
+                showError(orbit.app.I18n.t("Name: letters, digits, _ . - (up to 64)"));
                 return;
             }
             if (editing == null && vault.get(n) != null) {
-                showError(orbit.app.I18n.t("Аккаунт «") + n + orbit.app.I18n.t("» уже есть"));
+                showError(orbit.app.I18n.t("Account «") + n + orbit.app.I18n.t("» already exists"));
                 return;
             }
             if (user.isEmpty()) {
-                showError(orbit.app.I18n.t("Укажите логин"));
+                showError(orbit.app.I18n.t("Enter the login"));
                 return;
             }
             if (!srv.matches("[a-z]{2,3}\\d{1,3}")) {
-                showError(orbit.app.I18n.t("Сервер: напр. int1 или ru1"));
+                showError(orbit.app.I18n.t("Server: e.g. int1 or ru1"));
                 return;
             }
             if (trinity.isSelected()) {
                 String why = trinityProblem(String.valueOf(trinityConfig.getSelectedItem()));
                 if (why != null) {
-                    showError(orbit.app.I18n.t("Конфиг для Trinity: ") + why);
+                    showError(orbit.app.I18n.t("Config for Trinity: ") + why);
                     return;
                 }
             }
             if (editing == null && pw.length == 0) {
-                showError(orbit.app.I18n.t("Укажите пароль"));
+                showError(orbit.app.I18n.t("Enter the password"));
                 return;
             }
             ProxySpec spec;
             try {
                 spec = ProxySpec.parse(proxyValue);
             } catch (IllegalArgumentException e) {
-                showError(orbit.app.I18n.t("Прокси: ") + orbit.app.I18n.phrase(e.getMessage()));
+                showError(orbit.app.I18n.t("Proxy: ") + orbit.app.I18n.phrase(e.getMessage()));
                 return;
             }
             String proxyStored = spec.direct() ? null : proxyValue;
@@ -360,11 +360,11 @@ final class AccountDialog {
                 all.with(n, next).save(file);
             }
         } catch (java.io.IOException e) {
-            showError(orbit.app.I18n.t("Конфиг не сохранён: ") + orbit.app.I18n.phrase(e.getMessage()));
+            showError(orbit.app.I18n.t("Config not saved: ") + orbit.app.I18n.phrase(e.getMessage()));
         }
     }
 
-    /** The folders with only the configs that may run Trinity Trials (module «Врата», Trinity alone on the list). */
+    /** The folders with only the configs that may run Trinity Trials (module «Gates», Trinity alone on the list). */
     private static java.util.Map<String, java.util.List<String>> trinityFolders() {
         java.util.Map<String, java.util.List<String>> out = new java.util.LinkedHashMap<>();
         for (var e : ConfigBox.folders().entrySet()) {
@@ -381,12 +381,12 @@ final class AccountDialog {
         try {
             var store = orbit.config.ConfigStore.openDefault();
             if (name == null || !store.exists(name)) {
-                return "«" + name + orbit.app.I18n.t("» нет");
+                return "«" + name + orbit.app.I18n.t("» does not exist");
             }
             String why = orbit.config.TrinityConfigs.problem(store.load(name));
             return why == null ? null : "«" + name + "» — " + why;
         } catch (java.io.IOException | RuntimeException e) {
-            return "«" + name + orbit.app.I18n.t("» не читается");
+            return "«" + name + orbit.app.I18n.t("» cannot be read");
         }
     }
 
@@ -398,7 +398,7 @@ final class AccountDialog {
         }
     }
 
-    private static final ShipItem NO_SHIP = new ShipItem(0, orbit.app.I18n.t("— не выбран"));
+    private static final ShipItem NO_SHIP = new ShipItem(0, orbit.app.I18n.t("— not chosen"));
 
     /** The lists from the known ships; a chosen id the list does not have yet is kept as a hangar with that id. */
     private void fillShips(java.util.List<AccountSettings.Ship> ships, AccountSettings.PalladiumShips chosen) {
@@ -409,11 +409,11 @@ final class AccountDialog {
         java.util.List<ShipItem> items = new java.util.ArrayList<>();
         items.add(NO_SHIP);
         for (int i = 0; i < ships.size(); i++) {
-            items.add(new ShipItem(ships.get(i).id(), orbit.app.I18n.t("Ангар ") + (i + 1) + ": " + ships.get(i).label()));
+            items.add(new ShipItem(ships.get(i).id(), orbit.app.I18n.t("Hangar ") + (i + 1) + ": " + ships.get(i).label()));
         }
         for (int want : new int[] {collect, sell, service, startOn}) {
             if (want > 0 && items.stream().noneMatch(s -> s.id() == want)) {
-                items.add(new ShipItem(want, orbit.app.I18n.t("ангар ") + want + orbit.app.I18n.t(" (нет в списке с сайта)")));
+                items.add(new ShipItem(want, orbit.app.I18n.t("hangar ") + want + orbit.app.I18n.t(" (not in the site's list)")));
             }
         }
         for (JComboBox<ShipItem> box : java.util.List.of(collectShip, sellShip, serviceShip, startShip)) {
@@ -426,7 +426,7 @@ final class AccountDialog {
         select(startShip, startOn);
         if (ships.isEmpty()) {
             shipsResult.setForeground(Hud.DIM);
-            shipsResult.setText(editing == null ? orbit.app.I18n.t("Сохраните аккаунт, потом откройте снова") : orbit.app.I18n.t("Нажмите «Обновить с сайта»"));
+            shipsResult.setText(editing == null ? orbit.app.I18n.t("Save the account, then open it again") : orbit.app.I18n.t("Press «Update from the site»"));
         }
     }
 
@@ -453,10 +453,10 @@ final class AccountDialog {
             return null;
         }
         if (c == 0 || s == 0) {
-            throw new IllegalArgumentException(orbit.app.I18n.t("Палладий: выберите оба корабля — сбора и продажи (или ни одного)"));
+            throw new IllegalArgumentException(orbit.app.I18n.t("Palladium: choose both ships — collecting and selling (or neither)"));
         }
         if (c == s) {
-            throw new IllegalArgumentException(orbit.app.I18n.t("Палладий: корабль сбора и корабль продажи должны быть разными"));
+            throw new IllegalArgumentException(orbit.app.I18n.t("Palladium: the collecting and the selling ship must differ"));
         }
         return new AccountSettings.PalladiumShips(c, s);
     }
@@ -465,7 +465,7 @@ final class AccountDialog {
     private void refreshShips(JButton button) {
         button.setEnabled(false);
         shipsResult.setForeground(Hud.DIM);
-        shipsResult.setText(orbit.app.I18n.t("Загружаю…"));
+        shipsResult.setText(orbit.app.I18n.t("Loading…"));
         new SwingWorker<java.util.List<AccountSettings.Ship>, Void>() {
             private String failure;
 
@@ -490,11 +490,11 @@ final class AccountDialog {
                 }
                 if (ships == null) {
                     shipsResult.setForeground(new java.awt.Color(0xff6b5b));
-                    shipsResult.setText(Theme.wrapped(orbit.app.I18n.t("Не загрузить: ") + failure, 300));
+                    shipsResult.setText(Theme.wrapped(orbit.app.I18n.t("Cannot load: ") + failure, 300));
                 } else {
                     fillShips(ships, null);
                     shipsResult.setForeground(new java.awt.Color(0x34d399));
-                    shipsResult.setText(orbit.app.I18n.t("Кораблей: ") + ships.size());
+                    shipsResult.setText(orbit.app.I18n.t("Ships: ") + ships.size());
                 }
                 dialog.pack();
             }

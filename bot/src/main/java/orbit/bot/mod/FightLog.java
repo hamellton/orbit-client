@@ -119,7 +119,7 @@ public final class FightLog {
         }
         for (int id : h.attackers()) {
             WorldSnapshot.Ship s = w.ships().get(id);
-            String who = s == null ? "#" + id : s.id() == t.id() ? "цель" : s.name();
+            String who = s == null ? "#" + id : s.id() == t.id() ? "target" : s.name();
             hitBy.merge(who, dt / 1_000_000, Long::sum);
         }
         WorldSnapshot.Damage dmg = w.damage();
@@ -136,7 +136,7 @@ public final class FightLog {
         }
         for (WorldSnapshot.Ship s : w.ships().values()) {
             if (taken1.containsKey(s.id())) {
-                names.put(s.id(), s.id() == targetId ? "цель" : s.name());
+                names.put(s.id(), s.id() == targetId ? "target" : s.name());
             }
         }
     }
@@ -148,13 +148,13 @@ public final class FightLog {
         }
         long ours = dealt1 - dealt0;
         long all = received1 - received0;
-        StringBuilder b = new StringBuilder("наш урон ").append(String.format(java.util.Locale.ROOT, "%,d", ours).replace(',', ' '));
+        StringBuilder b = new StringBuilder("our damage ").append(String.format(java.util.Locale.ROOT, "%,d", ours).replace(',', ' '));
         java.util.List<String> parts = new java.util.ArrayList<>();
         if (targetMax > 0) {
-            parts.add(Math.round(100.0 * ours / targetMax) + "% HP+щита цели");
+            parts.add(Math.round(100.0 * ours / targetMax) + "% of the target's HP+shield");
         }
         if (all > ours) {
-            parts.add(Math.round(100.0 * ours / all) + "% всего урона по ней ("
+            parts.add(Math.round(100.0 * ours / all) + "% of all damage to it ("
                     + String.format(java.util.Locale.ROOT, "%,d", all).replace(',', ' ') + ")");
         }
         if (!parts.isEmpty()) {
@@ -172,7 +172,7 @@ public final class FightLog {
             on.entrySet().stream().sorted(Map.Entry.<String, Long>comparingByValue().reversed()).limit(8)
                     .forEach(e -> t.append(t.isEmpty() ? "" : ", ").append(e.getKey()).append(' ')
                             .append(String.format(java.util.Locale.ROOT, "%,d", e.getValue()).replace(',', ' ')));
-            b.append("; урон по нам: ").append(t);
+            b.append("; damage to us: ").append(t);
         }
         return b.toString();
     }
@@ -194,13 +194,13 @@ public final class FightLog {
         double lost = heroHp0 - heroHp1;
         StringBuilder hits = new StringBuilder();
         hitBy.forEach((name, ms) -> hits.append(hits.isEmpty() ? "" : ", ").append(name).append(' ')
-                .append(Math.round(ms / 1000.0)).append(" с"));
+                .append(Math.round(ms / 1000.0)).append(" s"));
         String damage = damageLine();
-        log.info("Бой с {}: {} с, {}, {}; цель {}→{}, мы {}→{} ({}%/с); дистанция ср. {} мин. {}, в радиусе {}%;"
-                        + " били нас: {}; смен стороны {}{}",
+        log.info("Fighting {}: {} s, {}, {}; target {}→{}, we {}→{} ({}%/s); avg. distance {} min. {}, within radius {}%;"
+                        + " hit us: {}; side changes {}{}",
                 who, Math.round(secs), mode, outcome, pct(targetHp0), pct(targetHp1), pct(heroHp0), pct(heroHp1),
                 secs > 0 ? String.format("%.1f", 100 * lost / secs) : "0", Math.round(distSum / samples),
-                Math.round(distMin), Math.round(100.0 * inRange / samples), hits.isEmpty() ? "никто" : hits, turns,
+                Math.round(distMin), Math.round(100.0 * inRange / samples), hits.isEmpty() ? "nobody" : hits, turns,
                 damage.isEmpty() ? "" : "; " + damage);
         try {
             boolean header = !Files.exists(FILE);

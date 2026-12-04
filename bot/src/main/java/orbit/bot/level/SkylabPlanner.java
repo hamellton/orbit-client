@@ -46,7 +46,7 @@ public final class SkylabPlanner {
 
     public static Decision next(State s, List<Stage> stages, long credits, long uridium) {
         if (!s.running().isEmpty()) {
-            return new Decision(null, false, "идёт улучшение: " + String.join(", ", s.running()));
+            return new Decision(null, false, "upgrade in progress: " + String.join(", ", s.running()));
         }
         int base = s.levels().getOrDefault("baseModule", 0);
         for (Stage st : stages) {
@@ -67,24 +67,24 @@ public final class SkylabPlanner {
             }
             Price p = s.prices().get(m);
             if (p == null) {
-                return new Decision(null, false, "этап " + st.name() + ": у «" + m + "» нет цены на странице");
+                return new Decision(null, false, "stage " + st.name() + ": «" + m + "» has no price on the page");
             }
             long pr = s.storage().getOrDefault("prometium", 0L);
             long en = s.storage().getOrDefault("endurium", 0L);
             long te = s.storage().getOrDefault("terbium", 0L);
             if (pr < p.prometium() || en < p.endurium() || te < p.terbium()) {
-                return new Decision(null, false, "этап " + st.name() + ": на «" + m + "» не хватает руды на складе");
+                return new Decision(null, false, "stage " + st.name() + ": for «" + m + "» there is not enough ore in storage");
             }
             if (credits < p.credits()) {
-                return new Decision(null, false, "этап " + st.name() + ": на «" + m + "» нужно " + p.credits()
-                        + " кредитов, свободно " + Math.max(0, credits) + " (после резерва и снаряжения)");
+                return new Decision(null, false, "stage " + st.name() + ": for «" + m + "» need " + p.credits()
+                        + " credits, free " + Math.max(0, credits) + " (after the reserve and equipment)");
             }
             boolean instant = URGENT.contains(m) && p.instantUridium() > 0 && uridium - p.instantUridium() > URIDIUM_KEEP;
-            return new Decision(m, instant, "этап " + st.name() + ": «" + m + "» " + s.levels().getOrDefault(m, 0) + " → "
-                    + (s.levels().getOrDefault(m, 0) + 1) + " за " + p.credits() + " кредитов"
-                    + (instant ? " и " + p.instantUridium() + " уридия срочно" : ", " + p.minutes() + " мин"));
+            return new Decision(m, instant, "stage " + st.name() + ": «" + m + "» " + s.levels().getOrDefault(m, 0) + " → "
+                    + (s.levels().getOrDefault(m, 0) + 1) + " for " + p.credits() + " credits"
+                    + (instant ? " and " + p.instantUridium() + " uridium, urgent" : ", " + p.minutes() + " min"));
         }
-        return new Decision(null, false, "все этапы плана Скайлаба пройдены");
+        return new Decision(null, false, "all Skylab plan stages done");
     }
 
     /** The plan's stages from {@code plan.json} → {@code skylab}: [{name, targets: {module: level}}]. */

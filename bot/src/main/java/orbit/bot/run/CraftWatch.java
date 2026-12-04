@@ -90,7 +90,7 @@ public final class CraftWatch {
         Map<String, WorldSnapshot.Recipe> recipes = w.inventory().recipes();
         if (recipes.isEmpty()) {
             if (told.add("?list")) {
-                log.info("Крафт: игра ещё не прислала список рецептов — жду");
+                log.info("Craft: the game has not sent the recipe list yet — waiting");
             }
             return;
         }
@@ -98,7 +98,7 @@ public final class CraftWatch {
             WorldSnapshot.Recipe rec = recipes.get(r.recipe());
             if (rec == null) {
                 if (told.add("?" + r.recipe())) {
-                    log.warn("Крафт: рецепта {} нет в сборке игры — пропускаю", r.recipe());
+                    log.warn("Craft: recipe {} not in the game build — skipping", r.recipe());
                 }
                 continue;
             }
@@ -109,7 +109,7 @@ public final class CraftWatch {
                         continue;
                     }
                     collectedAt.put(r.recipe(), now);
-                    log.info("Крафт: забираю {} ×{}", name(r), (long) rec.amount());
+                    log.info("Craft: collecting {} ×{}", name(r), (long) rec.amount());
                     ctx.actions().assemblyWindow();
                     ctx.actions().assemblyCollect(r.recipe());
                     ctx.actions().assemblyWindow();
@@ -124,7 +124,7 @@ public final class CraftWatch {
                         Long poked = pokedAt.get(r.recipe());
                         if (poked == null || now - poked > STALE_MS * 1_000_000) {
                             pokedAt.put(r.recipe(), now);
-                            log.info("Крафт: {} давно должен быть готов, а игра не сказала — забираю", name(r));
+                            log.info("Craft: {} should have been ready long ago, but the game said nothing — collecting", name(r));
                             ctx.actions().assemblyWindow();
                             ctx.actions().assemblyCollect(r.recipe());
                             ctx.actions().assemblyWindow();
@@ -135,8 +135,8 @@ public final class CraftWatch {
                 }
                 case UNAVAILABLE -> {
                     if (told.add("x" + r.recipe())) {
-                        log.info("Крафт: {} сейчас недоступен ({})", name(r), rec.unavailable() == 0
-                                ? "предмета уже максимум" : "рецепт исчерпан");
+                        log.info("Craft: {} unavailable now ({})", name(r), rec.unavailable() == 0
+                                ? "item already at maximum" : "recipe exhausted");
                     }
                     continue;
                 }
@@ -151,7 +151,7 @@ public final class CraftWatch {
             if (r.below() > 0) {
                 if (have < 0) {
                     if (told.add("?" + r.item())) {
-                        log.warn("Крафт: игра не прислала количество {} — не крафчу", ItemCatalog.label(r.item()));
+                        log.warn("Craft: the game did not send the amount of {} — not crafting", ItemCatalog.label(r.item()));
                     }
                     continue;
                 }
@@ -165,7 +165,7 @@ public final class CraftWatch {
             }
             if (last != null && told.add("!" + r.recipe())) {
                 // a start the game ignored: the resources are short (the game tells their counts only as they change)
-                log.warn("Крафт: игра не запустила {} — видимо, не хватает ресурсов (нужно: {}); снова через {} мин",
+                log.warn("Craft: the game did not start {} — apparently not enough resources (need: {}); again in {} min",
                         name(r), price(r.recipe(), r.amount()), IGNORED_RETRY_MS / 60_000);
                 startedAt.put(r.recipe(), now + (IGNORED_RETRY_MS - RETRY_MS) * 1_000_000);
                 continue;
@@ -173,12 +173,12 @@ public final class CraftWatch {
             String lacking = lacking(w, r.recipe(), r.amount());
             if (lacking != null) {
                 if (told.add("$" + r.recipe() + lacking)) {
-                    log.info("Крафт: {} — не хватает {}", name(r), lacking);
+                    log.info("Craft: {} — not enough {}", name(r), lacking);
                 }
                 continue; // the game would ignore the start in silence
             }
             startedAt.put(r.recipe(), now);
-            log.info("Крафт: запускаю {} ×{} (есть {}, нужно от {})", name(r), r.amount(),
+            log.info("Craft: starting {} ×{} (have {}, need from {})", name(r), r.amount(),
                     have < 0 ? "?" : orbit.world.Num.group(have), orbit.world.Num.group(r.below()));
             ctx.actions().assemblyWindow();
             ctx.actions().assemblyBuild(r.recipe(), r.amount());
@@ -201,7 +201,7 @@ public final class CraftWatch {
             };
             long need = p.amount() * Math.max(1, amount);
             if (have >= 0 && have < need) {
-                out.add(partName(p.item()) + " " + num(have) + " из " + num(need));
+                out.add(partName(p.item()) + " " + num(have) + " of " + num(need));
             }
         }
         return out.isEmpty() ? null : String.join(", ", out);
@@ -223,8 +223,8 @@ public final class CraftWatch {
     /** "credits", "uridium", "Eternal Fragment" for a price's part. */
     static String partName(String id) {
         return switch (id) {
-            case "currency_credits" -> "кредиты";
-            case "currency_uridium" -> "уридий";
+            case "currency_credits" -> "credits";
+            case "currency_uridium" -> "uridium";
             default -> {
                 String bare = id.replaceFirst("^resource_collectable_", "").replaceFirst("^resource_", "");
                 String ru = orbit.config.LootNames.known(bare);

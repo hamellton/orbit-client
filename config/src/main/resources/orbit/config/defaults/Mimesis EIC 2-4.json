@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Мимесис EIC 2-4 — эскорт EM Freighter (событие Mimesis Mutiny): кружит у фрейтера, бьёт NPC в 2 000 от него (Medic, Obscured, Mirror, Marker первыми), между рейсами фармит ключи на рабочей карте, вход за 3 мин до часа по времени сервера; EMP < 50 %, ISH < 45 %, пиявка < 30 %, Solace < 60 %, способность при 5 NPC рядом; EMAA-20 по тяжёлым Мимесисам (от 1 000), крафт EMAA-20, когда меньше 10 000",
+  "description": "[Default] Mimesis EIC 2-4 — EM Freighter escort (Mimesis Mutiny event): circles the freighter, attacks NPCs within 2 000 of it (Medic, Obscured, Mirror, Marker first), farms keys on the working map between runs, enters 3 min before the hour by server time; EMP < 50 %, ISH < 45 %, leech < 30 %, Solace < 60 %, ability with 5 NPCs nearby; EMAA-20 on heavy Mimesis (from 1 000), crafts EMAA-20 when below 10 000",
   "module": "MIMESIS",
   "general": {
     "workingMap": 8,

@@ -15,32 +15,32 @@ public final class SessionSummary {
     /** Lines for the window's card; {@code hours} = session length. */
     public static List<String> lines(WorldSnapshot.Rewards r, Stats s, double hours) {
         List<String> out = new ArrayList<>();
-        out.add(row("Уридий", r.uridium(), hours));
-        out.add(row("Кредиты", r.credits(), hours));
-        out.add(row("Опыт", r.experience(), hours));
-        out.add(row("Честь", r.honor(), hours));
+        out.add(row("Uridium", r.uridium(), hours));
+        out.add(row("Credits", r.credits(), hours));
+        out.add(row("Experience", r.experience(), hours));
+        out.add(row("Honor", r.honor(), hours));
         // what was spent (purchases, paid repairs, a gate's lives and spins, the quick transport)
         String spent = HourlyReport.spent(r.spentUridium(), r.spentCredits());
         if (spent != null) {
-            out.add("Потрачено: " + spent);
+            out.add("Spent: " + spent);
         }
         if (s != null) {
             if (s.cubesFought() > 0) {
-                out.add("Кубы: бои " + s.cubesFought() + ", добито " + s.cubesKilled.get() + rate(s.cubesKilled.get(), hours));
+                out.add("Cubikons: fights " + s.cubesFought() + ", finished " + s.cubesKilled.get() + rate(s.cubesKilled.get(), hours));
             }
-            out.add("Убито NPC " + s.kills.get() + rate(s.kills.get(), hours));
+            out.add("NPCs killed " + s.kills.get() + rate(s.kills.get(), hours));
             Map<String, Integer> picked = s.pickedSoFar();
             if (!picked.isEmpty()) {
                 List<String> parts = new ArrayList<>();
                 picked.forEach((name, n) -> parts.add(name + " " + n + rate(n, hours)));
-                out.add("Подобрано: " + String.join(", ", parts));
+                out.add("Picked up: " + String.join(", ", parts));
             }
-            out.add("Ремонтов " + s.repairs.get() + "   смертей " + s.deaths.get());
+            out.add("Repairs " + s.repairs.get() + "   deaths " + s.deaths.get());
         }
         for (Map.Entry<String, Double> e : r.items().entrySet()) {
             String res = resource(e.getKey());
             // the hold's ore apart from the boxes picked (one ore under two names was unclear)
-            out.add(row(res != null ? "В трюме " + res : itemName(e.getKey()), e.getValue(), hours));
+            out.add(row(res != null ? "In the cargo hold " + res : itemName(e.getKey()), e.getValue(), hours));
         }
         return out;
     }
@@ -58,7 +58,7 @@ public final class SessionSummary {
     }
 
     private static String rate(double v, double hours) {
-        return hours >= RATE_FROM_HOURS && v != 0 ? "  (" + num(v / hours) + "/ч)" : "";
+        return hours >= RATE_FROM_HOURS && v != 0 ? "  (" + num(v / hours) + "/h)" : "";
     }
 
     static String num(double v) {
@@ -102,8 +102,8 @@ public final class SessionSummary {
 
     static String itemName(String id) {
         return switch (id) {
-            case "extra_energy" -> "Доп. энергия";
-            case "log_disk" -> "Лог-диски";
+            case "extra_energy" -> "Extra energy";
+            case "log_disk" -> "Log disks";
             default -> {
                 for (String p : new String[] {"resource_collectable_", "resource_"}) {
                     if (id.startsWith(p)) {

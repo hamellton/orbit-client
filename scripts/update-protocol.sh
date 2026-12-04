@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Обновление протокола после патча игры (macOS/Linux). Подробности: tools/update_protocol.py
+# Updates the protocol after a game patch (macOS/Linux). Details: tools/update_protocol.py
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 if [[ -z "${JAVA_HOME:-}" ]] && [[ -x /usr/libexec/java_home ]]; then

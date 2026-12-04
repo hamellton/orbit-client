@@ -69,7 +69,7 @@ final class AuctionWatch {
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             } catch (RuntimeException e) {
-                LevelWatch.LOG.error("аукцион: поток остановлен: {}", e.toString(), e);
+                LevelWatch.LOG.error("auction: thread stopped: {}", e.toString(), e);
             }
         });
     }
@@ -86,23 +86,23 @@ final class AuctionWatch {
             }
             long left = board.secondsLeft("hour");
             if (left > WAKE_S + 120) {
-                LevelWatch.LOG.info("аукцион: час закончился, следующий — через {} мин; итог — по ангару", left / 60);
+                LevelWatch.LOG.info("auction: hour ended, next one in {} min; result — from the hangar", left / 60);
                 return; // a new hour began (live 2026-11-25: the look went on every minute of the next hour)
             }
             if (left < LAST_S) {
-                LevelWatch.LOG.info("аукцион: до конца часа {} с — больше не ставлю, итог — после часа по ангару", left);
+                LevelWatch.LOG.info("auction: till the end of the hour {} s — not placing anymore, result — from the hangar after an hour", left);
                 return;
             }
             AccountState state = current(account, feed);
             if (state == null) {
-                LevelWatch.LOG.info("аукцион: снимка аккаунта ещё нет (советчик не обходил) — не ставлю");
+                LevelWatch.LOG.info("auction: no account snapshot yet (advisor has not run) — not bidding");
                 return;
             }
             if (caps == null) {
                 caps = history(auth, origin);
             }
             BidPlanner.Plan p = BidPlanner.plan(state, plan.withGoals(LevelWatch.kitGoals(account)), board, caps);
-            LevelWatch.LOG.info("аукцион, до конца часа {} с: {}", left, p.describe());
+            LevelWatch.LOG.info("auction, till the end of the hour {} s: {}", left, p.describe());
             for (BidPlanner.Bid b : p.bids()) {
                 if (!b.now()) {
                     continue;
@@ -129,10 +129,10 @@ final class AuctionWatch {
             var r = auth.http().postForm(origin + "/ajax/auction.php", form, origin + "/indexInternal.es?action=internalAuction");
             String code = orbit.config.Json.MAPPER.readTree(r.body() == null ? "{}" : r.body()).path("code").asText("");
             java.util.Map<String, Long> caps = AuctionBoard.medians(code);
-            LevelWatch.LOG.info("аукцион: потолки по хронике (медиана): {}", caps);
+            LevelWatch.LOG.info("auction: caps from history (median): {}", caps);
             return caps;
         } catch (java.io.IOException | RuntimeException e) {
-            LevelWatch.LOG.warn("аукцион: хроника не прочитана ({}) — без потолка", e.getMessage());
+            LevelWatch.LOG.warn("auction: history not read ({}) — no cap", e.getMessage());
             return java.util.Map.of();
         }
     }
@@ -140,7 +140,7 @@ final class AuctionWatch {
     /** One bid: the form posted, the page that comes back read for the lot's «my bid». The new page (new token). */
     private static AuctionBoard bid(AuthClient auth, String origin, AuctionBoard board, BidPlanner.Bid b) {
         if (board.token().isEmpty()) {
-            LevelWatch.LOG.warn("аукцион: на странице нет токена ставки — не ставлю");
+            LevelWatch.LOG.warn("auction: no bid token on the page — not bidding");
             return null;
         }
         String url = origin + "/indexInternal.es?action=internalAuction&reloadToken=" + board.token();
@@ -156,15 +156,15 @@ final class AuctionWatch {
                         + java.time.LocalTime.now().withNano(0).toString().replace(":", "") + ".html");
                 java.nio.file.Files.createDirectories(f.getParent());
                 java.nio.file.Files.writeString(f, orbit.secrets.SecretMask.mask(r.body() == null ? "" : r.body()));
-                LevelWatch.LOG.warn("аукцион: ставку {} на {} сайт не принял — страница в {}", b.credits(), b.lot().name(), f);
+                LevelWatch.LOG.warn("auction: bid {} on {} not accepted by the site — page at {}", b.credits(), b.lot().name(), f);
             }
-            LevelWatch.LOG.info("аукцион: ставка {} на {} ({}, {}, цель {}) — HTTP {}; лот теперь: ставка {}, моя {}{}", b.credits(),
+            LevelWatch.LOG.info("auction: bid {} on {} ({}, {}, target {}) — HTTP {}; lot now: bid {}, mine {}{}", b.credits(),
                     b.lot().name(), b.lot().loot(), b.lot().auction(), b.goal(), r.status(),
                     lot == null ? "?" : lot.current(), lot == null ? "?" : lot.mine(),
-                    message.isEmpty() ? "" : "; сайт: " + message);
+                    message.isEmpty() ? "" : "; site: " + message);
             return after.token().isEmpty() ? null : after;
         } catch (java.io.IOException | RuntimeException e) {
-            LevelWatch.LOG.warn("аукцион: ставка на {} не ушла ({})", b.lot().name(), e.getMessage());
+            LevelWatch.LOG.warn("auction: bid on {} did not go ({})", b.lot().name(), e.getMessage());
             return null;
         }
     }
@@ -207,7 +207,7 @@ final class AuctionWatch {
                     origin + "/indexInternal.es?action=internalStart");
             return AuctionBoard.parse(page.body());
         } catch (java.io.IOException | RuntimeException e) {
-            LevelWatch.LOG.warn("аукцион не прочитан ({})", e.getMessage());
+            LevelWatch.LOG.warn("auction not read ({})", e.getMessage());
             return null;
         }
     }

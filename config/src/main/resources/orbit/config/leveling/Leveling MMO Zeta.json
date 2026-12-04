@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Leveling] MMO: Zeta по воскресеньям на основном корабле с полным снаряжением (выбор пользователя 2026-12-02), из «Galaxy Gates Zeta INT7»: спины только за доп. энергию с палладия, жизни держать 3 за уридий, MCB-50, запасные MCB-25, потом LCB-10, без SAB",
+  "description": "[Leveling] MMO: Zeta on Sundays on the main ship with full equipment (user's choice 2026-12-02), from «Galaxy Gates Zeta INT7»: spins only for extra energy from palladium, keep 3 lives for uridium, MCB-50, spare MCB-25, then LCB-10, no SAB",
   "module": "GALAXY_GATE",
   "general": {
     "workingMap": 1,

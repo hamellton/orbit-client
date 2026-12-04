@@ -64,7 +64,7 @@ class ManagerWindowTest {
 
         Fake(String name) {
             this.name = name;
-            this.feed = new WorldFeed("бот, " + name, name);
+            this.feed = new WorldFeed("bot, " + name, name);
         }
 
         @Override
@@ -142,8 +142,8 @@ class ManagerWindowTest {
         assertEquals(List.of("alpha", "beta"), w.model.names);
         assertEquals("pilot-a", w.model.getValueAt(0, ManagerWindow.C_LOGIN));
         assertEquals("int1", w.model.getValueAt(0, ManagerWindow.C_SERVER));
-        assertEquals("SOCKS5 10.0.0.9:1080 (логин u)", w.model.getValueAt(0, ManagerWindow.C_PROXY));
-        assertEquals("напрямую — IP этого компьютера", w.model.getValueAt(1, ManagerWindow.C_PROXY));
+        assertEquals("SOCKS5 10.0.0.9:1080 (login u)", w.model.getValueAt(0, ManagerWindow.C_PROXY));
+        assertEquals("direct — this computer's IP", w.model.getValueAt(1, ManagerWindow.C_PROXY));
         assertEquals("ru1", w.model.getValueAt(1, ManagerWindow.C_SERVER));
         assertEquals("", w.model.getValueAt(0, ManagerWindow.C_GROUP), "no group yet");
         for (int r = 0; r < 2; r++) {
@@ -152,7 +152,7 @@ class ManagerWindowTest {
                 assertFalse(cell.contains("Pw9#x") || cell.contains("Qx7!fake") || cell.contains("Zz3?fake"), cell);
             }
         }
-        assertEquals("Остановлен", w.model.getValueAt(0, ManagerWindow.C_STATE).toString());
+        assertEquals("Stopped", w.model.getValueAt(0, ManagerWindow.C_STATE).toString());
     }
 
     @Test
@@ -160,16 +160,16 @@ class ManagerWindowTest {
         Map<String, Fake> fakes = new HashMap<>();
         ManagerWindow w = new ManagerWindow(vault(dir), n -> fakes.computeIfAbsent(n, Fake::new));
         w.refresh();
-        assertEquals(1, w.pane.getTabCount(), "only «Аккаунты» before a start");
+        assertEquals(1, w.pane.getTabCount(), "only «Accounts» before a start");
 
         assertNull(w.startOne("beta", 0, false));
         assertEquals(List.of(0L), fakes.get("beta").starts);
-        assertEquals(3, w.pane.getTabCount(), "«Все» and the account's tab");
-        assertEquals("Все", w.pane.getTitleAt(1));
+        assertEquals(3, w.pane.getTabCount(), "«All» and the account's tab");
+        assertEquals("All", w.pane.getTitleAt(1));
         assertNotNull(w.startOne("beta", 0, false), "a running account is not started twice");
 
-        fakes.get("alpha").refuse = "не выбран конфиг";
-        assertEquals("не выбран конфиг", w.startOne("alpha", 0, false));
+        fakes.get("alpha").refuse = "no config selected";
+        assertEquals("no config selected", w.startOne("alpha", 0, false));
         assertEquals(3, w.pane.getTabCount(), "a refused start makes no tab");
 
         fakes.get("beta").stop();
@@ -189,7 +189,7 @@ class ManagerWindowTest {
         assertEquals(4, w.pane.getTabCount());
         assertEquals(Boolean.TRUE, ((javax.swing.JComponent) w.pane.getComponentAt(2)).getClientProperty("JTabbedPane.tabClosable"));
         assertNull(((javax.swing.JComponent) w.pane.getComponentAt(1)).getClientProperty("JTabbedPane.tabClosable"),
-                "«Все» has no ×");
+                "«All» has no ×");
 
         fakes.get("alpha").phase = ManagedAccount.Phase.STOPPED;
         w.closeTab(2);
@@ -197,11 +197,11 @@ class ManagerWindowTest {
         assertEquals(List.of("alpha", "beta"), w.model.names, "the account stays in the list");
         w.closeTab(0);
         w.closeTab(1);
-        assertEquals(3, w.pane.getTabCount(), "«Аккаунты» and «Все» are not closed");
+        assertEquals(3, w.pane.getTabCount(), "«Accounts» and «All» are not closed");
 
         fakes.get("beta").phase = ManagedAccount.Phase.STOPPED;
         w.closeTab(2);
-        assertEquals(1, w.pane.getTabCount(), "no account tab left: «Все» goes too");
+        assertEquals(1, w.pane.getTabCount(), "no account tab left: «All» goes too");
 
         assertNull(w.startOne("alpha", 0, false));
         assertEquals(3, w.pane.getTabCount(), "a new start brings the tab back");
@@ -224,7 +224,7 @@ class ManagerWindowTest {
         assertNull(w.startOne("alpha", 0, false));
         w.closeTab(2); // the × of an account not in game: stopped at once, the tab goes
         assertEquals(2, fakes.get("alpha").killed);
-        assertEquals(3, w.pane.getTabCount(), "«Аккаунты», «Все» and beta's tab are left");
+        assertEquals(3, w.pane.getTabCount(), "«Accounts», «All» and beta's tab are left");
     }
 
     @Test
@@ -243,7 +243,7 @@ class ManagerWindowTest {
             for (int i = 0; i < w.pane.getTabCount(); i++) {
                 titles.add(w.pane.getTitleAt(i));
             }
-            // «Аккаунты», «Все», the group's tab, beta's own tab (no group); alpha has none of its own
+            // «Accounts», «All», the group's tab, beta's own tab (no group); alpha has none of its own
             assertEquals(4, w.pane.getTabCount(), titles.toString());
             assertEquals("Стартеры · 1", w.pane.getTitleAt(2));
             w.openAccount("alpha");

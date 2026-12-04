@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Бегемот в одиночку: 1-BL → 2-BL → 3-BL, ракетомёт, коробка после убийства.",
+  "description": "[Default] Behemoth solo: 1-BL → 2-BL → 3-BL, rocket launcher, box after the kill.",
   "module": "BEHEMOTH",
   "general": {
     "workingMap": 306,

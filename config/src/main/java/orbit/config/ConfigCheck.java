@@ -17,7 +17,7 @@ public final class ConfigCheck {
 
         @Override
         public String toString() {
-            return (level == Level.ERROR ? "ошибка: " : "внимание: ") + message;
+            return (level == Level.ERROR ? "error: " : "warning: ") + message;
         }
     }
 
@@ -32,45 +32,45 @@ public final class ConfigCheck {
         MapCatalog.MapInfo map = maps.info(c.general().workingMap());
         boolean gate = c.module() == BotConfig.Module.GALAXY_GATE || c.module() == BotConfig.Module.LOW;
         if (!map.known() && !gate) {
-            out.add(error("рабочая карта " + c.general().workingMap() + " неизвестна"));
+            out.add(error("working map " + c.general().workingMap() + " unknown"));
         }
         switch (c.module()) {
-            case UNSUPPORTED -> out.add(error("модуль "
-                    + c.extra().getOrDefault("darkbot.module", Json.MAPPER.getNodeFactory().textNode("?")).asText() + " не поддерживается"));
+            case UNSUPPORTED -> out.add(error("module "
+                    + c.extra().getOrDefault("darkbot.module", Json.MAPPER.getNodeFactory().textNode("?")).asText() + " is not supported"));
             case KILL, KILL_COLLECT -> {
                 long targets = c.npcs().values().stream().filter(n -> n.kill() && n.appliesOn(map.id())).count();
                 if (targets == 0) {
-                    out.add(error("на " + map.name() + " не выбрано ни одного NPC"));
+                    out.add(error("on " + map.name() + " no NPC selected"));
                 }
             }
             case CUBIKON -> {
                 com.fasterxml.jackson.databind.JsonNode cs = c.modules().get(BotConfig.Module.CUBIKON.key());
                 boolean mapsChosen = cs != null && cs.path("maps").isArray() && !cs.path("maps").isEmpty();
                 if (!mapsChosen && !CUBIKON_MAPS.contains(map.id())) {
-                    out.add(warning("кубы появляются на 1-6, 2-6, 3-6, а карта — " + map.name()));
+                    out.add(warning("Cubikons spawn on 1-6, 2-6, 3-6, but the map is " + map.name()));
                 }
                 BotConfig.NpcRule cube = c.npcs().get("-=[ Cubikon ]=-");
                 if (cube != null && !cube.kill()) {
-                    out.add(error("Cubikon в списке NPC отмечен «не бить»"));
+                    out.add(error("Cubikon is marked «do not attack» in the NPC list"));
                 }
             }
             case BEHEMOTH -> {
                 BotConfig.NpcRule b = c.npcs().get("\\\\ Mindfire Behemoth //");
                 if (b != null && !b.kill()) {
-                    out.add(error("Mindfire Behemoth в списке NPC отмечен «не бить»"));
+                    out.add(error("Mindfire Behemoth is marked «do not attack» in the NPC list"));
                 }
                 behemothTrain(c, out);
             }
             case GALAXY_GATE -> {
                 if (!c.modules().containsKey(BotConfig.Module.GALAXY_GATE.key())) {
-                    out.add(error("не указаны врата"));
+                    out.add(error("no gate set"));
                 }
             }
             case MIMESIS -> {
                 // on the base the escort map is lost: the server lets nobody back in (docs/MIMESIS.md)
                 if (!"SPOT".equalsIgnoreCase(c.safety().revive())) {
-                    out.add(warning("Мимесис: воскрешение не «на месте» — после смерти на базе обратно на карту эскорта"
-                            + " не пустят (вкладка «Безопасность»)"));
+                    out.add(warning("Mimesis: revive is not «on the spot» — after death at the base you won't be let back onto the escort map"
+                            + " («Safety» tab)"));
                 }
             }
             case LOW -> {
@@ -80,15 +80,15 @@ public final class ConfigCheck {
                 if (helpers > 0) {
                     // the leader's crew (docs/LOW.md §11): the one running the config leads, the helpers are accounts
                     if (helpers + 1 < 3) {
-                        out.add(warning("LoW: во врата пускают группу от 3 человек, а с помощниками " + (helpers + 1)));
+                        out.add(warning("LoW: the gate admits a group of 3 or more, but with helpers it is " + (helpers + 1)));
                     }
                 } else {
                     if (leader.isEmpty()) {
-                        out.add(error("LoW: не выбраны помощники (вкладка «LoW»)"));
+                        out.add(error("LoW: no helpers chosen («LoW» tab)"));
                     }
                     int members = ls == null || !ls.path("members").isArray() ? 0 : ls.path("members").size();
                     if (!leader.isEmpty() && members + 1 < 3) {
-                        out.add(warning("LoW: во врата пускают группу от 3 человек, а в списке " + (members + 1)));
+                        out.add(warning("LoW: the gate admits a group of 3 or more, but the list has " + (members + 1)));
                     }
                 }
             }
@@ -96,21 +96,21 @@ public final class ConfigCheck {
             }
         }
         if (c.module() != BotConfig.Module.COLLECT && c.loot().ammo() == null) {
-            out.add(warning("патроны не указаны — будут те, что в игре"));
+            out.add(warning("ammo not set — the one selected in the game will be used"));
         }
         BotConfig.Safety s = c.safety();
         if (s.repairHpMin() > s.repairHpMax()) {
-            out.add(error("порог ухода на ремонт " + pct(s.repairHpMin()) + " выше «отремонтирован» "
+            out.add(error("repair threshold " + pct(s.repairHpMin()) + " is above «repaired» "
                     + pct(s.repairHpMax())));
         }
         if (s.repairHpMin() <= 0.05) {
-            out.add(warning("ремонт при HP ниже " + pct(s.repairHpMin()) + " — корабль будет гибнуть"));
+            out.add(warning("repair at HP below " + pct(s.repairHpMin()) + " — the ship will keep dying"));
         }
         if (s.maxDeaths() <= 0) {
-            out.add(warning("смерти не ограничены — бот не остановится"));
+            out.add(warning("deaths are not limited — the bot will not stop"));
         }
         if (c.pet().enabled() && c.pet().gear() == null) {
-            out.add(warning("питомец включён, но режим не выбран — будет «Охрана»"));
+            out.add(warning("pet is on, but no mode chosen — it will be «Guard»"));
         }
         return out;
     }
@@ -133,12 +133,12 @@ public final class ConfigCheck {
         if (m == null || !m.path("trainMode").asBoolean(false)) {
             return;
         }
-        String fix = " (проверенные значения — во вкладке «Бегемот», тонкая настройка, «Бой»)";
+        String fix = " (tested values — in the «Behemoth» tab, fine tuning, «Combat»)";
         int limit = m.path("trainEnemyLimit").asInt(BehemothProven.TRAIN_LIMIT);
         if (limit == 0) {
-            out.add(warning("бегемот среди поезда: от толпы не уходит — при 13–15 врагах смерть без награды" + fix));
+            out.add(warning("behemoth among trains: does not leave the crowd — with 13–15 enemies it dies with no reward" + fix));
         } else if (limit != BehemothProven.TRAIN_LIMIT) {
-            out.add(warning("бегемот среди поезда: уходит при врагах больше " + limit + ", проверено "
+            out.add(warning("behemoth among trains: leaves with enemies above " + limit + ", tested "
                     + BehemothProven.TRAIN_LIMIT + fix));
         }
         if (m.path("waitInZone").asBoolean(false)) {
@@ -150,19 +150,19 @@ public final class ConfigCheck {
             for (int id : maps) {
                 BotConfig.Zones z = c.zones().get(id);
                 if (z == null || z.preferred() == null || z.preferred().isEmpty()) {
-                    out.add(warning("бегемот: на карте " + id + " нет предпочитаемой зоны — ждать будет у точки по"
-                            + " умолчанию (вкладка «Зоны»)"));
+                    out.add(warning("behemoth: map " + id + " has no preferred zone — it will wait at the"
+                            + " default point («Zones» tab)"));
                 }
             }
         }
         if (!m.path("trainAtLocator").asBoolean(true)) {
-            out.add(warning("бегемот среди поезда: толпа у точки пеленгатора не считается" + fix));
+            out.add(warning("behemoth among trains: the crowd at the locator point is not counted" + fix));
         }
         if (!m.path("leaveSkipped").asBoolean(true)) {
-            out.add(warning("бегемот среди поезда: пропущенная карта не покидается сразу" + fix));
+            out.add(warning("behemoth among trains: a skipped map is not left at once" + fix));
         }
         if (m.path("useEmp").asBoolean(true) && !m.path("empOnlyPlayers").asBoolean(true)) {
-            out.add(warning("бегемот: ЭМИ и тогда, когда стреляют одни NPC — пропадёт зря" + fix));
+            out.add(warning("behemoth: EMP also when only NPCs are shooting — it will be wasted" + fix));
         }
     }
 

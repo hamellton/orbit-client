@@ -12,10 +12,13 @@ Status: Stage 2 done; stage 3 in progress (login, game connection, vault, client
   profiles, the reference bot logs, the reference bot configs): `docs/private/REFERENCE-BOTS.md` (not in git). Never copy credentials from those files.
 - the reference bot (GPL): take facts and logic, do not copy code wholesale.
 - Do not touch binaries in `../DO-files/lib` and `../DO-files/plugins`.
-- UI texts in the code in Russian (they are the translation keys: `orbit.app.I18n`, `docs/I18N.md`; the windows show
-  English by default, Ukrainian or Russian by the user's choice); logs and README in Russian; everything in code in English:
-  names, comments, javadoc. Russian stays only in texts the user sees (UI labels, log messages) and in tests that match
-  those texts.
+- Everything in code is English (user's choice, 2026-12-04): UI texts, log and status lines, comments, names, tests. The
+  English text is the translation key (`orbit.app.I18n.t("…")`, `docs/I18N.md`); Russian and Ukrainian are translations in
+  `world/src/main/resources/orbit/i18n/` (`ru.json`, `uk.json` for the windows, `log-*.json` / `log-templates-*.json` for
+  the journal and status lines, shown by `I18n.phrase`). The windows show English by default, Ukrainian or Russian by the
+  user's choice; log files are English. Russian stays in code only where it is data: the site's or server's Russian texts
+  the code parses, old saved names it still reads (`LootNames.renamed`), the languages' own names. Docs and README stay
+  Russian.
 - Never paste the user's words as quotes into code or docs (no «the user, <date>: «…»», no «Пользователь: «…»»).
   Write the fact and the reason in your own words. A decision the user made or approved is noted in one short phrase
   without a quote («выбор пользователя», «с согласия пользователя»), so it is not changed without asking.
@@ -95,7 +98,7 @@ Status: Stage 2 done; stage 3 in progress (login, game connection, vault, client
   grid; `MainWindow.snapshot` renders it offscreen; modes bot / observe / replay / render; `--headless`). Logging config `orbit/app/logback-app.xml` (masking, `logs/orbit.log`,
   per account `logs/orbit-<a>.log` and the journal `logs/journal-<a>.log`, daily rotation to `logs/archive/`).
   `orbit.app.log`: `LogStore` folds repeats (×N), `LogRules` gives a line its subject and journal flag; `LogPanel` is the
-  window's log (Журнал / Всё / Проблемы, subjects, account, period, search); `HourlyReport` logs «Сводка» each hour. Buttons «Ангар», «Итоги» (`InfoWindows.totals`: picked by kind, loot, income — session / per hour / today), «Скайлаб», «Обогащение» open windows per account.
+  window's log (Журнал / Всё / Проблемы, subjects, account, period, search); `HourlyReport` logs «Summary» each hour. Buttons «Ангар», «Итоги» (`InfoWindows.totals`: picked by kind, loot, income — session / per hour / today), «Скайлаб», «Обогащение» open windows per account.
 - `sniffer` — SOCKS5 + direct-port relay, session recording, `session-report` tool; uses generated classes.
 
 ## Build

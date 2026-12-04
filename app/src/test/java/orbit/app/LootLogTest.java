@@ -28,7 +28,7 @@ class LootLogTest {
             loot.flush(t + LootLog.BATCH_NANOS + 1, false);
             List<String> lines = out.list.stream().map(ILoggingEvent::getFormattedMessage).toList();
             assertEquals(1, lines.size());
-            assertEquals("Добыча: +1 000 кредитов  ·  +5 уридия  ·  +20 Luminium", lines.getFirst().replace(' ', ' '));
+            assertEquals("Loot: +1 000 credits  ·  +5 uridium  ·  +20 Luminium", lines.getFirst().replace(' ', ' '));
         } finally {
             logger.detachAppender(out);
         }

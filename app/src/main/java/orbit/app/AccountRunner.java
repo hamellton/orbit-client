@@ -62,33 +62,33 @@ final class AccountRunner implements ManagedAccount {
         AccountRunner leader = find(leaderName);
         AccountRunner helper = find(helperName);
         if (helper == null) {
-            return "такого аккаунта нет в программе";
+            return "no such account in the program";
         }
         if (leader == null || leader.phase != Phase.RUNNING) {
-            return "лидер не запущен";
+            return "the leader is not running";
         }
         if (helper == leader) {
-            return "это сам лидер";
+            return "this is the leader himself";
         }
         if (leader.dropped.contains(helper.name)) {
-            return "остановлен вручную — не беру до нового запуска лидера";
+            return "stopped by hand — not taking it until the leader starts again";
         }
         synchronized (helper) {
             if (helper.phase != Phase.STOPPED) {
                 String by = helper.heldBy;
-                return by != null && !by.equalsIgnoreCase(leader.name) ? "уже в работе (LoW для «" + by + "»)" : "уже в работе";
+                return by != null && !by.equalsIgnoreCase(leader.name) ? "already busy (LoW for «" + by + "»)" : "already busy";
             }
             String config;
             try {
                 config = AccountSettings.load(AccountSettings.DEFAULT_FILE).account(helper.name).config();
             } catch (IOException e) {
-                return "не прочитать настройки: " + e.getMessage();
+                return "cannot read the settings: " + e.getMessage();
             }
             if (config == null) {
                 config = leader.config(); // no config of its own: the leader's for repair, buying, the pet
             }
             if (config == null) {
-                return "нет конфига";
+                return "no config";
             }
             // the login (proxy check, site) takes seconds: not on the leader's tick; a failure is in the helper's log
             String cfg = config;
@@ -96,7 +96,7 @@ final class AccountRunner implements ManagedAccount {
                 MDC.put("account", helper.name);
                 String why = helper.launch(0, leader.name, cfg);
                 if (why != null) {
-                    log.warn("Помощник LoW для «{}» не запущен: {}", leader.name, why);
+                    log.warn("LoW helper for «{}» not started: {}", leader.name, why);
                 }
                 MDC.remove("account");
             });
@@ -120,8 +120,8 @@ final class AccountRunner implements ManagedAccount {
         this.name = name;
         this.vault = vault;
         this.profile = profile;
-        this.feed = new WorldFeed("бот, " + name, name);
-        feed.setState("Остановлен");
+        this.feed = new WorldFeed("bot, " + name, name);
+        feed.setState("Stopped");
         ALL.put(name, this);
     }
 
@@ -156,16 +156,16 @@ final class AccountRunner implements ManagedAccount {
             return null;
         }
         if (vault.get(OrbitMain.loginOf(name)) == null) {
-            return "«" + name + "» нет в хранилище";
+            return "«" + name + "» is not in the vault";
         }
         AccountSettings.Entry settings;
         try {
             settings = AccountSettings.load(AccountSettings.DEFAULT_FILE).account(name);
         } catch (IOException e) {
-            return "Не прочитать настройки: " + e.getMessage();
+            return "Cannot read the settings: " + e.getMessage();
         }
         if (settings.config() == null && !(settings.schedule().enabled() && !settings.schedule().entries().isEmpty())) {
-            return "Не выбран конфиг";
+            return "No config chosen";
         }
         dropped.clear(); // a leader's new start: his helpers may be taken again
         return launch(delayMs, null, null);
@@ -174,16 +174,16 @@ final class AccountRunner implements ManagedAccount {
     /** Starts the sessions: its own plan, or for {@code crewLeader} as his LoW helper with {@code crewConfig}. */
     private synchronized String launch(long delayMs, String crewLeader, String crewConfig) {
         if (phase != Phase.STOPPED) {
-            return "уже в работе";
+            return "already busy";
         }
         if (vault.get(OrbitMain.loginOf(name)) == null) {
-            return "«" + name + "» нет в хранилище";
+            return "«" + name + "» is not in the vault";
         }
         heldBy = crewLeader;
         problem = null;
         feed.newSession(); // the last session's clock and results no longer count…
         feed.stopped(); // …and it is not in game until the new login
-        feed.setState(delayMs > 0 ? "Очередь входа" : "Запуск");
+        feed.setState(delayMs > 0 ? "Login queue" : "Starting");
         OrbitMain.Rig rig;
         MDC.put("account", name);
         try {
@@ -193,13 +193,13 @@ final class AccountRunner implements ManagedAccount {
         } catch (AuthException | IOException | RuntimeException e) {
             heldBy = null;
             problem = e.getMessage();
-            log.error("Аккаунт «{}» не запущен: {}", name, e.getMessage());
+            log.error("Account «{}» not started: {}", name, e.getMessage());
             MDC.remove("account");
             return e.getMessage();
         }
         phase = Phase.RUNNING;
-        log.info("Аккаунт «{}» запущен{}{}", name, crewLeader != null ? " помощником LoW для «" + crewLeader + "»" : "",
-                delayMs > 0 ? " (вход через " + delayMs / 1_000 + " с)" : "");
+        log.info("Account «{}» started{}{}", name, crewLeader != null ? " as LoW helper for «" + crewLeader + "»" : "",
+                delayMs > 0 ? " (login in " + delayMs / 1_000 + " s)" : "");
         MDC.remove("account");
         Thread thread = sessions.thread();
         Thread.ofVirtual().name("watch-" + name).start(() -> {
@@ -220,10 +220,10 @@ final class AccountRunner implements ManagedAccount {
                 problem = feed.state();
             }
             feed.stopped();
-            feed.setState("Остановлен");
+            feed.setState("Stopped");
             feed.setAction(null);
             heldBy = null;
-            log.info("Аккаунт «{}» остановлен", name);
+            log.info("Account «{}» stopped", name);
             releaseHelpers(); // a leader stopped by itself: his helpers too
         });
         return null;
@@ -233,7 +233,7 @@ final class AccountRunner implements ManagedAccount {
     private void releaseHelpers() {
         for (AccountRunner h : ALL.values()) {
             if (h != this && name.equalsIgnoreCase(h.heldBy) && h.phase == Phase.RUNNING) {
-                log.info("Лидер LoW «{}» остановлен — останавливаю помощника «{}»", name, h.name);
+                log.info("LoW leader «{}» stopped — stopping helper «{}»", name, h.name);
                 h.close();
             }
         }
@@ -264,7 +264,7 @@ final class AccountRunner implements ManagedAccount {
             phase = Phase.STOPPING;
             close = sessions.close();
         }
-        feed.setState("Выход у портала или базы…");
+        feed.setState("Logging out at a portal or base…");
         Thread.ofPlatform().name("stop-" + name).start(() -> {
             MDC.put("account", name);
             close.run();
@@ -283,7 +283,7 @@ final class AccountRunner implements ManagedAccount {
             phase = Phase.STOPPING;
             kill = sessions.kill();
         }
-        feed.setState("Закрываю сразу…");
+        feed.setState("Closing right away…");
         Thread.ofPlatform().name("kill-" + name).start(() -> {
             MDC.put("account", name);
             kill.run();
@@ -321,7 +321,7 @@ final class AccountRunner implements ManagedAccount {
             all.with(name, all.account(name).withConfig(config)).save(file);
         } catch (IOException e) {
             MDC.put("account", name);
-            log.warn("Не сохранить выбор конфига: {}", e.getMessage());
+            log.warn("Cannot save the config choice: {}", e.getMessage());
             MDC.remove("account");
         }
     }

@@ -58,11 +58,11 @@ final class Refiner {
             return;
         }
         at = now;
-        log.info("Переработка в трюме: {} {} (для обогащения двигателей)", step[1], NAMES.get((int) step[0]));
+        log.info("Processing in cargo: {} {} (for engine enrichment)", step[1], NAMES.get((int) step[0]));
         ctx.actions().labRefine((int) step[0], step[1]);
     }
 
-    static final Map<Integer, String> NAMES = Map.of(PROMETID, "прометида", DURANIUM, "дураниума", PROMERIUM, "промерия");
+    static final Map<Integer, String> NAMES = Map.of(PROMETID, "prometid", DURANIUM, "duranium", PROMERIUM, "promerium");
 
     /** The next refinement as {ore, count}: promerium when it can be made, else the scarcer of prometid and duranium. */
     static long[] next(Map<Integer, Double> ores) {

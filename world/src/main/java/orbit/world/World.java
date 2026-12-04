@@ -272,14 +272,14 @@ public final class World {
             // the log showed 0/0 in hundreds, so not exactly zero), no NPC stands there
             case orbit.protocol.gen.PetLocatorGearInitializationCommand p -> {
                 if (!p.possibleTargetValues.equals(pet.locatorTargets())) {
-                    log.info("Пеленгатор: цели на карте {}", p.possibleTargetValues);
+                    log.info("Locator: targets on map {}", p.possibleTargetValues);
                 }
                 pet = petTargets(p.possibleTargetValues, nanos);
             }
             case orbit.protocol.gen.PetGearLocatorUpdate p -> {
                 if (p.x < LOCATOR_CORNER && p.y < LOCATOR_CORNER) {
                     if (pet.locatorNanos() != 0) {
-                        log.info("Пеленгатор: цель не найдена (игра прислала точку {}/{} — это «ничего»)", p.x, p.y);
+                        log.info("Locator: target not found (the game sent point {}/{} — that is «nothing»)", p.x, p.y);
                     }
                     pet = petLocator(0, 0, 0, nanos);
                 } else {
@@ -357,7 +357,7 @@ public final class World {
             case orbit.protocol.gen.EternalBlacklightWaveInfoCommand p -> ebgWave(p, nanos);
             case orbit.protocol.gen.ChrominUpdateCommand p -> {
                 if (chromin.nanos() == 0 || chromin.max() != p.maxAmt) {
-                    log.info("Хромин: {} из {}", (long) p.currentAmt, (long) p.maxAmt);
+                    log.info("Chromin: {} of {}", (long) p.currentAmt, (long) p.maxAmt);
                 }
                 chromin = new WorldSnapshot.Chromin(p.currentAmt, p.maxAmt, nanos);
             }
@@ -400,9 +400,9 @@ public final class World {
                 gateSetupNanos = nanos;
                 if (p.errorCode == 0) {
                     gates.put((int) p.id, gate(p.id).withLives(p.livesLeft, p.lifePrice).withParts(0));
-                    log.info("Врата {}: прыжок подготовлен, жизней {}", p.id, p.livesLeft);
+                    log.info("Gates {}: jump prepared, lives {}", p.id, p.livesLeft);
                 } else {
-                    log.info("Врата {}: прыжок не подготовлен, ошибка {}", p.id, p.errorCode);
+                    log.info("Gates {}: jump not prepared, error {}", p.id, p.errorCode);
                 }
             }
             case orbit.protocol.gen.GalaxyGateBuilderBuyLifeCommand p -> {
@@ -413,35 +413,35 @@ public final class World {
             }
             case orbit.protocol.gen.GalaxyGateBuilderGateWaveUpdateCommand p -> {
                 gates.put((int) p.gateId, gate(p.gateId).withWave(p.currWave));
-                log.info("Врата {}: волна {}", p.gateId, p.currWave);
+                log.info("Gates {}: wave {}", p.gateId, p.currWave);
             }
             case orbit.protocol.gen.GalaxyGateBuilderGateLifeLostCommand p -> {
                 WorldSnapshot.Gate g = gate(p.gateId);
                 gates.put((int) p.gateId, g.withLives(p.livesLeft, g.lifePrice()));
-                log.info("Врата {}: жизнь потеряна, осталось {}", p.gateId, p.livesLeft);
+                log.info("Gates {}: life lost, left {}", p.gateId, p.livesLeft);
             }
             case orbit.protocol.gen.TrinityTrialsGateWindowCommand p -> {
                 trinity = new WorldSnapshot.Trinity(p.attributeType, p.openAttributes.stream()
                         .map(t -> new String[] {t.param0, t.param1}).toList(), p.openDifficulty, p.lootId,
                         p.curLootAmount, p.isFree, nanos, trinity.level());
-                log.info("Trinity: окно — атрибут {}, сложность до {}, ключей {}{}", p.attributeType, p.openDifficulty,
-                        p.curLootAmount, p.isFree ? ", бесплатно" : "");
+                log.info("Trinity: window — attribute {}, difficulty up to {}, keys {}{}", p.attributeType, p.openDifficulty,
+                        p.curLootAmount, p.isFree ? ", free" : "");
             }
             case orbit.protocol.gen.TrinityTrialsDropLevelCommand p -> {
                 WorldSnapshot.TrinityLevel l = new WorldSnapshot.TrinityLevel(p.currentLevel, p.nextLevel, p.max,
                         p.costLootId == null ? "" : p.costLootId, p.costLootAmount, p.lootAmount, p.building, p.buildSeconds,
                         p.totalBuildSeconds, p.skipConsume, nanos);
                 trinity = trinity.withLevel(l);
-                log.info("Trinity: модуль ОС — уровень {}{}; {}: нужно {} {}, есть {}", l.current(),
-                        l.max() ? " (последний)" : "",
-                        l.building() ? "улучшается, осталось " + l.buildSeconds() / 60 + " мин, ускорение" : "улучшение",
+                log.info("Trinity: OS module — level {}{}; {}: need {} {}, have {}", l.current(),
+                        l.max() ? " (last)" : "",
+                        l.building() ? "upgrading, left " + l.buildSeconds() / 60 + " min, boost" : "upgrade",
                         l.costLootAmount(), orbit.world.ItemNames.of(l.costLootId()), l.lootAmount());
             }
             case orbit.protocol.gen.TrinityTrialsDropLevelOptionalCommand p ->
-                    log.info("Trinity: модуль ОС — сервер ответил на улучшение: {}", p.success ? "принято" : "отказ");
+                    log.info("Trinity: OS module — the server answered the upgrade: {}", p.success ? "accepted" : "refused");
             case orbit.protocol.gen.GalaxyGateBuilderGateCompleteCommand p -> {
                 gates.put((int) p.gateId, gate(p.gateId).completed(p.currPart, nanos));
-                log.info("Врата {} пройдены (часть {})", p.gateId, p.currPart);
+                log.info("Gates {} cleared (part {})", p.gateId, p.currPart);
             }
             case AssetCreateCommand p -> {
                 int type = p.type != null ? p.type.typeValue : -1;
@@ -459,7 +459,7 @@ public final class World {
             }
             case orbit.protocol.gen.PlayerQueueRegistrationCommand p -> {
                 low = low.queued(p.gateId, p.positionInQueue, nanos);
-                log.info("Очередь во врата {}: место {}", p.gateId, p.positionInQueue);
+                log.info("Gates queue {}: place {}", p.gateId, p.positionInQueue);
             }
             case orbit.protocol.gen.PlayerQueueAlreadyRegisteredCommand p -> low = low.queued(p.gateId,
                     low.queueGate() == p.gateId ? low.queuePosition() : 0, nanos);
@@ -470,7 +470,7 @@ public final class World {
             case AttributeShieldUpdateCommand p -> hero.health = hero.health.withOwnShield(p.shieldNow, p.shieldMax);
             case HitpointInfoCommand p -> hero.health = hero.health.withHp(p.hitpoints, p.hitpointsMax)
                     .withNanoHull(p.nanoHull, p.nanoHullMax);
-            case AttributeShipSpeedUpdateCommand p -> setHeroSpeed(p.newSpeed, nanos, "обновление");
+            case AttributeShipSpeedUpdateCommand p -> setHeroSpeed(p.newSpeed, nanos, "update");
             case AttributeCreditsUpdateCommand p -> balance(p.credits, p.uridium);
             case AttributeLevelUpUpdateCommand p -> hero.level = p.level;
             case ShipSelectionCommand p -> select(p);
@@ -534,7 +534,7 @@ public final class World {
                 if (boxCheck != null) {
                     // the client's map is gone with the ship, the check's boxes with it (live 2026-11-12 on ge3: a box
                     // check left up kept the bot off the kill screen)
-                    log.warn("Корабль уничтожен во время проверки с ящиками — проверки больше нет");
+                    log.warn("Ship destroyed during the box check — no more check");
                     boxCheck = null;
                 }
                 hero.alive = false;
@@ -587,28 +587,28 @@ public final class World {
                     tradePrices.put(8, p.palladiumExchangeRate);
                 }
                 tradeNanos = nanos;
-                log.info("Торговля открыта ({}): прометий {}, сепром {}{}",
-                        p.type == 3 ? "торговый модуль питомца" : p.type == 5 ? "пиратская станция" : "переработчик, тип " + p.type,
+                log.info("Trade open ({}): promethium {}, seprom {}{}",
+                        p.type == 3 ? "pet trade module" : p.type == 5 ? "pirate station" : "refiner, type " + p.type,
                         p.prometiumPrice, p.sepromPrice,
-                        p.palladiumExchangeRate > 0 ? ", палладий: обмен по " + p.palladiumExchangeRate : "");
+                        p.palladiumExchangeRate > 0 ? ", palladium: exchange by " + p.palladiumExchangeRate : "");
             }
             case orbit.protocol.gen.PetTradeWindowShowCommand p -> petTradeNanos = nanos;
             case orbit.protocol.gen.CaptchaTriggerCommand p -> {
                 boxCheck = new WorldSnapshot.BoxCheck(p.type, p.captchaParam, p.captchaTimer, p.posX, p.posY, p.Radius,
                         p.blackBox, p.redBox, nanos, layOutCheckBoxes(p.posX, p.posY, p.Radius, p.blackBox, p.redBox));
-                log.warn("{} (чёрных {}, красных {}, круг у {}/{} радиусом {})", boxCheck.text(nanos), p.blackBox, p.redBox,
+                log.warn("{} (black {}, red {}, circle at {}/{} with radius {})", boxCheck.text(nanos), p.blackBox, p.redBox,
                         p.posX / 100, p.posY / 100, p.Radius);
             }
             case orbit.protocol.gen.CPUInfoAutoRocketCommand p ->
-                    log.info("Сервер: автопуск ракет (AROL-X) {}", p.isActive ? "включён" : "выключен");
+                    log.info("Server: rocket auto-launch (AROL-X) {}", p.isActive ? "on" : "off");
             case orbit.protocol.gen.CPUInfoAutoRocketLauncherCommand p ->
-                    log.info("Сервер: автозарядка ракетомёта (RLLB-X) {}", p.active ? "включена" : "выключена");
+                    log.info("Server: rocket launcher auto-reload (RLLB-X) {}", p.active ? "on" : "off");
             case orbit.protocol.gen.CaptchaResolvedCommand p -> {
-                log.warn("Проверка с ящиками пройдена");
+                log.warn("Box check passed");
                 boxCheck = null;
             }
             case orbit.protocol.gen.CaptchaExplodeCommand p -> {
-                log.error("Проверка с ящиками не пройдена — корабль взорван");
+                log.error("Box check failed — ship destroyed");
                 boxCheck = null;
             }
             case orbit.protocol.gen.LabUpdateItemCommand p -> {
@@ -626,7 +626,7 @@ public final class World {
                 if (p.userId == hero.id && hero.id != 0 && p.newName != null && !p.newName.isBlank()) {
                     hero.name = p.newName;
                 } else if (ships.containsKey(p.userId) && p.newName != null) {
-                    log.debug("Корабль {} теперь {}", p.userId, p.newName);
+                    log.debug("Ship {} now {}", p.userId, p.newName);
                 }
             }
             case AttributeOreCountUpdateCommand p -> {
@@ -662,12 +662,12 @@ public final class World {
                 }
             }
             case LegacyModule p -> {
-                recon("текст", p.message.length() > 12 ? p.message.substring(0, p.message.indexOf('|', 4) > 0
+                recon("text", p.message.length() > 12 ? p.message.substring(0, p.message.indexOf('|', 4) > 0
                         ? Math.min(p.message.length(), p.message.indexOf('|', p.message.indexOf('|', 2) + 1) + 1) : 12)
                         : p.message, p.message);
                 legacy(p.message, nanos);
             }
-            default -> recon("пакет", packet.getClass().getSimpleName(), fields(packet));
+            default -> recon("packet", packet.getClass().getSimpleName(), fields(packet));
         }
     }
 
@@ -686,7 +686,7 @@ public final class World {
         if (n <= 5) {
             // no tokens in the log (a payment offer's link carried one, 2026-11-13)
             String safe = content.replaceAll("(?i)(req|sid|dosid|token|session|hash|key)([=:])[^ ,&}\\]\"]+", "$1$2***");
-            log.info("Разведка BL ({}): {} — {}", what, kind, safe.length() > 400 ? safe.substring(0, 400) + "…" : safe);
+            log.info("BL scouting ({}): {} — {}", what, kind, safe.length() > 400 ? safe.substring(0, 400) + "…" : safe);
         }
     }
 
@@ -976,7 +976,7 @@ public final class World {
             }
         }
         if (!"I".equals(a[3])) {
-            log.info("Прыжок CPU, сервер: {}", String.join("|", a)); // rare and still being learnt
+            log.info("CPU jump, server: {}", String.join("|", a)); // rare and still being learnt
         }
     }
 
@@ -994,7 +994,7 @@ public final class World {
             if (hero.uridium - uridium >= 1) {
                 // each fall told: the spent amount in the hourly summary came with no purchase in the log (live
                 // 2026-11-17 on the test machine, 1 709 uridium) — what fell when, to be matched with what the bot did then
-                log.info("Уридий: −{} (было {}, стало {})", Num.group(hero.uridium - uridium),
+                log.info("Uridium: −{} (was {}, now {})", Num.group(hero.uridium - uridium),
                         Num.group(hero.uridium), Num.group(uridium));
             }
         }
@@ -1071,7 +1071,7 @@ public final class World {
         hero.mapId = p.mapId;
         hero.motion = Motion.at(p.x, p.y, nanos);
         hero.speed = p.speed;
-        log.info("Скорость корабля при входе: {} ({})", p.speed, p.typeId);
+        log.info("Ship speed at login: {} ({})", p.speed, p.typeId);
         hero.health = new Health(p.hitPoints, p.hitMax, p.shield, p.shieldMax, p.nanoHull, p.maxNanoHull);
         hero.factionId = p.factionId;
         hero.clanId = p.clanId;
@@ -1105,7 +1105,7 @@ public final class World {
         double ay = m.y(nanos) - p.positionAheadY;
         if (Math.min(Math.hypot(dx, dy), Math.hypot(ax, ay)) > Math.max(BEACON_JUMP, 2.0 * hero.speed)) {
             // the server has the ship elsewhere: a lag, a jump, a move it did not take — it is right
-            log.info("Сервер поправил позицию корабля: было {}/{}, стало {}/{}", (int) m.x(nanos) / 100,
+            log.info("Server corrected the ship position: was {}/{}, now {}/{}", (int) m.x(nanos) / 100,
                     (int) m.y(nanos) / 100, p.positionX / 100, p.positionY / 100);
             hero.motion = Motion.at(p.positionX, p.positionY, nanos);
         }
@@ -1114,7 +1114,7 @@ public final class World {
         boolean in = inWall(p.positionX, p.positionY) || inWall(hero.motion.x(nanos), hero.motion.y(nanos));
         if (in && !beaconWallTold) {
             Motion n = hero.motion;
-            log.warn("Корабль в стене (по серверу): сервер {}/{}, впереди {}/{}; по расчёту {}/{}, летит к {}/{}, скорость {}",
+            log.warn("Ship in a wall (by server): server {}/{}, ahead {}/{}; estimated {}/{}, flying to {}/{}, speed {}",
                     p.positionX / 100, p.positionY / 100, p.positionAheadX / 100, p.positionAheadY / 100,
                     (int) n.x(nanos) / 100, (int) n.y(nanos) / 100, (int) n.toX() / 100, (int) n.toY() / 100, hero.speed);
         }
@@ -1138,7 +1138,7 @@ public final class World {
     /** @param source which packet set it, for the log (where a speed came from: live 2026-11-11, 458 on every ship) */
     private void setHeroSpeed(int speed, long nanos, String source) {
         if (speed != hero.speed) {
-            log.info("Скорость корабля: {} → {} ({}, на {}/{})", hero.speed, speed, source,
+            log.info("Ship speed: {} → {} ({}, on {}/{})", hero.speed, speed, source,
                     (int) hero.motion.x(nanos) / 100, (int) hero.motion.y(nanos) / 100);
         }
         hero.speed = speed;
@@ -1183,7 +1183,7 @@ public final class World {
         boolean was = s.invincibleUntil == Long.MAX_VALUE;
         s.invincibleUntil = on ? Long.MAX_VALUE : Long.MIN_VALUE;
         if (was != on && s.kind == ShipKind.NPC) {
-            log.info("Щит неуязвимости у {}: {}", s.name, on ? "включён — бью других, пока они есть" : "снят");
+            log.info("Invulnerability shield on {}: {}", s.name, on ? "on — attacking others while they exist" : "removed");
         }
     }
 
@@ -1509,14 +1509,14 @@ public final class World {
                 switch (key) {
                     case "c" -> hero.cargoMax = parseInt(a[3], hero.cargoMax);
                     case "CC" -> hero.config = parseInt(a[3], hero.config);
-                    case "v" -> setHeroSpeed(parseInt(a[3], hero.speed), nanos, "сообщение v");
+                    case "v" -> setHeroSpeed(parseInt(a[3], hero.speed), nanos, "message v");
                     case "JV" -> jumpVouchers = parseInt(a[3], jumpVouchers);
                     case "JCPU" -> jumpCpu(a, nanos);
                     // the server's plain lines: a gate's countdown «-=- 15 -=-», «Wave 4», «5 lives left», «Gate completed.»
                     // (for the journal; the connection judges the rest)
                     case "STD" -> {
                         String text = String.join("|", java.util.Arrays.copyOfRange(a, 3, a.length)).strip();
-                        log.info("Сервер: «{}»", text);
+                        log.info("Server: «{}»", text);
                         note(new GameNote(nanos, null, 0, text));
                         lowText(text, nanos);
                     }

@@ -31,11 +31,11 @@ class FitTest {
                 Map.of("lasers", List.of("11")), Map.of("lasers", List.of()));
         List<FitPlanner.Move> m = FitPlanner.plan(h, 7, Map.of("lasers", 2), LevelPlan.bundled());
         // the best two owned here: LF-3 and the scalpel (the one fitted in hangar 8 is not ours to take)
-        assertEquals(List.of("снять equipment_weapon_laser_lf-1 (11) из конфиг 1 lasers",
-                "поставить equipment_weapon_laser_lf-3 (13) в конфиг 1 lasers",
-                "поставить equipment_weapon_laser_sll-02 (12) в конфиг 1 lasers",
-                "поставить equipment_weapon_laser_lf-3 (13) в конфиг 2 lasers",
-                "поставить equipment_weapon_laser_sll-02 (12) в конфиг 2 lasers"),
+        assertEquals(List.of("remove equipment_weapon_laser_lf-1 (11) from config 1 lasers",
+                "equip equipment_weapon_laser_lf-3 (13) to config 1 lasers",
+                "equip equipment_weapon_laser_sll-02 (12) to config 1 lasers",
+                "equip equipment_weapon_laser_lf-3 (13) to config 2 lasers",
+                "equip equipment_weapon_laser_sll-02 (12) to config 2 lasers"),
                 m.stream().map(FitPlanner.Move::describe).toList());
     }
 
@@ -54,10 +54,10 @@ class FitTest {
                 Map.of("generators", List.of("21", "22")), Map.of("generators", List.of("21", "22")));
         List<FitPlanner.Move> m = FitPlanner.plan(h, 7, Map.of("generators", 2), LevelPlan.bundled());
         List<String> c1 = m.stream().filter(x -> x.config() == 1).map(FitPlanner.Move::describe).toList();
-        assertEquals(List.of("снять equipment_generator_shield_sg3n-a02 (21) из конфиг 1 generators",
-                "снять equipment_generator_speed_g3n-6900 (22) из конфиг 1 generators",
-                "поставить equipment_generator_speed_g3n-7900 (23) в конфиг 1 generators",
-                "поставить equipment_generator_speed_g3n-7900 (24) в конфиг 1 generators"), c1);
+        assertEquals(List.of("remove equipment_generator_shield_sg3n-a02 (21) from config 1 generators",
+                "remove equipment_generator_speed_g3n-6900 (22) from config 1 generators",
+                "equip equipment_generator_speed_g3n-7900 (23) to config 1 generators",
+                "equip equipment_generator_speed_g3n-7900 (24) to config 1 generators"), c1);
     }
 
     @Test
@@ -88,15 +88,15 @@ class FitTest {
         var h = view(List.of(own("21", G79, 7), own("22", G79, 7), own("23", b01, 0)),
                 Map.of("generators", List.of("21", "22")), Map.of("generators", List.of("21", "22")));
         List<FitPlanner.Move> m = FitPlanner.plan(h, 7, Map.of("generators", 3), LevelPlan.bundled());
-        assertEquals(List.of("поставить equipment_generator_shield_sg3n-b01 (23) в конфиг 1 generators",
-                "поставить equipment_generator_shield_sg3n-b01 (23) в конфиг 2 generators"),
+        assertEquals(List.of("equip equipment_generator_shield_sg3n-b01 (23) to config 1 generators",
+                "equip equipment_generator_shield_sg3n-b01 (23) to config 2 generators"),
                 m.stream().map(FitPlanner.Move::describe).toList(), "two engines for three slots: the shield takes the third");
         var more = view(List.of(own("21", G79, 7), own("22", G79, 7), own("23", b01, 7), own("24", G79, 0)),
                 Map.of("generators", List.of("21", "22", "23")), Map.of("generators", List.of("21", "22", "23")));
         List<String> c1 = FitPlanner.plan(more, 7, Map.of("generators", 3), LevelPlan.bundled()).stream()
                 .filter(x -> x.config() == 1).map(FitPlanner.Move::describe).toList();
-        assertEquals(List.of("снять equipment_generator_shield_sg3n-b01 (23) из конфиг 1 generators",
-                "поставить equipment_generator_speed_g3n-7900 (24) в конфиг 1 generators"), c1, "an engine comes, the shield goes");
+        assertEquals(List.of("remove equipment_generator_shield_sg3n-b01 (23) from config 1 generators",
+                "equip equipment_generator_speed_g3n-7900 (24) to config 1 generators"), c1, "an engine comes, the shield goes");
     }
 
     @Test
@@ -125,16 +125,16 @@ class FitTest {
         List<String> c1 = FitPlanner.plan(h, 7, Map.of("extras", 13), LevelPlan.bundled()).stream()
                 .filter(x -> x.config() == 1).map(FitPlanner.Move::describe).toList();
         assertEquals(4, c1.size(), c1.toString());
-        assertTrue(c1.get(0).startsWith("снять "), c1.toString());
-        assertEquals("поставить " + sle4 + " (e4) в конфиг 1 extras", c1.get(1));
-        String back = c1.get(0).substring("снять ".length(), c1.get(0).indexOf(')') + 1);
-        assertEquals("поставить " + back + " в конфиг 1 extras", c1.get(3), "the one taken out goes back in last");
+        assertTrue(c1.get(0).startsWith("remove "), c1.toString());
+        assertEquals("equip " + sle4 + " (e4) to config 1 extras", c1.get(1));
+        String back = c1.get(0).substring("remove ".length(), c1.get(0).indexOf(')') + 1);
+        assertEquals("equip " + back + " to config 1 extras", c1.get(3), "the one taken out goes back in last");
         // a free own place: nothing taken out, the extender still first
         var roomy = Map.of("extras", List.of("e1", "e2"));
         List<String> r = FitPlanner.plan(view(List.of(own("e1", rep4, 7), own("e2", nc, 7), own("e4", sle4, 0),
                 own("e5", jp, 0)), roomy, roomy), 7, Map.of("extras", 13), LevelPlan.bundled()).stream()
                 .filter(x -> x.config() == 1).map(FitPlanner.Move::describe).toList();
-        assertEquals(List.of("поставить " + sle4 + " (e4) в конфиг 1 extras", "поставить " + jp + " (e5) в конфиг 1 extras"), r);
+        assertEquals(List.of("equip " + sle4 + " (e4) to config 1 extras", "equip " + jp + " (e5) to config 1 extras"), r);
     }
 
     @Test

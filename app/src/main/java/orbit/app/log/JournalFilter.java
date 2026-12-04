@@ -13,7 +13,7 @@ public class JournalFilter extends Filter<ILoggingEvent> {
         boolean warn = event.getLevel().isGreaterOrEqual(Level.WARN);
         String m = event.getFormattedMessage();
         // the loot of every kill stays out of the file: the hourly summary has its sums
-        return LogRules.of(event.getLoggerName(), warn, m).important() && (m == null || !m.startsWith("Добыча:"))
+        return LogRules.of(event.getLoggerName(), warn, m).important() && (m == null || !m.startsWith("Loot:"))
                 ? FilterReply.NEUTRAL : FilterReply.DENY;
     }
 }

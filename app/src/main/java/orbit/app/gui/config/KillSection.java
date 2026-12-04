@@ -22,45 +22,45 @@ import orbit.world.maps.MapCatalog;
 final class KillSection implements Section {
 
     private final ItemBox ammo = new ItemBox(ItemCatalog.LASERS, true);
-    private final JCheckBox useSab = new JCheckBox(orbit.app.I18n.t("SAB при своём щите ниже"));
+    private final JCheckBox useSab = new JCheckBox(orbit.app.I18n.t("SAB when own shield is below"));
     private final ItemBox sab = new ItemBox(ItemCatalog.LASERS, false);
     private final JSpinner sabBelow = Form.percent();
     private final JSpinner sabNpcShield = Form.number(0, 10_000_000, 1000);
-    private final JCheckBox useRsb = new JCheckBox(orbit.app.I18n.t("RSB, когда готов"));
+    private final JCheckBox useRsb = new JCheckBox(orbit.app.I18n.t("RSB when ready"));
     private final ItemBox rsb = new ItemBox(ItemCatalog.LASERS, false);
-    private final JCheckBox groupNpcs = new JCheckBox(orbit.app.I18n.t("Бить соседних NPC подряд"));
+    private final JCheckBox groupNpcs = new JCheckBox(orbit.app.I18n.t("Attack neighbouring NPCs in a row"));
     static final java.util.List<ItemCatalog.Item> ROCKET_CHOICES;
 
     static {
         java.util.List<ItemCatalog.Item> r = new java.util.ArrayList<>();
-        r.add(new ItemCatalog.Item(BotConfig.Loot.NO_ROCKETS, orbit.app.I18n.t("Без ракет")));
+        r.add(new ItemCatalog.Item(BotConfig.Loot.NO_ROCKETS, orbit.app.I18n.t("No rockets")));
         r.addAll(ItemCatalog.ROCKETS);
         ROCKET_CHOICES = java.util.List.copyOf(r);
         java.util.List<ItemCatalog.Item> l = new java.util.ArrayList<>();
-        l.add(new ItemCatalog.Item(BotConfig.Loot.NO_ROCKETS, orbit.app.I18n.t("Без ракет")));
+        l.add(new ItemCatalog.Item(BotConfig.Loot.NO_ROCKETS, orbit.app.I18n.t("No rockets")));
         l.addAll(ItemCatalog.LAUNCHER);
         LAUNCHER_CHOICES = java.util.List.copyOf(l);
     }
 
     static final java.util.List<ItemCatalog.Item> LAUNCHER_CHOICES;
     private final ItemBox launcher = new ItemBox(LAUNCHER_CHOICES, true);
-    private final JCheckBox fireLauncher = new JCheckBox(orbit.app.I18n.t("Залп сам (без CPU ракетомёта)"));
+    private final JCheckBox fireLauncher = new JCheckBox(orbit.app.I18n.t("Salvo by hand (no rocket launcher CPU)"));
 
     private final ItemBox rocket = new ItemBox(ROCKET_CHOICES, true);
     private final ItemBox fallback1 = new ItemBox(ItemCatalog.LASERS, true);
     private final ItemBox fallback2 = new ItemBox(ItemCatalog.LASERS, true);
-    private final JCheckBox runCircle = new JCheckBox(orbit.app.I18n.t("Догонять добиваемую цель в конфигурации бега"));
-    private final JCheckBox skipCrowded = new JCheckBox(orbit.app.I18n.t("Не брать цель в толпе NPC"));
+    private final JCheckBox runCircle = new JCheckBox(orbit.app.I18n.t("Chase a target being finished off in the run configuration"));
+    private final JCheckBox skipCrowded = new JCheckBox(orbit.app.I18n.t("Do not target inside a crowd of NPCs"));
     private final javax.swing.JComboBox<String> move = new javax.swing.JComboBox<>(
             java.util.Arrays.stream(BotConfig.FightMove.values()).map(m -> orbit.app.I18n.t(m.label)).toArray(String[]::new));
-    private final JCheckBox fireRockets = new JCheckBox(orbit.app.I18n.t("Пускать ракеты сам (без ракетного CPU)"));
+    private final JCheckBox fireRockets = new JCheckBox(orbit.app.I18n.t("Fire rockets myself (without the rocket CPU)"));
     private final JSpinner ignoreFarther = Form.number(0, 50_000, 500);
     private final JSpinner smartCircle = Form.number(0, 20, 1);
-    private final JCheckBox avoidTrains = new JCheckBox(orbit.app.I18n.t("Не брать цель, у которой собрались другие игроки"));
-    private final JCheckBox dropForHigher = new JCheckBox(orbit.app.I18n.t("Бросать всё ради цели выше по приоритету"));
+    private final JCheckBox avoidTrains = new JCheckBox(orbit.app.I18n.t("Do not take a target where other players have gathered"));
+    private final JCheckBox dropForHigher = new JCheckBox(orbit.app.I18n.t("Drop everything for a higher-priority target"));
     private final JSpinner trainPlayers = Form.number(2, 20, 1);
     private final JSpinner rushEmpWithin = Form.number(0, 10_000, 100);
-    private final JCheckBox useCloak = new JCheckBox(orbit.app.I18n.t("Невидимость (CL04K), пока нет боя"));
+    private final JCheckBox useCloak = new JCheckBox(orbit.app.I18n.t("Invisibility (CL04K) while not in combat"));
     private final JSpinner trainRadius = Form.number(300, 5_000, 100);
     private final JSpinner ishBelow = Form.number(5, 95, 5);
     // how much EMP-01 and ISH-01 may be spent (0 = no limit)
@@ -105,18 +105,18 @@ final class KillSection implements Section {
                 new javax.swing.JComboBox<>(NpcTable.formationChoices())));
         table.getColumnModel().getColumn(5).setCellEditor(new javax.swing.DefaultCellEditor(
                 new javax.swing.JComboBox<>(NpcTable.ammoChoices())));
-        table.getTableHeader().setToolTipText(orbit.app.I18n.t("Приоритет: меньше — раньше. Радиус — с которого бот бьёт сейчас: его ")
-                + orbit.app.I18n.t("подбирает сам бот (дальше, если цель бьёт корабль); своё число — начало подбора. Карты: «3-6, 2-6» или «все»."));
+        table.getTableHeader().setToolTipText(orbit.app.I18n.t("Priority: lower — earlier. Radius — the one the bot hits from now: its ")
+                + orbit.app.I18n.t("the bot tunes it itself (farther if the target hits the ship); your own number is the starting point. Maps: «3-6, 2-6» or «all»."));
 
         JTextField search = new JTextField(16);
-        search.putClientProperty("JTextField.placeholderText", orbit.app.I18n.t("поиск NPC"));
+        search.putClientProperty("JTextField.placeholderText", orbit.app.I18n.t("NPC search"));
         TableRowSorter<NpcTable> sorter = new TableRowSorter<>(npcs);
         table.setRowSorter(sorter);
         search.getDocument().addDocumentListener(DocumentChange.of(() -> {
             String t = search.getText().strip();
             sorter.setRowFilter(t.isEmpty() ? null : RowFilter.regexFilter("(?iu)" + java.util.regex.Pattern.quote(t), 0));
         }));
-        JButton add = new JButton(orbit.app.I18n.t("Добавить"));
+        JButton add = new JButton(orbit.app.I18n.t("Add"));
         add.addActionListener(e -> {
             // every NPC of the game by name (the bot knows «Protegit» also as «-=[ Protegit ]=-»), or one typed in
             java.util.List<String> names = orbit.world.maps.NpcCatalog.bundled().all().stream()
@@ -127,7 +127,7 @@ final class KillSection implements Section {
             } catch (IllegalArgumentException ex) {
                 current = java.util.Map.of(); // a half-edited list (a name twice) only loses its maps here
             }
-            NpcPicker.Pick pick = NpcPicker.pick(table, orbit.app.I18n.t("Добавить NPC"), names, null, true, NpcPicker.byMap(current));
+            NpcPicker.Pick pick = NpcPicker.pick(table, orbit.app.I18n.t("Add NPC"), names, null, true, NpcPicker.byMap(current));
             String name = pick == null ? null : pick.item();
             if (name != null && !name.isBlank()) {
                 // chosen through a map's filter: the rule is for that map
@@ -136,7 +136,7 @@ final class KillSection implements Section {
                 table.scrollRectToVisible(table.getCellRect(row, 0, true));
             }
         });
-        JButton remove = new JButton(orbit.app.I18n.t("Удалить"));
+        JButton remove = new JButton(orbit.app.I18n.t("Delete"));
         remove.addActionListener(e -> {
             int[] sel = table.getSelectedRows();
             for (int i = 0; i < sel.length; i++) {
@@ -145,13 +145,13 @@ final class KillSection implements Section {
             npcs.remove(sel);
         });
         // the list takes all the height the settings leave; it scrolls by itself, the tab does not
-        javax.swing.JLabel title = new javax.swing.JLabel(orbit.app.I18n.t("Список NPC"));
+        javax.swing.JLabel title = new javax.swing.JLabel(orbit.app.I18n.t("NPC list"));
         title.setFont(title.getFont().deriveFont(java.awt.Font.BOLD));
         javax.swing.JLabel help = new javax.swing.JLabel("ⓘ");
         help.setForeground(java.awt.Color.GRAY);
-        help.setToolTipText(orbit.app.I18n.t("<html>Приоритет: меньше — раньше (−100 первым). Карты: «все» — везде.<br>")
-                + orbit.app.I18n.t("Радиус 0 — проверенный для этого NPC (Streuner 450, Boss Kristallon 615…), нет в списке — 560.<br>")
-                + orbit.app.I18n.t("Патроны «общие» — как выбрано выше.<br>Флаги — клик по ячейке, галочки из списка.</html>"));
+        help.setToolTipText(orbit.app.I18n.t("<html>Priority: smaller — earlier (−100 first). Maps: «all» — everywhere.<br>")
+                + orbit.app.I18n.t("Radius 0 — the tested one for this NPC (Streuner 450, Boss Kristallon 615…), not in the list — 560.<br>")
+                + orbit.app.I18n.t("«General» ammo — as chosen above.<br>Flags — click a cell, checkboxes from the list.</html>"));
         JPanel bar = new JPanel(new BorderLayout(8, 0));
         bar.add(Form.bar(title, help), BorderLayout.WEST);
         bar.add(Form.bar(search, add, remove), BorderLayout.EAST);
@@ -166,67 +166,67 @@ final class KillSection implements Section {
 
         useSab.addActionListener(e -> sync());
         useRsb.addActionListener(e -> sync());
-        fireRockets.setToolTipText(orbit.app.I18n.t("С ракетным CPU бот только держит тип; тип для NPC — в списке"));
-        fireLauncher.setToolTipText(orbit.app.I18n.t("С CPU ракетомёта (RLLB-X) он стреляет сам; бот держит тип ракет"));
-        move.setToolTipText(orbit.app.I18n.t("<html>Авто — по скорости NPC: быстрый — кружить, медленный — держать дистанцию,<br>")
-                + orbit.app.I18n.t("стоячий (инвок, бегемот) — стоять в безопасной точке. Кубы — кружить.<br>")
-                + orbit.app.I18n.t("Во всех режимах — подальше от других NPC (сильнее от тех, кто бьёт нас), врагов, станций,<br>")
-                + orbit.app.I18n.t("мин и запретных зон. Своё движение у NPC — в таблице, колонка «Движение».</html>"));
-        dropForHigher.setToolTipText(orbit.app.I18n.t("<html>Пеленгатор нашёл цель выше по приоритету (меньше число в столбце «Приоритет»)")
-                + orbit.app.I18n.t("<br>или она показалась рядом — бой бросается сразу, даже если текущая цель почти убита или стреляет")
-                + orbit.app.I18n.t("<br>в корабль, и бот летит к ней. Выключено — бросает, только если текущая не стреляет и не добита.</html>"));
-        avoidTrains.setToolTipText(orbit.app.I18n.t("<html>Не брать цель, у которой собрались другие игроки:<br>")
-                + orbit.app.I18n.t("столько игроков не из нашей группы в этом радиусе от цели</html>"));
-        ishBelow.setToolTipText(orbit.app.I18n.t("ISH-01 у NPC с флагом USE_ISH, когда HP корабля ниже этого"));
-        smartCircle.setToolTipText(orbit.app.I18n.t("<html>Сколько точек вперёд и назад по кругу сравнивать, чтобы сменить сторону ")
-                + orbit.app.I18n.t("кружения<br>(обычно 3–5; 0 — не менять сторону)</html>"));
-        skipCrowded.setToolTipText(orbit.app.I18n.t("<html>Пропускать цель, рядом с которой ещё два и больше NPC, что нападают сами<br>")
-                + orbit.app.I18n.t("или уже бьют нас. Выключено — брать (в толпе бот уходит от других по кругу).</html>"));
-        groupNpcs.setToolTipText(orbit.app.I18n.t("Сначала добивать NPC рядом, а не лететь к дальним"));
-        runCircle.setToolTipText(orbit.app.I18n.t("Цель меньше 25% HP и дальше двух радиусов — догнать в конфигурации бега; бой — в конфигурации атаки"));
+        fireRockets.setToolTipText(orbit.app.I18n.t("With the rocket CPU the bot only keeps the type; the type per NPC is in the list"));
+        fireLauncher.setToolTipText(orbit.app.I18n.t("With the rocket launcher CPU (RLLB-X) it fires by itself; the bot keeps the rocket type"));
+        move.setToolTipText(orbit.app.I18n.t("<html>Auto — by NPC speed: fast — circle, slow — keep distance,<br>")
+                + orbit.app.I18n.t("stationary (Invoke, Behemoth) — stand at a safe point. Cubes — circle.<br>")
+                + orbit.app.I18n.t("In all modes: away from other NPCs (more from those hitting us), enemies, stations,<br>")
+                + orbit.app.I18n.t("mines and forbidden zones. An NPC's own movement is in the table, the «Movement» column.</html>"));
+        dropForHigher.setToolTipText(orbit.app.I18n.t("<html>The locator found a higher-priority target (smaller number in the «Priority» column)")
+                + orbit.app.I18n.t("<br>or it showed up nearby — the fight is dropped at once, even if the current target is nearly dead or shooting")
+                + orbit.app.I18n.t("<br>into the ship, and the bot flies to it. Off — drops it only if the current one isn't shooting and isn't nearly dead.</html>"));
+        avoidTrains.setToolTipText(orbit.app.I18n.t("<html>Don't take a target where other players have gathered:<br>")
+                + orbit.app.I18n.t("this many players outside our group within this radius of the target</html>"));
+        ishBelow.setToolTipText(orbit.app.I18n.t("ISH-01 at NPC with the USE_ISH flag when ship HP is below this"));
+        smartCircle.setToolTipText(orbit.app.I18n.t("<html>How many points forward and back along the circle to compare to switch side ")
+                + orbit.app.I18n.t("circling<br>(usually 3–5; 0 — never switch sides)</html>"));
+        skipCrowded.setToolTipText(orbit.app.I18n.t("<html>Skip a target with two or more other NPC nearby that attack on their own<br>")
+                + orbit.app.I18n.t("or are already attacking us. Off — take it (in a crowd the bot circles away from others).</html>"));
+        groupNpcs.setToolTipText(orbit.app.I18n.t("Finish nearby NPC first instead of flying to distant ones"));
+        runCircle.setToolTipText(orbit.app.I18n.t("Target under 25% HP and farther than two radii — chase in the run configuration; fight in the attack configuration"));
         // the settings in two top-aligned columns: ammunition | rockets and targets; one under the other when narrow
         JComponent ammoColumn = new Form()
-                .section(orbit.app.I18n.t("Патроны"))
-                .row(orbit.app.I18n.t("Запасные"), Form.inline(fallback1, fallback2))
+                .section(orbit.app.I18n.t("Ammo"))
+                .row(orbit.app.I18n.t("Spare"), Form.inline(fallback1, fallback2))
                 .row("", Form.inline(useSab, sabBelow, new javax.swing.JLabel("%")))
-                .row(orbit.app.I18n.t("Патроны SAB"), sab)
-                .row(orbit.app.I18n.t("Щит NPC от"), sabNpcShield)
+                .row(orbit.app.I18n.t("SAB ammo"), sab)
+                .row(orbit.app.I18n.t("NPC shield from"), sabNpcShield)
                 .row("", useRsb)
-                .row(orbit.app.I18n.t("Патроны RSB"), rsb)
+                .row(orbit.app.I18n.t("RSB ammo"), rsb)
                 .build(false);
         JComponent otherColumn = new Form()
-                .section(orbit.app.I18n.t("Ракеты"))
+                .section(orbit.app.I18n.t("Rockets"))
                 .row("", fireRockets)
                 .row("", fireLauncher)
-                .section(orbit.app.I18n.t("Цели"))
+                .section(orbit.app.I18n.t("Targets"))
                 .row("", runCircle)
                 .row("", skipCrowded)
                 .row("", groupNpcs)
-                .row(orbit.app.I18n.t("Не видеть дальше"), ignoreFarther)
-                .row(orbit.app.I18n.t("Смотреть вперёд при кружении"), smartCircle)
+                .row(orbit.app.I18n.t("Do not see further than"), ignoreFarther)
+                .row(orbit.app.I18n.t("Look ahead while circling"), smartCircle)
                 .row("", dropForHigher)
                 .row("", useCloak)
                 .row("", avoidTrains)
-                .row(orbit.app.I18n.t("«Собрались» — игроков от"), Form.inline(trainPlayers, new javax.swing.JLabel(orbit.app.I18n.t("в радиусе")), trainRadius))
-                .row(orbit.app.I18n.t("ISH-01 при HP ниже"), Form.inline(ishBelow, new javax.swing.JLabel("%")))
-                .row(orbit.app.I18n.t("«Напролом»: EMP-01, когда до цели ближе"), rushEmpWithin)
-                .section(orbit.app.I18n.t("Расход EMP-01 и ISH-01 (0 — без лимита)"))
-                .row(orbit.app.I18n.t("EMP-01 за бой"), Form.inline(empPerFight, new javax.swing.JLabel(orbit.app.I18n.t("в час")), empPerHour,
-                        new javax.swing.JLabel(orbit.app.I18n.t("в сутки")), empPerDay))
-                .row(orbit.app.I18n.t("EMP-01 запас"), Form.inline(empKeep, new javax.swing.JLabel(orbit.app.I18n.t("шт. не трогать"))))
-                .row(orbit.app.I18n.t("ISH-01 пауза"), Form.inline(ishGap, new javax.swing.JLabel(orbit.app.I18n.t("с, в час")), ishPerHour,
-                        new javax.swing.JLabel(orbit.app.I18n.t("в сутки")), ishPerDay))
-                .row(orbit.app.I18n.t("ISH-01 запас"), Form.inline(ishKeep, new javax.swing.JLabel(orbit.app.I18n.t("шт. не трогать"))))
+                .row(orbit.app.I18n.t("«Gathered»: players from"), Form.inline(trainPlayers, new javax.swing.JLabel(orbit.app.I18n.t("within radius")), trainRadius))
+                .row(orbit.app.I18n.t("ISH-01 at HP below"), Form.inline(ishBelow, new javax.swing.JLabel("%")))
+                .row(orbit.app.I18n.t("«Push through»: EMP-01 when the target is closer than"), rushEmpWithin)
+                .section(orbit.app.I18n.t("EMP-01 and ISH-01 usage (0 — no limit)"))
+                .row(orbit.app.I18n.t("EMP-01 per fight"), Form.inline(empPerFight, new javax.swing.JLabel(orbit.app.I18n.t("per hour")), empPerHour,
+                        new javax.swing.JLabel(orbit.app.I18n.t("per day")), empPerDay))
+                .row(orbit.app.I18n.t("EMP-01 stock"), Form.inline(empKeep, new javax.swing.JLabel(orbit.app.I18n.t("pcs untouched"))))
+                .row(orbit.app.I18n.t("ISH-01 pause"), Form.inline(ishGap, new javax.swing.JLabel(orbit.app.I18n.t("s, per hour")), ishPerHour,
+                        new javax.swing.JLabel(orbit.app.I18n.t("per day")), ishPerDay))
+                .row(orbit.app.I18n.t("ISH-01 stock"), Form.inline(ishKeep, new javax.swing.JLabel(orbit.app.I18n.t("pcs untouched"))))
                 .build(false);
         JPanel settings = new JPanel(new Columns());
         settings.add(ammoColumn);
         settings.add(otherColumn);
-        // two levels (user's choice 2026-12-04): what everyone sets on top, the rest under «Тонкая настройка»
+        // two levels (user's choice 2026-12-04): what everyone sets on top, the rest under «Fine settings»
         JComponent simple = new Form()
-                .row(orbit.app.I18n.t("Патроны"), ammo)
-                .row(orbit.app.I18n.t("Ракеты"), rocket)
-                .row(orbit.app.I18n.t("Ракетомёт"), launcher)
-                .row(orbit.app.I18n.t("В бою"), move)
+                .row(orbit.app.I18n.t("Ammo"), ammo)
+                .row(orbit.app.I18n.t("Rockets"), rocket)
+                .row(orbit.app.I18n.t("Rocket launcher"), launcher)
+                .row(orbit.app.I18n.t("In combat"), move)
                 .row("", fineToggle)
                 .build(false);
         fine = settings;
@@ -249,7 +249,7 @@ final class KillSection implements Section {
     /** Opens or closes the fine settings (the NPC list stays under them either way). */
     void showFine(boolean open) {
         fine.setVisible(open);
-        fineToggle.setText((open ? "▾ " : "▸ ") + orbit.app.I18n.t("Тонкая настройка — все параметры") + (open ? orbit.app.I18n.t(" (свернуть)") : ""));
+        fineToggle.setText((open ? "▾ " : "▸ ") + orbit.app.I18n.t("Fine settings — all parameters") + (open ? orbit.app.I18n.t(" (collapse)") : ""));
         if (fine.getParent() != null) {
             fine.getParent().revalidate();
             fine.getParent().repaint();
@@ -320,7 +320,7 @@ final class KillSection implements Section {
 
     @Override
     public String title() {
-        return orbit.app.I18n.t("Атака");
+        return orbit.app.I18n.t("Attack");
     }
 
     @Override

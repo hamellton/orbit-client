@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import orbit.config.BotConfig;
 import org.junit.jupiter.api.Test;
 
-/** The account's start ship («Запускать на»): switched to at the session's start, the two-ship palladium aside. */
+/** The account's start ship («Run on»): switched to at the session's start, the two-ship palladium aside. */
 class StartShipTest {
 
     private static BotConfig collect() {

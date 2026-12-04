@@ -94,7 +94,7 @@ class AuctionTest {
         assertEquals(70_000, again.bids().getFirst().credits(), "the current + step");
         BidPlanner.Plan poor = BidPlanner.plan(account(50_000, 0, Set.of("ship_liberator")), plan, outbid);
         assertTrue(poor.bids().isEmpty());
-        assertTrue(poor.describe().contains("не ставлю"), poor.describe());
+        assertTrue(poor.describe().contains("not bidding"), poor.describe());
         BidPlanner.Plan has = BidPlanner.plan(account(100_000, 0, Set.of("ship_g-veteran")), plan, outbid);
         assertTrue(has.bids().isEmpty(), "a Goliath is owned: " + has.describe());
     }
@@ -105,7 +105,7 @@ class AuctionTest {
         AuctionBoard b = AuctionBoard.parse(page(2, 0, row(37, "drone_iris", "Iris", "-", "0", "0", "15.000")));
         BidPlanner.Plan p = BidPlanner.plan(account(100_000, 8, Set.of("ship_liberator")), plan, b);
         // 8 drones means the drone goals look done, so no Iris is wanted from the drone count alone
-        assertTrue(p.bids().stream().noneMatch(x -> x.lot().loot().equals("drone_iris")) || p.describe().contains("продать один Flax"),
+        assertTrue(p.bids().stream().noneMatch(x -> x.lot().loot().equals("drone_iris")) || p.describe().contains("sell one Flax"),
                 p.describe());
         BidPlanner.Plan seven = BidPlanner.plan(account(100_000, 7, Set.of("ship_liberator")), plan, b);
         assertTrue(seven.bids().stream().anyMatch(x -> x.lot().loot().equals("drone_iris")), seven.describe());
@@ -160,9 +160,9 @@ class AuctionTest {
         BidPlanner.Plan capped = BidPlanner.plan(account(1_000_000, 7, Set.of("ship_liberator")), plan, b,
                 Map.of("Iris", 200_000L));
         assertTrue(capped.bids().stream().noneMatch(x -> x.lot().loot().equals("drone_iris")), capped.describe());
-        assertTrue(capped.describe().contains("потолок 200000"), capped.describe());
+        assertTrue(capped.describe().contains("ceiling 200000"), capped.describe());
         BidPlanner.Plan never = BidPlanner.plan(account(1_000_000, 7, Set.of("ship_liberator")), plan, b,
                 Map.of("LF-3", 1L));
-        assertTrue(never.describe().contains("потолок 50000"), "never sold: the small ceiling — " + never.describe());
+        assertTrue(never.describe().contains("ceiling 50000"), "never sold: the small ceiling — " + never.describe());
     }
 }

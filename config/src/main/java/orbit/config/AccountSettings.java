@@ -214,7 +214,7 @@ public record AccountSettings(Map<String, Entry> accounts) {
         /** «Goliath (Razer)» or «Goliath». */
         public String label() {
             if (ship == null || ship.isBlank()) {
-                return "корабль ?";
+                return "ship ?";
             }
             String d = designName();
             return shipName() + (d.isEmpty() ? "" : " (" + d + ")");

@@ -69,7 +69,7 @@ class BotRunnerTest {
         r.setLinkLost(() -> lost[0]);
         sim.run(r::tick, 5_000);
         assertTrue(sim.sent.isEmpty(), sim.sent.toString());
-        assertTrue(r.status().contains("Нет связи"), r.status());
+        assertTrue(r.status().contains("No connection"), r.status());
         lost[0] = false;
         sim.run(r::tick, 3_000);
         assertEquals(BotRunner.State.TRAVELLING, r.state());
@@ -150,7 +150,7 @@ class BotRunnerTest {
         run.attackerId = 55;
         run.targetId = 1;
         sim.world.apply(run, sim.now);
-        r.stopWhenFree("время вышло");
+        r.stopWhenFree("time is up");
         sim.run(r::tick, 3_000);
         assertTrue(r.state() != BotRunner.State.STOPPING, "still fighting: " + r.state());
         orbit.protocol.gen.ShipDestroyedCommand dead = new orbit.protocol.gen.ShipDestroyedCommand();
@@ -166,7 +166,7 @@ class BotRunnerTest {
         boolean[] out = {false};
         BotRunner r = new BotRunner(sim.ctx, () -> out[0], s -> { });
         sim.run(r::tick, 2_000);
-        r.stop("тест");
+        r.stop("test");
         sim.run(r::tick, 90_000);
         assertTrue(sim.sent.stream().anyMatch(p -> p instanceof UIButtonTriggerRequest u && "logout".equals(u.itemId)));
         out[0] = true;
@@ -180,7 +180,7 @@ class BotRunnerTest {
         Sim sim = new Sim(CubikonModuleTest.config(90, false), 26, 10_000, 6_000);
         BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
         sim.run(r::tick, 2_000);
-        r.stop("тест");
+        r.stop("test");
         sim.run(r::tick, 60_000);
         assertEquals(BotRunner.State.STOPPING, r.state(), "a few presses first");
         sim.run(r::tick, 400_000);
@@ -197,7 +197,7 @@ class BotRunnerTest {
         BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
         sim.run(r::tick, 2_000);
         FleeTest.player(sim, 700, "Hunter", "BAD", 1, 10_400, 6_000);
-        r.stop("тест");
+        r.stop("test");
         for (long t = 0; t < 60_000; t += 100) {
             if (t % 1_000 == 0) {
                 FleeTest.shoots(sim, 700); // he keeps shooting for a minute
@@ -230,7 +230,7 @@ class BotRunnerTest {
         }
         BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
         sim.run(r::tick, 500);
-        r.stop("тест");
+        r.stop("test");
         sim.run(r::tick, 20_000);
         var h = sim.hero();
         assertTrue(Math.hypot(h.x() - 33_000, h.y() - 15_500) <= Safety.AT_PORTAL + 50, "at the near portal: " + h);
@@ -253,7 +253,7 @@ class BotRunnerTest {
         }
         BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
         sim.run(r::tick, 500);
-        r.stop("тест");
+        r.stop("test");
         sim.run(r::tick, 30_000);
         var h = sim.hero();
         assertTrue(Math.hypot(h.x() - 2_000, h.y() - 2_000) <= Safety.AT_PORTAL + 50, "at the portal to 3-2: " + h);
@@ -464,7 +464,7 @@ class BotRunnerTest {
         Sim sim = new Sim(BehemothModuleTest.config(300), 307, back.x(), back.y());
         BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
         sim.run(r::tick, 2_000);
-        r.stopWhenFree("тест");
+        r.stopWhenFree("test");
         sim.run(r::tick, 5_000);
         assertTrue(sim.sent.stream().noneMatch(p -> p instanceof orbit.protocol.gen.JumpRequest), "no jump back to 1-BL");
         assertEquals(home.x(), (int) sim.ctx.nav().destination().x(), "to the portal on the way home");
@@ -517,7 +517,7 @@ class BotRunnerTest {
         hit.victimHitpoints = 12_000;
         hit.victimShield = 0;
         sim.world.apply(hit, sim.now);
-        r.stop("по кнопке");
+        r.stop("by the button");
         boolean out = false;
         for (int t = 0; t < 900 && !out; t++) {
             sim.run(r::tick, 100);
@@ -525,7 +525,7 @@ class BotRunnerTest {
         }
         assertTrue(out, "logged out with 12% HP, not waiting for the repair");
         assertTrue(sim.sent.stream().noneMatch(p -> p instanceof orbit.protocol.gen.JumpRequest), "no escape jump");
-        assertTrue(!r.status().contains("Ремонт"), r.status());
+        assertTrue(!r.status().contains("Repair"), r.status());
     }
 
     @Test

@@ -169,7 +169,7 @@ final class CannonCare {
         conn.send(new HangarListRequest());
         GameHangar.Seen<HangarShipsCommand> ships = await(h::ships, asked);
         if (ships == null) {
-            LOG.info("пушки: ангар игры не ответил");
+            LOG.info("guns: game hangar did not respond");
             return;
         }
         HangarShipBriefCommand active = ships.packet().ships.stream().filter(s -> s.isActive).findFirst().orElse(null);
@@ -178,7 +178,7 @@ final class CannonCare {
         }
         GameHangar.Seen<HangarShipEquipmentCommand> activeEq = equipment(conn, feed, h, active);
         if (activeEq == null) {
-            LOG.info("пушки: снаряжение корабля в игре не пришло");
+            LOG.info("guns: ship equipment did not arrive from the game");
             return;
         }
         HangarShipBriefCommand main = active;
@@ -212,12 +212,12 @@ final class CannonCare {
                 off.forEach((config, ids) -> ids.forEach(id ->
                         offSteps.add(new Step(flown, id, lootOf(ships.packet(), id), config, false))));
                 String ship = shipName(active.lootId);
-                say(account, feed, (offSteps.isEmpty() ? "на " + ship + " Nidhogg нет" : "Nidhogg стоит на " + ship
-                        + " — снимаю, она только для основного") + "; основной корабль в игре сейчас не виден (только корабли ССД) —"
-                        + " Nidhogg на него поставлю, когда полечу на нём");
+                say(account, feed, (offSteps.isEmpty() ? "on " + ship + " has no Nidhogg" : "Nidhogg is on " + ship
+                        + " — removing it, it is for the main ship only") + "; the main ship is not visible in the game now (only the SSD ships) —"
+                        + " I will put Nidhogg on it when I fly it");
                 if (!offSteps.isEmpty()) {
-                    run(account, conn, feed, h, offSteps, flown, active, "снять Nidhogg с " + ship,
-                            st -> "снимаю " + orbit.config.ItemCatalog.label(st.loot()) + " с " + ship);
+                    run(account, conn, feed, h, offSteps, flown, active, "remove Nidhogg from " + ship,
+                            st -> "removing " + orbit.config.ItemCatalog.label(st.loot()) + " from " + ship);
                 }
                 return;
             }
@@ -251,10 +251,10 @@ final class CannonCare {
             // the slugs are bought and fired only for a Nidhogg on the ship flown
             feed.stats().cannon = flyingMain && inPlace ? best.lootId : null;
         }
-        say(account, feed, best == null ? "нет Nidhogg"
-                : steps.isEmpty() ? orbit.config.ItemCatalog.label(best.lootId) + " стоит на основном " + shipName(main.lootId)
-                        + " в обеих конфигурациях" + (flyingMain ? "" : " (летаю на " + shipName(active.lootId) + ")")
-                : "лучшая " + orbit.config.ItemCatalog.label(best.lootId) + " — на основной " + shipName(main.lootId) + ": "
+        say(account, feed, best == null ? "no Nidhogg"
+                : steps.isEmpty() ? orbit.config.ItemCatalog.label(best.lootId) + " is on the main " + shipName(main.lootId)
+                        + " in both configurations" + (flyingMain ? "" : " (flying the " + shipName(active.lootId) + ")")
+                : "best " + orbit.config.ItemCatalog.label(best.lootId) + " — on the main " + shipName(main.lootId) + ": "
                         + describe(steps, ships.packet()));
         if (steps.isEmpty()) {
             return;
@@ -274,10 +274,10 @@ final class CannonCare {
         String mainName = shipName(main.lootId);
         String flownName = shipName(active.lootId);
         boolean done = run(account, conn, feed, h, steps, flown, active,
-                "переставить " + orbit.config.ItemCatalog.label(best.lootId) + " на основной корабль",
-                st -> (st.on() ? "ставлю " : "снимаю ") + orbit.config.ItemCatalog.label(st.loot())
-                        + (st.hangar() == mainHangar ? (st.on() ? " на основной " : " с основного ") + mainName
-                        : st.hangar() == flown ? " с " + flownName : " с ангара " + st.hangar()));
+                "move " + orbit.config.ItemCatalog.label(best.lootId) + " to the main ship",
+                st -> (st.on() ? "fitting " : "removing ") + orbit.config.ItemCatalog.label(st.loot())
+                        + (st.hangar() == mainHangar ? (st.on() ? " on the main " : " from the main ") + mainName
+                        : st.hangar() == flown ? " from " + flownName : " from hangar " + st.hangar()));
         if (done && flyingMain && steps.stream().anyMatch(Step::on) && feed.stats() != null) {
             feed.stats().cannon = best.lootId; // fitted now: the slugs are bought and fired without waiting a round
         }
@@ -304,7 +304,7 @@ final class CannonCare {
             }
             for (Step s : steps) {
                 // as the window does before each click: the list and the flown ship's equipment asked afresh — the game
-                // refused the move sent minutes after the first look (live 2026-12-03 on st4 at 1-8, «отказ (0)»; the
+                // refused the move sent minutes after the first look (live 2026-12-03 on st4 at 1-8, «refused (0)»; the
                 // client's same move right after its asks went through)
                 long asked = feed.nowNanos();
                 conn.send(new HangarListRequest());
@@ -315,7 +315,7 @@ final class CannonCare {
                         // the game reaches only the ship flown: no more trips for the others
                         OTHER_REFUSED.add(account);
                         REFUSED_AT.remove(account);
-                        LOG.info("пушки: на корабле, на котором не лечу, игра пушку не двигает — сделаю, когда полечу на нём");
+                        LOG.info("guns: the game does not move a gun on a ship I am not flying — will do it when I fly it");
                     }
                     return false;
                 }
@@ -332,13 +332,13 @@ final class CannonCare {
     private static String describe(List<Step> steps, HangarShipsCommand ships) {
         long off = steps.stream().filter(s -> !s.on()).count();
         List<Integer> in = steps.stream().filter(Step::on).map(Step::config).toList();
-        return (off > 0 ? "снять " + off + " (с других кораблей и худшие с основного)" : "")
-                + (off > 0 && !in.isEmpty() ? ", " : "") + (in.isEmpty() ? "" : "поставить в конфигурации " + in);
+        return (off > 0 ? "remove " + off + " (from other ships and the worst from the main one)" : "")
+                + (off > 0 && !in.isEmpty() ? ", " : "") + (in.isEmpty() ? "" : "put in configurations " + in);
     }
 
     private static void say(String account, WorldFeed feed, String now) {
         if (!now.equals(TOLD.put(account, now))) {
-            LOG.info("пушки: {} (выстрелов пушки за сессию программы: {}, попаданий {})", now,
+            LOG.info("guns: {} (cannon shots this program session: {}, hits {})", now,
                     feed.hangar().cannonShots(), feed.hangar().cannonHits());
         }
     }
@@ -357,14 +357,14 @@ final class CannonCare {
         }
         stats.stationWhy = why;
         stats.stationWanted = System.currentTimeMillis() + STATION_WAIT_MS + 60_000;
-        LOG.info("пушки: ставится и снимается только у станции базы — зову корабль туда");
+        LOG.info("guns: equipped and removed only at the base station — calling the ship there");
         long by = System.currentTimeMillis() + STATION_WAIT_MS;
         while (!atStation(feed) && System.currentTimeMillis() < by && !LevelWatch.busy(account, feed)) {
             Thread.sleep(2_000);
         }
         if (!atStation(feed)) {
             stats.stationWanted = 0;
-            LOG.info("пушки: корабль к станции базы не долетел за {} мин — в следующий раз", STATION_WAIT_MS / 60_000);
+            LOG.info("guns: ship did not reach the base station in {} min — next time", STATION_WAIT_MS / 60_000);
             return false;
         }
         Thread.sleep(3_000); // a moment by the HQ first, as a player opening the window
@@ -415,11 +415,11 @@ final class CannonCare {
         conn.send(m);
         var moved = await(h::moved, asked);
         int result = moved == null ? -1 : moved.packet().result;
-        LOG.info("пушки: {} (конфигурация {}) — ответ игры {}", what, config,
-                moved == null ? "не пришёл" : result == 1 ? "готово" : "отказ (" + result + why(moved.packet()) + ")");
+        LOG.info("guns: {} (configuration {}) — game answer {}", what, config,
+                moved == null ? "did not arrive" : result == 1 ? "done" : "refused (" + result + why(moved.packet()) + ")");
         if (result != 1) {
-            LOG.info("пушки: отказ на {}: {}, у станции базы {}", where(feed), calm(feed) ? "не в бою" : "в бою",
-                    atStation(feed) ? "да" : "нет");
+            LOG.info("guns: refused on {}: {}, at the base station {}", where(feed), calm(feed) ? "not in combat" : "in combat",
+                    atStation(feed) ? "yes" : "no");
             // refused by the station too: not the place — no trip there every round, tried again in hours
             REFUSED_AT.put(account, System.currentTimeMillis()
                     - (atStation(feed) ? RETRY_MS - REFUSED_AT_STATION_MS : 0));
@@ -450,7 +450,7 @@ final class CannonCare {
         if (e == null || (e.stringBasekey.isEmpty() && e.argsList.isEmpty())) {
             return "";
         }
-        StringBuilder b = new StringBuilder(", ").append(e.stringBasekey.isEmpty() ? "ключ " + e.enumBaseKey : e.stringBasekey);
+        StringBuilder b = new StringBuilder(", ").append(e.stringBasekey.isEmpty() ? "key " + e.enumBaseKey : e.stringBasekey);
         for (var arg : e.argsList) {
             b.append(' ').append(arg.value.isEmpty() ? String.valueOf(arg.key) : arg.value);
         }

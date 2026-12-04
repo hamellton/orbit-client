@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] EBG 256 — «EBG» на 256 забегов (потом выход): те же патроны (MCB-50, на тяжёлых UCB-100), ремонт 40→65 %, ISH/EMP на Uber Kristallon, Strokelight Barrage, Uber Protegit, тормоз на 256-й волне; бустеры между волнами: урон лазеров → урон → корпус → перезарядка → скорость → точность → ракеты → щит; покупки бустеров DMG, HON, CD (вместо EP), DMG-H01; отправка дронов (R-02, 5 штук) и квесты попутно. Копию — под свой корабль и аккаунт.",
+  "description": "[Default] EBG 256 — «EBG» for 256 runs (then exit): the same ammo (MCB-50, UCB-100 on heavy ones), repair 40→65 %, ISH/EMP on Uber Kristallon, Strokelight Barrage, Uber Protegit, brake on wave 256; boosters between waves: laser damage → damage → hull → reload → speed → accuracy → rockets → shield; buys boosters DMG, HON, CD (instead of EP), DMG-H01; sends drones (R-02, 5 of them) and quests alongside. Make a copy for your own ship and account.",
   "module": "GALAXY_GATE",
   "general": {
     "workingMap": 306,

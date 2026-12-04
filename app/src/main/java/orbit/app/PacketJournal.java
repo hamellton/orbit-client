@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 import orbit.protocol.Packet;
 
 /**
- * The account's last game packets, both ways, for the «Пакеты» window (docs/PLAN.md «Окно пакетов»): a ring of
+ * The account's last game packets, both ways, for the «Packets» window (docs/PLAN.md «Окно пакетов»): a ring of
  * {@link #CAPACITY} entries kept always, so what just happened can be looked at after the fact. Packets are kept as they are
  * and printed only when shown; the printing hides the session id and the like ({@link #text}).
  */

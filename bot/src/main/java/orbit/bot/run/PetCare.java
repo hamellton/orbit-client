@@ -79,7 +79,7 @@ public final class PetCare {
     /** The trade pod wanted (true) or the config's mode again (false). */
     void setTrade(boolean on) {
         if (on != trade) {
-            log.info(on ? "Питомец: включаю «Торговый модуль» — продаю руду" : "Питомец: продажа окончена, возвращаю {}",
+            log.info(on ? "Pet: enabling «Trade module» — selling ore" : "Pet: sale finished, restoring {}",
                     gearName(ctx.config().get().pet().gear()));
         }
         trade = on;
@@ -110,7 +110,7 @@ public final class PetCare {
     /** What the locator looks for, by the game's NPC number (13 = Cubikon): its name from the game's table. */
     public static String locatorTarget(int npc) {
         String name = orbit.bot.mod.KillModule.npcName(npc);
-        return name != null ? name : "NPC №" + npc + " (в игре нет такого номера)";
+        return name != null ? name : "NPC №" + npc + " (no such number in the game)";
     }
 
     /** The {@code PetGearTypeModule} number of a config name ({@code ENEMY_LOCATOR}…), -1 for none. */
@@ -141,7 +141,7 @@ public final class PetCare {
             return;
         }
         if (!pet.owned()) {
-            tell("Питомца на аккаунте нет");
+            tell("The account has no pet");
             return;
         }
         if (!pet.alive()) {
@@ -149,12 +149,12 @@ public final class PetCare {
                 kamikazeOn = false;
                 boomAt = now;
                 cooldownTold = false;
-                log.info("Питомец взорвался в режиме «Камикадзе»");
+                log.info("Pet exploded in «Kamikaze» mode");
             }
             if (cfg.noRepair()) {
-                tell("Питомец уничтожен — починка выключена в конфиге");
+                tell("Pet destroyed — repair is off in the config");
             } else if (ms(now - repairedAt) > REPAIR_RETRY_MS) {
-                log.info("Питомец уничтожен — чиню{}", pet.repairCost() >= 0 ? " за " + pet.repairCost() : "");
+                log.info("Pet destroyed — repairing{}", pet.repairCost() >= 0 ? " for " + pet.repairCost() : "");
                 ctx.actions().pet(PetRequest.PETREQUESTTYPE_REPAIR_DESTROYED_PET);
                 repairedAt = now;
             }
@@ -164,7 +164,7 @@ public final class PetCare {
             if (cfg.buyFuel()) {
                 buyFuel(now);
             } else {
-                tell("У питомца нет топлива");
+                tell("The pet has no fuel");
             }
             return;
         }
@@ -174,7 +174,7 @@ public final class PetCare {
             launchAt = 0;
             if (pet.active() && ms(now - recalledAt) > LAUNCH_RETRY_MS) {
                 if (!recallTold) {
-                    log.info("Убираю питомца — он нужен только у бегемота");
+                    log.info("Removing pet — it is needed only at the Behemoth");
                     recallTold = true;
                 }
                 ctx.actions().pet(PetRequest.PETREQUESTTYPE_DEACTIVATE);
@@ -189,7 +189,7 @@ public final class PetCare {
                 launchAt = now + ctx.react(2_000, 5_000);
             }
             if (now >= launchAt && ms(now - launchedAt) > LAUNCH_RETRY_MS) {
-                log.info("Выпускаю питомца");
+                log.info("Launching the pet");
                 ctx.actions().pet(PetRequest.PETREQUESTTYPE_LAUNCH);
                 launchedAt = now;
                 launchAt = 0;
@@ -218,7 +218,7 @@ public final class PetCare {
         WorldSnapshot.Item button = w.items().get(KAMIKAZE_ITEM);
         if (button != null && button.timerMax() > 0 && button.timerNanos() > boomAt && !cooldownTold) {
             cooldownTold = true; // the game's own number, once after a blast (the client's data: 120/60/30 s by level)
-            log.info("Камикадзе снова будет доступен через {} с — так считает игра", Math.round(button.timerMax() / 1000));
+            log.info("Kamikaze available again in {} s — as the game counts it", Math.round(button.timerMax() / 1000));
         }
         boolean ready = button == null || button.activatable() && button.remainingMs(now) == 0;
         boolean can = k.enabled() && pet.gears().contains(PetGearTypeModule.PETGEARTYPE_KAMIKAZE) && ready
@@ -229,10 +229,10 @@ public final class PetCare {
         }
         boolean want = can && (crowd != null || kamikazeOn && ms(now - crowdSeenAt) < KAMIKAZE_HOLD_MS);
         if (want && !kamikazeOn) {
-            log.info("Питомец: включаю «Камикадзе» — рядом {}", crowd);
+            log.info("Pet: enabling «Kamikaze» — nearby {}", crowd);
             kamikazeSince = now;
         } else if (!want && kamikazeOn) {
-            log.info("Питомец: «Камикадзе» больше не нужен — рядом нет целей, возвращаю {}", gearName(cfg.gear()));
+            log.info("Pet: «Kamikaze» no longer needed — no targets nearby, restoring {}", gearName(cfg.gear()));
         }
         kamikazeOn = want;
     }
@@ -261,11 +261,11 @@ public final class PetCare {
                     r = orbit.config.GateCatalog.defaultRule(orbit.config.GateCatalog.byMap(h.mapId()), s.name());
                 }
                 if (r != null && r.has(BotConfig.NpcFlag.KAMIKAZE)) {
-                    return s.name().replaceAll("^[^A-Za-zА-Яа-я]+|[^A-Za-zА-Яа-я]+$", "") + " (у него флаг KAMIKAZE)";
+                    return s.name().replaceAll("^[^A-Za-zА-Яа-я]+|[^A-Za-zА-Яа-я]+$", "") + " (it has the KAMIKAZE flag)";
                 }
             }
         }
-        return k.minNpcs() > 0 && n >= k.minNpcs() ? n + " NPC (нужно от " + k.minNpcs() + ")" : null;
+        return k.minNpcs() > 0 && n >= k.minNpcs() ? n + " NPC (need at least " + k.minNpcs() + ")" : null;
     }
 
     private boolean combo(BotConfig.Pet cfg, WorldSnapshot.Hero h, WorldSnapshot.Pet pet, long now) {
@@ -281,7 +281,7 @@ public final class PetCare {
                 || ms(now - comboAt) < COMBO_EVERY_MS) {
             return false;
         }
-        log.info("Питомец: чиню корабль комбо-ремонтом — HP {}%, по кораблю не стреляют {} с",
+        log.info("Pet: repairing the ship with combo repair — HP {}%, ship not under fire {} s",
                 Math.round(hp * 100), ms(now - hurtAt) / 1000);
         ctx.actions().petGear(combo, 0);
         comboAt = now;
@@ -321,8 +321,8 @@ public final class PetCare {
     /** A fight mode's name for the log. */
     static String fightName(int gear) {
         return gear == PetGearTypeModule.PETGEARTYPE_HP_LINK ? "«HP Link»"
-                : gear == PetGearTypeModule.PETGEARTYPE_REPAIR_PET ? "«Ремонт питомца»"
-                : gear == PetGearTypeModule.PETGEARTYPE_COMBAT_BEACON ? "«Боевой маяк»" : "№" + gear;
+                : gear == PetGearTypeModule.PETGEARTYPE_REPAIR_PET ? "«PET repair»"
+                : gear == PetGearTypeModule.PETGEARTYPE_COMBAT_BEACON ? "«Combat beacon»" : "№" + gear;
     }
 
     public void setModuleGear(java.util.function.IntSupplier gear) {
@@ -376,22 +376,22 @@ public final class PetCare {
                 && (pet.gears().isEmpty() || pet.gears().contains(PetGearTypeModule.PETGEARTYPE_ENEMY_LOCATOR));
         if (quest > 0 && !questLocator && !noLocatorTold) {
             noLocatorTold = true;
-            log.warn("Питомец: у него нет «Пеленгатора врагов» — цель модуля (NPC № {}) ищу без него", quest);
+            log.warn("Pet: it has no «Enemy locator» — module target (NPC No. {}) searching without it", quest);
         }
         int fightGear = trade || kamikazeOn ? -1 : linkGear(cfg, pet, moduleGear.getAsInt(), now);
         boolean byFight = fightGear >= 0 && (pet.gears().isEmpty() || pet.gears().contains(fightGear));
         if (fightGear >= 0 && !byFight && missingFightGear != fightGear) {
             missingFightGear = fightGear; // once: the NPC's flag asks for a mode the pet does not have
-            log.warn("Питомец: у него нет режима {} — в бою не включаю (режимы питомца: {})", fightName(fightGear),
+            log.warn("Pet: it has no mode {} — not enabling in fight (pet modes: {})", fightName(fightGear),
                     pet.gears());
         }
         int want = trade ? PetGearTypeModule.PETGEARTYPE_TRADE_POD
                 : kamikazeOn ? PetGearTypeModule.PETGEARTYPE_KAMIKAZE
                 : byFight ? fightGear
                 : questLocator ? PetGearTypeModule.PETGEARTYPE_ENEMY_LOCATOR : gearId(cfg.gear());
-        String label = trade ? "«Торговый модуль»" : kamikazeOn ? "«Камикадзе»"
-                : byFight ? fightName(fightGear) + " (бой)"
-                : questLocator ? "«Пеленгатор врагов» (для модуля)" : gearName(cfg.gear());
+        String label = trade ? "«Trade module»" : kamikazeOn ? "«Kamikaze»"
+                : byFight ? fightName(fightGear) + " (fight)"
+                : questLocator ? "«Enemy locator» (for the module)" : gearName(cfg.gear());
         if (want < 0) {
             return;
         }
@@ -400,7 +400,7 @@ public final class PetCare {
             // once per missing mode (live 2026-11-11: the sell ship's pet, 1 939 lines in 6 minutes)
             if (missingGear != want) {
                 missingGear = want;
-                log.warn("У питомца нет режима {} — оставляю тот, что включён в игре", label);
+                log.warn("Pet has no mode {} — keeping the one enabled in game", label);
             }
             return;
         }
@@ -410,7 +410,7 @@ public final class PetCare {
         if (want == PetGearTypeModule.PETGEARTYPE_ENEMY_LOCATOR && param > 0 && pet.locatorTargetsNanos() != listSeenNanos) {
             boolean listed = pet.locatorTargets().contains(param);
             if (listed && paramGone && askedGear == want && askedParam == param) {
-                log.info("Пеленгатор: {} снова на карте — настраиваю пеленгатор на него заново", locatorTarget(param));
+                log.info("Locator: {} on the map again — retuning the locator to it", locatorTarget(param));
                 askedGear = -1;
                 tries = 0;
             }
@@ -443,18 +443,18 @@ public final class PetCare {
             }
             tries++;
             if (tries == GEAR_TRIES) {
-                log.warn("Питомец: игра не включает режим {} — попробую снова через минуту", label);
+                log.warn("Pet: the game does not enable mode {} — will retry in a minute", label);
             }
         } else {
             tries = 0;
             firstTryAt = now;
         }
         if (trade) {
-            log.info("Питомец: прошу режим «Торговый модуль»");
+            log.info("Pet: requesting «Trade module» mode");
         } else if (kamikazeOn) {
-            log.debug("Питомец: режим {}", label); // the reason is in the line before
+            log.debug("Pet: mode {}", label); // the reason is in the line before
         } else {
-            log.info("Питомец: включаю режим {}{}", label, param != 0 ? " — ищет " + locatorTarget(param) : "");
+            log.info("Pet: enabling mode {}{}", label, param != 0 ? " — looking for " + locatorTarget(param) : "");
         }
         ctx.actions().petGear(want, param);
         askedGear = want;
@@ -469,7 +469,7 @@ public final class PetCare {
      */
     private void buyFuel(long now) {
         if (fuelTries >= FUEL_TRIES) {
-            tell("У питомца нет топлива — купить не вышло (" + FUEL_TRIES + " попыток), проверьте баланс");
+            tell("The pet has no fuel — buying failed (" + FUEL_TRIES + " tries), check the balance");
             return;
         }
         if (ms(now - fuelAskedAt) < FUEL_RETRY_MS) {
@@ -477,7 +477,7 @@ public final class PetCare {
         }
         fuelTries++;
         fuelAskedAt = now;
-        log.info("У питомца нет топлива — покупаю (попытка {} из {})", fuelTries, FUEL_TRIES);
+        log.info("Pet has no fuel — buying (attempt {} of {})", fuelTries, FUEL_TRIES);
         ctx.actions().pet(PetRequest.PETREQUESTTYPE_HOTKEY_BUY_FUEL);
     }
 
