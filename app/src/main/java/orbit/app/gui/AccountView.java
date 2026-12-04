@@ -75,7 +75,7 @@ final class AccountView extends JPanel {
             }
             store.save(n, c.withModuleSettings("enrich", e).withModuleSettings("skylab", s));
         } catch (java.io.IOException | RuntimeException ex) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Конфиг не сохранён: " + ex.getMessage(), n,
+            javax.swing.JOptionPane.showMessageDialog(this, orbit.app.I18n.t("Конфиг не сохранён: ") + ex.getMessage(), n,
                     javax.swing.JOptionPane.WARNING_MESSAGE);
         }
     }
@@ -123,7 +123,7 @@ final class AccountView extends JPanel {
 
         JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, body, log(tab.feed(), tab.managed() != null, onDispose));
         split.setResizeWeight(0.7);
-        Splits.setup(split, "account-log", "журнал", true);
+        Splits.setup(split, "account-log", orbit.app.I18n.t("журнал"), true);
         split.setBorder(BorderFactory.createEmptyBorder());
         split.setContinuousLayout(true);
 
@@ -251,7 +251,7 @@ final class AccountView extends JPanel {
         who.add(clock);
         JLabel proxy = new JLabel();
         proxy.setForeground(Hud.DIM);
-        proxy.setToolTipText("Под каким IP работает аккаунт: через прокси или напрямую; IP и страна — по проверке перед входом");
+        proxy.setToolTipText(orbit.app.I18n.t("Под каким IP работает аккаунт: через прокси или напрямую; IP и страна — по проверке перед входом"));
         bar.add(who);
         // the proxy line apart: long («напрямую, без прокси · IP … (UA)»), it wraps alone on a narrow window
         JPanel proxyGroup = group();
@@ -259,11 +259,11 @@ final class AccountView extends JPanel {
         bar.add(proxyGroup);
 
         if (tab.switchConfig() != null) {
-            JLabel cfgLabel = new JLabel("Конфиг");
+            JLabel cfgLabel = new JLabel(orbit.app.I18n.t("Конфиг"));
             cfgLabel.setForeground(Hud.DIM);
             ConfigBox configs = new ConfigBox();
             configs.setPrototypeDisplayValue("📁 Blacklight  ›  Blacklight Invoke 1-BL");
-            configs.setToolTipText("Применяется сразу");
+            configs.setToolTipText(orbit.app.I18n.t("Применяется сразу"));
             fill(configs);
             final boolean[] filling = {false};
             configs.addPopupMenuListener(new PopupMenuListener() {
@@ -300,8 +300,8 @@ final class AccountView extends JPanel {
             cfg.add(cfgLabel);
             cfg.add(configs);
             bar.add(cfg);
-            JButton edit = new JButton("Изменить…");
-            edit.setToolTipText("Открыть конфиг");
+            JButton edit = new JButton(orbit.app.I18n.t("Изменить…"));
+            edit.setToolTipText(orbit.app.I18n.t("Открыть конфиг"));
             edit.addActionListener(e -> orbit.app.gui.config.ConfigWindow.open(orbit.config.ConfigStore.openDefault(),
                     orbit.config.AccountSettings.DEFAULT_FILE, null, tab.config().get(), tab.feed().title()));
             // apart from the config box: on a narrow window it goes to the next row instead of being cut off
@@ -318,21 +318,21 @@ final class AccountView extends JPanel {
         JPanel quick = group();
         bar.add(quick);
 
-        JButton windows = new JButton("Окна ▾");
-        windows.setToolTipText("Ангар, итоги, обогащение, Скайлаб, пакеты — каждое в отдельном окне");
+        JButton windows = new JButton(orbit.app.I18n.t("Окна ▾"));
+        windows.setToolTipText(orbit.app.I18n.t("Ангар, итоги, обогащение, Скайлаб, пакеты — каждое в отдельном окне"));
         javax.swing.JPopupMenu windowsMenu = new javax.swing.JPopupMenu();
-        windowsMenu.add(item("Ангар", "Патроны, ракеты, ресурсы, корабли и формации аккаунта",
+        windowsMenu.add(item(orbit.app.I18n.t("Ангар"), orbit.app.I18n.t("Патроны, ракеты, ресурсы, корабли и формации аккаунта"),
                 () -> HangarWindow.open(tab.feed())));
-        windowsMenu.add(item("Итоги", "Что подобрано по видам, добыча, доход и дела — за сессию, в час и за сегодня",
+        windowsMenu.add(item(orbit.app.I18n.t("Итоги"), orbit.app.I18n.t("Что подобрано по видам, добыча, доход и дела — за сессию, в час и за сегодня"),
                 () -> InfoWindows.totals(tab.feed())));
-        windowsMenu.add(item("Обогащение", "Обогащение лазеров, ракет, двигателей и щитов и руда в трюме",
+        windowsMenu.add(item(orbit.app.I18n.t("Обогащение"), orbit.app.I18n.t("Обогащение лазеров, ракет, двигателей и щитов и руда в трюме"),
                 () -> InfoWindows.lab(tab.feed())));
-        windowsMenu.add(item("Скайлаб", "Склад и модули Скайлаба с сайта", () -> InfoWindows.skylab(tab.feed())));
-        windowsMenu.add(item("Пакеты", "Пакеты игры этого аккаунта вживую — от сервера и от бота, с фильтром и сохранением",
+        windowsMenu.add(item(orbit.app.I18n.t("Скайлаб"), orbit.app.I18n.t("Склад и модули Скайлаба с сайта"), () -> InfoWindows.skylab(tab.feed())));
+        windowsMenu.add(item(orbit.app.I18n.t("Пакеты"), orbit.app.I18n.t("Пакеты игры этого аккаунта вживую — от сервера и от бота, с фильтром и сохранением"),
                 () -> PacketWindow.open(tab.feed())));
         windowsMenu.addSeparator();
-        windowsMenu.add(item("Обновить данные окон", "Обогащение (из игры) и Скайлаб (с сайта) — сейчас, не дожидаясь их 5 и"
-                + " 20 минут", () -> {
+        windowsMenu.add(item(orbit.app.I18n.t("Обновить данные окон"), orbit.app.I18n.t("Обогащение (из игры) и Скайлаб (с сайта) — сейчас, не дожидаясь их 5 и")
+                + orbit.app.I18n.t(" 20 минут"), () -> {
                     Runnable r = tab.feed().refreshInfo();
                     if (r != null) {
                         r.run();
@@ -345,8 +345,8 @@ final class AccountView extends JPanel {
         // «Смотреть», «Играть руками», «Сайт» open the client; where it is not found the menu offers to install it or to point
         // to it (docs/PLAN.md «Клиент для всех»); none where it cannot run (Linux on ARM)
         if (handAccount != null && (orbit.app.HandPlay.clientAvailable() || orbit.app.ClientSetup.supported())) {
-            JButton client = new JButton("Клиент ▾");
-            client.setToolTipText("Официальный клиент: смотреть, как играет бот, или играть руками той же сессией");
+            JButton client = new JButton(orbit.app.I18n.t("Клиент ▾"));
+            client.setToolTipText(orbit.app.I18n.t("Официальный клиент: смотреть, как играет бот, или играть руками той же сессией"));
             javax.swing.JPopupMenu clientMenu = new javax.swing.JPopupMenu();
             javax.swing.JMenuItem watch = new javax.swing.JMenuItem();
             javax.swing.JMenuItem hand = new javax.swing.JMenuItem();
@@ -354,18 +354,18 @@ final class AccountView extends JPanel {
             Runnable showClient = () -> {
                 boolean watching = orbit.app.HandPlay.watching(handAccount);
                 boolean playing = orbit.app.HandPlay.active(handAccount);
-                client.setText(watching ? "Клиент: смотришь ▾" : playing ? "Клиент: руками ▾" : "Клиент ▾");
-                watch.setText(watching ? "Закрыть клиент" : "Смотреть");
-                watch.setToolTipText("Клиент показывает, как играет бот; нажимать там ничего нельзя — нажатия никуда не идут");
+                client.setText(watching ? orbit.app.I18n.t("Клиент: смотришь ▾") : playing ? orbit.app.I18n.t("Клиент: руками ▾") : orbit.app.I18n.t("Клиент ▾"));
+                watch.setText(watching ? orbit.app.I18n.t("Закрыть клиент") : orbit.app.I18n.t("Смотреть"));
+                watch.setToolTipText(orbit.app.I18n.t("Клиент показывает, как играет бот; нажимать там ничего нельзя — нажатия никуда не идут"));
                 watch.setEnabled(!playing);
-                hand.setText(playing ? "Вернуть боту" : "Играть руками");
-                hand.setToolTipText("Отдать игру клиенту той же сессией (без выхода), бот на паузе; закроешь клиент — бот"
-                        + " войдёт снова");
+                hand.setText(playing ? orbit.app.I18n.t("Вернуть боту") : orbit.app.I18n.t("Играть руками"));
+                hand.setToolTipText(orbit.app.I18n.t("Отдать игру клиенту той же сессией (без выхода), бот на паузе; закроешь клиент — бот")
+                        + orbit.app.I18n.t(" войдёт снова"));
                 hand.setEnabled(!watching);
                 boolean siteOn = orbit.app.HandPlay.siteOpen(handAccount);
-                site.setText(siteOn ? "Закрыть сайт" : "Сайт аккаунта");
-                site.setToolTipText("Сайт аккаунта (ангар, Скайлаб, магазин…) в окне клиента той же сессией и через прокси"
-                        + " аккаунта; бот работает дальше; «Выйти» на сайте не сработает");
+                site.setText(siteOn ? orbit.app.I18n.t("Закрыть сайт") : orbit.app.I18n.t("Сайт аккаунта"));
+                site.setToolTipText(orbit.app.I18n.t("Сайт аккаунта (ангар, Скайлаб, магазин…) в окне клиента той же сессией и через прокси")
+                        + orbit.app.I18n.t(" аккаунта; бот работает дальше; «Выйти» на сайте не сработает"));
             };
             java.util.function.BiConsumer<String, String> told = (what, msg) ->
                     javax.swing.SwingUtilities.invokeLater(() -> {
@@ -382,7 +382,7 @@ final class AccountView extends JPanel {
                     return;
                 }
                 client.setEnabled(false);
-                Thread.ofVirtual().start(() -> orbit.app.HandPlay.watch(handAccount, msg -> told.accept("Смотреть", msg)));
+                Thread.ofVirtual().start(() -> orbit.app.HandPlay.watch(handAccount, msg -> told.accept(orbit.app.I18n.t("Смотреть"), msg)));
             });
             hand.addActionListener(e -> {
                 if (orbit.app.HandPlay.active(handAccount)) {
@@ -394,7 +394,7 @@ final class AccountView extends JPanel {
                     if (orbit.app.HandPlay.active(handAccount)) {
                         javax.swing.SwingUtilities.invokeLater(() -> PacketWindow.open(tab.feed()));
                     }
-                    told.accept("Играть руками", msg);
+                    told.accept(orbit.app.I18n.t("Играть руками"), msg);
                 }));
             });
             site.addActionListener(e -> {
@@ -403,16 +403,16 @@ final class AccountView extends JPanel {
                     return;
                 }
                 client.setEnabled(false);
-                Thread.ofVirtual().start(() -> orbit.app.HandPlay.site(handAccount, msg -> told.accept("Сайт", msg)));
+                Thread.ofVirtual().start(() -> orbit.app.HandPlay.site(handAccount, msg -> told.accept(orbit.app.I18n.t("Сайт"), msg)));
             });
-            javax.swing.JMenuItem install = new javax.swing.JMenuItem("Установить клиент…");
-            install.setToolTipText("Скачать DarkOrbit Client " + orbit.app.ClientSetup.VERSION + " (kaiserdj, GitHub) для этой"
-                    + " системы, проверить контрольную сумму выпуска и поставить для этого пользователя");
+            javax.swing.JMenuItem install = new javax.swing.JMenuItem(orbit.app.I18n.t("Установить клиент…"));
+            install.setToolTipText(orbit.app.I18n.t("Скачать DarkOrbit Client ") + orbit.app.ClientSetup.VERSION + orbit.app.I18n.t(" (kaiserdj, GitHub) для этой")
+                    + orbit.app.I18n.t(" системы, проверить контрольную сумму выпуска и поставить для этого пользователя"));
             install.addActionListener(e -> {
-                int ok = javax.swing.JOptionPane.showConfirmDialog(client, "Скачать DarkOrbit Client "
-                        + orbit.app.ClientSetup.VERSION + " (~125 МБ) с GitHub (проект kaiserdj/Darkorbit-client, не Bigpoint)"
-                        + " и поставить его для этого пользователя?\nНужен для «Смотреть», «Играть руками» и «Сайт аккаунта».",
-                        "Установить клиент", javax.swing.JOptionPane.OK_CANCEL_OPTION);
+                int ok = javax.swing.JOptionPane.showConfirmDialog(client, orbit.app.I18n.t("Скачать DarkOrbit Client ")
+                        + orbit.app.ClientSetup.VERSION + orbit.app.I18n.t(" (~125 МБ) с GitHub (проект kaiserdj/Darkorbit-client, не Bigpoint)")
+                        + orbit.app.I18n.t(" и поставить его для этого пользователя?\nНужен для «Смотреть», «Играть руками» и «Сайт аккаунта»."),
+                        orbit.app.I18n.t("Установить клиент"), javax.swing.JOptionPane.OK_CANCEL_OPTION);
                 if (ok != javax.swing.JOptionPane.OK_OPTION) {
                     return;
                 }
@@ -421,27 +421,27 @@ final class AccountView extends JPanel {
                     String[] last = {""};
                     java.nio.file.Path done = orbit.app.ClientSetup.install(msg -> {
                         last[0] = msg;
-                        javax.swing.SwingUtilities.invokeLater(() -> client.setText("Клиент: " + msg));
+                        javax.swing.SwingUtilities.invokeLater(() -> client.setText(orbit.app.I18n.t("Клиент: ") + msg));
                     });
-                    told.accept("Установить клиент", done != null ? "Клиент установлен: " + done : last[0]);
+                    told.accept(orbit.app.I18n.t("Установить клиент"), done != null ? orbit.app.I18n.t("Клиент установлен: ") + done : last[0]);
                 });
             });
-            javax.swing.JMenuItem choose = new javax.swing.JMenuItem("Указать клиент…");
-            choose.setToolTipText("Клиент уже стоит в другом месте: выбрать его программу (DarkOrbit Client.app, .exe или"
+            javax.swing.JMenuItem choose = new javax.swing.JMenuItem(orbit.app.I18n.t("Указать клиент…"));
+            choose.setToolTipText(orbit.app.I18n.t("Клиент уже стоит в другом месте: выбрать его программу (DarkOrbit Client.app, .exe или")
                     + " .AppImage)");
             choose.addActionListener(e -> {
                 javax.swing.JFileChooser fc = new javax.swing.JFileChooser();
                 fc.setFileSelectionMode(javax.swing.JFileChooser.FILES_AND_DIRECTORIES);
-                fc.setDialogTitle("Программа клиента DarkOrbit Client");
+                fc.setDialogTitle(orbit.app.I18n.t("Программа клиента DarkOrbit Client"));
                 if (fc.showOpenDialog(client) != javax.swing.JFileChooser.APPROVE_OPTION) {
                     return;
                 }
                 try {
                     java.nio.file.Path program = orbit.app.ClientSetup.choose(fc.getSelectedFile().toPath());
-                    told.accept("Указать клиент", program != null ? "Клиент: " + program
-                            : "Там нет программы клиента — выберите DarkOrbit Client.app, .exe или .AppImage");
+                    told.accept(orbit.app.I18n.t("Указать клиент"), program != null ? orbit.app.I18n.t("Клиент: ") + program
+                            : orbit.app.I18n.t("Там нет программы клиента — выберите DarkOrbit Client.app, .exe или .AppImage"));
                 } catch (java.io.IOException ex) {
-                    told.accept("Указать клиент", "Не записал выбор: " + ex.getMessage());
+                    told.accept(orbit.app.I18n.t("Указать клиент"), orbit.app.I18n.t("Не записал выбор: ") + ex.getMessage());
                 }
             });
             client.addActionListener(e -> {
@@ -464,25 +464,25 @@ final class AccountView extends JPanel {
             menus.add(client);
         }
 
-        JButton more = new JButton("Ещё ▾");
+        JButton more = new JButton(orbit.app.I18n.t("Ещё ▾"));
         javax.swing.JPopupMenu moreMenu = new javax.swing.JPopupMenu();
-        moreMenu.add(item("Блоки…", "Где показывать блоки", () -> BlockMenu.all().show(more, 0, more.getHeight())));
-        moreMenu.add(item("Конфиги…", "Все конфиги", () -> orbit.app.gui.config.ConfigWindow.open(
+        moreMenu.add(item(orbit.app.I18n.t("Блоки…"), orbit.app.I18n.t("Где показывать блоки"), () -> BlockMenu.all().show(more, 0, more.getHeight())));
+        moreMenu.add(item(orbit.app.I18n.t("Конфиги…"), orbit.app.I18n.t("Все конфиги"), () -> orbit.app.gui.config.ConfigWindow.open(
                 orbit.config.ConfigStore.openDefault(), orbit.config.AccountSettings.DEFAULT_FILE, null)));
         String groupAccount = tab.feed().account();
         if (groupAccount != null) {
-            moreMenu.add(item("Группа…", "Группа аккаунта (английское имя, например Starters) и отдельная вкладка — вкладки"
-                    + " окна строятся по группам", () -> chooseGroup(more, groupAccount)));
+            moreMenu.add(item(orbit.app.I18n.t("Группа…"), orbit.app.I18n.t("Группа аккаунта (английское имя, например Starters) и отдельная вкладка — вкладки")
+                    + orbit.app.I18n.t(" окна строятся по группам"), () -> chooseGroup(more, groupAccount)));
         }
         if (groupAccount != null) {
-            moreMenu.add(item("Имя в игре…", "Сменить имя пилота в игре (на сайте, в досье пилота; бесплатно, логин для входа"
-                    + " не меняется)", () -> renamePilot(more)));
+            moreMenu.add(item(orbit.app.I18n.t("Имя в игре…"), orbit.app.I18n.t("Сменить имя пилота в игре (на сайте, в досье пилота; бесплатно, логин для входа")
+                    + orbit.app.I18n.t(" не меняется)"), () -> renamePilot(more)));
         }
         moreMenu.addSeparator();
-        moreMenu.add(item("Сбросить статистику…", "Обнулить «за сессию»: добычу, кубы, NPC, смерти и время — с этого"
-                + " момента. Бот работает дальше; сводка за час и итог за сегодня не меняются", () -> {
-                    if (javax.swing.JOptionPane.showConfirmDialog(more, "Обнулить статистику сессии аккаунта «"
-                            + tab.feed().account() + "»?", "Сбросить статистику", javax.swing.JOptionPane.OK_CANCEL_OPTION)
+        moreMenu.add(item(orbit.app.I18n.t("Сбросить статистику…"), orbit.app.I18n.t("Обнулить «за сессию»: добычу, кубы, NPC, смерти и время — с этого")
+                + orbit.app.I18n.t(" момента. Бот работает дальше; сводка за час и итог за сегодня не меняются"), () -> {
+                    if (javax.swing.JOptionPane.showConfirmDialog(more, orbit.app.I18n.t("Обнулить статистику сессии аккаунта «")
+                            + tab.feed().account() + "»?", orbit.app.I18n.t("Сбросить статистику"), javax.swing.JOptionPane.OK_CANCEL_OPTION)
                             == javax.swing.JOptionPane.OK_OPTION) {
                         tab.feed().resetStatistics();
                         try (var mdc = org.slf4j.MDC.putCloseable("account", tab.feed().account())) {
@@ -495,11 +495,11 @@ final class AccountView extends JPanel {
 
         // quick switches of the running config (simple ways to turn things on and off):
         // they write the config file, the running bot reads it within a second
-        javax.swing.JCheckBox enrichOn = new javax.swing.JCheckBox("Обогащение");
-        enrichOn.setToolTipText("Обогащать из трюма по настройкам конфига (вкладка «Обогащение»)");
-        javax.swing.JCheckBox skylabOn = new javax.swing.JCheckBox("Скайлаб");
-        skylabOn.setToolTipText("Привозить руду со Скайлаба, когда обогащению её не хватает (как выбрано в конфиге:"
-                + " в трюм текущего корабля или с пересадкой)");
+        javax.swing.JCheckBox enrichOn = new javax.swing.JCheckBox(orbit.app.I18n.t("Обогащение"));
+        enrichOn.setToolTipText(orbit.app.I18n.t("Обогащать из трюма по настройкам конфига (вкладка «Обогащение»)"));
+        javax.swing.JCheckBox skylabOn = new javax.swing.JCheckBox(orbit.app.I18n.t("Скайлаб"));
+        skylabOn.setToolTipText(orbit.app.I18n.t("Привозить руду со Скайлаба, когда обогащению её не хватает (как выбрано в конфиге:")
+                + orbit.app.I18n.t(" в трюм текущего корабля или с пересадкой)"));
         java.util.function.Supplier<String> cfgName = tab.config() != null ? tab.config() : () -> null;
         boolean[] quickFilling = {false};
         Runnable showQuick = () -> {
@@ -531,14 +531,14 @@ final class AccountView extends JPanel {
         quick.add(enrichOn);
         quick.add(skylabOn);
 
-        JButton pause = new JButton("Пауза");
+        JButton pause = new JButton(orbit.app.I18n.t("Пауза"));
         Runnable showPause = () -> {
             orbit.bot.run.BotRunner r = tab.feed().runner();
             boolean on = r != null && r.paused();
             pause.setEnabled(r != null && r.takesOrders());
-            pause.setText(on ? "Продолжить" : "Пауза");
-            pause.setToolTipText(r == null || !r.takesOrders() ? "Бот не в игре"
-                    : on ? "Бот снова работает по конфигу" : "Бот ждёт, корабль летает только по кликам на карте");
+            pause.setText(on ? orbit.app.I18n.t("Продолжить") : orbit.app.I18n.t("Пауза"));
+            pause.setToolTipText(r == null || !r.takesOrders() ? orbit.app.I18n.t("Бот не в игре")
+                    : on ? orbit.app.I18n.t("Бот снова работает по конфигу") : orbit.app.I18n.t("Бот ждёт, корабль летает только по кликам на карте"));
         };
         pause.addActionListener(e -> {
             orbit.bot.run.BotRunner r = tab.feed().runner();
@@ -563,32 +563,32 @@ final class AccountView extends JPanel {
                 } else if (a.phase() == ManagedAccount.Phase.STOPPING) {
                     a.stopNow(); // the portal exit takes too long: close at once
                 } else {
-                    StopDialog.stop(this, "Остановить «" + a.name() + "»", List.of(a), "");
+                    StopDialog.stop(this, orbit.app.I18n.t("Остановить «") + a.name() + "»", List.of(a), "");
                 }
             });
             Runnable show = () -> {
                 ManagedAccount.Phase p = a.phase();
                 toggle.setText(switch (p) {
-                    case STOPPED -> "Запустить";
-                    case RUNNING -> "Остановить";
-                    case STOPPING -> "Закрыть сразу";
+                    case STOPPED -> orbit.app.I18n.t("Запустить");
+                    case RUNNING -> orbit.app.I18n.t("Остановить");
+                    case STOPPING -> orbit.app.I18n.t("Закрыть сразу");
                 });
                 toggle.setToolTipText(switch (p) {
-                    case STOPPED -> "Войти и работать по конфигу";
-                    case RUNNING -> a.inGame() ? "Выйти у портала или базы, или закрыть сразу"
-                            : "Не в игре — остановится сразу";
-                    case STOPPING -> "Не ждать выхода у портала или базы";
+                    case STOPPED -> orbit.app.I18n.t("Войти и работать по конфигу");
+                    case RUNNING -> a.inGame() ? orbit.app.I18n.t("Выйти у портала или базы, или закрыть сразу")
+                            : orbit.app.I18n.t("Не в игре — остановится сразу");
+                    case STOPPING -> orbit.app.I18n.t("Не ждать выхода у портала или базы");
                 });
             };
             show.run();
             timer(500, e -> show.run());
             actions.add(toggle);
         } else if (tab.stop() != null) {
-            JButton stop = new JButton("Остановить");
-            stop.setToolTipText("Выйти у портала или базы");
+            JButton stop = new JButton(orbit.app.I18n.t("Остановить"));
+            stop.setToolTipText(orbit.app.I18n.t("Выйти у портала или базы"));
             stop.addActionListener(e -> {
                 stop.setEnabled(false);
-                stop.setText("Остановка…");
+                stop.setText(orbit.app.I18n.t("Остановка…"));
                 Thread.ofPlatform().name("stop-" + tab.feed().account()).start(tab.stop());
             });
             actions.add(stop);
@@ -599,7 +599,7 @@ final class AccountView extends JPanel {
             status.setText(st.label);
             status.setForeground(st.color);
             clock.setText(tab.feed().sessionStartNanos() == 0 ? ""
-                    : "сессия " + Hud.clock(java.time.Duration.ofNanos(tab.feed().sessionNanos())));
+                    : orbit.app.I18n.t("сессия ") + Hud.clock(java.time.Duration.ofNanos(tab.feed().sessionNanos())));
             String via = tab.feed().proxyInfo();
             proxy.setText(via);
             // no proxy: the computer's own IP — in a warning colour, it is the same for every such account
@@ -630,13 +630,13 @@ final class AccountView extends JPanel {
         box.addItem("");
         groups.groups().forEach(box::addItem);
         box.setSelectedItem(groups.group(account) == null ? "" : groups.group(account));
-        javax.swing.JCheckBox pin = new javax.swing.JCheckBox("Отдельная вкладка (кроме вкладки группы)",
+        javax.swing.JCheckBox pin = new javax.swing.JCheckBox(orbit.app.I18n.t("Отдельная вкладка (кроме вкладки группы)"),
                 groups.pinned.contains(account));
         JPanel p = new JPanel(new java.awt.GridLayout(0, 1, 4, 4));
-        p.add(new JLabel("Группа «" + account + "» (новое имя — новая группа, пусто — без группы):"));
+        p.add(new JLabel(orbit.app.I18n.t("Группа «") + account + orbit.app.I18n.t("» (новое имя — новая группа, пусто — без группы):")));
         p.add(box);
         p.add(pin);
-        if (javax.swing.JOptionPane.showConfirmDialog(parent, p, "Группа", javax.swing.JOptionPane.OK_CANCEL_OPTION,
+        if (javax.swing.JOptionPane.showConfirmDialog(parent, p, orbit.app.I18n.t("Группа"), javax.swing.JOptionPane.OK_CANCEL_OPTION,
                 javax.swing.JOptionPane.PLAIN_MESSAGE) != javax.swing.JOptionPane.OK_OPTION) {
             return;
         }
@@ -653,29 +653,29 @@ final class AccountView extends JPanel {
     private void renamePilot(Component parent) {
         String account = tab.feed().account();
         if (tab.feed().renamer() == null) {
-            javax.swing.JOptionPane.showMessageDialog(parent, "«" + account + "» не в игре — имя меняется, пока аккаунт"
-                    + " запущен и вошёл на сайт.", "Имя в игре", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+            javax.swing.JOptionPane.showMessageDialog(parent, "«" + account + orbit.app.I18n.t("» не в игре — имя меняется, пока аккаунт")
+                    + orbit.app.I18n.t(" запущен и вошёл на сайт."), orbit.app.I18n.t("Имя в игре"), javax.swing.JOptionPane.INFORMATION_MESSAGE);
             return;
         }
         String now = tab.feed().snapshot().hero().name();
         javax.swing.JTextField field = new javax.swing.JTextField(now == null ? "" : now, 20);
         String name;
         while (true) {
-            Object[] content = {"Новое имя пилота в игре для «" + account + "» (до " + orbit.auth.PilotName.MAX_LENGTH
-                    + " знаков).", "Логин для входа не меняется; сайт разрешает смену не чаще раза в ~48 ч.", field};
-            if (javax.swing.JOptionPane.showConfirmDialog(parent, content, "Имя в игре",
+            Object[] content = {orbit.app.I18n.t("Новое имя пилота в игре для «") + account + orbit.app.I18n.t("» (до ") + orbit.auth.PilotName.MAX_LENGTH
+                    + orbit.app.I18n.t(" знаков)."), orbit.app.I18n.t("Логин для входа не меняется; сайт разрешает смену не чаще раза в ~48 ч."), field};
+            if (javax.swing.JOptionPane.showConfirmDialog(parent, content, orbit.app.I18n.t("Имя в игре"),
                     javax.swing.JOptionPane.OK_CANCEL_OPTION) != javax.swing.JOptionPane.OK_OPTION) {
                 return;
             }
             name = field.getText();
             String why = orbit.auth.PilotName.invalid(name);
             if (why == null && name.equals(now)) {
-                why = "это и есть нынешнее имя";
+                why = orbit.app.I18n.t("это и есть нынешнее имя");
             }
             if (why == null) {
                 break;
             }
-            javax.swing.JOptionPane.showMessageDialog(parent, "Имя не подходит: " + why + ".", "Имя в игре",
+            javax.swing.JOptionPane.showMessageDialog(parent, orbit.app.I18n.t("Имя не подходит: ") + why + ".", orbit.app.I18n.t("Имя в игре"),
                     javax.swing.JOptionPane.WARNING_MESSAGE);
         }
         String wanted = name;
@@ -692,24 +692,24 @@ final class AccountView extends JPanel {
                 orbit.auth.PilotName.Result r = renamer.change(wanted);
                 if (r.ok()) {
                     log.info("Имя в игре сменено на «{}»{}", wanted, r.message().isEmpty() ? "" : ": " + r.message());
-                    text = "Имя сменено на «" + wanted + "»." + (r.message().isEmpty() ? "" : "\n" + r.message());
+                    text = orbit.app.I18n.t("Имя сменено на «") + wanted + "»." + (r.message().isEmpty() ? "" : "\n" + r.message());
                     type = javax.swing.JOptionPane.INFORMATION_MESSAGE;
                 } else {
                     log.warn("Имя в игре не сменилось: {}", r.message().isEmpty() ? "сайт отказал без объяснения" : r.message());
-                    text = "Сайт не сменил имя" + (r.message().isEmpty() ? "." : ": " + r.message());
+                    text = orbit.app.I18n.t("Сайт не сменил имя") + (r.message().isEmpty() ? "." : ": " + r.message());
                     type = javax.swing.JOptionPane.WARNING_MESSAGE;
                 }
             } catch (java.io.IOException | RuntimeException e) {
                 try (var mdc = org.slf4j.MDC.putCloseable("account", account)) {
                     log.warn("Имя в игре: не вышло — {}", e.getMessage());
                 }
-                text = "Не вышло: " + e.getMessage();
+                text = orbit.app.I18n.t("Не вышло: ") + e.getMessage();
                 type = javax.swing.JOptionPane.WARNING_MESSAGE;
             }
             String shown = text;
             int kind = type;
             javax.swing.SwingUtilities.invokeLater(() -> javax.swing.JOptionPane.showMessageDialog(parent, shown,
-                    "Имя в игре — " + account, kind));
+                    orbit.app.I18n.t("Имя в игре — ") + account, kind));
         });
     }
 

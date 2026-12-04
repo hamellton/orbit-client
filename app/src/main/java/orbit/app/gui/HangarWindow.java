@@ -51,22 +51,22 @@ final class HangarWindow {
             shown.toFront();
             return;
         }
-        JFrame f = new JFrame("Ангар — " + feed.title());
-        Rows ammo = new Rows("Патроны", "Количество");
-        Rows rockets = new Rows("Ракеты и мины", "Количество");
-        Rows resources = new Rows("Ресурс", "Количество");
-        Rows ships = new Rows("Корабль", "Дизайн");
-        Rows formations = new Rows("Формация", "Состояние");
+        JFrame f = new JFrame(orbit.app.I18n.t("Ангар — ") + feed.title());
+        Rows ammo = new Rows(orbit.app.I18n.t("Патроны"), orbit.app.I18n.t("Количество"));
+        Rows rockets = new Rows(orbit.app.I18n.t("Ракеты и мины"), orbit.app.I18n.t("Количество"));
+        Rows resources = new Rows(orbit.app.I18n.t("Ресурс"), orbit.app.I18n.t("Количество"));
+        Rows ships = new Rows(orbit.app.I18n.t("Корабль"), orbit.app.I18n.t("Дизайн"));
+        Rows formations = new Rows(orbit.app.I18n.t("Формация"), orbit.app.I18n.t("Состояние"));
         JTabbedPane tabs = new JTabbedPane();
-        tabs.addTab("Патроны", table(ammo));
-        tabs.addTab("Ракеты и мины", table(rockets));
-        tabs.addTab("Ресурсы и ключи", table(resources));
-        tabs.addTab("Корабли", table(ships));
-        tabs.addTab("Формации", table(formations));
+        tabs.addTab(orbit.app.I18n.t("Патроны"), table(ammo));
+        tabs.addTab(orbit.app.I18n.t("Ракеты и мины"), table(rockets));
+        tabs.addTab(orbit.app.I18n.t("Ресурсы и ключи"), table(resources));
+        tabs.addTab(orbit.app.I18n.t("Корабли"), table(ships));
+        tabs.addTab(orbit.app.I18n.t("Формации"), table(formations));
 
         JTextField search = new JTextField(18);
-        search.putClientProperty("JTextField.placeholderText", "поиск");
-        javax.swing.JCheckBox zeros = new javax.swing.JCheckBox("Показывать нулевые");
+        search.putClientProperty("JTextField.placeholderText", orbit.app.I18n.t("поиск"));
+        javax.swing.JCheckBox zeros = new javax.swing.JCheckBox(orbit.app.I18n.t("Показывать нулевые"));
         JLabel note = new JLabel();
         note.setForeground(javax.swing.UIManager.getColor("Label.disabledForeground"));
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
@@ -82,7 +82,7 @@ final class HangarWindow {
             resources.set(filter(resources(w), q));
             ships.set(filter(ships(feed.account()), q));
             formations.set(filter(formations(w, zeros.isSelected()), q));
-            note.setText(w.hero().id() == 0 ? "не в игре — числа с последнего входа появятся после входа" : "по данным игры, сейчас");
+            note.setText(w.hero().id() == 0 ? orbit.app.I18n.t("не в игре — числа с последнего входа появятся после входа") : orbit.app.I18n.t("по данным игры, сейчас"));
         };
         search.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             @Override
@@ -142,8 +142,8 @@ final class HangarWindow {
         Map<String, String> out = new TreeMap<>();
         w.items().forEach((id, item) -> {
             if (id.startsWith("drone_formation_") && (all || item.available())) {
-                out.put(orbit.config.ItemCatalog.label(id), item.selected() ? "на корабле"
-                        : item.available() ? "куплена" : item.buyable() ? "не куплена, можно купить" : "не куплена");
+                out.put(orbit.config.ItemCatalog.label(id), item.selected() ? orbit.app.I18n.t("на корабле")
+                        : item.available() ? orbit.app.I18n.t("куплена") : item.buyable() ? orbit.app.I18n.t("не куплена, можно купить") : orbit.app.I18n.t("не куплена"));
             }
         });
         return out;

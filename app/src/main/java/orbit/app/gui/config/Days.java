@@ -9,25 +9,25 @@ import java.util.stream.Collectors;
 /** Days of a timetable window as text in Russian short day names: all, a range, a list. */
 final class Days {
 
-    static final List<String> SHORT = List.of("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс");
+    static final List<String> SHORT = List.of(orbit.app.I18n.t("Пн"), orbit.app.I18n.t("Вт"), orbit.app.I18n.t("Ср"), orbit.app.I18n.t("Чт"), orbit.app.I18n.t("Пт"), orbit.app.I18n.t("Сб"), orbit.app.I18n.t("Вс"));
 
     private Days() {
     }
 
     static String text(Set<DayOfWeek> days) {
         if (days.isEmpty() || days.size() == 7) {
-            return "все";
+            return orbit.app.I18n.t("все");
         }
         EnumSet<DayOfWeek> d = EnumSet.copyOf(days);
         if (d.equals(EnumSet.range(DayOfWeek.MONDAY, DayOfWeek.FRIDAY))) {
-            return "Пн-Пт";
+            return orbit.app.I18n.t("Пн-Пт");
         }
         return d.stream().map(x -> SHORT.get(x.ordinal())).collect(Collectors.joining(", "));
     }
 
     static Set<DayOfWeek> parse(String text) {
         String t = text.strip();
-        if (t.isEmpty() || t.equalsIgnoreCase("все")) {
+        if (t.isEmpty() || t.equalsIgnoreCase(orbit.app.I18n.t("все"))) {
             return Set.of();
         }
         EnumSet<DayOfWeek> out = EnumSet.noneOf(DayOfWeek.class);
@@ -54,6 +54,6 @@ final class Days {
                 return i;
             }
         }
-        throw new IllegalArgumentException("день «" + s + "»: нужно Пн…Вс, «Пн-Пт» или «все»");
+        throw new IllegalArgumentException(orbit.app.I18n.t("день «") + s + orbit.app.I18n.t("»: нужно Пн…Вс, «Пн-Пт» или «все»"));
     }
 }

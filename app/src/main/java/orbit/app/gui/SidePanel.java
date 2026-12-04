@@ -257,10 +257,10 @@ final class SidePanel extends JPanel implements Scrollable {
         g.setColor(Hud.DIM);
         g.setFont(getFont().deriveFont(12f));
         java.awt.FontMetrics fm = g.getFontMetrics();
-        String a = "Боя нет";
-        String b = "цель, атакующие, итоги — здесь";
+        String a = orbit.app.I18n.t("Боя нет");
+        String b = orbit.app.I18n.t("цель, атакующие, итоги — здесь");
         g.drawString(a, x + 12, 8 + fm.getAscent());
-        g.drawString(fm.stringWidth(b) <= w - 24 ? b : "бой — здесь", x + 12, 8 + fm.getAscent() + fm.getHeight() + 2);
+        g.drawString(fm.stringWidth(b) <= w - 24 ? b : orbit.app.I18n.t("бой — здесь"), x + 12, 8 + fm.getAscent() + fm.getHeight() + 2);
     }
 
     /** The card under the mouse ({@code null} none): its frame lit and its «⋯» button shown. */

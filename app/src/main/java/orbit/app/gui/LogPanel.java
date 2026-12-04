@@ -81,10 +81,10 @@ public final class LogPanel extends JPanel {
     private static final Color[] ACCOUNT_COLORS = {new Color(0x38bdf8), new Color(0xf472b6), new Color(0xa3e635),
             new Color(0xfbbf24), new Color(0xc084fc), new Color(0x2dd4bf), new Color(0xfb923c), new Color(0x60a5fa)};
     /** The ready periods; any other can be typed in (hours, minutes in Russian units; a bare number = minutes). */
-    static final String[] PERIODS = {"За всё время", "5 мин", "10 мин", "15 мин", "20 мин", "30 мин", "1 ч", "2 ч",
-            "3 ч", "6 ч", "12 ч", "24 ч"};
+    static final String[] PERIODS = {orbit.app.I18n.t("За всё время"), orbit.app.I18n.t("5 мин"), orbit.app.I18n.t("10 мин"), orbit.app.I18n.t("15 мин"), orbit.app.I18n.t("20 мин"), orbit.app.I18n.t("30 мин"), orbit.app.I18n.t("1 ч"), orbit.app.I18n.t("2 ч"),
+            orbit.app.I18n.t("3 ч"), orbit.app.I18n.t("6 ч"), orbit.app.I18n.t("12 ч"), orbit.app.I18n.t("24 ч")};
     private static final java.util.regex.Pattern PERIOD_PART =
-            java.util.regex.Pattern.compile("(\\d+(?:[.,]\\d+)?)\\s*(сут|дн|д|час|ч|мин|м|сек|с|d|h|m|s)?[а-яa-z]*");
+            java.util.regex.Pattern.compile("(\\d+(?:[.,]\\d+)?)\\s*(сут|дн|доб|д|год|час|ч|хв|мин|м|сек|с|d|h|m|s)?[а-яіїєґa-z]*");
     private static final Preferences PREFS = Preferences.userRoot().node("orbit/log");
 
     private final LogStore store;
@@ -108,7 +108,7 @@ public final class LogPanel extends JPanel {
     private final JTextArea detail = new JTextArea();
     private final JScrollPane detailScroll;
     private final JPanel detailBox;
-    private final JToggleButton follow = new JToggleButton("↓ Следить", true);
+    private final JToggleButton follow = new JToggleButton(orbit.app.I18n.t("↓ Следить"), true);
     /**
      * Over the list's bottom while it is scrolled up and new lines came: a "new: 12" button with an arrow — a click
      * goes to them and follows again.
@@ -186,11 +186,11 @@ public final class LogPanel extends JPanel {
         detailScroll = new JScrollPane(detail);
         detailScroll.setBorder(BorderFactory.createEmptyBorder());
         // the row's details with a plain way out: ✕, or Esc
-        JButton close = new JButton("✕  Закрыть");
+        JButton close = new JButton(orbit.app.I18n.t("✕  Закрыть"));
         close.putClientProperty("JButton.buttonType", "roundRect");
         close.setFont(font(11.5f));
         close.setFocusable(false);
-        close.setToolTipText("Закрыть подробности (Esc)");
+        close.setToolTipText(orbit.app.I18n.t("Закрыть подробности (Esc)"));
         close.addActionListener(e -> list.clearSelection());
         JPanel closeBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 6));
         closeBox.setBackground(Theme.SURFACE);
@@ -224,7 +224,7 @@ public final class LogPanel extends JPanel {
         fresh.putClientProperty("JButton.buttonType", "roundRect");
         fresh.setBackground(new java.awt.Color(0x24496b));
         fresh.setForeground(Theme.TEXT);
-        fresh.setToolTipText("К последним строкам — и следить дальше");
+        fresh.setToolTipText(orbit.app.I18n.t("К последним строкам — и следить дальше"));
         fresh.addActionListener(e -> {
             follow.setSelected(true);
             toEnd();
@@ -295,17 +295,17 @@ public final class LogPanel extends JPanel {
         ButtonGroup modes = new ButtonGroup();
         for (Mode m : Mode.values()) {
             JToggleButton b = new JToggleButton(switch (m) {
-                case JOURNAL -> "Журнал";
-                case ALL -> "Всё";
-                case PROBLEMS -> "Проблемы";
+                case JOURNAL -> orbit.app.I18n.t("Журнал");
+                case ALL -> orbit.app.I18n.t("Всё");
+                case PROBLEMS -> orbit.app.I18n.t("Проблемы");
             }, m == mode);
             // the chosen one filled, the others plain: no doubt which is on
             b.putClientProperty("FlatLaf.style", "arc: 6; selectedBackground: #0e5a7c; selectedForeground: #ffffff;"
                     + " background: #18202b; foreground: #8b96a8; font: bold");
             b.setToolTipText(switch (m) {
-                case JOURNAL -> "Главное: старт и стоп, смерти, квесты, продажи, переходы, сводка за час, проблемы";
-                case ALL -> "Все строки; одинаковые подряд свёрнуты в одну (×N)";
-                case PROBLEMS -> "Только предупреждения и ошибки";
+                case JOURNAL -> orbit.app.I18n.t("Главное: старт и стоп, смерти, квесты, продажи, переходы, сводка за час, проблемы");
+                case ALL -> orbit.app.I18n.t("Все строки; одинаковые подряд свёрнуты в одну (×N)");
+                case PROBLEMS -> orbit.app.I18n.t("Только предупреждения и ошибки");
             });
             b.setFocusable(false);
             b.addActionListener(e -> {
@@ -320,8 +320,8 @@ public final class LogPanel extends JPanel {
         bar.add(separator());
 
         if (fixedAccount == null) {
-            accounts.addItem("Все аккаунты");
-            accounts.setToolTipText("Чьи строки показывать");
+            accounts.addItem(orbit.app.I18n.t("Все аккаунты"));
+            accounts.setToolTipText(orbit.app.I18n.t("Чьи строки показывать"));
             accounts.addActionListener(e -> {
                 int i = accounts.getSelectedIndex();
                 String a = i <= 0 || i > knownAccounts.size() ? null : knownAccounts.get(i - 1);
@@ -335,8 +335,8 @@ public final class LogPanel extends JPanel {
         }
         JComboBox<String> period = new JComboBox<>(PERIODS);
         period.setEditable(true);
-        period.setPrototypeDisplayValue("За всё время  ");
-        period.setToolTipText("За какое время показывать: выберите или впишите своё — «2ч 10м», «45м», «1.5ч», «90» (минуты)");
+        period.setPrototypeDisplayValue(orbit.app.I18n.t("За всё время  "));
+        period.setToolTipText(orbit.app.I18n.t("За какое время показывать: выберите или впишите своё — «2ч 10м», «45м», «1.5ч», «90» (минуты)"));
         period.addActionListener(e -> {
             Long ms = parsePeriod(String.valueOf(period.getSelectedItem()));
             period.putClientProperty("JComponent.outline", ms == null ? "error" : null);
@@ -348,9 +348,9 @@ public final class LogPanel extends JPanel {
         bar.add(period);
 
         JTextField search = new JTextField(16);
-        search.putClientProperty("JTextField.placeholderText", "Поиск (⌘F)");
+        search.putClientProperty("JTextField.placeholderText", orbit.app.I18n.t("Поиск (⌘F)"));
         search.putClientProperty("JTextField.showClearButton", true);
-        search.setToolTipText("Слова из строки, название раздела или аккаунт");
+        search.setToolTipText(orbit.app.I18n.t("Слова из строки, название раздела или аккаунт"));
         Timer typing = new Timer(200, e -> {
             query = search.getText().strip().toLowerCase(Locale.ROOT);
             rebuild();
@@ -377,13 +377,13 @@ public final class LogPanel extends JPanel {
         getActionMap().put("orbit.find", action(search::requestFocusInWindow));
         bar.add(search);
 
-        JButton prev = small("↑ Пред.", "Предыдущая проблема (⌥↑)");
+        JButton prev = small(orbit.app.I18n.t("↑ Пред."), orbit.app.I18n.t("Предыдущая проблема (⌥↑)"));
         prev.addActionListener(e -> jumpToProblem(-1));
-        JButton next = small("След. ↓", "Следующая проблема (⌥↓)");
+        JButton next = small(orbit.app.I18n.t("След. ↓"), orbit.app.I18n.t("Следующая проблема (⌥↓)"));
         next.addActionListener(e -> jumpToProblem(1));
         problemCount.setForeground(Theme.DIM);
         problemCount.setFont(font(11f));
-        problemCount.setToolTipText("Предупреждения и ошибки в показанных строках");
+        problemCount.setToolTipText(orbit.app.I18n.t("Предупреждения и ошибки в показанных строках"));
         getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(KeyStroke.getKeyStroke(KeyEvent.VK_UP,
                 java.awt.event.InputEvent.ALT_DOWN_MASK), "orbit.prevProblem");
         getActionMap().put("orbit.prevProblem", action(() -> jumpToProblem(-1)));
@@ -397,7 +397,7 @@ public final class LogPanel extends JPanel {
         bar.add(next);
 
         follow.setFocusable(false);
-        follow.setToolTipText("Показывать новые строки сразу (выключается, если прокрутить вверх; ⌘↓ — к последним)");
+        follow.setToolTipText(orbit.app.I18n.t("Показывать новые строки сразу (выключается, если прокрутить вверх; ⌘↓ — к последним)"));
         follow.addActionListener(e -> {
             if (follow.isSelected()) {
                 toEnd();
@@ -411,7 +411,7 @@ public final class LogPanel extends JPanel {
         });
         bar.add(follow);
 
-        JButton more = small("⋯", "Ещё");
+        JButton more = small("⋯", orbit.app.I18n.t("Ещё"));
         more.addActionListener(e -> moreMenu().show(more, 0, more.getHeight()));
         bar.add(more);
 
@@ -419,7 +419,7 @@ public final class LogPanel extends JPanel {
         sections = new JButton();
         sections.putClientProperty("FlatLaf.style", "arc: 6");
         sections.setFocusable(false);
-        sections.setToolTipText("Какие разделы показывать");
+        sections.setToolTipText(orbit.app.I18n.t("Какие разделы показывать"));
         sections.addActionListener(e -> sectionsMenu().show(sections, 0, sections.getHeight()));
         bar.add(sections, 1 + Mode.values().length); // after the modes and their separator
         bar.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER),
@@ -440,8 +440,8 @@ public final class LogPanel extends JPanel {
         Map<LogCategory, javax.swing.JCheckBox> boxes = new EnumMap<>(LogCategory.class);
         JPanel head = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         head.setOpaque(false);
-        JButton all = link("Показать все");
-        JButton none = link("Скрыть все");
+        JButton all = link(orbit.app.I18n.t("Показать все"));
+        JButton none = link(orbit.app.I18n.t("Скрыть все"));
         all.addActionListener(e -> {
             hidden.clear();
             boxes.forEach((c, b) -> b.setSelected(true));
@@ -493,8 +493,8 @@ public final class LogPanel extends JPanel {
             count.setForeground(Theme.DIM);
             count.setFont(font(11.5f));
             right.add(count);
-            JButton only = link("только");
-            only.setToolTipText("Показать только «" + c.label() + "»");
+            JButton only = link(orbit.app.I18n.t("только"));
+            only.setToolTipText(orbit.app.I18n.t("Показать только «") + c.label() + "»");
             only.addActionListener(e -> {
                 only(c);
                 boxes.forEach((k, b) -> b.setSelected(k == c));
@@ -559,29 +559,29 @@ public final class LogPanel extends JPanel {
         }
         int n = hidden.size();
         int total = LogCategory.values().length;
-        sections.setText(n == 0 ? "Разделы: все ▾" : "Разделы: " + (total - n) + " из " + total + " ▾");
+        sections.setText(n == 0 ? orbit.app.I18n.t("Разделы: все ▾") : orbit.app.I18n.t("Разделы: ") + (total - n) + orbit.app.I18n.t(" из ") + total + " ▾");
         sections.setForeground(n == 0 ? Theme.TEXT : new Color(0xfbbf24));
     }
 
     private JPopupMenu moreMenu() {
         JPopupMenu m = new JPopupMenu();
-        JMenuItem copy = new JMenuItem("Копировать показанное");
+        JMenuItem copy = new JMenuItem(orbit.app.I18n.t("Копировать показанное"));
         copy.addActionListener(e -> copy(model.rows));
         m.add(copy);
-        JMenuItem folder = new JMenuItem("Открыть папку с логами");
+        JMenuItem folder = new JMenuItem(orbit.app.I18n.t("Открыть папку с логами"));
         folder.addActionListener(e -> open(java.nio.file.Path.of("logs")));
         m.add(folder);
         String a = fixedAccount != null ? fixedAccount : account;
         if (a != null) {
-            JMenuItem journal = new JMenuItem("Открыть журнал «" + a + "» (файл)");
+            JMenuItem journal = new JMenuItem(orbit.app.I18n.t("Открыть журнал «") + a + orbit.app.I18n.t("» (файл)"));
             journal.addActionListener(e -> open(java.nio.file.Path.of("logs", "journal-" + a + ".log")));
             m.add(journal);
-            JMenuItem full = new JMenuItem("Открыть полный лог «" + a + "» (файл)");
+            JMenuItem full = new JMenuItem(orbit.app.I18n.t("Открыть полный лог «") + a + orbit.app.I18n.t("» (файл)"));
             full.addActionListener(e -> open(java.nio.file.Path.of("logs", "orbit-" + a + ".log")));
             m.add(full);
         }
         m.addSeparator();
-        JCheckBoxMenuItem showLogger = new JCheckBoxMenuItem("Показывать, кто написал (класс)", PREFS.getBoolean("logger", false));
+        JCheckBoxMenuItem showLogger = new JCheckBoxMenuItem(orbit.app.I18n.t("Показывать, кто написал (класс)"), PREFS.getBoolean("logger", false));
         showLogger.addActionListener(e -> {
             PREFS.putBoolean("logger", showLogger.isSelected());
             list.repaint();
@@ -603,14 +603,14 @@ public final class LogPanel extends JPanel {
         }
         LogEntry row = model.rows.get(i);
         JPopupMenu m = new JPopupMenu();
-        JMenuItem copy = new JMenuItem("Копировать");
+        JMenuItem copy = new JMenuItem(orbit.app.I18n.t("Копировать"));
         copy.addActionListener(ev -> copySelected());
         m.add(copy);
         m.addSeparator();
-        JMenuItem only = new JMenuItem("Только «" + row.category().label() + "»");
+        JMenuItem only = new JMenuItem(orbit.app.I18n.t("Только «") + row.category().label() + "»");
         only.addActionListener(ev -> only(row.category()));
         m.add(only);
-        JMenuItem hide = new JMenuItem("Скрыть «" + row.category().label() + "»");
+        JMenuItem hide = new JMenuItem(orbit.app.I18n.t("Скрыть «") + row.category().label() + "»");
         hide.addActionListener(ev -> {
             hidden.add(row.category());
             syncChips();
@@ -618,7 +618,7 @@ public final class LogPanel extends JPanel {
         });
         m.add(hide);
         if (fixedAccount == null && row.account() != null) {
-            JMenuItem mine = new JMenuItem("Только аккаунт «" + row.account() + "»");
+            JMenuItem mine = new JMenuItem(orbit.app.I18n.t("Только аккаунт «") + row.account() + "»");
             mine.addActionListener(ev -> accounts.setSelectedIndex(knownAccounts.indexOf(row.account()) + 1));
             m.add(mine);
         }
@@ -745,7 +745,7 @@ public final class LogPanel extends JPanel {
         } else if (added) {
             unseen += newRows;
             if (unseen > 0) {
-                fresh.setText("↓ Новых: " + unseen);
+                fresh.setText(orbit.app.I18n.t("↓ Новых: ") + unseen);
                 fresh.setVisible(true);
                 fresh.getParent().doLayout();
             }
@@ -766,7 +766,7 @@ public final class LogPanel extends JPanel {
         knownAccounts.addAll(now);
         ActionListenerMute mute = new ActionListenerMute(accounts);
         accounts.removeAllItems();
-        accounts.addItem("Все аккаунты");
+        accounts.addItem(orbit.app.I18n.t("Все аккаунты"));
         knownAccounts.forEach(accounts::addItem);
         accounts.setSelectedIndex(keep == null ? 0 : knownAccounts.indexOf(keep) + 1);
         mute.restore();
@@ -805,29 +805,29 @@ public final class LogPanel extends JPanel {
             }
         }
         StringBuilder s = new StringBuilder();
-        s.append(String.format("%,d", model.rows.size()).replace(',', ' ')).append(" строк");
+        s.append(String.format("%,d", model.rows.size()).replace(',', ' ')).append(orbit.app.I18n.t(" строк"));
         if (lines > model.rows.size()) {
-            s.append(" (").append(String.format("%,d", lines).replace(',', ' ')).append(" с повторами)");
+            s.append(" (").append(String.format("%,d", lines).replace(',', ' ')).append(orbit.app.I18n.t(" с повторами)"));
         }
-        problemCount.setText(warn + err == 0 ? "проблем нет" : "проблем: " + (warn + err));
+        problemCount.setText(warn + err == 0 ? orbit.app.I18n.t("проблем нет") : orbit.app.I18n.t("проблем: ") + (warn + err));
         if (prevProblem != null) {
             prevProblem.setEnabled(warn + err > 0);
             nextProblem.setEnabled(warn + err > 0);
         }
         if (warn > 0) {
-            s.append("   ·   предупреждений ").append(warn);
+            s.append(orbit.app.I18n.t("   ·   предупреждений ")).append(warn);
         }
         if (err > 0) {
-            s.append("   ·   ошибок ").append(err);
+            s.append(orbit.app.I18n.t("   ·   ошибок ")).append(err);
         }
         if (periodMs > 0) {
-            s.append("   ·   за последние ").append(periodText(periodMs)).append(" (с ")
+            s.append(orbit.app.I18n.t("   ·   за последние ")).append(periodText(periodMs)).append(orbit.app.I18n.t(" (с "))
                     .append(time(System.currentTimeMillis() - periodMs, false)).append(")");
         }
         if (!hidden.isEmpty()) {
-            s.append("   ·   скрыто разделов: ").append(hidden.size());
+            s.append(orbit.app.I18n.t("   ·   скрыто разделов: ")).append(hidden.size());
         }
-        s.append("   ·   щелчок по строке — подробности ниже (✕ или Esc — закрыть), ⌘C — копировать");
+        s.append(orbit.app.I18n.t("   ·   щелчок по строке — подробности ниже (✕ или Esc — закрыть), ⌘C — копировать"));
         status.setText(s.toString());
     }
 
@@ -844,12 +844,12 @@ public final class LogPanel extends JPanel {
         List<String> facts = new ArrayList<>();
         facts.add(e.category().label());
         if (e.account() != null) {
-            facts.add("аккаунт «" + e.account() + "»");
+            facts.add(orbit.app.I18n.t("аккаунт «") + e.account() + "»");
         }
         if (e.count() > 1) {
-            facts.add("повторов " + e.count() + ", с " + time(e.first(), true) + " по " + time(e.last(), true));
+            facts.add(orbit.app.I18n.t("повторов ") + e.count() + orbit.app.I18n.t(", с ") + time(e.first(), true) + orbit.app.I18n.t(" по ") + time(e.last(), true));
             if (!e.firstText().equals(e.text())) {
-                facts.add("первая: " + e.firstText());
+                facts.add(orbit.app.I18n.t("первая: ") + e.firstText());
             }
         } else {
             facts.add(time(e.first(), true));
@@ -864,7 +864,7 @@ public final class LogPanel extends JPanel {
         if (!each.isEmpty()) {
             s.append("\n");
             if (each.size() < e.count()) {
-                s.append("\n… ещё ").append(e.count() - each.size()).append(" раньше");
+                s.append(orbit.app.I18n.t("\n… ещё ")).append(e.count() - each.size()).append(orbit.app.I18n.t(" раньше"));
             }
             for (LogEntry.Occurrence o : each) {
                 s.append("\n").append(time(o.time(), true)).append("  ").append(o.text());
@@ -1061,7 +1061,7 @@ public final class LogPanel extends JPanel {
 
             String right = "";
             if (e.count() > 1) {
-                right = "до " + time(e.last(), false);
+                right = orbit.app.I18n.t("до ") + time(e.last(), false);
             }
             if (PREFS.getBoolean("logger", false)) {
                 right = (right.isEmpty() ? "" : right + "  ·  ") + e.logger();
@@ -1218,10 +1218,10 @@ public final class LogPanel extends JPanel {
                 return null;
             }
             double v = Double.parseDouble(m.group(1).replace(',', '.'));
-            String unit = m.group(2) == null ? "м" : m.group(2);
+            String unit = m.group(2) == null ? "м" : m.group(2); // a bare number: minutes
             double mul = switch (unit) {
-                case "сут", "дн", "д", "d" -> 86_400_000;
-                case "час", "ч", "h" -> 3_600_000;
+                case "сут", "дн", "доб", "д", "d" -> 86_400_000;
+                case "год", "час", "ч", "h" -> 3_600_000; // «год» — Ukrainian hours (the periods translated)
                 case "сек", "с", "s" -> 1_000;
                 default -> 60_000;
             };
@@ -1243,13 +1243,13 @@ public final class LogPanel extends JPanel {
         long m = min % 60;
         List<String> parts = new ArrayList<>();
         if (d > 0) {
-            parts.add(d + " д");
+            parts.add(d + orbit.app.I18n.t(" д"));
         }
         if (h > 0) {
-            parts.add(h + " ч");
+            parts.add(h + orbit.app.I18n.t(" ч"));
         }
         if (m > 0 || parts.isEmpty()) {
-            parts.add(m + " мин");
+            parts.add(m + orbit.app.I18n.t(" мин"));
         }
         return String.join(" ", parts);
     }
@@ -1304,8 +1304,8 @@ public final class LogPanel extends JPanel {
     static String countdown(String text, long gone) {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(.*) \\((\\d+) с\\)$").matcher(text);
         if (!m.matches()) {
-            return text + " … " + Math.max(0, gone) + " с";
+            return text + " … " + Math.max(0, gone) + orbit.app.I18n.t(" с");
         }
-        return m.group(1) + " … через " + Math.max(0, Long.parseLong(m.group(2)) - gone) + " с";
+        return m.group(1) + orbit.app.I18n.t(" … через ") + Math.max(0, Long.parseLong(m.group(2)) - gone) + orbit.app.I18n.t(" с");
     }
 }

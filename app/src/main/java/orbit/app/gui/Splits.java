@@ -79,7 +79,7 @@ final class Splits {
         }
         Component divider = ui.getDivider();
         if (divider instanceof JComponent d) {
-            d.setToolTipText("Потяните, чтобы изменить размер · двойной щелчок — свернуть или вернуть " + what);
+            d.setToolTipText(orbit.app.I18n.t("Потяните, чтобы изменить размер · двойной щелчок — свернуть или вернуть ") + what);
         }
         divider.setCursor(Cursor.getPredefinedCursor(split.getOrientation() == JSplitPane.VERTICAL_SPLIT
                 ? Cursor.N_RESIZE_CURSOR : Cursor.E_RESIZE_CURSOR));
@@ -229,8 +229,8 @@ final class Splits {
         void folded(boolean f) {
             folded = f;
             title.setText((f ? "▴ " : "▾ ") + Character.toUpperCase(what.charAt(0)) + what.substring(1));
-            action.setText(f ? "Развернуть" : "Свернуть");
-            setToolTipText(f ? "Щёлкните, чтобы развернуть " + what : "Щёлкните, чтобы свернуть " + what);
+            action.setText(f ? orbit.app.I18n.t("Развернуть") : orbit.app.I18n.t("Свернуть"));
+            setToolTipText(f ? orbit.app.I18n.t("Щёлкните, чтобы развернуть ") + what : orbit.app.I18n.t("Щёлкните, чтобы свернуть ") + what);
             update();
         }
 

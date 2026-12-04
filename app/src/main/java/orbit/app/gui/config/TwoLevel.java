@@ -45,7 +45,7 @@ final class TwoLevel {
     /** Opens or closes the fine settings. */
     void show(boolean open) {
         fine.setVisible(open);
-        toggle.setText((open ? "▾ " : "▸ ") + "Тонкая настройка — все параметры" + (open ? " (свернуть)" : ""));
+        toggle.setText((open ? "▾ " : "▸ ") + orbit.app.I18n.t("Тонкая настройка — все параметры") + (open ? orbit.app.I18n.t(" (свернуть)") : ""));
         if (fine.getParent() != null) {
             fine.getParent().revalidate();
             fine.getParent().repaint();

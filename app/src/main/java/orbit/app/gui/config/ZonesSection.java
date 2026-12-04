@@ -49,13 +49,13 @@ final class ZonesSection implements Section {
 
     private final MapCatalog catalog;
     private final MapBox map;
-    private final JRadioButton preferred = new JRadioButton("Предпочтительная зона", true);
-    private final JRadioButton avoided = new JRadioButton("Запретная зона");
+    private final JRadioButton preferred = new JRadioButton(orbit.app.I18n.t("Предпочтительная зона"), true);
+    private final JRadioButton avoided = new JRadioButton(orbit.app.I18n.t("Запретная зона"));
     /**
      * The behemoth's wait point per map, handled through the config: {@code modules.behemoth.waitPoints}, set by a
      * click on the map, removed by the right button.
      */
-    private final JRadioButton wait = new JRadioButton("Точка ожидания");
+    private final JRadioButton wait = new JRadioButton(orbit.app.I18n.t("Точка ожидания"));
     private final Map<Integer, int[]> waits = new TreeMap<>();
     private boolean waitsShown;
     private static final Color WAIT = new Color(255, 210, 60);
@@ -74,9 +74,9 @@ final class ZonesSection implements Section {
         g.add(preferred);
         g.add(avoided);
         g.add(wait);
-        wait.setToolTipText("<html>Где бегемотный бот ждёт бегемота на этой карте: клик — поставить точку,<br>"
-                + "правая кнопка — убрать (тогда точка программы, пунктиром). Оранжевым — место бегемота.</html>");
-        JButton clear = new JButton("Очистить");
+        wait.setToolTipText(orbit.app.I18n.t("<html>Где бегемотный бот ждёт бегемота на этой карте: клик — поставить точку,<br>")
+                + orbit.app.I18n.t("правая кнопка — убрать (тогда точка программы, пунктиром). Оранжевым — место бегемота.</html>"));
+        JButton clear = new JButton(orbit.app.I18n.t("Очистить"));
         clear.addActionListener(e -> {
             if (wait.isSelected()) { // the wait point's mode: only the point goes, never a zone
                 waits.remove(map.mapId());
@@ -92,22 +92,22 @@ final class ZonesSection implements Section {
         // never scrolls: the controls in one line (wrapping when narrow), the whole map in the rest of the tab
         javax.swing.JLabel help = new javax.swing.JLabel("ⓘ");
         help.setForeground(Color.GRAY);
-        help.setToolTipText("<html>Выделите рамкой (или кликните клетку).<br>Одинаковые клетки — "
-                + "переключатся; разные — ЛКМ закрасит, ПКМ сотрёт;<br>колесо — каждую наоборот. Зоны свои для каждой карты.</html>");
+        help.setToolTipText(orbit.app.I18n.t("<html>Выделите рамкой (или кликните клетку).<br>Одинаковые клетки — ")
+                + orbit.app.I18n.t("переключатся; разные — ЛКМ закрасит, ПКМ сотрёт;<br>колесо — каждую наоборот. Зоны свои для каждой карты.</html>"));
         canvas.setToolTipText(null);
-        preferred.setText("Предпочтительная");
-        avoided.setText("Запретная");
+        preferred.setText(orbit.app.I18n.t("Предпочтительная"));
+        avoided.setText(orbit.app.I18n.t("Запретная"));
         JPanel controls = new JPanel(new orbit.app.gui.WrapLayout(java.awt.FlowLayout.LEFT, 8, 4));
-        controls.add(new javax.swing.JLabel("Карта"));
+        controls.add(new javax.swing.JLabel(orbit.app.I18n.t("Карта")));
         controls.add(map);
-        controls.add(new javax.swing.JLabel("   Зона"));
+        controls.add(new javax.swing.JLabel(orbit.app.I18n.t("   Зона")));
         controls.add(preferred);
         controls.add(avoided);
         controls.add(wait);
         controls.add(clear);
-        controls.add(new javax.swing.JLabel("   Сетка"));
+        controls.add(new javax.swing.JLabel(orbit.app.I18n.t("   Сетка")));
         controls.add(resBox);
-        resBox.setToolTipText("Клеток по стороне карты: 30 — обычно, 70 и 100 — для маленьких зон");
+        resBox.setToolTipText(orbit.app.I18n.t("Клеток по стороне карты: 30 — обычно, 70 и 100 — для маленьких зон"));
         resBox.setEditable(true);
         resBox.addActionListener(e -> {
             Object v = resBox.getSelectedItem();
@@ -132,7 +132,7 @@ final class ZonesSection implements Section {
 
     @Override
     public String title() {
-        return "Зоны";
+        return orbit.app.I18n.t("Зоны");
     }
 
     @Override
@@ -499,7 +499,7 @@ final class ZonesSection implements Section {
                 g.setColor(BASE);
                 g.fill(new java.awt.geom.Ellipse2D.Double(x - 2, y - 2, 4, 4));
                 if ((st.type() == 46 || st.type() == 47) && a.width >= SMALL) {
-                    String name = st.faction() == 0 ? "общая база" : "база " + (st.faction() < company.length
+                    String name = st.faction() == 0 ? orbit.app.I18n.t("общая база") : orbit.app.I18n.t("база ") + (st.faction() < company.length
                             ? company[st.faction()] : String.valueOf(st.faction()));
                     java.awt.FontMetrics fm = g.getFontMetrics();
                     g.drawString(name, (int) x - fm.stringWidth(name) / 2, (int) (y + ry) + 12);
@@ -522,7 +522,7 @@ final class ZonesSection implements Section {
                 g.setStroke(new BasicStroke(2f));
                 g.draw(new java.awt.geom.Ellipse2D.Double(x - 7, y - 7, 14, 14));
                 if (a.width >= SMALL) {
-                    g.drawString("бегемот", (int) x + 10, (int) y + 4);
+                    g.drawString(orbit.app.I18n.t("бегемот"), (int) x + 10, (int) y + 4);
                 }
             }
             if (p == null) {
@@ -538,9 +538,9 @@ final class ZonesSection implements Section {
                 g.draw(new java.awt.geom.Ellipse2D.Double(x - 5, y - 5, 10, 10));
             }
             if (a.width >= SMALL) {
-                String t = "ждать " + p[0] / 100 + "/" + p[1] / 100
-                        + (sp != null ? ", " + (int) Math.hypot(p[0] - sp[0], p[1] - sp[1]) + " от бегемота" : "")
-                        + (own != null ? "" : " (программы)");
+                String t = orbit.app.I18n.t("ждать ") + p[0] / 100 + "/" + p[1] / 100
+                        + (sp != null ? ", " + (int) Math.hypot(p[0] - sp[0], p[1] - sp[1]) + orbit.app.I18n.t(" от бегемота") : "")
+                        + (own != null ? "" : orbit.app.I18n.t(" (программы)"));
                 int tw = g.getFontMetrics().stringWidth(t);
                 int tx = x + 9 + tw > a.x + a.width ? (int) x - 9 - tw : (int) x + 9; // by the right edge: on the left
                 g.drawString(t, tx, (int) y + 4);

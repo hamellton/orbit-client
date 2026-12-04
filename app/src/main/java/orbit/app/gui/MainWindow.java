@@ -183,7 +183,7 @@ public final class MainWindow {
     }
 
     private static String title(List<Tab> tabs) {
-        return tabs.size() == 1 ? "iBot — " + tabs.getFirst().feed().title() : "iBot — аккаунтов: " + tabs.size();
+        return tabs.size() == 1 ? "iBot — " + tabs.getFirst().feed().title() : orbit.app.I18n.t("iBot — аккаунтов: ") + tabs.size();
     }
 
     private static JComponent content(List<Tab> tabs) {
@@ -254,7 +254,7 @@ public final class MainWindow {
         JPanel choose = new JPanel(new WrapLayout(FlowLayout.LEFT, 10, 6));
         choose.setBackground(HEADER);
         choose.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, LINE));
-        JLabel show = new JLabel("Показывать:");
+        JLabel show = new JLabel(orbit.app.I18n.t("Показывать:"));
         show.setForeground(Hud.DIM);
         choose.add(show);
         List<JCheckBox> boxes = new ArrayList<>();
@@ -307,7 +307,7 @@ public final class MainWindow {
         page.putClientProperty(OVERVIEW_LOG, log);
         javax.swing.JSplitPane split = new javax.swing.JSplitPane(javax.swing.JSplitPane.VERTICAL_SPLIT, grid, log);
         split.setResizeWeight(0.62);
-        Splits.setup(split, "overview-log", "журнал", true);
+        Splits.setup(split, "overview-log", orbit.app.I18n.t("журнал"), true);
         split.setBorder(BorderFactory.createEmptyBorder());
         split.setContinuousLayout(true);
         page.add(split, BorderLayout.CENTER);

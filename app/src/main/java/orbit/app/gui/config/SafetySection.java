@@ -11,18 +11,18 @@ import orbit.config.BotConfig;
 final class SafetySection implements Section {
 
     private static final String[] REVIVE = {"BASE", "PORTAL", "SPOT"};
-    private static final String[] REVIVE_NAMES = {"На базе", "У портала", "На месте"};
+    private static final String[] REVIVE_NAMES = {orbit.app.I18n.t("На базе"), orbit.app.I18n.t("У портала"), orbit.app.I18n.t("На месте")};
 
     private final JSpinner repairMin = Form.percent();
     private final JSpinner repairMax = Form.percent();
     private final JSpinner repairNoNpc = Form.percent();
     private final JSpinner repairShield = Form.percent();
     private final GeneralSection.ModeRow repairMode = new GeneralSection.ModeRow();
-    private final Threshold healHp = new Threshold("Лечение при HP ниже");
-    private final Threshold healShield = new Threshold("Щит (Aegis, Hammerclaw) при щите ниже");
-    private final Threshold healPod = new Threshold("Ремкапсула (Aegis, Hammerclaw) при HP ниже");
-    private final Threshold escape = new Threshold("Под огнём у портала прыгать при HP ниже");
-    private final JCheckBox oneWay = new JCheckBox("Прыгать и в порталы без пути назад (5-2 → 5-3, 5-3 → 4-4)");
+    private final Threshold healHp = new Threshold(orbit.app.I18n.t("Лечение при HP ниже"));
+    private final Threshold healShield = new Threshold(orbit.app.I18n.t("Щит (Aegis, Hammerclaw) при щите ниже"));
+    private final Threshold healPod = new Threshold(orbit.app.I18n.t("Ремкапсула (Aegis, Hammerclaw) при HP ниже"));
+    private final Threshold escape = new Threshold(orbit.app.I18n.t("Под огнём у портала прыгать при HP ниже"));
+    private final JCheckBox oneWay = new JCheckBox(orbit.app.I18n.t("Прыгать и в порталы без пути назад (5-2 → 5-3, 5-3 → 4-4)"));
     private final JSpinner maxDeaths = Form.number(0, 100_000, 1);
     private final JSpinner maxDeathsPerPlayer = Form.number(0, 1_000, 1);
     private final JSpinner honorBreak = Form.number(0, 600, 5);
@@ -32,76 +32,76 @@ final class SafetySection implements Section {
     private final JSpinner waitBefore = Form.number(0, 3600, 5);
     private final JSpinner waitAfter = Form.number(0, 3600, 5);
     private static final BotConfig.FleeMode[] FLEE_MODES = BotConfig.FleeMode.values();
-    private final JComboBox<String> fleeMode = new JComboBox<>(new String[] {"Не убегать", "Только от атакующих",
-            "От всех врагов рядом", "Только от списка"});
+    private final JComboBox<String> fleeMode = new JComboBox<>(new String[] {orbit.app.I18n.t("Не убегать"), orbit.app.I18n.t("Только от атакующих"),
+            orbit.app.I18n.t("От всех врагов рядом"), orbit.app.I18n.t("Только от списка")});
     private final javax.swing.JTextArea fleePlayers = new javax.swing.JTextArea(3, 40);
     private final javax.swing.JTextArea fleeNever = new javax.swing.JTextArea(3, 40);
     private final JSpinner fleeSight = Form.number(300, 10_000, 100);
     private final JSpinner fleeRemember = Form.number(5, 3_600, 5);
-    private final JCheckBox fleeJump = new JCheckBox("Прыгать, если догоняют или бьют у портала");
+    private final JCheckBox fleeJump = new JCheckBox(orbit.app.I18n.t("Прыгать, если догоняют или бьют у портала"));
     private final JSpinner fleeWait = Form.number(0, 3_600, 10);
-    private final JCheckBox avoid = new JCheckBox("Обходить тех, кто стрелял или убил (за сессию), дальше чем");
+    private final JCheckBox avoid = new JCheckBox(orbit.app.I18n.t("Обходить тех, кто стрелял или убил (за сессию), дальше чем"));
     private final JSpinner avoidRadius = Form.number(500, 10_000, 100);
-    private final JCheckBox stations = new JCheckBox("Держаться дальше от чужих станций кланов, на");
+    private final JCheckBox stations = new JCheckBox(orbit.app.I18n.t("Держаться дальше от чужих станций кланов, на"));
     private final JSpinner stationRadius = Form.number(500, 5_000, 100);
     private final TwoLevel levels;
     private final JComponent view;
 
     SafetySection() {
-        maxDeathsPerPlayer.setToolTipText("Сколько раз один игрок может уничтожить корабль за запуск, потом бот "
-                + "останавливается; 0 — без лимита");
-        honorBreak.setToolTipText("Игра написала минус честь за убийство — бот выходит из игры на столько минут, потом"
-                + " заходит снова; 0 — не выходить");
+        maxDeathsPerPlayer.setToolTipText(orbit.app.I18n.t("Сколько раз один игрок может уничтожить корабль за запуск, потом бот ")
+                + orbit.app.I18n.t("останавливается; 0 — без лимита"));
+        honorBreak.setToolTipText(orbit.app.I18n.t("Игра написала минус честь за убийство — бот выходит из игры на столько минут, потом")
+                + orbit.app.I18n.t(" заходит снова; 0 — не выходить"));
         stations.addActionListener(e -> stationRadius.setEnabled(stations.isSelected()));
         Form top = new Form()
-                .row("На ремонт при HP ниже, %", repairMin)
-                .row("Ремонт до HP, %", repairMax)
-                .row("Возрождение", revive)
-                .row("Стоп после смертей (0 — без лимита)", maxDeaths)
-                .row("От кого убегать", fleeMode);
+                .row(orbit.app.I18n.t("На ремонт при HP ниже, %"), repairMin)
+                .row(orbit.app.I18n.t("Ремонт до HP, %"), repairMax)
+                .row(orbit.app.I18n.t("Возрождение"), revive)
+                .row(orbit.app.I18n.t("Стоп после смертей (0 — без лимита)"), maxDeaths)
+                .row(orbit.app.I18n.t("От кого убегать"), fleeMode);
         Form fine = new Form()
-                .section("Ремонт")
-                .row("Без целей — на ремонт при HP ниже, %", repairNoNpc)
-                .row("Ждать щит до, %", repairShield)
-                .row("Конфиг при ремонте", repairMode.view())
+                .section(orbit.app.I18n.t("Ремонт"))
+                .row(orbit.app.I18n.t("Без целей — на ремонт при HP ниже, %"), repairNoNpc)
+                .row(orbit.app.I18n.t("Ждать щит до, %"), repairShield)
+                .row(orbit.app.I18n.t("Конфиг при ремонте"), repairMode.view())
                 .row("", escape.view())
                 .row("", oneWay)
-                .note("Без галочки бот там не прыгает (и при бегстве): лечится у портала, обратно — только кругом через все карты.")
-                .section("Лечение на ходу")
+                .note(orbit.app.I18n.t("Без галочки бот там не прыгает (и при бегстве): лечится у портала, обратно — только кругом через все карты."))
+                .section(orbit.app.I18n.t("Лечение на ходу"))
                 .row("", healHp.view())
                 .row("", healShield.view())
                 .row("", healPod.view())
-                .note("Жмёт то, что есть на корабле; вне боя — и ремробот.")
-                .section("Бегство от игроков")
-                .row("Список", PlayerPicker.withButton(fleePlayers))
-                .row("Не убегать от", PlayerPicker.withButton(fleeNever))
-                .note("Ник или [TAG], по строке или через запятую. Группа и союзники — не враги.")
-                .row("«Рядом» — ближе чем", fleeSight)
-                .row("Помнить игрока, с", fleeRemember)
+                .note(orbit.app.I18n.t("Жмёт то, что есть на корабле; вне боя — и ремробот."))
+                .section(orbit.app.I18n.t("Бегство от игроков"))
+                .row(orbit.app.I18n.t("Список"), PlayerPicker.withButton(fleePlayers))
+                .row(orbit.app.I18n.t("Не убегать от"), PlayerPicker.withButton(fleeNever))
+                .note(orbit.app.I18n.t("Ник или [TAG], по строке или через запятую. Группа и союзники — не враги."))
+                .row(orbit.app.I18n.t("«Рядом» — ближе чем"), fleeSight)
+                .row(orbit.app.I18n.t("Помнить игрока, с"), fleeRemember)
                 .row("", fleeJump)
-                .row("После прыжка ждать, с", fleeWait)
-                .note("Летит к порталу, куда успеет первым, потом возвращается.")
+                .row(orbit.app.I18n.t("После прыжка ждать, с"), fleeWait)
+                .note(orbit.app.I18n.t("Летит к порталу, куда успеет первым, потом возвращается."))
                 .row("", Form.inline(avoid, avoidRadius))
-                .note("Не убегает на портал: работает дальше, но на другом краю карты. Работает и при «Не убегать»."
-                        + " Выключено — бьёт свою цель, а от остальных только кружит в стороне.")
+                .note(orbit.app.I18n.t("Не убегает на портал: работает дальше, но на другом краю карты. Работает и при «Не убегать».")
+                        + orbit.app.I18n.t(" Выключено — бьёт свою цель, а от остальных только кружит в стороне."))
                 .row("", Form.inline(stations, stationRadius))
-                .note("Станции чужих компаний стреляют (Blacklight): цели и ящики под ними не берёт, облетает.")
-                .section("Гибель")
-                .row("…из них от одного игрока (0 — без лимита)", maxDeathsPerPlayer)
-                .row("Минус честь — перерыв, мин (0 — нет)", honorBreak)
-                .note("Возрождение — любой ценой; не хватит средств — на базе.")
-                .row("Платно подряд, раз", paidRevives)
-                .row("«Подряд» — убит за, мин", paidMinutes)
-                .note("Потом раз на базе, счёт заново. 0 — без лимита.")
-                .row("Ждать до возрождения, с", waitBefore)
-                .row("Ждать после возрождения, с", waitAfter);
+                .note(orbit.app.I18n.t("Станции чужих компаний стреляют (Blacklight): цели и ящики под ними не берёт, облетает."))
+                .section(orbit.app.I18n.t("Гибель"))
+                .row(orbit.app.I18n.t("…из них от одного игрока (0 — без лимита)"), maxDeathsPerPlayer)
+                .row(orbit.app.I18n.t("Минус честь — перерыв, мин (0 — нет)"), honorBreak)
+                .note(orbit.app.I18n.t("Возрождение — любой ценой; не хватит средств — на базе."))
+                .row(orbit.app.I18n.t("Платно подряд, раз"), paidRevives)
+                .row(orbit.app.I18n.t("«Подряд» — убит за, мин"), paidMinutes)
+                .note(orbit.app.I18n.t("Потом раз на базе, счёт заново. 0 — без лимита."))
+                .row(orbit.app.I18n.t("Ждать до возрождения, с"), waitBefore)
+                .row(orbit.app.I18n.t("Ждать после возрождения, с"), waitAfter);
         levels = new TwoLevel(top, fine);
         view = levels.view();
     }
 
     @Override
     public String title() {
-        return "Безопасность";
+        return orbit.app.I18n.t("Безопасность");
     }
 
     @Override
@@ -149,7 +149,7 @@ final class SafetySection implements Section {
     @Override
     public BotConfig apply(BotConfig c) {
         if (Form.intOf(repairMin) > Form.intOf(repairMax)) {
-            throw new IllegalArgumentException("Безопасность: «На ремонт» выше, чем «Ремонт до»");
+            throw new IllegalArgumentException(orbit.app.I18n.t("Безопасность: «На ремонт» выше, чем «Ремонт до»"));
         }
         BotConfig.Flee f = new BotConfig.Flee(FLEE_MODES[fleeMode.getSelectedIndex()], names(fleePlayers.getText()),
                 names(fleeNever.getText()), Form.intOf(fleeSight), Form.intOf(fleeRemember), fleeJump.isSelected(),

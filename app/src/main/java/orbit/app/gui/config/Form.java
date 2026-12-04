@@ -412,7 +412,7 @@ final class Form {
         b.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         b.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
         b.setFocusPainted(false);
-        b.setToolTipText("Щёлкните, чтобы раскрыть или свернуть");
+        b.setToolTipText(orbit.app.I18n.t("Щёлкните, чтобы раскрыть или свернуть"));
         return b;
     }
 

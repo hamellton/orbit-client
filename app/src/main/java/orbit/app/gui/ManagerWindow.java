@@ -178,7 +178,7 @@ public final class ManagerWindow {
             }
             String why = startOne(n, delay, false);
             org.slf4j.LoggerFactory.getLogger(ManagerWindow.class).info("Запуск при старте: «{}» через {} с — {}", n,
-                    delay / 1000, why == null ? orbit.app.I18n.t("запущен") : why);
+                    delay / 1000, why == null ? "запущен" : why);
             if (why == null) {
                 delay += 15_000 + random.nextInt(30_000);
             }

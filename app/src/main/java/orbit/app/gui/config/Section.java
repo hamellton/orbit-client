@@ -13,9 +13,9 @@ interface Section {
      * (alongside: with whatever module the header chose).
      */
     enum Group {
-        MODULE("Модуль"),
-        BASE("Бой и полёт"),
-        EXTRA("Попутно");
+        MODULE(orbit.app.I18n.t("Модуль")),
+        BASE(orbit.app.I18n.t("Бой и полёт")),
+        EXTRA(orbit.app.I18n.t("Попутно"));
 
         final String label;
 
