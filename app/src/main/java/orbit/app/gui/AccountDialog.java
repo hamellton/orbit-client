@@ -120,7 +120,7 @@ final class AccountDialog {
         JPanel proxyRow = new JPanel(new BorderLayout(6, 0));
         proxyRow.add(proxy, BorderLayout.CENTER);
         proxyRow.add(showProxy, BorderLayout.EAST);
-        row = row(form, row, "Прокси", proxyRow, "socks5://логин:пароль@адрес:порт или адрес:порт:логин:пароль");
+        row = row(form, row, orbit.app.I18n.t("Прокси"), proxyRow, orbit.app.I18n.t("socks5://логин:пароль@адрес:порт или адрес:порт:логин:пароль"));
         JPanel checkRow = new JPanel(new BorderLayout(8, 0));
         checkRow.add(check, BorderLayout.WEST);
         checkRow.add(proxyResult, BorderLayout.CENTER);

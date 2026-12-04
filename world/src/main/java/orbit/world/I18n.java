@@ -181,29 +181,58 @@ public final class I18n {
     }
 
     private static String translatePhrase(String ru) {
-        return translatePhrase(ru, 0);
+        String t = templated(ru, 0);
+        return units(pieces(t != null ? t : ru));
+    }
+
+    private static final java.util.regex.Pattern UNIT =
+            java.util.regex.Pattern.compile("(?<=\\d)(\\s?)(с|ч|мин|ч\\.|мин\\.|шт\\.)(?![А-Яа-яЁёA-Za-z])");
+    /** A short preposition before a map's name («на 3-4», «с 5-3»): the pieces file's «#на-», «#с-», «#в-», «#из-», «#к-». */
+    private static final java.util.regex.Pattern MAP_WORD =
+            java.util.regex.Pattern.compile("(?<![А-Яа-яЁёA-Za-z])(на|с|в|из|к)(?= \\d{1,2}-(?:\\d|BL))");
+
+    /** Units after a number («5 с», «24 ч», «7 мин») — too short to be pieces: the pieces file's «#с», «#ч», «#мин». */
+    private static String units(String line) {
+        if (!line.matches("(?s).*[а-яё].*")) {
+            return line;
+        }
+        Map<String, String> m = phraseTexts;
+        String out = UNIT.matcher(line).replaceAll(r -> {
+            String u = m == null ? null : m.get("#" + r.group(2));
+            return java.util.regex.Matcher.quoteReplacement(u == null ? r.group() : r.group(1) + u);
+        });
+        return MAP_WORD.matcher(out).replaceAll(r -> {
+            String u = m == null ? null : m.get("#" + r.group(1) + "-");
+            return java.util.regex.Matcher.quoteReplacement(u == null ? r.group() : u);
+        });
     }
 
     /**
-     * A format's values are lines too («Конфиг «X»: ошибка: рабочая карта 5 неизвестна» = a format around a check's
-     * format): each value is translated the same way, a few levels deep.
+     * The line through the first format it fits, its values left as they are unless a value fits a format itself
+     * («Конфиг «X»: ошибка: рабочая карта 5 неизвестна» = a format around a check's format), a few levels deep;
+     * {@code null} when no format fits. The pieces then go over the whole line: a format's value may be cut at its first
+     * space («подобрать» | «грузовые ящики 0»), and the Russian words must stay together to be found.
      */
-    private static String translatePhrase(String ru, int depth) {
-        if (depth < 4) {
-            for (Template tm : templates()) {
-                java.util.regex.Matcher m = tm.pattern().matcher(ru);
-                if (m.matches()) {
-                    StringBuilder out = new StringBuilder(tm.translated().get(0));
-                    for (int i = 1; i < tm.translated().size(); i++) {
-                        String v = m.group(i);
-                        out.append(v.length() < ru.length() ? translatePhrase(v, depth + 1) : pieces(v))
-                                .append(tm.translated().get(i));
+    private static String templated(String ru, int depth) {
+        if (depth >= 4) {
+            return null;
+        }
+        for (Template tm : templates()) {
+            java.util.regex.Matcher m = tm.pattern().matcher(ru);
+            if (m.matches()) {
+                StringBuilder out = new StringBuilder(tm.translated().get(0));
+                for (int i = 1; i < tm.translated().size(); i++) {
+                    String v = m.group(i);
+                    String tv = v.length() < ru.length() ? templated(v, depth + 1) : null;
+                    if (tv == null) {
+                        tv = ItemNames.shownFor(v); // «Склад: Диаметрион 10 → 13»: an item's Russian name as a value
                     }
-                    return out.toString();
+                    out.append(tv != null ? tv : v).append(tm.translated().get(i));
                 }
+                return out.toString();
             }
         }
-        return pieces(ru);
+        return null;
     }
 
     /** The known pieces replaced inside the line (the values of a format, or a line no format fits). */
@@ -214,7 +243,7 @@ public final class I18n {
             m = new HashMap<>(loadFile("log-" + current().code));
             m.putAll(loadFile("status-" + current().code));
             java.util.List<String> keys = new java.util.ArrayList<>(m.keySet());
-            keys.removeIf(String::isBlank);
+            keys.removeIf(k -> k.isBlank() || k.startsWith("#")); // «#…»: units, not pieces
             keys.sort((a, b) -> b.length() - a.length());
             StringBuilder alt = new StringBuilder();
             for (String k : keys) {

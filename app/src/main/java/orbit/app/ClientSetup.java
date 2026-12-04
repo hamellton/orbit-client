@@ -168,8 +168,7 @@ public final class ClientSetup {
     public static Path install(Consumer<String> status) {
         Os os = Os.current();
         if (!supported()) {
-            status.accept("клиент выпущен только для x86-64 (внутри Flash) — на Linux " + System.getProperty("os.arch")
-                    + " он не запустится");
+            status.accept(I18n.f("клиент выпущен только для x86-64 (внутри Flash) — на Linux {} он не запустится", System.getProperty("os.arch")));
             return null;
         }
         Path tmp = null;
@@ -178,36 +177,36 @@ public final class ClientSetup {
                     .connectTimeout(Duration.ofSeconds(20)).build();
             String want = os.pinned;
             if (want == null) {
-                status.accept("скачиваю список файлов выпуска " + VERSION + "…");
+                status.accept(I18n.f("скачиваю список файлов выпуска {}…", VERSION));
                 HttpResponse<String> feed = http.send(HttpRequest.newBuilder(URI.create(RELEASE + os.feed))
                         .timeout(Duration.ofSeconds(60)).build(), HttpResponse.BodyHandlers.ofString());
                 want = feed.statusCode() == 200 ? checksum(feed.body(), os.asset) : null;
                 if (want == null) {
-                    status.accept("в выпуске " + VERSION + " нет файла " + os.asset + " (ответ " + feed.statusCode() + ")");
+                    status.accept(I18n.f("в выпуске {} нет файла {} (ответ {})", VERSION, os.asset, feed.statusCode()));
                     return null;
                 }
             }
             tmp = Files.createTempFile("orbit-client-", "-" + os.asset);
-            status.accept("скачиваю " + os.asset + " (~125 МБ)…");
+            status.accept(I18n.f("скачиваю {} (~125 МБ)…", os.asset));
             HttpResponse<Path> got = http.send(HttpRequest.newBuilder(URI.create(RELEASE + os.asset))
                     .timeout(Duration.ofMinutes(20)).build(),
                     HttpResponse.BodyHandlers.ofFile(tmp));
             if (got.statusCode() != 200) {
-                status.accept("скачать не вышло: ответ " + got.statusCode());
+                status.accept(I18n.f("скачать не вышло: ответ {}", got.statusCode()));
                 return null;
             }
             if (!want.equals(sha512(tmp))) {
-                status.accept("файл не совпал с контрольной суммой — не ставлю");
+                status.accept(I18n.t("файл не совпал с контрольной суммой — не ставлю"));
                 return null;
             }
-            status.accept("контрольная сумма совпала, ставлю…");
+            status.accept(I18n.t("контрольная сумма совпала, ставлю…"));
             Path place = place(os);
             switch (os) {
                 case WINDOWS -> run(new ProcessBuilder(tmp.toString(), "/S")); // the installer's own silent mode, this user
                 case MAC -> {
                     Files.createDirectories(place.getParent());
                     if (Files.exists(place)) {
-                        status.accept("в " + place.getParent() + " уже есть DarkOrbit Client.app — укажите его");
+                        status.accept(I18n.f("в {} уже есть DarkOrbit Client.app — укажите его", place.getParent()));
                         return null;
                     }
                     run(new ProcessBuilder("ditto", "-x", "-k", tmp.toString(), place.getParent().toString()));
@@ -217,25 +216,25 @@ public final class ClientSetup {
                     Files.move(tmp, place, StandardCopyOption.REPLACE_EXISTING);
                     tmp = null;
                     if (!place.toFile().setExecutable(true)) {
-                        status.accept("не смог сделать " + place + " запускаемым");
+                        status.accept(I18n.f("не смог сделать {} запускаемым", place));
                         return null;
                     }
                 }
             }
             Path program = HandPlay.program(place);
             if (program == null) {
-                status.accept("установка прошла, но клиента нет в " + place);
+                status.accept(I18n.f("установка прошла, но клиента нет в {}", place));
                 return null;
             }
             LOG.info("Клиент {} установлен: {}", VERSION, program);
-            status.accept("клиент " + VERSION + " установлен");
+            status.accept(I18n.f("клиент {} установлен", VERSION));
             return program;
         } catch (IOException e) {
-            status.accept("не вышло: " + e.getMessage());
+            status.accept(I18n.t("не вышло: ") + I18n.phrase(e.getMessage()));
             return null;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            status.accept("прервано");
+            status.accept(I18n.t("прервано"));
             return null;
         } finally {
             if (tmp != null) {
