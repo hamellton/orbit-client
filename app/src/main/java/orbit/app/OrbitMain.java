@@ -64,6 +64,7 @@ public final class OrbitMain {
     public static void main(String[] args) throws Exception {
         // a dark macOS title bar; read when AWT starts, so before any window
         System.setProperty("apple.awt.application.appearance", "NSAppearanceNameDarkAqua");
+        System.setProperty("apple.awt.application.name", orbit.app.gui.AppIcon.NAME); // the menu bar's name on macOS
         WorldFeed.learnNpcMaps = true; // the NPCs met are remembered by map (local/npc-maps.json)
         orbit.bot.mod.FightLog.enable(); // temporary: each fight in the log and local/fight-log.csv
         orbit.bot.mod.Threats.keepOnDisk(); // the NPC kinds that attack on sight (local/npc-aggressive.json)

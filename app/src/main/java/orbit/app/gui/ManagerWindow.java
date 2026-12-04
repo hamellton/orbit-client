@@ -186,7 +186,7 @@ public final class ManagerWindow {
     }
 
     private void show(Runnable onClosed) {
-        frame = new JFrame("Orbit");
+        frame = new JFrame(AppIcon.NAME);
         frame.setContentPane(pane);
         frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         frame.addWindowListener(new java.awt.event.WindowAdapter() {
@@ -257,6 +257,13 @@ public final class ManagerWindow {
         JPanel bar = new JPanel(new WrapLayout(FlowLayout.LEFT, 8, 6));
         bar.setBackground(Theme.SURFACE);
         bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
+        javax.swing.ImageIcon logo = AppIcon.logo(56);
+        if (logo != null) {
+            JLabel brand = new JLabel(logo);
+            brand.setToolTipText(AppIcon.NAME);
+            bar.add(brand);
+            bar.add(gap());
+        }
         bar.add(button("Добавить…", this::add, "Новый аккаунт"));
         bar.add(button("Изменить…", this::edit, "Настройки выбранного аккаунта"));
         bar.add(button("Удалить", this::remove, "Удалить аккаунт с логином и паролем"));
@@ -713,7 +720,7 @@ public final class ManagerWindow {
     private void refreshTitle() {
         long playing = managed.values().stream().filter(a -> a.phase() != ManagedAccount.Phase.STOPPED).count();
         int all = model.names.size();
-        frame.setTitle(playing == 0 ? "Orbit — аккаунтов: " + all : "Orbit — запущено " + playing + " из " + all);
+        frame.setTitle(playing == 0 ? "iBot — аккаунтов: " + all : "iBot — запущено " + playing + " из " + all);
     }
 
     private void updateHint() {
