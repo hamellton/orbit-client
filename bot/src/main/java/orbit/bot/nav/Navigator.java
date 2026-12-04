@@ -356,6 +356,7 @@ public final class Navigator {
         m.targetY = h.y();
         clickX = h.x();
         clickY = h.y();
+        noteClick(world.get(), h, h.x(), h.y(), "стоп", clock.getAsLong());
         sender.accept(m);
         lastSendNanos = clock.getAsLong();
     }
@@ -402,6 +403,7 @@ public final class Navigator {
     /** Call about ten times a second. */
     public void tick() {
         Destination d = destination;
+        noteWall(world.get(), clock.getAsLong());
         if (d == null) {
             return;
         }
@@ -551,9 +553,76 @@ public final class Navigator {
         m.positionY = h.y();
         m.targetX = clickX;
         m.targetY = clickY;
+        noteClick(w, h, clickX, clickY, clickWhy, clock.getAsLong());
         sender.accept(m);
         clickSpeed = h.speed();
         clicks++;
+    }
+
+    // ---- diagnostics: the ship in a wall (2026-12-04, gb2 on 3-BL: twice through the long wall with the walls known) ----
+
+    /** The last clicks: when, from, to, why, the speed, whether the straight line crossed a wall. */
+    private final java.util.ArrayDeque<String> clickLog = new java.util.ArrayDeque<>();
+    private boolean wallTold;
+    static final int CLICK_LOG = 8;
+
+    private void noteClick(WorldSnapshot w, WorldSnapshot.Hero h, int tx, int ty, String why, long now) {
+        java.util.List<WorldSnapshot.Zone> walls = walls(w, h.mapId());
+        boolean crosses = false;
+        for (int i = 1; i < 20 && !crosses; i++) {
+            double x = h.x() + (tx - h.x()) * i / 20.0;
+            double y = h.y() + (ty - h.y()) * i / 20.0;
+            crosses = inWall(walls, x, y);
+        }
+        clickLog.addLast(now / 1_000_000 + " мс: " + h.x() / 100 + "/" + h.y() / 100 + " → " + tx / 100 + "/" + ty / 100
+                + " (" + why + ", скорость " + h.speed() + (h.moving() ? ", летел к " + h.targetX() / 100 + "/"
+                + h.targetY() / 100 : ", стоял") + (crosses ? ", ПРЯМАЯ ЧЕРЕЗ СТЕНУ" : "") + ")");
+        while (clickLog.size() > CLICK_LOG) {
+            clickLog.removeFirst();
+        }
+    }
+
+    /** The map's walls: the server's, else the remembered ones. */
+    private List<WorldSnapshot.Zone> walls(WorldSnapshot w, int map) {
+        List<WorldSnapshot.Zone> out = new java.util.ArrayList<>();
+        for (WorldSnapshot.Zone z : w.zones().values()) {
+            out.add(z);
+        }
+        if (out.isEmpty()) {
+            List<WorldSnapshot.Zone> known = knownZones.apply(map);
+            if (known != null) {
+                out.addAll(known);
+            }
+        }
+        return out;
+    }
+
+    private static boolean inWall(List<WorldSnapshot.Zone> walls, double x, double y) {
+        for (WorldSnapshot.Zone z : walls) {
+            if (z.active() && (z.type() == orbit.protocol.gen.POITypeModule.POITYPE_NO_ACCESS
+                    || z.type() == orbit.protocol.gen.POITypeModule.POITYPE_FACTION_NO_ACCESS)
+                    && orbit.world.maps.ZoneGeometry.contains(z, x, y)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The ship has come into a wall (by our reckoning): one line with the last clicks, so the culprit is seen. */
+    private void noteWall(WorldSnapshot w, long now) {
+        WorldSnapshot.Hero h = w.hero();
+        if (h.id() == 0 || !h.alive()) {
+            return;
+        }
+        boolean in = inWall(walls(w, h.mapId()), h.x(), h.y());
+        if (in && !wallTold) {
+            Destination d = destination;
+            log.warn("Корабль в стене (по расчёту) у {}/{}{}, цель {}, стены сервера {}{}; клики: {}", h.x() / 100,
+                    h.y() / 100, h.moving() ? ", летит к " + h.targetX() / 100 + "/" + h.targetY() / 100 : ", стоит",
+                    d == null ? "нет" : (int) d.x() / 100 + "/" + (int) d.y() / 100, w.zones().size(),
+                    zonesReady.getAsBoolean() ? "" : " (ещё не все)", String.join(" | ", clickLog));
+        }
+        wallTold = in;
     }
 
     /** Minimap pixel in map units: {@code 10 × zoom × map scale}. */
