@@ -647,7 +647,7 @@ public final class LogPanel extends JPanel {
             return false;
         }
         if (!query.isEmpty()) {
-            String hay = (e.text() + " " + e.firstText() + " " + e.category().label() + " "
+            String hay = (e.text() + " " + orbit.world.I18n.phrase(e.text()) + " " + e.firstText() + " " + e.category().label() + " "
                     + (e.account() == null ? "" : e.account())).toLowerCase(Locale.ROOT);
             for (String w : query.split("\\s+")) {
                 if (!hay.contains(w)) {
@@ -839,7 +839,7 @@ public final class LogPanel extends JPanel {
             return;
         }
         LogEntry e = picked.getFirst();
-        StringBuilder s = new StringBuilder(e.text());
+        StringBuilder s = new StringBuilder(orbit.world.I18n.phrase(e.text()));
         s.append("\n");
         List<String> facts = new ArrayList<>();
         facts.add(e.category().label());
@@ -849,7 +849,7 @@ public final class LogPanel extends JPanel {
         if (e.count() > 1) {
             facts.add(orbit.app.I18n.t("повторов ") + e.count() + orbit.app.I18n.t(", с ") + time(e.first(), true) + orbit.app.I18n.t(" по ") + time(e.last(), true));
             if (!e.firstText().equals(e.text())) {
-                facts.add(orbit.app.I18n.t("первая: ") + e.firstText());
+                facts.add(orbit.app.I18n.t("первая: ") + orbit.world.I18n.phrase(e.firstText()));
             }
         } else {
             facts.add(time(e.first(), true));
@@ -857,7 +857,7 @@ public final class LogPanel extends JPanel {
         facts.add(e.logger());
         s.append(String.join("  ·  ", facts));
         if (!e.details().isEmpty()) {
-            s.append("\n\n").append(e.details());
+            s.append("\n\n").append(orbit.world.I18n.phrase(e.details()));
         }
         // a folded row: each line with its time (the loot of each kill, when it came)
         List<LogEntry.Occurrence> each = e.count() > 1 ? e.occurrences() : List.of();
@@ -867,7 +867,7 @@ public final class LogPanel extends JPanel {
                 s.append(orbit.app.I18n.t("\n… ещё ")).append(e.count() - each.size()).append(orbit.app.I18n.t(" раньше"));
             }
             for (LogEntry.Occurrence o : each) {
-                s.append("\n").append(time(o.time(), true)).append("  ").append(o.text());
+                s.append("\n").append(time(o.time(), true)).append("  ").append(orbit.world.I18n.phrase(o.text()));
             }
         }
         detail.setText(s.toString());
@@ -885,7 +885,7 @@ public final class LogPanel extends JPanel {
             return "";
         }
         LogEntry e = model.rows.get(model.rows.size() - 1);
-        return new java.text.SimpleDateFormat("HH:mm").format(new java.util.Date(e.last())) + "  " + e.text();
+        return new java.text.SimpleDateFormat("HH:mm").format(new java.util.Date(e.last())) + "  " + orbit.world.I18n.phrase(e.text());
     }
 
     /** How many rows shown now are problems (warnings, errors). */
@@ -1079,8 +1079,8 @@ public final class LogPanel extends JPanel {
             g.setColor(e.level() == LogEntry.Level.ERROR ? ERROR_FG
                     : e.level() == LogEntry.Level.WARN ? new Color(0xfde68a)
                     : e.important() || e.category() == LogCategory.SUMMARY ? Theme.TEXT : ROUTINE);
-            String words = e.liveSince() > 0 ? countdown(e.text(), (System.currentTimeMillis() - e.liveSince()) / 1000)
-                    : e.text();
+            String words = orbit.world.I18n.phrase(e.liveSince() > 0
+                    ? countdown(e.text(), (System.currentTimeMillis() - e.liveSince()) / 1000) : e.text());
             g.drawString(clip(g.getFontMetrics(), words, w - x - rightW - 6), x, base);
         }
 

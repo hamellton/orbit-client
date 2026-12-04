@@ -1,0 +1,8878 @@
+[
+{
+"p": [
+"Камикадзе: жду — с флагом ",
+", стреляют ",
+", в счёт ",
+", разброс ",
+" (нужно ≤ ",
+"), ближний в ",
+", HP ",
+"%, щит ",
+"%,"
+],
+"t": [
+"Kamikaze: waiting — with flag ",
+", firing ",
+", towards ",
+", spread ",
+" (need ≤ ",
+"), nearest at ",
+", HP ",
+"%, shield ",
+"%,"
+]
+},
+{
+"p": [
+"Nostromo: ангар ",
+", слоты ",
+"; с аукциона ещё нужно ",
+"; перекладок ",
+" (сделано ",
+"); двигателей не хватает ",
+"",
+""
+],
+"t": [
+"Nostromo: hangar ",
+", slots ",
+"; still needed from the auction ",
+"; reshuffles ",
+" (done ",
+"); not enough engines ",
+"",
+""
+]
+},
+{
+"p": [
+"Trinity: бесплатный вход на сегодня использован (ключи не трачу) — жду сброса в 00:00 по серверу (через ",
+")"
+],
+"t": [
+"Trinity: today's free entry used (not spending keys) — waiting for the reset at 00:00 server time (in ",
+")"
+]
+},
+{
+"p": [
+"палладий: всё готово — этап начинается: на основном корабле на станцию 5-2, там ССД Vengeance (ангар ",
+"),"
+],
+"t": [
+"palladium: all ready — stage begins: main ship to station 5-2, then SSD Vengeance (hangar ",
+"),"
+]
+},
+{
+"p": [
+"раскладка: ",
+" перекладок, но прошлый перезаход не поставил ничего — следующий не раньше чем через ",
+" мин"
+],
+"t": [
+"layout: ",
+" transfers, but the last relog placed nothing — next one not sooner than in ",
+" min"
+]
+},
+{
+"p": [
+"Корабль в стене (по серверу): сервер ",
+"/",
+", впереди ",
+"/",
+"; по расчёту ",
+"/",
+", летит к ",
+"/",
+", скорость ",
+""
+],
+"t": [
+"Ship in a wall (by server): server ",
+"/",
+", ahead ",
+"/",
+"; estimated ",
+"/",
+", flying to ",
+"/",
+", speed ",
+""
+]
+},
+{
+"p": [
+"Платных возрождений подряд: ",
+" (лимит из конфига) — сейчас на базе бесплатно, потом снова как в конфиге"
+],
+"t": [
+"Paid revives in a row: ",
+" (config limit) — free at base now, then as in the config again"
+]
+},
+{
+"p": [
+"",
+": поезд (",
+" врагов) у места появления ",
+" с, бегемота не видно — считаю его убитым, следующий через ",
+""
+],
+"t": [
+"",
+": train (",
+" enemies) at the spawn point ",
+" s, Behemoth not seen — counting it as killed, next in ",
+""
+]
+},
+{
+"p": [
+"Квест ",
+": на ",
+" подобрал ",
+" грузов, а «",
+"» не растёт (",
+"/",
+") — здесь в грузе не то, пробую другую карту"
+],
+"t": [
+"Quest ",
+": on ",
+" picked up ",
+" cargo, and «",
+"» not growing (",
+"/",
+") — keeping the config"
+]
+},
+{
+"p": [
+"Квест ",
+": «",
+"» не сдвинулось за ",
+" мин (",
+"/",
+") — откладываю до конца сессии, новые квесты он не держит"
+],
+"t": [
+"Quest ",
+": «",
+"» did not move in ",
+" min (",
+"/",
+") — postponing till end of session, it holds no new quests"
+]
+},
+{
+"p": [
+"",
+": прилетел на ",
+" позже времени бегемота — не видел, считаю, что его убили другие: следующий через ",
+""
+],
+"t": [
+"",
+": arrived at ",
+" past the Behemoth time — not seen, assuming others killed it: next in ",
+""
+]
+},
+{
+"p": [
+"вне игры (палладий): основной корабль «",
+"» (ангар ",
+") перед входом — раскладка по плану: ",
+" перекладок"
+],
+"t": [
+"offline (palladium): main ship «",
+"» (hangar ",
+") before entry — layout by plan: ",
+" transfers"
+]
+},
+{
+"p": [
+"",
+": жду в стороне от путей порталов к месту появления — ",
+"/",
+" (",
+" от ближайшего пути, место появления"
+],
+"t": [
+"",
+": waiting away from portal paths to the spawn point — ",
+"/",
+" (",
+" from the nearest path, spawn point"
+]
+},
+{
+"p": [
+"",
+": время бегемота неизвестно — жду здесь, пока не появится (до ",
+"); раньше улечу только к известному"
+],
+"t": [
+"",
+": Behemoth time unknown — waiting here until it appears (until ",
+"); earlier I fly only to a known one"
+]
+},
+{
+"p": [
+"Точка ",
+"/",
+" в препятствии (мина, стена, запретная зона) — стою у ближайшего свободного места ",
+"/",
+", "
+],
+"t": [
+"Point ",
+"/",
+" in an obstacle (mine, wall, forbidden zone) — standing at the nearest free spot ",
+"/",
+", "
+]
+},
+{
+"p": [
+"",
+": жду там, где врагов видели меньше всего — ",
+"/",
+" (",
+" от места появления, рядом ",
+" из ",
+" отметок)"
+],
+"t": [
+"",
+": waiting where the fewest enemies were seen — ",
+"/",
+" (",
+" from the spawn point, nearby ",
+" of ",
+" marks)"
+]
+},
+{
+"p": [
+"Скайлаб: уровни ",
+"; идёт ",
+"; склад ",
+"; свободно кредитов ",
+" (после резерва ",
+" и снаряжения ",
+") — ",
+""
+],
+"t": [
+"Skylab: levels ",
+"; running ",
+"; storage ",
+"; free credits ",
+" (after reserve ",
+" and equipment ",
+") — ",
+""
+]
+},
+{
+"p": [
+"пересадка: лучший корабль «",
+"» в ангаре ",
+", сейчас «",
+"» в ",
+" — пересаживаюсь, снаряжение — вне игры"
+],
+"t": [
+"ship switch: best ship «",
+"» in hangar ",
+", now «",
+"» at ",
+" — switching ships, equipment — outside the game"
+]
+},
+{
+"p": [
+"Ремонт не идёт: ",
+" — ",
+" с не растут, по кораблю не стреляют; цель HP ",
+"%",
+" — продолжаю без ремонта"
+],
+"t": [
+"Repair not going: ",
+" — ",
+" s not growing, ship not under fire; target HP ",
+"%",
+" — continuing without repair"
+]
+},
+{
+"p": [
+"Сниффер запущен: socks5://127.0.0.1:",
+"; запустите клиент через scripts/sniff-session.sh --observe"
+],
+"t": [
+"Sniffer started: socks5://127.0.0.1:",
+"; start the client via scripts/sniff-session.sh --observe"
+]
+},
+{
+"p": [
+"Бегемота не видно ",
+" — тайминги, похоже, сбились: забываю их и учу заново (на каждой карте жду до"
+],
+"t": [
+"No Behemoth in sight ",
+" — timings seem off: forgetting them and learning again (on each map waiting up to"
+]
+},
+{
+"p": [
+"LoW: из врат перенесён через ",
+" с без запуска — инстанс отменён (группа не собралась за 5 минут)"
+],
+"t": [
+"LoW: moved out of the gates after ",
+" s without start — instance cancelled (group didn't gather in 5 minutes)"
+]
+},
+{
+"p": [
+"Обслуживание: перед ангаром ",
+" — на корабль для Скайлаба (ангар ",
+"): обогащению не хватает руды"
+],
+"t": [
+"Service: before hangar ",
+" — to the Skylab ship (hangar ",
+"): enrichment lacks ore"
+]
+},
+{
+"p": [
+"Хромин-фарм: Devourer держу на ",
+"%, ящиков нет — жду гибели у него (хромин ",
+" из ",
+", жизней ",
+")"
+],
+"t": [
+"Chromin farm: holding Devourer at ",
+"%, no boxes — waiting to die at it (chromin ",
+" of ",
+", lives ",
+")"
+]
+},
+{
+"p": [
+"Пересаживаюсь на другой корабль: ангар ",
+" → ",
+" (на паузе: выход на месте, смена на сайте, вход)"
+],
+"t": [
+"Switching to another ship: hangar ",
+" → ",
+" (paused: log out in place, switch on the site, log in)"
+]
+},
+{
+"p": [
+"Не долетаю до ящика проверки (",
+" ",
+"): корабль ",
+"/",
+", до ящика ",
+", до центра ",
+" — собираю отсюда"
+],
+"t": [
+"Cannot reach the check box (",
+" ",
+"): ship ",
+"/",
+", to box ",
+", to center ",
+" — collecting from here"
+]
+},
+{
+"p": [
+"Квест ",
+": убито ",
+", а «",
+"» не растёт (",
+"/",
+") — откладываю до конца сессии; условия сервера: ",
+""
+],
+"t": [
+"Quest ",
+": killed ",
+", and «",
+"» not growing (",
+"/",
+") — postponing till end of session; server conditions: ",
+""
+]
+},
+{
+"p": [
+"Бой с ",
+": ",
+" с, ",
+", ",
+"; цель ",
+"→",
+", мы ",
+"→",
+" (",
+"%/с); дистанция ср. ",
+" мин. ",
+", в радиусе ",
+"%;"
+],
+"t": [
+"Fighting ",
+": ",
+" s, ",
+", ",
+"; target ",
+"→",
+", we ",
+"→",
+" (",
+"%/s); avg. distance ",
+" min. ",
+", within radius ",
+"%;"
+]
+},
+{
+"p": [
+"Формация ",
+" на панели есть, но недоступна (не куплена или заблокирована)",
+" — оставляю текущую"
+],
+"t": [
+"Formation ",
+" is on the bar but unavailable (not bought or locked)",
+" — keeping the current one"
+]
+},
+{
+"p": [
+"Обслуживание: на корабле для Скайлаба обогащение другое (",
+" против ",
+") — оно у кораблей своё,"
+],
+"t": [
+"Service: enrichment on the Skylab ship is different (",
+" vs ",
+") — each ship has its own,"
+]
+},
+{
+"p": [
+"Обслуживание: обогащению не хватает руды — пересаживаюсь на корабль для Скайлаба (ангар ",
+"),"
+],
+"t": [
+"Service: not enough ore for enrichment — switching to the Skylab ship (hangar ",
+"),"
+]
+},
+{
+"p": [
+"Игра не переключает патроны на ",
+" (у бота: ",
+" шт., выбраны ",
+" — ",
+" шт.) — минуту стреляю ими"
+],
+"t": [
+"The game does not switch ammo to ",
+" (bot has: ",
+" pcs., selected ",
+" — ",
+" pcs.) — firing them for a minute"
+]
+},
+{
+"p": [
+"Обслуживание: свободно в трюме по игре ",
+", по вместимости ангара ",
+" — заказываю не больше ",
+""
+],
+"t": [
+"Service: free cargo hold by the game ",
+", by hangar capacity ",
+" — ordering no more than ",
+""
+]
+},
+{
+"p": [
+"Пеленгатор: я у его точки ",
+"/",
+" (корабль ",
+"/",
+"), бегемота не вижу; NPC рядом ",
+" — жду здесь"
+],
+"t": [
+"Locator: I am at its point ",
+"/",
+" (ship ",
+"/",
+"), Behemoth not seen; NPC nearby ",
+" — waiting here"
+]
+},
+{
+"p": [
+"",
+": куплено, но в игре не прибавилось — в этом запуске больше не покупаю (проверьте ангар)"
+],
+"t": [
+"",
+": bought but nothing added in the game — not buying again this run (check the hangar)"
+]
+},
+{
+"p": [
+"Бустер ",
+" куплен, но игра не показывает его своим со временем (",
+") — новый не покупаю ",
+" ч"
+],
+"t": [
+"Booster ",
+" bought, but the game still doesn't show it as ours (",
+") — not buying a new one ",
+" h"
+]
+},
+{
+"p": [
+"Trinity: этап «Палладий» — на основной корабль (ангар ",
+"), после прохода назад на палладий"
+],
+"t": [
+"Trinity: «Palladium» stage — to the main ship (hangar ",
+"), after the run back to palladium"
+]
+},
+{
+"p": [
+"Календарь Monthly Deluxe: сервер не подтвердил награду дня ",
+" — последняя попытка за день"
+],
+"t": [
+"Monthly Deluxe calendar: server did not confirm the day reward ",
+" — last attempt of the day"
+]
+},
+{
+"p": [
+"Крафт: игра не запустила ",
+" — видимо, не хватает ресурсов (нужно: ",
+"); снова через ",
+" мин"
+],
+"t": [
+"Craft: the game did not start ",
+" — apparently not enough resources (need: ",
+"); again in ",
+" min"
+]
+},
+{
+"p": [
+"Чужие у точки ожидания (",
+" от ближайшего) — встаю со свободной стороны ",
+"/",
+" (",
+" от них)"
+],
+"t": [
+"Strangers at the waiting point (",
+" from the nearest) — taking the free side ",
+"/",
+" (",
+" from them)"
+]
+},
+{
+"p": [
+"Портал без названия на ",
+": ",
+"/",
+" (компания ",
+", тип ",
+") — куда ведёт, узнаю после прыжка"
+],
+"t": [
+"Unnamed portal at ",
+": ",
+"/",
+" (company ",
+", type ",
+") — will learn where it leads after the jump"
+]
+},
+{
+"p": [
+"Квесты: к квестодателю позже — с ",
+" обратно только кругом, сначала доделаю квесты здесь"
+],
+"t": [
+"Quests: to the quest giver later — from ",
+" back only the long way round, finishing quests here first"
+]
+},
+{
+"p": [
+"Камикадзе: ",
+" NPC для взрыва — собираю их в кучу (питомец пассивный, по ним не стреляю)"
+],
+"t": [
+"Kamikaze: ",
+" NPCs for the blast — gathering them in a pile (pet passive, not shooting them)"
+]
+},
+{
+"p": [
+"Пушка: включаю процессор автострельбы (состояние: выбран ",
+", включаемый ",
+", таймер ",
+")"
+],
+"t": [
+"Cannon: enabling auto-fire CPU (state: selected ",
+", enabled ",
+", timer ",
+")"
+]
+},
+{
+"p": [
+"палладий: Vengeance не на 5-2 (карта ",
+") — модуль палладия довезёт его к торговцу сам"
+],
+"t": [
+"palladium: Vengeance not on 5-2 (map ",
+") — the palladium module will take it to the trader itself"
+]
+},
+{
+"p": [
+"Обслуживание: снова на своём корабле (ангар ",
+"); сайт не принял транспорт — следующий"
+],
+"t": [
+"Service: back on my own ship (hangar ",
+"); site rejected the transport — next"
+]
+},
+{
+"p": [
+"аукцион: ставка ",
+" на ",
+" (",
+", ",
+", цель ",
+") — HTTP ",
+"; лот теперь: ставка ",
+", моя ",
+"",
+""
+],
+"t": [
+"auction: bid ",
+" on ",
+" (",
+", ",
+", target ",
+") — HTTP ",
+"; lot now: bid ",
+", mine ",
+"",
+""
+]
+},
+{
+"p": [
+"Погиб раньше бегемота на ",
+" — считаю его гибель по своей: следующий примерно через ",
+""
+],
+"t": [
+"Died before the Behemoth at ",
+" — counting its death as mine: next in about ",
+""
+]
+},
+{
+"p": [
+"раскладка: расширитель сменён — ещё ",
+" перекладок (то, что сайт выкинул в инвентарь)"
+],
+"t": [
+"layout: extension changed — more ",
+" transfers (what the site dropped into the inventory)"
+]
+},
+{
+"p": [
+"Пересаживаюсь на другой корабль: ангар ",
+" → ",
+" (выход из игры, смена на сайте, вход)"
+],
+"t": [
+"Switching to another ship: hangar ",
+" → ",
+" (log out, switch on the site, log in)"
+]
+},
+{
+"p": [
+"Обслуживание: вошёл на корабле для Скайлаба после прерванного визита — обратно на ",
+""
+],
+"t": [
+"Service: logged in on the Skylab ship after an interrupted visit — back to ",
+""
+]
+},
+{
+"p": [
+"Квестодатель: квестов ",
+", подходящих по типу ",
+" (мест для миссий ",
+", для событий ",
+")"
+],
+"t": [
+"Quest giver: quests ",
+", matching by type ",
+" (mission slots ",
+", for events ",
+")"
+]
+},
+{
+"p": [
+"",
+": жду в предпочитаемой зоне конфига — ",
+"/",
+" (",
+" от ближайшего пути других игроков)"
+],
+"t": [
+"",
+": waiting in the config's preferred zone — ",
+"/",
+" (",
+" from the nearest path of other players)"
+]
+},
+{
+"p": [
+"Пеленгатор: бегемот появился в списке на ",
+" — он на карте (время появления записано)"
+],
+"t": [
+"Locator: Behemoth appeared in the list at ",
+" — it is on the map (spawn time recorded)"
+]
+},
+{
+"p": [
+"Враги в ",
+" от точки ожидания — отхожу на ",
+"/",
+" (",
+" от точки, ",
+" от ближайшего врага)"
+],
+"t": [
+"Enemies in ",
+" from the waiting point — moving off to ",
+"/",
+" (",
+" from the point, ",
+" from the nearest enemy)"
+]
+},
+{
+"p": [
+"",
+": по таймеру бегемот должен был быть ",
+" назад, его нет — таймер неверный, забываю"
+],
+"t": [
+"",
+": by the timer the Behemoth should have been ",
+" ago, it's not here — timer wrong, forgetting it"
+]
+},
+{
+"p": [
+"раскладка: ",
+" перекладок ждут, пока корабль у станции базы (перезаход через ",
+" мин)"
+],
+"t": [
+"layout: ",
+" transfers waiting for the ship to be at the base station (relog in ",
+" min)"
+]
+},
+{
+"p": [
+"советчик: на корабле этапа «Палладий» (",
+"), основного корабля не нашёл — пропускаю"
+],
+"t": [
+"advisor: on the ship of stage «Palladium» (",
+"), main ship not found — skipping"
+]
+},
+{
+"p": [
+"",
+": игра не ответила на применение (связь тормозит?) — не считаю, снова через ",
+" с"
+],
+"t": [
+"",
+": the game did not answer the use (connection lagging?) — not counting, again in ",
+" s"
+]
+},
+{
+"p": [
+"",
+": поезд (",
+" врагов) у места появления — бегемот, похоже, скоро здесь: жду дальше"
+],
+"t": [
+"",
+": train (",
+" enemies) at the spawn point — Behemoth seems to be coming soon: waiting on"
+]
+},
+{
+"p": [
+"раскладка: ",
+" перекладок ждут ",
+" мин, база далеко — перезахожу, раскладка вне игры"
+],
+"t": [
+"layout: ",
+" transfers waiting ",
+" min, base is far — relogging, layout outside the game"
+]
+},
+{
+"p": [
+"механизм сбора: снял ",
+" уровня ",
+" с P.E.T. Nostromo, конфиг ",
+" — ставлю уровень ",
+""
+],
+"t": [
+"collector: removed ",
+" level ",
+" from P.E.T. Nostromo, config ",
+" — setting level ",
+""
+]
+},
+{
+"p": [
+"вне игры (палладий): снимаю всё с корабля продажи ",
+" (ангар ",
+") — он стоит пустым"
+],
+"t": [
+"offline (palladium): removing everything from the sale ship ",
+" (hangar ",
+") — it stands empty"
+]
+},
+{
+"p": [
+"У ящиков бегемота враги — бросаю, назад к точке ожидания (снова гляну через ",
+" с)"
+],
+"t": [
+"Enemies at the Behemoth boxes — dropping, back to the waiting point (will look again in ",
+" s)"
+]
+},
+{
+"p": [
+"Поезд (",
+" врагов) ушёл с ",
+" на ",
+" — бегемот, похоже, там: лечу следом через ",
+" с"
+],
+"t": [
+"Train (",
+" enemies) left ",
+" on ",
+" — Behemoth seems to be there: following via ",
+" s"
+]
+},
+{
+"p": [
+"Мимесис: до следующего фрейтера ",
+" мин — выхожу из игры, вернусь за ",
+" с до него"
+],
+"t": [
+"Mimesis: until the next freighter ",
+" min — logging out, will be back in ",
+" s to it"
+]
+},
+{
+"p": [
+"Процессор маскировки поставлен на сайте (",
+" зарядов) — жду, пока игра его увидит"
+],
+"t": [
+"Cloak CPU set on the site (",
+" charges) — waiting for the game to see it"
+]
+},
+{
+"p": [
+"Окно до вылета ",
+" — лечу за ящиками бегемота на ",
+" (видел ",
+" назад), потом на ",
+""
+],
+"t": [
+"Window before departure ",
+" — flying for Behemoth boxes to ",
+" (saw ",
+" ago), then to ",
+""
+]
+},
+{
+"p": [
+"Смотреть: клиент вошёл в зеркало — показано ",
+" пакетов входа (",
+"), дальше вживую"
+],
+"t": [
+"Watch: client entered the mirror — showing ",
+" login packets (",
+"), live from here"
+]
+},
+{
+"p": [
+"вне игры (палладий): снимаю снаряжение с ангара ",
+" («",
+"») для основного корабля"
+],
+"t": [
+"offline (palladium): removing equipment from hangar ",
+" («",
+"») for the main ship"
+]
+},
+{
+"p": [
+"советчик: на корабле этапа «Палладий» (",
+") — смотрю на основной «",
+"» (ангар ",
+")"
+],
+"t": [
+"advisor: on the ship of stage «Palladium» (",
+") — looking at main «",
+"» (hangar ",
+")"
+]
+},
+{
+"p": [
+"Профиль клиента ",
+" не найден — раскладка окон и клавиши отправляться не будут. "
+],
+"t": [
+"Client profile ",
+" not found — window layout and keys will not be sent. "
+]
+},
+{
+"p": [
+"LoW: в группе ",
+" — во врата пускают от ",
+"; жду остальных (",
+" из ",
+" приглашены)"
+],
+"t": [
+"LoW: in the group ",
+" — gates allow entry from ",
+"; waiting for the rest (",
+" of ",
+" invited)"
+]
+},
+{
+"p": [
+"Корабль в стене (по расчёту) у ",
+"/",
+"",
+", цель ",
+", стены сервера ",
+"",
+"; клики: ",
+""
+],
+"t": [
+"Ship in a wall (by estimate) at ",
+"/",
+"",
+", target ",
+", server walls ",
+"",
+"; clicks: ",
+""
+]
+},
+{
+"p": [
+"",
+": не тяну — добить за ~",
+" с, а на ремонт через ~",
+" с; таких пропускаю ",
+" мин"
+],
+"t": [
+"",
+": cannot manage — finish in ~",
+" s, and repair in ~",
+" s; skipping those ",
+" min"
+]
+},
+{
+"p": [
+"Квест ",
+": портал стартовых врат не пускает после ",
+" нажатий — откладываю квест"
+],
+"t": [
+"Quest ",
+": the start gates portal does not let in after ",
+" presses — postponing the quest"
+]
+},
+{
+"p": [
+"Профиль клиента ",
+" не найден — раскладка окон и клавиши отправляться не будут "
+],
+"t": [
+"Client profile ",
+" not found — window layout and keys will not be sent "
+]
+},
+{
+"p": [
+"Питомец: у него нет «Пеленгатора врагов» — цель модуля (NPC № ",
+") ищу без него"
+],
+"t": [
+"Pet: it has no «Enemy locator» — module target (NPC No. ",
+") searching without it"
+]
+},
+{
+"p": [
+"Маскировка кончилась — лечу на ",
+" за новым процессором (окно до бегемота есть)"
+],
+"t": [
+"Cloak ran out — flying to ",
+" for a new processor (there's a window before the Behemoth)"
+]
+},
+{
+"p": [
+"Стою на месте ",
+" мин — чуть сдвигаюсь, чтобы сервер не выкинул за бездействие"
+],
+"t": [
+"Standing still ",
+" min — moving a bit so the server doesn't kick for idling"
+]
+},
+{
+"p": [
+"Формация ",
+": сервер не ответил (на корабле №",
+", ждём №",
+") — повторяю всё реже"
+],
+"t": [
+"Formation ",
+": the server did not answer (on ship #",
+", waiting for #",
+") — retrying less and less often"
+]
+},
+{
+"p": [
+"Вечные врата: крафт CPU не начался за ",
+" мин — не хватает ресурсов (нужно ",
+")"
+],
+"t": [
+"Eternal gate: CPU craft did not start in ",
+" min — not enough resources (need ",
+")"
+]
+},
+{
+"p": [
+"Профиль клиента ",
+" не найден — раскладка окон и клавиши отправляться не будут"
+],
+"t": [
+"Client profile ",
+" not found — window layout and keys will not be sent"
+]
+},
+{
+"p": [
+"Zeta: воскресенье — на основной корабль «",
+"» со всем снаряжением, конфиг «",
+"»"
+],
+"t": [
+"Zeta: Sunday — to the main ship «",
+"» with all equipment, config «",
+"»"
+]
+},
+{
+"p": [
+"Вечные врата: волна ",
+" — тормоз «самоубийство»: стоп огонь, жду гибели у NPC"
+],
+"t": [
+"Eternal gate: wave ",
+" — brake «suicide»: cease fire, waiting to die at NPC"
+]
+},
+{
+"p": [
+"Куб на ",
+"/",
+" будет через ",
+" с, лететь туда ",
+" с — перелетаю (здесь куба нет)"
+],
+"t": [
+"Cubikon on ",
+"/",
+" will be in ",
+" s, flying there ",
+" s — moving on (no Cubikon here)"
+]
+},
+{
+"p": [
+"палладий: наблюдение за переездом упало (",
+") — продолжу со следующего обхода"
+],
+"t": [
+"palladium: ship change watch failed (",
+") — will continue from the next round"
+]
+},
+{
+"p": [
+"Квест ",
+": на ",
+" ",
+" мин не видно ",
+" — других карт с ним нет, ищу дальше здесь"
+],
+"t": [
+"Quest ",
+": on ",
+" ",
+" min not seen ",
+" — no other maps with it, searching on here"
+]
+},
+{
+"p": [
+"магазин: ",
+" — в продаже только до уровня ",
+" (нужен ",
+": P.E.T. ещё мал) — жду"
+],
+"t": [
+"shop: ",
+" — on sale only up to level ",
+" (need ",
+": P.E.T. still too low) — waiting"
+]
+},
+{
+"p": [
+"магазин: ",
+" подорожал — ",
+" кредитов (в плане ",
+"), свободно ",
+" — покупаю один"
+],
+"t": [
+"shop: ",
+" got pricier — ",
+" credits (planned ",
+"), free ",
+" — buying one"
+]
+},
+{
+"p": [
+"аукцион: до конца часа ",
+" с — больше не ставлю, итог — после часа по ангару"
+],
+"t": [
+"auction: till the end of the hour ",
+" s — not placing anymore, result — from the hangar after an hour"
+]
+},
+{
+"p": [
+"Маскировка ",
+" раза подряд не включилась (заряды уходят) — не включаю ",
+" мин"
+],
+"t": [
+"Cloak ",
+" times in a row didn't turn on (charges spent) — not turning on ",
+" min"
+]
+},
+{
+"p": [
+"Мимесис: в портал эскорта не пускает (",
+" попыток) — жду следующего фрейтера"
+],
+"t": [
+"Mimesis: escort portal does not let in (",
+" attempts) — waiting for the next freighter"
+]
+},
+{
+"p": [
+"Питомец: чиню корабль комбо-ремонтом — HP ",
+"%, по кораблю не стреляют ",
+" с"
+],
+"t": [
+"Pet: repairing the ship with combo repair — HP ",
+"%, ship not under fire ",
+" s"
+]
+},
+{
+"p": [
+"Конфиг «",
+"» не включился — остаюсь на «",
+"», следующая попытка через ",
+" мин"
+],
+"t": [
+"Config «",
+"» did not switch on — staying on «",
+"», next attempt in ",
+" min"
+]
+},
+{
+"p": [
+"Играть руками: игра отдана официальному клиенту, бот на паузе; запись — ",
+""
+],
+"t": [
+"Play by hand: game handed to the official client, bot paused; recording — ",
+""
+]
+},
+{
+"p": [
+"HP ",
+"% — сначала добиваю цель (",
+"%, ~",
+" с), ремонт после; до ",
+"% ещё ~",
+" с"
+],
+"t": [
+"HP ",
+"% — finishing the target first (",
+"%, ~",
+" s), repair after; until ",
+"% more ~",
+" s"
+]
+},
+{
+"p": [
+"Нет пути к ",
+"/",
+" в обход игроков, баз и запретной зоны — иду напрямик (",
+")"
+],
+"t": [
+"No path to ",
+"/",
+" around players, bases and the forbidden zone — going straight (",
+")"
+]
+},
+{
+"p": [
+"ставки по плану сейчас (ставит поток аукциона в последние минуты часа): ",
+""
+],
+"t": [
+"planned bids now (the auction thread bids in the last minutes of the hour): ",
+""
+]
+},
+{
+"p": [
+"Trinity: окно не пришло за ",
+" мин — Trinity на сервере нет? Возвращаю «",
+"»"
+],
+"t": [
+"Trinity: no window within ",
+" min — no Trinity on the server? Returning «",
+"»"
+]
+},
+{
+"p": [
+"Обслуживание: привезённое в лаборатории, нужно ещё ",
+" — снова со Скайлаба"
+],
+"t": [
+"Service: brought in the labs, still needed ",
+" — from Skylab again"
+]
+},
+{
+"p": [
+"Навигатор: разворот у ",
+"/",
+"",
+" к ",
+"/",
+" (цель ",
+"/",
+") — ",
+", прошлый клик: ",
+""
+],
+"t": [
+"Navigator: turning at ",
+"/",
+"",
+" to ",
+"/",
+" (target ",
+"/",
+") — ",
+", previous click: ",
+""
+]
+},
+{
+"p": [
+"Камикадзе: ",
+" NPC в куче (разброс ",
+"), HP ",
+"% — стою, питомец «Камикадзе»"
+],
+"t": [
+"Kamikaze: ",
+" NPCs in a pile (spread ",
+"), HP ",
+"% — standing still, pet «Kamikaze»"
+]
+},
+{
+"p": [
+"Корабль не на ящике проверки (",
+" ",
+"): ",
+"/",
+", до ящика ",
+"",
+" — кликаю снова"
+],
+"t": [
+"Ship is not on the check box (",
+" ",
+"): ",
+"/",
+", to box ",
+"",
+" — clicking again"
+]
+},
+{
+"p": [
+"Season Pass: миссию ",
+" бот не умеет — бесплатно перевыбираю (осталось ",
+")"
+],
+"t": [
+"Season Pass: mission ",
+" the bot can't do — rerolling for free (left ",
+")"
+]
+},
+{
+"p": [
+"",
+": время неизвестно, но на ",
+" бегемот по таймеру через ",
+" — лечу к нему"
+],
+"t": [
+"",
+": time unknown, but on ",
+" Behemoth by timer in ",
+" — flying to it"
+]
+},
+{
+"p": [
+"Пора докупить ",
+": осталось ",
+", по конфигу купить ",
+" (магазин недоступен)"
+],
+"t": [
+"Time to restock ",
+": left ",
+", by config buy ",
+" (shop unavailable)"
+]
+},
+{
+"p": [
+"Связь с игрой закончилась (",
+") — повтор через ",
+" мин (попытка ",
+" из ",
+")"
+],
+"t": [
+"Game connection ended (",
+") — retry in ",
+" min (attempt ",
+" of ",
+")"
+]
+},
+{
+"p": [
+"Nostromo: ",
+" перекладок",
+" ждут станцию — перезахожу, раскладка вне игры"
+],
+"t": [
+"Nostromo: ",
+" transfers",
+" waiting for the station — relogging, layout outside the game"
+]
+},
+{
+"p": [
+"Бегемот через ",
+" — встаю как можно ближе: ",
+"/",
+" (",
+" от места появления)"
+],
+"t": [
+"Behemoth in ",
+" — standing as close as possible: ",
+"/",
+" (",
+" from the spawn point)"
+]
+},
+{
+"p": [
+"раскладка: корабль ушёл от станции базы — остальные ",
+" перекладок позже"
+],
+"t": [
+"layout: ship left the base station — the rest ",
+" transfers later"
+]
+},
+{
+"p": [
+"Обслуживание: на складе Скайлаба ",
+" ",
+" из нужных ",
+" — везу сколько есть"
+],
+"t": [
+"Service: in the Skylab storage ",
+" ",
+" of the needed ",
+" — carrying what there is"
+]
+},
+{
+"p": [
+"LoW: из врат перенесён живым за ",
+" мин — считаю пройденными (проход ",
+")"
+],
+"t": [
+"LoW: moved out of the gates alive in ",
+" min — counting as cleared (run ",
+")"
+]
+},
+{
+"p": [
+"Пеленгатор: бегемот пропал из списка на ",
+" — убит",
+", следующий через ",
+""
+],
+"t": [
+"Locator: Behemoth vanished from the list at ",
+" — killed",
+", next in ",
+""
+]
+},
+{
+"p": [
+"Trinity: конфиг сменили на «",
+"» во время прохода — назад не переключаю"
+],
+"t": [
+"Trinity: config changed to «",
+"» during the run — not switching back"
+]
+},
+{
+"p": [
+"Пеленгатор: цель не найдена (игра прислала точку ",
+"/",
+" — это «ничего»)"
+],
+"t": [
+"Locator: target not found (the game sent point ",
+"/",
+" — that is «nothing»)"
+]
+},
+{
+"p": [
+"Ремонт у портала: цена ",
+", ожидание ",
+" с — не беру, выбираю бесплатный"
+],
+"t": [
+"Repair at portal: price ",
+", waiting ",
+" s — not taking, choosing a free one"
+]
+},
+{
+"p": [
+"Камикадзе: питомец HP ",
+"% — бью его ракетами до < ",
+"% (условие взрыва)"
+],
+"t": [
+"Kamikaze: pet HP ",
+"% — hitting it with rockets to < ",
+"% (explosion condition)"
+]
+},
+{
+"p": [
+"Выполняю проверку: ",
+"; корабль ",
+"/",
+", ",
+" от центра круга (радиус ",
+")",
+""
+],
+"t": [
+"Running check: ",
+"; ship ",
+"/",
+", ",
+" from the circle center (radius ",
+")",
+""
+]
+},
+{
+"p": [
+"палладий: ССД ",
+" не бесплатна (",
+" уридия) — станция не рядом, подлетаю"
+],
+"t": [
+"palladium: SSD ",
+" not free (",
+" uridium) — station not near, approaching"
+]
+},
+{
+"p": [
+"EMP-01 в пути: стреляют ",
+" игроков, HP ",
+"% — лечу дальше (за сутки ",
+")"
+],
+"t": [
+"EMP-01 on the way: firing ",
+" players, HP ",
+"% — flying on (per day ",
+")"
+]
+},
+{
+"p": [
+"палладий: в окне ССД нет ",
+" (ангар ",
+") — он не в избранном? В окне: ",
+""
+],
+"t": [
+"palladium: SSD window has no ",
+" (hangar ",
+") — not in favorites? In the window: ",
+""
+]
+},
+{
+"p": [
+"Навигатор: стою ",
+" мс у ",
+"/",
+"",
+", цель ",
+"/",
+" в ",
+" — последний клик: ",
+""
+],
+"t": [
+"Navigator: standing ",
+" ms at ",
+"/",
+"",
+", target ",
+"/",
+" at ",
+" — last click: ",
+""
+]
+},
+{
+"p": [
+"HP ",
+"% — во вратах: отхожу от NPC и чинюсь там же (порталы не трогаю)"
+],
+"t": [
+"HP ",
+"% — in gates: backing off from NPC and repairing there (not touching portals)"
+]
+},
+{
+"p": [
+"Питомец: у него нет режима ",
+" — в бою не включаю (режимы питомца: ",
+")"
+],
+"t": [
+"Pet: it has no mode ",
+" — not enabling in fight (pet modes: ",
+")"
+]
+},
+{
+"p": [
+"Конфиг сменён на «",
+"» — перерыв на «",
+"» закончен, назад не переключаю"
+],
+"t": [
+"Config changed to «",
+"» — break on «",
+"» finished, not switching back"
+]
+},
+{
+"p": [
+"Формация ",
+": «готово» от сервера не пришло за ",
+" с — пробую всё равно"
+],
+"t": [
+"Formation ",
+": no «done» from the server within ",
+" s — trying anyway"
+]
+},
+{
+"p": [
+"Сервер объявил перезапуск — после обрыва подожду ",
+" мин и войду снова"
+],
+"t": [
+"Server announced a restart — after the drop I will wait ",
+" min and log in again"
+]
+},
+{
+"p": [
+"В круге обидчика ",
+" (",
+" от него) — назад от него, потом снова к точке"
+],
+"t": [
+"In the offender's circle ",
+" (",
+" from it) — backing away from it, then to the point again"
+]
+},
+{
+"p": [
+"Пеленгатор: ",
+" снова на карте — настраиваю пеленгатор на него заново"
+],
+"t": [
+"Locator: ",
+" on the map again — retuning the locator to it"
+]
+},
+{
+"p": [
+"Питомец: «Камикадзе» больше не нужен — рядом нет целей, возвращаю ",
+""
+],
+"t": [
+"Pet: «Kamikaze» no longer needed — no targets nearby, restoring ",
+""
+]
+},
+{
+"p": [
+"пушки: корабль к станции базы не долетел за ",
+" мин — в следующий раз"
+],
+"t": [
+"guns: ship did not reach the base station in ",
+" min — next time"
+]
+},
+{
+"p": [
+"Кубы: на ",
+" не был ",
+" мин — время спаунов устарело, проверяю заново"
+],
+"t": [
+"Cubikons: on ",
+" was not ",
+" min — spawn times outdated, checking again"
+]
+},
+{
+"p": [
+"аукцион: час закончился, следующий — через ",
+" мин; итог — по ангару"
+],
+"t": [
+"auction: hour ended, next one in ",
+" min; result — from the hangar"
+]
+},
+{
+"p": [
+"Покупаю бустер ",
+" за ",
+" уридия (у бустера оставалось ",
+", уридия ",
+")"
+],
+"t": [
+"Buying booster ",
+" for ",
+" uridium (booster had ",
+", uridium ",
+")"
+]
+},
+{
+"p": [
+"Календарь Monthly Deluxe: награда дня ",
+" забрана (забрано дней: ",
+")"
+],
+"t": [
+"Monthly Deluxe calendar: day reward ",
+" claimed (days claimed: ",
+")"
+]
+},
+{
+"p": [
+"Меняю корабль: ангар ",
+" → ",
+" (корабль запуска из настроек аккаунта)"
+],
+"t": [
+"Changing ship: hangar ",
+" → ",
+" (launch ship from the account settings)"
+]
+},
+{
+"p": [
+"Продал руду: ",
+" ед. (трюм освободится, как только игра пересчитает)"
+],
+"t": [
+"Sold ore: ",
+" u. (cargo hold frees up once the game recounts)"
+]
+},
+{
+"p": [
+"Аккаунт остановлен: ",
+". Повторов входа не будет — проверьте аккаунт"
+],
+"t": [
+"Account stopped: ",
+". No more login retries — check the account"
+]
+},
+{
+"p": [
+"Меняю корабль: ангар ",
+" → ",
+" (выход из игры, смена на сайте, вход)"
+],
+"t": [
+"Changing ship: hangar ",
+" → ",
+" (log out, switch on the site, log in)"
+]
+},
+{
+"p": [
+"Выхожу из игры, но по мне стреляет игрок — прыгаю на ",
+", выйду там"
+],
+"t": [
+"Logging out, but a player is shooting at me — jumping to ",
+", will leave there"
+]
+},
+{
+"p": [
+"раскладка: корабль этапа «Палладий» (",
+") — по плану не раскладываю"
+],
+"t": [
+"layout: ship of stage «Palladium» (",
+") — not laying out by plan"
+]
+},
+{
+"p": [
+"LoW: за ",
+" мин вернуться во врата не вышло — собираю группу заново"
+],
+"t": [
+"LoW: in ",
+" min failed to return to the gates — gathering the group again"
+]
+},
+{
+"p": [
+"магазин: цена ",
+" — ",
+" ",
+", в плане ",
+" ",
+" — план устарел, не покупаю"
+],
+"t": [
+"shop: price ",
+" — ",
+" ",
+", in plan ",
+" ",
+" — plan outdated, not buying"
+]
+},
+{
+"p": [
+"стратег: ",
+" «",
+"» — ",
+"; модуль: «",
+"»; карта ",
+"; заработок в час: ",
+""
+],
+"t": [
+"strategist: ",
+" «",
+"» — ",
+"; module: «",
+"»; map ",
+"; earnings per hour: ",
+""
+]
+},
+{
+"p": [
+"Trinity: бесплатных входов на сегодня больше нет — возвращаю «",
+"»"
+],
+"t": [
+"Trinity: no more free entries today — returning «",
+"»"
+]
+},
+{
+"p": [
+"Квесты: делать нечего — бью ",
+" на ",
+", к квестодателю через ",
+" мин"
+],
+"t": [
+"Quests: nothing to do — killing ",
+" on ",
+", to quest giver via ",
+" min"
+]
+},
+{
+"p": [
+"Выход из игры не проходит (",
+" раз подряд",
+") — закрываю соединение"
+],
+"t": [
+"Logout does not go through (",
+" times in a row",
+") — wrong cargo here, trying another map"
+]
+},
+{
+"p": [
+"Меняю корабль: ангар ",
+" → ",
+" (обслуживание: Скайлаб и обогащение)"
+],
+"t": [
+"Changing ship: hangar ",
+" → ",
+" (service: Skylab and enrichment)"
+]
+},
+{
+"p": [
+"аукцион: лотов ",
+" (час ",
+", день ",
+"), до конца часа ",
+" с, дня ",
+" с"
+],
+"t": [
+"auction: lots ",
+" (hour ",
+", day ",
+"), till end of hour ",
+" s, day ",
+" s"
+]
+},
+{
+"p": [
+"Trinity: новый день — переключаю «",
+"» → «",
+"», после прохода верну"
+],
+"t": [
+"Trinity: new day — switching «",
+"» → «",
+"», will return after the run"
+]
+},
+{
+"p": [
+"ISH-01 сразу после EMP: стреляют ",
+" игроков, HP ",
+"% (за сутки ",
+")"
+],
+"t": [
+"ISH-01 right after EMP: firing ",
+" players, HP ",
+"% (per day ",
+")"
+]
+},
+{
+"p": [
+"EMP-01: стреляют ",
+" игроков, HP ",
+"% — следом стенка (за сутки ",
+")"
+],
+"t": [
+"EMP-01: firing ",
+" players, HP ",
+"% — wall next (per day ",
+")"
+]
+},
+{
+"p": [
+"пушки: ",
+" (выстрелов пушки за сессию программы: ",
+", попаданий ",
+")"
+],
+"t": [
+"guns: ",
+" (cannon shots this program session: ",
+", hits ",
+")"
+]
+},
+{
+"p": [
+"LoW: группа собрана (",
+" в группе, ",
+" из ",
+" ",
+"",
+") — прыгаю первым"
+],
+"t": [
+"LoW: group gathered (",
+" in group, ",
+" of ",
+" ",
+"",
+") — jumping first"
+]
+},
+{
+"p": [
+"Диспетчер: отправляю ",
+" (свободных слотов ",
+", в работе таких ",
+")"
+],
+"t": [
+"Dispatch: sending ",
+" (free slots ",
+", in progress such ",
+")"
+]
+},
+{
+"p": [
+"Связь с игрой не удалась ",
+" раза подряд — аккаунт остановлен: ",
+""
+],
+"t": [
+"Game connection failed ",
+" times in a row — account stopped: ",
+""
+]
+},
+{
+"p": [
+"палладий: в станции 5-2 — пауза, ССД (варп) Vengeance (ангар ",
+")"
+],
+"t": [
+"palladium: at station 5-2 — pause, SSD (warp) Vengeance (hangar ",
+")"
+]
+},
+{
+"p": [
+"Камикадзе: питомец взорвался — следующий через ",
+" с, обычный бой"
+],
+"t": [
+"Kamikaze: pet exploded — next in ",
+" s, normal fight"
+]
+},
+{
+"p": [
+"Выхожу из игры, но меня бьют у портала — прыгаю на ",
+", выйду там"
+],
+"t": [
+"Logging out, but I'm being hit at the portal — jumping to ",
+", will leave there"
+]
+},
+{
+"p": [
+"Питомец: игра не включает режим ",
+" — попробую снова через минуту"
+],
+"t": [
+"Pet: the game does not enable mode ",
+" — will retry in a minute"
+]
+},
+{
+"p": [
+"Квест ",
+": портала стартовых врат на карте нет — откладываю квест"
+],
+"t": [
+"Quest ",
+": no start gates portal on the map — postponing the quest"
+]
+},
+{
+"p": [
+"Лазеры питомца на сайте не прочитать: ",
+" — посмотрю через ",
+" мин"
+],
+"t": [
+"Cannot read pet lasers on the site: ",
+" — will check in ",
+" min"
+]
+},
+{
+"p": [
+"Продажа не вышла: ",
+" — попробую через ",
+" мин, пока не беру груз"
+],
+"t": [
+"Sale failed: ",
+" — will retry in ",
+" min, not taking cargo for now"
+]
+},
+{
+"p": [
+"стратег: «",
+"» → «",
+"» не переключаю (не оба конфига из папки ",
+")"
+],
+"t": [
+"strategist: «",
+"» → «",
+"» not switching (not both configs from folder ",
+")"
+]
+},
+{
+"p": [
+"Корабль уничтожен — меняю корабль (ангар ",
+") вместо возрождения"
+],
+"t": [
+"Ship destroyed — changing ship (hangar ",
+") instead of revive"
+]
+},
+{
+"p": [
+"Торговец не покупает то, что в трюме (",
+") — больше не беру груз"
+],
+"t": [
+"Trader does not buy what is in cargo (",
+") — no longer taking cargo"
+]
+},
+{
+"p": [
+"Обслуживание: ",
+" — через ",
+" с снова то же (попытка ",
+" из ",
+")",
+""
+],
+"t": [
+"Service: ",
+" — in ",
+" s same again (attempt ",
+" of ",
+")",
+""
+]
+},
+{
+"p": [
+"Мимесис: рейс ",
+" окончен за ",
+" мин — очки за рейс ",
+", всего ",
+""
+],
+"t": [
+"Mimesis: run ",
+" finished in ",
+" min — points per run ",
+", total ",
+""
+]
+},
+{
+"p": [
+"палладий: ССД ",
+" (ангар ",
+", стоит на карте ",
+", цена ",
+" уридия)"
+],
+"t": [
+"palladium: SSD ",
+" (hangar ",
+", standing on map ",
+", price ",
+" uridium)"
+]
+},
+{
+"p": [
+"дроны: продал Flax ",
+" (уровень ",
+") — место под Iris с аукциона"
+],
+"t": [
+"drones: sold Flax ",
+" (level ",
+") — room for Iris from auction"
+]
+},
+{
+"p": [
+"Врата ",
+": спин не прошёл (ошибка ",
+") — обновляю окно постройки"
+],
+"t": [
+"Gates ",
+": spin failed (error ",
+") — refreshing the build window"
+]
+},
+{
+"p": [
+"Бегемот на ",
+" через ",
+", перелёт ",
+" — жду здесь, вылет через ",
+""
+],
+"t": [
+"Behemoth on ",
+" in ",
+", flight ",
+" — waiting here, departure in ",
+""
+]
+},
+{
+"p": [
+"У штаба ",
+" с, а игра не говорит «в станции» — пробую всё равно"
+],
+"t": [
+"At HQ ",
+" s, and the game doesn't say «at station» — trying anyway"
+]
+},
+{
+"p": [
+"Крафт: ",
+" давно должен быть готов, а игра не сказала — забираю"
+],
+"t": [
+"Craft: ",
+" should have been ready long ago, but the game said nothing — collecting"
+]
+},
+{
+"p": [
+"Корабль: ",
+" (",
+"), карта ",
+", позиция ",
+"x",
+", HP ",
+"/",
+", щит ",
+"/",
+""
+],
+"t": [
+"Ship: ",
+" (",
+"), map ",
+", position ",
+"x",
+", HP ",
+"/",
+", shield ",
+"/",
+""
+]
+},
+{
+"p": [
+"",
+": куплено раньше, но в игре не появилось — не покупаю до ",
+""
+],
+"t": [
+"",
+": bought before but did not appear in the game — not buying until ",
+""
+]
+},
+{
+"p": [
+"Пеленгатор: долетел до ",
+"/",
+", но куба там нет — ищу по спотам"
+],
+"t": [
+"Locator: reached ",
+"/",
+", but no Cubikon there — searching spots"
+]
+},
+{
+"p": [
+"Trinity: модуль ОС — ",
+" уровня ",
+" → ",
+": плачу ",
+" ",
+" (есть ",
+")"
+],
+"t": [
+"Trinity: OS module — ",
+" level ",
+" → ",
+": paying ",
+" ",
+" (have ",
+")"
+]
+},
+{
+"p": [
+"На портале под огнём, HP ",
+"%, но ",
+" — не прыгаю, лечусь здесь"
+],
+"t": [
+"On the portal under fire, HP ",
+"%, but ",
+" — not jumping, healing here"
+]
+},
+{
+"p": [
+"Trinity: продолжаю проход после перезапуска (вернусь на «",
+"»)"
+],
+"t": [
+"Trinity: continuing the run after a restart (will return to «",
+"»)"
+]
+},
+{
+"p": [
+"Врата ",
+" поставлены, а портала (тип ",
+") на ",
+" нет — перевхожу"
+],
+"t": [
+"Gates ",
+" placed, but the portal (type ",
+") to ",
+" none — relogging"
+]
+},
+{
+"p": [
+"Конфиг «",
+"» изменён, но не читается: ",
+" — работаю по прежнему"
+],
+"t": [
+"Config «",
+"» changed but unreadable: ",
+" — working as before"
+]
+},
+{
+"p": [
+"LoW: сервер: «Mission failed» — врата провалены через ",
+" мин"
+],
+"t": [
+"LoW: server: «Mission failed» — gates failed after ",
+" min"
+]
+},
+{
+"p": [
+"Календарь входа: сайт ответил ",
+" (",
+") — повторю через 30 мин"
+],
+"t": [
+"Login calendar: site replied ",
+" (",
+") — will retry in 30 min"
+]
+},
+{
+"p": [
+"Хромин-фарм: ",
+" — дальше врата как обычно (Devourer добиваю)"
+],
+"t": [
+"Chromin farm: ",
+" — then gates as usual (finishing Devourer)"
+]
+},
+{
+"p": [
+"Пеленгатор: долетел до ",
+"/",
+", но ",
+" там нет — ищу дальше сам"
+],
+"t": [
+"Locator: reached ",
+"/",
+", but ",
+" not there — searching on myself"
+]
+},
+{
+"p": [
+"палладий: пару ангаров в настройки аккаунта не записать (",
+")"
+],
+"t": [
+"palladium: cannot save the hangar pair to account settings (",
+")"
+]
+},
+{
+"p": [
+"механизм сбора: в P.E.T. Nostromo, конфиг ",
+" — не вышло (",
+")"
+],
+"t": [
+"collector: in P.E.T. Nostromo, config ",
+" — failed (",
+")"
+]
+},
+{
+"p": [
+"Играть руками: клиент закрыт — бот входит снова; запись — ",
+""
+],
+"t": [
+"Play by hand: client closed — bot logs in again; recording — ",
+""
+]
+},
+{
+"p": [
+"Пеленгатор нашёл Cubikon на ",
+"/",
+", в ",
+" от нас — лечу к нему"
+],
+"t": [
+"Locator found Cubikon at ",
+"/",
+", in ",
+" from us — flying to it"
+]
+},
+{
+"p": [
+"Обслуживание: руда со Скайлаба не пришла за ",
+" мин — обратно"
+],
+"t": [
+"Service: Skylab ore did not arrive in ",
+" min — back"
+]
+},
+{
+"p": [
+"Признак беды: ",
+" — аккаунт останавливаю, без переподключения"
+],
+"t": [
+"Trouble sign: ",
+" — stopping the account, no reconnect"
+]
+},
+{
+"p": [
+"Сайт пока не даёт сменить корабль: «",
+"» — ещё раз через ",
+" с"
+],
+"t": [
+"Site does not allow a ship change yet: «",
+"» — again in ",
+" s"
+]
+},
+{
+"p": [
+"механизм сбора: ",
+" с P.E.T. Nostromo, конфиг ",
+" не снят (",
+")"
+],
+"t": [
+"collector: ",
+" from P.E.T. Nostromo, config ",
+" not removed (",
+")"
+]
+},
+{
+"p": [
+"Камикадзе снова будет доступен через ",
+" с — так считает игра"
+],
+"t": [
+"Kamikaze available again in ",
+" s — as the game counts it"
+]
+},
+{
+"p": [
+"Напролом: EMP-01 — до цели ",
+", врагов рядом",
+" (за сутки ",
+")"
+],
+"t": [
+"Breakthrough: EMP-01 — to the target ",
+", enemies nearby",
+" (per day ",
+")"
+]
+},
+{
+"p": [
+"вне игры (палладий): раскладки по плану нет — перекладок ",
+""
+],
+"t": [
+"offline (palladium): no layout in the plan — relayouts ",
+""
+]
+},
+{
+"p": [
+"Минус ",
+" чести за убийство — выхожу из игры, перерыв ",
+" мин"
+],
+"t": [
+"Minus ",
+" honor for a kill — leaving the game, break ",
+" min"
+]
+},
+{
+"p": [
+"Нет патронов ",
+" (",
+") — стреляю тем, что выбрано в игре (",
+")"
+],
+"t": [
+"No ammo ",
+" (",
+") — firing what is selected in game (",
+")"
+]
+},
+{
+"p": [
+"Trinity: модуль ОС — уровень ",
+"",
+"; ",
+": нужно ",
+" ",
+", есть ",
+""
+],
+"t": [
+"Trinity: OS module — level ",
+"",
+"; ",
+": need ",
+" ",
+", have ",
+""
+]
+},
+{
+"p": [
+"Врата ",
+": жизней ",
+" (держу ",
+") — покупаю жизнь за ",
+" уридия"
+],
+"t": [
+"Gates ",
+": lives ",
+" (keeping ",
+") — buying a life for ",
+" uridium"
+]
+},
+{
+"p": [
+"фракция ",
+": конфиг другой фракции — нужен «",
+"», сейчас «",
+"»"
+],
+"t": [
+"faction ",
+": config of another faction — need «",
+"», now «",
+"»"
+]
+},
+{
+"p": [
+"Квест ",
+": кладу ",
+" на панель ",
+" в ячейку ",
+" (на панели: ",
+")"
+],
+"t": [
+"Quest ",
+": putting ",
+" to the bar ",
+" into slot ",
+" (on the bar: ",
+")"
+]
+},
+{
+"p": [
+"Квест ",
+": на ",
+" за ",
+" мин не видно ",
+" — пробую другую карту"
+],
+"t": [
+"Quest ",
+": on ",
+" for ",
+" min not seen ",
+" — trying another map"
+]
+},
+{
+"p": [
+"Trinity: ",
+" мин на конфиге Trinity — хватит, возвращаю «",
+"»"
+],
+"t": [
+"Trinity: ",
+" min on the Trinity config — enough, returning «",
+"»"
+]
+},
+{
+"p": [
+"Обслуживание: в трюме место на ",
+" ",
+" из нужных ",
+" — везу ",
+""
+],
+"t": [
+"Service: cargo hold room for ",
+" ",
+" of the needed ",
+" — carrying ",
+""
+]
+},
+{
+"p": [
+"У питомца стоят лазеры: ",
+" — сниму на базе в свободное окно"
+],
+"t": [
+"Pet has lasers: ",
+" — will remove at base in a free window"
+]
+},
+{
+"p": [
+"ракеты: ECO-10 ",
+" шт., на ",
+" нужно ",
+" кредитов, свободно ",
+""
+],
+"t": [
+"rockets: ECO-10 ",
+" pcs., for ",
+" need ",
+" credits, free ",
+""
+]
+},
+{
+"p": [
+"У питомца нет режима ",
+" — оставляю тот, что включён в игре"
+],
+"t": [
+"Pet has no mode ",
+" — keeping the one enabled in game"
+]
+},
+{
+"p": [
+"Не удалось узнать сервер карты ",
+": ",
+" Выполню вход заново."
+],
+"t": [
+"Failed to get the map server ",
+": ",
+" Will log in again."
+]
+},
+{
+"p": [
+"палладий: доп. энергии за этап ",
+" из ",
+" (≈ ",
+" палладия)",
+""
+],
+"t": [
+"palladium: extra energy per stage ",
+" of ",
+" (≈ ",
+" palladium)",
+""
+]
+},
+{
+"p": [
+"LoW: реле ",
+" — жду у него участников группы перед зарядом"
+],
+"t": [
+"LoW: relay ",
+" — waiting at it for group members before the charge"
+]
+},
+{
+"p": [
+"раскладка: после смены расширителя ангар не прочитан (",
+")"
+],
+"t": [
+"layout: hangar not read after the extension change (",
+")"
+]
+},
+{
+"p": [
+"Бустер ",
+": не хватает уридия (есть ",
+", запас ",
+", цена ",
+")"
+],
+"t": [
+"Booster ",
+": not enough uridium (have ",
+", stock ",
+", price ",
+")"
+]
+},
+{
+"p": [
+"Портал на ",
+" не пускает (",
+" раза) — больше туда не прыгаю"
+],
+"t": [
+"Portal at ",
+" won't let in (",
+" times) — not jumping there anymore"
+]
+},
+{
+"p": [
+"Учу тайминг заново: жду бегемота на ",
+", не улетая (до ",
+")"
+],
+"t": [
+"Relearning timing: waiting for the Behemoth at ",
+", without flying off (till ",
+")"
+]
+},
+{
+"p": [
+"советчик: сайт не прочитан (",
+") — повторю в следующий раз"
+],
+"t": [
+"advisor: site not read (",
+") — will retry next time"
+]
+},
+{
+"p": [
+"Пушка: выстрел ",
+" по серверу (попаданий ",
+", тип пушки ",
+")"
+],
+"t": [
+"Cannon: shot ",
+" by server (hits ",
+", gun type ",
+")"
+]
+},
+{
+"p": [
+"Пеленгатор: долетел до ",
+"/",
+", но ",
+" там нет — ищу дальше"
+],
+"t": [
+"Locator: reached ",
+"/",
+", but ",
+" not there — searching on"
+]
+},
+{
+"p": [
+"Сервер поправил позицию корабля: было ",
+"/",
+", стало ",
+"/",
+""
+],
+"t": [
+"Server corrected the ship position: was ",
+"/",
+", now ",
+"/",
+""
+]
+},
+{
+"p": [
+"К бегемоту: корабль ",
+"/",
+", цель ",
+"/",
+" (",
+"), навигатор ",
+""
+],
+"t": [
+"To the Behemoth: ship ",
+"/",
+", target ",
+"/",
+" (",
+"), navigator ",
+""
+]
+},
+{
+"p": [
+"Trinity: окно — атрибут ",
+", сложность до ",
+", ключей ",
+"",
+""
+],
+"t": [
+"Trinity: window — attribute ",
+", difficulty up to ",
+", keys ",
+"",
+""
+]
+},
+{
+"p": [
+"магазин: ",
+" уровня ",
+" — цена ",
+", в плане ",
+" — не покупаю"
+],
+"t": [
+"shop: ",
+" level ",
+" — price ",
+", in plan ",
+" — not buying"
+]
+},
+{
+"p": [
+"механизм сбора: поставил ",
+" в P.E.T. Nostromo, конфиг ",
+""
+],
+"t": [
+"collector: equipped ",
+" into P.E.T. Nostromo, config ",
+""
+]
+},
+{
+"p": [
+"советчик: основной корабль не прочитан (",
+") — пропускаю"
+],
+"t": [
+"advisor: main ship not read (",
+") — skipping"
+]
+},
+{
+"p": [
+"магазин: ",
+" — ",
+" кредитов, выше потолка ",
+" — не покупаю"
+],
+"t": [
+"shop: ",
+" — ",
+" credits, above the cap ",
+" — not buying"
+]
+},
+{
+"p": [
+"ракеты: ECO-10 было ",
+", ",
+" ",
+" за ",
+" кредитов — сайт: ",
+""
+],
+"t": [
+"rockets: ECO-10 was ",
+", ",
+" ",
+" for ",
+" credits — site: ",
+""
+]
+},
+{
+"p": [
+"Пеленгатор нашёл цель важнее, чем ",
+": бросаю бой и лечу"
+],
+"t": [
+"Locator found a target more important than ",
+": dropping the fight and flying"
+]
+},
+{
+"p": [
+"аукцион: ставку ",
+" на ",
+" сайт не принял — страница в ",
+""
+],
+"t": [
+"auction: bid ",
+" on ",
+" not accepted by the site — page at ",
+""
+]
+},
+{
+"p": [
+"Цель ",
+" чужая (сервер отдал её другому игроку) — бросаю"
+],
+"t": [
+"Target ",
+" not ours (server gave it to another player) — dropping"
+]
+},
+{
+"p": [
+"Изменения конфига «",
+"» с ошибками — работаю по прежнему"
+],
+"t": [
+"Config changes «",
+"» has errors — working as before"
+]
+},
+{
+"p": [
+"Вечные врата: волна ",
+" — тормоз «выход»: домой порталом"
+],
+"t": [
+"Eternal gate: wave ",
+" — brake «exit»: home via portal"
+]
+},
+{
+"p": [
+"Лидер LoW «",
+"» остановлен — останавливаю помощника «",
+"»"
+],
+"t": [
+"LoW leader «",
+"» stopped — stopping helper «",
+"»"
+]
+},
+{
+"p": [
+"Квест ",
+" провален — до конца сессии его больше не беру"
+],
+"t": [
+"Quest ",
+" failed — not taking it again this session"
+]
+},
+{
+"p": [
+"Камикадзе: HP/щит упали — бросаю, следующий через ",
+" с"
+],
+"t": [
+"Kamikaze: HP/shield dropped — giving up, next in ",
+" s"
+]
+},
+{
+"p": [
+"Переработка в трюме: ",
+" ",
+" (для обогащения двигателей)"
+],
+"t": [
+"Processing in cargo: ",
+" ",
+" (for engine enrichment)"
+]
+},
+{
+"p": [
+"палладий: состояние этапа не прочитано (",
+") — с начала"
+],
+"t": [
+"palladium: stage state not read (",
+") — from the start"
+]
+},
+{
+"p": [
+"Обслуживание: уже ",
+" рейсов Скайлаба — хватит; обратно"
+],
+"t": [
+"Service: already ",
+" Skylab runs — enough; back"
+]
+},
+{
+"p": [
+"Календарь входа: награда за ",
+" уже была забрана раньше"
+],
+"t": [
+"Login calendar: reward for ",
+" was already taken earlier"
+]
+},
+{
+"p": [
+"",
+" у портала, но с ",
+" обратно не вернуться — не прыгаю"
+],
+"t": [
+"",
+" at the portal, but with ",
+" no way back — not jumping"
+]
+},
+{
+"p": [
+"Квесты: кроме отложенных делать нечего — снова беру ",
+""
+],
+"t": [
+"Quests: nothing to do but the postponed — taking again ",
+""
+]
+},
+{
+"p": [
+"Пеленгатор: бегемота на ",
+" нет — жду до конца ожидания"
+],
+"t": [
+"Locator: Behemoth at ",
+" none — waiting until the wait ends"
+]
+},
+{
+"p": [
+"Стартовые врата: NPC нет — выхожу через портал (",
+"/",
+")"
+],
+"t": [
+"Starter gates: no NPC — leaving through the portal (",
+"/",
+")"
+]
+},
+{
+"p": [
+"Пеленгатор: бегемот на ",
+" у ",
+"/",
+", в ",
+" от нас — лечу"
+],
+"t": [
+"Locator: Behemoth at ",
+" at ",
+"/",
+", in ",
+" from us — flying"
+]
+},
+{
+"p": [
+"Квесты: ",
+" закрыта для уровня ",
+" — беру другую работу"
+],
+"t": [
+"Quests: ",
+" closed for level ",
+" — taking another job"
+]
+},
+{
+"p": [
+"Trinity: вхожу — арена ",
+", сложность ",
+" (ключей ",
+"",
+")"
+],
+"t": [
+"Trinity: entering — arena ",
+", difficulty ",
+" (keys ",
+"",
+")"
+]
+},
+{
+"p": [
+"Профиль клиента: ",
+" (раскладка окон: ",
+", клавиши: ",
+")"
+],
+"t": [
+"Client profile: ",
+" (window layout: ",
+", keys: ",
+")"
+]
+},
+{
+"p": [
+"Плановый перевход (раз в ~40 мин), момент спокойный",
+""
+],
+"t": [
+"Scheduled relog (every ~40 min), quiet moment",
+""
+]
+},
+{
+"p": [
+"Календарь входа: не вышло (",
+") — повторю через 30 мин"
+],
+"t": [
+"Login calendar: failed (",
+") — will retry in 30 min"
+]
+},
+{
+"p": [
+"HP ",
+"% — во вратах: чинюсь, кружа вокруг цели на 2000"
+],
+"t": [
+"HP ",
+"% — in gates: repairing while circling the target at 2000"
+]
+},
+{
+"p": [
+"Корабль не сменить: новый вход на сайт не удался — ",
+""
+],
+"t": [
+"Cannot change ship: new site login failed — ",
+""
+]
+},
+{
+"p": [
+"вне игры: раскладка на «",
+"» (ангар ",
+"): ",
+" перекладок"
+],
+"t": [
+"offline: layout on «",
+"» (hangar ",
+"): ",
+" transfers"
+]
+},
+{
+"p": [
+"Пропуск карты кончился — выбираю заново: ",
+" вместо ",
+""
+],
+"t": [
+"Map pass expired — choosing again: ",
+" instead of ",
+""
+]
+},
+{
+"p": [
+"",
+": не хватает ",
+" (есть ",
+", запас ",
+", цена ",
+" за шт.)"
+],
+"t": [
+"",
+": missing ",
+" (have ",
+", stock ",
+", price ",
+" each)"
+]
+},
+{
+"p": [
+"",
+": магазин отказал (",
+") — не куплено, попробую позже"
+],
+"t": [
+"",
+": the shop refused (",
+") — not bought, will try later"
+]
+},
+{
+"p": [
+"LoW: врата пройдены за ",
+" мин (проход ",
+", +",
+" уридия)"
+],
+"t": [
+"LoW: gates completed in ",
+" min (run ",
+", +",
+" uridium)"
+]
+},
+{
+"p": [
+"Сервер просит перейти на карту ",
+" — подключаюсь к ",
+""
+],
+"t": [
+"Server asks to move to map ",
+" — connecting to ",
+""
+]
+},
+{
+"p": [
+"Поезд ушёл на ",
+", но там бегемот ",
+" — не лечу за ним"
+],
+"t": [
+"Train left for ",
+", but there Behemoth ",
+" — not following it"
+]
+},
+{
+"p": [
+"избранное: ",
+" (ангар ",
+") отмечен избранным — для ССД"
+],
+"t": [
+"favorites: ",
+" (hangar ",
+") marked as favorite — for CPU"
+]
+},
+{
+"p": [
+"Сервер не прислал стены карты за ",
+" с — лечу без них"
+],
+"t": [
+"Server did not send map walls in ",
+" s — flying without them"
+]
+},
+{
+"p": [
+"Trinity: модуль ОС — сервер ответил на улучшение: ",
+""
+],
+"t": [
+"Trinity: OS module — the server answered the upgrade: ",
+""
+]
+},
+{
+"p": [
+"Trinity: конфиг аккаунта в настройки не вернуть (",
+")"
+],
+"t": [
+"Trinity: cannot return the account config to the settings (",
+")"
+]
+},
+{
+"p": [
+"Бегемот через ",
+" — пока жду, работаю по конфигу «",
+"»"
+],
+"t": [
+"Behemoth in ",
+" — while waiting, working by config «",
+"»"
+]
+},
+{
+"p": [
+"Диспетчер: завершаю мгновенно слот ",
+" (Quick Coupon)"
+],
+"t": [
+"Dispatch: instantly finishing slot ",
+" (Quick Coupon)"
+]
+},
+{
+"p": [
+"",
+" (чёрных ",
+", красных ",
+", круг у ",
+"/",
+" радиусом ",
+")"
+],
+"t": [
+"",
+" (black ",
+", red ",
+", circle at ",
+"/",
+" with radius ",
+")"
+]
+},
+{
+"p": [
+"стратег: «",
+"» → «",
+"» — позже, с прошлой смены ",
+" мин"
+],
+"t": [
+"strategist: «",
+"» → «",
+"» — later, since the last shift ",
+" min"
+]
+},
+{
+"p": [
+"Квест ",
+": сервер не прислал условия — спрошу ещё раз"
+],
+"t": [
+"Quest ",
+": the server sent no conditions — will ask again"
+]
+},
+{
+"p": [
+"",
+": ",
+" — пропускаю карту до следующего бегемота (",
+")"
+],
+"t": [
+"",
+": ",
+" — skipping map until next Behemoth (",
+")"
+]
+},
+{
+"p": [
+"Квест ",
+": стартовые врата — порталы на карте ",
+": ",
+""
+],
+"t": [
+"Quest ",
+": start gates — portals on map ",
+": ",
+""
+]
+},
+{
+"p": [
+"Cubikon у ",
+"/",
+" уничтожен — лечу на следующий спаун"
+],
+"t": [
+"Cubikon at ",
+"/",
+" destroyed — flying to the next spawn"
+]
+},
+{
+"p": [
+"Минус ",
+" чести — перерыв за это выключен, продолжаю"
+],
+"t": [
+"Minus ",
+" honor — break for it is off, continuing"
+]
+},
+{
+"p": [
+"Расписание карт: окно «",
+"–",
+"» не понять — пропускаю"
+],
+"t": [
+"Map schedule: window «",
+"–",
+"» unclear — skipping"
+]
+},
+{
+"p": [
+"Skylab: модулей ",
+", на 20-м уровне ",
+"; транспорт ",
+""
+],
+"t": [
+"Skylab: modules ",
+", at level 20 ",
+"; transport ",
+""
+]
+},
+{
+"p": [
+"Обслуживание: не сохранить корабль для возврата: ",
+""
+],
+"t": [
+"Service: cannot save the ship to return to: ",
+""
+]
+},
+{
+"p": [
+"Не удалось узнать версию клиента (",
+"), использую ",
+""
+],
+"t": [
+"Failed to get the client version (",
+"), using ",
+""
+]
+},
+{
+"p": [
+"У питомца стоят лазеры (",
+") — лечу на ",
+" снять их",
+""
+],
+"t": [
+"Pet has lasers (",
+") — flying to ",
+" remove them",
+""
+]
+},
+{
+"p": [
+"Обслуживание: вместимость ангаров не прочитана: ",
+""
+],
+"t": [
+"Service: hangar capacity not read: ",
+""
+]
+},
+{
+"p": [
+"снимок [",
+", конфиг «",
+"», план v",
+"]: ",
+"; премиум ",
+""
+],
+"t": [
+"snapshot [",
+", config «",
+"», plan v",
+"]: ",
+"; premium ",
+""
+]
+},
+{
+"p": [
+"Диспетчер: сервер отказал — ",
+"; снова через ",
+" мин"
+],
+"t": [
+"Dispatch: server refused — ",
+"; again in ",
+" min"
+]
+},
+{
+"p": [
+"Убывающий квест ",
+": бот его не умеет — не принимаю"
+],
+"t": [
+"Expiring quest ",
+": the bot cannot do it — not accepting"
+]
+},
+{
+"p": [
+"Запасной процессор маскировки: ",
+" зарядов — ставлю"
+],
+"t": [
+"Spare cloak processor: ",
+" charges — placing"
+]
+},
+{
+"p": [
+"У питомца нет топлива — покупаю (попытка ",
+" из ",
+")"
+],
+"t": [
+"Pet has no fuel — buying (attempt ",
+" of ",
+")"
+]
+},
+{
+"p": [
+"палладий: на Nostromo — конфиг «",
+"», сбор палладия"
+],
+"t": [
+"palladium: on Nostromo — config «",
+"», palladium collection"
+]
+},
+{
+"p": [
+"Портал на пути — у ",
+": прохожу мимо неё к порталу"
+],
+"t": [
+"Portal on the way — at ",
+": passing it by to the portal"
+]
+},
+{
+"p": [
+"Камикадзе: NPC для взрыва меньше ",
+" — обычный бой"
+],
+"t": [
+"Kamikaze: NPCs to blow up fewer than ",
+" — normal fight"
+]
+},
+{
+"p": [
+"Обслуживание: вместимость ангаров не записана: ",
+""
+],
+"t": [
+"Service: hangar capacity not saved: ",
+""
+]
+},
+{
+"p": [
+"ISH-01: HP ",
+"%, стреляют ",
+" игроков (за сутки ",
+")"
+],
+"t": [
+"ISH-01: HP ",
+"%, under fire ",
+" players (per day ",
+")"
+]
+},
+{
+"p": [
+"EMP-01: HP ",
+"%, стреляют ",
+" игроков (за сутки ",
+")"
+],
+"t": [
+"EMP-01: HP ",
+"%, under fire ",
+" players (per day ",
+")"
+]
+},
+{
+"p": [
+"Корабль не сменить: сайт отказывает ",
+" мин — «",
+"»"
+],
+"t": [
+"Cannot change ship: site refuses ",
+" min — «",
+"»"
+]
+},
+{
+"p": [
+"LoW: ракетный прицел (Precision Targeter) — по ",
+""
+],
+"t": [
+"LoW: rocket targeter (Precision Targeter) — at ",
+""
+]
+},
+{
+"p": [
+"Формации ",
+" нет на панели игры — оставляю текущую"
+],
+"t": [
+"Formations ",
+" not on the game bar — keeping the current one"
+]
+},
+{
+"p": [
+"Крафт: игра не прислала количество ",
+" — не крафчу"
+],
+"t": [
+"Craft: the game did not send the amount of ",
+" — not crafting"
+]
+},
+{
+"p": [
+"аукцион: хроника не прочитана (",
+") — без потолка"
+],
+"t": [
+"auction: history not read (",
+") — no cap"
+]
+},
+{
+"p": [
+" визит через ",
+" мин, если руды всё ещё не хватит"
+],
+"t": [
+" visit in ",
+" min if ore is still short"
+]
+},
+{
+"p": [
+"Врата ",
+" пройдены, портала домой нет — перевхожу"
+],
+"t": [
+"Gates ",
+" cleared, no portal home — relogging"
+]
+},
+{
+"p": [
+"Вышел из круга обидчика — к точке ожидания ",
+"/",
+""
+],
+"t": [
+"Left the offender's circle — to the waiting point ",
+"/",
+""
+]
+},
+{
+"p": [
+"Обслуживание: ответ сайта на отказ сохранён в ",
+""
+],
+"t": [
+"Service: site's refusal response saved to ",
+""
+]
+},
+{
+"p": [
+"Календарь Monthly Deluxe: забираю награду дня ",
+""
+],
+"t": [
+"Monthly Deluxe calendar: claiming the day reward ",
+""
+]
+},
+{
+"p": [
+"Пеленгатор нашёл ",
+" на ",
+"/",
+", в ",
+" от нас — лечу"
+],
+"t": [
+"Locator found ",
+" on ",
+"/",
+", in ",
+" from us — flying"
+]
+},
+{
+"p": [
+"Выхожу из игры с BL-карты — сначала прыгаю на ",
+""
+],
+"t": [
+"Logging out from a BL map — first jumping to ",
+""
+]
+},
+{
+"p": [
+"Бустер ",
+": баланс уридия неизвестен — не покупаю"
+],
+"t": [
+"Booster ",
+": uridium balance unknown — not buying"
+]
+},
+{
+"p": [
+"раскладка: ангар после Nostromo не прочитан (",
+")"
+],
+"t": [
+"layout: hangar after Nostromo not read (",
+")"
+]
+},
+{
+"p": [
+"",
+" рядом — ухожу на другую сторону и работаю там"
+],
+"t": [
+"",
+" nearby — moving to the other side and working there"
+]
+},
+{
+"p": [
+"магазин: куплен ",
+" уровня ",
+" за ",
+" ",
+" — сайт: ",
+""
+],
+"t": [
+"shop: bought ",
+" level ",
+" for ",
+" ",
+" — site: ",
+""
+]
+},
+{
+"p": [
+"стратег: этап «Палладий» (",
+") — конфиг не меняю"
+],
+"t": [
+"strategist: stage «Palladium» (",
+") — closing the connection"
+]
+},
+{
+"p": [
+"Обслуживание: снова на своём корабле (ангар ",
+")"
+],
+"t": [
+"Service: back on my own ship (hangar ",
+")"
+]
+},
+{
+"p": [
+"Крафт: рецепта ",
+" нет в сборке игры — пропускаю"
+],
+"t": [
+"Craft: recipe ",
+" not in the game build — skipping"
+]
+},
+{
+"p": [
+"Обслуживание: рейс ",
+" — со Скайлаба в трюм ",
+"",
+""
+],
+"t": [
+"Service: run ",
+" — from Skylab to cargo ",
+"",
+""
+]
+},
+{
+"p": [
+"Прочность ",
+"%, робота-ремонтника нет — лечу так"
+],
+"t": [
+"Durability ",
+"%, no repair robot — flying as is"
+]
+},
+{
+"p": [
+"Торговля открыта (",
+"): прометий ",
+", сепром ",
+"",
+""
+],
+"t": [
+"Trade open (",
+"): promethium ",
+", seprom ",
+"",
+""
+]
+},
+{
+"p": [
+"Теряю ",
+"% HP в секунду — ухожу на ремонт раньше"
+],
+"t": [
+"Losing ",
+"% HP per second — going to repair earlier"
+]
+},
+{
+"p": [
+"пересадка: снял из конфига ",
+" «",
+"»: ",
+" шт. (",
+")"
+],
+"t": [
+"ship switch: removed from config ",
+" «",
+"»: ",
+" pcs. (",
+")"
+]
+},
+{
+"p": [
+"",
+" не теряет HP ",
+" с (патроны ",
+") — бросаю цель"
+],
+"t": [
+"",
+" is not losing HP ",
+" s (ammo ",
+") — dropping the target"
+]
+},
+{
+"p": [
+"На ",
+" за ",
+" бегемота не было — дальше по кругу"
+],
+"t": [
+"On ",
+" for ",
+" no Behemoth — on around the loop"
+]
+},
+{
+"p": [
+"этап фарма (x-6/x-7 без квестов): ещё нет — ",
+""
+],
+"t": [
+"farm stage (x-6/x-7 without quests): not yet — ",
+""
+]
+},
+{
+"p": [
+"Бустер ",
+": продаётся не за уридий — не покупаю"
+],
+"t": [
+"Booster ",
+": not sold for uridium — not buying"
+]
+},
+{
+"p": [
+"вне игры: снимаю снаряжение с ангара ",
+" («",
+"»)"
+],
+"t": [
+"offline: removing equipment from hangar ",
+" («",
+"»)"
+]
+},
+{
+"p": [
+"",
+" — вход заново через ",
+" (",
+"-й KIK за 30 мин)"
+],
+"t": [
+"",
+" — re-entry in ",
+" (",
+"th KIK in 30 min)"
+]
+},
+{
+"p": [
+"",
+" стреляет по нам — отвечаю, не сходя с места"
+],
+"t": [
+"",
+" is shooting at us — firing back without moving"
+]
+},
+{
+"p": [
+"Вечные врата: забег ",
+" начат (CPU осталось ",
+")"
+],
+"t": [
+"Eternal gate: run ",
+" started (CPU left ",
+")"
+]
+},
+{
+"p": [
+"Пеленгатор: бегемот ",
+" в списке целей на ",
+" ",
+""
+],
+"t": [
+"Locator: Behemoth ",
+" in the target list on ",
+" ",
+""
+]
+},
+{
+"p": [
+"ракетомёт: AROL-X ",
+", RLLB-X ",
+"; ",
+"; ECO-10 ",
+""
+],
+"t": [
+"launcher: AROL-X ",
+", RLLB-X ",
+"; ",
+"; ECO-10 ",
+""
+]
+},
+{
+"p": [
+"Galaxy Trek: забираю награду за сектор (",
+"/",
+")"
+],
+"t": [
+"Galaxy Trek: claiming the sector reward (",
+"/",
+")"
+]
+},
+{
+"p": [
+"Куб на ",
+"/",
+" ожидается через ",
+" с — лечу туда"
+],
+"t": [
+"Cubikon on ",
+"/",
+" expected in ",
+" s — flying there"
+]
+},
+{
+"p": [
+"На портале под огнём, HP ",
+"% — прыгаю на ",
+"",
+""
+],
+"t": [
+"On the portal under fire, HP ",
+"% — jumping to ",
+"",
+""
+]
+},
+{
+"p": [
+"Бустер ",
+": в магазине такого нет — не покупаю"
+],
+"t": [
+"Booster ",
+": the shop has no such item — not buying"
+]
+},
+{
+"p": [
+"Камикадзе: за ",
+" с взрыва нет — снова собираю"
+],
+"t": [
+"Kamikaze: in ",
+" s no blast — gathering again"
+]
+},
+{
+"p": [
+"Конфиг «",
+"» не читается: ",
+" — остаюсь на «",
+"»"
+],
+"t": [
+"Config «",
+"» unreadable: ",
+" — staying on «",
+"»"
+]
+},
+{
+"p": [
+"Крафт: запускаю ",
+" ×",
+" (есть ",
+", нужно от ",
+")"
+],
+"t": [
+"Craft: starting ",
+" ×",
+" (have ",
+", need from ",
+")"
+]
+},
+{
+"p": [
+"Бот работает до ",
+" (",
+"), затем выйдет из игры"
+],
+"t": [
+"Bot runs until ",
+" (",
+"), then will leave the game"
+]
+},
+{
+"p": [
+"Смена корабля — сессия продолжается, пока: ",
+""
+],
+"t": [
+"Ship change — session continues for now: ",
+""
+]
+},
+{
+"p": [
+"Портал врат или события (тип ",
+") на ",
+": ",
+"/",
+""
+],
+"t": [
+"Gate or event portal (type ",
+") to ",
+": ",
+"/",
+""
+]
+},
+{
+"p": [
+"Бегемот через ",
+" — ставлю боевой маяк питомца"
+],
+"t": [
+"Behemoth in ",
+" — placing pet combat beacon"
+]
+},
+{
+"p": [
+"Ангары: поля ответа сайта (без значений) — ",
+""
+],
+"t": [
+"Hangars: site response fields (no values) — ",
+""
+]
+},
+{
+"p": [
+"поля getHangar по конфигам (без значений): ",
+""
+],
+"t": [
+"getHangar fields by config (no values): ",
+""
+]
+},
+{
+"p": [
+" питомец HP ",
+"% (нужно < ",
+"%), перезарядка ",
+""
+],
+"t": [
+" pet HP ",
+"% (need < ",
+"%), reload ",
+""
+]
+},
+{
+"p": [
+"Жду первого бегемота на ",
+", не улетая (до ",
+")"
+],
+"t": [
+"Waiting for the first Behemoth on ",
+", without flying off (till ",
+")"
+]
+},
+{
+"p": [
+"",
+": игра не прислала количество — не покупаю"
+],
+"t": [
+"",
+": the game sent no amount — not buying"
+]
+},
+{
+"p": [
+"Бегемот на карте — к нему (",
+" от нас, HP ",
+")"
+],
+"t": [
+"Behemoth on the map — heading to it (",
+" from us, HP ",
+")"
+]
+},
+{
+"p": [
+"пересадка: этап «Палладий» — остаюсь на «",
+"»"
+],
+"t": [
+"ship switch: stage «Palladium» — staying on «",
+"»"
+]
+},
+{
+"p": [
+"Параметры игры получены: карта ",
+", сервер ",
+""
+],
+"t": [
+"Game parameters received: map ",
+", server ",
+""
+]
+},
+{
+"p": [
+"магазин: куплено ",
+" × ",
+" за ",
+" ",
+" — сайт: ",
+""
+],
+"t": [
+"shop: bought ",
+" × ",
+" for ",
+" ",
+" — site: ",
+""
+]
+},
+{
+"p": [
+"Мимесис: прыгаю в портал эскорта (ключей ",
+")"
+],
+"t": [
+"Mimesis: jumping into the escort portal (keys ",
+")"
+]
+},
+{
+"p": [
+"Вход на сайт не удался: ",
+". Повтор через ",
+""
+],
+"t": [
+"Site login failed: ",
+". Retry in ",
+""
+]
+},
+{
+"p": [
+"Корабль не сменить: ",
+" — ещё раз через ",
+" с"
+],
+"t": [
+"Cannot change ship: ",
+" — again in ",
+" s"
+]
+},
+{
+"p": [
+"Мимесис: EMAA-20 ",
+" — бью патронами конфига"
+],
+"t": [
+"Mimesis: EMAA-20 ",
+" — hitting with config ammo"
+]
+},
+{
+"p": [
+"палладий: состояние этапа не сохранено (",
+")"
+],
+"t": [
+"palladium: stage state not saved (",
+")"
+]
+},
+{
+"p": [
+"Ангара ",
+" у аккаунта нет — корабль не меняю"
+],
+"t": [
+"Hangar ",
+" not on the account — keeping the ship"
+]
+},
+{
+"p": [
+"пушки: ",
+" (конфигурация ",
+") — ответ игры ",
+""
+],
+"t": [
+"guns: ",
+" (configuration ",
+") — game answer ",
+""
+]
+},
+{
+"p": [
+"Враги отошли — назад к точке ожидания ",
+"/",
+""
+],
+"t": [
+"Enemies moved away — back to the waiting point ",
+"/",
+""
+]
+},
+{
+"p": [
+"На ",
+" бегемот по времени раньше — перелетаю"
+],
+"t": [
+"On ",
+" Behemoth is due earlier — moving there"
+]
+},
+{
+"p": [
+"Прыгаю обратно на ",
+" — ремонт у портала там"
+],
+"t": [
+"Jumping back to ",
+" — repair at the portal there"
+]
+},
+{
+"p": [
+"пересадка: из конфига ",
+" «",
+"» не снять (",
+")"
+],
+"t": [
+"ship switch: from config ",
+" «",
+"» cannot be removed (",
+")"
+]
+},
+{
+"p": [
+"Сервер перезапускается. Вход снова через ",
+""
+],
+"t": [
+"Server is restarting. Login again in ",
+""
+]
+},
+{
+"p": [
+"От игрока ",
+": ",
+" из ",
+" смертей до остановки"
+],
+"t": [
+"From player ",
+": ",
+" of ",
+" deaths before stop"
+]
+},
+{
+"p": [
+"Квесты: беру сначала с лучшей наградой — ",
+""
+],
+"t": [
+"Quests: taking the best reward first — ",
+""
+]
+},
+{
+"p": [
+"Пора купить бустер ",
+" (магазин недоступен)"
+],
+"t": [
+"Time to buy booster ",
+" (shop unavailable)"
+]
+},
+{
+"p": [
+"Пушка: нажатий ",
+", снарядов ",
+" осталось ",
+""
+],
+"t": [
+"Cannon: presses ",
+", ammo ",
+" left ",
+""
+]
+},
+{
+"p": [
+"Сервер: автозарядка ракетомёта (RLLB-X) ",
+""
+],
+"t": [
+"Server: rocket launcher auto-reload (RLLB-X) ",
+""
+]
+},
+{
+"p": [
+"магазин: ",
+" на вкладке ",
+" нет (товаров ",
+")"
+],
+"t": [
+"shop: ",
+" on tab ",
+" none (items ",
+")"
+]
+},
+{
+"p": [
+"Обслуживание: идёт дольше ",
+" мин — обратно"
+],
+"t": [
+"Service: taking longer than ",
+" min — back"
+]
+},
+{
+"p": [
+"Обслуживание: ",
+" — обратно на свой корабль"
+],
+"t": [
+"Service: ",
+" — back to own ship"
+]
+},
+{
+"p": [
+"Скайлаб: робот на «",
+"» за ",
+" кредитов — ",
+""
+],
+"t": [
+"Skylab: robot on «",
+"» in ",
+" credits — ",
+""
+]
+},
+{
+"p": [
+"Итог: ",
+" пакетов, типов ",
+". Чаще всего: ",
+""
+],
+"t": [
+"Result: ",
+" packets, types ",
+". Most often: ",
+""
+]
+},
+{
+"p": [
+"Врата ",
+": прыжок не подготовлен, ошибка ",
+""
+],
+"t": [
+"Gates ",
+": jump not prepared, error ",
+""
+]
+},
+{
+"p": [
+"магазин: ",
+" уровня ",
+" не куплен — сайт: ",
+""
+],
+"t": [
+"shop: ",
+" level ",
+" not bought — site: ",
+""
+]
+},
+{
+"p": [
+"Trinity: конфиг «",
+"» не для Trinity (",
+")",
+""
+],
+"t": [
+"Trinity: config «",
+"» not for Trinity (",
+")",
+""
+]
+},
+{
+"p": [
+"Проверяю спаун ",
+"/",
+" — что там, неизвестно"
+],
+"t": [
+"Checking spawn ",
+"/",
+" — unknown what is there"
+]
+},
+{
+"p": [
+"",
+" атакует другой игрок — ищу другую цель"
+],
+"t": [
+"",
+" is attacked by another player — looking for another target"
+]
+},
+{
+"p": [
+"По клику: не выполнено за ",
+" мин — бросаю"
+],
+"t": [
+"By click: not done in ",
+" min — giving up"
+]
+},
+{
+"p": [
+"Ящик проверки собран (",
+" ",
+"), осталось ",
+""
+],
+"t": [
+"Check box collected (",
+" ",
+"), left ",
+""
+]
+},
+{
+"p": [
+"Обслуживание: ",
+" ← ",
+" ",
+" (было ",
+", до ",
+")"
+],
+"t": [
+"Service: ",
+" ← ",
+" ",
+" (was ",
+", to ",
+")"
+]
+},
+{
+"p": [
+"Вечные врата: бустер «",
+"» +",
+"% (очков ",
+")"
+],
+"t": [
+"Eternal gate: booster «",
+"» +",
+"% (points ",
+")"
+]
+},
+{
+"p": [
+"пушки: отказ на ",
+": ",
+", у станции базы ",
+""
+],
+"t": [
+"guns: refused on ",
+": ",
+", at the base station ",
+""
+]
+},
+{
+"p": [
+"Аккаунта «",
+"» нет в хранилище — пропускаю"
+],
+"t": [
+"Account «",
+"» not in the vault — skipping"
+]
+},
+{
+"p": [
+"Конфиг «",
+"» с ошибками — сессия пропущена"
+],
+"t": [
+"Config «",
+"» has errors — session skipped"
+]
+},
+{
+"p": [
+"Напролом: ISH-01 — HP ",
+"%",
+" (за сутки ",
+")"
+],
+"t": [
+"Breakthrough: ISH-01 — HP ",
+"%",
+" (per day ",
+")"
+]
+},
+{
+"p": [
+"Season Pass: забираю награды уровней (",
+")"
+],
+"t": [
+"Season Pass: claiming level rewards (",
+")"
+]
+},
+{
+"p": [
+"Вечные врата: использую CPU (осталось ",
+")"
+],
+"t": [
+"Eternal gate: using CPU (left ",
+")"
+]
+},
+{
+"p": [
+"Смотреть: соединение клиента закрыто (",
+")"
+],
+"t": [
+"Watch: client connection closed (",
+")"
+]
+},
+{
+"p": [
+"Награда клиента: забираю награду дня ",
+"",
+""
+],
+"t": [
+"Client reward: claiming the day reward ",
+"",
+""
+]
+},
+{
+"p": [
+"аукцион: потолки по хронике (медиана): ",
+""
+],
+"t": [
+"auction: caps from history (median): ",
+""
+]
+},
+{
+"p": [
+"Стартовая последовательность прервана: ",
+""
+],
+"t": [
+"Startup sequence interrupted: ",
+""
+]
+},
+{
+"p": [
+"Trinity: сложность ",
+" — стреляю только ",
+""
+],
+"t": [
+"Trinity: difficulty ",
+" — firing only ",
+""
+]
+},
+{
+"p": [
+"Незнакомая страница сайта сохранена в ",
+""
+],
+"t": [
+"Unknown site page saved to ",
+""
+]
+},
+{
+"p": [
+"Вражеская база на пути у ",
+"/",
+" — облетаю"
+],
+"t": [
+"Enemy base on the way at ",
+"/",
+" — flying around"
+]
+},
+{
+"p": [
+"покупаю в другой валюте: ",
+" × ",
+" = ",
+" ",
+""
+],
+"t": [
+"buying in another currency: ",
+" × ",
+" = ",
+" ",
+""
+]
+},
+{
+"p": [
+"Запасного процессора нет — крафчу ",
+" шт."
+],
+"t": [
+"No spare processor — crafting ",
+" pcs."
+]
+},
+{
+"p": [
+"Станция базы: ",
+" — попробую через ",
+" мин"
+],
+"t": [
+"Base station: ",
+" — will retry in ",
+" min"
+]
+},
+{
+"p": [
+"Скорость корабля: ",
+" → ",
+" (",
+", на ",
+"/",
+")"
+],
+"t": [
+"Ship speed: ",
+" → ",
+" (",
+", on ",
+"/",
+")"
+]
+},
+{
+"p": [
+"Связь с игрой закончилась без выхода: ",
+""
+],
+"t": [
+"Game connection ended without logout: ",
+""
+]
+},
+{
+"p": [
+"Квест ",
+": начинаю — ",
+" ",
+"/",
+", ",
+" на ",
+"",
+""
+],
+"t": [
+"Quest ",
+": starting — ",
+" ",
+"/",
+", ",
+" on ",
+"",
+""
+]
+},
+{
+"p": [
+"Прыжок CPU не вышел: ",
+" — лечу порталами"
+],
+"t": [
+"CPU jump failed: ",
+" — flying through portals"
+]
+},
+{
+"p": [
+"Сохранённая сессия сайта для ",
+" устарела"
+],
+"t": [
+"Saved site session for ",
+" outdated"
+]
+},
+{
+"p": [
+"Прыжок на ",
+" не вышел — попробую ещё раз"
+],
+"t": [
+"Jump to ",
+" did not exit — will try again"
+]
+},
+{
+"p": [
+"Конфиг «",
+"» с ошибками — остаюсь на «",
+"»"
+],
+"t": [
+"Config «",
+"» has errors — staying on «",
+"»"
+]
+},
+{
+"p": [
+"Запомнил обидчика ",
+": стрелял в корабль"
+],
+"t": [
+"Remembered offender ",
+": shot at a ship"
+]
+},
+{
+"p": [
+"палладий: лечу на 5-2 (сейчас карта ",
+")"
+],
+"t": [
+"palladium: flying to 5-2 (now map ",
+")"
+]
+},
+{
+"p": [
+"Запуск при старте: «",
+"» через ",
+" с — ",
+""
+],
+"t": [
+"Launch at startup: «",
+"» in ",
+" s — ",
+""
+]
+},
+{
+"p": [
+"Мимесис: рейс ",
+" начат — ",
+" (ключей ",
+")"
+],
+"t": [
+"Mimesis: run ",
+" started — ",
+" (keys ",
+")"
+]
+},
+{
+"p": [
+"У аккаунта «",
+"» нет конфига — пропускаю"
+],
+"t": [
+"Account «",
+"» has no config — skipping"
+]
+},
+{
+"p": [
+"Квест ",
+": ",
+" не засчитывается (",
+") — ",
+""
+],
+"t": [
+"Quest ",
+": ",
+" does not count (",
+") — ",
+""
+]
+},
+{
+"p": [
+"Плановый перевход: вход заново через ",
+""
+],
+"t": [
+"Scheduled relog: logging in again in ",
+""
+]
+},
+{
+"p": [
+"Бегемот через ",
+" — назад на конфиг «",
+"»"
+],
+"t": [
+"Behemoth in ",
+" — back to config «",
+"»"
+]
+},
+{
+"p": [
+"Тест полёта: прибыл в ",
+"/",
+" (",
+" кликов)"
+],
+"t": [
+"Flight test: arrived at ",
+"/",
+" (",
+" clicks)"
+]
+},
+{
+"p": [
+"Календарь Monthly Deluxe: не вышло (",
+")"
+],
+"t": [
+"Monthly Deluxe calendar: failed (",
+")"
+]
+},
+{
+"p": [
+"Запомнил портал: ",
+" (",
+"/",
+") ведёт на ",
+""
+],
+"t": [
+"Remembered portal: ",
+" (",
+"/",
+") leads to ",
+""
+]
+},
+{
+"p": [
+"Целей не видно — облетаю карту, к ",
+"/",
+""
+],
+"t": [
+"No targets in sight — circling the map, to ",
+"/",
+""
+]
+},
+{
+"p": [
+"Питомец: включаю «Камикадзе» — рядом ",
+""
+],
+"t": [
+"Pet: enabling «Kamikaze» — nearby ",
+""
+]
+},
+{
+"p": [
+"Врата ",
+": прыжок подготовлен, жизней ",
+""
+],
+"t": [
+"Gates ",
+": jump prepared, lives ",
+""
+]
+},
+{
+"p": [
+"Патроны ",
+" кончились — беру запасные ",
+""
+],
+"t": [
+"Ammo ",
+" ran out — taking spare ",
+""
+]
+},
+{
+"p": [
+"Имя в игре: меняю «",
+"» на «",
+"» на сайте"
+],
+"t": [
+"In-game name: changing «",
+"» to «",
+"» on the site"
+]
+},
+{
+"p": [
+"Врата ",
+": все части есть (",
+") — ставлю"
+],
+"t": [
+"Gates ",
+": all parts present (",
+") — placing"
+]
+},
+{
+"p": [
+"LoW: прыжок в портал (тип ",
+") на ",
+"/",
+""
+],
+"t": [
+"LoW: jump into the portal (type ",
+") to ",
+"/",
+""
+]
+},
+{
+"p": [
+"Календарь входа: награда за ",
+" забрана"
+],
+"t": [
+"Login calendar: reward for ",
+" claimed"
+]
+},
+{
+"p": [
+"покупаю по плану: ",
+" × ",
+" = ",
+" ",
+" (",
+")"
+],
+"t": [
+"buying by plan: ",
+" × ",
+" = ",
+" ",
+" (",
+")"
+]
+},
+{
+"p": [
+"Zeta: ",
+" — назад на Nostromo, палладий"
+],
+"t": [
+"Zeta: ",
+" — back to Nostromo, palladium"
+]
+},
+{
+"p": [
+"магазин: ",
+" × ",
+" не куплено — сайт: ",
+""
+],
+"t": [
+"shop: ",
+" × ",
+" not bought — site: ",
+""
+]
+},
+{
+"p": [
+"Zeta: пересаживаюсь на «",
+"» (ангар ",
+")"
+],
+"t": [
+"Zeta: switching to «",
+"» (hangar ",
+")"
+]
+},
+{
+"p": [
+"Корабль сменён на сайте: ангар ",
+" → ",
+""
+],
+"t": [
+"Ship changed on the site: hangar ",
+" → ",
+""
+]
+},
+{
+"p": [
+"Не на карте охоты — лечу обратно на ",
+""
+],
+"t": [
+"Not on the hunting map — flying back to ",
+""
+]
+},
+{
+"p": [
+"палладий: ССД ",
+" — сервер отказал (",
+")"
+],
+"t": [
+"palladium: SSD ",
+" — server refused (",
+")"
+]
+},
+{
+"p": [
+"Мимесис: EMAA-20 есть (",
+") — бью им ",
+""
+],
+"t": [
+"Mimesis: EMAA-20 available (",
+") — hitting with it ",
+""
+]
+},
+{
+"p": [
+"Прочность ",
+"% — чинюсь перед перелётом"
+],
+"t": [
+"Durability ",
+"% — repairing before the flight"
+]
+},
+{
+"p": [
+"Вижу ",
+" — важнее, чем ",
+": переключаюсь"
+],
+"t": [
+"I see ",
+" — more important than ",
+": switching"
+]
+},
+{
+"p": [
+"Остановка: ",
+" — сначала заканчиваю бой"
+],
+"t": [
+"Stop: ",
+" — finishing the fight first"
+]
+},
+{
+"p": [
+"Лазеры питомца сняты на сайте (",
+" шт.)"
+],
+"t": [
+"Pet lasers removed on the site (",
+" pcs.)"
+]
+},
+{
+"p": [
+"LoW: ближайшая радиация у ",
+"/",
+" (в ",
+")"
+],
+"t": [
+"LoW: nearest radiation at ",
+"/",
+" (in ",
+")"
+]
+},
+{
+"p": [
+"",
+": в магазине такого нет — не покупаю"
+],
+"t": [
+"",
+": the shop has no such item — not buying"
+]
+},
+{
+"p": [
+"Покупаю ",
+" ×",
+" за ",
+" ",
+" (осталось ",
+")"
+],
+"t": [
+"Buying ",
+" ×",
+" for ",
+" ",
+" (left ",
+")"
+]
+},
+{
+"p": [
+"Врата ",
+": жизнь потеряна, осталось ",
+""
+],
+"t": [
+"Gates ",
+": life lost, left ",
+""
+]
+},
+{
+"p": [
+"Cubikon на карте — к нему (",
+" от нас)"
+],
+"t": [
+"Cubikon on the map — heading to it (",
+" from us)"
+]
+},
+{
+"p": [
+"Из врат ",
+" вышел, жизней ",
+" — вернусь"
+],
+"t": [
+"From the gates ",
+" exited, lives ",
+" — will be back"
+]
+},
+{
+"p": [
+"Квест ",
+": перерабатываю в трюме ",
+" ",
+""
+],
+"t": [
+"Quest ",
+": refining in the cargo ",
+" ",
+""
+]
+},
+{
+"p": [
+"Станция базы: лечу к штабу на ",
+" (",
+")"
+],
+"t": [
+"Base station: flying to HQ at ",
+" (",
+")"
+]
+},
+{
+"p": [
+"Квест ",
+" не взялся: сервер не ответил"
+],
+"t": [
+"Quest ",
+" not taken: server did not answer"
+]
+},
+{
+"p": [
+"На ",
+" за ",
+" бегемота не было — дальше"
+],
+"t": [
+"On ",
+" for ",
+" no Behemoth — moving on"
+]
+},
+{
+"p": [
+"палладий: ССД ",
+" — ответа нет за ",
+" с"
+],
+"t": [
+"palladium: SSD ",
+" — no answer for ",
+" s"
+]
+},
+{
+"p": [
+"",
+": баланс ",
+" неизвестен — не покупаю"
+],
+"t": [
+"",
+": balance ",
+" unknown — not buying"
+]
+},
+{
+"p": [
+"Внешний IP через прокси не узнать: ",
+""
+],
+"t": [
+"Cannot get the external IP through the proxy: ",
+""
+]
+},
+{
+"p": [
+"Календарь входа: день не записан (",
+")"
+],
+"t": [
+"Login calendar: day not booked (",
+")"
+]
+},
+{
+"p": [
+"палладий: этап ещё не готов — нет: ",
+""
+],
+"t": [
+"palladium: stage not ready yet — missing: ",
+""
+]
+},
+{
+"p": [
+"Квестодатель ",
+" есть на ",
+" — запомнил"
+],
+"t": [
+"Quest giver ",
+" available on ",
+" — noted"
+]
+},
+{
+"p": [
+"Корабль уничтожен (",
+"). Варианты: ",
+""
+],
+"t": [
+"Ship destroyed (",
+"). Options: ",
+""
+]
+},
+{
+"p": [
+"Формация ",
+": сервер подтвердил (№",
+")"
+],
+"t": [
+"Formation ",
+": the server confirmed (#",
+")"
+]
+},
+{
+"p": [
+"стратег: переключаю «",
+"» → «",
+"» (",
+")"
+],
+"t": [
+"strategist: switching «",
+"» → «",
+"» (",
+")"
+]
+},
+{
+"p": [
+"Груз с корабля (",
+") в ",
+" не беру: ",
+""
+],
+"t": [
+"Cargo from the ship (",
+") at ",
+" not taking: ",
+""
+]
+},
+{
+"p": [
+"Страну IP через прокси не узнать: ",
+""
+],
+"t": [
+"Cannot get IP country through proxy: ",
+""
+]
+},
+{
+"p": [
+"Врата ",
+": держу ",
+" до выхода из врат"
+],
+"t": [
+"Gates ",
+": holding ",
+" until leaving the gates"
+]
+},
+{
+"p": [
+"",
+": тайминг бегемота выучен заново",
+""
+],
+"t": [
+"",
+": Behemoth timing learned anew",
+""
+]
+},
+{
+"p": [
+"Помощник LoW для «",
+"» не запущен: ",
+""
+],
+"t": [
+"LoW helper for «",
+"» not started: ",
+""
+]
+},
+{
+"p": [
+"Награда клиента: забрана — день ",
+"",
+""
+],
+"t": [
+"Client reward: claimed — day ",
+"",
+""
+]
+},
+{
+"p": [
+"Не прочитать ",
+": ",
+" — начинаю заново"
+],
+"t": [
+"Cannot read ",
+": ",
+" — starting over"
+]
+},
+{
+"p": [
+"Потрачено: ",
+" кредитов (осталось ",
+")"
+],
+"t": [
+"Spent: ",
+" credits (left ",
+")"
+]
+},
+{
+"p": [
+"Во вратах ",
+" с волны нет — перевхожу"
+],
+"t": [
+"In the gates ",
+" s no wave — relogging"
+]
+},
+{
+"p": [
+"Запуск при старте: аккаунта «",
+"» нет"
+],
+"t": [
+"Launch at startup: account «",
+"» none"
+]
+},
+{
+"p": [
+"",
+"Nostromo (ангар ",
+"): ",
+" перекладок"
+],
+"t": [
+"",
+"Nostromo (hangar ",
+"): ",
+" transfers"
+]
+},
+{
+"p": [
+"Полёт: ",
+"/",
+", осталось ",
+", кликов ",
+""
+],
+"t": [
+"Flight: ",
+"/",
+", left ",
+", clicks ",
+""
+]
+},
+{
+"p": [
+"Исключаю из группы ",
+" (нет в списке)"
+],
+"t": [
+"Removing from the group ",
+" (not in the list)"
+]
+},
+{
+"p": [
+"Настройки аккаунта не прочитать: ",
+""
+],
+"t": [
+"Cannot read account settings: ",
+""
+]
+},
+{
+"p": [
+"Обслуживание: Скайлаб — ",
+"; обратно"
+],
+"t": [
+"Service: Skylab — ",
+"; back"
+]
+},
+{
+"p": [
+"Скорость корабля при входе: ",
+" (",
+")"
+],
+"t": [
+"Ship speed at login: ",
+" (",
+")"
+]
+},
+{
+"p": [
+"Принимаю приглашение в группу от ",
+""
+],
+"t": [
+"Accepting group invite from ",
+""
+]
+},
+{
+"p": [
+"Корабль уничтожен (",
+") — смертей ",
+""
+],
+"t": [
+"Ship destroyed (",
+") — deaths ",
+""
+]
+},
+{
+"p": [
+"Квест ",
+": сервер не прислал условия"
+],
+"t": [
+"Quest ",
+": the server sent no conditions"
+]
+},
+{
+"p": [
+"Отклоняю приглашение в группу от ",
+""
+],
+"t": [
+"Declining a group invitation from ",
+""
+]
+},
+{
+"p": [
+"Переход на карту ",
+" (другой сервер)"
+],
+"t": [
+"Moving to map ",
+" (other server)"
+]
+},
+{
+"p": [
+"На ",
+" нет квестодателя — лечу на ",
+""
+],
+"t": [
+"On ",
+" no quest giver — flying to ",
+""
+]
+},
+{
+"p": [
+"Цель: ",
+" в ",
+" (у ",
+"/",
+", мы у ",
+"/",
+")"
+],
+"t": [
+"Target: ",
+" at ",
+" (at ",
+"/",
+", we are at ",
+"/",
+")"
+]
+},
+{
+"p": [
+"Подобрал ",
+" (тип ",
+", за сессию: ",
+")"
+],
+"t": [
+"Picked up ",
+" (type ",
+", per session: ",
+")"
+]
+},
+{
+"p": [
+"",
+"Nostromo: раскладка не вышла (",
+")"
+],
+"t": [
+"",
+"Nostromo: layout failed (",
+")"
+]
+},
+{
+"p": [
+"Отошёл от ",
+" — работаю дальше здесь"
+],
+"t": [
+"Moved away from ",
+" — working on here"
+]
+},
+{
+"p": [
+"Квестодатель ",
+" на ",
+" — лечу к нему"
+],
+"t": [
+"Quest giver ",
+" on ",
+" — flying to it"
+]
+},
+{
+"p": [
+"У бегемота чужие: ",
+" — бью дальше",
+""
+],
+"t": [
+"Strangers at the Behemoth: ",
+" — keep hitting",
+""
+]
+},
+{
+"p": [
+"Сайт открыл ",
+", нужен ",
+" — перехожу"
+],
+"t": [
+"Site opened ",
+", need ",
+" — switching"
+]
+},
+{
+"p": [
+"Сервер: автопуск ракет (AROL-X) ",
+""
+],
+"t": [
+"Server: rocket auto-launch (AROL-X) ",
+""
+]
+},
+{
+"p": [
+"палладий: на 5-2 — к станции ",
+"/",
+""
+],
+"t": [
+"palladium: on 5-2 — to station ",
+"/",
+""
+]
+},
+{
+"p": [
+"Запомнил обидчика ",
+": убил корабль"
+],
+"t": [
+"Remembered offender ",
+": killed a ship"
+]
+},
+{
+"p": [
+"Пароль принят, сервер аккаунта: ",
+""
+],
+"t": [
+"Password accepted, account server: ",
+""
+]
+},
+{
+"p": [
+"Квест ",
+": прыгаю в стартовые врата"
+],
+"t": [
+"Quest ",
+": jumping into the start gates"
+]
+},
+{
+"p": [
+"Потрачено: ",
+" уридия (осталось ",
+")"
+],
+"t": [
+"Spent: ",
+" uridium (left ",
+")"
+]
+},
+{
+"p": [
+"формации: на корабле №",
+"; есть: ",
+""
+],
+"t": [
+"formations: on ship #",
+"; have: ",
+""
+]
+},
+{
+"p": [
+"Вечные врата: на CPU не хватает ",
+""
+],
+"t": [
+"Eternal gate: CPU is short of ",
+""
+]
+},
+{
+"p": [
+"Игрок ",
+" ушёл (",
+" от нас) — бросаю"
+],
+"t": [
+"Player ",
+" left (",
+" from us) — giving up"
+]
+},
+{
+"p": [
+"Охота: убито ",
+", ящиков ",
+", HP ",
+"%"
+],
+"t": [
+"Hunt: killed ",
+", boxes ",
+", HP ",
+"%"
+]
+},
+{
+"p": [
+"Врата ",
+": ",
+" — пропускаю на ",
+" мин"
+],
+"t": [
+"Gates ",
+": ",
+" — skipping for ",
+" min"
+]
+},
+{
+"p": [
+"Бустер ",
+": покупка не удалась — ",
+""
+],
+"t": [
+"Booster ",
+": purchase failed — ",
+""
+]
+},
+{
+"p": [
+"аукцион: ставка на ",
+" не ушла (",
+")"
+],
+"t": [
+"auction: bid on ",
+" did not go (",
+")"
+]
+},
+{
+"p": [
+"",
+" вернулся на ",
+"/",
+" через ",
+" мин"
+],
+"t": [
+"",
+" returned to ",
+"/",
+" in ",
+" min"
+]
+},
+{
+"p": [
+"LoW: помощника «",
+"» не взять — ",
+""
+],
+"t": [
+"LoW: helper «",
+"» cannot be taken — ",
+""
+]
+},
+{
+"p": [
+"Прыжок в портал (тип ",
+") на ",
+"/",
+""
+],
+"t": [
+"Jump into portal (type ",
+") to ",
+"/",
+""
+]
+},
+{
+"p": [
+"Диспетчер: забираю ",
+" из слота ",
+""
+],
+"t": [
+"Dispatch: collecting ",
+" from slot ",
+""
+]
+},
+{
+"p": [
+"Держу дистанцию от ",
+" (радиус ",
+")"
+],
+"t": [
+"Keeping distance from ",
+" (radius ",
+")"
+]
+},
+{
+"p": [
+"Trinity: модуль ОС — уровень ",
+"",
+""
+],
+"t": [
+"Trinity: OS module — level ",
+"",
+""
+]
+},
+{
+"p": [
+"Battle Pass: забираю награды (",
+")"
+],
+"t": [
+"Battle Pass: claiming rewards (",
+")"
+]
+},
+{
+"p": [
+"Не удалось обновить хранилище: ",
+""
+],
+"t": [
+"Failed to update the vault: ",
+""
+]
+},
+{
+"p": [
+"вне игры: раскладка не вышла (",
+")"
+],
+"t": [
+"offline: layout failed (",
+")"
+]
+},
+{
+"p": [
+"дроны: всего ",
+", Flax ",
+", Iris ",
+""
+],
+"t": [
+"drones: total ",
+", Flax ",
+", Iris ",
+""
+]
+},
+{
+"p": [
+"Фон миникарты ",
+" не загрузить: ",
+""
+],
+"t": [
+"Minimap background ",
+" cannot load: ",
+""
+]
+},
+{
+"p": [
+"палладий: ССД готова — корабль ",
+""
+],
+"t": [
+"palladium: SSD ready — ship ",
+""
+]
+},
+{
+"p": [
+"Ответ сайта на вход: ",
+" (HTTP ",
+")"
+],
+"t": [
+"Site login response: ",
+" (HTTP ",
+")"
+]
+},
+{
+"p": [
+"Конфиг «",
+"»: модуль ",
+", карта ",
+""
+],
+"t": [
+"Config «",
+"»: module ",
+", map ",
+""
+]
+},
+{
+"p": [
+"Нет ракет для ракетомёта ",
+" (",
+")"
+],
+"t": [
+"No rockets for the launcher ",
+" (",
+")"
+]
+},
+{
+"p": [
+"Обогащение: ",
+" ← ",
+" ",
+" (было ",
+")"
+],
+"t": [
+"Enrichment: ",
+" ← ",
+" ",
+" (was ",
+")"
+]
+},
+{
+"p": [
+"Модуль ",
+" пока не поддерживается"
+],
+"t": [
+"Module ",
+" not supported yet"
+]
+},
+{
+"p": [
+"Nostromo: ангар не прочитан (",
+")"
+],
+"t": [
+"Nostromo: hangar not read (",
+")"
+]
+},
+{
+"p": [
+"Вечные врата: забег ",
+" окончен",
+""
+],
+"t": [
+"Eternal gate: run ",
+" finished",
+""
+]
+},
+{
+"p": [
+"Список кораблей не сохранить: ",
+""
+],
+"t": [
+"Ship list cannot be saved: ",
+""
+]
+},
+{
+"p": [
+"Квест ",
+": условие выполнено — ",
+""
+],
+"t": [
+"Quest ",
+": condition met — ",
+""
+]
+},
+{
+"p": [
+"Крафт: ",
+" сейчас недоступен (",
+")"
+],
+"t": [
+"Craft: ",
+" unavailable now (",
+")"
+]
+},
+{
+"p": [
+"Локальный прокси, соединение: ",
+""
+],
+"t": [
+"Local proxy, connection: ",
+""
+]
+},
+{
+"p": [
+"Погиб у бегемота на ",
+": ",
+" из ",
+""
+],
+"t": [
+"Died at the Behemoth at ",
+": ",
+" of ",
+""
+]
+},
+{
+"p": [
+" били нас: ",
+"; смен стороны ",
+"",
+""
+],
+"t": [
+" hit us: ",
+"; side changes ",
+"",
+""
+]
+},
+{
+"p": [
+"Skylab с сайта не прочитать: ",
+""
+],
+"t": [
+"Skylab cannot be read from the site: ",
+""
+]
+},
+{
+"p": [
+"Охота: ",
+" — убито ",
+", ящиков ",
+""
+],
+"t": [
+"Hunt: ",
+" — killed ",
+", boxes ",
+""
+]
+},
+{
+"p": [
+"аукцион, до конца часа ",
+" с: ",
+""
+],
+"t": [
+"auction, till the end of the hour ",
+" s: ",
+""
+]
+},
+{
+"p": [
+"Кружу вокруг ",
+" (",
+", радиус ",
+")"
+],
+"t": [
+"Circling around ",
+" (",
+", radius ",
+")"
+]
+},
+{
+"p": [
+"магазин: не знаю вкладку для ",
+""
+],
+"t": [
+"shop: unknown tab for ",
+""
+]
+},
+{
+"p": [
+"Сайт: «",
+"» — повторю через ",
+" с"
+],
+"t": [
+"Site: «",
+"» — will retry in ",
+" s"
+]
+},
+{
+"p": [
+"Уридий: −",
+" (было ",
+", стало ",
+")"
+],
+"t": [
+"Uridium: −",
+" (was ",
+", now ",
+")"
+]
+},
+{
+"p": [
+"",
+" исчез раньше, чем я его взял"
+],
+"t": [
+"",
+" vanished before I took it"
+]
+},
+{
+"p": [
+"Ангары с сайта не прочитать: ",
+""
+],
+"t": [
+"Hangars cannot be read from the site: ",
+""
+]
+},
+{
+"p": [
+"Скайлаб: улучшение «",
+"» ",
+" — ",
+""
+],
+"t": [
+"Skylab: upgrade «",
+"» ",
+" — ",
+""
+]
+},
+{
+"p": [
+"Корабль для Скайлаба: ангар ",
+""
+],
+"t": [
+"Skylab ship: hangar ",
+""
+]
+},
+{
+"p": [
+"",
+": ",
+" — попробую через ",
+" мин"
+],
+"t": [
+"",
+": ",
+" — will retry in ",
+" min"
+]
+},
+{
+"p": [
+"Мина на пути у ",
+"/",
+" — облетаю"
+],
+"t": [
+"Mine on the way at ",
+"/",
+" — flying around"
+]
+},
+{
+"p": [
+"Аккаунт «",
+"»: старт через ",
+" с"
+],
+"t": [
+"Account «",
+"»: start in ",
+" s"
+]
+},
+{
+"p": [
+" потом ССД Nostromo (ангар ",
+")"
+],
+"t": [
+" then SSD Nostromo (hangar ",
+")"
+]
+},
+{
+"p": [
+"Корабль ",
+" на карте ",
+" (",
+"/",
+")"
+],
+"t": [
+"Ship ",
+" on map ",
+" (",
+"/",
+")"
+]
+},
+{
+"p": [
+"Потрачено: ",
+" ",
+" (осталось ",
+")"
+],
+"t": [
+"Spent: ",
+" ",
+" (left ",
+")"
+]
+},
+{
+"p": [
+"Кружу в другую сторону: там ",
+""
+],
+"t": [
+"Circling the other way: there ",
+""
+]
+},
+{
+"p": [
+"Не сохранить выбор конфига: ",
+""
+],
+"t": [
+"Cannot save the config choice: ",
+""
+]
+},
+{
+"p": [
+"По клику: прыжок не вышел — ",
+""
+],
+"t": [
+"By click: jump failed — ",
+""
+]
+},
+{
+"p": [
+"Ангары: кораблей ",
+"; сейчас ",
+""
+],
+"t": [
+"Hangars: ships ",
+"; now ",
+""
+]
+},
+{
+"p": [
+"раскладка: не вышло — ",
+" (",
+")"
+],
+"t": [
+"layout: failed — ",
+" (",
+")"
+]
+},
+{
+"p": [
+"Врата ",
+": последний этап — ",
+""
+],
+"t": [
+"Gates ",
+": last stage — ",
+""
+]
+},
+{
+"p": [
+"дроны: Flax ",
+" не продан (",
+")"
+],
+"t": [
+"drones: Flax ",
+" not sold (",
+")"
+]
+},
+{
+"p": [
+"аукцион: поток остановлен: ",
+""
+],
+"t": [
+"auction: thread stopped: ",
+""
+]
+},
+{
+"p": [
+"Приглашать в группу могут: ",
+""
+],
+"t": [
+"Group invites allowed from: ",
+""
+]
+},
+{
+"p": [
+"избранное: ",
+" не отмечен (",
+")"
+],
+"t": [
+"favorites: ",
+" not checked in (",
+")"
+]
+},
+{
+"p": [
+"Очередь во врата ",
+": место ",
+""
+],
+"t": [
+"Gates queue ",
+": place ",
+""
+]
+},
+{
+"p": [
+"Прокси ",
+": тип определён — ",
+""
+],
+"t": [
+"Proxy ",
+": type determined — ",
+""
+]
+},
+{
+"p": [
+"Перелёт: ",
+" ",
+"/",
+", прыжков ",
+""
+],
+"t": [
+"Travel: ",
+" ",
+"/",
+", jumps ",
+""
+]
+},
+{
+"p": [
+"Скайлаб: отправил в трюм ",
+"",
+""
+],
+"t": [
+"Skylab: sent to cargo ",
+"",
+""
+]
+},
+{
+"p": [
+"",
+" — лечу продавать на ",
+": ",
+""
+],
+"t": [
+"",
+" — flying to sell at ",
+": ",
+""
+]
+},
+{
+"p": [
+"",
+" — продаю через питомца: ",
+""
+],
+"t": [
+"",
+" — selling via pet: ",
+""
+]
+},
+{
+"p": [
+"Не могу подобрать ",
+" — бросаю"
+],
+"t": [
+"Cannot pick up ",
+" — dropping"
+]
+},
+{
+"p": [
+"Убывающий квест ",
+": принимаю"
+],
+"t": [
+"Expiring quest ",
+": accepting"
+]
+},
+{
+"p": [
+"Вошёл на ",
+" — перехожу на ",
+""
+],
+"t": [
+"Entered ",
+" — switching to ",
+""
+]
+},
+{
+"p": [
+"LoW: запускаю помощника «",
+"»"
+],
+"t": [
+"LoW: starting helper «",
+"»"
+]
+},
+{
+"p": [
+"ISH-01: HP ",
+"% (за сутки ",
+")"
+],
+"t": [
+"ISH-01: HP ",
+"% (per day ",
+")"
+]
+},
+{
+"p": [
+"Имя в игре сменено на «",
+"»",
+""
+],
+"t": [
+"In-game name changed to «",
+"»",
+""
+]
+},
+{
+"p": [
+"Вход в игру не состоялся: ",
+""
+],
+"t": [
+"Game login failed: ",
+""
+]
+},
+{
+"p": [
+"За лидером: ",
+" — работаю сам"
+],
+"t": [
+"Following the leader: ",
+" — working myself"
+]
+},
+{
+"p": [
+"Ящик (любой тип): ",
+" у ",
+"/",
+""
+],
+"t": [
+"Box (any type): ",
+" at ",
+"/",
+""
+]
+},
+{
+"p": [
+"Бегемота на ",
+" нет ",
+" с — ",
+""
+],
+"t": [
+"Behemoth on ",
+" none ",
+" s — ",
+""
+]
+},
+{
+"p": [
+"Уридий на прыжки сегодня: ",
+""
+],
+"t": [
+"Uridium for jumps today: ",
+""
+]
+},
+{
+"p": [
+"Ответ maps.php сохранён в ",
+""
+],
+"t": [
+"maps.php response saved to ",
+""
+]
+},
+{
+"p": [
+"Бегемот засчитан: +",
+" уридия"
+],
+"t": [
+"Behemoth counted: +",
+" uridium"
+]
+},
+{
+"p": [
+"Пеленгатор: цели на карте ",
+""
+],
+"t": [
+"Locator: targets on map ",
+""
+]
+},
+{
+"p": [
+"LoW: во вратах (",
+"), роль ",
+""
+],
+"t": [
+"LoW: in the gates (",
+"), role ",
+""
+]
+},
+{
+"p": [
+"Пеленгатор: ",
+" на ",
+"/",
+" — ",
+""
+],
+"t": [
+"Locator: ",
+" on ",
+"/",
+" — ",
+""
+]
+},
+{
+"p": [
+"Маскировка: ",
+" (осталось ",
+")"
+],
+"t": [
+"Cloak: ",
+" (left ",
+")"
+]
+},
+{
+"p": [
+"Врата ",
+" пройдены (часть ",
+")"
+],
+"t": [
+"Gates ",
+" cleared (part ",
+")"
+]
+},
+{
+"p": [
+"Станция ",
+" на ",
+": ",
+" (",
+"/",
+")"
+],
+"t": [
+"Station ",
+" on ",
+": ",
+" (",
+"/",
+")"
+]
+},
+{
+"p": [
+"Запрос policy не удался: ",
+""
+],
+"t": [
+"Policy request failed: ",
+""
+]
+},
+{
+"p": [
+"Бегемот у ",
+"/",
+" уничтожен",
+""
+],
+"t": [
+"Behemoth at ",
+"/",
+" destroyed",
+""
+]
+},
+{
+"p": [
+"Аккаунт «",
+"» не запущен: ",
+""
+],
+"t": [
+"Account «",
+"» not started: ",
+""
+]
+},
+{
+"p": [
+"Квесты: к квестодателю — ",
+""
+],
+"t": [
+"Quests: to the quest giver — ",
+""
+]
+},
+{
+"p": [
+"Питомец: включаю режим ",
+"",
+""
+],
+"t": [
+"Pet: enabling mode ",
+"",
+""
+]
+},
+{
+"p": [
+"",
+": покупка не удалась — ",
+""
+],
+"t": [
+"",
+": purchase failed — ",
+""
+]
+},
+{
+"p": [
+"",
+": ",
+" нет (0) — не покупаю"
+],
+"t": [
+"",
+": ",
+" none (0) — not buying"
+]
+},
+{
+"p": [
+"LoW: мина ",
+" — рядом ",
+" NPC"
+],
+"t": [
+"LoW: mine ",
+" — near ",
+" NPC"
+]
+},
+{
+"p": [
+"Обогащение не запросить: ",
+""
+],
+"t": [
+"Cannot request enrichment: ",
+""
+]
+},
+{
+"p": [
+"Запись не проигрывается: ",
+""
+],
+"t": [
+"Recording cannot be played: ",
+""
+]
+},
+{
+"p": [
+"Врата ",
+" пройдены за ",
+" мин"
+],
+"t": [
+"Gates ",
+" cleared in ",
+" min"
+]
+},
+{
+"p": [
+"Из врат ",
+" вышел — пройдены"
+],
+"t": [
+"From the gates ",
+" exited — cleared"
+]
+},
+{
+"p": [
+"Trinity: не записал ",
+" (",
+")"
+],
+"t": [
+"Trinity: did not save ",
+" (",
+")"
+]
+},
+{
+"p": [
+"Пушка: нет снарядов ",
+" (",
+")"
+],
+"t": [
+"Cannon: no ammo ",
+" (",
+")"
+]
+},
+{
+"p": [
+"Имя в игре не сменилось: ",
+""
+],
+"t": [
+"In-game name not changed: ",
+""
+]
+},
+{
+"p": [
+"Цель уничтожена (всего ",
+")"
+],
+"t": [
+"Target destroyed (total ",
+")"
+]
+},
+{
+"p": [
+"EMP-01 по ",
+" (за сутки ",
+")"
+],
+"t": [
+"EMP-01 at ",
+" (per day ",
+")"
+]
+},
+{
+"p": [
+"Фона миникарты ",
+" нет (",
+")"
+],
+"t": [
+"Minimap background ",
+" none (",
+")"
+]
+},
+{
+"p": [
+"HP ",
+"% — ухожу на ремонт",
+""
+],
+"t": [
+"HP ",
+"% — going to repair",
+""
+]
+},
+{
+"p": [
+"Цель уничтожена (",
+" из ",
+")"
+],
+"t": [
+"Target destroyed (",
+" of ",
+")"
+]
+},
+{
+"p": [
+"Вход на сайт не удался: ",
+""
+],
+"t": [
+"Site login failed: ",
+""
+]
+},
+{
+"p": [
+"Питомец уничтожен — чиню",
+""
+],
+"t": [
+"Pet destroyed — repairing",
+""
+]
+},
+{
+"p": [
+"Конфиг сменён: «",
+"» → «",
+"»"
+],
+"t": [
+"Config changed: «",
+"» → «",
+"»"
+]
+},
+{
+"p": [
+"Пушка: стреляю ",
+" (",
+" шт.)"
+],
+"t": [
+"Cannon: firing ",
+" (",
+" pcs.)"
+]
+},
+{
+"p": [
+"ракеты: ECO-10 ",
+" шт. — ",
+""
+],
+"t": [
+"rockets: ECO-10 ",
+" pcs. — ",
+""
+]
+},
+{
+"p": [
+"Разведка BL (",
+"): ",
+" — ",
+""
+],
+"t": [
+"BL scouting (",
+"): ",
+" — ",
+""
+]
+},
+{
+"p": [
+"Тест полёта: лечу к ",
+"/",
+""
+],
+"t": [
+"Flight test: flying to ",
+"/",
+""
+]
+},
+{
+"p": [
+"Игрок ",
+" — ",
+" (",
+" от нас)"
+],
+"t": [
+"Player ",
+" — ",
+" (",
+" from us)"
+]
+},
+{
+"p": [
+"Имя в игре: не вышло — ",
+""
+],
+"t": [
+"In-game name: failed — ",
+""
+]
+},
+{
+"p": [
+"Страницу не сохранить: ",
+""
+],
+"t": [
+"Page cannot be saved: ",
+""
+]
+},
+{
+"p": [
+"Портал на ",
+" на ",
+": ",
+"/",
+""
+],
+"t": [
+"Portal at ",
+" on ",
+": ",
+"/",
+""
+]
+},
+{
+"p": [
+"LoW: из врат вышел (",
+")",
+""
+],
+"t": [
+"LoW: left the gates (",
+")",
+""
+]
+},
+{
+"p": [
+"Способность: ",
+" (",
+", ",
+"%)"
+],
+"t": [
+"Ability: ",
+" (",
+", ",
+"%)"
+]
+},
+{
+"p": [
+"Крафт: ",
+" — не хватает ",
+""
+],
+"t": [
+"Craft: ",
+" — not enough ",
+""
+]
+},
+{
+"p": [
+"На спауне ",
+"/",
+" — жду куб"
+],
+"t": [
+"At the spawn ",
+"/",
+" — waiting for Cubikon"
+]
+},
+{
+"p": [
+"Щит неуязвимости у ",
+": ",
+""
+],
+"t": [
+"Invulnerability shield on ",
+": ",
+""
+]
+},
+{
+"p": [
+"магазин не прочитан (",
+")"
+],
+"t": [
+"shop not read (",
+")"
+]
+},
+{
+"p": [
+"Получено пакетов: ",
+". ",
+""
+],
+"t": [
+"Packets received: ",
+". ",
+""
+]
+},
+{
+"p": [
+"Склад: ",
+" ",
+" → ",
+" (",
+"",
+")"
+],
+"t": [
+"Storage: ",
+" ",
+" → ",
+" (",
+"",
+")"
+]
+},
+{
+"p": [
+"Квест ",
+" (",
+"): ",
+" — ",
+"",
+""
+],
+"t": [
+"Quest ",
+" (",
+"): ",
+" — ",
+"",
+""
+]
+},
+{
+"p": [
+"Лечу на рабочую карту ",
+""
+],
+"t": [
+"Flying to the work map ",
+""
+]
+},
+{
+"p": [
+"Клиент ",
+" установлен: ",
+""
+],
+"t": [
+"Client ",
+" set: ",
+""
+]
+},
+{
+"p": [
+"Пакет ",
+" не разобран: ",
+""
+],
+"t": [
+"Packet ",
+" not parsed: ",
+""
+]
+},
+{
+"p": [
+"аукцион не прочитан (",
+")"
+],
+"t": [
+"auction not read (",
+")"
+]
+},
+{
+"p": [
+"Квестодатель: взято ",
+"",
+""
+],
+"t": [
+"Quest giver: taken ",
+"",
+""
+]
+},
+{
+"p": [
+"Аккаунт «",
+"» запущен",
+"",
+""
+],
+"t": [
+"Account «",
+"» started",
+"",
+""
+]
+},
+{
+"p": [
+"Обменял палладий: ",
+" ед."
+],
+"t": [
+"Exchanged palladium: ",
+" u."
+]
+},
+{
+"p": [
+"LoW: врата запущены (",
+")"
+],
+"t": [
+"LoW: gates started (",
+")"
+]
+},
+{
+"p": [
+"Кубы: дальше на ",
+" (",
+")"
+],
+"t": [
+"Cubikons: next on ",
+" (",
+")"
+]
+},
+{
+"p": [
+"Стартовые врата: бью ",
+""
+],
+"t": [
+"Starter gates: attacking ",
+""
+]
+},
+{
+"p": [
+"советчик остановлен: ",
+""
+],
+"t": [
+"advisor stopped: ",
+""
+]
+},
+{
+"p": [
+"Игрок ",
+" пропал из вида"
+],
+"t": [
+"Player ",
+" went out of sight"
+]
+},
+{
+"p": [
+"Аккаунт «",
+"» остановлен"
+],
+"t": [
+"Account «",
+"» stopped"
+]
+},
+{
+"p": [
+"Бот завершил работу: ",
+""
+],
+"t": [
+"Bot finished: ",
+""
+]
+},
+{
+"p": [
+"",
+". Повтор через ",
+" с",
+""
+],
+"t": [
+"",
+". Retry in ",
+" s",
+""
+]
+},
+{
+"p": [
+"Ремонт роботом (HP ",
+"%)"
+],
+"t": [
+"Robot repair (HP ",
+"%)"
+]
+},
+{
+"p": [
+"совет: выполнено ",
+"; ",
+""
+],
+"t": [
+"advice: done ",
+"; ",
+""
+]
+},
+{
+"p": [
+"Отправка не удалась: ",
+""
+],
+"t": [
+"Sending failed: ",
+""
+]
+},
+{
+"p": [
+"По клику: лечу в ",
+"/",
+""
+],
+"t": [
+"By click: flying to ",
+"/",
+""
+]
+},
+{
+"p": [
+"Подобрал ",
+" (всего ",
+")"
+],
+"t": [
+"Picked up ",
+" (total ",
+")"
+]
+},
+{
+"p": [
+"процессоры: включаю ",
+""
+],
+"t": [
+"CPUs: enabling ",
+""
+]
+},
+{
+"p": [
+"По клику: прыгаю на ",
+""
+],
+"t": [
+"By click: jumping to ",
+""
+]
+},
+{
+"p": [
+"Скайлаб: не вышло (",
+")"
+],
+"t": [
+"Skylab: failed (",
+")"
+]
+},
+{
+"p": [
+"Перелёт невозможен: ",
+""
+],
+"t": [
+"Travel impossible: ",
+""
+]
+},
+{
+"p": [
+"Прыжок CPU, сервер: ",
+""
+],
+"t": [
+"CPU jump, server: ",
+""
+]
+},
+{
+"p": [
+"Формация ",
+": повтор ",
+""
+],
+"t": [
+"Formation ",
+": retry ",
+""
+]
+},
+{
+"p": [
+"Корабль не сменить: ",
+""
+],
+"t": [
+"Cannot change ship: ",
+""
+]
+},
+{
+"p": [
+"Skylab: заказ ",
+" — ",
+""
+],
+"t": [
+"Skylab: order ",
+" — ",
+""
+]
+},
+{
+"p": [
+"",
+" у портала — прыгаю"
+],
+"t": [
+"",
+" at the portal — jumping"
+]
+},
+{
+"p": [
+"",
+" (не дольше ",
+" мин)"
+],
+"t": [
+"",
+" (no longer than ",
+" min)"
+]
+},
+{
+"p": [
+"процессоры в игре: ",
+""
+],
+"t": [
+"CPUs in game: ",
+""
+]
+},
+{
+"p": [
+"Перелёт не удался: ",
+""
+],
+"t": [
+"Travel failed: ",
+""
+]
+},
+{
+"p": [
+"Нет пути к ",
+"/",
+" — ",
+""
+],
+"t": [
+"No path to ",
+"/",
+" — ",
+""
+]
+},
+{
+"p": [
+"Приглашаю в группу ",
+""
+],
+"t": [
+"Inviting to group ",
+""
+]
+},
+{
+"p": [
+"Обновить не вышло: ",
+""
+],
+"t": [
+"Refresh failed: ",
+""
+]
+},
+{
+"p": [
+"Квест ",
+" отменяю — ",
+""
+],
+"t": [
+"Quest ",
+" cancelling — ",
+""
+]
+},
+{
+"p": [
+"Крафт: забираю ",
+" ×",
+""
+],
+"t": [
+"Craft: collecting ",
+" ×",
+""
+]
+},
+{
+"p": [
+"Новый спаун ",
+": ",
+"/",
+""
+],
+"t": [
+"New spawn ",
+": ",
+"/",
+""
+]
+},
+{
+"p": [
+"Прыжок CPU на ",
+" — ",
+""
+],
+"t": [
+"CPU jump to ",
+" — ",
+""
+]
+},
+{
+"p": [
+"ракеты: не вышло (",
+")"
+],
+"t": [
+"rockets: failed (",
+")"
+]
+},
+{
+"p": [
+"",
+": не применяю — ",
+""
+],
+"t": [
+"",
+": not using — ",
+""
+]
+},
+{
+"p": [
+"Обслуживание: итог",
+""
+],
+"t": [
+"Service: result",
+""
+]
+},
+{
+"p": [
+"Перешёл на сервер ",
+""
+],
+"t": [
+"Moved to server ",
+""
+]
+},
+{
+"p": [
+"Квест ",
+" не беру: ",
+""
+],
+"t": [
+"Quest ",
+" not taking: ",
+""
+]
+},
+{
+"p": [
+"Конфиг «",
+"» обновлён"
+],
+"t": [
+"Config «",
+"» updated"
+]
+},
+{
+"p": [
+" потом обратно на ",
+""
+],
+"t": [
+" then back to ",
+""
+]
+},
+{
+"p": [
+"Передаю лидерство ",
+""
+],
+"t": [
+"Passing leadership ",
+""
+]
+},
+{
+"p": [
+"Жду бегемота на ",
+"",
+""
+],
+"t": [
+"Waiting for the Behemoth on ",
+"",
+""
+]
+},
+{
+"p": [
+"Выход из игры (",
+" с)"
+],
+"t": [
+"Logging out of the game (",
+" s)"
+]
+},
+{
+"p": [
+"Варианты ремонта: ",
+""
+],
+"t": [
+"Repair options: ",
+""
+]
+},
+{
+"p": [
+"Локальный прокси: ",
+""
+],
+"t": [
+"Local proxy: ",
+""
+]
+},
+{
+"p": [
+"Корабль ",
+" теперь ",
+""
+],
+"t": [
+"Ship ",
+" now ",
+""
+]
+},
+{
+"p": [
+"Во вратах ",
+" (",
+")",
+""
+],
+"t": [
+"In the gates ",
+" (",
+")",
+""
+]
+},
+{
+"p": [
+"Ремонт роботом (",
+")"
+],
+"t": [
+"Robot repair (",
+")"
+]
+},
+{
+"p": [
+"Квест ",
+" выполнен",
+""
+],
+"t": [
+"Quest ",
+" completed",
+""
+]
+},
+{
+"p": [
+"Не прочитать ",
+": ",
+""
+],
+"t": [
+"Cannot read ",
+": ",
+""
+]
+},
+{
+"p": [
+"Не сохранить ",
+": ",
+""
+],
+"t": [
+"Cannot save ",
+": ",
+""
+]
+},
+{
+"p": [
+"Перелёт ",
+" → ",
+": ",
+""
+],
+"t": [
+"Travel ",
+" → ",
+": ",
+""
+]
+},
+{
+"p": [
+"Вход по dosid на ",
+""
+],
+"t": [
+"Login by dosid on ",
+""
+]
+},
+{
+"p": [
+"Меняю палладий × ",
+""
+],
+"t": [
+"Exchanging palladium × ",
+""
+]
+},
+{
+"p": [
+"дроны на сайте: ",
+""
+],
+"t": [
+"drones on the site: ",
+""
+]
+},
+{
+"p": [
+"Врата ",
+": волна ",
+""
+],
+"t": [
+"Gates ",
+": wave ",
+""
+]
+},
+{
+"p": [
+"Отремонтирован: ",
+""
+],
+"t": [
+"Repaired: ",
+""
+]
+},
+{
+"p": [
+"Игрок ",
+" уничтожен"
+],
+"t": [
+"Player ",
+" destroyed"
+]
+},
+{
+"p": [
+"Прыжок на карту ",
+""
+],
+"t": [
+"Jump to map ",
+""
+]
+},
+{
+"p": [
+"Не записать ",
+": ",
+""
+],
+"t": [
+"Cannot write ",
+": ",
+""
+]
+},
+{
+"p": [
+"механизм сбора: ",
+""
+],
+"t": [
+"collector: ",
+""
+]
+},
+{
+"p": [
+"Состояние: ",
+" — ",
+""
+],
+"t": [
+"State: ",
+" — ",
+""
+]
+},
+{
+"p": [
+"Не прочитал ",
+": ",
+""
+],
+"t": [
+"Did not read ",
+": ",
+""
+]
+},
+{
+"p": [
+"Бот остановлен: ",
+""
+],
+"t": [
+"Bot stopped: ",
+""
+]
+},
+{
+"p": [
+"Квест ",
+" взят: ",
+""
+],
+"t": [
+"Quest ",
+" taken: ",
+""
+]
+},
+{
+"p": [
+"Иду за лидером ",
+""
+],
+"t": [
+"Following leader ",
+""
+]
+},
+{
+"p": [
+"Питомец: режим ",
+""
+],
+"t": [
+"Pet: mode ",
+""
+]
+},
+{
+"p": [
+"Не записал ",
+": ",
+""
+],
+"t": [
+"Did not write ",
+": ",
+""
+]
+},
+{
+"p": [
+"Не удалить ",
+": ",
+""
+],
+"t": [
+"Cannot delete ",
+": ",
+""
+]
+},
+{
+"p": [
+"LoW: реле ",
+" — ",
+""
+],
+"t": [
+"LoW: relay ",
+" — ",
+""
+]
+},
+{
+"p": [
+"Нет ракет ",
+" (",
+")"
+],
+"t": [
+"No rockets ",
+" (",
+")"
+]
+},
+{
+"p": [
+"Убегаю от ",
+" (",
+")"
+],
+"t": [
+"Fleeing from ",
+" (",
+")"
+]
+},
+{
+"p": [
+"Квест ",
+" провален"
+],
+"t": [
+"Quest ",
+" failed"
+]
+},
+{
+"p": [
+"Мимесис: ",
+" — ",
+""
+],
+"t": [
+"Mimesis: ",
+" — ",
+""
+]
+},
+{
+"p": [
+"Нет пути к ",
+"/",
+""
+],
+"t": [
+"No path to ",
+"/",
+""
+]
+},
+{
+"p": [
+"Из врат ",
+" вышел"
+],
+"t": [
+"From the gates ",
+" exited"
+]
+},
+{
+"p": [
+"Квест ",
+" отменён"
+],
+"t": [
+"Quest ",
+" cancelled"
+]
+},
+{
+"p": [
+"Аккаунт «",
+"»: ",
+""
+],
+"t": [
+"Account «",
+"»: ",
+""
+]
+},
+{
+"p": [
+"Прибыл: ",
+" ",
+"/",
+""
+],
+"t": [
+"Arrived: ",
+" ",
+"/",
+""
+]
+},
+{
+"p": [
+"Хромин: ",
+" из ",
+""
+],
+"t": [
+"Chromin: ",
+" of ",
+""
+]
+},
+{
+"p": [
+"Конфигурация ",
+""
+],
+"t": [
+"Configuration ",
+""
+]
+},
+{
+"p": [
+"Охота: ",
+" NPC",
+""
+],
+"t": [
+"Hunt: ",
+" NPC",
+""
+]
+},
+{
+"p": [
+"Конфиг «",
+"»: ",
+""
+],
+"t": [
+"Config «",
+"»: ",
+""
+]
+},
+{
+"p": [
+"Перелёт на ",
+"",
+""
+],
+"t": [
+"Travel to ",
+"",
+""
+]
+},
+{
+"p": [
+"Zeta: на «",
+"»",
+""
+],
+"t": [
+"Zeta: on «",
+"»",
+""
+]
+},
+{
+"p": [
+"Прибыл в ",
+"/",
+""
+],
+"t": [
+"Arrived at ",
+"/",
+""
+]
+},
+{
+"p": [
+"Склад: ",
+" — ",
+""
+],
+"t": [
+"Storage: ",
+" — ",
+""
+]
+},
+{
+"p": [
+"Увожу ",
+" от ",
+""
+],
+"t": [
+"Leading away ",
+" from ",
+""
+]
+},
+{
+"p": [
+"Продаю ",
+" × ",
+""
+],
+"t": [
+"Selling ",
+" × ",
+""
+]
+},
+{
+"p": [
+"Не в игре: ",
+""
+],
+"t": [
+"Offline: ",
+""
+]
+},
+{
+"p": [
+"Ракетомёт: ",
+""
+],
+"t": [
+"Rocket launcher: ",
+""
+]
+},
+{
+"p": [
+"Цель: ",
+" в ",
+""
+],
+"t": [
+"Target: ",
+" at ",
+""
+]
+},
+{
+"p": [
+"Прочность ",
+"%"
+],
+"t": [
+"Durability ",
+"%"
+]
+},
+{
+"p": [
+"раскладка: ",
+""
+],
+"t": [
+"layout: ",
+""
+]
+},
+{
+"p": [
+"Остановка: ",
+""
+],
+"t": [
+"Stop: ",
+""
+]
+},
+{
+"p": [
+"Прыжок на ",
+""
+],
+"t": [
+"Jump to ",
+""
+]
+},
+{
+"p": [
+"Квест ",
+": ",
+""
+],
+"t": [
+"Quest ",
+": ",
+""
+]
+},
+{
+"p": [
+"Сервер: «",
+"»"
+],
+"t": [
+"Server: «",
+"»"
+]
+},
+{
+"p": [
+"Патроны: ",
+""
+],
+"t": [
+"Ammo: ",
+""
+]
+},
+{
+"p": [
+"Магазин: ",
+""
+],
+"t": [
+"Shop: ",
+""
+]
+},
+{
+"p": [
+"Формация ",
+""
+],
+"t": [
+"Formation ",
+""
+]
+},
+{
+"p": [
+"Ракеты: ",
+""
+],
+"t": [
+"Rockets: ",
+""
+]
+},
+{
+"p": [
+"Клиент: ",
+""
+],
+"t": [
+"Client: ",
+""
+]
+},
+{
+"p": [
+"Прокси: ",
+""
+],
+"t": [
+"Proxy: ",
+""
+]
+},
+{
+"p": [
+"Ремонт: ",
+""
+],
+"t": [
+"Repair: ",
+""
+]
+},
+{
+"p": [
+"Модуль: ",
+""
+],
+"t": [
+"Module: ",
+""
+]
+},
+{
+"p": [
+"Квесты: ",
+""
+],
+"t": [
+"Quests: ",
+""
+]
+},
+{
+"p": [
+"Добыча: ",
+""
+],
+"t": [
+"Loot: ",
+""
+]
+},
+{
+"p": [
+"Прокси ",
+""
+],
+"t": [
+"Proxy ",
+""
+]
+},
+{
+"p": [
+"пушки: ",
+""
+],
+"t": [
+"guns: ",
+""
+]
+},
+{
+"p": [
+"Врата: ",
+""
+],
+"t": [
+"Gates: ",
+""
+]
+},
+{
+"p": [
+"Карта ",
+""
+],
+"t": [
+"Map ",
+""
+]
+}
+]
