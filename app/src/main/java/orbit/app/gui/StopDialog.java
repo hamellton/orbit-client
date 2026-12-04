@@ -22,11 +22,11 @@ final class StopDialog {
      * @param action what follows, e.g. "and close the tab"; empty for a plain stop
      */
     static Choice ask(Component parent, String title, List<String> inGame, String action) {
-        String who = inGame.size() == 1 ? "«" + inGame.getFirst() + "» в игре"
-                : "В игре: " + String.join(", ", inGame);
-        String text = "<html>" + who + ". Как остановить" + (action.isEmpty() ? "" : " " + action) + "?<br>"
-                + "<b>Закрыть сразу</b> — без выхода, корабль может побыть в космосе.</html>";
-        Object[] options = {"Выйти у портала или базы", "Закрыть сразу", "Отмена"};
+        String who = inGame.size() == 1 ? "«" + inGame.getFirst() + orbit.app.I18n.t("» в игре")
+                : orbit.app.I18n.t("В игре: ") + String.join(", ", inGame);
+        String text = "<html>" + who + orbit.app.I18n.t(". Как остановить") + (action.isEmpty() ? "" : " " + action) + "?<br>"
+                + orbit.app.I18n.t("<b>Закрыть сразу</b> — без выхода, корабль может побыть в космосе.</html>");
+        Object[] options = {orbit.app.I18n.t("Выйти у портала или базы"), orbit.app.I18n.t("Закрыть сразу"), orbit.app.I18n.t("Отмена")};
         int r = JOptionPane.showOptionDialog(parent, text, title, JOptionPane.DEFAULT_OPTION,
                 JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
         return r == 0 ? Choice.PORTAL : r == 1 ? Choice.NOW : Choice.CANCEL;

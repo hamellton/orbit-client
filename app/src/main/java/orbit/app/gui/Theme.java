@@ -59,6 +59,7 @@ public final class Theme {
                 Map.entry("@disabledForeground", hex(DIM))));
         FlatDarkLaf.setup();
         AppIcon.install(); // the iBot icon on every window, in the Dock and on the taskbar
+        orbit.app.I18n.swingTexts(); // Yes, No, OK, Cancel in the window's language
         UIManager.put("Component.arc", 6);
         UIManager.put("Button.arc", 6);
         UIManager.put("TextComponent.arc", 5);

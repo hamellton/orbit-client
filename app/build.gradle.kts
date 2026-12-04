@@ -27,6 +27,8 @@ tasks.named<JavaExec>("run") {
 }
 
 tasks.named<Test>("test") {
+    // the tests check the windows' Russian texts: they run in Russian, whatever this machine chose (I18n)
+    systemProperty("ibot.lang", "ru")
     // -Porbit.recordings=<dir> runs the recording checks on another set of sessions
     systemProperty("orbit.recordings", providers.gradleProperty("orbit.recordings")
         .getOrElse(rootProject.layout.projectDirectory.dir("recordings").asFile.absolutePath))
