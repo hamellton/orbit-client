@@ -170,6 +170,36 @@ public final class Navigator {
         return k;
     }
 
+    /** A destination in an obstacle this near at most is checked for «as near as it gets». */
+    static final double BLOCKED_GOAL_NEAR = 1_500;
+
+    /**
+     * The destination lies in an obstacle (a mine's ring, a wall, the config's avoided zone; an enemy base not — a portal
+     * by one is flown into) and the ship stands at the nearest free point to it: as near as it gets, so arrived. Else the
+     * ship stood at the edge and clicked on without end (live 2026-12-04 on gb2, 3-BL: a roam point 300 from a mine,
+     * 2.5 min at 198/11 with «корабль не летит к клику»).
+     */
+    private boolean blockedGoalReached(WorldSnapshot w, WorldSnapshot.Hero h, Destination d) {
+        PathFinder p = PathFinder.of(w, catalog, false, avoidMines.getAsBoolean(), 0, avoided.apply(h.mapId()),
+                preferred.apply(h.mapId()), players.get());
+        if (p.free(d.x(), d.y())) {
+            return false;
+        }
+        double[] f = p.nearestFree(d.x(), d.y());
+        return f != null && Math.hypot(f[0] - h.x(), f[1] - h.y()) <= arriveRadius(h, d) + BLOCKED_GOAL_SLACK;
+    }
+
+    /** How far from the nearest free point the ship may stand and still count as there (a mouse's spread and more). */
+    static final double BLOCKED_GOAL_SLACK = 150;
+
+    /** The point lies in an obstacle the navigator keeps out of (a mine's ring, a wall, an enemy base, an avoided zone). */
+    public boolean blocked(double x, double y) {
+        WorldSnapshot w = world.get();
+        int map = w.hero().mapId();
+        return !PathFinder.of(w, catalog, false, avoidMines.getAsBoolean(), baseRadius.getAsInt(), avoided.apply(map),
+                preferred.apply(map), players.get()).free(x, y);
+    }
+
     /**
      * The server sent zones (walls) after the route was planned and one of them lies across the flight to the click:
      * plan again (live 2026-11-12: right after the login the route was made before the walls came, and the ship flew
@@ -384,6 +414,13 @@ public final class Navigator {
         double dist = Math.hypot(d.x() - h.x(), d.y() - h.y());
         if (dist <= arriveRadius(h, d) && !h.moving()) {
             log.debug("Прибыл в {}/{}", (int) d.x() / 100, (int) d.y() / 100);
+            destination = null;
+            stillSince = 0;
+            return;
+        }
+        if (!h.moving() && clicks > 0 && dist <= BLOCKED_GOAL_NEAR && blockedGoalReached(w, h, d)) {
+            log.info("Точка {}/{} в препятствии (мина, стена, запретная зона) — стою у ближайшего свободного места {}/{}, "
+                    + "считаю, что прибыл", (int) d.x() / 100, (int) d.y() / 100, (int) h.x() / 100, (int) h.y() / 100);
             destination = null;
             stillSince = 0;
             return;
