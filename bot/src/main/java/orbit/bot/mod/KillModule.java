@@ -436,8 +436,10 @@ public final class KillModule implements BotModule {
             MapCatalog.MapInfo map = ctx.maps().info(w.hero().mapId());
             double margin = Math.min(map.width(), map.height()) * 0.1;
             // DarkBot's preferred zone: roam inside it (the palladium field); none — the whole map; away from a
-            // player who attacked the ship (a few tries, then anywhere)
-            for (int i = 0; i < 12 && (i == 0 || ctx.nav().inDanger(roamTo[0], roamTo[1])); i++) {
+            // player who attacked the ship and out of obstacles — a mine's ring, a wall (a few tries, then anywhere;
+            // live 2026-12-04 on gb2, 3-BL: one of the four preferred points lay 300 from a mine, the ship stood by it)
+            for (int i = 0; i < 12 && (i == 0 || ctx.nav().inDanger(roamTo[0], roamTo[1])
+                    || ctx.nav().blocked(roamTo[0], roamTo[1])); i++) {
                 double[] inZone = Zones.randomPreferred(ctx.config().get(), map, ctx.random());
                 roamTo = inZone != null ? inZone : new double[] {margin + ctx.random().nextDouble() * (map.width() - 2 * margin),
                         margin + ctx.random().nextDouble() * (map.height() - 2 * margin)};

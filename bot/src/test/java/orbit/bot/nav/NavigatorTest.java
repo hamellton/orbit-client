@@ -121,6 +121,26 @@ class NavigatorTest {
     }
 
     @Test
+    void aPointInAMinesRingIsReachedAtItsEdge() {
+        // live 2026-12-04 on 3-BL: a roam point 300 from a mine, the ship stood at the ring's edge clicking on for 2.5 min
+        Navigator nav = navigator(9, 15000, 5000);
+        nav.setAvoidMines(() -> true);
+        orbit.protocol.gen.AddMineCommand mine = new orbit.protocol.gen.AddMineCommand();
+        mine.hash = "m1";
+        mine.typeId = 1;
+        mine.x = 19700;
+        mine.y = 700;
+        world.apply(mine, now);
+        assertTrue(nav.blocked(19700, 1000), "300 from the mine is in its ring");
+        assertTrue(!nav.blocked(17000, 3000), "far from it is free");
+        nav.moveTo(19700, 1000, false);
+        fly(nav, 60_000);
+        assertTrue(nav.idle(), "arrived as near as it gets");
+        WorldSnapshot.Hero h = world.snapshot(now).hero();
+        assertTrue(Math.hypot(h.x() - 19700, h.y() - 700) > PathFinder.MINE_RADIUS, "not on the mine");
+    }
+
+    @Test
     void onAMapNeverSeenNoClickUntilTheServerHasSentItsWalls() {
         // live 2026-12-04 on 3-BL: a route made before the walls came went straight through the long wall
         Navigator nav = navigator(9, 3000, 3000);
