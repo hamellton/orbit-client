@@ -130,6 +130,16 @@ class FriendlyTest {
         assertEquals("Boss Kristallin", Friendly.bare("..::{ Boss Kristallin }::.."));
     }
     @Test
+    void aBoxPickedRightAfterAKillIsABoxNotTheKillsReward() {
+        // an Invoke's box picked a moment after an Impulse died: items alone, no experience — a box
+        line(I, "orbit.bot.mod.FightLog", "Бой с \\\\ Impulse II //: 6 с, кружу, убит; цель 100%→0%");
+        line(I, "orbit.app.LootLog", "Добыча: +70 Rinusk  ·  +38 Blacklight-trace  ·  +17 Eternal-fragment");
+        line(I, "orbit.app.LootLog", "Добыча: +400 опыта  ·  +2 чести  ·  +800 кредитов  ·  +1 уридия");
+        assertEquals(List.of("Ящик: +70 Rinusk, +38 Blacklight-trace, +17 Eternal-fragment",
+                "Impulse II убит: +1 уридия, +800 кредитов, +400 опыта, +2 чести"), journal());
+    }
+
+    @Test
     void aGateInAFewRowsWithItsCountdownAndTheLogoutCounting() {
         line(I, "orbit.bot.mod.GateModule", "Врата α Alpha: спины по 1, частей 28 из 34");
         line(I, "orbit.bot.mod.GateModule", "Врата α Alpha: спины по 1, частей 29 из 34");
