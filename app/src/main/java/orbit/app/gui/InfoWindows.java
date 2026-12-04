@@ -145,7 +145,7 @@ final class InfoWindows {
             for (String id : ids.stream().sorted(java.util.Comparator.<String>comparingDouble(
                     id -> -r.items().getOrDefault(id, 0.0)).thenComparingDouble(id -> -day.items().getOrDefault(id, 0.0)))
                     .toList()) {
-                l.add(row(orbit.app.SessionSummary.clientName(id), r.items().getOrDefault(id, 0.0),
+                l.add(row(orbit.app.SessionSummary.shownName(id), r.items().getOrDefault(id, 0.0),
                         day.items().getOrDefault(id, 0.0), hours, true));
             }
             loot.setRows(l);
@@ -181,7 +181,7 @@ final class InfoWindows {
             for (String id : ammoIds.stream().sorted(java.util.Comparator.<String>comparingDouble(
                     id -> -used.getOrDefault(id, 0.0)).thenComparingDouble(id -> -day.ammo().getOrDefault(id, 0.0)))
                     .toList()) {
-                a.add(row(orbit.app.SessionSummary.clientName(id), used.getOrDefault(id, 0.0),
+                a.add(row(orbit.app.SessionSummary.shownName(id), used.getOrDefault(id, 0.0),
                         day.ammo().getOrDefault(id, 0.0), hours, true));
             }
             spent.setRows(a);

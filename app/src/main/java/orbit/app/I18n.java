@@ -19,6 +19,11 @@ public final class I18n {
         return orbit.world.I18n.f(ru, args);
     }
 
+    /** A line built from pieces (a log format, a check, an error) in the chosen language: {@link orbit.world.I18n#phrase}. */
+    public static String phrase(String ru) {
+        return orbit.world.I18n.phrase(ru);
+    }
+
     public static orbit.world.I18n.Lang current() {
         return orbit.world.I18n.current();
     }

@@ -161,7 +161,7 @@ final class NpcTable extends AbstractTableModel {
             case 8 -> mapsText(row.maps);
             case 10 -> {
                 BotConfig.FightMove m = BotConfig.FightMove.parse(row.move);
-                yield m == null ? CONFIG_MOVE : m.label;
+                yield m == null ? CONFIG_MOVE : orbit.app.I18n.t(m.label);
             }
             case 11 -> row.formation == null ? CONFIG_MOVE : orbit.config.ItemCatalog.label(row.formation);
             default -> String.join(", ", row.flags);
@@ -182,7 +182,7 @@ final class NpcTable extends AbstractTableModel {
             case 7 -> row.launcher = launcherId(String.valueOf(v), row.launcher);
             case 8 -> row.maps = parseMaps(String.valueOf(v));
             case 10 -> row.move = java.util.Arrays.stream(BotConfig.FightMove.values())
-                    .filter(m -> m.label.equals(String.valueOf(v))).map(Enum::name).findFirst().orElse(null);
+                    .filter(m -> orbit.app.I18n.t(m.label).equals(String.valueOf(v))).map(Enum::name).findFirst().orElse(null);
             case 11 -> row.formation = orbit.config.ItemCatalog.FORMATIONS.stream()
                     .filter(f -> f.label().equals(String.valueOf(v))).map(orbit.config.ItemCatalog.Item::id)
                     .findFirst().orElse(null);
@@ -205,7 +205,7 @@ final class NpcTable extends AbstractTableModel {
         List<String> out = new ArrayList<>();
         out.add(CONFIG_MOVE);
         for (BotConfig.FightMove m : BotConfig.FightMove.values()) {
-            out.add(m.label);
+            out.add(orbit.app.I18n.t(m.label));
         }
         return out.toArray(String[]::new);
     }

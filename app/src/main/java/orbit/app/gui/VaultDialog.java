@@ -204,7 +204,7 @@ public final class VaultDialog {
             vault = v;
             dialog.dispose();
         } catch (VaultException e) {
-            error.setText(Theme.wrapped(e.getMessage(), 360));
+            error.setText(Theme.wrapped(orbit.app.I18n.phrase(e.getMessage()), 360));
             dialog.pack();
             password.selectAll();
             password.requestFocusInWindow();
@@ -227,7 +227,7 @@ public final class VaultDialog {
         try {
             Files.move(file, aside);
         } catch (java.io.IOException e) {
-            error.setText(Theme.wrapped(orbit.app.I18n.t("Не переименовать ") + file + ": " + e.getMessage(), 360));
+            error.setText(Theme.wrapped(orbit.app.I18n.t("Не переименовать ") + file + ": " + orbit.app.I18n.phrase(e.getMessage()), 360));
             dialog.pack();
             return;
         }

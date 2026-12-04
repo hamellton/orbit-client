@@ -416,7 +416,7 @@ public final class ManagerWindow {
             AccountSettings.load(file).with(n, null).save(file);
             orbit.app.IpHistory.shared().remove(n);
         } catch (VaultException | java.io.IOException e) {
-            JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("Не удалось: ") + e.getMessage(), orbit.app.I18n.t("Аккаунты"), JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("Не удалось: ") + orbit.app.I18n.phrase(e.getMessage()), orbit.app.I18n.t("Аккаунты"), JOptionPane.ERROR_MESSAGE);
         }
         dropAccount(n);
         groups.forget(n);
@@ -434,7 +434,7 @@ public final class ManagerWindow {
         try {
             spec = a.proxySpec();
         } catch (IllegalArgumentException e) {
-            JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("Неверный прокси: ") + e.getMessage(), n, JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("Неверный прокси: ") + orbit.app.I18n.phrase(e.getMessage()), n, JOptionPane.WARNING_MESSAGE);
             return;
         }
         if (spec.direct()) {
@@ -458,7 +458,7 @@ public final class ManagerWindow {
                     good = true;
                     return text;
                 } catch (java.io.IOException | RuntimeException e) {
-                    return spec.describe() + ": " + e.getMessage();
+                    return spec.describe() + ": " + orbit.app.I18n.phrase(e.getMessage());
                 }
             }
 
@@ -469,7 +469,7 @@ public final class ManagerWindow {
                 try {
                     text = get();
                 } catch (Exception e) {
-                    text = String.valueOf(e.getMessage());
+                    text = String.valueOf(orbit.app.I18n.phrase(e.getMessage()));
                 }
                 JOptionPane.showMessageDialog(frame, Theme.wrapped(text, 420), orbit.app.I18n.t("Прокси «") + n + "»",
                         good ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
@@ -501,7 +501,7 @@ public final class ManagerWindow {
         String why = a.start(delayMs);
         if (why != null) {
             if (tell) {
-                JOptionPane.showMessageDialog(frame, Theme.wrapped(why, 420), "«" + n + orbit.app.I18n.t("» не запущен"),
+                JOptionPane.showMessageDialog(frame, Theme.wrapped(orbit.app.I18n.phrase(why), 420), "«" + n + orbit.app.I18n.t("» не запущен"),
                         JOptionPane.WARNING_MESSAGE);
             }
             return why;
@@ -556,7 +556,7 @@ public final class ManagerWindow {
                 started++;
                 delay += 15_000 + random.nextInt(30_000); // logins spread out: the site sees no burst
             } else {
-                failed.add(n + ": " + why);
+                failed.add(n + ": " + orbit.app.I18n.phrase(why));
             }
         }
         if (!failed.isEmpty()) {
@@ -812,7 +812,7 @@ public final class ManagerWindow {
             ProxySpec spec = acc.proxySpec();
             proxy = orbit.app.ProxySharing.describe(spec, orbit.app.IpHistory.shared().get(n), links.get(n));
         } catch (IllegalArgumentException e) {
-            proxy = orbit.app.I18n.t("ошибка: ") + e.getMessage();
+            proxy = orbit.app.I18n.t("ошибка: ") + orbit.app.I18n.phrase(e.getMessage());
         }
         String config = a.config();
         String schedule = "—";
@@ -1112,7 +1112,7 @@ public final class ManagerWindow {
                 }
                 all.save(file);
             } catch (java.io.IOException | RuntimeException e) {
-                JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("Конфиг набора не задан: ") + e.getMessage(), orbit.app.I18n.t("Набор"), JOptionPane.WARNING_MESSAGE);
+                JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("Конфиг набора не задан: ") + orbit.app.I18n.phrase(e.getMessage()), orbit.app.I18n.t("Набор"), JOptionPane.WARNING_MESSAGE);
             }
         }
         startEach(p.accounts().stream().filter(model.names::contains).toList());
@@ -1132,7 +1132,7 @@ public final class ManagerWindow {
 
     private static String stateOnly(ManagedAccount a) {
         return switch (a.phase()) {
-            case STOPPED -> a.problem() != null ? orbit.app.I18n.t("Остановлен — ") + a.problem() : orbit.app.I18n.t("Остановлен");
+            case STOPPED -> a.problem() != null ? orbit.app.I18n.t("Остановлен — ") + orbit.app.I18n.phrase(a.problem()) : orbit.app.I18n.t("Остановлен");
             case STOPPING -> orbit.world.I18n.phrase(a.feed().state());
             case RUNNING -> {
                 AccountStatus s = AccountStatus.of(a.feed());

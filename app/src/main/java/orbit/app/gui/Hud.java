@@ -400,7 +400,7 @@ final class Hud {
         if (!label.equals(id)) {
             return label;
         }
-        String name = orbit.world.ItemNames.of(id);
+        String name = orbit.world.ItemNames.shown(id);
         return name == null || name.isBlank() ? id : name;
     }
 
@@ -644,7 +644,7 @@ final class Hud {
                     int top = ry;
                     g.setFont(font(Font.BOLD, 12f));
                     g.setColor(dim ? DIM : TEXT);
-                    String title = orbit.world.QuestTitles.of(quest.id());
+                    String title = orbit.world.QuestTitles.shown(quest.id());
                     String head = (current ? "▶ " : "") + orbit.world.QuestTexts.shown(() -> orbit.world.QuestTexts.type(quest.types())) + " " + quest.id()
                             + (title != null ? " «" + title + "»" : "") + (quest.id() == q.privileged() ? "  ★" : "");
                     String tag = current ? orbit.app.I18n.t("сейчас") : "";
@@ -1409,7 +1409,7 @@ final class Hud {
             boolean all = allLoot || loot.size() <= STAT_LOOT_ROWS + 1;
             int shown = all ? loot.size() : STAT_LOOT_ROWS;
             for (String id : loot.subList(0, shown)) {
-                rows.add(new StatRow(orbit.app.SessionSummary.displayName(id), r.items().getOrDefault(id, 0.0),
+                rows.add(new StatRow(orbit.app.SessionSummary.shownName(id), r.items().getOrDefault(id, 0.0),
                         day.items().getOrDefault(id, 0.0), true));
             }
             if (loot.size() > shown) {

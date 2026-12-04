@@ -75,7 +75,7 @@ final class AccountView extends JPanel {
             }
             store.save(n, c.withModuleSettings("enrich", e).withModuleSettings("skylab", s));
         } catch (java.io.IOException | RuntimeException ex) {
-            javax.swing.JOptionPane.showMessageDialog(this, orbit.app.I18n.t("Конфиг не сохранён: ") + ex.getMessage(), n,
+            javax.swing.JOptionPane.showMessageDialog(this, orbit.app.I18n.t("Конфиг не сохранён: ") + orbit.app.I18n.phrase(ex.getMessage()), n,
                     javax.swing.JOptionPane.WARNING_MESSAGE);
         }
     }
@@ -441,7 +441,7 @@ final class AccountView extends JPanel {
                     told.accept(orbit.app.I18n.t("Указать клиент"), program != null ? orbit.app.I18n.t("Клиент: ") + program
                             : orbit.app.I18n.t("Там нет программы клиента — выберите DarkOrbit Client.app, .exe или .AppImage"));
                 } catch (java.io.IOException ex) {
-                    told.accept(orbit.app.I18n.t("Указать клиент"), orbit.app.I18n.t("Не записал выбор: ") + ex.getMessage());
+                    told.accept(orbit.app.I18n.t("Указать клиент"), orbit.app.I18n.t("Не записал выбор: ") + orbit.app.I18n.phrase(ex.getMessage()));
                 }
             });
             client.addActionListener(e -> {
@@ -703,7 +703,7 @@ final class AccountView extends JPanel {
                 try (var mdc = org.slf4j.MDC.putCloseable("account", account)) {
                     log.warn("Имя в игре: не вышло — {}", e.getMessage());
                 }
-                text = orbit.app.I18n.t("Не вышло: ") + e.getMessage();
+                text = orbit.app.I18n.t("Не вышло: ") + orbit.app.I18n.phrase(e.getMessage());
                 type = javax.swing.JOptionPane.WARNING_MESSAGE;
             }
             String shown = text;

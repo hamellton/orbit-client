@@ -230,7 +230,7 @@ final class AccountDialog {
         try {
             spec = ProxySpec.parse(proxyText());
         } catch (IllegalArgumentException e) {
-            showResult(false, orbit.app.I18n.t("Ошибка: ") + e.getMessage());
+            showResult(false, orbit.app.I18n.t("Ошибка: ") + orbit.app.I18n.phrase(e.getMessage()));
             return;
         }
         if (spec.direct()) {
@@ -250,7 +250,7 @@ final class AccountDialog {
                     good = true;
                     return text;
                 } catch (java.io.IOException | RuntimeException e) {
-                    return e.getMessage();
+                    return orbit.app.I18n.phrase(e.getMessage());
                 }
             }
 
@@ -260,7 +260,7 @@ final class AccountDialog {
                 try {
                     showResult(good, get());
                 } catch (Exception e) {
-                    showResult(false, String.valueOf(e.getMessage()));
+                    showResult(false, String.valueOf(orbit.app.I18n.phrase(e.getMessage())));
                 }
             }
         }.execute();
@@ -315,7 +315,7 @@ final class AccountDialog {
             try {
                 spec = ProxySpec.parse(proxyValue);
             } catch (IllegalArgumentException e) {
-                showError(orbit.app.I18n.t("Прокси: ") + e.getMessage());
+                showError(orbit.app.I18n.t("Прокси: ") + orbit.app.I18n.phrase(e.getMessage()));
                 return;
             }
             String proxyStored = spec.direct() ? null : proxyValue;
@@ -337,7 +337,7 @@ final class AccountDialog {
             saved = true;
             dialog.dispose();
         } catch (VaultException | IllegalArgumentException e) {
-            showError(e.getMessage());
+            showError(orbit.app.I18n.phrase(e.getMessage()));
         } finally {
             Arrays.fill(pw, '\0');
         }
@@ -360,7 +360,7 @@ final class AccountDialog {
                 all.with(n, next).save(file);
             }
         } catch (java.io.IOException e) {
-            showError(orbit.app.I18n.t("Конфиг не сохранён: ") + e.getMessage());
+            showError(orbit.app.I18n.t("Конфиг не сохранён: ") + orbit.app.I18n.phrase(e.getMessage()));
         }
     }
 
@@ -474,7 +474,7 @@ final class AccountDialog {
                 try {
                     return orbit.app.OrbitMain.siteShips(vault, editing);
                 } catch (java.io.IOException | RuntimeException e) {
-                    failure = e.getMessage();
+                    failure = orbit.app.I18n.phrase(e.getMessage());
                     return null;
                 }
             }
@@ -486,7 +486,7 @@ final class AccountDialog {
                 try {
                     ships = get();
                 } catch (Exception e) {
-                    failure = String.valueOf(e.getMessage());
+                    failure = String.valueOf(orbit.app.I18n.phrase(e.getMessage()));
                 }
                 if (ships == null) {
                     shipsResult.setForeground(new java.awt.Color(0xff6b5b));

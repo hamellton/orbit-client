@@ -78,6 +78,12 @@ public final class SessionSummary {
         return n != null ? n : displayName(id);
     }
 
+    /** {@link #clientName} in the window's language (the game's texts, else the bot's own name translated). */
+    public static String shownName(String id) {
+        String n = orbit.world.ItemNames.shown(id);
+        return n != null ? n : I18n.phrase(displayName(id));
+    }
+
     /** A number as the window writes it (spaces between thousands). */
     public static String number(double v) {
         return num(v);

@@ -134,32 +134,32 @@ public final class HandPlay {
     public static synchronized void start(String account, Consumer<String> status) {
         Handle h = ACCOUNTS.get(account);
         if (h == null) {
-            status.accept("этот аккаунт не запущен ботом в этой программе");
+            status.accept(I18n.t("этот аккаунт не запущен ботом в этой программе"));
             return;
         }
         if (PLAYING.containsKey(account)) {
-            status.accept("уже играешь руками — закрой клиент или нажми «Вернуть боту»");
+            status.accept(I18n.t("уже играешь руками — закрой клиент или нажми «Вернуть боту»"));
             return;
         }
         GameConnection conn = h.conn().get();
         GameSession session = conn == null ? null : conn.session();
         if (session == null || session.dosid() == null || session.host() == null) {
-            status.accept("нет игровой сессии — сначала бот должен войти в игру");
+            status.accept(I18n.t("нет игровой сессии — сначала бот должен войти в игру"));
             return;
         }
         if (!PLAYING.isEmpty() || !WATCHING.isEmpty()) {
-            status.accept("клиент уже открыт для другого аккаунта (порты игры одни) — сначала закрой его");
+            status.accept(I18n.t("клиент уже открыт для другого аккаунта (порты игры одни) — сначала закрой его"));
             return;
         }
         Path app = clientApp();
         if (app == null) {
-            status.accept("не нашёл DarkOrbit Client (задай ORBIT_CLIENT_APP)");
+            status.accept(I18n.t("не нашёл DarkOrbit Client (задай ORBIT_CLIENT_APP)"));
             return;
         }
         List<Integer> ports = gamePorts(session.gamePort());
         for (int port : ports) {
             if (!free(port)) {
-                status.accept("порт " + port + " занят (запущен сниффер?) — закрой его и попробуй снова");
+                status.accept(I18n.f("порт {} занят (запущен сниффер?) — закрой его и попробуй снова", port));
                 return;
             }
         }
@@ -182,7 +182,7 @@ public final class HandPlay {
                 }
             });
         } catch (IOException | orbit.auth.AuthException | RuntimeException e) {
-            status.accept("ретранслятор не запустился: " + e.getMessage());
+            status.accept(I18n.t("ретранслятор не запустился: ") + e.getMessage());
             return;
         }
         BotRunner runner = h.runner().get();
@@ -200,11 +200,11 @@ public final class HandPlay {
             if (runner != null) {
                 runner.setPaused(false);
             }
-            status.accept("клиент не запустился: " + e.getMessage());
+            status.accept(I18n.t("клиент не запустился: ") + e.getMessage());
             return;
         }
         PLAYING.put(account, process);
-        status.accept("играешь руками — закрой клиент, и бот продолжит");
+        status.accept(I18n.t("играешь руками — закрой клиент, и бот продолжит"));
         Map<String, String> ctx = org.slf4j.MDC.getCopyOfContextMap();
         Thread.ofPlatform().daemon().name("hand-" + account).start(() -> {
             if (ctx != null) {
@@ -226,7 +226,7 @@ public final class HandPlay {
                     r.setPaused(false);
                 }
                 LOG.info("Играть руками: клиент закрыт — бот входит снова; запись — {}", dir);
-                status.accept("клиент закрыт — бот входит снова");
+                status.accept(I18n.t("клиент закрыт — бот входит снова"));
             }
         });
     }
@@ -280,32 +280,32 @@ public final class HandPlay {
     public static synchronized void watch(String account, Consumer<String> status) {
         Handle h = ACCOUNTS.get(account);
         if (h == null) {
-            status.accept("этот аккаунт не запущен ботом в этой программе");
+            status.accept(I18n.t("этот аккаунт не запущен ботом в этой программе"));
             return;
         }
         if (WATCHING.containsKey(account)) {
-            status.accept("уже смотришь — закрой клиент");
+            status.accept(I18n.t("уже смотришь — закрой клиент"));
             return;
         }
         if (!PLAYING.isEmpty() || !WATCHING.isEmpty()) {
-            status.accept("клиент уже открыт для другого аккаунта (порты игры одни) — сначала закрой его");
+            status.accept(I18n.t("клиент уже открыт для другого аккаунта (порты игры одни) — сначала закрой его"));
             return;
         }
         GameConnection conn = h.conn().get();
         GameSession session = conn == null ? null : conn.session();
         if (session == null || session.dosid() == null || session.host() == null || !h.feed().mirror().ready()) {
-            status.accept("бот ещё не в игре — подожди входа");
+            status.accept(I18n.t("бот ещё не в игре — подожди входа"));
             return;
         }
         Path app = clientApp();
         if (app == null) {
-            status.accept("не нашёл DarkOrbit Client (задай ORBIT_CLIENT_APP)");
+            status.accept(I18n.t("не нашёл DarkOrbit Client (задай ORBIT_CLIENT_APP)"));
             return;
         }
         List<Integer> ports = gamePorts(session.gamePort());
         for (int port : ports) {
             if (!free(port)) {
-                status.accept("порт " + port + " занят (запущен сниффер?) — закрой его и попробуй снова");
+                status.accept(I18n.f("порт {} занят (запущен сниффер?) — закрой его и попробуй снова", port));
                 return;
             }
         }
@@ -325,7 +325,7 @@ public final class HandPlay {
                 throw e;
             }
         } catch (IOException | orbit.auth.AuthException | RuntimeException e) {
-            status.accept("зеркало не запустилось: " + e.getMessage());
+            status.accept(I18n.t("зеркало не запустилось: ") + e.getMessage());
             return;
         }
         Process process;
@@ -334,12 +334,12 @@ public final class HandPlay {
         } catch (IOException e) {
             relay.close();
             mirror.close();
-            status.accept("клиент не запустился: " + e.getMessage());
+            status.accept(I18n.t("клиент не запустился: ") + e.getMessage());
             return;
         }
         WATCHING.put(account, process);
         LOG.info("Смотреть: официальный клиент показывает игру бота, нажатия клиента в игру не идут");
-        status.accept("смотришь игру бота — нажатия клиента никуда не идут; закрой клиент, когда хватит");
+        status.accept(I18n.t("смотришь игру бота — нажатия клиента никуда не идут; закрой клиент, когда хватит"));
         Map<String, String> ctx = org.slf4j.MDC.getCopyOfContextMap();
         Thread.ofPlatform().daemon().name("watch-" + account).start(() -> {
             if (ctx != null) {
@@ -354,7 +354,7 @@ public final class HandPlay {
                 mirror.close();
                 WATCHING.remove(account);
                 LOG.info("Смотреть: клиент закрыт");
-                status.accept("клиент закрыт");
+                status.accept(I18n.t("клиент закрыт"));
             }
         });
     }
@@ -375,22 +375,22 @@ public final class HandPlay {
     public static synchronized void site(String account, Consumer<String> status) {
         Handle h = ACCOUNTS.get(account);
         if (h == null) {
-            status.accept("этот аккаунт не запущен ботом в этой программе");
+            status.accept(I18n.t("этот аккаунт не запущен ботом в этой программе"));
             return;
         }
         if (SITES.containsKey(account)) {
-            status.accept("сайт уже открыт — закрой его окно");
+            status.accept(I18n.t("сайт уже открыт — закрой его окно"));
             return;
         }
         GameConnection conn = h.conn().get();
         GameSession session = conn == null ? null : conn.session();
         if (session == null || session.dosid() == null || session.host() == null) {
-            status.accept("нет сессии сайта — подожди, пока бот войдёт");
+            status.accept(I18n.t("нет сессии сайта — подожди, пока бот войдёт"));
             return;
         }
         Path app = clientApp();
         if (app == null) {
-            status.accept("не нашёл DarkOrbit Client (задай ORBIT_CLIENT_APP)");
+            status.accept(I18n.t("не нашёл DarkOrbit Client (задай ORBIT_CLIENT_APP)"));
             return;
         }
         HandRelay relay;
@@ -403,7 +403,7 @@ public final class HandPlay {
             relay = HandRelay.siteOnly(Path.of("recordings"), up,
                     new orbit.sniffer.SiteGuard(Path.of("local", "site-guard.p12")));
         } catch (IOException | orbit.auth.AuthException | RuntimeException e) {
-            status.accept("окно сайта не запустилось: " + e.getMessage());
+            status.accept(I18n.t("окно сайта не запустилось: ") + e.getMessage());
             return;
         }
         Process process;
@@ -411,12 +411,12 @@ public final class HandPlay {
             process = launch(app, "client-site-", account, relay.socksPort(), session, "internalStart");
         } catch (IOException e) {
             relay.close();
-            status.accept("клиент не запустился: " + e.getMessage());
+            status.accept(I18n.t("клиент не запустился: ") + e.getMessage());
             return;
         }
         SITES.put(account, process);
         LOG.info("Сайт: окно сайта аккаунта открыто (выход с сайта не пропускается)");
-        status.accept("сайт открыт — бот работает дальше; «Выйти» на сайте не сработает, игра там не откроется");
+        status.accept(I18n.t("сайт открыт — бот работает дальше; «Выйти» на сайте не сработает, игра там не откроется"));
         Map<String, String> ctx = org.slf4j.MDC.getCopyOfContextMap();
         Thread.ofPlatform().daemon().name("site-" + account).start(() -> {
             if (ctx != null) {
@@ -430,7 +430,7 @@ public final class HandPlay {
                 relay.close();
                 SITES.remove(account);
                 LOG.info("Сайт: окно закрыто");
-                status.accept("клиент закрыт");
+                status.accept(I18n.t("клиент закрыт"));
             }
         });
     }

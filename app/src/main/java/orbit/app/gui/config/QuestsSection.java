@@ -201,7 +201,7 @@ final class QuestsSection implements Section {
             for (int id : ids) {
                 orbit.world.QuestCatalog.Entry e = seen.get(id);
                 String mark = first.contains(id) ? MARKS[1] : skip.contains(id) ? MARKS[2] : cancel.contains(id) ? MARKS[3] : NONE;
-                String title = orbit.world.QuestTitles.of(id);
+                String title = orbit.world.QuestTitles.shown(id);
                 rows.add(new Object[] {id, title == null ? "" : title,
                     e == null ? "?" : e.type() + (e.minLevel() > 0 ? orbit.app.I18n.t(", ур. ") + e.minLevel() : ""),
                     e == null ? orbit.app.I18n.t("(бот его ещё не видел)") : e.conditions(), e == null ? "" : e.rewards(), mark});
