@@ -63,6 +63,7 @@ final class GateSection implements Section {
     private final JCheckBox place = new JCheckBox(orbit.app.I18n.t("Place the gate when all parts are collected"));
     private final JCheckBox build = new JCheckBox(orbit.app.I18n.t("Build the gate: spin while parts are missing"));
     private final JCheckBox energyOnly = new JCheckBox(orbit.app.I18n.t("Only for free energy"));
+    private final JCheckBox buildInGate = new JCheckBox(orbit.app.I18n.t("Build the next gate while passing one"));
     private final JSpinner maxSpinCost = Form.number(0, 10_000, 5);
     private final JSpinner minUridium = Form.number(0, 1_000_000_000, 100_000);
     private final JComboBox<String> spinMode = new JComboBox<>(SPINS());
@@ -194,6 +195,7 @@ final class GateSection implements Section {
             sync();
         });
 
+        buildInGate.setToolTipText(orbit.app.I18n.t("In the gate: spins for the next gate when nothing else is ready to enter, so it is placed on the way out instead of spinning at the base"));
         place.setToolTipText(orbit.app.I18n.t("All parts collected: the gate is placed, its portal appears on x-1"));
         maxSpinCost.setToolTipText(orbit.app.I18n.t("Spin for uridium — only if it costs no more than (uridium per spin)"));
         minUridium.setToolTipText(orbit.app.I18n.t("Do not spin for uridium if less than this would remain"));
@@ -272,6 +274,7 @@ final class GateSection implements Section {
                 .row("", choice(builds, energyBuild, orbit.app.I18n.t("Spin only for free energy, do not spend uridium.")))
                 .row("", Form.inline(choice(builds, uridiumBuild,
                         orbit.app.I18n.t("Spin for uridium too, but keep at least:")), minUridium))
+                .row("", buildInGate)
                 .row("", place)
                 .row("", Form.inline(buyLives, keepLives))
                 .row("", fineToggle);
@@ -422,6 +425,7 @@ final class GateSection implements Section {
     private void sync() {
         boolean b = build.isSelected();
         energyOnly.setEnabled(b);
+        buildInGate.setEnabled(b);
         maxSpinCost.setEnabled(b && !energyOnly.isSelected());
         minUridium.setEnabled(b && !energyOnly.isSelected());
         spinMode.setEnabled(b);
@@ -514,6 +518,7 @@ final class GateSection implements Section {
         model.fireTableDataChanged();
         place.setSelected(m.path("place").asBoolean(true));
         build.setSelected(m.path("build").asBoolean(false));
+        buildInGate.setSelected(m.path("buildInGate").asBoolean(false));
         energyOnly.setSelected(m.path("extraEnergyOnly").asBoolean(m.path("energyOnly").asBoolean(true)));
         Form.set(maxSpinCost, m.path("maxSpinCost").asInt(100));
         Form.set(minUridium, m.path("minUridium").asInt(m.path("keepUridium").asInt(1_000_000)));
@@ -632,6 +637,7 @@ final class GateSection implements Section {
         m.remove("spinMultiplier");
         m.put("place", place.isSelected());
         m.put("build", build.isSelected());
+        m.put("buildInGate", buildInGate.isSelected());
         m.put("extraEnergyOnly", energyOnly.isSelected());
         m.put("maxSpinCost", Form.intOf(maxSpinCost));
         m.put("minUridium", Form.intOf(minUridium));

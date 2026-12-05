@@ -739,7 +739,7 @@ public final class GateModule implements BotModule {
         }
         GateCatalog.Gate here = GateCatalog.byMap(h.mapId());
         if (here != null) {
-            closeWindow(true);
+            closeWindow(!buildInGate(settings(), here, w)); // building: closed only after a while without spins
             inGate(here, w);
             return;
         }
@@ -858,20 +858,7 @@ public final class GateModule implements BotModule {
         // not the first one from naught while another lacks one part (live 2026-11-15 on gb2: α done, α spun from 0/34
         // with β at 47/48)
         if (on(s, "build", false)) {
-            Entry best = null;
-            double bestShare = -1;
-            for (Entry e : entries(s)) {
-                GateCatalog.Gate g = e.gate();
-                WorldSnapshot.Gate st = g.builderId() == 0 ? null : gates.gate(g.builderId());
-                if (st == null || skipped(g, now) || st.lives() > 0 || g.parts() <= 0 || st.parts() >= g.parts()) {
-                    continue;
-                }
-                double share = Math.max(0, st.parts()) / (double) g.parts();
-                if (share > bestShare) {
-                    bestShare = share;
-                    best = e;
-                }
-            }
+            Entry best = toSpin(s, gates, now);
             if (best != null && spin(s, best.gate(), gates.gate(best.gate().builderId()), gates, now)) {
                 return;
             }
@@ -879,6 +866,64 @@ public final class GateModule implements BotModule {
         show("Gates: nothing to run (not placed, not enough parts" + (on(settings(), "build", false) ? ", no spins"
                 : ", building is off") + ")");
         idleAtBase(w);
+    }
+
+    /** The gate of the list to spin for: not placed, not full, nearest its parts (the list's order first on a tie). */
+    private Entry toSpin(JsonNode s, WorldSnapshot.Gates gates, long now) {
+        Entry best = null;
+        double bestShare = -1;
+        for (Entry e : entries(s)) {
+            GateCatalog.Gate g = e.gate();
+            WorldSnapshot.Gate st = g.builderId() == 0 ? null : gates.gate(g.builderId());
+            if (st == null || skipped(g, now) || st.lives() > 0 || g.parts() <= 0 || st.parts() >= g.parts()) {
+                continue;
+            }
+            double share = Math.max(0, st.parts()) / (double) g.parts();
+            if (share > bestShare) {
+                bestShare = share;
+                best = e;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * {@code buildInGate} (user's choice 2026-12-05, docs/GALAXY-GATES.md §19; off by default): in a gate the builder spins
+     * for the next one as the reference bot and the reference bot's the reference plugin do, so that on the way out it is only placed — not spun for at
+     * the base. Only what {@link #outside} would spin for there: nothing of the list but the gate the ship is in is placed
+     * or has all its parts (then the next run is ready, as outside no spins either). {@code true} — building now: the
+     * build window closes only after a while without spins.
+     */
+    private boolean buildInGate(JsonNode s, GateCatalog.Gate here, WorldSnapshot w) {
+        if (!on(s, "buildInGate", false) || !on(s, "build", false) || eternalMode() || trinityOnly(s)) {
+            return false;
+        }
+        long now = ctx.now();
+        WorldSnapshot.Gates gates = w.gates();
+        for (Entry e : entries(s)) {
+            GateCatalog.Gate g = e.gate();
+            WorldSnapshot.Gate st = g.builderId() == 0 || g.key().equals(here.key()) ? null : gates.gate(g.builderId());
+            if (st != null && !skipped(g, now) && (st.lives() > 0 || g.parts() > 0 && st.parts() >= g.parts())) {
+                return false; // the next run is ready already
+            }
+        }
+        boolean stale = gates.infoNanos() == 0 || ms(now - gates.infoNanos()) > INFO_MS || infoNow;
+        if (stale && ms(now - infoAskedAt) > 10_000) {
+            infoNow = false;
+            window();
+            ctx.actions().gateInfo();
+            infoAskedAt = now;
+        }
+        if (gates.infoNanos() == 0) {
+            return true; // the build window's first answer
+        }
+        Entry best = toSpin(s, gates, now);
+        if (best != null && !best.gate().key().equals(here.key())) {
+            String status = this.status;
+            spin(s, best.gate(), gates.gate(best.gate().builderId()), gates, now);
+            this.status = status; // the fight's line stays the gate's
+        }
+        return true;
     }
 
     /** Out of EBG: the runs, the lasers, the CPU, to the BL map and into the portal the CPU opens (the reference plugin). */

@@ -364,6 +364,32 @@ class GateModuleTest {
         assertTrue(spins.stream().allMatch(id -> id == 2), "β: " + spins);
     }
 
+    @Test
+    void withBuildInGateItSpinsForTheNextGateWhilePassingOne() throws Exception {
+        // user's choice 2026-12-05: in α (placed, run now) the builder spins for β, as the reference bot and the reference plugin do
+        String on = "{\"gates\":[\"alpha\",\"beta\"],\"build\":true,\"buildInGate\":true}";
+        Sim sim = new Sim(config(on), 51, 10_000, 6_500);
+        info(sim, 50, new int[] {1, 34, 3}, new int[] {2, 20, -1});
+        GateModule m = new GateModule(sim.ctx);
+        run(sim, m, 3_000);
+        var spins = sim.sent.stream().filter(p -> p instanceof orbit.protocol.gen.GalaxyGateBuilderMultiEnergyRequest)
+                .map(p -> (int) ((orbit.protocol.gen.GalaxyGateBuilderMultiEnergyRequest) p).gateId).toList();
+        assertFalse(spins.isEmpty(), "spins in the gate");
+        assertTrue(spins.stream().allMatch(id -> id == 2), "for β: " + spins);
+
+        Sim off = new Sim(config("{\"gates\":[\"alpha\",\"beta\"],\"build\":true}"), 51, 10_000, 6_500);
+        info(off, 50, new int[] {1, 34, 3}, new int[] {2, 20, -1});
+        run(off, new GateModule(off.ctx), 3_000);
+        assertFalse(off.sent.stream().anyMatch(p -> p instanceof orbit.protocol.gen.GalaxyGateBuilderMultiEnergyRequest),
+                "off by default: no spins in a gate");
+
+        Sim ready = new Sim(config(on), 51, 10_000, 6_500);
+        info(ready, 50, new int[] {1, 34, 3}, new int[] {2, 48, -1}, new int[] {3, 2, -1});
+        run(ready, new GateModule(ready.ctx), 3_000);
+        assertFalse(ready.sent.stream().anyMatch(p -> p instanceof orbit.protocol.gen.GalaxyGateBuilderMultiEnergyRequest),
+                "β has all its parts: the next run is ready, no spins (as at the base)");
+    }
+
     static void kristallins(Sim sim, int cx, int cy, int spread) {
         for (int i = 0; i < 5; i++) {
             sim.npc(800 + i, "-=[ Kristallin ]=- α2" + (i % 4 + 1), cx + (i - 2) * spread, cy);
