@@ -1,15 +1,24 @@
 # The program's default configs (folder «Default»): read-only, copied to be changed.
+# A line [Category] shows the names under it in the folder «Default · Category» (only the windows' grouping).
+[Farming]
 Cubikon
 Palladium
+[Galaxy Gates]
 Galaxy Gates ABG
 Galaxy Gates ABG Fast
 Galaxy Gates Zeta
 Galaxy Gates Kappa
 Galaxy Gates Trinity
+[Eternal Gate]
+EBG
+EBG 256
+EBG Fast
+[Behemoth]
 Behemoth
 Behemoth Train
 Behemoth Careful
 Behemoth Bold
+[Blacklight]
 Blacklight Invoke 1-BL
 Blacklight Invoke 2-BL
 Blacklight Invoke 3-BL
@@ -17,9 +26,7 @@ Blacklight Invoke Train 1-BL
 Blacklight Invoke Train 2-BL
 Blacklight Invoke Train 3-BL
 Blacklight Impulse
-EBG
-EBG 256
-EBG Fast
+[Mimesis]
 Mimesis EIC 2-4
 Mimesis MMO 1-4
 Mimesis VRU 3-4
