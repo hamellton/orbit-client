@@ -1,60 +1,77 @@
 package orbit.app.gui.v2;
 
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
-import java.awt.Font;
 import java.util.List;
-import javax.swing.BorderFactory;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
-import orbit.app.gui.Theme;
 
 /**
  * The account manager's new look (docs/UI-V2.md): built beside the classic window, never instead of it. It only reads
  * what the manager already knows and asks the manager to act; the manager itself (its timers, alerts, the accounts'
- * runners) keeps working under both looks. Stage 1: the frame and the way back to the classic look.
+ * runners) keeps working under both looks. Its tabs: «Accounts» ({@link AccountsPage}).
  */
 public final class NewView {
 
-    /** What the new look reads from the manager and asks it to do. */
+    /**
+     * What the new look reads from the manager and asks it to do. Every action is the classic look's own (the same
+     * dialogs, the same spreading of logins): the new look adds no second way of doing anything.
+     */
     public interface Host {
-        /** Every account of the vault, in the manager's order. */
-        List<String> accounts();
-
-        /** The account is logged in or on its way (not stopped). */
-        boolean running(String account);
+        /** Every account of the vault with what the manager knows of it now, in the manager's order. */
+        List<AccountRow> rows();
 
         /** Shows the other look at once (the choice is already kept). */
         void show(ViewMode mode);
+
+        /** Starts these (one: at once, with a word on a refusal; several: logins spread out). */
+        void start(List<String> accounts);
+
+        /** Stops these (asks how, as the classic look does). */
+        void stop(List<String> accounts);
+
+        void startAll();
+
+        void stopAll();
+
+        void add();
+
+        void edit(String account);
+
+        void remove(String account);
+
+        void checkProxy(String account);
+
+        void assignGroup(String account);
+
+        /** The account's own tab (for now in the classic look). */
+        void openAccount(String account);
+
+        /** Runs another config from now on and keeps it as the account's config. */
+        void switchConfig(String account, String config);
+
+        void configs();
+
+        void lowGroup(String account);
+
+        /** The saved start sets, as a menu. */
+        javax.swing.JPopupMenu sets();
+
+        /** The window's language choice (the classic one's: changes the language without a restart). */
+        JComponent languagePicker();
     }
 
     private final Host host;
-    private final JPanel root = new JPanel(new BorderLayout());
-    private final JLabel summary = new JLabel(" ", SwingConstants.CENTER);
+    private final javax.swing.JTabbedPane tabs = new javax.swing.JTabbedPane();
+    private final AccountsPage accounts;
     private final Timer timer;
     private boolean disposed;
 
     public NewView(Host host) {
         this.host = host;
-        root.setBackground(Theme.BACKGROUND);
-        root.add(bar(), BorderLayout.NORTH);
-        JPanel middle = new JPanel(new BorderLayout());
-        middle.setOpaque(false);
-        JLabel title = new JLabel(orbit.app.I18n.t("New view — in the works"), SwingConstants.CENTER);
-        title.setFont(title.getFont().deriveFont(Font.BOLD, title.getFont().getSize2D() + 4));
-        title.setForeground(Theme.TEXT);
-        summary.setForeground(Theme.DIM);
-        JPanel texts = new JPanel(new java.awt.GridLayout(0, 1, 0, 6));
-        texts.setOpaque(false);
-        texts.add(title);
-        texts.add(summary);
-        middle.add(texts, BorderLayout.CENTER);
-        root.add(middle, BorderLayout.CENTER);
+        tabs.putClientProperty("JTabbedPane.tabType", "card");
+        accounts = new AccountsPage(host);
+        tabs.addTab(orbit.app.I18n.t("Accounts"), accounts.component());
         refresh();
         timer = new Timer(1_000, e -> refresh());
         timer.start();
@@ -62,7 +79,7 @@ public final class NewView {
 
     /** The look's content, to put in the manager's frame. */
     public JComponent component() {
-        return root;
+        return tabs;
     }
 
     /** Stops its timer: the look is left (another look shown, or the window built again). */
@@ -75,12 +92,14 @@ public final class NewView {
         return disposed;
     }
 
-    private JComponent bar() {
-        JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
-        bar.setBackground(Theme.SURFACE);
-        bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
-        bar.add(switcher(ViewMode.NEW, host::show));
-        return bar;
+    AccountsPage accounts() {
+        return accounts;
+    }
+
+    void refresh() {
+        if (!disposed) {
+            accounts.refresh();
+        }
     }
 
     /** The look's switch, the same in both looks: choosing the other one shows it at once and keeps the choice. */
@@ -98,15 +117,5 @@ public final class NewView {
             }
         });
         return box;
-    }
-
-    private void refresh() {
-        if (disposed) {
-            return;
-        }
-        List<String> all = host.accounts();
-        long playing = all.stream().filter(host::running).count();
-        summary.setText(orbit.app.I18n.t("Accounts: ") + all.size() + orbit.app.I18n.t(", running: ") + playing
-                + orbit.app.I18n.t(" — they keep playing whichever look is shown"));
     }
 }

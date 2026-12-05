@@ -1,0 +1,809 @@
+package orbit.app.gui.v2;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import javax.swing.BorderFactory;
+import javax.swing.ButtonGroup;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JMenu;
+import javax.swing.JMenuItem;
+import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.JToggleButton;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingConstants;
+import javax.swing.table.AbstractTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
+import orbit.app.gui.Theme;
+
+/**
+ * The new look's «Accounts» page (docs/UI-V2.md, stage 2): actions on the selected rows instead of a button per case,
+ * groups as folding sections of the table with their totals and buttons, a live «doing» line, the config chosen in the
+ * row, problems first in sight, a row menu, the totals at the bottom. Only the look: every action goes to the manager.
+ */
+final class AccountsPage {
+
+    static final int C_NAME = 0, C_DOING = 1, C_MAP = 2, C_HP = 3, C_CONFIG = 4, C_URI = 5, C_CREDITS = 6, C_DEATHS = 7,
+            C_SESSION = 8, C_ACTIONS = 9;
+
+    /** Which accounts the list shows. */
+    enum Show {
+        ALL, RUNNING, PROBLEMS, STOPPED;
+
+        boolean takes(AccountRow r) {
+            return switch (this) {
+                case ALL -> true;
+                case RUNNING -> r.running();
+                case PROBLEMS -> r.problem() != null;
+                case STOPPED -> !r.running();
+            };
+        }
+
+        String label() {
+            return switch (this) {
+                case ALL -> orbit.app.I18n.t("All");
+                case RUNNING -> orbit.app.I18n.t("Running");
+                case PROBLEMS -> orbit.app.I18n.t("Problems");
+                case STOPPED -> orbit.app.I18n.t("Stopped");
+            };
+        }
+    }
+
+    /** How the list is cut into sections. */
+    enum By {
+        GROUPS, SERVERS, NONE;
+
+        String label() {
+            return switch (this) {
+                case GROUPS -> orbit.app.I18n.t("by groups");
+                case SERVERS -> orbit.app.I18n.t("by servers");
+                case NONE -> orbit.app.I18n.t("in one list");
+            };
+        }
+    }
+
+    /** A line of the table: a section's heading or an account. */
+    record Line(String section, AccountRow row, List<AccountRow> members) {
+        boolean heading() {
+            return row == null;
+        }
+    }
+
+    private final NewView.Host host;
+    private final JPanel root = new JPanel(new BorderLayout());
+    private final Model model = new Model();
+    private final JTable table = new JTable(model);
+    private final JTextField search = new JTextField(18);
+    private final Map<Show, JToggleButton> shows = new LinkedHashMap<>();
+    private final JButton problems = new JButton();
+    private final JLabel picked = new JLabel();
+    private final JLabel totals = new JLabel(" ");
+    private final Set<String> folded = new LinkedHashSet<>();
+    private Show show = Show.ALL;
+    private By by = By.GROUPS;
+    private List<AccountRow> rows = List.of();
+
+    AccountsPage(NewView.Host host) {
+        this.host = host;
+        root.setBackground(Theme.BACKGROUND);
+        JPanel top = new JPanel(new BorderLayout());
+        top.add(actions(), BorderLayout.NORTH);
+        top.add(filters(), BorderLayout.SOUTH);
+        root.add(top, BorderLayout.NORTH);
+        root.add(list(), BorderLayout.CENTER);
+        root.add(statusBar(), BorderLayout.SOUTH);
+    }
+
+    JComponent component() {
+        return root;
+    }
+
+    // ---- the bars ----
+
+    private JComponent actions() {
+        JPanel bar = new JPanel(new orbit.app.gui.WrapLayout(FlowLayout.LEFT, 8, 6));
+        bar.setBackground(Theme.SURFACE);
+        bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
+        JButton start = button("▶  " + orbit.app.I18n.t("Start"), () -> {
+            List<String> s = selected();
+            if (!s.isEmpty()) {
+                host.start(s);
+            }
+        }, orbit.app.I18n.t("The selected accounts: one row, several (Ctrl/Shift) or a whole group by its heading"));
+        start.putClientProperty("JButton.buttonType", "default");
+        start.setBackground(new Color(0x24496b));
+        bar.add(start);
+        bar.add(button("■  " + orbit.app.I18n.t("Stop"), () -> {
+            List<String> s = selected();
+            if (!s.isEmpty()) {
+                host.stop(s);
+            }
+        }, orbit.app.I18n.t("Log out at a portal or base, or close now")));
+        picked.setForeground(Theme.DIM);
+        bar.add(picked);
+        bar.add(gap());
+        // the ticked ones, as in the classic look: an account that runs on another machine stays unticked there
+        bar.add(button(orbit.app.I18n.t("Start ticked"), host::startAll, orbit.app.I18n.t("Ticked accounts, logins 15–45 s apart")));
+        bar.add(button(orbit.app.I18n.t("Stop all"), host::stopAll, orbit.app.I18n.t("Log out at a portal or base, or close now")));
+        bar.add(gap());
+        bar.add(button(orbit.app.I18n.t("Add…"), host::add, orbit.app.I18n.t("New account")));
+        bar.add(gap());
+        problems.setToolTipText(orbit.app.I18n.t("Accounts that need a look: stopped by themselves, alerts"));
+        problems.addActionListener(e -> problemsMenu().show(problems, 0, problems.getHeight()));
+        bar.add(problems);
+        bar.add(host.languagePicker());
+        bar.add(NewView.switcher(ViewMode.NEW, host::show));
+        JButton more = new JButton(orbit.app.I18n.t("More ▾"));
+        more.addActionListener(e -> moreMenu().show(more, 0, more.getHeight()));
+        bar.add(more);
+        return bar;
+    }
+
+    private JComponent filters() {
+        JPanel bar = new JPanel(new orbit.app.gui.WrapLayout(FlowLayout.LEFT, 8, 4));
+        bar.setBackground(Theme.SURFACE);
+        bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
+        search.putClientProperty("JTextField.placeholderText", orbit.app.I18n.t("search: name, server, config, goal"));
+        search.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                rebuild();
+            }
+
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                rebuild();
+            }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                rebuild();
+            }
+        });
+        bar.add(search);
+        ButtonGroup g = new ButtonGroup();
+        for (Show s : Show.values()) {
+            JToggleButton b = new JToggleButton(s.label());
+            b.putClientProperty("JButton.buttonType", "segmented");
+            b.setSelected(s == show);
+            b.addActionListener(e -> {
+                show = s;
+                rebuild();
+            });
+            g.add(b);
+            shows.put(s, b);
+            bar.add(b);
+        }
+        bar.add(gap());
+        JLabel l = new JLabel(orbit.app.I18n.t("Group"));
+        l.setForeground(Theme.DIM);
+        bar.add(l);
+        ButtonGroup gb = new ButtonGroup();
+        for (By b : By.values()) {
+            JToggleButton t = new JToggleButton(b.label());
+            t.setSelected(b == by);
+            t.addActionListener(e -> {
+                by = b;
+                rebuild();
+            });
+            gb.add(t);
+            bar.add(t);
+        }
+        return bar;
+    }
+
+    private JComponent statusBar() {
+        JPanel bar = new JPanel(new BorderLayout());
+        bar.setBackground(Theme.SURFACE);
+        bar.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.BORDER),
+                BorderFactory.createEmptyBorder(5, 10, 5, 10)));
+        totals.setForeground(Theme.DIM);
+        bar.add(totals, BorderLayout.WEST);
+        JLabel hint = new JLabel(orbit.app.I18n.t("Double click — the account's tab · right button — menu · a heading — fold"));
+        hint.setForeground(Theme.DIM);
+        bar.add(hint, BorderLayout.EAST);
+        return bar;
+    }
+
+    // ---- the table ----
+
+    private JComponent list() {
+        table.setRowHeight(30);
+        table.setShowVerticalLines(true);
+        table.setShowHorizontalLines(true);
+        table.setFillsViewportHeight(true);
+        table.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+        table.getTableHeader().setReorderingAllowed(false);
+        int[] widths = {170, 330, 90, 90, 170, 90, 110, 60, 80, 90};
+        for (int i = 0; i < widths.length; i++) {
+            table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
+        }
+        Renderer r = new Renderer();
+        for (int i = 0; i < model.getColumnCount(); i++) {
+            table.getColumnModel().getColumn(i).setCellRenderer(i == C_HP ? new HpRenderer() : i == C_ACTIONS ? new ActionsRenderer() : r);
+        }
+        table.getSelectionModel().addListSelectionListener(e -> updatePicked());
+        table.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mousePressed(java.awt.event.MouseEvent e) {
+                int row = table.rowAtPoint(e.getPoint());
+                if (row < 0) {
+                    return;
+                }
+                if (javax.swing.SwingUtilities.isRightMouseButton(e) || e.isPopupTrigger()) {
+                    Line l = model.lines.get(row);
+                    if (!table.isRowSelected(row)) {
+                        table.setRowSelectionInterval(row, row);
+                    }
+                    if (!l.heading()) {
+                        rowMenu(l.row()).show(table, e.getX(), e.getY());
+                    }
+                }
+            }
+
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                int row = table.rowAtPoint(e.getPoint());
+                int col = table.columnAtPoint(e.getPoint());
+                if (row < 0 || !javax.swing.SwingUtilities.isLeftMouseButton(e)) {
+                    return;
+                }
+                Line l = model.lines.get(row);
+                java.awt.Rectangle cell = table.getCellRect(row, col, false);
+                boolean leftHalf = e.getX() - cell.x < cell.width / 2;
+                if (l.heading()) {
+                    if (col == C_ACTIONS) {
+                        List<String> names = l.members().stream().map(AccountRow::name).toList();
+                        if (leftHalf) {
+                            host.start(names);
+                        } else {
+                            host.stop(names.stream().filter(n -> running(n)).toList());
+                        }
+                    } else if (col == C_NAME && e.getClickCount() == 1) {
+                        if (!folded.remove(l.section())) {
+                            folded.add(l.section());
+                        }
+                        rebuild();
+                    }
+                    return;
+                }
+                if (col == C_ACTIONS) {
+                    if (leftHalf) {
+                        if (l.row().running()) {
+                            host.stop(List.of(l.row().name()));
+                        } else {
+                            host.start(List.of(l.row().name()));
+                        }
+                    } else {
+                        rowMenu(l.row()).show(table, e.getX(), e.getY());
+                    }
+                } else if (col == C_CONFIG) {
+                    configMenu(l.row()).show(table, cell.x, cell.y + cell.height);
+                } else if (e.getClickCount() == 2) {
+                    host.openAccount(l.row().name());
+                }
+            }
+        });
+        // a heading selected picks its whole section: the start and stop buttons then work on the group
+        table.getSelectionModel().addListSelectionListener(e -> {
+            if (e.getValueIsAdjusting()) {
+                return;
+            }
+            updatePicked();
+        });
+        JScrollPane scroll = new JScrollPane(table);
+        scroll.setColumnHeaderView(table.getTableHeader());
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.getViewport().setBackground(Theme.FIELD);
+        return scroll;
+    }
+
+    /** The manager's accounts read again; the list rebuilt with the selection kept. */
+    void refresh() {
+        rows = host.rows();
+        rebuild();
+    }
+
+    private void rebuild() {
+        List<String> keep = selected();
+        Set<String> keepHeadings = new LinkedHashSet<>();
+        for (int i : table.getSelectedRows()) {
+            if (i < model.lines.size() && model.lines.get(i).heading()) {
+                keepHeadings.add(model.lines.get(i).section());
+            }
+        }
+        String q = search.getText().strip().toLowerCase(Locale.ROOT);
+        Map<String, List<AccountRow>> sections = new LinkedHashMap<>();
+        for (AccountRow r : sections(rows)) {
+            if (!show.takes(r) || !q.isEmpty() && !matches(r, q)) {
+                continue;
+            }
+            sections.computeIfAbsent(section(r), k -> new ArrayList<>()).add(r);
+        }
+        List<Line> lines = new ArrayList<>();
+        for (Map.Entry<String, List<AccountRow>> e : sections.entrySet()) {
+            if (by != By.NONE) {
+                lines.add(new Line(e.getKey(), null, e.getValue()));
+            }
+            if (by == By.NONE || !folded.contains(e.getKey())) {
+                for (AccountRow r : e.getValue()) {
+                    lines.add(new Line(e.getKey(), r, List.of()));
+                }
+            }
+        }
+        boolean same = lines.size() == model.lines.size();
+        model.lines = lines;
+        if (same) {
+            model.fireTableRowsUpdated(0, Math.max(0, lines.size() - 1));
+        } else {
+            model.fireTableDataChanged();
+        }
+        table.clearSelection();
+        for (int i = 0; i < lines.size(); i++) {
+            Line l = lines.get(i);
+            if (l.heading() ? keepHeadings.contains(l.section()) : keep.contains(l.row().name())
+                    && !keepHeadings.contains(l.section())) {
+                table.addRowSelectionInterval(i, i);
+            }
+        }
+        for (Show s : Show.values()) {
+            long n = rows.stream().filter(s::takes).count();
+            shows.get(s).setText(s.label() + "  " + n);
+        }
+        long bad = rows.stream().filter(r -> r.problem() != null).count();
+        problems.setText(orbit.app.I18n.t("Problems") + (bad > 0 ? "  " + bad : ""));
+        problems.setForeground(bad > 0 ? new Color(0xe0605a) : Theme.TEXT);
+        updateTotals();
+        updatePicked();
+    }
+
+    /** The order of the sections: groups (or servers) by name, accounts without one last; problems first inside each. */
+    private List<AccountRow> sections(List<AccountRow> all) {
+        List<AccountRow> sorted = new ArrayList<>(all);
+        sorted.sort(java.util.Comparator.comparing((AccountRow r) -> section(r).equals(noSection()) ? 1 : 0)
+                .thenComparing(r -> section(r), String.CASE_INSENSITIVE_ORDER)
+                .thenComparing(r -> r.problem() == null ? 1 : 0));
+        return sorted;
+    }
+
+    private String section(AccountRow r) {
+        return switch (by) {
+            case GROUPS -> r.group().isEmpty() ? noSection() : r.group();
+            case SERVERS -> r.server().toUpperCase(Locale.ROOT);
+            case NONE -> "";
+        };
+    }
+
+    private static String noSection() {
+        return orbit.app.I18n.t("No group");
+    }
+
+    private static boolean matches(AccountRow r, String q) {
+        return (r.name() + " " + r.server() + " " + r.config() + " " + r.doing() + " " + r.group()).toLowerCase(Locale.ROOT)
+                .contains(q);
+    }
+
+    /** The selected accounts: account rows, and every account of a selected heading's section. */
+    List<String> selected() {
+        Set<String> out = new LinkedHashSet<>();
+        for (int i : table.getSelectedRows()) {
+            if (i >= model.lines.size()) {
+                continue;
+            }
+            Line l = model.lines.get(i);
+            if (l.heading()) {
+                l.members().forEach(m -> out.add(m.name()));
+            } else {
+                out.add(l.row().name());
+            }
+        }
+        return new ArrayList<>(out);
+    }
+
+    private boolean running(String name) {
+        return rows.stream().anyMatch(r -> r.name().equals(name) && r.running());
+    }
+
+    private void updatePicked() {
+        int n = selected().size();
+        picked.setText(n == 0 ? orbit.app.I18n.t("nothing selected") : orbit.app.I18n.t("selected: ") + n);
+    }
+
+    private void updateTotals() {
+        long on = rows.stream().filter(AccountRow::running).count();
+        double uri = rows.stream().filter(r -> r.uridiumPerHour() > 0).mapToDouble(AccountRow::uridiumPerHour).sum();
+        double credits = rows.stream().filter(r -> r.creditsPerHour() > 0).mapToDouble(AccountRow::creditsPerHour).sum();
+        int deaths = rows.stream().filter(r -> r.deaths() > 0).mapToInt(AccountRow::deaths).sum();
+        long bad = rows.stream().filter(r -> r.problem() != null).count();
+        totals.setText("<html>" + orbit.app.I18n.t("Running") + " <b>" + on + "</b> " + orbit.app.I18n.t("of") + " " + rows.size()
+                + "  ·  Σ " + orbit.app.I18n.t("uridium/h") + " <b>" + num(uri) + "</b>  ·  Σ " + orbit.app.I18n.t("credits/h")
+                + " <b>" + num(credits) + "</b>  ·  " + orbit.app.I18n.t("deaths this session") + " <b>" + deaths + "</b>"
+                + (bad > 0 ? "  ·  <font color='#e0605a'>" + orbit.app.I18n.t("Problems") + " " + bad + "</font>" : "") + "</html>");
+    }
+
+    static String num(double v) {
+        return v < 0 ? "—" : String.format("%,.0f", v).replace(' ', ' ');
+    }
+
+    // ---- menus ----
+
+    private JPopupMenu rowMenu(AccountRow r) {
+        JPopupMenu m = new JPopupMenu();
+        m.add(item(orbit.app.I18n.t("Open the account's tab"), () -> host.openAccount(r.name())));
+        m.add(item(r.running() ? orbit.app.I18n.t("Stop") : orbit.app.I18n.t("Start"),
+                () -> {
+                    if (r.running()) {
+                        host.stop(List.of(r.name()));
+                    } else {
+                        host.start(List.of(r.name()));
+                    }
+                }));
+        m.addSeparator();
+        JMenu config = new JMenu(orbit.app.I18n.t("Config"));
+        fillConfigs(config, r);
+        m.add(config);
+        m.add(item(orbit.app.I18n.t("Check proxy"), () -> host.checkProxy(r.name())));
+        m.add(item(orbit.app.I18n.t("Group…"), () -> host.assignGroup(r.name())));
+        m.add(item(orbit.app.I18n.t("LoW group…"), () -> host.lowGroup(r.name())));
+        m.addSeparator();
+        m.add(item(orbit.app.I18n.t("Edit…"), () -> host.edit(r.name())));
+        JMenuItem del = item(orbit.app.I18n.t("Delete"), () -> host.remove(r.name()));
+        del.setForeground(new Color(0xe0605a));
+        m.add(del);
+        return m;
+    }
+
+    private JPopupMenu configMenu(AccountRow r) {
+        JPopupMenu m = new JPopupMenu();
+        JMenu holder = new JMenu();
+        fillConfigs(holder, r);
+        for (Component c : holder.getMenuComponents()) {
+            m.add(c);
+        }
+        return m;
+    }
+
+    /** The configs by folders (Default with its sub-folders), the account's own ticked. */
+    private void fillConfigs(JMenu into, AccountRow r) {
+        JMenu defaults = null;
+        for (Map.Entry<String, List<String>> e : orbit.app.gui.ConfigBox.folders().entrySet()) {
+            String category = orbit.config.ConfigStore.categoryOf(e.getKey());
+            JMenu folder = new JMenu(category != null ? orbit.app.I18n.t(category)
+                    : e.getKey().isEmpty() ? orbit.app.I18n.t("No folder") : e.getKey());
+            for (String n : e.getValue()) {
+                JMenuItem it = new javax.swing.JCheckBoxMenuItem(n, n.equals(r.config()));
+                it.addActionListener(a -> {
+                    if (!n.equals(r.config())) {
+                        host.switchConfig(r.name(), n);
+                    }
+                });
+                folder.add(it);
+            }
+            if (category != null) {
+                if (defaults == null) {
+                    defaults = new JMenu(orbit.config.ConfigStore.DEFAULT_FOLDER);
+                    into.add(defaults);
+                }
+                defaults.add(folder);
+            } else {
+                into.add(folder);
+            }
+        }
+    }
+
+    private JPopupMenu problemsMenu() {
+        JPopupMenu m = new JPopupMenu();
+        List<AccountRow> bad = rows.stream().filter(r -> r.problem() != null).toList();
+        if (bad.isEmpty()) {
+            JMenuItem none = new JMenuItem(orbit.app.I18n.t("No problems"));
+            none.setEnabled(false);
+            m.add(none);
+        }
+        for (AccountRow r : bad) {
+            m.add(item(r.name() + " — " + r.problem(), () -> {
+                show = Show.PROBLEMS;
+                shows.get(show).setSelected(true);
+                rebuild();
+            }));
+        }
+        return m;
+    }
+
+    private JPopupMenu moreMenu() {
+        JPopupMenu m = new JPopupMenu();
+        m.add(item(orbit.app.I18n.t("Configs…"), host::configs));
+        m.add(item(orbit.app.I18n.t("LoW group…"), () -> host.lowGroup(selected().isEmpty() ? null : selected().getFirst())));
+        JMenu sets = new JMenu(orbit.app.I18n.t("Sets"));
+        for (Component c : host.sets().getComponents()) {
+            sets.add(c);
+        }
+        m.add(sets);
+        return m;
+    }
+
+    private static JMenuItem item(String text, Runnable action) {
+        JMenuItem it = new JMenuItem(text);
+        it.addActionListener(e -> action.run());
+        return it;
+    }
+
+    private static JButton button(String text, Runnable action, String tip) {
+        JButton b = new JButton(text);
+        b.setToolTipText(tip);
+        b.addActionListener(e -> action.run());
+        return b;
+    }
+
+    private static JComponent gap() {
+        JPanel p = new JPanel();
+        p.setOpaque(false);
+        p.setPreferredSize(new Dimension(6, 1));
+        return p;
+    }
+
+    // ---- model and renderers ----
+
+    final class Model extends AbstractTableModel {
+        List<Line> lines = new ArrayList<>();
+
+        @Override
+        public int getRowCount() {
+            return lines.size();
+        }
+
+        @Override
+        public int getColumnCount() {
+            return 10;
+        }
+
+        @Override
+        public String getColumnName(int c) {
+            return switch (c) {
+                case C_NAME -> orbit.app.I18n.t("Account");
+                case C_DOING -> orbit.app.I18n.t("Doing");
+                case C_MAP -> orbit.app.I18n.t("Map");
+                case C_HP -> "HP";
+                case C_CONFIG -> orbit.app.I18n.t("Config");
+                case C_URI -> orbit.app.I18n.t("Uridium/h");
+                case C_CREDITS -> orbit.app.I18n.t("Credits/h");
+                case C_DEATHS -> orbit.app.I18n.t("Deaths");
+                case C_SESSION -> orbit.app.I18n.t("Session");
+                default -> "";
+            };
+        }
+
+        @Override
+        public Object getValueAt(int row, int c) {
+            Line l = lines.get(row);
+            if (l.heading()) {
+                return switch (c) {
+                    case C_NAME -> l.section();
+                    case C_URI -> num(l.members().stream().filter(r -> r.uridiumPerHour() > 0).mapToDouble(AccountRow::uridiumPerHour).sum());
+                    case C_CREDITS -> num(l.members().stream().filter(r -> r.creditsPerHour() > 0).mapToDouble(AccountRow::creditsPerHour).sum());
+                    case C_DEATHS -> String.valueOf(l.members().stream().filter(r -> r.deaths() > 0).mapToInt(AccountRow::deaths).sum());
+                    default -> "";
+                };
+            }
+            AccountRow r = l.row();
+            return switch (c) {
+                case C_NAME -> r.name();
+                case C_DOING -> r.problem() != null ? r.problem() : r.doing();
+                case C_MAP -> r.map().isEmpty() ? "—" : r.map();
+                case C_HP -> r.hp();
+                case C_CONFIG -> r.config() == null ? "—" : r.config();
+                case C_URI -> num(r.uridiumPerHour());
+                case C_CREDITS -> num(r.creditsPerHour());
+                case C_DEATHS -> r.deaths() < 0 ? "—" : String.valueOf(r.deaths());
+                case C_SESSION -> r.session().isEmpty() ? "—" : r.session();
+                default -> "";
+            };
+        }
+    }
+
+    private static final Color BAD = new Color(0xe0605a);
+    private static final Color HEADING = new Color(0x131923);
+
+    /** Text cells: headings bold on the surface colour, problems red, the name with its state dot and server. */
+    final class Renderer extends DefaultTableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(JTable t, Object v, boolean sel, boolean focus, int row, int col) {
+            super.getTableCellRendererComponent(t, v, sel, false, row, col);
+            Line l = model.lines.get(row);
+            setIcon(null);
+            setHorizontalAlignment(col == C_URI || col == C_CREDITS || col == C_DEATHS || col == C_SESSION
+                    ? SwingConstants.RIGHT : SwingConstants.LEFT);
+            setFont(t.getFont());
+            setForeground(Theme.TEXT);
+            setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
+            if (l.heading()) {
+                if (!sel) {
+                    setBackground(HEADING);
+                }
+                if (col == C_NAME) {
+                    long on = l.members().stream().filter(AccountRow::running).count();
+                    boolean bad = l.members().stream().anyMatch(r -> r.problem() != null);
+                    setText("<html><b>" + (folded.contains(l.section()) ? "▸ " : "▾ ") + esc(l.section()) + "</b>&nbsp;&nbsp;"
+                            + "<font color='" + (bad ? "#e0605a" : "#8b96a8") + "'>" + on + " / " + l.members().size() + "</font></html>");
+                } else if (col == C_DOING) {
+                    setForeground(Theme.DIM);
+                    setText(folded.contains(l.section()) ? orbit.app.I18n.t("folded") : "");
+                } else if (col == C_URI || col == C_CREDITS || col == C_DEATHS) {
+                    setForeground(Theme.DIM);
+                }
+                return this;
+            }
+            AccountRow r = l.row();
+            if (!sel) {
+                setBackground(r.problem() != null ? new Color(0x2a1a1d) : Theme.FIELD);
+            }
+            if (col == C_NAME) {
+                setIcon(new Dot(r.color()));
+                setIconTextGap(7);
+                setText("<html>" + esc(r.name()) + "&nbsp;&nbsp;<font color='#8b96a8' size='-1'>"
+                        + esc(r.server().toUpperCase(Locale.ROOT)) + "</font></html>");
+            } else if (col == C_DOING) {
+                if (r.problem() != null) {
+                    setForeground(BAD);
+                } else if (!r.running()) {
+                    setForeground(Theme.DIM);
+                }
+                setToolTipText(String.valueOf(v));
+            } else if (col == C_CONFIG) {
+                setText(String.valueOf(v) + "  ⌄");
+                setToolTipText(orbit.app.I18n.t("Click — choose another config (the account switches at once)"));
+            } else if ("—".equals(v)) {
+                setForeground(Theme.DIM);
+            }
+            return this;
+        }
+    }
+
+    /** The hull as a thin bar (green, amber under half, red under a quarter); nothing when not in game. */
+    final class HpRenderer extends JComponent implements javax.swing.table.TableCellRenderer {
+        private double hp;
+        private Color back;
+
+        @Override
+        public Component getTableCellRendererComponent(JTable t, Object v, boolean sel, boolean focus, int row, int col) {
+            Line l = model.lines.get(row);
+            hp = l.heading() || !(v instanceof Double d) ? Double.NaN : d;
+            back = sel ? t.getSelectionBackground() : l.heading() ? HEADING
+                    : l.row().problem() != null ? new Color(0x2a1a1d) : Theme.FIELD;
+            return this;
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            g.setColor(back);
+            g.fillRect(0, 0, getWidth(), getHeight());
+            if (Double.isNaN(hp)) {
+                return;
+            }
+            int w = getWidth() - 16;
+            int y = getHeight() / 2 - 4;
+            g.setColor(new Color(0x232a36));
+            g.fillRect(8, y, w, 8);
+            if (hp >= 0) {
+                g.setColor(hp < 0.25 ? BAD : hp < 0.5 ? new Color(0xd9b04a) : new Color(0x3fa864));
+                g.fillRect(8, y, (int) Math.round(w * Math.min(1, hp)), 8);
+            }
+        }
+    }
+
+    /** The row's buttons drawn in the cell: the one its state calls for (■ or ▶) and ⋯; a heading's ▶ and ■. */
+    final class ActionsRenderer extends JComponent implements javax.swing.table.TableCellRenderer {
+        private String left;
+        private String right;
+        private Color back;
+
+        @Override
+        public Component getTableCellRendererComponent(JTable t, Object v, boolean sel, boolean focus, int row, int col) {
+            Line l = model.lines.get(row);
+            if (l.heading()) {
+                left = "▶";
+                right = "■";
+            } else {
+                left = l.row().running() ? "■" : "▶";
+                right = "⋯";
+            }
+            back = sel ? t.getSelectionBackground() : l.heading() ? HEADING
+                    : l.row().problem() != null ? new Color(0x2a1a1d) : Theme.FIELD;
+            setFont(t.getFont());
+            return this;
+        }
+
+        @Override
+        protected void paintComponent(Graphics g0) {
+            Graphics2D g = (Graphics2D) g0.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g.setColor(back);
+            g.fillRect(0, 0, getWidth(), getHeight());
+            int bw = Math.min(34, getWidth() / 2 - 6);
+            int bh = 22;
+            int y = (getHeight() - bh) / 2;
+            int[] xs = {getWidth() / 2 - bw - 3, getWidth() / 2 + 3};
+            String[] texts = {left, right};
+            for (int i = 0; i < 2; i++) {
+                g.setColor(new Color(0x1d2633));
+                g.fillRoundRect(xs[i], y, bw, bh, 6, 6);
+                g.setColor(Theme.BORDER);
+                g.drawRoundRect(xs[i], y, bw, bh, 6, 6);
+                g.setColor(Theme.TEXT);
+                g.setFont(getFont().deriveFont(Font.PLAIN, 12f));
+                int tw = g.getFontMetrics().stringWidth(texts[i]);
+                g.drawString(texts[i], xs[i] + (bw - tw) / 2, y + bh / 2 + g.getFontMetrics().getAscent() / 2 - 2);
+            }
+            g.dispose();
+        }
+    }
+
+    /** The state's dot before the name. */
+    record Dot(Color color) implements javax.swing.Icon {
+        @Override
+        public void paintIcon(Component c, Graphics g0, int x, int y) {
+            Graphics2D g = (Graphics2D) g0.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setColor(color);
+            g.fillOval(x, y + 1, 8, 8);
+            g.dispose();
+        }
+
+        @Override
+        public int getIconWidth() {
+            return 8;
+        }
+
+        @Override
+        public int getIconHeight() {
+            return 10;
+        }
+    }
+
+    private static String esc(String s) {
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+    }
+
+    // tests
+    Model model() {
+        return model;
+    }
+
+    JTable table() {
+        return table;
+    }
+
+    void showOnly(Show s) {
+        show = s;
+        rebuild();
+    }
+
+    void groupBy(By b) {
+        by = b;
+        rebuild();
+    }
+
+    void fold(String section) {
+        folded.add(section);
+        rebuild();
+    }
+}
