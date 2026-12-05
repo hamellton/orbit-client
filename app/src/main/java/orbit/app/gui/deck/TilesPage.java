@@ -495,7 +495,7 @@ final class TilesPage {
             JPanel middle = new JPanel(new BorderLayout());
             middle.setOpaque(false);
             middle.add(doing, BorderLayout.NORTH);
-            ship = new ShipCard(host, name);
+            ship = new ShipCard(host, name, only == null); // a tile of many: the wheel scrolls the page
             ship.setVisible(false);
             middle.add(ship, BorderLayout.CENTER);
             card.add(middle, BorderLayout.CENTER);

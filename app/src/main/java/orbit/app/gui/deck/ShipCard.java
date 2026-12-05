@@ -53,10 +53,18 @@ final class ShipCard extends JPanel {
     /** What each lazy tab shows: a side panel card's block name, or {@code LOG}. */
     private final java.util.Map<Integer, String> lazy = new java.util.HashMap<>();
 
+    /** A tile of many on a scrolled page: the wheel over any of its parts scrolls the page, never stops on them. */
+    private final boolean wheelToPage;
+
     ShipCard(DeckView.Host host, String account) {
+        this(host, account, false);
+    }
+
+    ShipCard(DeckView.Host host, String account, boolean wheelToPage) {
         super(new BorderLayout());
         this.host = host;
         this.account = account;
+        this.wheelToPage = wheelToPage;
         setOpaque(false);
         JPanel top = new JPanel();
         top.setOpaque(false);
@@ -140,6 +148,9 @@ final class ShipCard extends JPanel {
         // compact: the tabs as high as a few rows, a longer list scrolls (no empty band under a short one)
         tabs.setPreferredSize(new Dimension(200, TABS_HEIGHT));
         add(tabs, BorderLayout.CENTER);
+        if (wheelToPage) {
+            wheelToPage(tabs);
+        }
     }
 
     /** The tab's view, made the first time it is opened. */
@@ -157,12 +168,42 @@ final class ShipCard extends JPanel {
         }
         made.put(i, view);
         tabs.setComponentAt(i, kind.equals("LOG") || kind.equals("TOTALS") ? view : scrolled(view));
+        if (wheelToPage) {
+            wheelToPage(tabs.getComponentAt(i));
+        }
     }
 
     /** Lets go of the views made for the tabs (their timers and log listeners). */
     void dispose() {
         made.values().forEach(host::dropView);
         made.clear();
+    }
+
+    /**
+     * Every scrolled part under {@code root} gives the wheel to the page around it, whatever it is scrolled to: scrolling
+     * the «All» or a group page stopped as soon as the mouse came over a tile's log, totals or tab (seen live
+     * 2026-12-05). Those parts are scrolled there by their bars; the account's own screen keeps the wheel in them.
+     */
+    static void wheelToPage(java.awt.Component root) {
+        if (root instanceof javax.swing.JScrollPane sp && !Boolean.TRUE.equals(sp.getClientProperty("deck.wheelToPage"))) {
+            sp.putClientProperty("deck.wheelToPage", true);
+            sp.setWheelScrollingEnabled(false);
+            for (java.awt.event.MouseWheelListener l : sp.getMouseWheelListeners()) {
+                sp.removeMouseWheelListener(l);
+            }
+            sp.addMouseWheelListener(e -> {
+                java.awt.Container outer = javax.swing.SwingUtilities.getAncestorOfClass(javax.swing.JScrollPane.class,
+                        sp.getParent());
+                if (outer != null) {
+                    outer.dispatchEvent(javax.swing.SwingUtilities.convertMouseEvent(sp, e, outer));
+                }
+            });
+        }
+        if (root instanceof java.awt.Container k) {
+            for (java.awt.Component c : k.getComponents()) {
+                wheelToPage(c);
+            }
+        }
     }
 
     static javax.swing.JScrollPane scrolled(JComponent c) {

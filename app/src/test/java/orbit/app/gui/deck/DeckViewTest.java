@@ -470,4 +470,36 @@ class DeckViewTest {
             page.dispose();
         }
     }
+
+    @Test
+    void aTileOfManyGivesTheWheelToThePageTheAccountScreenKeepsIt() {
+        FakeHost h = host();
+        ShipCard tile = new ShipCard(h, "pal-a", true);
+        ShipCard screen = new ShipCard(h, "pal-a", false);
+        try {
+            List<javax.swing.JScrollPane> inTile = scrolls(tile);
+            assertFalse(inTile.isEmpty());
+            for (javax.swing.JScrollPane sp : inTile) {
+                assertFalse(sp.isWheelScrollingEnabled(), "a tile's part never stops the page's scrolling");
+                assertEquals(1, sp.getMouseWheelListeners().length, "only the hand-over to the page");
+            }
+            assertTrue(scrolls(screen).stream().allMatch(javax.swing.JScrollPane::isWheelScrollingEnabled));
+        } finally {
+            tile.dispose();
+            screen.dispose();
+        }
+    }
+
+    static List<javax.swing.JScrollPane> scrolls(java.awt.Component c) {
+        List<javax.swing.JScrollPane> out = new ArrayList<>();
+        if (c instanceof javax.swing.JScrollPane sp) {
+            out.add(sp);
+        }
+        if (c instanceof java.awt.Container k) {
+            for (java.awt.Component x : k.getComponents()) {
+                out.addAll(scrolls(x));
+            }
+        }
+        return out;
+    }
 }
