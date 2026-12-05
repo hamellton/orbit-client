@@ -9,6 +9,7 @@ Galaxy Gates ABG Fast
 Galaxy Gates Zeta
 Galaxy Gates Kappa
 Galaxy Gates Trinity
+Galaxy Gates LoW
 [Eternal Gate]
 EBG
 EBG 256

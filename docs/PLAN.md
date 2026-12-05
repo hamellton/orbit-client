@@ -1262,7 +1262,7 @@ Abide I 268, Barrage Seeker Rocket 159) — в клиентской таблиц
 ### Папка «Default» по категориям (2026-12-05, выбор пользователя)
 
 Конфигов программы стало много, поэтому в окне конфигов и в выпадающих списках конфига они разложены по папкам
-«Default · Farming» (Cubikon, Palladium), «· Galaxy Gates» (ABG, ABG Fast, Zeta, Kappa, Trinity), «· Eternal Gate» (EBG),
+«Default · Farming» (Cubikon, Palladium), «· Galaxy Gates» (ABG, ABG Fast, Zeta, Kappa, Trinity, LoW), «· Eternal Gate» (EBG),
 «· Behemoth», «· Blacklight» (Invoke, Invoke Train, Impulse), «· Mimesis»; потом «Leveling» и папки пользователя.
 Категория — строка `[Категория]` в `orbit/config/defaults/index.txt` (`ConfigStore.categories`). Это только показ: имя конфига
 прежнее, аккаунты и «пока ждём» называют его одним именем, папка на работу не влияет. Все «Default · …» закрыты для правки, как
