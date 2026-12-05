@@ -26,7 +26,7 @@ record DeckPalette(String code, boolean light, Color bg, Color surface, Color fi
             new Color(0xb4bfcc), new Color(0x1c2632), new Color(0x5a6878), new Color(0x2f6fbf), new Color(0xcfe0f6),
             new Color(0x2f6fbf), new Color(0xf7f9fc), new Color(0xb4bfcc), new Color(0x4b5b70), new Color(0xd3dae3),
             new Color(0xe3e9f0), new Color(0xfbe3e0), new Color(0xd2d9e2), new Color(0x2e9e4f), new Color(0x2f6fd0),
-            new Color(0xe2b228), new Color(0x2a93ad), new Color(0xc8423a), new Color(0xc98a12), new Color(0x23944a),
+            new Color(0xe2b228), new Color(0x2a93ad), new Color(0xc8423a), new Color(0xa86d00), new Color(0x23944a),
             new Color(0xa9b3bf));
 
     private static volatile DeckPalette current = DARK;

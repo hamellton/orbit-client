@@ -269,6 +269,10 @@ final class TilesPage {
         private final JButton more = DeckIcons.button(DeckIcons.Kind.MORE, orbit.app.I18n.t("The account's menu"), () -> { });
         /** Size L: the old iBot's card under the name (configuration, three bars, tabs). */
         private final ShipCard ship;
+        private final java.awt.CardLayout mapCards = new java.awt.CardLayout();
+        private final JPanel mapArea = new JPanel(mapCards);
+        private final NoMap empty = new NoMap();
+        private boolean mapShown = true;
         private JComponent numbersRow;
         private AccountRow row;
         private Size shownAt;
@@ -287,7 +291,19 @@ final class TilesPage {
                 }
             });
             map.setToolTipText(orbit.app.I18n.t("Double click — the account's tab"));
-            add(map, BorderLayout.CENTER);
+            // the map while the account is in game; before that a card of the theme's colours (the map itself is not
+            // touched, it is frozen: its dark empty grid showed through the light theme, seen live 2026-12-05)
+            mapArea.add(map, "map");
+            mapArea.add(empty, "empty");
+            empty.addMouseListener(new java.awt.event.MouseAdapter() {
+                @Override
+                public void mouseClicked(java.awt.event.MouseEvent e) {
+                    if (e.getClickCount() == 2) {
+                        host.openAccount(name);
+                    }
+                }
+            });
+            add(mapArea, BorderLayout.CENTER);
             JPanel card = new JPanel(new BorderLayout());
             card.setOpaque(false);
             // under the map, first: the name and the start or stop button (big enough to hit), then the config
@@ -367,12 +383,18 @@ final class TilesPage {
             nums[0].setText(number(orbit.app.I18n.t("Uridium/h"), r.uridiumPerHour()));
             nums[1].setText(number(orbit.app.I18n.t("Credits/h"), r.creditsPerHour()));
             nums[2].setText(number(orbit.app.I18n.t("Deaths"), r.deaths()));
+            boolean inGame = !r.map().isEmpty();
+            if (inGame != mapShown) {
+                mapShown = inGame;
+                mapCards.show(mapArea, inGame ? "map" : "empty");
+            }
+            empty.say(r.running() ? r.state() : orbit.app.I18n.t("Not in game"), r.problem() != null);
             play.setEnabled(!r.running() || r.paused());
             hold.setEnabled(r.canPause() && !r.paused());
             halt.setEnabled(r.running());
             if (s != shownAt) {
                 shownAt = s;
-                map.setVisible(s != Size.S); // S: the card alone, for many accounts
+                mapArea.setVisible(s != Size.S); // S: the card alone, for many accounts
                 numbersRow.getParent().setVisible(s == Size.M); // L: the numbers are in the card's tabs
                 ship.setVisible(s == Size.L);
             }
@@ -407,7 +429,54 @@ final class TilesPage {
         /** The map's height for this width (the game's minimap pictures are 700×436), plus the card. */
         int heightFor(int width) {
             int card = getComponent(1).getPreferredSize().height;
-            return (map.isVisible() ? (int) Math.round(width * 436 / 700.0) : 0) + card + 4;
+            return (mapArea.isVisible() ? (int) Math.round(width * 436 / 700.0) : 0) + card + 4;
+        }
+    }
+
+    /** In place of the map while the account is not in game: the theme's card colour, a faint grid, what it does. */
+    static final class NoMap extends JComponent {
+        private String text = "";
+        private boolean bad;
+
+        void say(String t, boolean problem) {
+            if (!t.equals(text) || problem != bad) {
+                text = t;
+                bad = problem;
+                repaint();
+            }
+        }
+
+        @Override
+        protected void paintComponent(java.awt.Graphics g0) {
+            java.awt.Graphics2D g = (java.awt.Graphics2D) g0.create();
+            g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING, java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            DeckPalette p = DeckPalette.p();
+            g.setColor(p.headingRow());
+            g.fillRect(0, 0, getWidth(), getHeight());
+            g.setColor(p.rule());
+            for (int x = getWidth() % 40 / 2; x < getWidth(); x += 40) {
+                g.drawLine(x, 0, x, getHeight());
+            }
+            for (int y = getHeight() % 40 / 2; y < getHeight(); y += 40) {
+                g.drawLine(0, y, getWidth(), y);
+            }
+            g.setFont(getFont().deriveFont(Font.PLAIN, 13f));
+            java.awt.FontMetrics fm = g.getFontMetrics();
+            String t = text;
+            while (t.length() > 1 && fm.stringWidth(t) > getWidth() - 24) {
+                t = t.substring(0, t.length() - 2) + "…";
+            }
+            int w = fm.stringWidth(t) + 24;
+            int x = (getWidth() - w) / 2;
+            int y = getHeight() / 2 - 14;
+            g.setColor(p.card());
+            g.fillRoundRect(x, y, w, 28, 14, 14);
+            g.setColor(p.border());
+            g.drawRoundRect(x, y, w, 28, 14, 14);
+            g.setColor(bad ? p.bad() : p.dim());
+            g.drawString(t, x + 12, y + 14 + fm.getAscent() / 2 - 2);
+            g.dispose();
         }
     }
 

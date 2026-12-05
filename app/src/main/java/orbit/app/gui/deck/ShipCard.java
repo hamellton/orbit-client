@@ -29,8 +29,8 @@ import orbit.app.gui.Theme;
  */
 final class ShipCard extends JPanel {
 
-    /** The tabs' height: their row and about five lines; more scroll. */
-    static final int TABS_HEIGHT = 150;
+    /** The tabs' height: their rows and a dozen lines of a card (most cards whole), more scroll (user's wish 2026-12-05). */
+    static final int TABS_HEIGHT = 380;
 
     private final JLabel[] configs = {new JLabel("1", SwingConstants.CENTER), new JLabel("2", SwingConstants.CENTER)};
     private final Bar hp = new Bar(DeckPalette.p().hp());
@@ -107,7 +107,13 @@ final class ShipCard extends JPanel {
         if (kind == null || made.containsKey(i)) {
             return;
         }
-        JComponent view = DeckStyle.keep(host.card(account, kind)); // the side panel's own card and log
+        JComponent view = host.card(account, kind);
+        if (kind.equals("LOG")) {
+            DeckStyle.apply(view); // the log's table and fields in the theme
+        } else {
+            DeckStyle.keep(view); // the side panel's own card: drawn by its code, turned light in the light theme
+            view.putClientProperty("deck.light", DeckPalette.p().light());
+        }
         made.put(i, view);
         tabs.setComponentAt(i, kind.equals("LOG") ? view : scrolled(view));
     }
