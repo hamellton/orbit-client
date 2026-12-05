@@ -566,7 +566,8 @@ final class TilesPage {
             JPanel middle = new JPanel(new BorderLayout());
             middle.setOpaque(false);
             middle.add(doing, BorderLayout.NORTH);
-            ship = new ShipCard(host, name, only == null); // a tile of many: the wheel scrolls the page
+            // the wheel shared with the page around: a tile of many's page, or the account screen's column when it scrolls
+            ship = new ShipCard(host, name, true);
             ship.setVisible(false);
             middle.add(ship, BorderLayout.CENTER);
             card.add(middle, BorderLayout.CENTER);
@@ -588,7 +589,21 @@ final class TilesPage {
                 }
             });
             card.add(foot, BorderLayout.SOUTH);
-            add(card, only != null ? BorderLayout.CENTER : BorderLayout.SOUTH);
+            JComponent column = card;
+            if (only != null) {
+                // a low window: the column scrolls as a whole, the tab's contents keep a readable height (user's wish
+                // 2026-12-05: in a wide, low window nothing of the tabs was left, the log had no room)
+                Column view = new Column(card);
+                JScrollPane scroll = new JScrollPane(view);
+                scroll.setBorder(BorderFactory.createEmptyBorder());
+                scroll.setOpaque(false);
+                scroll.getViewport().setOpaque(false);
+                scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+                scroll.getVerticalScrollBar().setUnitIncrement(24);
+                scroll.addMouseWheelListener(e -> ShipCard.pageWheeled()); // its scroll goes on over the tabs' parts
+                column = scroll;
+            }
+            add(column, only != null ? BorderLayout.CENTER : BorderLayout.SOUTH);
             if (only != null) {
                 JPanel logBox = null;
                 if (view != null) {
@@ -599,7 +614,7 @@ final class TilesPage {
                     logBox.add(log, BorderLayout.CENTER);
                     add(logBox);
                 }
-                setLayout(new ScreenLayout(mapArea, card, logBox));
+                setLayout(new ScreenLayout(mapArea, column, logBox));
             }
             // the account's menu on the right button anywhere on the tile (not only on ⋯): before it is in game there
             // is no map with its own menu (seen live 2026-12-05); the live map keeps its orders' menu
@@ -694,6 +709,44 @@ final class TilesPage {
         int heightFor(int width) {
             int card = getComponent(1).getPreferredSize().height;
             return (mapArea.isVisible() ? (int) Math.round(width * 436 / 700.0) : 0) + card + 4;
+        }
+    }
+
+    /**
+     * The account screen's column: as high as the window gives while that is enough for the card (the tabs and a
+     * readable part of their contents); lower, its own natural height, scrolled.
+     */
+    static final class Column extends JPanel implements javax.swing.Scrollable {
+        Column(JComponent card) {
+            super(new BorderLayout());
+            setOpaque(false);
+            add(card, BorderLayout.CENTER);
+        }
+
+        @Override
+        public Dimension getPreferredScrollableViewportSize() {
+            return getPreferredSize();
+        }
+
+        @Override
+        public int getScrollableUnitIncrement(java.awt.Rectangle visible, int orientation, int direction) {
+            return 24;
+        }
+
+        @Override
+        public int getScrollableBlockIncrement(java.awt.Rectangle visible, int orientation, int direction) {
+            return Math.max(24, visible.height - 40);
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            return true;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportHeight() {
+            // fills the window's height while that is enough; else its natural height, scrolled
+            return getParent() instanceof javax.swing.JViewport v && v.getHeight() >= getPreferredSize().height;
         }
     }
 
