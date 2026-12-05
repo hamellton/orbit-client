@@ -21,6 +21,13 @@ final class HudCardView extends JComponent {
     private final ViewSettings.Block block;
     private final Hud hud;
     private int height = 80;
+    /**
+     * The card's contents read at most twice a second: the screen redraws ten times a second, and reading every side
+     * panel block each time was work thrown away (docs/PLAN.md «Нагрузка»).
+     */
+    static final long READ_NANOS = 500_000_000L;
+    private Hud.Card card;
+    private long readAt;
 
     HudCardView(WorldFeed feed, Supplier<String> config, ViewSettings.Block block) {
         this.feed = feed;
@@ -120,7 +127,11 @@ final class HudCardView extends JComponent {
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g.setColor(Hud.CARD);
         g.fillRect(0, 0, getWidth(), getHeight());
-        Hud.Card card = hud.blocks(feed.snapshot(), feed, config.get()).get(block);
+        long now = System.nanoTime();
+        if (readAt == 0 || now - readAt >= READ_NANOS) {
+            card = hud.blocks(feed.snapshot(), feed, config.get()).get(block);
+            readAt = now;
+        }
         int h;
         if (card == null) {
             g.setColor(Hud.DIM);

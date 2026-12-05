@@ -41,8 +41,10 @@ final class ShipCard extends JPanel {
     private final Table ammo = new Table(2);
     private final Table gates = new Table(3);
 
-    /** The side panel's cards shown first, in this order (after «Totals»). */
-    static final List<String> FIRST = List.of("STATUS", "SHIP", "BOOSTERS", "GATES", "QUESTS", "PET", "SKYLAB", "LAB");
+    /** The side panel's cards shown first, in this order (after «Totals»); the ship's is above the tabs, not one. */
+    static final List<String> FIRST = List.of("STATUS", "BOOSTERS", "GATES", "QUESTS", "PET", "SKYLAB", "LAB");
+    /** The ship's card above the tabs ({@code null} without the program's host). */
+    private JComponent shipView;
     /** The tab each account's card had open last, while the program runs. */
     private static final java.util.Map<String, Integer> LAST_TAB = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -92,7 +94,21 @@ final class ShipCard extends JPanel {
             top.add(javax.swing.Box.createVerticalStrut(3));
             top.add(b);
         }
-        add(top, BorderLayout.NORTH);
+        if (host != null) {
+            // the ship's card itself on top, whole (hull, shield, the pilot's money, cargo, configuration, formation,
+            // keys) in place of our three bars and the configuration line, and no «Ship» tab: they said the same twice
+            // (user's choice 2026-12-05)
+            shipView = host.card(account, "SHIP");
+            DeckStyle.keep(shipView); // the side panel's own card: drawn by its code, turned light in the light theme
+            shipView.putClientProperty("deck.light", DeckPalette.p().light());
+            JPanel ship = new JPanel(new BorderLayout());
+            ship.setOpaque(false);
+            ship.setBorder(BorderFactory.createEmptyBorder(2, 0, 4, 0));
+            ship.add(shipView, BorderLayout.CENTER);
+            add(ship, BorderLayout.NORTH);
+        } else {
+            add(top, BorderLayout.NORTH);
+        }
         tabs.putClientProperty("JTabbedPane.tabHeight", 24);
         tabs.setTabLayoutPolicy(JTabbedPane.WRAP_TAB_LAYOUT); // many tabs: rows, as the old iBot
         tabs.setFont(tabs.getFont().deriveFont(12f));
@@ -116,7 +132,9 @@ final class ShipCard extends JPanel {
                 }
             }
             for (java.util.Map.Entry<String, String> k : all.entrySet()) {
-                kinds.putIfAbsent(k.getKey(), k.getValue());
+                if (!k.getKey().equals("SHIP")) { // on top already
+                    kinds.putIfAbsent(k.getKey(), k.getValue());
+                }
             }
             int ammoAt = -1;
             for (java.util.Map.Entry<String, String> k : kinds.entrySet()) {
@@ -177,6 +195,9 @@ final class ShipCard extends JPanel {
     void dispose() {
         made.values().forEach(host::dropView);
         made.clear();
+        if (shipView != null) {
+            host.dropView(shipView);
+        }
     }
 
     /** How long a scroll keeps to where it began after the wheel's last move (as browsers and macOS latch a scroll). */
@@ -282,6 +303,9 @@ final class ShipCard extends JPanel {
         totals.rows(List.of("", orbit.app.I18n.t("Session"), orbit.app.I18n.t("Per hour"), orbit.app.I18n.t("Total")), d.totals());
         ammo.rows(List.of(orbit.app.I18n.t("Ammunition"), orbit.app.I18n.t("Left")), d.ammo());
         gates.rows(List.of(orbit.app.I18n.t("Gate"), orbit.app.I18n.t("Parts"), orbit.app.I18n.t("Lives")), d.gates());
+        if (shipView != null) {
+            shipView.repaint(); // the ship's card drawn anew with the account's news
+        }
         JComponent open = made.get(tabs.getSelectedIndex());
         if (open != null) {
             open.repaint(); // the card drawn anew with the account's news
