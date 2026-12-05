@@ -270,6 +270,14 @@ class DeckViewTest {
             v.open("pal-a");
             assertEquals(5, tabs.getTabCount(), "once");
 
+            DeckView.AccountTab tab = v.accountTab("pal-a");
+            tab.setSize(700, 800);
+            tab.choose();
+            assertTrue(tab.narrowShown(), "a narrow window: the big card of «All»");
+            tab.setSize(1400, 800);
+            tab.choose();
+            assertFalse(tab.narrowShown(), "a wide one: the full account view");
+
             h.rows.removeIf(r -> r.group().equals("Gates"));
             v.refresh();
             assertEquals(java.util.Set.of("Palladium"), v.groupTabs(), "a group gone: its tab too");

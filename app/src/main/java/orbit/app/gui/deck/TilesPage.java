@@ -6,6 +6,7 @@ import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.Insets;
 import java.awt.LayoutManager;
 import java.util.ArrayList;
@@ -68,6 +69,8 @@ final class TilesPage {
     private final DeckView.Host host;
     /** A group's tab: only its accounts and the group's buttons; {@code null} — «All». */
     private final String group;
+    /** One account's big card alone (its tab in a narrow window); {@code null} — the tiles of many. */
+    private final String only;
     private final JPanel root = new JPanel(new BorderLayout());
     private final Tiles grid = new Tiles();
     private final JPanel summary = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
@@ -79,10 +82,25 @@ final class TilesPage {
     private List<AccountRow> rows = List.of();
 
     TilesPage(DeckView.Host host, String group) {
+        this(host, group, null);
+    }
+
+    /** One account's card alone, size L, no bar and no totals (the account's tab when the window is narrow). */
+    static TilesPage single(DeckView.Host host, String account) {
+        return new TilesPage(host, null, account);
+    }
+
+    private TilesPage(DeckView.Host host, String group, String only) {
         this.host = host;
         this.group = group;
+        this.only = only;
+        if (only != null) {
+            size = Size.L;
+        }
         root.setBackground(Theme.BACKGROUND);
-        root.add(bar(), BorderLayout.NORTH);
+        if (only == null) {
+            root.add(bar(), BorderLayout.NORTH);
+        }
         // the scrolled page takes the window's width (only the height scrolls): a narrower window gives fewer columns
         // instead of tiles cut off at the right edge (seen live 2026-12-05 shrinking the window)
         JPanel body = new WidthTracking(new BorderLayout(0, 10));
@@ -90,7 +108,9 @@ final class TilesPage {
         body.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         summary.setBackground(CARD);
         summary.setBorder(BorderFactory.createLineBorder(CARD_EDGE));
-        body.add(summary, BorderLayout.NORTH);
+        if (only == null) {
+            body.add(summary, BorderLayout.NORTH);
+        }
         body.add(grid, BorderLayout.CENTER);
         JScrollPane scroll = new JScrollPane(body);
         scroll.setBorder(BorderFactory.createEmptyBorder());
@@ -124,7 +144,7 @@ final class TilesPage {
         bar.add(dim(orbit.app.I18n.t("Size")));
         ButtonGroup sizes = new ButtonGroup();
         for (Size s : Size.values()) {
-            JToggleButton b = new JToggleButton(s.name());
+            JToggleButton b = DeckStyle.toggle(s.name());
             b.setSelected(s == size);
             b.addActionListener(e -> {
                 size = s;
@@ -137,7 +157,7 @@ final class TilesPage {
         bar.add(dim(orbit.app.I18n.t("Order")));
         ButtonGroup orders = new ButtonGroup();
         for (Order o : Order.values()) {
-            JToggleButton b = new JToggleButton(o.label());
+            JToggleButton b = DeckStyle.toggle(o.label());
             b.setSelected(o == order);
             b.addActionListener(e -> {
                 order = o;
@@ -147,7 +167,7 @@ final class TilesPage {
             bar.add(b);
         }
         bar.add(gap());
-        JToggleButton only = new JToggleButton(orbit.app.I18n.t("Problems only"));
+        JToggleButton only = DeckStyle.toggle(orbit.app.I18n.t("Problems only"));
         only.addActionListener(e -> {
             problemsOnly = only.isSelected();
             rebuild();
@@ -167,7 +187,8 @@ final class TilesPage {
 
     /** The manager's accounts read again: numbers in the tiles, the tiles' order and the totals. */
     void refresh() {
-        rows = group == null ? host.rows() : host.rows().stream().filter(r -> r.group().equals(group)).toList();
+        rows = only != null ? host.rows().stream().filter(r -> r.name().equals(only)).toList()
+                : group == null ? host.rows() : host.rows().stream().filter(r -> r.group().equals(group)).toList();
         rebuild();
     }
 
@@ -200,7 +221,7 @@ final class TilesPage {
             grid.removeAll();
             want.forEach(grid::add);
         }
-        grid.tileWidth = size.width;
+        grid.tileWidth = only != null ? Integer.MAX_VALUE / 4 : size.width; // one account: the whole width
         grid.revalidate();
         grid.repaint();
         summary();
@@ -236,10 +257,10 @@ final class TilesPage {
         final String name;
         private final JComponent map;
         private final JLabel title = new JLabel();
-        private final JLabel config = new JLabel();
+        private final DeckStyle.ConfigButton config = new DeckStyle.ConfigButton();
         private final JLabel doing = new JLabel();
         private final JLabel[] nums = {new JLabel(), new JLabel(), new JLabel()};
-        private final JButton left = new JButton();
+        private final JButton left = DeckStyle.bigButton();
         private final JButton more = new JButton("⋯");
         /** Size L: the old iBot's card under the name (configuration, three bars, tabs). */
         private final ShipCard ship = new ShipCard();
@@ -264,23 +285,36 @@ final class TilesPage {
             add(map, BorderLayout.CENTER);
             JPanel card = new JPanel(new BorderLayout());
             card.setOpaque(false);
-            JPanel head = new JPanel(new BorderLayout(8, 0));
+            // under the map, first: the name and the start or stop button (big enough to hit), then the config
+            JPanel head = new JPanel();
             head.setOpaque(false);
-            head.setBorder(BorderFactory.createEmptyBorder(6, 8, 2, 8));
-            head.add(title, BorderLayout.WEST);
-            config.setForeground(Theme.DIM);
-            config.setHorizontalAlignment(SwingConstants.RIGHT);
-            config.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
-            config.setToolTipText(orbit.app.I18n.t("Click — choose another config (the account switches at once)"));
-            config.addMouseListener(new java.awt.event.MouseAdapter() {
-                @Override
-                public void mouseClicked(java.awt.event.MouseEvent e) {
-                    if (row != null) {
-                        AccountsPage.configMenu(host, row).show(config, 0, config.getHeight());
-                    }
+            head.setLayout(new javax.swing.BoxLayout(head, javax.swing.BoxLayout.Y_AXIS));
+            head.setBorder(BorderFactory.createEmptyBorder(6, 8, 4, 8));
+            JPanel line = new JPanel(new BorderLayout(8, 0));
+            line.setOpaque(false);
+            line.add(title, BorderLayout.CENTER);
+            JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 0));
+            buttons.setOpaque(false);
+            more.setFocusable(false);
+            more.setPreferredSize(new Dimension(36, 28));
+            more.setFont(more.getFont().deriveFont(Font.BOLD, 14f));
+            buttons.add(left);
+            buttons.add(more);
+            line.add(buttons, BorderLayout.EAST);
+            line.setAlignmentX(0);
+            head.add(line);
+            head.add(javax.swing.Box.createVerticalStrut(5));
+            config.addActionListener(e -> {
+                if (row != null) {
+                    AccountsPage.configMenu(host, row).show(config, 0, config.getHeight());
                 }
             });
-            head.add(config, BorderLayout.EAST);
+            JPanel configLine = new JPanel(new BorderLayout());
+            configLine.setOpaque(false);
+            configLine.add(config, BorderLayout.CENTER);
+            configLine.setAlignmentX(0);
+            configLine.setMaximumSize(new Dimension(Integer.MAX_VALUE, 26));
+            head.add(configLine);
             card.add(head, BorderLayout.NORTH);
             doing.setBorder(BorderFactory.createEmptyBorder(0, 8, 6, 8));
             doing.setFont(doing.getFont().deriveFont(12f));
@@ -302,14 +336,6 @@ final class TilesPage {
             }
             foot.add(numbers, BorderLayout.CENTER);
             numbersRow = numbers;
-            JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 4));
-            buttons.setOpaque(false);
-            buttons.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, RULE));
-            for (JButton b : List.of(left, more)) {
-                b.putClientProperty("JButton.buttonType", "toolBarButton");
-                b.setMargin(new Insets(1, 8, 1, 8));
-                buttons.add(b);
-            }
             left.addActionListener(e -> {
                 if (row != null) {
                     if (row.running()) {
@@ -324,7 +350,6 @@ final class TilesPage {
                     AccountsPage.rowMenu(host, row).show(more, 0, more.getHeight());
                 }
             });
-            foot.add(buttons, BorderLayout.EAST);
             card.add(foot, BorderLayout.SOUTH);
             add(card, BorderLayout.SOUTH);
         }
@@ -336,7 +361,7 @@ final class TilesPage {
             title.setText("<html><b>" + esc(r.name()) + "</b>&nbsp;&nbsp;<font color='#8b96a8'>"
                     + esc(r.server().toUpperCase(Locale.ROOT)) + "</font></html>");
             title.setForeground(Theme.TEXT);
-            config.setText((r.config() == null ? "—" : r.config()) + "  ⌄");
+            config.setText(r.config() == null ? "—" : r.config());
             String line = r.problem() != null ? r.problem() : r.doing();
             doing.setText(line);
             doing.setToolTipText(line);
@@ -344,12 +369,12 @@ final class TilesPage {
             nums[0].setText(number(orbit.app.I18n.t("Uridium/h"), r.uridiumPerHour()));
             nums[1].setText(number(orbit.app.I18n.t("Credits/h"), r.creditsPerHour()));
             nums[2].setText(number(orbit.app.I18n.t("Deaths"), r.deaths()));
-            left.setText(r.running() ? "■" : "▶");
+            left.setText(r.running() ? "■  " + orbit.app.I18n.t("Stop") : "▶  " + orbit.app.I18n.t("Start"));
             left.setToolTipText(r.running() ? orbit.app.I18n.t("Stop") : orbit.app.I18n.t("Start"));
             if (s != shownAt) {
                 shownAt = s;
                 map.setVisible(s != Size.S); // S: the card alone, for many accounts
-                numbersRow.setVisible(s == Size.M); // L: the numbers are in the card's tabs
+                numbersRow.getParent().setVisible(s == Size.M); // L: the numbers are in the card's tabs
                 ship.setVisible(s == Size.L);
             }
             if (s == Size.L) {

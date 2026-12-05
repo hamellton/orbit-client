@@ -182,7 +182,7 @@ final class AccountsPage {
         bar.add(search);
         ButtonGroup g = new ButtonGroup();
         for (Show s : Show.values()) {
-            JToggleButton b = new JToggleButton(s.label());
+            JToggleButton b = DeckStyle.toggle(s.label());
             b.putClientProperty("JButton.buttonType", "segmented");
             b.setSelected(s == show);
             b.addActionListener(e -> {
@@ -199,7 +199,7 @@ final class AccountsPage {
         bar.add(l);
         ButtonGroup gb = new ButtonGroup();
         for (By b : By.values()) {
-            JToggleButton t = new JToggleButton(b.label());
+            JToggleButton t = DeckStyle.toggle(b.label());
             t.setSelected(b == by);
             t.addActionListener(e -> {
                 by = b;
@@ -239,7 +239,8 @@ final class AccountsPage {
         }
         Renderer r = new Renderer();
         for (int i = 0; i < model.getColumnCount(); i++) {
-            table.getColumnModel().getColumn(i).setCellRenderer(i == C_HP ? new HpRenderer() : i == C_ACTIONS ? new ActionsRenderer() : r);
+            table.getColumnModel().getColumn(i).setCellRenderer(i == C_HP ? new HpRenderer() : i == C_ACTIONS
+                    ? new ActionsRenderer() : i == C_CONFIG ? new ConfigRenderer() : r);
         }
         table.getSelectionModel().addListSelectionListener(e -> updatePicked());
         table.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -684,6 +685,30 @@ final class AccountsPage {
                 setForeground(Theme.DIM);
             }
             return this;
+        }
+    }
+
+    /** The config as a closed drop-down list (a click on it opens the configs). */
+    final class ConfigRenderer extends DeckStyle.ConfigCell implements javax.swing.table.TableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(JTable t, Object v, boolean sel, boolean focus, int row, int col) {
+            Line l = model.lines.get(row);
+            text = l.heading() ? "" : String.valueOf(v);
+            back = sel ? t.getSelectionBackground() : l.heading() ? HEADING
+                    : l.row().problem() != null ? new Color(0x2a1a1d) : Theme.FIELD;
+            setFont(t.getFont().deriveFont(12f));
+            setToolTipText(l.heading() ? null : orbit.app.I18n.t("Click — choose another config (the account switches at once)"));
+            return this;
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            if (text.isEmpty()) {
+                g.setColor(back);
+                g.fillRect(0, 0, getWidth(), getHeight());
+                return;
+            }
+            super.paintComponent(g);
         }
     }
 

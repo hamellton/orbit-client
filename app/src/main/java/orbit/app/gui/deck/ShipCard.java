@@ -33,6 +33,8 @@ final class ShipCard extends JPanel {
     static final Color SHIELD = new Color(0x4f82d1);
     static final Color CARGO = new Color(0x7a63b8);
     static final Color TRACK = new Color(0x232a36);
+    /** The tabs' height: their row and about five lines; more scroll. */
+    static final int TABS_HEIGHT = 150;
 
     private final JLabel[] configs = {new JLabel("1", SwingConstants.CENTER), new JLabel("2", SwingConstants.CENTER)};
     private final Bar hp = new Bar(HP);
@@ -75,10 +77,20 @@ final class ShipCard extends JPanel {
         add(top, BorderLayout.NORTH);
         tabs.putClientProperty("JTabbedPane.tabHeight", 24);
         tabs.setFont(tabs.getFont().deriveFont(12f));
-        tabs.addTab(orbit.app.I18n.t("Totals"), totals);
-        tabs.addTab(orbit.app.I18n.t("Ammo"), ammo);
-        tabs.addTab(orbit.app.I18n.t("Gates"), gates);
+        tabs.addTab(orbit.app.I18n.t("Totals"), scrolled(totals));
+        tabs.addTab(orbit.app.I18n.t("Ammo"), scrolled(ammo));
+        tabs.addTab(orbit.app.I18n.t("Gates"), scrolled(gates));
+        // compact: the tabs as high as a few rows, a longer list scrolls (no empty band under a short one)
+        tabs.setPreferredSize(new Dimension(200, TABS_HEIGHT));
         add(tabs, BorderLayout.CENTER);
+    }
+
+    private static javax.swing.JScrollPane scrolled(JComponent c) {
+        javax.swing.JScrollPane sp = new javax.swing.JScrollPane(c);
+        sp.setBorder(BorderFactory.createEmptyBorder());
+        sp.getVerticalScrollBar().setUnitIncrement(18);
+        sp.setHorizontalScrollBarPolicy(javax.swing.JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        return sp;
     }
 
     void show(AccountDetails d) {
