@@ -580,4 +580,23 @@ class DeckViewTest {
             }
         }
     }
+
+    @Test
+    void onlyRunningLeavesTheStartedAccountsOnTheTilesAndOnBoard() {
+        FakeHost h = host();
+        TilesPage page = new TilesPage(h, "Palladium");
+        try {
+            page.refresh();
+            assertEquals(2, page.tilesForTest().length);
+            page.runningOnly(true);
+            assertEquals(1, page.tilesForTest().length, "pal-b is stopped");
+            page.radar(true);
+            assertEquals(List.of("pal-a"), h.overviews.getLast(), "Board's page: the started ones only");
+            page.runningOnly(false);
+            assertEquals(List.of("pal-a", "pal-b"), h.overviews.getLast());
+        } finally {
+            page.radar(false);
+            page.dispose();
+        }
+    }
 }
