@@ -76,6 +76,7 @@ final class ShipCard extends JPanel {
         }
         add(top, BorderLayout.NORTH);
         tabs.putClientProperty("JTabbedPane.tabHeight", 24);
+        tabs.setTabLayoutPolicy(JTabbedPane.WRAP_TAB_LAYOUT); // many tabs: rows, as the old iBot
         tabs.setFont(tabs.getFont().deriveFont(12f));
         tabs.addTab(orbit.app.I18n.t("Totals"), scrolled(totals));
         tabs.addTab(orbit.app.I18n.t("Ammo"), scrolled(ammo));
@@ -85,12 +86,34 @@ final class ShipCard extends JPanel {
         add(tabs, BorderLayout.CENTER);
     }
 
-    private static javax.swing.JScrollPane scrolled(JComponent c) {
+    static javax.swing.JScrollPane scrolled(JComponent c) {
         javax.swing.JScrollPane sp = new javax.swing.JScrollPane(c);
         sp.setBorder(BorderFactory.createEmptyBorder());
         sp.getVerticalScrollBar().setUnitIncrement(18);
         sp.setHorizontalScrollBarPolicy(javax.swing.JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        passWheelAtEdge(sp);
         return sp;
+    }
+
+    /**
+     * The wheel over a small scrolled part (a card's tab) goes on to the page around it once the part has nothing more
+     * to scroll that way (or nothing at all): the page no longer stops under the mouse (seen live 2026-12-05 on «All»).
+     */
+    static void passWheelAtEdge(javax.swing.JScrollPane inner) {
+        inner.addMouseWheelListener(e -> {
+            javax.swing.JScrollBar bar = inner.getVerticalScrollBar();
+            boolean canUp = bar.getValue() > bar.getMinimum();
+            boolean canDown = bar.getValue() + bar.getVisibleAmount() < bar.getMaximum();
+            boolean stuck = !bar.isShowing() || e.getWheelRotation() < 0 && !canUp || e.getWheelRotation() > 0 && !canDown;
+            if (!stuck) {
+                return;
+            }
+            java.awt.Container outer = javax.swing.SwingUtilities.getAncestorOfClass(javax.swing.JScrollPane.class,
+                    inner.getParent());
+            if (outer != null) {
+                outer.dispatchEvent(javax.swing.SwingUtilities.convertMouseEvent(inner, e, outer));
+            }
+        });
     }
 
     void show(AccountDetails d) {
