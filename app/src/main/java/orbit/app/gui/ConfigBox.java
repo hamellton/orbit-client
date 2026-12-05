@@ -24,6 +24,8 @@ public final class ConfigBox extends JComboBox<String> {
     private final Map<String, String> folderOf = new HashMap<>();
     /** Items above the folders (e.g. the no-config item), shown as they are. */
     private final java.util.Set<String> plain = new java.util.HashSet<>();
+    /** Items put first in the «Default» folder while filling (the «Starter» ones). */
+    private List<String> inDefault = List.of();
     /** The account's config when its list offers «Starter» (its starter config, shown beside the word). */
     private String starterNow;
 
@@ -90,9 +92,18 @@ public final class ConfigBox extends JComboBox<String> {
             if (e.getValue().isEmpty()) {
                 continue;
             }
-            if (orbit.config.ConfigStore.categoryOf(e.getKey()) != null && !defaultsHead) {
+            boolean plainDefault = e.getKey().equals(orbit.config.ConfigStore.DEFAULT_FOLDER);
+            if ((orbit.config.ConfigStore.categoryOf(e.getKey()) != null || plainDefault) && !defaultsHead) {
                 defaultsHead = true; // one «Default» heading, its categories under it
                 addItem(HEAD + orbit.config.ConfigStore.DEFAULT_FOLDER);
+                addDefaultsFirst();
+                if (plainDefault) {
+                    for (String n : e.getValue()) {
+                        folderOf.put(n, e.getKey());
+                        addItem(n);
+                    }
+                    continue;
+                }
             }
             addItem(HEAD + e.getKey());
             for (String n : e.getValue()) {
@@ -100,7 +111,11 @@ public final class ConfigBox extends JComboBox<String> {
                 addItem(n);
             }
         }
-        if (current != null && !plain.contains(current) && !folderOf.containsKey(current)) {
+        if (!defaultsHead) {
+            addDefaultsFirst(); // no «Default» folder: still offered, at the end
+        }
+        if (current != null && !plain.contains(current) && !folderOf.containsKey(current)
+                && !inDefault.contains(current)) {
             plain.add(current);
             addItem(current);
         }
@@ -115,11 +130,22 @@ public final class ConfigBox extends JComboBox<String> {
      */
     public void fillForAccount(List<String> first, Map<String, List<String>> folders, String current, String account) {
         List<String> starters = StarterChoice.items(account, current);
-        List<String> top = new java.util.ArrayList<>(first);
-        top.addAll(starters);
         starterNow = current;
-        fill(top, StarterChoice.withoutLeveling(folders), StarterChoice.leveling(current)
-                ? StarterChoice.shown(current, starters) : current);
+        inDefault = starters; // shown in the «Default» folder, first (user's wish 2026-12-05)
+        try {
+            fill(first, StarterChoice.withoutLeveling(folders), StarterChoice.leveling(current)
+                    ? StarterChoice.shown(current, starters) : current);
+        } finally {
+            inDefault = List.of();
+        }
+    }
+
+    /** The «Starter» items in the «Default» folder (indented as its configs). */
+    private void addDefaultsFirst() {
+        for (String n : inDefault) {
+            folderOf.put(n, orbit.config.ConfigStore.DEFAULT_FOLDER);
+            addItem(n);
+        }
     }
 
     /** The store's folders, read now (none on an error). */
