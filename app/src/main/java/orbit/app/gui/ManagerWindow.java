@@ -399,7 +399,23 @@ public final class ManagerWindow {
             public void dropView(JComponent view) {
                 if (view instanceof AccountView v) {
                     v.dispose();
+                } else if (view instanceof LogPanel p) {
+                    p.dispose();
                 }
+            }
+
+            @Override
+            public java.util.Map<String, String> cardKinds() {
+                return HudCardView.kinds();
+            }
+
+            @Override
+            public JComponent card(String account, String kind) {
+                ManagedAccount a = account(account);
+                if (kind.equals("LOG")) {
+                    return new LogPanel(orbit.app.log.LogStore.shared(), a.feed().account(), true);
+                }
+                return new HudCardView(a.feed(), a::config, ViewSettings.Block.valueOf(kind));
             }
         };
     }
