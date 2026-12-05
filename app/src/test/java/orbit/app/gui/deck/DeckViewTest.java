@@ -634,21 +634,30 @@ class DeckViewTest {
     }
 
     @Test
-    void mapOnlyHidesTheTabRowsAndShowsThePickerInstead() {
+    void thePickerIsOnlyOnAnAccountsMapTabInASmallWindow() {
         orbit.app.gui.ViewSettings vs = orbit.app.gui.ViewSettings.shared();
         boolean was = vs.mapOnlyNow();
         DeckView v = new DeckView(host());
         try {
             vs.mapOnly();
+            v.view().setSize(800, 500);
             v.applyWindow();
-            java.awt.Component picker = ((javax.swing.JPanel) v.view()).getComponent(0);
-            assertTrue(picker.isVisible(), "the picker in «Map only»");
-            assertEquals(Boolean.TRUE, ((JComponent) v.component()).getClientProperty("deck.noTabArea"), "no tab rows");
+            assertFalse(v.pickerShown(), "the accounts' tab: its tabs, not the picker");
             v.open("pal-a");
+            v.updatePicker();
+            assertTrue(v.pickerShown(), "an account's map in a small window: the picker");
+            assertEquals(Boolean.TRUE, ((JComponent) v.component()).getClientProperty("deck.noTabArea"), "no tab rows");
             assertNotNull(v.mapToFit(), "the account's map: the window is fitted to it");
+            v.view().setSize(1400, 900);
+            v.updatePicker();
+            assertFalse(v.pickerShown(), "a big window: the tabs");
+            v.view().setSize(800, 500);
+            ((javax.swing.JTabbedPane) v.component()).setSelectedIndex(1);
+            assertFalse(v.pickerShown(), "«All»: the tabs");
+            ((javax.swing.JTabbedPane) v.component()).setSelectedIndex(((javax.swing.JTabbedPane) v.component()).getTabCount() - 1);
             vs.showAll();
             v.applyWindow();
-            assertFalse(picker.isVisible(), "show all: the tabs again");
+            assertFalse(v.pickerShown(), "show all: the tabs");
             assertNull(v.mapToFit());
         } finally {
             if (was) {

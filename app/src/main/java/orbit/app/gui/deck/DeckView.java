@@ -363,7 +363,17 @@ public final class DeckView {
         DeckStyle.apply(tabs);
         root.add(picker, java.awt.BorderLayout.NORTH);
         root.add(tabs, java.awt.BorderLayout.CENTER);
-        tabs.addChangeListener(e -> picker.repaint());
+        picker.setVisible(false);
+        tabs.addChangeListener(e -> {
+            updatePicker(); // an account's tab or another one
+            picker.repaint();
+        });
+        root.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                updatePicker(); // the window made small or big
+            }
+        });
         timer = new Timer(1_000, e -> {
             refresh();
             picker.repaint(); // the dots and counts in the box
@@ -389,10 +399,7 @@ public final class DeckView {
         }
         boolean even = ibot || mapOnly();
         tabs.putClientProperty("deck.evenTabs", even);
-        // «Map only» (not the iBot window): one picker instead of the rows of tabs, the map gets their room
-        boolean pick = mapOnly() && !ibot;
-        tabs.putClientProperty("deck.noTabArea", pick);
-        picker.setVisible(pick);
+        updatePicker();
         accounts.compact(ibot);
         tiles.compact(ibot);
         groups.values().forEach(g -> g.compact(ibot));
@@ -400,6 +407,31 @@ public final class DeckView {
         host.fixWindow(ibot);
         tabs.revalidate();
         tabs.repaint();
+    }
+
+    /** Narrower than this, the window is small: an account's map tab gets the picker instead of the tab rows. */
+    static final int SMALL_WIDTH = 1000;
+
+    /**
+     * One picker instead of the rows of tabs only in «Map only», on an account's own tab, in a small window (user's wish
+     * 2026-12-05): there the rows took a third of the map's room; everywhere else the tabs as always. By the width
+     * alone — the height is the map's fitting's, and following it the picker would come and go.
+     */
+    void updatePicker() {
+        boolean pick = !ibot && mapOnly() && tabs.getSelectedComponent() instanceof AccountTab
+                && root.getWidth() > 0 && root.getWidth() < SMALL_WIDTH;
+        if (pick != picker.isVisible() || pick != Boolean.TRUE.equals(tabs.getClientProperty("deck.noTabArea"))) {
+            tabs.putClientProperty("deck.noTabArea", pick);
+            picker.setVisible(pick);
+            tabs.revalidate();
+            root.revalidate();
+            root.repaint();
+        }
+    }
+
+    /** The picker shown now (tests). */
+    boolean pickerShown() {
+        return picker.isVisible();
     }
 
     /** The look's tabs. */
