@@ -83,7 +83,9 @@ final class TilesPage {
         this.group = group;
         root.setBackground(Theme.BACKGROUND);
         root.add(bar(), BorderLayout.NORTH);
-        JPanel body = new JPanel(new BorderLayout(0, 10));
+        // the scrolled page takes the window's width (only the height scrolls): a narrower window gives fewer columns
+        // instead of tiles cut off at the right edge (seen live 2026-12-05 shrinking the window)
+        JPanel body = new WidthTracking(new BorderLayout(0, 10));
         body.setBackground(Theme.BACKGROUND);
         body.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         summary.setBackground(CARD);
@@ -456,6 +458,38 @@ final class TilesPage {
         }
     }
 
+    /** A panel that, scrolled, always has the viewport's width; only its height scrolls. */
+    static final class WidthTracking extends JPanel implements Scrollable {
+        WidthTracking(LayoutManager layout) {
+            super(layout);
+        }
+
+        @Override
+        public Dimension getPreferredScrollableViewportSize() {
+            return getPreferredSize();
+        }
+
+        @Override
+        public int getScrollableUnitIncrement(java.awt.Rectangle r, int o, int d) {
+            return 24;
+        }
+
+        @Override
+        public int getScrollableBlockIncrement(java.awt.Rectangle r, int o, int d) {
+            return Math.max(24, r.height - 24);
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            return true;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportHeight() {
+            return false;
+        }
+    }
+
     /** Shown, and its window not minimized (Radar's overview's rule: no drawing for a minimized window). */
     static boolean onScreen(Component c) {
         if (!c.isShowing()) {
@@ -515,6 +549,10 @@ final class TilesPage {
     boolean shipCardShown(String name) {
         Tile t = tiles.get(name);
         return t != null && t.ship.isVisible();
+    }
+
+    java.awt.Component[] tilesForTest() {
+        return grid.getComponents();
     }
 
     boolean redrawing() {

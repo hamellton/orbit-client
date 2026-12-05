@@ -225,6 +225,35 @@ class DeckViewTest {
     }
 
     @Test
+    void aNarrowerWindowGivesFewerColumnsNotTilesCutOff() {
+        DeckView v = new DeckView(host());
+        try {
+            JComponent page = v.tiles().component();
+            for (int width : new int[] {1500, 700}) {
+                page.setSize(width, 900);
+                for (int pass = 0; pass < 3; pass++) {
+                    lay(page);
+                }
+                for (java.awt.Component tile : v.tiles().tilesForTest()) {
+                    java.awt.Point at = javax.swing.SwingUtilities.convertPoint(tile.getParent(), tile.getLocation(), page);
+                    assertTrue(at.x + tile.getWidth() <= width, "width " + width + ": a tile ends at " + (at.x + tile.getWidth()));
+                }
+            }
+        } finally {
+            v.dispose();
+        }
+    }
+
+    private static void lay(java.awt.Component c) {
+        c.doLayout();
+        if (c instanceof java.awt.Container k) {
+            for (java.awt.Component x : k.getComponents()) {
+                lay(x);
+            }
+        }
+    }
+
+    @Test
     void eachGroupHasItsTabAndAnAccountOpensInDeckItself() {
         FakeHost h = host();
         DeckView v = new DeckView(h);
