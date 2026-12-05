@@ -63,6 +63,8 @@ public final class ManagerWindow {
     private Runnable onClosed = () -> { };
     private java.awt.event.WindowListener closer;
     private Runnable viewUnlisten = () -> { };
+    /** The new look over this manager while it is chosen (docs/UI-V2.md); {@code null} under the classic one. */
+    private orbit.app.gui.v2.NewView newView;
     /** Made in {@link #show}: none in tests and snapshots (no screen there). */
     private JFrame frame;
     final JTabbedPane pane = new JTabbedPane();
@@ -207,7 +209,7 @@ public final class ManagerWindow {
     private void show(Runnable onClosed) {
         this.onClosed = onClosed;
         frame = new JFrame(AppIcon.NAME);
-        frame.setContentPane(pane);
+        showView();
         frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         attach();
         JFrame f = frame;
@@ -222,6 +224,52 @@ public final class ManagerWindow {
         if (model.names.isEmpty()) {
             SwingUtilities.invokeLater(this::add);
         }
+    }
+
+    /**
+     * The chosen look in the frame (user's choice 2026-12-05, docs/UI-V2.md): the classic tabs as they always were, or
+     * the new look. Only what the frame shows changes: this manager — its refreshes, alerts, tabs and the accounts'
+     * runners — goes on under both, so a switch stops nothing.
+     */
+    private void showView() {
+        if (frame == null) {
+            return;
+        }
+        if (orbit.app.gui.v2.ViewMode.current() == orbit.app.gui.v2.ViewMode.NEW) {
+            if (newView == null) {
+                newView = new orbit.app.gui.v2.NewView(newViewHost());
+            }
+            frame.setContentPane(newView.component());
+        } else {
+            if (newView != null) {
+                newView.dispose();
+                newView = null;
+            }
+            frame.setContentPane(pane);
+        }
+        frame.revalidate();
+        frame.repaint();
+    }
+
+    /** What the new look reads from this manager and asks of it. */
+    private orbit.app.gui.v2.NewView.Host newViewHost() {
+        return new orbit.app.gui.v2.NewView.Host() {
+            @Override
+            public List<String> accounts() {
+                return new ArrayList<>(model.names);
+            }
+
+            @Override
+            public boolean running(String account) {
+                ManagedAccount a = managed.get(account);
+                return a != null && a.phase() != ManagedAccount.Phase.STOPPED;
+            }
+
+            @Override
+            public void show(orbit.app.gui.v2.ViewMode mode) {
+                showView();
+            }
+        };
     }
 
     /** This instance takes the frame: its close button and its one-second refreshes. */
@@ -268,6 +316,10 @@ public final class ManagerWindow {
     private void takeOver(ManagerWindow old) {
         old.retired = true;
         old.viewUnlisten.run();
+        if (old.newView != null) {
+            old.newView.dispose(); // the new look is built again over this manager (showView below)
+            old.newView = null;
+        }
         if (old.frame != null) {
             old.refreshTimer.stop();
             old.titleTimer.stop();
@@ -291,7 +343,7 @@ public final class ManagerWindow {
         frame = old.frame;
         onClosed = old.onClosed;
         if (frame != null) {
-            frame.setContentPane(pane);
+            showView();
             attach();
         }
         refresh();
@@ -382,6 +434,7 @@ public final class ManagerWindow {
             }
         });
         bar.add(lang);
+        bar.add(orbit.app.gui.v2.NewView.switcher(orbit.app.gui.v2.ViewMode.CLASSIC, m -> showView()));
         bar.add(gap());
         bar.add(button(orbit.app.I18n.t("Add…"), this::add, orbit.app.I18n.t("New account")));
         bar.add(button(orbit.app.I18n.t("Edit…"), this::edit, orbit.app.I18n.t("The selected account's settings")));
