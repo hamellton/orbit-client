@@ -2798,7 +2798,11 @@
     "rocket": "ammunition_rocket_plt-2026",
     "fireRockets": false,
     "circle": false,
-    "fallback": [],
+    "fallback": [
+      "ammunition_laser_ucb-100",
+      "ammunition_laser_mcb-25",
+      "ammunition_laser_lcb-10"
+    ],
     "launcher": "ammunition_rocketlauncher_eco-10",
     "fireLauncher": false,
     "move": "AUTO",
@@ -4477,10 +4481,6 @@
       "trinitySkip": true,
       "trinityHardLaser": "ammunition_laser_mcb-50",
       "trinityHardFrom": 2,
-      "trinityEasyUntil": {
-        "prometheus": 20,
-        "laser": "ammunition_laser_lcb-10"
-      },
       "npcAmmo": {},
       "hpLinkBelow": 0,
       "kamikaze": {
