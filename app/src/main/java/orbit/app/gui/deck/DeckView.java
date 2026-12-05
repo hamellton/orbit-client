@@ -9,7 +9,7 @@ import javax.swing.Timer;
 /**
  * The account manager's Deck look (docs/DECK.md): built beside Radar, never instead of it. It only reads
  * what the manager already knows and asks the manager to act; the manager itself (its timers, alerts, the accounts'
- * runners) keeps working under both looks. Its tabs: «Accounts» ({@link AccountsPage}), «All» ({@link TilesPage}).
+ * runners) keeps working under both looks. Its tabs: «Accounts» ({@link AccountsPage}), «All» and a tab per group ({@link TilesPage}), the accounts' own.
  */
 public final class DeckView {
 
@@ -44,7 +44,7 @@ public final class DeckView {
 
         void assignGroup(String account);
 
-        /** The account's own tab (for now in Radar). */
+        /** The account's own tab (Deck opens it in its own tab; the manager's answer is Radar's tab). */
         void openAccount(String account);
 
         /** Runs another config from now on and keeps it as the account's config. */
@@ -65,21 +65,49 @@ public final class DeckView {
 
         /** More of the account for the big card (its bars, totals, ammunition, gates); {@code null} none. */
         AccountDetails details(String account);
+
+        /** A new view of the account — the program's own account tab (map, cards, log), the same code as Radar's. */
+        JComponent accountView(String account);
+
+        /** Lets a view from {@link #accountView} go: its timers and log listeners stop. */
+        void dropView(JComponent view);
     }
 
     private final Host host;
+    /** The manager as the pages see it: the same, but an account opens in Deck's own tab. */
+    private final Host local;
     private final javax.swing.JTabbedPane tabs = new javax.swing.JTabbedPane();
     private final AccountsPage accounts;
     private final TilesPage tiles;
+    /** A tab per group (after «All»), its tiles only. */
+    private final java.util.Map<String, TilesPage> groups = new java.util.LinkedHashMap<>();
+    /** The accounts' own tabs, opened by a double click or the menu, closed by their ✕. */
+    private final java.util.Map<String, JComponent> opened = new java.util.LinkedHashMap<>();
     private final Timer timer;
     private boolean disposed;
 
     public DeckView(Host host) {
         this.host = host;
+        this.local = (Host) java.lang.reflect.Proxy.newProxyInstance(Host.class.getClassLoader(), new Class<?>[] {Host.class},
+                (proxy, method, args) -> {
+                    if (method.getName().equals("openAccount")) {
+                        open((String) args[0]);
+                        return null;
+                    }
+                    try {
+                        return method.invoke(host, args);
+                    } catch (java.lang.reflect.InvocationTargetException e) {
+                        throw e.getCause();
+                    }
+                });
         tabs.putClientProperty("JTabbedPane.tabType", "card");
-        accounts = new AccountsPage(host);
+        tabs.putClientProperty("JTabbedPane.scrollButtonsPolicy", "asNeeded");
+        tabs.setTabLayoutPolicy(javax.swing.JTabbedPane.SCROLL_TAB_LAYOUT);
+        tabs.putClientProperty("JTabbedPane.tabCloseCallback",
+                (java.util.function.BiConsumer<javax.swing.JTabbedPane, Integer>) (t, i) -> close(t.getComponentAt(i)));
+        accounts = new AccountsPage(local);
         tabs.addTab(orbit.app.I18n.t("Accounts"), accounts.component());
-        tiles = new TilesPage(host);
+        tiles = new TilesPage(local, null);
         tabs.addTab(orbit.app.I18n.t("All"), tiles.component());
         refresh();
         timer = new Timer(1_000, e -> refresh());
@@ -91,11 +119,15 @@ public final class DeckView {
         return tabs;
     }
 
-    /** Stops its timer: the look is left (another look shown, or the window built again). */
+    /** Stops its timers and lets its views go: the look is left (another look shown, or the window built again). */
     public void dispose() {
         disposed = true;
         timer.stop();
         tiles.dispose();
+        groups.values().forEach(TilesPage::dispose);
+        groups.clear();
+        opened.values().forEach(host::dropView);
+        opened.clear();
     }
 
     boolean disposed() {
@@ -110,10 +142,99 @@ public final class DeckView {
         return tiles;
     }
 
+    java.util.Set<String> groupTabs() {
+        return groups.keySet();
+    }
+
+    java.util.Set<String> accountTabs() {
+        return opened.keySet();
+    }
+
     void refresh() {
-        if (!disposed) {
-            accounts.refresh();
-            tiles.refresh();
+        if (disposed) {
+            return;
+        }
+        List<AccountRow> rows = host.rows();
+        accounts.refresh();
+        tiles.refresh();
+        refreshGroups(rows);
+        groups.values().forEach(TilesPage::refresh);
+        refreshTitles(rows);
+    }
+
+    /** A tab per group in use, after «All», in the groups' order; a group gone loses its tab. */
+    private void refreshGroups(List<AccountRow> rows) {
+        java.util.TreeSet<String> now = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        rows.stream().map(AccountRow::group).filter(g -> !g.isEmpty()).forEach(now::add);
+        for (String g : List.copyOf(groups.keySet())) {
+            if (!now.contains(g)) {
+                TilesPage p = groups.remove(g);
+                tabs.remove(p.component());
+                p.dispose();
+            }
+        }
+        int at = 2;
+        for (String g : now) {
+            TilesPage p = groups.get(g);
+            if (p == null) {
+                p = new TilesPage(local, g);
+                groups.put(g, p);
+                tabs.insertTab(g, null, p.component(), orbit.app.I18n.t("The group's accounts"), at);
+            }
+            at++;
+        }
+    }
+
+    /** The tabs' dots: a group's worst state, an account's own. */
+    private void refreshTitles(List<AccountRow> rows) {
+        for (int i = 0; i < tabs.getTabCount(); i++) {
+            java.awt.Component c = tabs.getComponentAt(i);
+            for (java.util.Map.Entry<String, TilesPage> e : groups.entrySet()) {
+                if (e.getValue().component() == c) {
+                    List<AccountRow> in = rows.stream().filter(r -> r.group().equals(e.getKey())).toList();
+                    tabs.setIconAt(i, new AccountsPage.Dot(groupColor(in)));
+                    tabs.setTitleAt(i, e.getKey() + "  " + in.stream().filter(AccountRow::running).count() + "/" + in.size());
+                }
+            }
+            for (java.util.Map.Entry<String, JComponent> e : opened.entrySet()) {
+                if (e.getValue() == c) {
+                    rows.stream().filter(r -> r.name().equals(e.getKey())).findFirst()
+                            .ifPresent(r -> tabs.setIconAt(tabs.indexOfComponent(c), new AccountsPage.Dot(r.color())));
+                }
+            }
+        }
+    }
+
+    private static java.awt.Color groupColor(List<AccountRow> in) {
+        if (in.stream().anyMatch(r -> r.problem() != null)) {
+            return new java.awt.Color(0xe0605a);
+        }
+        if (in.stream().anyMatch(AccountRow::running)) {
+            return new java.awt.Color(0x34d399);
+        }
+        return new java.awt.Color(0x7c8799);
+    }
+
+    /** The account's own tab in Deck (made once, kept till its ✕), selected. */
+    void open(String account) {
+        JComponent view = opened.get(account);
+        if (view == null) {
+            view = host.accountView(account);
+            view.putClientProperty("JTabbedPane.tabClosable", true);
+            opened.put(account, view);
+            tabs.addTab(account, view);
+            refreshTitles(host.rows());
+        }
+        tabs.setSelectedComponent(view);
+    }
+
+    private void close(java.awt.Component c) {
+        for (java.util.Map.Entry<String, JComponent> e : List.copyOf(opened.entrySet())) {
+            if (e.getValue() == c) {
+                opened.remove(e.getKey());
+                tabs.remove(c);
+                host.dropView(e.getValue());
+            }
         }
     }
 

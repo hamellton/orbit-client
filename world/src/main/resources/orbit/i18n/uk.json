@@ -2901,6 +2901,7 @@
  "The game does not see the new processor — relogging so it rereads the equipment": "Гра не бачить новий процесор — перезаходжу, щоб вона перечитала оснащення",
  "The game does not switch ammo to {} (bot has: {} pcs., selected {} — {} pcs.) — firing them for a minute": "Гра не перемикає набої на {} (у бота: {} шт., вибрано {} — {} шт.) — хвилину стріляю ними",
  "The game reported minus honor for a kill — the bot leaves the game for this many minutes, then": "Гра написала мінус честь за вбивство — бот виходить з гри на стільки хвилин, потім",
+ "The group's accounts": "Акаунти групи",
  "The hold is full and there is nothing to sell": "Трюм повний, а продавати нічого",
  "The in-game «Assembly» window: when «Item» is below «If less than», the bot starts the recipe for «Per run» pieces and": "Вікно «Збирання» в грі: коли «Предмет» менше «Якщо менше», бот запускає рецепт на «За раз» штук і",
  "The language will change after the program restarts.": "Мова зміниться після перезапуску програми.",
