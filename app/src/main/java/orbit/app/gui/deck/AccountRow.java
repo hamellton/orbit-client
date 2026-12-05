@@ -21,8 +21,10 @@ import java.awt.Color;
  * @param color    the state's colour (as the Radar look's)
  * @param running  not stopped (logged in, logging in or out)
  * @param problem  why it needs a look (stopped by itself, an alert), {@code null} nothing wrong
+ * @param paused   the bot waits (the account view's «Pause»: the ship moves only on map clicks)
+ * @param canPause the bot is in game and takes orders (a pause means something)
  */
 public record AccountRow(String name, String server, String group, String config, String doing, String map, double hp,
                          double uridiumPerHour, double creditsPerHour, int deaths, String session, String state, Color color,
-                         boolean running, String problem) {
+                         boolean running, String problem, boolean paused, boolean canPause) {
 }

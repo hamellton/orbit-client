@@ -43,6 +43,11 @@ class DeckViewTest {
         }
 
         @Override
+        public void pause(String account, boolean on) {
+            asked.add((on ? "pause " : "continue ") + account);
+        }
+
+        @Override
         public void startAll() {
             asked.add("startAll");
         }
@@ -128,7 +133,7 @@ class DeckViewTest {
     static AccountRow row(String name, String group, boolean running, String problem) {
         return new AccountRow(name, "ge1", group, "Palladium", running ? "collecting" : "Stopped", running ? "5-3" : "",
                 running ? 0.8 : -1, running ? 1_000 : -1, running ? 5_000_000 : -1, running ? 0 : -1,
-                running ? "01:00:00" : "", running ? "In game" : "Stopped", Color.GREEN, running, problem);
+                running ? "01:00:00" : "", running ? "In game" : "Stopped", Color.GREEN, running, problem, false, running);
     }
 
     static FakeHost host() {

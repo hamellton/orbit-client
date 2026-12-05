@@ -30,6 +30,9 @@ public final class DeckView {
         /** Stops these (asks how, as Radar does). */
         void stop(List<String> accounts);
 
+        /** The bot waits or goes on (the account view's «Pause» / «Continue»); nothing when it is not in game. */
+        void pause(String account, boolean on);
+
         void startAll();
 
         void stopAll();
