@@ -59,8 +59,11 @@ public final class ConfigWindow {
             if (name != null) {
                 return name;
             }
-            return folder.isEmpty() ? orbit.app.I18n.t("No folder") : ConfigStore.isProgramFolder(folder)
-                    ? "🔒 " + orbit.app.gui.ConfigBox.programName(folder) : folder;
+            String category = ConfigStore.categoryOf(folder);
+            if (category != null) {
+                return orbit.app.I18n.t(category); // a sub-folder of «Default»
+            }
+            return folder.isEmpty() ? orbit.app.I18n.t("No folder") : ConfigStore.isProgramFolder(folder) ? "🔒 " + folder : folder;
         }
     }
     private final List<Section> sections = new ArrayList<>();
@@ -494,8 +497,19 @@ public final class ConfigWindow {
         root.removeAllChildren();
         String first = null;
         try {
+            javax.swing.tree.DefaultMutableTreeNode defaults = null;
             for (var e : store.folders().entrySet()) {
                 javax.swing.tree.DefaultMutableTreeNode f = new javax.swing.tree.DefaultMutableTreeNode(new Node(e.getKey(), null));
+                if (ConfigStore.categoryOf(e.getKey()) != null) {
+                    // one «Default» with its categories as sub-folders (user's choice 2026-12-05)
+                    if (defaults == null) {
+                        defaults = new javax.swing.tree.DefaultMutableTreeNode(new Node(ConfigStore.DEFAULT_FOLDER, null));
+                        root.add(defaults);
+                    }
+                    defaults.add(f);
+                } else {
+                    root.add(f);
+                }
                 for (String n : e.getValue()) {
                     f.add(new javax.swing.tree.DefaultMutableTreeNode(new Node(e.getKey(), n)));
                     names.add(n);
@@ -503,7 +517,6 @@ public final class ConfigWindow {
                         first = n;
                     }
                 }
-                root.add(f);
             }
         } catch (IOException ex) {
             JOptionPane.showMessageDialog(frame, orbit.app.I18n.phrase(ex.getMessage()), orbit.app.I18n.t("Configs"), JOptionPane.ERROR_MESSAGE);

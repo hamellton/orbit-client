@@ -34,7 +34,10 @@ public final class ConfigBox extends JComboBox<String> {
                 String v = value == null ? "" : value.toString();
                 boolean head = v.startsWith(HEAD);
                 String text;
-                if (head) {
+                String category = head ? orbit.config.ConfigStore.categoryOf(v.substring(HEAD.length())) : null;
+                if (category != null) {
+                    text = "▸ " + orbit.app.I18n.t(category); // a sub-folder of «Default»
+                } else if (head) {
                     text = folderLabel(v.substring(HEAD.length()));
                 } else if (index < 0) {
                     String f = folderOf.get(v);
@@ -43,31 +46,27 @@ public final class ConfigBox extends JComboBox<String> {
                     text = v;
                 }
                 super.getListCellRendererComponent(list, text, index, sel && !head, focus && !head);
+                boolean sub = category != null
+                        || !head && orbit.config.ConfigStore.categoryOf(folderOf.get(v)) != null;
                 if (head) {
                     setFont(getFont().deriveFont(Font.BOLD));
                     setForeground(Hud.DIM);
-                    setBorder(BorderFactory.createEmptyBorder(6, 4, 2, 4));
+                    setBorder(BorderFactory.createEmptyBorder(category != null ? 3 : 6, sub ? 16 : 4, 2, 4));
                 } else if (index >= 0 && !plain.contains(v)) {
-                    setBorder(BorderFactory.createEmptyBorder(1, 20, 1, 4));
+                    setBorder(BorderFactory.createEmptyBorder(1, sub ? 32 : 20, 1, 4));
                 }
                 return this;
             }
         });
     }
 
-    /** The folder as the config window names it. */
+    /** The folder as the config window names it; a sub-folder of «Default» as «🔒 Default (program)  ›  Category». */
     static String folderLabel(String folder) {
+        String category = orbit.config.ConfigStore.categoryOf(folder);
+        String program = category == null ? folder : orbit.config.ConfigStore.DEFAULT_FOLDER;
         return folder.isEmpty() ? orbit.app.I18n.t("No folder") : orbit.config.ConfigStore.isProgramFolder(folder)
-                ? "🔒 " + programName(folder) + orbit.app.I18n.t(" (program)") : "📁 " + folder;
-    }
-
-    /** A program folder's name in the window's language: «Default · Galaxy Gates» — each part translated. */
-    public static String programName(String folder) {
-        StringBuilder b = new StringBuilder();
-        for (String part : folder.split(java.util.regex.Pattern.quote(orbit.config.ConfigStore.CATEGORY))) {
-            b.append(b.isEmpty() ? "" : orbit.config.ConfigStore.CATEGORY).append(orbit.app.I18n.t(part));
-        }
-        return b.toString();
+                ? "🔒 " + program + orbit.app.I18n.t(" (program)") + (category == null ? "" : "  ›  " + orbit.app.I18n.t(category))
+                : "📁 " + folder;
     }
 
     /**
@@ -82,9 +81,14 @@ public final class ConfigBox extends JComboBox<String> {
             plain.add(f);
             addItem(f);
         }
+        boolean defaultsHead = false;
         for (Map.Entry<String, List<String>> e : folders.entrySet()) {
             if (e.getValue().isEmpty()) {
                 continue;
+            }
+            if (orbit.config.ConfigStore.categoryOf(e.getKey()) != null && !defaultsHead) {
+                defaultsHead = true; // one «Default» heading, its categories under it
+                addItem(HEAD + orbit.config.ConfigStore.DEFAULT_FOLDER);
             }
             addItem(HEAD + e.getKey());
             for (String n : e.getValue()) {
