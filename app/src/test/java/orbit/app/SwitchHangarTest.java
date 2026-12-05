@@ -121,4 +121,36 @@ class SwitchHangarTest {
             server.stop(0);
         }
     }
+
+    @Test
+    void anUndockedShipIsToldAtOnceNotWaitedFor() throws Exception {
+        // live 2026-12-05, st5 and ste2: a logout that hung, the connection closed, the ship left in space — the site
+        // answers «only at a station», and 13 min of waiting changed nothing
+        String refused = "{\"isError\":1,\"error\":{\"message\":\"Переключаться между залами ангара можно только на станции.\"}}";
+        String list = "{\"isError\":0,\"data\":{\"ret\":{\"hangars\":[{\"hangarID\":7,\"hangar_is_active\":false,"
+                + "\"general\":{\"ship\":{\"L\":0}}},{\"hangarID\":8,\"hangar_is_active\":true,\"general\":{\"ship\":{\"L\":0}}}]},"
+                + "\"map\":{\"lootIds\":[\"ship_goliath\"]}}}";
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/flashAPI/inventory.php", ex -> {
+            String form = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            String json = form.contains("activateShip") ? refused : list;
+            byte[] b = Base64.getEncoder().encodeToString(json.getBytes(StandardCharsets.UTF_8)).getBytes(StandardCharsets.UTF_8);
+            ex.sendResponseHeaders(200, b.length);
+            ex.getResponseBody().write(b);
+            ex.close();
+        });
+        server.start();
+        try {
+            AuthClient auth = new AuthClient(new HttpSession("", java.net.Proxy.NO_PROXY), AuthClient.Endpoints.production());
+            String host = "http://127.0.0.1:" + server.getAddress().getPort();
+            long t0 = System.currentTimeMillis();
+            org.junit.jupiter.api.Assertions.assertThrows(OrbitMain.NotDocked.class, () -> OrbitMain.switchHangar(auth, null,
+                    host, 7, BotConfig.empty(), new WorldFeed("test", "t"), () -> false, 10, 10));
+            assertTrue(System.currentTimeMillis() - t0 < 5_000, "told at once");
+            assertTrue(OrbitMain.notDocked("Hangars can only be switched at a station."));
+            assertTrue(!OrbitMain.notDocked("Переключаться между кораблями можно ещё раз через 15 с"));
+        } finally {
+            server.stop(0);
+        }
+    }
 }
