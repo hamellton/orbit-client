@@ -278,6 +278,21 @@ public final class MainWindow {
         if (extra != null) {
             choose.add(extra);
         }
+        // the light mode: no maps drawn here, a word instead (docs/PLAN.md «Нагрузка»)
+        java.awt.CardLayout ways = new java.awt.CardLayout();
+        JPanel mapsOrWord = new JPanel(ways);
+        mapsOrWord.add(grid, "maps");
+        mapsOrWord.add(leanNote(), "lean");
+        boolean[] leanShown = {false};
+        Runnable leanCheck = () -> {
+            boolean on = ViewSettings.shared().lean();
+            if (on != leanShown[0]) {
+                leanShown[0] = on;
+                ways.show(mapsOrWord, on ? "lean" : "maps");
+            }
+        };
+        leanCheck.run();
+        timers.add(new Timer(500, e -> leanCheck.run()));
         Runnable relayout = () -> {
             grid.removeAll();
             for (int i = 0; i < maps.size(); i++) {
@@ -290,8 +305,10 @@ public final class MainWindow {
         };
         boxes.forEach(b -> b.addActionListener(e -> relayout.run()));
         relayout.run();
-        timers.add(new Timer(100, e -> {
-            if (onScreen(grid)) {
+        // the small maps 4 times a second (an account's own map 10): the overview drew every map 10 times a second, most
+        // of the window's load (user's choice 2026-12-05, docs/PLAN.md «Нагрузка»); none in the light mode
+        timers.add(new Timer(ViewSettings.OVERVIEW_MS, e -> {
+            if (!leanShown[0] && onScreen(grid)) {
                 grid.repaint();
             }
         }));
@@ -302,13 +319,36 @@ public final class MainWindow {
         // every account's log under the maps, with a choice of account
         LogPanel log = new LogPanel(orbit.app.log.LogStore.shared(), null, false);
         page.putClientProperty(OVERVIEW_LOG, log);
-        javax.swing.JSplitPane split = new javax.swing.JSplitPane(javax.swing.JSplitPane.VERTICAL_SPLIT, grid, log);
+        javax.swing.JSplitPane split = new javax.swing.JSplitPane(javax.swing.JSplitPane.VERTICAL_SPLIT, mapsOrWord, log);
         split.setResizeWeight(0.62);
         Splits.setup(split, "overview-log", orbit.app.I18n.t("log"), true);
         split.setBorder(BorderFactory.createEmptyBorder());
         split.setContinuousLayout(true);
         page.add(split, BorderLayout.CENTER);
         return page;
+    }
+
+    /** In place of the overview's maps in the light mode: what it is and a button to show the maps again. */
+    static JComponent leanNote() {
+        JPanel p = new JPanel(new java.awt.GridBagLayout());
+        p.setBackground(Theme.SURFACE);
+        JPanel inner = new JPanel();
+        inner.setOpaque(false);
+        inner.setLayout(new javax.swing.BoxLayout(inner, javax.swing.BoxLayout.Y_AXIS));
+        JLabel title = new JLabel(orbit.app.I18n.t("Light mode: the maps are not drawn here"));
+        title.setFont(title.getFont().deriveFont(java.awt.Font.BOLD, 14f));
+        title.setForeground(Theme.TEXT);
+        JLabel hint = new JLabel(orbit.app.I18n.t("For many accounts: the window hardly loads the computer. An account's map is on its own tab."));
+        hint.setForeground(Theme.DIM);
+        javax.swing.JButton off = new javax.swing.JButton(orbit.app.I18n.t("Show the maps"));
+        off.addActionListener(e -> ViewSettings.shared().setLean(false));
+        for (JComponent c : new JComponent[] {title, hint, off}) {
+            c.setAlignmentX(0.5f);
+            inner.add(c);
+            inner.add(javax.swing.Box.createVerticalStrut(8));
+        }
+        p.add(inner);
+        return p;
     }
 
     /** Cells of the map's shape (21:13), as many columns as give the biggest cells, centred. */

@@ -137,10 +137,11 @@ final class TilesPage {
             scroll.addMouseWheelListener(e -> ShipCard.pageWheeled()); // a page scroll keeps going over the tiles' parts
             root.add(scroll, BorderLayout.CENTER);
         }
-        // the maps redrawn ten times a second while the page is on screen, as Radar's overview does
+        // the account's own map ten times a second; the tiles' small maps four (none in the light mode) — docs/PLAN.md
+        // «Нагрузка», user's choice 2026-12-05
         JComponent drawn = only != null ? single : grid;
-        repaint = new Timer(100, e -> {
-            if (onScreen(drawn)) {
+        repaint = new Timer(only != null ? 100 : orbit.app.gui.ViewSettings.OVERVIEW_MS, e -> {
+            if (onScreen(drawn) && (only != null || !orbit.app.gui.ViewSettings.shared().lean())) {
                 drawn.repaint();
             }
         });
@@ -163,8 +164,16 @@ final class TilesPage {
     /** The bar's parts for the tiles only (size, order, problems only): hidden in the Radar way. */
     private final List<Component> tilesOnly = new ArrayList<>();
 
+    /** The bar's light mode switch, kept in step with the setting changed elsewhere. */
+    private JToggleButton leanButton;
+
     private String radarKey() {
         return "deckWay." + (group == null ? "*" : group);
+    }
+
+    /** Every tile made (tests; the account's own page has its one tile outside the grid). */
+    List<Component> madeForTest() {
+        return new ArrayList<>(tiles.values());
     }
 
     boolean radarShown() {
@@ -259,6 +268,14 @@ final class TilesPage {
         bar.add(tilesWay);
         bar.add(radarWay);
         bar.add(gap());
+        // the light mode (docs/PLAN.md «Нагрузка»): no maps on the tiles nor on Radar's page, for many accounts
+        JToggleButton lean = DeckStyle.toggle(orbit.app.I18n.t("Light mode"));
+        lean.setToolTipText(orbit.app.I18n.t("For many accounts: «All» and the groups draw no maps (the window hardly loads the computer); an account's map is on its own tab"));
+        lean.setSelected(orbit.app.gui.ViewSettings.shared().lean());
+        lean.addActionListener(e -> orbit.app.gui.ViewSettings.shared().setLean(lean.isSelected()));
+        leanButton = lean;
+        bar.add(lean);
+        bar.add(gap());
         int from = bar.getComponentCount();
         bar.add(dim(orbit.app.I18n.t("Size")));
         ButtonGroup sizes = new ButtonGroup();
@@ -321,6 +338,9 @@ final class TilesPage {
 
     /** The manager's accounts read again: numbers in the tiles, the tiles' order and the totals. */
     void refresh() {
+        if (leanButton != null && leanButton.isSelected() != orbit.app.gui.ViewSettings.shared().lean()) {
+            leanButton.setSelected(orbit.app.gui.ViewSettings.shared().lean()); // changed on another page or in Radar
+        }
         rows = only != null ? host.rows().stream().filter(r -> r.name().equals(only)).toList()
                 : group == null ? host.rows() : host.rows().stream().filter(r -> r.group().equals(group)).toList();
         rebuild();
@@ -399,6 +419,7 @@ final class TilesPage {
         private JComponent numbersRow;
         private AccountRow row;
         private Size shownAt;
+        private boolean shownLean;
 
         Tile(String name) {
             super(new BorderLayout());
@@ -581,9 +602,11 @@ final class TilesPage {
             play.setEnabled(!r.running() || r.paused());
             hold.setEnabled(r.canPause() && !r.paused());
             halt.setEnabled(r.running());
-            if (s != shownAt) {
+            boolean lean = only == null && orbit.app.gui.ViewSettings.shared().lean(); // the light mode: the tiles without maps
+            if (s != shownAt || lean != shownLean) {
                 shownAt = s;
-                mapArea.setVisible(s != Size.S); // S: the card alone, for many accounts
+                shownLean = lean;
+                mapArea.setVisible(s != Size.S && !lean); // S: the card alone, for many accounts
                 numbersRow.getParent().setVisible(s == Size.M); // L: the numbers are in the card's tabs
                 ship.setVisible(s == Size.L);
             }
@@ -616,6 +639,11 @@ final class TilesPage {
         }
 
         /** The map's height for this width (the game's minimap pictures are 700×436), plus the card. */
+        /** The map's place is shown (tests). */
+        boolean mapShownForTest() {
+            return mapArea.isVisible();
+        }
+
         int heightFor(int width) {
             int card = getComponent(1).getPreferredSize().height;
             return (mapArea.isVisible() ? (int) Math.round(width * 436 / 700.0) : 0) + card + 4;
