@@ -83,7 +83,14 @@ final class ShipCard extends JPanel {
         tabs.putClientProperty("JTabbedPane.tabHeight", 24);
         tabs.setTabLayoutPolicy(JTabbedPane.WRAP_TAB_LAYOUT); // many tabs: rows, as the old iBot
         tabs.setFont(tabs.getFont().deriveFont(12f));
-        tabs.addTab(orbit.app.I18n.t("Totals"), scrolled(totals));
+        // the totals as the «Totals» window has them (income, picked up, loot, usage, NPC, gates — session, per hour,
+        // today), made by the same code (user's wish 2026-12-05); without the program's host the short table
+        if (host != null) {
+            lazy.put(tabs.getTabCount(), "TOTALS");
+            tabs.addTab(orbit.app.I18n.t("Totals"), new JPanel());
+        } else {
+            tabs.addTab(orbit.app.I18n.t("Totals"), scrolled(totals));
+        }
         tabs.addTab(orbit.app.I18n.t("Ammo"), scrolled(ammo));
         // every card of the account view's side panel as a tab (as the old iBot's many tabs), then the log; each made
         // when first opened, by the program's own code
@@ -95,6 +102,7 @@ final class ShipCard extends JPanel {
             lazy.put(tabs.getTabCount(), "LOG");
             tabs.addTab(orbit.app.I18n.t("Log"), new JPanel());
             tabs.addChangeListener(e -> make(tabs.getSelectedIndex()));
+            make(0); // the totals: open from the start
         }
         // compact: the tabs as high as a few rows, a longer list scrolls (no empty band under a short one)
         tabs.setPreferredSize(new Dimension(200, TABS_HEIGHT));
@@ -108,14 +116,14 @@ final class ShipCard extends JPanel {
             return;
         }
         JComponent view = host.card(account, kind);
-        if (kind.equals("LOG")) {
-            DeckStyle.apply(view); // the log's table and fields in the theme
+        if (kind.equals("LOG") || kind.equals("TOTALS")) {
+            DeckStyle.apply(view); // the log's or the totals' tables and fields in the theme
         } else {
             DeckStyle.keep(view); // the side panel's own card: drawn by its code, turned light in the light theme
             view.putClientProperty("deck.light", DeckPalette.p().light());
         }
         made.put(i, view);
-        tabs.setComponentAt(i, kind.equals("LOG") ? view : scrolled(view));
+        tabs.setComponentAt(i, kind.equals("LOG") || kind.equals("TOTALS") ? view : scrolled(view));
     }
 
     /** Lets go of the views made for the tabs (their timers and log listeners). */

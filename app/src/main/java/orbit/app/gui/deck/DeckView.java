@@ -84,7 +84,10 @@ public final class DeckView {
         /** The account view's side panel cards a big card can show as tabs: block name → its name on screen. */
         java.util.Map<String, String> cardKinds();
 
-        /** One side panel card of the account ({@code kind} from {@link #cardKinds}), or its log for {@code LOG}. */
+        /**
+         * One side panel card of the account ({@code kind} from {@link #cardKinds}), its log for {@code LOG}, or the
+         * «Totals» window's tables for {@code TOTALS}.
+         */
         JComponent card(String account, String kind);
 
         /** Deck built anew (its theme changed). */

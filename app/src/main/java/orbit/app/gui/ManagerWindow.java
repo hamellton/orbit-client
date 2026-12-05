@@ -417,6 +417,8 @@ public final class ManagerWindow {
                     v.dispose();
                 } else if (view instanceof LogPanel p) {
                     p.dispose();
+                } else if (view instanceof TotalsView t) {
+                    t.dispose();
                 }
             }
 
@@ -440,6 +442,9 @@ public final class ManagerWindow {
                 ManagedAccount a = account(account);
                 if (kind.equals("LOG")) {
                     return new LogPanel(orbit.app.log.LogStore.shared(), a.feed().account(), true);
+                }
+                if (kind.equals("TOTALS")) {
+                    return new TotalsView(a.feed()); // the «Totals» window's tables
                 }
                 return new HudCardView(a.feed(), a::config, ViewSettings.Block.valueOf(kind));
             }
