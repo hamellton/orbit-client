@@ -369,7 +369,7 @@ class GateModuleTest {
         // user's choice 2026-12-05: in α (placed, run now) the builder spins for β, as AstraBot and GGSpinner do
         String on = "{\"gates\":[\"alpha\",\"beta\"],\"build\":true,\"buildInGate\":true}";
         Sim sim = new Sim(config(on), 51, 10_000, 6_500);
-        info(sim, 50, new int[] {1, 34, 3}, new int[] {2, 20, -1});
+        info(sim, 50, new int[] {1, 0, 3}, new int[] {2, 20, -1});
         GateModule m = new GateModule(sim.ctx);
         run(sim, m, 3_000);
         var spins = sim.sent.stream().filter(p -> p instanceof orbit.protocol.gen.GalaxyGateBuilderMultiEnergyRequest)
@@ -388,6 +388,14 @@ class GateModuleTest {
         run(ready, new GateModule(ready.ctx), 3_000);
         assertFalse(ready.sent.stream().anyMatch(p -> p instanceof orbit.protocol.gen.GalaxyGateBuilderMultiEnergyRequest),
                 "β has all its parts: the next run is ready, no spins (as at the base)");
+
+        // live 2026-12-05 on gb2: in α (placed, run now) a second α was built and the spins went on — with one builder
+        // for the three, the parts that fell to the full α were lost
+        Sim again = new Sim(config(on), 51, 10_000, 6_500);
+        info(again, 50, new int[] {1, 34, 3}, new int[] {2, 20, -1});
+        run(again, new GateModule(again.ctx), 3_000);
+        assertFalse(again.sent.stream().anyMatch(p -> p instanceof orbit.protocol.gen.GalaxyGateBuilderMultiEnergyRequest),
+                "the gate the ship is in has a full set again: the next run is ready, no spins");
     }
 
     static void kristallins(Sim sim, int cx, int cy, int spread) {
