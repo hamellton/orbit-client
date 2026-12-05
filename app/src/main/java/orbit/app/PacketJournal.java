@@ -139,6 +139,74 @@ public final class PacketJournal {
         Entry e = new Entry(++seq, System.currentTimeMillis(), out, p);
         ring.addLast(e);
         record(e);
+        rewardTrace(e);
+    }
+
+    // ---- the reward record (docs/GALAXY-GATES.md «Как приходит награда», 2026-12-06) ----
+
+    /** Before a reward-like packet, this much of the journal is written too; after it, this much more. */
+    static final long TRACE_BEFORE_MS = 5_000;
+    static final long TRACE_AFTER_MS = 20_000;
+    /** A packet type that may carry or announce a reward or a gate's end (by its name). */
+    static final Pattern REWARDISH = Pattern.compile("(?i)GateComplete|Reward|Trinity|Prize|Completed");
+    private static final java.util.Map<Class<?>, Boolean> REWARDISH_TYPES = new java.util.concurrent.ConcurrentHashMap<>();
+    private java.io.Writer traceFile;
+    private long traceUntil;
+
+    /** The packet starts or prolongs a reward record: a reward-like type, or the game's text of a gate done. */
+    static boolean rewardish(Packet p) {
+        if (p instanceof orbit.protocol.gen.LegacyModule m) {
+            String t = String.valueOf(m.message);
+            return t.contains("omplete") || t.contains("|GG|") || t.contains("|TT|");
+        }
+        return REWARDISH_TYPES.computeIfAbsent(p.getClass(), c -> REWARDISH.matcher(c.getSimpleName()).find());
+    }
+
+    /**
+     * What the server sends round a gate's end, to learn how its reward comes (it was never recorded): on a reward-like
+     * packet the last {@link #TRACE_BEFORE_MS} of the journal and every packet for {@link #TRACE_AFTER_MS} after it go to
+     * {@code logs/gate-rewards-<account>.log}, decoded, secrets hidden as in the window. Nothing else is written, so it
+     * costs nothing between gates.
+     */
+    private void rewardTrace(Entry e) {
+        String a = account;
+        if (a == null) {
+            return;
+        }
+        long now = e.millis();
+        boolean trigger = rewardish(e.packet());
+        if (!trigger && now > traceUntil) {
+            return;
+        }
+        try {
+            if (traceFile == null) {
+                java.nio.file.Path f = java.nio.file.Path.of("logs", "gate-rewards-" + a + ".log");
+                java.nio.file.Files.createDirectories(f.getParent());
+                traceFile = java.nio.file.Files.newBufferedWriter(f, java.nio.charset.StandardCharsets.UTF_8,
+                        java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+            }
+            if (trigger && now > traceUntil) {
+                // a new record: its head line and the journal's last seconds before it
+                traceFile.write("\n== " + java.time.LocalDateTime.now().withNano(0) + " " + e.name() + " ==\n");
+                for (Entry b : ring) {
+                    if (b != e && b.millis() >= now - TRACE_BEFORE_MS) {
+                        traceFile.write(line(b));
+                    }
+                }
+            }
+            traceFile.write(line(e));
+            if (trigger) {
+                traceUntil = now + TRACE_AFTER_MS;
+            }
+            traceFile.flush();
+        } catch (java.io.IOException ex) {
+            traceFile = null; // the disk refused: tried again with the next reward
+        }
+    }
+
+    private static String line(Entry e) {
+        return java.time.Instant.ofEpochMilli(e.millis()).atZone(java.time.ZoneId.systemDefault()).toLocalTime()
+                + (e.out() ? " > " : " < ") + e.text() + "\n";
     }
 
     /** The entries after number {@code after}, oldest first. */
