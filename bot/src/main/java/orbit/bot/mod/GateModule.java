@@ -890,9 +890,9 @@ public final class GateModule implements BotModule {
     /**
      * {@code buildInGate} (user's choice 2026-12-05, docs/GALAXY-GATES.md §19; off by default): in a gate the builder spins
      * for the next one as the reference bot and the reference bot's the reference plugin do, so that on the way out it is only placed — not spun for at
-     * the base. Only what {@link #outside} would spin for there: nothing of the list but the gate the ship is in is placed
-     * or has all its parts (then the next run is ready, as outside no spins either). {@code true} — building now: the
-     * build window closes only after a while without spins.
+     * the base. Only what {@link #outside} would spin for there: no other gate of the list is placed and no gate of it —
+     * the one the ship is in too — has all its parts (then the next run is ready, as outside no spins either).
+     * {@code true} — building now: the build window closes only after a while without spins.
      */
     private boolean buildInGate(JsonNode s, GateCatalog.Gate here, WorldSnapshot w) {
         if (!on(s, "buildInGate", false) || !on(s, "build", false) || eternalMode() || trinityOnly(s)) {
@@ -902,8 +902,15 @@ public final class GateModule implements BotModule {
         WorldSnapshot.Gates gates = w.gates();
         for (Entry e : entries(s)) {
             GateCatalog.Gate g = e.gate();
-            WorldSnapshot.Gate st = g.builderId() == 0 || g.key().equals(here.key()) ? null : gates.gate(g.builderId());
-            if (st != null && !skipped(g, now) && (st.lives() > 0 || g.parts() > 0 && st.parts() >= g.parts())) {
+            WorldSnapshot.Gate st = g.builderId() == 0 ? null : gates.gate(g.builderId());
+            if (st == null || skipped(g, now)) {
+                continue;
+            }
+            // the gate the ship is in is placed (its lives are this run), but its parts count: once placed they start
+            // from naught, and a full set is the next run of it (live 2026-12-05 on gb2: in α with a second α built,
+            // the spins went on, and with ABG's one builder the parts that fell to the full α were lost)
+            boolean placed = st.lives() > 0 && !g.key().equals(here.key());
+            if (placed || g.parts() > 0 && st.parts() >= g.parts()) {
                 return false; // the next run is ready already
             }
         }
