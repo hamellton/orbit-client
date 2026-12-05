@@ -447,6 +447,11 @@ final class AccountsPage {
     // ---- menus ----
 
     private JPopupMenu rowMenu(AccountRow r) {
+        return rowMenu(host, r);
+    }
+
+    /** The account's menu (the row's right button, ⋯ in the row or on a tile). */
+    static JPopupMenu rowMenu(NewView.Host host, AccountRow r) {
         JPopupMenu m = new JPopupMenu();
         m.add(item(orbit.app.I18n.t("Open the account's tab"), () -> host.openAccount(r.name())));
         m.add(item(r.running() ? orbit.app.I18n.t("Stop") : orbit.app.I18n.t("Start"),
@@ -459,7 +464,7 @@ final class AccountsPage {
                 }));
         m.addSeparator();
         JMenu config = new JMenu(orbit.app.I18n.t("Config"));
-        fillConfigs(config, r);
+        fillConfigs(host, config, r);
         m.add(config);
         m.add(item(orbit.app.I18n.t("Check proxy"), () -> host.checkProxy(r.name())));
         m.add(item(orbit.app.I18n.t("Group…"), () -> host.assignGroup(r.name())));
@@ -473,9 +478,14 @@ final class AccountsPage {
     }
 
     private JPopupMenu configMenu(AccountRow r) {
+        return configMenu(host, r);
+    }
+
+    /** The configs to switch the account to (a click on its config). */
+    static JPopupMenu configMenu(NewView.Host host, AccountRow r) {
         JPopupMenu m = new JPopupMenu();
         JMenu holder = new JMenu();
-        fillConfigs(holder, r);
+        fillConfigs(host, holder, r);
         for (Component c : holder.getMenuComponents()) {
             m.add(c);
         }
@@ -483,7 +493,7 @@ final class AccountsPage {
     }
 
     /** The configs by folders (Default with its sub-folders), the account's own ticked. */
-    private void fillConfigs(JMenu into, AccountRow r) {
+    private static void fillConfigs(NewView.Host host, JMenu into, AccountRow r) {
         JMenu defaults = null;
         for (Map.Entry<String, List<String>> e : orbit.app.gui.ConfigBox.folders().entrySet()) {
             String category = orbit.config.ConfigStore.categoryOf(e.getKey());

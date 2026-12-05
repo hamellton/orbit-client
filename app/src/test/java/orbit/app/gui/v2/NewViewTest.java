@@ -99,6 +99,11 @@ class NewViewTest {
         public JComponent languagePicker() {
             return new javax.swing.JLabel("EN");
         }
+
+        @Override
+        public JComponent minimap(String account) {
+            return new javax.swing.JPanel();
+        }
     }
 
     static AccountRow row(String name, String group, boolean running, String problem) {
@@ -172,6 +177,25 @@ class NewViewTest {
         } finally {
             v.dispose();
         }
+    }
+
+    @Test
+    void theTilesShowProblemsFirstAndStopRedrawingWhenLeft() {
+        NewView v = new NewView(host());
+        try {
+            TilesPage t = v.tiles();
+            assertEquals("pal-b", t.shownNames().getFirst(), "the account with a problem first");
+            assertEquals(4, t.shownNames().size());
+            t.problemsOnly(true);
+            assertEquals(List.of("pal-b"), t.shownNames());
+            t.problemsOnly(false);
+            t.order(TilesPage.Order.NAME);
+            assertEquals(List.of("gate-a", "loose", "pal-a", "pal-b"), t.shownNames());
+            assertTrue(t.redrawing());
+        } finally {
+            v.dispose();
+        }
+        assertFalse(v.tiles().redrawing(), "left: the maps are not redrawn any more");
     }
 
     @Test
