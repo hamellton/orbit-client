@@ -20,7 +20,7 @@ final class DeckIcons {
     }
 
     enum Kind {
-        PLAY, PAUSE, STOP, PLAY_ALL, STOP_ALL, ADD, WARN, MORE, MENU, GROUPS, AZ, FILTER
+        PLAY, PAUSE, STOP, PLAY_ALL, STOP_ALL, ADD, WARN, MORE, MENU, GROUPS, AZ, FILTER, LIST
     }
 
     /** A picture of {@code kind}, {@code size} px, in the button's text colour (greyed when the button is off). */
@@ -97,6 +97,16 @@ final class DeckIcons {
                     p.lineTo(s * 0.42, s * 0.52);
                     p.closePath();
                     g.fill(p);
+                }
+                case LIST -> {
+                    // a list in its own order: a dot and a line, three times
+                    int h = Math.max(2, s / 8);
+                    int d = Math.max(3, s / 5);
+                    for (int i = 0; i < 3; i++) {
+                        int ly = (int) (s * 0.18 + i * s * 0.3);
+                        g.fillOval((int) (s * 0.06), ly - d / 2 + h / 2, d, d);
+                        g.fillRoundRect((int) (s * 0.34), ly, (int) (s * 0.6), h, 2, 2);
+                    }
                 }
                 case MENU -> {
                     int h = Math.max(2, s / 8);
