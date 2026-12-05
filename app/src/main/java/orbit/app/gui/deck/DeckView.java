@@ -97,7 +97,41 @@ public final class DeckView {
     private final Host host;
     /** The manager as the pages see it: the same, but an account opens in Deck's own tab. */
     private final Host local;
-    private final javax.swing.JTabbedPane tabs = new javax.swing.JTabbedPane();
+    private final javax.swing.JTabbedPane tabs = new javax.swing.JTabbedPane() {
+        @Override
+        public void updateUI() {
+            setUI(new DeckTabsUI()); // also after a new look and feel (the theme switched)
+        }
+    };
+
+    /** Width of every tab when they are of one width (the iBot window, map only). */
+    static final int EVEN_TAB = 140;
+
+    /**
+     * Deck's tabs: rows that never trade places (the chosen tab's row was moved next to the content, the order jumbled)
+     * and, when asked ({@code deck.evenTabs}), every tab of one width with the rows not stretched to the edge (a lone
+     * tab filled a whole row) — user's wish 2026-12-05.
+     */
+    static final class DeckTabsUI extends com.formdev.flatlaf.ui.FlatTabbedPaneUI {
+        private boolean even() {
+            return Boolean.TRUE.equals(tabPane.getClientProperty("deck.evenTabs"));
+        }
+
+        @Override
+        protected boolean shouldRotateTabRuns(int placement) {
+            return false;
+        }
+
+        @Override
+        protected boolean shouldPadTabRun(int placement, int run) {
+            return !even() && super.shouldPadTabRun(placement, run);
+        }
+
+        @Override
+        protected int calculateTabWidth(int placement, int index, java.awt.FontMetrics metrics) {
+            return even() ? EVEN_TAB : super.calculateTabWidth(placement, index, metrics);
+        }
+    }
     private final AccountsPage accounts;
     private final TilesPage tiles;
     /** A tab per group (after «All»), its tiles only. */
@@ -183,9 +217,7 @@ public final class DeckView {
         }
         boolean ibot = DeckWindow.ibot();
         boolean even = ibot || mapOnly();
-        tabs.putClientProperty("JTabbedPane.tabWidthMode", even ? "equal" : null);
-        tabs.putClientProperty("JTabbedPane.minimumTabWidth", even ? 110 : null);
-        tabs.putClientProperty("JTabbedPane.maximumTabWidth", even ? 150 : null);
+        tabs.putClientProperty("deck.evenTabs", even);
         accounts.compact(ibot);
         tiles.compact(ibot);
         groups.values().forEach(g -> g.compact(ibot));

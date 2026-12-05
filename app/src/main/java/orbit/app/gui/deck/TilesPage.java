@@ -122,7 +122,7 @@ final class TilesPage {
     }
 
     /** Stops its redrawing: the look is left. */
-    /** The narrow iBot window: size S in one column; off — as chosen. */
+    /** The narrow iBot window: one column, in the size chosen; off — as many columns as fit. */
     void compact(boolean on) {
         if (on != compact) {
             compact = on;
@@ -226,7 +226,7 @@ final class TilesPage {
                 DeckStyle.apply(made);
                 return made;
             });
-            t.show(r, compact && only == null ? Size.S : size);
+            t.show(r, size); // the size chosen, in the iBot window too (user's wish 2026-12-05)
             want.add(t);
         }
         boolean same = want.size() == grid.getComponentCount();
@@ -237,7 +237,7 @@ final class TilesPage {
             grid.removeAll();
             want.forEach(grid::add);
         }
-        // one account, or the narrow iBot window: the whole width
+        // one account, or the narrow iBot window: one column the whole width
         grid.tileWidth = only != null || compact ? Integer.MAX_VALUE / 4 : size.width;
         grid.revalidate();
         grid.repaint();
