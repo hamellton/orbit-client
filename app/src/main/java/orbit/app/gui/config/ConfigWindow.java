@@ -59,7 +59,8 @@ public final class ConfigWindow {
             if (name != null) {
                 return name;
             }
-            return folder.isEmpty() ? orbit.app.I18n.t("No folder") : ConfigStore.isProgramFolder(folder) ? "🔒 " + folder : folder;
+            return folder.isEmpty() ? orbit.app.I18n.t("No folder") : ConfigStore.isProgramFolder(folder)
+                    ? "🔒 " + orbit.app.gui.ConfigBox.programName(folder) : folder;
         }
     }
     private final List<Section> sections = new ArrayList<>();

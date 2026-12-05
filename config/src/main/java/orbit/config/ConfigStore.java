@@ -28,13 +28,19 @@ public final class ConfigStore {
     public static final Path DEFAULT_DIR = Path.of("local", "configs");
     /** The folder of the program's default configs: shown first, never written. */
     public static final String DEFAULT_FOLDER = "Default";
-    /** The bundled defaults: {@code index.txt} lists their names, one file each beside it. */
+    /**
+     * The bundled defaults: {@code index.txt} lists their names, one file each beside it; a line {@code [Category]} puts
+     * the names under it into the program folder «Default · Category» (only how the windows group them, user's choice
+     * 2026-12-05: a config keeps its name, the accounts name it alone).
+     */
     static final String DEFAULTS = "/orbit/config/defaults/";
     /**
      * The folder of the program's leveling configs (docs/LEVELING.md): read-only like {@link #DEFAULT_FOLDER}; an account on
      * one of them runs the leveling mode.
      */
     public static final String LEVELING_FOLDER = "Leveling";
+    /** Between {@link #DEFAULT_FOLDER} and a category in a program folder's name; no user folder can have it. */
+    public static final String CATEGORY = " · ";
     static final String LEVELING = "/orbit/config/leveling/";
     /** Letters (any script), digits, space, {@code _ - .}; no path separators. */
     private static final Pattern NAME = Pattern.compile("[\\p{L}\\p{N}_\\-. ]{1,64}");
@@ -54,9 +60,11 @@ public final class ConfigStore {
         Map<String, String> d = new LinkedHashMap<>();
         Map<String, String> f = new LinkedHashMap<>();
         if (withDefaults) {
+            Map<String, String> category = categories(DEFAULTS);
             bundled(DEFAULTS).forEach((n, json) -> {
                 d.put(n, json);
-                f.put(n, DEFAULT_FOLDER);
+                String c = category.get(n);
+                f.put(n, c == null ? DEFAULT_FOLDER : DEFAULT_FOLDER + CATEGORY + c);
             });
             bundled(LEVELING).forEach((n, json) -> {
                 if (d.putIfAbsent(n, json) == null) {
@@ -68,9 +76,13 @@ public final class ConfigStore {
         this.defaultFolder = f;
     }
 
-    /** A folder of the program's own configs ({@link #DEFAULT_FOLDER}, {@link #LEVELING_FOLDER}): shown locked, never written. */
+    /**
+     * A folder of the program's own configs ({@link #DEFAULT_FOLDER}, its categories «Default · …», {@link #LEVELING_FOLDER}):
+     * shown locked, never written.
+     */
     public static boolean isProgramFolder(String folder) {
-        return DEFAULT_FOLDER.equals(folder) || LEVELING_FOLDER.equals(folder);
+        return folder != null && (DEFAULT_FOLDER.equals(folder) || folder.startsWith(DEFAULT_FOLDER + CATEGORY)
+                || LEVELING_FOLDER.equals(folder));
     }
 
     public static ConfigStore openDefault() {
@@ -111,12 +123,16 @@ public final class ConfigStore {
     }
 
     /**
-     * The folders and their configs: {@link #DEFAULT_FOLDER} first (when there are defaults), the user's folders by name,
+     * The folders and their configs: {@link #DEFAULT_FOLDER}'s categories first in the order of its {@code index.txt}, then
+     * {@link #LEVELING_FOLDER} (each when it has configs), the user's folders by name,
      * the configs outside any folder under {@code ""} last.
      */
     public Map<String, List<String>> folders() throws IOException {
         Map<String, List<String>> out = new LinkedHashMap<>();
-        for (String program : List.of(DEFAULT_FOLDER, LEVELING_FOLDER)) {
+        java.util.Set<String> programs = new java.util.LinkedHashSet<>(defaultFolder.values());
+        programs.remove(LEVELING_FOLDER);
+        programs.add(LEVELING_FOLDER);
+        for (String program : programs) {
             List<String> d = new ArrayList<>();
             defaultFolder.forEach((n, f) -> {
                 // a user's config of the same name wins (isDefault): shown in its own folder only, not twice
@@ -415,6 +431,28 @@ public final class ConfigStore {
     }
 
     /** The program's configs of one bundled folder ({@link #DEFAULTS}, {@link #LEVELING}): name → JSON text. */
+    /** The category of each name in a bundled {@code index.txt} ({@code [Category]} lines); a name before any — none. */
+    static Map<String, String> categories(String base) {
+        Map<String, String> out = new LinkedHashMap<>();
+        try (InputStream idx = ConfigStore.class.getResourceAsStream(base + "index.txt")) {
+            if (idx == null) {
+                return out;
+            }
+            String category = null;
+            for (String line : new String(idx.readAllBytes(), StandardCharsets.UTF_8).split("\n")) {
+                String l = line.strip();
+                if (l.startsWith("[") && l.endsWith("]")) {
+                    category = l.substring(1, l.length() - 1).strip();
+                } else if (!l.isEmpty() && !l.startsWith("#") && category != null) {
+                    out.put(l, category);
+                }
+            }
+        } catch (IOException e) {
+            return out;
+        }
+        return out;
+    }
+
     static Map<String, String> bundled(String base) {
         Map<String, String> out = new LinkedHashMap<>();
         try (InputStream idx = ConfigStore.class.getResourceAsStream(base + "index.txt")) {
@@ -423,7 +461,7 @@ public final class ConfigStore {
             }
             for (String line : new String(idx.readAllBytes(), StandardCharsets.UTF_8).split("\n")) {
                 String name = line.strip();
-                if (name.isEmpty() || name.startsWith("#")) {
+                if (name.isEmpty() || name.startsWith("#") || name.startsWith("[")) {
                     continue;
                 }
                 try (InputStream in = ConfigStore.class.getResourceAsStream(base + name + ".json")) {

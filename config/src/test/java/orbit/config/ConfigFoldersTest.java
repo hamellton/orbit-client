@@ -21,6 +21,36 @@ class ConfigFoldersTest {
             "Galaxy Gates Trinity", "Galaxy Gates Zeta", "Mimesis EIC 2-4", "Mimesis MMO 1-4",
             "Mimesis VRU 3-4", "Palladium");
 
+    /** Every config of the program folder «Default», over its categories, sorted. */
+    static List<String> defaults(ConfigStore store) throws IOException {
+        List<String> out = new java.util.ArrayList<>();
+        store.folders().forEach((f, names) -> {
+            if (ConfigStore.isProgramFolder(f) && !f.equals(ConfigStore.LEVELING_FOLDER)) {
+                out.addAll(names);
+            }
+        });
+        out.sort(String.CASE_INSENSITIVE_ORDER);
+        return out;
+    }
+
+    @Test
+    void theDefaultsAreGroupedByCategoryOnlyForTheWindows(@TempDir Path dir) throws IOException {
+        // user's choice 2026-12-05: «Default» split into categories to find a config fast; names and loading stay as they were
+        ConfigStore store = new ConfigStore(dir);
+        List<String> folders = List.copyOf(store.folders().keySet());
+        assertEquals(List.of("Default · Farming", "Default · Galaxy Gates", "Default · Eternal Gate", "Default · Behemoth",
+                "Default · Blacklight", "Default · Mimesis", ConfigStore.LEVELING_FOLDER), folders.subList(0, 7));
+        assertEquals(List.of("Galaxy Gates ABG", "Galaxy Gates ABG Fast", "Galaxy Gates Kappa", "Galaxy Gates Trinity",
+                "Galaxy Gates Zeta"), store.folders().get("Default · Galaxy Gates"));
+        assertEquals("Default · Farming", store.folderOf("Cubikon"));
+        for (String f : folders.subList(0, 7)) {
+            assertTrue(ConfigStore.isProgramFolder(f), f);
+        }
+        assertFalse(ConfigStore.isProgramFolder("Defaults"));
+        assertThrows(IllegalArgumentException.class, () -> store.createFolder("Default · Mine"));
+        assertEquals(store.list().size(), new java.util.HashSet<>(store.list()).size());
+    }
+
     @Test
     void aRenamedDefaultStillOpensByItsOldName(@TempDir Path dir) throws IOException {
         ConfigStore store = new ConfigStore(dir);
@@ -34,8 +64,8 @@ class ConfigFoldersTest {
     @Test
     void theProgramsDefaultsAreListedFirstAndRead(@TempDir Path dir) throws IOException {
         ConfigStore store = new ConfigStore(dir);
-        assertEquals(DEFAULTS, store.folders().get(ConfigStore.DEFAULT_FOLDER));
-        assertEquals(ConfigStore.DEFAULT_FOLDER, store.folders().keySet().iterator().next());
+        assertEquals(DEFAULTS, defaults(store));
+        assertTrue(store.folders().keySet().iterator().next().startsWith(ConfigStore.DEFAULT_FOLDER));
         for (String n : DEFAULTS) {
             assertTrue(store.isDefault(n), n);
             BotConfig c = store.load(n);
@@ -98,7 +128,7 @@ class ConfigFoldersTest {
         Json.MAPPER.writeValue(dir.resolve("Cubikon/CUBIKON.json").toFile(), BotConfig.empty());
         assertThrows(IOException.class, () -> store.save("Other", "cubikon", BotConfig.empty()), "case only");
         assertTrue(store.isDefault("Cubikon"), "the program's one");
-        assertEquals(ConfigStore.DEFAULT_FOLDER, store.folderOf("Cubikon"));
+        assertEquals("Default · Farming", store.folderOf("Cubikon"));
         assertEquals("Cubikon", store.folderOf("CUBIKON"));
         assertEquals(BotConfig.Module.CUBIKON, store.load("Cubikon").module());
         assertEquals(BotConfig.empty(), store.load("CUBIKON"));
@@ -122,7 +152,7 @@ class ConfigFoldersTest {
         Files.createDirectories(dir.resolve("256 EBG FAST"));
         ConfigStore store = new ConfigStore(dir);
         Files.writeString(dir.resolve("256 EBG FAST").resolve("EBG 256.json"), ConfigStore.bundled().get("EBG 256"));
-        assertTrue(!store.folders().get(ConfigStore.DEFAULT_FOLDER).contains("EBG 256"));
+        assertTrue(!defaults(store).contains("EBG 256"));
         assertEquals(List.of("EBG 256"), store.folders().get("256 EBG FAST"));
         assertEquals(1, store.list().stream().filter("EBG 256"::equals).count());
         assertTrue(!store.isDefault("EBG 256"));
@@ -160,9 +190,8 @@ class ConfigFoldersTest {
                 "Leveling VRU Quests", "Leveling VRU x-1", "Leveling VRU x-2", "Leveling VRU x-3", "Leveling VRU x-6",
                 "Leveling VRU x-7", "Leveling VRU Zeta");
         assertEquals(leveling, store.folders().get(ConfigStore.LEVELING_FOLDER));
-        assertEquals(DEFAULTS, store.folders().get(ConfigStore.DEFAULT_FOLDER), "Default unchanged");
-        assertEquals(List.of(ConfigStore.DEFAULT_FOLDER, ConfigStore.LEVELING_FOLDER),
-                List.copyOf(store.folders().keySet()).subList(0, 2));
+        assertEquals(DEFAULTS, defaults(store), "Default unchanged");
+        assertEquals(ConfigStore.LEVELING_FOLDER, List.copyOf(store.folders().keySet()).get(6), "after Default's categories");
         for (String n : leveling) {
             assertTrue(store.isDefault(n), n);
             assertEquals(ConfigStore.LEVELING_FOLDER, store.folderOf(n));
