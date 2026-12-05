@@ -593,3 +593,20 @@ amount}`, в окне — «Крафтить пиявку … когда мен�
 `craftPrecision {on, pay, below, amount}` — по умолчанию выключен; за кредиты 20 000 (`recipe_blueprint-tech-precisiontargeter`)
 или за 250 уридия, когда меньше 5, по одному. Правила крафта LoW (пиявка и прицел) — `LowModule.craftRules`, их добавляет
 `CraftWatch`.
+
+## 14. Конфиг программы «Galaxy Gates LoW» (2026-12-05, с согласия пользователя; без живой проверки)
+
+Закрытый конфиг в папке «Default · Galaxy Gates» — чтобы LoW не собирать руками. Основа — «Galaxy Gates ABG» (конфигурации
+корабля, патроны MCB-50 с запасными, покупки, питомец, бегство, возрождение), модуль `LOW`, рабочая карта 200, формация Wheel
+в бою и на подлёте (как в профилях the reference bot). Из профиля the reference bot для LoW (the reference plugin LowGate + the reference plugin `LoWModule`) взяты:
+
+- таблица NPC карты 200: Vagrant (приоритет 100), Century Falcon (50, радиус 580), Convict (−95, 590), Corsair, Hooligan,
+  Marauder, Outcast, Ravager (540); флаги переведены в наши: STICK_TO_TARGET → `HOLD_TARGET`, HP Link питомца → `HP_LINK`,
+  способность слота 1 → `USE_ABILITY`, плюс `AGGRESSIVE_FOLLOW`/`USE_RSB` как там; флаги предметов и техник профиля не
+  переносятся — их делают `lifeSaver`, `abilityNpcs`, `leechNpcs` модуля;
+- ремонт 50–90 % (`safety.repairHpMin/Max`, the reference plugin `REPAIR`); «ждать всех» (`waitForAll`) и спасение жизни EMP/ISH выключено —
+  как у the reference plugin.
+
+`modules.low` — значения окна по умолчанию (§8–§13): соло-помощники уходят после запуска, между заходами на базе, группа от 3,
+сбор до 10 мин, `leaveVagrants` 3. Помощников в конфиге программы нет — проверка конфига так и скажет; копию ставят лидеру и
+выбирают помощников («Группа LoW…» или вкладка «LoW»).
