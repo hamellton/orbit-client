@@ -134,6 +134,7 @@ final class TilesPage {
             scroll.getVerticalScrollBar().setUnitIncrement(24);
             scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
             tilesPart = scroll;
+            scroll.addMouseWheelListener(e -> ShipCard.pageWheeled()); // a page scroll keeps going over the tiles' parts
             root.add(scroll, BorderLayout.CENTER);
         }
         // the maps redrawn ten times a second while the page is on screen, as Radar's overview does
