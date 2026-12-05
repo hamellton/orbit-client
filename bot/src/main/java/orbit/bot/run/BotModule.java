@@ -105,6 +105,15 @@ public interface BotModule {
     }
 
     /** Log out at a portal for a hangar switch (true), or where the ship is (false). */
+    /**
+     * The ship change logs out at the own base (its HQ station), never at a portal ({@code modules.palladium.changeAtBase},
+     * the leveling mode's palladium config only): a logout by a portal that hung left the ship in space and the site would
+     * not switch an undocked ship (live 2026-12-05, st5 and ste2 after Trinity).
+     */
+    default boolean hangarAtBase() {
+        return false;
+    }
+
     default boolean hangarAtPortal() {
         return true;
     }

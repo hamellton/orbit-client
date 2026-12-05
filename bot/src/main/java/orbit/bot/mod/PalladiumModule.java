@@ -136,6 +136,11 @@ public final class PalladiumModule implements BotModule {
     }
 
     @Override
+    public boolean hangarAtBase() {
+        return settings().path("changeAtBase").asBoolean(false);
+    }
+
+    @Override
     public boolean hangarAtPortal() {
         return settings().path("goPortalChange").asBoolean(false);
     }

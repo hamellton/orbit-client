@@ -308,6 +308,44 @@ class PalladiumModuleTest {
     }
 
     @Test
+    void theLevelingChangeLogsOutAtTheBaseWhenTheMapHasOne() throws Exception {
+        // live 2026-12-05, st5 and ste2: out by the Trinity portal, the logout hung, the ship left undocked — the leveling
+        // palladium config (changeAtBase) flies to the own base first; on 5-3 (no base) still out where it stands
+        BotConfig atBase = config().withModuleSettings("palladium", orbit.config.Json.MAPPER.readTree(
+                "{\"goPortalChange\": false, \"changeAtBase\": true, \"sellOnDie\": true, \"collectHangar\": 500101,"
+                        + " \"sellHangar\": 500102, \"aditionalWaitingTime\": 5}"));
+        Sim sim = new Sim(atBase, 93, 10_000, 6_000);
+        sim.ctx.ships().setPalladium(500101, 500102);
+        hold(sim, 1_000);
+        BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
+        r.setActiveHangar(500101);
+        sim.run(r::tick, 6_000);
+        assertEquals(500102, r.hangarRequest());
+        var h = sim.hero();
+        assertTrue(Math.hypot(h.x() - 10_000, h.y() - 6_000) < 50, "5-3 has no base: out where it stands: " + h);
+
+        Sim based = new Sim(atBase, 93, 10_000, 6_000);
+        based.ctx.ships().setPalladium(500101, 500102);
+        hold(based, 1_000);
+        orbit.protocol.gen.AssetCreateCommand hq = new orbit.protocol.gen.AssetCreateCommand();
+        hq.assetId = 77;
+        hq.type = new orbit.protocol.gen.AssetTypeModule();
+        hq.type.typeValue = (short) SafePlaces.BASE_PARTS.iterator().next().intValue();
+        hq.userName = "HQ";
+        hq.posX = 14_000;
+        hq.posY = 6_000;
+        hq.factionId = 0;
+        based.world.apply(hq, based.now);
+        BotRunner rb = new BotRunner(based.ctx, () -> false, s -> { });
+        rb.setActiveHangar(500101);
+        based.run(rb::tick, 6_000);
+        assertEquals(500102, rb.hangarRequest());
+        assertTrue(based.hero().x() > 10_500, "flies to the base before the logout: " + based.hero());
+        assertTrue(based.sent.stream().noneMatch(p -> p instanceof orbit.protocol.gen.UIButtonTriggerRequest u
+                && "logout".equals(u.itemId)), "no logout away from the base");
+    }
+
+    @Test
     void aHoldFullOfOtherOresGoesToTheSellShipWhenTheConfigSellsThem() throws Exception {
         // live 2026-12-01 on st1: after the ship warp the Nostromo held the main ship's ores, free −329, no palladium
         BotConfig sells = twoShips().withModuleSettings("palladium", orbit.config.Json.MAPPER.readTree(
