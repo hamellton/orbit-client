@@ -1,0 +1,194 @@
+package orbit.app.gui.deck;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.awt.RenderingHints;
+import java.util.List;
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTabbedPane;
+import javax.swing.SwingConstants;
+import orbit.app.gui.Theme;
+
+/**
+ * The part of Deck's big tile that is the old iBot's card (docs/DECK.md, stage 4): the ship's configuration 1 | 2, three
+ * thick bars with their numbers — hull, shield, cargo — and tabs under them: the session's totals (as iBot's «User»:
+ * this session, per hour, the account's total), the ammunition left, the gates being built. Our colours: the side
+ * cards' and the account view's bars.
+ */
+final class ShipCard extends JPanel {
+
+    static final Color HP = new Color(0x3fa864);
+    static final Color SHIELD = new Color(0x4f82d1);
+    static final Color CARGO = new Color(0x7a63b8);
+    static final Color TRACK = new Color(0x232a36);
+
+    private final JLabel[] configs = {new JLabel("1", SwingConstants.CENTER), new JLabel("2", SwingConstants.CENTER)};
+    private final Bar hp = new Bar(HP);
+    private final Bar shield = new Bar(SHIELD);
+    private final Bar cargo = new Bar(CARGO);
+    private final JTabbedPane tabs = new JTabbedPane();
+    private final Table totals = new Table(4);
+    private final Table ammo = new Table(2);
+    private final Table gates = new Table(3);
+
+    ShipCard() {
+        super(new BorderLayout());
+        setOpaque(false);
+        JPanel top = new JPanel();
+        top.setOpaque(false);
+        top.setLayout(new BoxLayout(top, BoxLayout.Y_AXIS));
+        top.setBorder(BorderFactory.createEmptyBorder(2, 8, 6, 8));
+        JPanel line = new JPanel(new BorderLayout());
+        line.setOpaque(false);
+        JLabel conf = new JLabel(orbit.app.I18n.t("Configuration"));
+        conf.setForeground(Theme.DIM);
+        line.add(conf, BorderLayout.WEST);
+        JPanel seg = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        seg.setOpaque(false);
+        for (JLabel c : configs) {
+            c.setOpaque(true);
+            c.setPreferredSize(new Dimension(26, 18));
+            c.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
+            seg.add(c);
+        }
+        line.add(seg, BorderLayout.EAST);
+        line.setAlignmentX(0);
+        line.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
+        top.add(line);
+        for (Bar b : List.of(hp, shield, cargo)) {
+            b.setAlignmentX(0);
+            top.add(javax.swing.Box.createVerticalStrut(3));
+            top.add(b);
+        }
+        add(top, BorderLayout.NORTH);
+        tabs.putClientProperty("JTabbedPane.tabHeight", 24);
+        tabs.setFont(tabs.getFont().deriveFont(12f));
+        tabs.addTab(orbit.app.I18n.t("Totals"), totals);
+        tabs.addTab(orbit.app.I18n.t("Ammo"), ammo);
+        tabs.addTab(orbit.app.I18n.t("Gates"), gates);
+        add(tabs, BorderLayout.CENTER);
+    }
+
+    void show(AccountDetails d) {
+        for (int i = 0; i < 2; i++) {
+            boolean on = d.shipConfig() == i + 1;
+            configs[i].setBackground(on ? Theme.SELECTION : new Color(0x1d2633));
+            configs[i].setForeground(on ? Theme.TEXT : Theme.DIM);
+        }
+        hp.set(d.inGame() ? d.hp() : -1, d.hpMax(), AccountsPage.num(d.hp()) + " / " + AccountsPage.num(d.hpMax()));
+        shield.set(d.inGame() ? d.shield() : -1, d.shieldMax(), AccountsPage.num(d.shield()) + " / " + AccountsPage.num(d.shieldMax()));
+        cargo.set(d.inGame() ? d.cargo() : -1, d.cargoMax(), orbit.app.I18n.t("cargo ") + AccountsPage.num(d.cargo()) + " / "
+                + AccountsPage.num(d.cargoMax()));
+        totals.rows(List.of("", orbit.app.I18n.t("Session"), orbit.app.I18n.t("Per hour"), orbit.app.I18n.t("Total")), d.totals());
+        ammo.rows(List.of(orbit.app.I18n.t("Ammunition"), orbit.app.I18n.t("Left")), d.ammo());
+        gates.rows(List.of(orbit.app.I18n.t("Gate"), orbit.app.I18n.t("Parts"), orbit.app.I18n.t("Lives")), d.gates());
+    }
+
+    /** A thick bar with its numbers centred on it (the account view's look). */
+    static final class Bar extends JComponent {
+        private final Color color;
+        private double value = -1;
+        private double max;
+        private String text = "";
+
+        Bar(Color color) {
+            this.color = color;
+            setPreferredSize(new Dimension(200, 16));
+            setMaximumSize(new Dimension(Integer.MAX_VALUE, 16));
+        }
+
+        void set(double value, double max, String text) {
+            this.value = value;
+            this.max = max;
+            this.text = value < 0 ? "—" : text;
+            repaint();
+        }
+
+        @Override
+        protected void paintComponent(Graphics g0) {
+            Graphics2D g = (Graphics2D) g0.create();
+            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g.setColor(TRACK);
+            g.fillRect(0, 0, getWidth(), getHeight());
+            if (value >= 0 && max > 0) {
+                g.setColor(color);
+                g.fillRect(0, 0, (int) Math.round(getWidth() * Math.min(1, value / max)), getHeight());
+            }
+            g.setFont(getFont().deriveFont(Font.PLAIN, 11f));
+            g.setColor(Color.WHITE);
+            int tw = g.getFontMetrics().stringWidth(text);
+            g.drawString(text, (getWidth() - tw) / 2, getHeight() / 2 + g.getFontMetrics().getAscent() / 2 - 1);
+            g.dispose();
+        }
+    }
+
+    /** A small table of labels: a heading row in the cards' heading colour, numbers right-aligned. */
+    static final class Table extends JPanel {
+        private final int cols;
+        private String shownAs = "";
+
+        Table(int cols) {
+            super(new GridBagLayout());
+            this.cols = cols;
+            setBackground(new Color(0x171e29));
+            setBorder(BorderFactory.createEmptyBorder(4, 8, 6, 8));
+        }
+
+        void rows(List<String> head, List<List<String>> rows) {
+            String key = head + "|" + rows;
+            if (key.equals(shownAs)) {
+                return; // the same numbers: nothing rebuilt
+            }
+            shownAs = key;
+            removeAll();
+            GridBagConstraints c = new GridBagConstraints();
+            c.insets = new Insets(1, 4, 1, 4);
+            c.fill = GridBagConstraints.HORIZONTAL;
+            c.gridy = 0;
+            for (int i = 0; i < cols; i++) {
+                c.gridx = i;
+                c.weightx = i == 0 ? 1 : 0;
+                add(cell(head.get(i), i, true), c);
+            }
+            for (List<String> r : rows) {
+                c.gridy++;
+                for (int i = 0; i < cols; i++) {
+                    c.gridx = i;
+                    c.weightx = i == 0 ? 1 : 0;
+                    add(cell(i < r.size() ? r.get(i) : "", i, false), c);
+                }
+            }
+            if (rows.isEmpty()) {
+                c.gridy++;
+                c.gridx = 0;
+                c.gridwidth = cols;
+                add(cell(orbit.app.I18n.t("nothing yet"), 0, true), c);
+                c.gridwidth = 1;
+            }
+            c.gridy++;
+            c.weighty = 1;
+            add(javax.swing.Box.createVerticalGlue(), c);
+            revalidate();
+            repaint();
+        }
+
+        private static JLabel cell(String text, int col, boolean head) {
+            JLabel l = new JLabel(text, col == 0 ? SwingConstants.LEFT : SwingConstants.RIGHT);
+            l.setFont(l.getFont().deriveFont(12f));
+            l.setForeground(head ? new Color(0x97a3b6) : col == 0 ? Theme.DIM : Theme.TEXT);
+            return l;
+        }
+    }
+}

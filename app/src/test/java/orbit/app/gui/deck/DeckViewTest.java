@@ -104,6 +104,13 @@ class DeckViewTest {
         public JComponent minimap(String account) {
             return new javax.swing.JPanel();
         }
+
+        @Override
+        public AccountDetails details(String account) {
+            return new AccountDetails(true, 800, 1000, 500, 1000, 120, 2000, 1,
+                    List.of(List.of("Credits", "100", "50", "1 000")), List.of(List.of("MCB-50", "1 113 049")),
+                    List.of(List.of("α", "0/34", "5")));
+        }
     }
 
     static AccountRow row(String name, String group, boolean running, String problem) {
@@ -194,6 +201,11 @@ class DeckViewTest {
             t.order(TilesPage.Order.NAME);
             assertEquals(List.of("gate-a", "loose", "pal-a", "pal-b"), t.shownNames());
             assertTrue(t.redrawing());
+            assertFalse(t.shipCardShown("gate-a"), "M: no iBot card");
+            t.size(TilesPage.Size.L);
+            assertTrue(t.shipCardShown("gate-a"), "L: the iBot card under the map");
+            t.size(TilesPage.Size.S);
+            assertFalse(t.shipCardShown("gate-a"));
         } finally {
             v.dispose();
         }

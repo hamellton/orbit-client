@@ -62,6 +62,9 @@ public final class DeckView {
 
         /** A new minimap of the account, the program's own (as in Radar's overview); redrawn by whoever shows it. */
         JComponent minimap(String account);
+
+        /** More of the account for the big card (its bars, totals, ammunition, gates); {@code null} none. */
+        AccountDetails details(String account);
     }
 
     private final Host host;
