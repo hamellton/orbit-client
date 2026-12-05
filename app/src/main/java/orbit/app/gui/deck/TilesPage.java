@@ -66,6 +66,8 @@ final class TilesPage {
     static final Color WARN = new Color(0xd9b04a);
 
     private final DeckView.Host host;
+    /** A group's tab: only its accounts and the group's buttons; {@code null} — «All». */
+    private final String group;
     private final JPanel root = new JPanel(new BorderLayout());
     private final Tiles grid = new Tiles();
     private final JPanel summary = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
@@ -76,8 +78,9 @@ final class TilesPage {
     private boolean problemsOnly;
     private List<AccountRow> rows = List.of();
 
-    TilesPage(DeckView.Host host) {
+    TilesPage(DeckView.Host host, String group) {
         this.host = host;
+        this.group = group;
         root.setBackground(Theme.BACKGROUND);
         root.add(bar(), BorderLayout.NORTH);
         JPanel body = new JPanel(new BorderLayout(0, 10));
@@ -149,14 +152,20 @@ final class TilesPage {
         });
         bar.add(only);
         bar.add(gap());
-        bar.add(button(orbit.app.I18n.t("Start ticked"), host::startAll));
-        bar.add(button(orbit.app.I18n.t("Stop all"), host::stopAll));
+        if (group == null) {
+            bar.add(button(orbit.app.I18n.t("Start ticked"), host::startAll));
+            bar.add(button(orbit.app.I18n.t("Stop all"), host::stopAll));
+        } else {
+            bar.add(button(orbit.app.I18n.t("Start group"), () -> host.start(rows.stream().map(AccountRow::name).toList())));
+            bar.add(button(orbit.app.I18n.t("Stop group"),
+                    () -> host.stop(rows.stream().filter(AccountRow::running).map(AccountRow::name).toList())));
+        }
         return bar;
     }
 
     /** The manager's accounts read again: numbers in the tiles, the tiles' order and the totals. */
     void refresh() {
-        rows = host.rows();
+        rows = group == null ? host.rows() : host.rows().stream().filter(r -> r.group().equals(group)).toList();
         rebuild();
     }
 

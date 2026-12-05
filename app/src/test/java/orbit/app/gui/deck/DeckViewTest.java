@@ -105,6 +105,18 @@ class DeckViewTest {
             return new javax.swing.JPanel();
         }
 
+        final List<JComponent> dropped = new ArrayList<>();
+
+        @Override
+        public JComponent accountView(String account) {
+            return new javax.swing.JPanel();
+        }
+
+        @Override
+        public void dropView(JComponent view) {
+            dropped.add(view);
+        }
+
         @Override
         public AccountDetails details(String account) {
             return new AccountDetails(true, 800, 1000, 500, 1000, 120, 2000, 1,
@@ -210,6 +222,33 @@ class DeckViewTest {
             v.dispose();
         }
         assertFalse(v.tiles().redrawing(), "left: the maps are not redrawn any more");
+    }
+
+    @Test
+    void eachGroupHasItsTabAndAnAccountOpensInDeckItself() {
+        FakeHost h = host();
+        DeckView v = new DeckView(h);
+        try {
+            assertEquals(java.util.Set.of("Gates", "Palladium"), v.groupTabs());
+            javax.swing.JTabbedPane tabs = (javax.swing.JTabbedPane) v.component();
+            assertTrue(tabs.getTitleAt(2).startsWith("Gates"), tabs.getTitleAt(2));
+            assertTrue(tabs.getTitleAt(3).startsWith("Palladium  1/2"), tabs.getTitleAt(3));
+
+            v.open("pal-a");
+            assertEquals(java.util.Set.of("pal-a"), v.accountTabs());
+            assertEquals(5, tabs.getTabCount());
+            assertFalse(h.asked.contains("open pal-a"), "Deck opens it itself, not Radar");
+            v.open("pal-a");
+            assertEquals(5, tabs.getTabCount(), "once");
+
+            h.rows.removeIf(r -> r.group().equals("Gates"));
+            v.refresh();
+            assertEquals(java.util.Set.of("Palladium"), v.groupTabs(), "a group gone: its tab too");
+        } finally {
+            v.dispose();
+        }
+        assertEquals(1, h.dropped.size(), "left: the account's view let go");
+        assertTrue(v.accountTabs().isEmpty());
     }
 
     @Test

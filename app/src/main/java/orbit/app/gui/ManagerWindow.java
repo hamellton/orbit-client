@@ -381,6 +381,18 @@ public final class ManagerWindow {
             public orbit.app.gui.deck.AccountDetails details(String account) {
                 return deckDetails(account);
             }
+
+            @Override
+            public JComponent accountView(String account) {
+                return new AccountView(MainWindow.Tab.of(account(account)));
+            }
+
+            @Override
+            public void dropView(JComponent view) {
+                if (view instanceof AccountView v) {
+                    v.dispose();
+                }
+            }
         };
     }
 
