@@ -530,7 +530,7 @@ final class AccountsPage {
     }
 
     private static boolean matches(AccountRow r, String q) {
-        return (r.name() + " " + r.server() + " " + r.config() + " " + r.doing() + " " + r.group()).toLowerCase(Locale.ROOT)
+        return (r.name() + " " + r.server() + " " + r.config() + " " + configText(r.config()) + " " + r.doing() + " " + r.group()).toLowerCase(Locale.ROOT)
                 .contains(q);
     }
 
@@ -627,10 +627,30 @@ final class AccountsPage {
         return m;
     }
 
-    /** The configs by folders (Default with its sub-folders), the account's own ticked. */
+    /** The account's config in words: «🎓 Starter · EIC x-2» for a starter config (docs/LEVELING.md), «—» none. */
+    static String configText(String cfg) {
+        return cfg == null ? "—" : orbit.app.gui.StarterChoice.leveling(cfg) ? orbit.app.gui.StarterChoice.label(orbit.app.gui.StarterChoice.AUTO, cfg) : cfg;
+    }
+
+    /**
+     * «Starter» first (in place of the leveling folder: one item, or one per faction while the account's faction is not
+     * known — docs/LEVELING.md «Выбор «Стартер»»), then the configs by folders (Default with its sub-folders), the
+     * account's own ticked.
+     */
     private static void fillConfigs(DeckView.Host host, JMenu into, AccountRow r) {
+        for (String item : orbit.app.gui.StarterChoice.items(r.name(), r.config())) {
+            JMenuItem it = new javax.swing.JCheckBoxMenuItem(orbit.app.gui.StarterChoice.label(item, r.config()), orbit.app.gui.StarterChoice.same(item, r.config()));
+            it.addActionListener(a -> {
+                String to = orbit.app.gui.StarterChoice.resolve(item, r.name(), r.config());
+                if (to != null && !to.equals(r.config())) {
+                    host.switchConfig(r.name(), to);
+                }
+            });
+            into.add(it);
+        }
+        into.addSeparator();
         JMenu defaults = null;
-        for (Map.Entry<String, List<String>> e : orbit.app.gui.ConfigBox.folders().entrySet()) {
+        for (Map.Entry<String, List<String>> e : orbit.app.gui.StarterChoice.withoutLeveling(orbit.app.gui.ConfigBox.folders()).entrySet()) {
             String category = orbit.config.ConfigStore.categoryOf(e.getKey());
             JMenu folder = new JMenu(category != null ? orbit.app.I18n.t(category)
                     : e.getKey().isEmpty() ? orbit.app.I18n.t("No folder") : e.getKey());
@@ -754,7 +774,7 @@ final class AccountsPage {
                 case C_DOING -> r.problem() != null ? r.problem() : r.doing();
                 case C_MAP -> r.map().isEmpty() ? "—" : r.map();
                 case C_HP -> r.hp();
-                case C_CONFIG -> r.config() == null ? "—" : r.config();
+                case C_CONFIG -> configText(r.config());
                 case C_URI -> num(r.uridiumPerHour());
                 case C_CREDITS -> num(r.creditsPerHour());
                 case C_DEATHS -> r.deaths() < 0 ? "—" : String.valueOf(r.deaths());

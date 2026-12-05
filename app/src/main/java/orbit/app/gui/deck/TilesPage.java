@@ -564,7 +564,7 @@ final class TilesPage {
             title.setText("<html><b>" + esc(r.name()) + "</b>&nbsp;&nbsp;<font color='" + DeckPalette.hex(DeckPalette.p().dim()) + "'>"
                     + esc(r.server().toUpperCase(Locale.ROOT)) + "</font></html>");
             title.setForeground(DeckPalette.p().text());
-            config.setText(r.config() == null ? "—" : r.config());
+            config.setText(AccountsPage.configText(r.config()));
             String line = r.problem() != null ? r.problem() : r.paused() ? orbit.app.I18n.t("Paused") + " · " + r.doing() : r.doing();
             doing.setText(line);
             doing.setToolTipText(line);
