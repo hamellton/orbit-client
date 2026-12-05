@@ -549,4 +549,28 @@ class DeckViewTest {
             }
         }
     }
+
+    @Test
+    void deckOffersStarterNotTheLevelingConfigs() {
+        assertTrue(AccountsPage.configText("Leveling EIC x-2").endsWith("EIC x-2"));
+        assertFalse(AccountsPage.configText("Leveling EIC x-2").startsWith("Leveling"));
+        assertEquals("Palladium", AccountsPage.configText("Palladium"));
+        AccountRow r = row("pal-a", "Palladium", true, null);
+        javax.swing.JPopupMenu m = AccountsPage.configMenu(host(), r);
+        List<String> words = new ArrayList<>();
+        collect(m.getComponents(), words);
+        assertTrue(words.stream().anyMatch(w -> w.contains("🎓")), words.toString());
+        assertTrue(words.stream().noneMatch(w -> w.startsWith("Leveling")), "no leveling config by hand: " + words);
+    }
+
+    private static void collect(java.awt.Component[] parts, List<String> into) {
+        for (java.awt.Component c : parts) {
+            if (c instanceof javax.swing.JMenu menu) {
+                into.add(menu.getText());
+                collect(menu.getMenuComponents(), into);
+            } else if (c instanceof javax.swing.JMenuItem it) {
+                into.add(it.getText());
+            }
+        }
+    }
 }
