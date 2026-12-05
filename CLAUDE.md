@@ -136,6 +136,9 @@ Gradle needs JDK 21 (`export JAVA_HOME=$(/usr/libexec/java_home -v 21)`; the def
   client names, tasks/rewards from the server's `local/quests-seen.json` first, else `reference/quests/research-ru.json`).
 - `scripts/update-protocol.sh [--force]` — after a game patch: download swf, decompile selected
   packages, parse, validate, diff, regenerate, build. Logic in `tools/update_protocol.py`.
+- `scripts/update-protocol-doc.sh` — then regenerate the game protocol reference `docs/api/protocol/` (every packet:
+  id, direction, fields on the wire, rotations, modules, constants, where the bot uses it, how often seen in
+  `recordings/`; `tools/protocol_doc.py`, `tools/ProtocolSeen.java`). The site's HTTP API: `docs/api/http.md`.
 - `RecordedTrafficTest` reads `recordings/` (local only) and requires byte-exact round trips.
 
 ## Protocol facts worth remembering
