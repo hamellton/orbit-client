@@ -420,6 +420,15 @@ public final class ManagerWindow {
             }
 
             @Override
+            public void forget(String account) {
+                ManagedAccount a = account(account);
+                if (a != null && a.phase() == ManagedAccount.Phase.STOPPED) {
+                    dropAccount(account); // off «All» as Board's ✕ takes it off (started again — back)
+                    refresh();
+                }
+            }
+
+            @Override
             public boolean stopGroup(String group, List<String> started) {
                 List<ManagedAccount> running = started.stream().map(ManagerWindow.this::account)
                         .filter(a -> a != null && a.phase() != ManagedAccount.Phase.STOPPED).toList();
@@ -585,7 +594,7 @@ public final class ManagerWindow {
                 session && stats != null ? stats.deaths.get() : -1,
                 session ? Hud.clock(java.time.Duration.ofNanos(feed.sessionNanos())) : "", state, stateColor(a), !stopped,
                 problem, feed.runner() != null && feed.runner().paused(),
-                !stopped && feed.runner() != null && feed.runner().takesOrders());
+                !stopped && feed.runner() != null && feed.runner().takesOrders(), !stopped || grouped.started(n));
     }
 
     /** This instance takes the frame: its close button and its one-second refreshes. */

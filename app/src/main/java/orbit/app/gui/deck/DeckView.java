@@ -121,6 +121,10 @@ public final class DeckView {
             return true;
         }
 
+        /** A stopped account off the «All» and group tiles (as closing its tab in Board); started again — back. */
+        default void forget(String account) {
+        }
+
         /** Opens the account's config for editing ({@code view} as in {@link #tools}). */
         default void editConfig(JComponent view) {
         }
@@ -523,8 +527,11 @@ public final class DeckView {
 
     /** A tab per group in use, after «All», in the groups' order; a group gone loses its tab. */
     private void refreshGroups(List<AccountRow> rows) {
+        // a group's tab appears as Board's does (user's wish 2026-12-06): once one of its accounts is started this run,
+        // and stays (stopped ones included) till closed
         java.util.TreeSet<String> now = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
-        rows.stream().map(AccountRow::group).filter(g -> !g.isEmpty()).forEach(now::add);
+        rows.stream().filter(r -> r.running() || r.started()).map(AccountRow::group).filter(g -> !g.isEmpty())
+                .forEach(now::add);
         // closed groups: gone once all their accounts stopped, back when one of them starts
         for (String g : List.copyOf(closingGroups)) {
             if (rows.stream().noneMatch(r -> r.group().equals(g) && r.running())) {

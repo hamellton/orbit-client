@@ -23,8 +23,9 @@ import java.awt.Color;
  * @param problem  why it needs a look (stopped by itself, an alert), {@code null} nothing wrong
  * @param paused   the bot waits (the account view's «Pause»: the ship moves only on map clicks)
  * @param canPause the bot is in game and takes orders (a pause means something)
+ * @param started  started since the program started (Board's «All» shows it, stopped or not, till it is removed)
  */
 public record AccountRow(String name, String server, String group, String config, String doing, String map, double hp,
                          double uridiumPerHour, double creditsPerHour, int deaths, String session, String state, Color color,
-                         boolean running, String problem, boolean paused, boolean canPause) {
+                         boolean running, String problem, boolean paused, boolean canPause, boolean started) {
 }

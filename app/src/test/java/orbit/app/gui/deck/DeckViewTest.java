@@ -173,7 +173,7 @@ class DeckViewTest {
     static AccountRow row(String name, String group, boolean running, String problem) {
         return new AccountRow(name, "ge1", group, "Palladium", running ? "collecting" : "Stopped", running ? "5-3" : "",
                 running ? 0.8 : -1, running ? 1_000 : -1, running ? 5_000_000 : -1, running ? 0 : -1,
-                running ? "01:00:00" : "", running ? "In game" : "Stopped", Color.GREEN, running, problem, false, running);
+                running ? "01:00:00" : "", running ? "In game" : "Stopped", Color.GREEN, running, problem, false, running, running);
     }
 
     static FakeHost host() {
@@ -772,6 +772,40 @@ class DeckViewTest {
             } else {
                 vs.showAll();
             }
+            v.dispose();
+        }
+    }
+
+    @Test
+    void aStoppedAccountStartedThisRunStaysOnTheTilesAsOnBoardsAll() {
+        FakeHost h = host();
+        // pal-b stopped after it played this run: as Board's «All» keeps its tab, its tile stays
+        h.rows.replaceAll(r -> r.name().equals("pal-b") ? new AccountRow("pal-b", "ge1", "Palladium", "Palladium", "Stopped", "",
+                -1, -1, -1, -1, "00:10:00", "Stopped", Color.GRAY, false, null, false, false, true) : r);
+        TilesPage page = new TilesPage(h, "Palladium");
+        try {
+            page.filters(true, false);
+            page.refresh();
+            assertEquals(2, page.tilesForTest().length, "pal-a running, pal-b stopped but started this run");
+            h.rows.replaceAll(r -> r.name().equals("pal-b") ? row("pal-b", "Palladium", false, null) : r); // never started
+            page.refresh();
+            assertEquals(1, page.tilesForTest().length, "an account not started this run is not shown");
+        } finally {
+            page.dispose();
+        }
+    }
+
+    @Test
+    void aGroupsTabAppearsWhenOneOfItsAccountsIsStartedAsOnBoard() {
+        FakeHost h = host();
+        h.rows.add(row("idle-a", "Idle", false, null)); // a group nobody started this run
+        DeckView v = new DeckView(h);
+        try {
+            assertFalse(v.groupTabs().contains("Idle"), "no tab before one of its accounts is started");
+            h.rows.replaceAll(r -> r.name().equals("idle-a") ? row("idle-a", "Idle", true, null) : r);
+            v.refresh();
+            assertTrue(v.groupTabs().contains("Idle"), "started: its tab");
+        } finally {
             v.dispose();
         }
     }

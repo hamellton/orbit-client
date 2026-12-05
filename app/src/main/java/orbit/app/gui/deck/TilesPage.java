@@ -193,8 +193,10 @@ final class TilesPage {
     /** The filter's menu: only the started, only those with problems (both may be on), or all. */
     private javax.swing.JPopupMenu filterMenu(JToggleButton filter) {
         javax.swing.JPopupMenu m = new javax.swing.JPopupMenu();
-        javax.swing.JCheckBoxMenuItem working = new javax.swing.JCheckBoxMenuItem(orbit.app.I18n.t("Only running"), runningOnly);
-        working.setToolTipText(orbit.app.I18n.t("Show only the accounts that are started"));
+        // as Board's «All» (user's wish 2026-12-06): every account started since the program started, a stopped one stays
+        // (its card says so) till it is removed from its menu
+        javax.swing.JCheckBoxMenuItem working = new javax.swing.JCheckBoxMenuItem(orbit.app.I18n.t("Only started"), runningOnly);
+        working.setToolTipText(orbit.app.I18n.t("The accounts started since the program started, as Board's «All»: a stopped one stays until removed from its menu"));
         working.addActionListener(e -> filters(working.isSelected(), problemsOnly));
         javax.swing.JCheckBoxMenuItem problems = new javax.swing.JCheckBoxMenuItem(orbit.app.I18n.t("Problems only"), problemsOnly);
         problems.addActionListener(e -> filters(runningOnly, problems.isSelected()));
@@ -249,7 +251,7 @@ final class TilesPage {
     private void showWay() {
         tilesOnly.forEach(c -> c.setVisible(!radar));
         if (radar) {
-            List<String> names = rows.stream().filter(r -> (!runningOnly || r.running())
+            List<String> names = rows.stream().filter(r -> (!runningOnly || r.running() || r.started())
                     && (!problemsOnly || r.problem() != null)).map(AccountRow::name).toList();
             if (radarPage == null || !names.equals(radarFor)) {
                 dropRadar();
@@ -402,7 +404,7 @@ final class TilesPage {
     private void rebuild() {
         List<AccountRow> shown = new ArrayList<>();
         for (AccountRow r : rows) {
-            if ((!problemsOnly || r.problem() != null) && (!runningOnly || r.running())) {
+            if ((!problemsOnly || r.problem() != null) && (!runningOnly || r.running() || r.started())) {
                 shown.add(r);
             }
         }

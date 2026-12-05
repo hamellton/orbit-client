@@ -597,6 +597,9 @@ final class AccountsPage {
                         host.start(List.of(r.name()));
                     }
                 }));
+        if (r.started() && !r.running()) {
+            m.add(item(orbit.app.I18n.t("Remove from «All»"), () -> host.forget(r.name())));
+        }
         m.addSeparator();
         JMenu config = new JMenu(orbit.app.I18n.t("Config"));
         fillConfigs(host, config, r);

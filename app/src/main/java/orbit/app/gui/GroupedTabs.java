@@ -131,6 +131,11 @@ final class GroupedTabs {
         rebuild();
     }
 
+    /** Started since the program started and not removed: Board's «All» shows it (Classic's tiles too). */
+    boolean started(String name) {
+        return views.containsKey(name);
+    }
+
     /** The account gone: its view and tab. */
     void remove(String name) {
         AccountView v = views.remove(name);
