@@ -415,6 +415,18 @@ public final class ManagerWindow {
             }
 
             @Override
+            public javax.swing.JPopupMenu tools(JComponent view) {
+                return view instanceof AccountView v ? v.tools() : null;
+            }
+
+            @Override
+            public void editConfig(JComponent view) {
+                if (view instanceof AccountView v) {
+                    v.editConfig();
+                }
+            }
+
+            @Override
             public void dropView(JComponent view) {
                 if (view instanceof AccountView v) {
                     v.dispose();

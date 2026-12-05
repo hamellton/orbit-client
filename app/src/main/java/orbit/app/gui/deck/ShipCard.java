@@ -41,6 +41,11 @@ final class ShipCard extends JPanel {
     private final Table ammo = new Table(2);
     private final Table gates = new Table(3);
 
+    /** The side panel's cards shown first, in this order (after «Totals»). */
+    static final List<String> FIRST = List.of("STATUS", "SHIP", "BOOSTERS", "GATES", "QUESTS", "PET", "SKYLAB", "LAB");
+    /** The tab each account's card had open last, while the program runs. */
+    private static final java.util.Map<String, Integer> LAST_TAB = new java.util.concurrent.ConcurrentHashMap<>();
+
     private final DeckView.Host host;
     private final String account;
     /** The tabs' views made so far (a tab's view is made when it is first opened), to let go of them. */
@@ -91,18 +96,46 @@ final class ShipCard extends JPanel {
         } else {
             tabs.addTab(orbit.app.I18n.t("Totals"), scrolled(totals));
         }
-        tabs.addTab(orbit.app.I18n.t("Ammo"), scrolled(ammo));
         // every card of the account view's side panel as a tab (as the old iBot's many tabs), then the log; each made
-        // when first opened, by the program's own code
+        // when first opened, by the program's own code; the ones looked at most first (order chosen with the user,
+        // 2026-12-05), the ammunition and the rest after them
         if (host != null) {
-            for (java.util.Map.Entry<String, String> k : host.cardKinds().entrySet()) {
+            java.util.Map<String, String> kinds = new java.util.LinkedHashMap<>();
+            java.util.Map<String, String> all = host.cardKinds();
+            for (String k : FIRST) {
+                if (all.containsKey(k)) {
+                    kinds.put(k, all.get(k));
+                }
+            }
+            for (java.util.Map.Entry<String, String> k : all.entrySet()) {
+                kinds.putIfAbsent(k.getKey(), k.getValue());
+            }
+            int ammoAt = -1;
+            for (java.util.Map.Entry<String, String> k : kinds.entrySet()) {
+                if (ammoAt < 0 && !FIRST.contains(k.getKey())) {
+                    ammoAt = tabs.getTabCount();
+                    tabs.addTab(orbit.app.I18n.t("Ammo"), scrolled(ammo));
+                }
                 lazy.put(tabs.getTabCount(), k.getKey());
                 tabs.addTab(k.getValue(), new JPanel());
             }
+            if (ammoAt < 0) {
+                tabs.addTab(orbit.app.I18n.t("Ammo"), scrolled(ammo));
+            }
             lazy.put(tabs.getTabCount(), "LOG");
             tabs.addTab(orbit.app.I18n.t("Log"), new JPanel());
-            tabs.addChangeListener(e -> make(tabs.getSelectedIndex()));
-            make(0); // the totals: open from the start
+            // the tab opened last for this account, again (the card is made anew on a theme or look change)
+            Integer last = LAST_TAB.get(account);
+            if (last != null && last >= 0 && last < tabs.getTabCount()) {
+                tabs.setSelectedIndex(last);
+            }
+            make(tabs.getSelectedIndex());
+            tabs.addChangeListener(e -> {
+                LAST_TAB.put(account, tabs.getSelectedIndex());
+                make(tabs.getSelectedIndex());
+            });
+        } else {
+            tabs.addTab(orbit.app.I18n.t("Ammo"), scrolled(ammo));
         }
         // compact: the tabs as high as a few rows, a longer list scrolls (no empty band under a short one)
         tabs.setPreferredSize(new Dimension(200, TABS_HEIGHT));

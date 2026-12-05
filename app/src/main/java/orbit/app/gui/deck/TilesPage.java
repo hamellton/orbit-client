@@ -82,13 +82,29 @@ final class TilesPage {
         this(host, group, null);
     }
 
-    /** One account's card alone, size L, no bar and no totals (the account's tab when the window is narrow). */
-    static TilesPage single(DeckView.Host host, String account) {
-        return new TilesPage(host, null, account);
+    /**
+     * One account's screen: its live map and its big card, side by side or one over the other as the window's shape
+     * allows (the account's tab); {@code view} is the program's account view of it, whose header tools it offers.
+     */
+    static TilesPage single(DeckView.Host host, String account, JComponent view) {
+        TilesPage t = new TilesPage(host, null, account, view);
+        return t;
     }
 
+    static TilesPage single(DeckView.Host host, String account) {
+        return new TilesPage(host, null, account, null);
+    }
+
+    /** The program's account view behind one account's screen (its header's tools), or {@code null}. */
+    private final JComponent view;
+
     private TilesPage(DeckView.Host host, String group, String only) {
+        this(host, group, only, null);
+    }
+
+    private TilesPage(DeckView.Host host, String group, String only, JComponent view) {
         this.host = host;
+        this.view = view;
         this.group = group;
         this.only = only;
         if (only != null) {
@@ -143,7 +159,12 @@ final class TilesPage {
 
     void dispose() {
         repaint.stop();
-        tiles.values().forEach(t -> t.ship.dispose());
+        tiles.values().forEach(t -> {
+            t.ship.dispose();
+            if (t.log != null) {
+                host.dropView(t.log);
+            }
+        });
         tiles.clear();
         grid.removeAll();
     }
@@ -276,6 +297,8 @@ final class TilesPage {
         private final JButton more = DeckIcons.button(DeckIcons.Kind.MORE, orbit.app.I18n.t("The account's menu"), () -> { });
         /** Size L: the old iBot's card under the name (configuration, three bars, tabs). */
         private final ShipCard ship;
+        /** The account's screen: its log under the map when the window leaves room there; else {@code null}. */
+        private JComponent log;
         private final java.awt.CardLayout mapCards = new java.awt.CardLayout();
         private final JPanel mapArea = new JPanel(mapCards);
         private final NoMap empty = new NoMap();
@@ -315,8 +338,8 @@ final class TilesPage {
                 }
             });
             if (only != null) {
-                // the card alone: the map on top at its own shape, the card under it takes the rest
-                add(new Shaped(mapArea), BorderLayout.NORTH);
+                // the account's screen: the map and the card placed by the window's shape (ScreenLayout)
+                add(mapArea, BorderLayout.NORTH);
             } else {
                 add(mapArea, BorderLayout.CENTER);
             }
@@ -338,6 +361,18 @@ final class TilesPage {
             for (JButton b : List.of(play, hold, halt, more)) {
                 buttons.add(b);
             }
+            if (only != null && view != null) {
+                // the account view's header tools (windows, client, more, enrichment and Skylab) in one menu
+                JButton tools = DeckIcons.button(DeckIcons.Kind.MENU, orbit.app.I18n.t("Windows, client, more, enrichment and Skylab"),
+                        () -> { });
+                tools.addActionListener(e -> {
+                    javax.swing.JPopupMenu m = host.tools(view);
+                    if (m != null) {
+                        DeckStyle.show(m, tools, 0, tools.getHeight());
+                    }
+                });
+                buttons.add(tools);
+            }
             line.add(buttons, BorderLayout.EAST);
             line.setAlignmentX(0);
             head.add(line);
@@ -347,9 +382,18 @@ final class TilesPage {
                     DeckStyle.show(AccountsPage.configMenu(host, row), config, 0, config.getHeight());
                 }
             });
-            JPanel configLine = new JPanel(new BorderLayout());
+            JPanel configLine = new JPanel(new BorderLayout(6, 0));
             configLine.setOpaque(false);
             configLine.add(config, BorderLayout.CENTER);
+            if (only != null && view != null) {
+                JButton edit = new JButton(orbit.app.I18n.t("Edit…"));
+                edit.setToolTipText(orbit.app.I18n.t("Open config"));
+                edit.setFocusable(false);
+                edit.putClientProperty("JComponent.minimumHeight", 26);
+                edit.setMargin(new java.awt.Insets(1, 8, 1, 8));
+                edit.addActionListener(e -> host.editConfig(view));
+                configLine.add(edit, BorderLayout.EAST);
+            }
             configLine.setAlignmentX(0);
             configLine.setMaximumSize(new Dimension(Integer.MAX_VALUE, 26));
             head.add(configLine);
@@ -382,6 +426,18 @@ final class TilesPage {
             });
             card.add(foot, BorderLayout.SOUTH);
             add(card, only != null ? BorderLayout.CENTER : BorderLayout.SOUTH);
+            if (only != null) {
+                JPanel logBox = null;
+                if (view != null) {
+                    log = host.card(name, "LOG");
+                    DeckStyle.apply(log);
+                    logBox = new JPanel(new BorderLayout());
+                    logBox.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, DeckPalette.p().border()));
+                    logBox.add(log, BorderLayout.CENTER);
+                    add(logBox);
+                }
+                setLayout(new ScreenLayout(mapArea, card, logBox));
+            }
             // the account's menu on the right button anywhere on the tile (not only on ⋯): before it is in game there
             // is no map with its own menu (seen live 2026-12-05); the live map keeps its orders' menu
             java.awt.event.MouseAdapter menu = new java.awt.event.MouseAdapter() {
@@ -473,18 +529,107 @@ final class TilesPage {
         }
     }
 
-    /** A part as high as the game's minimap pictures are for its width (700 × 436). */
-    static final class Shaped extends JPanel {
-        Shaped(JComponent inner) {
-            super(new BorderLayout());
-            setOpaque(false);
-            add(inner, BorderLayout.CENTER);
+    /**
+     * One account's screen (user's wish 2026-12-05, docs/DECK.md «Экран аккаунта»): the map at the game's minimap shape
+     * (700 × 436) and the card beside it or under it, whichever gives the map more room at this window's size; the card
+     * takes all the rest, so only its tabs scroll. While the account is not in game its map's place is the same.
+     */
+    static final class ScreenLayout implements java.awt.LayoutManager {
+        static final double ASPECT = 700 / 436.0;
+        static final int GAP = 8;
+        /** The card beside the map: never narrower than this, and as wide as about a third of the window up to MAX. */
+        static final int CARD_MIN = 360;
+        static final int CARD_MAX = 560;
+        /** The card under the map: never lower than this (the bars and a few rows of a tab). */
+        static final int CARD_MIN_HEIGHT = 330;
+
+        /** The room under the map beside the card worth giving the log (smaller, it is not shown). */
+        static final int LOG_MIN = 100;
+
+        private final java.awt.Component map;
+        private final java.awt.Component card;
+        private final java.awt.Component log;
+        private boolean side;
+
+        ScreenLayout(java.awt.Component map, java.awt.Component card) {
+            this(map, card, null);
+        }
+
+        /** {@code log}: shown under the map when the card is beside it and there is room ({@link #LOG_MIN}). */
+        ScreenLayout(java.awt.Component map, java.awt.Component card, java.awt.Component log) {
+            this.map = map;
+            this.card = card;
+            this.log = log;
+        }
+
+        /** Whether the last layout put the card beside the map. */
+        boolean side() {
+            return side;
+        }
+
+        /** {map x, y, w, h, card x, y, w, h, side 1/0} for an area {@code w} × {@code h}. */
+        static int[] place(int w, int h) {
+            // beside: the card a third of the width (within its bounds), the map the rest at its shape
+            int cw = Math.max(CARD_MIN, Math.min(CARD_MAX, (int) (w * 0.32)));
+            int roomW = Math.max(0, w - cw - GAP);
+            int sideH = Math.min(h, (int) Math.round(roomW / ASPECT));
+            int sideW = Math.min(roomW, (int) Math.round(sideH * ASPECT));
+            long sideArea = roomW >= 320 ? (long) sideW * sideH : -1;
+            // under: the map the whole width, leaving the card its least height
+            int underH = Math.max(0, Math.min((int) Math.round(w / ASPECT), h - CARD_MIN_HEIGHT - GAP));
+            if (underH < 80) {
+                underH = 0; // too low a window for a map worth seeing: the card alone
+            }
+            int underW = Math.min(w, (int) Math.round(underH * ASPECT));
+            long underArea = (long) underW * underH;
+            if (sideArea >= underArea && sideArea > 0) {
+                // the map's left room as wide as the map; the card takes the rest (up to CARD_MAX more than its third,
+                // the map centred in what is left when the map is held by the height)
+                int cardW = Math.min(Math.max(cw, w - sideW - GAP), CARD_MAX + 160);
+                int left = w - cardW - GAP;
+                int mx = Math.max(0, (left - sideW) / 2);
+                return new int[] {mx, 0, sideW, sideH, left + GAP, 0, cardW, h, 1};
+            }
+            return new int[] {(w - underW) / 2, 0, underW, underH, 0, underH > 0 ? underH + GAP : 0, w,
+                Math.max(0, h - (underH > 0 ? underH + GAP : 0)), 0};
         }
 
         @Override
-        public Dimension getPreferredSize() {
-            int w = getParent() != null && getParent().getWidth() > 0 ? getParent().getWidth() : 420;
-            return new Dimension(w, (int) Math.round(w * 436 / 700.0));
+        public void layoutContainer(java.awt.Container parent) {
+            java.awt.Insets in = parent.getInsets();
+            int w = parent.getWidth() - in.left - in.right;
+            int h = parent.getHeight() - in.top - in.bottom;
+            int[] p = place(w, h);
+            map.setBounds(in.left + p[0], in.top + p[1], p[2], p[3]);
+            card.setBounds(in.left + p[4], in.top + p[5], p[6], p[7]);
+            side = p[8] == 1;
+            if (log != null) {
+                // beside the card, the room left under the map: the log (a wide, low map left a dark band there)
+                int room = h - p[3] - GAP;
+                boolean shown = side && room >= LOG_MIN;
+                log.setVisible(shown);
+                if (shown) {
+                    log.setBounds(in.left, in.top + p[3] + GAP, p[4] - GAP, room);
+                }
+            }
+        }
+
+        @Override
+        public Dimension preferredLayoutSize(java.awt.Container parent) {
+            return new Dimension(420, 700);
+        }
+
+        @Override
+        public Dimension minimumLayoutSize(java.awt.Container parent) {
+            return new Dimension(200, 200);
+        }
+
+        @Override
+        public void addLayoutComponent(String name, java.awt.Component comp) {
+        }
+
+        @Override
+        public void removeLayoutComponent(java.awt.Component comp) {
         }
     }
 

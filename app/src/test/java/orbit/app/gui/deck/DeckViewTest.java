@@ -414,7 +414,7 @@ class DeckViewTest {
             assertTrue(tab.narrowShown(), "a narrow window: the big card of «All»");
             tab.setSize(1400, 800);
             tab.choose();
-            assertFalse(tab.narrowShown(), "a wide one: the full account view");
+            assertTrue(tab.narrowShown(), "a wide one too: the account screen (map only keeps the account view)");
 
             h.rows.removeIf(r -> r.group().equals("Gates"));
             v.refresh();
