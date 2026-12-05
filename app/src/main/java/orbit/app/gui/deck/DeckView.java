@@ -187,7 +187,9 @@ public final class DeckView {
             addMouseListener(new java.awt.event.MouseAdapter() {
                 @Override
                 public void mousePressed(java.awt.event.MouseEvent e) {
-                    DeckStyle.show(menu(), TabPicker.this, 6, getHeight() - 2);
+                    if (e.getX() <= 6 + boxWidth()) { // the box only, not the bar beside it
+                        DeckStyle.show(menu(), TabPicker.this, 6, getHeight() - 2);
+                    }
                 }
 
                 @Override
@@ -242,6 +244,20 @@ public final class DeckView {
             return new java.awt.Dimension(200, HEIGHT);
         }
 
+        /**
+         * The box as wide as the longest tab's name needs (a chosen tab never changes its width), at least 240 px, never
+         * wider than the window — not the window's whole width (user's wish 2026-12-05).
+         */
+        int boxWidth() {
+            java.awt.FontMetrics fb = getFontMetrics(getFont().deriveFont(java.awt.Font.BOLD, 13f));
+            int longest = 0;
+            for (int i = 0; i < tabs.getTabCount(); i++) {
+                longest = Math.max(longest, fb.stringWidth(tabs.getTitleAt(i)));
+            }
+            int want = longest + 12 + 18 + 70 + 34; // dot, name, «N/M», chevron
+            return Math.max(240, Math.min(want, Math.max(240, getWidth() - 12)));
+        }
+
         @Override
         protected void paintComponent(java.awt.Graphics g0) {
             java.awt.Graphics2D g = (java.awt.Graphics2D) g0.create();
@@ -252,7 +268,7 @@ public final class DeckView {
             g.fillRect(0, 0, getWidth(), getHeight());
             int x = 6;
             int y = 4;
-            int w = getWidth() - 12;
+            int w = Math.min(boxWidth(), getWidth() - 12);
             int h = getHeight() - 8;
             g.setColor(hover ? p.hover() : p.field());
             g.fillRoundRect(x, y, w - 1, h - 1, 10, 10);
