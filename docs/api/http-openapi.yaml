@@ -1,0 +1,1183 @@
+openapi: 3.0.3
+info:
+  title: DarkOrbit website HTTP API (as used by the orbit bot)
+  version: "2026-12-06"
+  description: |
+    Endpoints of the DarkOrbit website, its CDN and third-party services that the bot calls, as read from the code
+    (modules auth, app, bot) and the recon notes. Prose reference in Russian: docs/api/http.md.
+
+    All website calls go through `orbit.auth.HttpSession`: one cookie store per account, redirects followed by hand
+    (up to 10, cookies of every hop kept), timeouts 30 s, gzip/deflate, headers
+    `User-Agent: BigPointClient/<version>` (version from Updates.xml, fallback 1.6.9),
+    `Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8`, `Accept-Language: ru-RU,ru;q=0.9,en;q=0.8`,
+    a `Referer` (mostly `<origin>/indexInternal.es?action=internalStart`) and the `Cookie` header built by hand
+    (`name=value; …`): the CDN's `acw_tc` cookie has `Max-Age`, which makes `java.net.CookieManager` emit RFC 2965 cookies
+    with quoted values; the site then rejects the quoted `dosid` with a redirect to `index.es?…&loginError=95`.
+
+    Paths that are recorded in recon notes but never called by the bot are marked `x-orbit-used: false`.
+
+    The site routes most pages through one script, `indexInternal.es?action=<page>`. To keep each page a separate
+    operation, such paths are written with their fixed `action` query in the path key (`/indexInternal.es?action=…`);
+    strict OpenAPI validators flag this, the meaning is: GET/POST `/indexInternal.es` with that `action` query.
+    Values in examples are placeholders, never real data.
+servers:
+  - url: https://{server}.darkorbit.com
+    description: Account server site ("origin"); every logged-in call goes here.
+    variables:
+      server:
+        default: int1
+        description: Server code `[a-z]+\d+` (int1 = GE1, ru1, gb2, …).
+  - url: https://www.darkorbit.com
+    description: Landing page with the login form.
+  - url: https://sas.bpsecure.com
+    description: Bigpoint authentication service (login form action).
+  - url: http://darkorbit-22-client.bpsecure.com
+    description: Update feed of the official client (plain http).
+  - url: https://darkorbit-22.bpsecure.com
+    description: Game CDN (flashvar `cdn`), basePath `spacemap`.
+  - url: https://github.com
+    description: Client release downloads.
+  - url: https://ipinfo.io
+    description: External IP and country through the account's proxy.
+  - url: https://api.ipify.org
+    description: External IP (fallback).
+tags:
+  - name: login
+    description: Website login and game session discovery (orbit.auth.AuthClient, AccountLogin).
+  - name: hangar
+    description: flashAPI/inventory.php (orbit.auth.Hangars, orbit.bot.level.SiteHangars).
+  - name: shop
+    description: Shop tabs and purchases (orbit.auth.Shop).
+  - name: auction
+    description: Auction page, lists and bids (orbit.bot.level.AuctionBoard, orbit.app.AuctionWatch).
+  - name: skylab
+    description: Skylab page, transport, upgrades, robots (orbit.auth.Skylab, SkylabUpgrades).
+  - name: calendar
+    description: Daily login calendar (orbit.auth.DailyLogin).
+  - name: pilot
+    description: Pilot sheet, name change (orbit.auth.PilotName).
+  - name: cdn
+    description: Game CDN assets (minimaps, resource xml, swf).
+  - name: external
+    description: GitHub downloads and IP services.
+security:
+  - dosid: []
+components:
+  securitySchemes:
+    dosid:
+      type: apiKey
+      in: cookie
+      name: dosid
+      description: |
+        Website session. The site hands one to every visitor; only the game page (flashvars sessionID/userID) proves a
+        login. A dosid opens only its own server. Secret: never logged.
+  parameters:
+    Referer:
+      name: Referer
+      in: header
+      required: false
+      schema:
+        type: string
+      description: The page the browser would come from; the bot sends `<origin>/indexInternal.es?action=internalStart` or the page named per call.
+  schemas:
+    InventoryForm:
+      type: object
+      required: [action]
+      properties:
+        action:
+          type: string
+          enum: [getHangar, activateShip, move, setFavourite, sellDrone]
+        params:
+          type: string
+          format: byte
+          description: Base64 of the whole request object as JSON (see each action's description).
+    InventoryAnswer:
+      type: object
+      description: The HTTP body is base64 of this JSON (plain JSON passes too). HTML instead (body starts with "<") means the site login is stale.
+      properties:
+        isError:
+          type: integer
+          description: 0 = ok. The bot treats a missing value as an error.
+        error:
+          type: object
+          properties:
+            message:
+              type: string
+              description: Site's text, e.g. "switch again in …" or "only at a station" (activateShip).
+        data:
+          type: object
+          properties:
+            ret:
+              description: Action result; object for getHangarList/getHangar, 1 for a successful move.
+              oneOf:
+                - $ref: '#/components/schemas/HangarRet'
+                - type: integer
+            money:
+              type: object
+              properties:
+                credits:
+                  type: string
+                  description: Number with dots between thousands.
+                uridium:
+                  type: string
+            map:
+              type: object
+              properties:
+                lootIds:
+                  type: array
+                  items:
+                    type: string
+                  description: Every `L` index in the answer points here (ship_goliath, equipment_…).
+                types:
+                  type: array
+                  items: {}
+    HangarRet:
+      type: object
+      properties:
+        hangars:
+          description: Array or object of hangars.
+          oneOf:
+            - type: array
+              items:
+                $ref: '#/components/schemas/Hangar'
+            - type: object
+              additionalProperties:
+                $ref: '#/components/schemas/Hangar'
+        items:
+          type: array
+          description: getHangar only; also items fitted in other hangars.
+          items:
+            type: object
+            properties:
+              I:
+                type: string
+                description: Item id.
+              L:
+                type: integer
+                description: Index into data.map.lootIds.
+              LV:
+                type: integer
+                description: Level.
+              EQH:
+                type: integer
+                nullable: true
+                description: Hangar it is fitted in; null = spare.
+              EQC:
+                type: integer
+                description: Config.
+              EQT:
+                type: string
+                description: e.g. SHIP.
+              Q:
+                type: integer
+                description: Amount (ammunition).
+              CH:
+                type: string
+                description: '"Charges: N".'
+              properties:
+                type: object
+                properties:
+                  durability:
+                    type: string
+        itemInfo:
+          type: array
+          items:
+            type: object
+            properties:
+              L:
+                type: integer
+              name:
+                type: string
+              T: {}
+              C:
+                type: string
+                description: Kind; "ship" entries carry slotsets.
+              EB: {}
+              levels:
+                type: array
+                description: levels[0].slotsets.<lasers|generators|extras|…>.Q = slots of the ship.
+                items:
+                  type: object
+        shipInfo:
+          type: array
+          items:
+            type: object
+            properties:
+              lootId:
+                type: string
+              owned:
+                type: integer
+                description: 1 = the account owns the ship.
+              fav:
+                type: integer
+                description: Favourite (offered by the game's ship warp).
+              price:
+                type: object
+              hangarId: {}
+              factionBased: {}
+              eventItem: {}
+              eventActive: {}
+              remodel: {}
+        userInfo:
+          type: object
+        filters:
+          type: object
+    Hangar:
+      type: object
+      properties:
+        hangarID:
+          type: integer
+        hangar_is_active:
+          type: boolean
+        general:
+          type: object
+          properties:
+            ship:
+              type: object
+              properties:
+                L:
+                  type: integer
+                  description: Ship loot id index.
+            drones:
+              type: array
+              items: {}
+        config:
+          type: object
+          description: |
+            getHangar only. Keys "1", "2": ship.EQ.{lasers,generators,heavy_guns,extras,ship_upgrades},
+            pet.EQ.{lasers,generators,gears,protocols}, drones.<droneId>.EQ.default — item ids.
+    AjaxHtml:
+      type: object
+      properties:
+        result:
+          type: string
+          description: '"OK" on success.'
+        code:
+          type: string
+          description: HTML fragment.
+    ShopPurchaseAnswer:
+      type: object
+      properties:
+        result:
+          type: string
+          enum: [success, error]
+        message:
+          type: string
+          description: Error text when result = error.
+        userShip: {}
+        updatedPrice:
+          type: number
+          description: New price of the next unit (drones get dearer).
+        updatedMaxAmount: {}
+        dailyLimitRemaining: {}
+        removeItem: {}
+        removeBuyableDrones: {}
+        removeHangarSlot: {}
+        showEquipOption: {}
+        isShipDumpEmpty: {}
+    HtmlPage:
+      type: string
+      description: HTML page.
+paths:
+  /bpflashclient/windows.x64/repository/Updates.xml:
+    servers:
+      - url: http://darkorbit-22-client.bpsecure.com
+    get:
+      tags: [login]
+      operationId: clientUpdates
+      summary: Official client version for the User-Agent
+      description: |
+        AuthClient.useClientUserAgent (auth/src/main/java/orbit/auth/AuthClient.java:287), once per AuthClient, sent with an
+        empty User-Agent. The first `>([^<]+)</Version` gives `BigPointClient/<version>`; any failure → 1.6.9.
+      security: []
+      responses:
+        "200":
+          description: XML update repository.
+          content:
+            application/xml:
+              schema:
+                type: string
+  /:
+    servers:
+      - url: https://www.darkorbit.com
+    get:
+      tags: [login]
+      operationId: landing
+      summary: Landing page with the login form
+      description: |
+        AuthClient.loginWithPassword (AuthClient.java:91). The bot looks for `<form name="bgcdw_login_form" action="…">`.
+        No form: `action=maintenance` in the final URL → MAINTENANCE, else UNEXPECTED_PAGE. hCaptcha (`data-sitekey`,
+        `h-captcha`) appears in the form after ~4 password logins in a few minutes from one IP.
+      security: []
+      responses:
+        "200":
+          description: HTML with the login form.
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/HtmlPage'
+  /Sas/Authentication/Bigpoint:
+    servers:
+      - url: https://sas.bpsecure.com
+    post:
+      tags: [login]
+      operationId: passwordLogin
+      summary: Password login (the login form's action)
+      description: |
+        The exact URL is the form's `action` with a one-time token in its query (taken as is). Redirect chain observed:
+        → www.darkorbit.com/ProjectApi/Authentication → <server>.darkorbit.com/ProjectApi/Authentication (sets lastLogin)
+        → <server>.darkorbit.com/indexInternal.es. Success = final host matches `^[a-z]+\d+\.darkorbit\.com$` and a dosid
+        cookie exists for it; then the game page is read. Failure (AuthClient.classifyLoginFailure, line 254): login form
+        again with captcha → CAPTCHA_REQUIRED, without → INVALID_CREDENTIALS; ≥500 → UNAVAILABLE; "banned"/"gesperrt"/
+        "заблокирован" → ACCOUNT_BLOCKED; otherwise UNEXPECTED_PAGE (page saved to local/debug/unexpected-page.html).
+        Rejections redirect to `index.es?…&loginError=<code>` (95 = dosid not accepted).
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Referer'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+                  format: password
+      responses:
+        "302":
+          description: Redirect chain to the account server (followed by the client).
+        "200":
+          description: Final page after redirects (account server, or the login form again on failure).
+  /indexInternal.es?action=internalMapRevolution:
+    get:
+      tags: [login]
+      operationId: gamePage
+      summary: Game page with the Flash parameters
+      description: |
+        AuthClient.loadGameSession (AuthClient.java:158). Answered with flashvars only to the official client's
+        User-Agent. FlashVars.parse reads every `"key": "value"` pair (first wins, JS escapes undone). Read: sessionID
+        (secret), userID, pid (instance id), mapID, cdn (required), basePath (default spacemap), host (else dynamicHost),
+        platform (PC_CLIENT → isMiniClient). Missing sessionID/userID: maintenance → MAINTENANCE; loginError in the URL,
+        foreign host or login form → SESSION_EXPIRED (dosid login) / UNEXPECTED_PAGE (right after a password login);
+        otherwise UNEXPECTED_PAGE with the page saved. The current dosid cookie is taken afterwards (the site may rotate it).
+        Also opened by the official client through HandPlay.launch (`--url`, `--dosid`), not by the bot itself.
+      responses:
+        "200":
+          description: HTML with flashvars.
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/HtmlPage'
+        "302":
+          description: To `indexInternal.es?action=maintenance` (maintenance) or `index.es?…&loginError=95` (session rejected).
+        "503":
+          description: Site trouble (nginx); UNAVAILABLE, retried.
+  /indexInternal.es?action=internalStart:
+    get:
+      tags: [login]
+      operationId: startPage
+      summary: Start page (not requested by the bot)
+      x-orbit-used: false
+      description: Used only as Referer; opened by the official client in the "account website" window (HandPlay.site).
+      responses:
+        "200":
+          description: HTML.
+  /indexInternal.es?action=externalLogout:
+    get:
+      tags: [login]
+      operationId: logout
+      summary: Log out (never called; blocked)
+      x-orbit-used: false
+      description: orbit.sniffer.SiteGuard answers it with `302 Location /indexInternal.es?action=internalStart` in the site window so the bot's session survives.
+      responses:
+        "302":
+          description: Logout.
+  /{basePath}/xml/maps.php:
+    servers:
+      - url: https://{server}.darkorbit.com
+        description: Flashvar `host` (the account server). The CDN copy lists another server's game hosts (LoginResponse WrongInstanceId).
+        variables:
+          server:
+            default: int1
+    get:
+      tags: [login]
+      operationId: mapServers
+      summary: Map id → game server host:port
+      description: |
+        AuthClient.loadGameSession (line 199) at every login and AuthClient.serverForMap (line 231) after the game's
+        ReloginCommand (game/src/main/java/orbit/game/GameConnection.java:450). Parsed by MapServers.parse; default port
+        5001. The map missing → answer saved, UNAVAILABLE (seen right after maintenance).
+      parameters:
+        - name: basePath
+          in: path
+          required: true
+          schema:
+            type: string
+            default: spacemap
+      responses:
+        "200":
+          description: XML `<maps><map id="N"><gameserverIP>host:port</gameserverIP></map>…</maps>`.
+          content:
+            application/xml:
+              schema:
+                type: string
+  /ajax/instances.php:
+    post:
+      tags: [login]
+      operationId: getInstanceList
+      summary: Servers of the logged-in login
+      description: |
+        AuthClient.instances (AuthClient.java:324), from switchTo only. The HTML in `code` has elements
+        `id="serverSelection_ini_<gameId>"` with `target="<GameAPI.php login link>"`.
+      parameters:
+        - $ref: '#/components/parameters/Referer'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [command]
+              properties:
+                command:
+                  type: string
+                  enum: [getInstanceList]
+      responses:
+        "200":
+          description: JSON; result other than OK → UNEXPECTED_PAGE.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AjaxHtml'
+  /GameAPI.php:
+    get:
+      tags: [login]
+      operationId: gameApi
+      summary: Login link of another server of the same login
+      description: |
+        AuthClient.switchTo (AuthClient.java:377). Followed as given by instances.php, with the old server's start page as
+        Referer. Success = a dosid cookie appears for the target server; then the game page and maps.php there. A link
+        whose `req` decodes to `portal.addInstanceByCryptId` would create a new pilot and is never followed
+        (INVALID_CREDENTIALS "no pilot"). The page scripts also call `GameAPI.php?action=core.bpid&bpid=<id>` — not used.
+      parameters:
+        - name: req
+          in: query
+          required: true
+          schema:
+            type: string
+            format: byte
+          description: Base64 of a PHP-serialised array {action (portal.loginByCryptId | portal.addInstanceByCryptId), loginCryptId, gameId, locale}.
+        - name: sign
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Site signature (meaning unknown).
+        - name: lang
+          in: query
+          required: false
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Referer'
+      responses:
+        "302":
+          description: Redirects that set the target server's dosid.
+  /flashAPI/inventory.php?action=getHangarList:
+    get:
+      tags: [hangar]
+      operationId: getHangarList
+      summary: Hangars, money, owned ships, ship slots
+      description: |
+        Hangars.listJson (auth/src/main/java/orbit/auth/Hangars.java:110). Callers: OrbitMain.watchHangar (after login),
+        hangarFor (active hangar once), switchHangar (before each ship change), siteShips (account window), LevelWatch
+        (leveling), SiteRecon. Status ≠ 200 → error; HTML body → Hangars.Expired (stale site login); isError ≠ 0 → error.
+        Last answer kept in local/debug/hangars-answer.txt (masked).
+      parameters:
+        - $ref: '#/components/parameters/Referer'
+      responses:
+        "200":
+          description: Base64 JSON.
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/InventoryAnswer'
+  /flashAPI/inventory.php:
+    post:
+      tags: [hangar]
+      operationId: inventoryAction
+      summary: Inventory page actions (getHangar, activateShip, move, setFavourite, sellDrone)
+      description: |
+        Same API as the Flash inventory page (inventory.swf ConnectionProxy). `params` = base64 of JSON:
+        - getHangar (Hangars.hangarJson/items/petItems): {"params":{"hi":<hangarId>}} → data.ret.items, hangars[].config.
+        - activateShip (Hangars.activate:183, OrbitMain.switchHangar): {"params":{"hi":<active>,"hangarId":<wanted>}};
+          done when the decoded answer contains "isError":0, else error.message → Hangars.Refused (wait it names, or
+          30 s doubling to 5 min, at most 15 min; "station" → relogin and retry up to 2 times). 15 s gap list → switch.
+        - move (Hangars.move:288/330, moveDrone:350): {"action":"move","params":{"hi":H},"from":{"configId":C,
+          "target":"inventory","items":["id"]},"to":{"configId":C,"target":"ship|pet","slotset":"extras|lasers|…"}};
+          out: from = ship/pet with slotset, to = {"configId":C,"target":"inventory","index":0}; drone: target "drone",
+          slotset "default", "droneId". Success data.ret == 1.
+        - setFavourite (Hangars.setFavourite:371): {"params":{"hi":<active>,"hangarId":<h>,"activate":true|false}}.
+        - sellDrone (Hangars.sellDrone:384): {"action":"sellDrone","params":{"hi":<h>},"itemId":"<droneId>","quantity":1}.
+        Errors as getHangarList. The site refused a call right after another (bot pauses 3–6 s; the reference bot 12 s).
+      parameters:
+        - $ref: '#/components/parameters/Referer'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InventoryForm'
+      responses:
+        "200":
+          description: Base64 JSON.
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/InventoryAnswer'
+  /indexInternal.es?action=internalDock:
+    get:
+      tags: [shop]
+      operationId: shopTab
+      summary: Shop tab page (also the unused changeHangar link)
+      description: |
+        Shop.page/byLoot (auth/src/main/java/orbit/auth/Shop.java:89,153). The bot cuts the JS literal after
+        `Shop.Parameters` and reads `itemData` (lenient JSON): per key (purchase itemId) category, code, price,
+        currency (virtual = credits, real/uridium = uridium), maxAmount, isLevelSetable + levelItemShopData.<n>.price +
+        maxLevel, isPaymentItem (skipped), imageVars.loot_id (byLoot key; package_* skipped). Not read: name, description,
+        isBuyable, requiresShipInActiveHangar, amountsSelectable, dailyLimitMax/Remaining, isOwned, salePrice,
+        discountPercent. Parse failure → page kept in local/shop-last-page.html.
+        Unused variant: `subAction=changeHangar&hangarId=<id>&reloadToken=<token>` (header hangar slot link).
+      parameters:
+        - name: tpl
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [internalDockShips, internalDockLaser, internalDockGenerator, internalDockDrones, internalDockAmmo,
+                   internalDockBooster, internalDockPetGear, internalDockPetProtocols, internalDockShipModel,
+                   internalDockCustomization, internalDockSpecials, internalDockExtras]
+          description: internalDockExtras does not exist (the site serves Ships).
+        - name: subAction
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [changeHangar]
+          x-orbit-used: false
+        - name: hangarId
+          in: query
+          required: false
+          schema:
+            type: integer
+          x-orbit-used: false
+        - name: reloadToken
+          in: query
+          required: false
+          schema:
+            type: string
+          x-orbit-used: false
+        - $ref: '#/components/parameters/Referer'
+      responses:
+        "200":
+          description: 'HTML with `Shop.Parameters = {…, itemData: {…}}`.'
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/HtmlPage'
+  /ajax/shop.php:
+    post:
+      tags: [shop]
+      operationId: shopPurchase
+      summary: Buy an item (action=purchase); equipItems is not used
+      description: |
+        Shop.purchase (Shop.java:223 with the tab page as Referer; :233 with the Ammo page, used by BuyWatch through
+        OrbitMain.shopFor). Shop.refused: result ≠ success. Shop.isError: isError ≠ 0, error true or "error" in the text.
+        Answer cut to 300/400 characters and masked. Status ≠ 200 → error. The cloak CPU is bought as itemId
+        equipment_extra_cpu_cl04k-xl, category special, amount 1.
+        `action=equipItems` (same fields, "equip right away") — not used.
+      parameters:
+        - $ref: '#/components/parameters/Referer'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [action, category, itemId, amount]
+              properties:
+                action:
+                  type: string
+                  enum: [purchase, equipItems]
+                category:
+                  type: string
+                  description: Item category from itemData (ship, weapon, generator, drone, pet, special, …).
+                itemId:
+                  type: string
+                  description: itemData key (drones "1" Flax, "2" Iris; ships/lasers = loot id).
+                amount:
+                  type: integer
+                  minimum: 1
+                level:
+                  type: string
+                  description: Level of a levelled offer, else empty.
+                selectedName:
+                  type: string
+                  description: P.E.T. name ("Pet", 1–16 characters required for category pet), else empty.
+      responses:
+        "200":
+          description: JSON answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopPurchaseAnswer'
+  /ajax/dock.php:
+    post:
+      tags: [shop]
+      operationId: dockEquipLastShip
+      summary: Equip the ship won on the auction (not used)
+      x-orbit-used: false
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                command:
+                  type: string
+                  enum: [equipLastShip, dontEquip]
+      responses:
+        "200":
+          description: Unknown.
+  /indexInternal.es?action=internalAuction:
+    get:
+      tags: [auction]
+      operationId: auctionPage
+      summary: Hourly auction page
+      description: |
+        AuctionWatch.read (app/src/main/java/orbit/app/AuctionWatch.java:204), LevelWatch.auction, SiteRecon.
+        AuctionBoard.parse reads rows `itemKey="item_<hour|day|week>_<n>"` with cells auction_item_name_col,
+        auction_item_type, auction_item_highest ("-" none), auction_item_current, auction_item_you, auction_item_instant
+        and hidden `_lootId`, `_instantBuy`; counters `var counterHour|Day|Week = {second, minute, hour, day}`; bid token
+        `reloadToken = '<hex>'`; button `id="auction_place_bid" value`. Unused variant: `subAction=buy&lootId=…&reloadToken=…`
+        (instant buy for uridium).
+      parameters:
+        - name: subAction
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [buy]
+          x-orbit-used: false
+        - name: lootId
+          in: query
+          required: false
+          schema:
+            type: string
+          x-orbit-used: false
+        - name: reloadToken
+          in: query
+          required: false
+          schema:
+            type: string
+          x-orbit-used: false
+        - $ref: '#/components/parameters/Referer'
+      responses:
+        "200":
+          description: HTML (~61 hourly lots).
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/HtmlPage'
+    post:
+      tags: [auction]
+      operationId: auctionBid
+      summary: Place a bid (form placeBid)
+      description: |
+        Real URL: `/indexInternal.es?action=internalAuction&reloadToken=<token>` (AuctionWatch.bid, line 141). The answer
+        page is parsed like the GET: new token, the lot's current and "mine"; mine < credits sent = not accepted (page saved
+        to local/debug/auction-bid-<time>.html). No bids in the last 5 s of the hour. Minimum bid 10 000 credits.
+      parameters:
+        - name: reloadToken
+          in: query
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Referer'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [reloadToken, auctionType, subAction, lootId, itemId, credits]
+              properties:
+                reloadToken:
+                  type: string
+                auctionType:
+                  type: string
+                  enum: [hour, day, week]
+                subAction:
+                  type: string
+                  enum: [bid]
+                lootId:
+                  type: string
+                itemId:
+                  type: string
+                  description: The lot's itemKey, item_hour_<n>.
+                credits:
+                  type: integer
+                  minimum: 10000
+                auction_buy_button:
+                  type: string
+                  description: The page's button value, else "BID".
+      responses:
+        "200":
+          description: HTML auction page after the bid.
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/HtmlPage'
+  /ajax/auction.php:
+    post:
+      tags: [auction]
+      operationId: getAuctionList
+      summary: Daily/weekly lists, my bids, history
+      description: |
+        AuctionWatch.readWithDay (day/current), AuctionWatch.history (hour/history → AuctionBoard.medians, the bid caps),
+        LevelWatch.auction (day/current), SiteRecon (all 9). `code` holds the same lot rows as the page; history holds the
+        last 12 auctions (`tbody#auction_history_<id>`, auction_history_name_col, auction_history_current), sold lots only.
+        list=mybids answers the same as current.
+      parameters:
+        - $ref: '#/components/parameters/Referer'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [command, category, list]
+              properties:
+                command:
+                  type: string
+                  enum: [getAuctionList]
+                category:
+                  type: string
+                  enum: [hour, day, week]
+                list:
+                  type: string
+                  enum: [current, mybids, history]
+      responses:
+        "200":
+          description: JSON with HTML in code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AjaxHtml'
+  /indexInternal.es?action=internalSkylab:
+    get:
+      tags: [skylab]
+      operationId: skylabPage
+      summary: Skylab page; with subaction = upgrade link
+      description: |
+        Without subaction: Skylab.read (auth/src/main/java/orbit/auth/Skylab.java:72; OrbitMain.watchSkylab every
+        20–25 min, refresh button, SkylabCare), SkylabUpgrades.read (leveling), SkylabDump. Read marks: module levels
+        (`Skylab.showModule('<m>')` … `skylab_font_level[_inactive]`, `module_infobox_<m>_footer … level_icon`), ore stock
+        and capacity (`view_<ore>_stock`, `view_<ore>_maximal`), transport on its way (`progress_timer_transportModule`),
+        upgrades running (`progress_timer_<m>`), next-level prices (`module_infobox_<m>_upgrade_large` rows), robots
+        (`<m>_skylabPendingRobots`, `<collector>_skylabActiveRobots`), tokens (`name="reloadToken" value` for the transport
+        form, `var rid = '<hex>'` for links), uridium (`"balance":{"uridium":N`).
+        With subaction=upgrade|instantUpgrade: SkylabUpgrades.upgrade (line 66), answer parsed like the page; started when
+        the module runs or its level rose. setActive, setInactive, instantFinishUpgrade, abortUpgrade — not used.
+      parameters:
+        - name: subaction
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [upgrade, instantUpgrade, setActive, setInactive, instantFinishUpgrade, abortUpgrade]
+          description: Only upgrade and instantUpgrade are used.
+        - name: construction
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [baseModule, solarModule, storageModule, transportModule, xenoModule, prometiumCollector,
+                   enduriumCollector, terbiumCollector, prometidRefinery, duraniumRefinery, promeriumRefinery,
+                   sepromRefinery]
+        - name: reloadToken
+          in: query
+          required: false
+          schema:
+            type: string
+          description: The page's `var rid`.
+        - $ref: '#/components/parameters/Referer'
+      responses:
+        "200":
+          description: HTML Skylab page.
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/HtmlPage'
+  /indexInternal.es:
+    post:
+      tags: [skylab, pilot]
+      operationId: indexInternalForm
+      summary: Page forms posted to indexInternal.es (Skylab transport, pilot name change)
+      description: |
+        Two forms:
+        - Skylab transport (Skylab.transport, Skylab.java:127): reloadToken, action=internalSkylab,
+          subaction=startTransport, mode=normal|fast, construction=TRANSPORT_MODULE, count_<ore> for prometium, endurium,
+          terbium, prometid, duranium, xenomit, promerium, seprom. Sent 2–5 s after reading the page. The answer is not
+          parsed; the page is read again: accepted when the transport is on its way or ore left the storage, else
+          Skylab.Refused. Status ≥ 400 → error.
+        - Pilot name (PilotName.change, PilotName.java:57): action=internalPilotSheet, subAction=changeUsername, userName
+          (≤ 20 characters, no edge spaces), 2–5 s after opening the pilot sheet. Answer JSON {status, message};
+          status OK = changed. About one change per 48 h.
+      parameters:
+        - $ref: '#/components/parameters/Referer'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              oneOf:
+                - type: object
+                  title: SkylabTransport
+                  required: [reloadToken, action, subaction, mode, construction]
+                  properties:
+                    reloadToken:
+                      type: string
+                    action:
+                      type: string
+                      enum: [internalSkylab]
+                    subaction:
+                      type: string
+                      enum: [startTransport]
+                    mode:
+                      type: string
+                      enum: [normal, fast]
+                    construction:
+                      type: string
+                      enum: [TRANSPORT_MODULE]
+                    count_prometium:
+                      type: integer
+                    count_endurium:
+                      type: integer
+                    count_terbium:
+                      type: integer
+                    count_prometid:
+                      type: integer
+                    count_duranium:
+                      type: integer
+                    count_xenomit:
+                      type: integer
+                    count_promerium:
+                      type: integer
+                    count_seprom:
+                      type: integer
+                - type: object
+                  title: ChangeUsername
+                  required: [action, subAction, userName]
+                  properties:
+                    action:
+                      type: string
+                      enum: [internalPilotSheet]
+                    subAction:
+                      type: string
+                      enum: [changeUsername]
+                    userName:
+                      type: string
+                      maxLength: 20
+      responses:
+        "200":
+          description: Transport — HTML (not parsed); name change — JSON.
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/HtmlPage'
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    description: OK = changed.
+                  message:
+                    type: string
+                    description: HTML text, tags stripped by the bot.
+  /ajax/skylab.php:
+    post:
+      tags: [skylab]
+      operationId: buySkylabRobot
+      summary: Buy a collector robot
+      description: |
+        SkylabUpgrades.buyRobot (auth/src/main/java/orbit/auth/SkylabUpgrades.java:77) from LevelWatch.skylab: up to 12
+        per collector, 2 s apart. Bought when the answer contains "OK" (exact JSON not recorded).
+      parameters:
+        - $ref: '#/components/parameters/Referer'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [command, type, construction]
+              properties:
+                command:
+                  type: string
+                  enum: [buySkylabRobot]
+                type:
+                  type: integer
+                  enum: [1, 2]
+                  description: 1 = 250 credits (used), 2 = 50 uridium (not used).
+                construction:
+                  type: string
+                  enum: [prometiumCollector, enduriumCollector, terbiumCollector]
+      responses:
+        "200":
+          description: JSON with result OK on success.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: string
+  /flashAPI/dailyLogin.php:
+    get:
+      tags: [calendar]
+      operationId: dailyLoginBook
+      summary: Book today's login calendar reward
+      description: |
+        DailyLogin.claim (auth/src/main/java/orbit/auth/DailyLogin.java:69) from OrbitMain.watchCalendar: 30–90 s after
+        login, then a check every 10 min for a new server day (Europe/Berlin), 30 min after a failure; claimed day kept in
+        local/calendar.properties; off per account.
+      parameters:
+        - name: doBook
+          in: query
+          required: true
+          schema:
+            type: integer
+            enum: [1]
+        - $ref: '#/components/parameters/Referer'
+      responses:
+        "200":
+          description: '{"success":true} = booked now; {"isError":1,"error":{"message":"Already booked today"}} = booked before.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  isError:
+                    type: integer
+                  error:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+  /indexInternal.es?action=internalPilotSheet:
+    get:
+      tags: [pilot]
+      operationId: pilotSheet
+      summary: Pilot sheet (checked for the name change form)
+      description: PilotName.change (PilotName.java:63); status 200 and the text `changeUsername` required.
+      parameters:
+        - $ref: '#/components/parameters/Referer'
+      responses:
+        "200":
+          description: HTML.
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/HtmlPage'
+  /flashAPI/openPayment.php:
+    get:
+      tags: [pilot]
+      operationId: openPayment
+      summary: Payment window (not used)
+      x-orbit-used: false
+      parameters:
+        - name: section
+          in: query
+          schema:
+            type: string
+            example: uridium
+      responses:
+        "200":
+          description: Unknown.
+  /spacemap/graphics/minimaps/minimap-{mapId}-700.jpg:
+    servers:
+      - url: https://darkorbit-22.bpsecure.com
+    get:
+      tags: [cdn]
+      operationId: minimap
+      summary: Minimap background
+      description: |
+        MinimapBackgrounds.load (app/src/main/java/orbit/app/gui/MinimapBackgrounds.java:73); once per map, cached in
+        local/minimaps/; through the first proxied account's proxy if any. Not 200 or not image/* → no picture.
+      security: []
+      parameters:
+        - name: mapId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: MapCatalog.minimapPicture(map) (escort maps share 430).
+      responses:
+        "200":
+          description: JPEG 700×436.
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: No picture for this map.
+  /spacemap/xml/resources.xml:
+    servers:
+      - url: https://darkorbit-22.bpsecure.com
+    get:
+      tags: [cdn]
+      operationId: resourcesXml
+      summary: Client resource index (tools/update_maps.py)
+      description: Gives `<location id path>` and `<file id="maps-config" location name type hash>`; then `<cdn><location path>maps-config.xml?__cv=<hash>` is fetched. User-Agent BigPointClient/1.6.9; gzip possible without asking.
+      security: []
+      responses:
+        "200":
+          description: XML.
+          content:
+            application/xml:
+              schema:
+                type: string
+  /spacemap/templates/{lang}/{file}:
+    servers:
+      - url: https://darkorbit-22.bpsecure.com
+    get:
+      tags: [cdn]
+      operationId: resourceTexts
+      summary: Game texts (tools/update_item_names.py, craft_doc.py, update_quest_titles.py)
+      security: []
+      parameters:
+        - name: lang
+          in: path
+          required: true
+          schema:
+            type: string
+            example: ru
+        - name: file
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [resource_items.xml, resource_quest.xml]
+      responses:
+        "200":
+          description: XML texts (items_<lootId>_fullname, quest titles).
+          content:
+            application/xml:
+              schema:
+                type: string
+  /spacemap/{swf}:
+    servers:
+      - url: https://darkorbit-22.bpsecure.com
+    get:
+      tags: [cdn]
+      operationId: clientSwf
+      summary: Client swf files (tools/update_protocol.py)
+      description: Sent with `?__cv=<unix time>`, `Cache-Control no-cache`, User-Agent Mozilla/5.0; main.swf Last-Modified = client date.
+      security: []
+      parameters:
+        - name: swf
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [main.swf, preloader.swf, loadingscreen.swf]
+        - name: __cv
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: SWF.
+          content:
+            application/x-shockwave-flash:
+              schema:
+                type: string
+                format: binary
+  /kaiserdj/Darkorbit-client/releases/download/v{version}/{file}:
+    servers:
+      - url: https://github.com
+    get:
+      tags: [external]
+      operationId: clientRelease
+      summary: Official-like client release (ClientSetup.install)
+      description: |
+        app/src/main/java/orbit/app/ClientSetup.java:168, version 2.8.0, redirects followed. First the feed
+        (latest.yml / latest-linux.yml) for the asset's sha512 (macOS: pinned in code, feed not read), then the asset
+        (DarkOrbit-Client-Setup-<v>.exe, DarkOrbit-Client-<v>.AppImage, DarkOrbit-Client-<v>-mac.zip; ~125 MB, 20 min
+        timeout), checked against sha512.
+      security: []
+      parameters:
+        - name: version
+          in: path
+          required: true
+          schema:
+            type: string
+            example: 2.8.0
+        - name: file
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: YAML feed or binary asset.
+        "302":
+          description: To GitHub's file storage.
+  /json:
+    servers:
+      - url: https://ipinfo.io
+    get:
+      tags: [external]
+      operationId: ipinfo
+      summary: External IP and country through the proxy (ProxyRoute.lookupGeo)
+      description: |
+        auth/src/main/java/orbit/auth/proxy/ProxyRoute.java:182, in verify() before every login and in check(). Before it,
+        check() proves the proxy reaches the site by a TLS handshake with www.darkorbit.com:443 through the tunnel (no HTTP).
+      security: []
+      responses:
+        "200":
+          description: JSON; the bot reads ip and country (two capital letters).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ip:
+                    type: string
+                  country:
+                    type: string
+  /?ipify:
+    servers:
+      - url: https://api.ipify.org
+    get:
+      tags: [external]
+      operationId: ipify
+      summary: External IP, fallback (ProxyRoute.lookupIp)
+      description: The real request is `GET https://api.ipify.org/` (the `?ipify` suffix only keeps this path unique in the document). ProxyRoute.java:221.
+      security: []
+      responses:
+        "200":
+          description: The address as plain text.
+          content:
+            text/plain:
+              schema:
+                type: string
