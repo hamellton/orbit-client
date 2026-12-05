@@ -614,7 +614,12 @@ final class TilesPage {
                     logBox.add(log, BorderLayout.CENTER);
                     add(logBox);
                 }
-                setLayout(new ScreenLayout(mapArea, column, logBox));
+                MapGrip grip = null;
+                if (logBox != null) {
+                    grip = new MapGrip(this);
+                    add(grip);
+                }
+                setLayout(new ScreenLayout(mapArea, column, logBox, grip));
             }
             // the account's menu on the right button anywhere on the tile (not only on ⋯): before it is in game there
             // is no map with its own menu (seen live 2026-12-05); the live map keeps its orders' menu
@@ -713,6 +718,59 @@ final class TilesPage {
     }
 
     /**
+     * The bar between an account's map and its log (user's wish 2026-12-06): dragged up — the map smaller in its shape,
+     * the log higher; a double click — back to the layout's own; kept for the next start.
+     */
+    static final class MapGrip extends JComponent {
+        MapGrip(JComponent screen) {
+            setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.N_RESIZE_CURSOR));
+            setToolTipText(orbit.app.I18n.t("Drag — the map smaller, the log higher; double click — as before"));
+            java.awt.event.MouseAdapter m = new java.awt.event.MouseAdapter() {
+                @Override
+                public void mouseDragged(java.awt.event.MouseEvent e) {
+                    java.awt.Insets in = screen.getInsets();
+                    int h = screen.getHeight() - in.top - in.bottom;
+                    if (h > 0) {
+                        int y = javax.swing.SwingUtilities.convertPoint(MapGrip.this, e.getPoint(), screen).y - in.top;
+                        ScreenLayout.mapShare = Math.max(0.25, Math.min(1, y / (double) h));
+                        screen.revalidate();
+                        screen.repaint();
+                    }
+                }
+
+                @Override
+                public void mouseReleased(java.awt.event.MouseEvent e) {
+                    ScreenLayout.share(ScreenLayout.mapShare); // kept
+                }
+
+                @Override
+                public void mouseClicked(java.awt.event.MouseEvent e) {
+                    if (e.getClickCount() == 2) {
+                        ScreenLayout.share(-1);
+                        screen.revalidate();
+                        screen.repaint();
+                    }
+                }
+            };
+            addMouseListener(m);
+            addMouseMotionListener(m);
+        }
+
+        @Override
+        protected void paintComponent(java.awt.Graphics g0) {
+            java.awt.Graphics2D g = (java.awt.Graphics2D) g0.create();
+            g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+            int cx = getWidth() / 2;
+            int cy = getHeight() / 2;
+            g.setColor(DeckPalette.p().dim());
+            for (int i = -2; i <= 2; i++) {
+                g.fillOval(cx + i * 7 - 2, cy - 2, 4, 4); // the grip's dots, as the split panes' dividers
+            }
+            g.dispose();
+        }
+    }
+
+    /**
      * The account screen's column: as high as the window gives while that is enough for the card (the tabs and a
      * readable part of their contents); lower, its own natural height, scrolled.
      */
@@ -778,9 +836,35 @@ final class TilesPage {
 
         /** {@code log}: shown under the map when the card is beside it and there is room ({@link #LOG_MIN}). */
         ScreenLayout(java.awt.Component map, java.awt.Component card, java.awt.Component log) {
+            this(map, card, log, null);
+        }
+
+        /** {@code grip}: the bar between the map and the log, dragged to give the log room (the card's column stays). */
+        ScreenLayout(java.awt.Component map, java.awt.Component card, java.awt.Component log, java.awt.Component grip) {
             this.map = map;
             this.card = card;
             this.log = log;
+            this.grip = grip;
+        }
+
+        private final java.awt.Component grip;
+        /** The grip's height. */
+        static final int GRIP = 8;
+        /** The map's height as a share of the screen's, chosen by the grip; negative — as the layout sees fit. */
+        static volatile double mapShare = readShare();
+
+        private static double readShare() {
+            try {
+                return Double.parseDouble(ViewMode.readKey(ViewMode.FILE, "deckMapShare", "-1"));
+            } catch (NumberFormatException e) {
+                return -1;
+            }
+        }
+
+        /** The map's share chosen (kept for the next start); negative — back to the layout's own. */
+        static void share(double v) {
+            mapShare = v < 0 ? -1 : Math.max(0.25, Math.min(1, v));
+            ViewMode.writeKey(ViewMode.FILE, "deckMapShare", String.valueOf(mapShare));
         }
 
         /** Whether the last layout put the card beside the map. */
@@ -821,9 +905,34 @@ final class TilesPage {
             int w = parent.getWidth() - in.left - in.right;
             int h = parent.getHeight() - in.top - in.bottom;
             int[] p = place(w, h);
-            map.setBounds(in.left + p[0], in.top + p[1], p[2], p[3]);
-            card.setBounds(in.left + p[4], in.top + p[5], p[6], p[7]);
+            card.setBounds(in.left + p[4], in.top + p[5], p[6], p[7]); // the card's column as the layout sees fit, always
             side = p[8] == 1;
+            if (side && log != null && grip != null) {
+                // the left part: the map, the grip, the log; the grip's share (user's wish 2026-12-06) shrinks the map in
+                // its shape, centred, and gives the log the rest — the card's column is not touched
+                int leftW = Math.max(0, p[4] - GAP);
+                int mapH = p[3];
+                if (mapShare > 0) {
+                    mapH = Math.min(p[3], (int) Math.round(h * mapShare));
+                } else if (h - p[3] - GAP < LOG_MIN) {
+                    mapH = Math.max(0, h - GRIP); // no room for the log: the grip at the bottom, to be dragged up
+                }
+                int mapW = Math.min(leftW, (int) Math.round(mapH * ASPECT));
+                mapH = (int) Math.round(mapW / ASPECT);
+                map.setBounds(in.left + (leftW - mapW) / 2, in.top, mapW, mapH);
+                grip.setVisible(true);
+                grip.setBounds(in.left, in.top + mapH, leftW, GRIP);
+                int room = h - mapH - GRIP;
+                log.setVisible(room >= 24);
+                if (room >= 24) {
+                    log.setBounds(in.left, in.top + mapH + GRIP, leftW, room);
+                }
+                return;
+            }
+            map.setBounds(in.left + p[0], in.top + p[1], p[2], p[3]);
+            if (grip != null) {
+                grip.setVisible(false);
+            }
             if (log != null) {
                 // beside the card, the room left under the map: the log (a wide, low map left a dark band there)
                 int room = h - p[3] - GAP;
