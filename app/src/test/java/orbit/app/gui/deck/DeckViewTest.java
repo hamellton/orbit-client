@@ -480,11 +480,11 @@ class DeckViewTest {
             List<javax.swing.JScrollPane> inTile = scrolls(tile);
             assertFalse(inTile.isEmpty());
             for (javax.swing.JScrollPane sp : inTile) {
-                assertFalse(sp.isWheelScrollingEnabled(), "a tile's part never stops the page's scrolling");
                 assertEquals(1, java.util.Arrays.stream(sp.getMouseWheelListeners())
                         .filter(l -> l.getClass().getName().contains("ShipCard")).count(), "only the shared wheel of ours");
             }
-            assertTrue(scrolls(screen).stream().allMatch(javax.swing.JScrollPane::isWheelScrollingEnabled));
+            assertTrue(scrolls(screen).stream().allMatch(sp -> java.util.Arrays.stream(sp.getMouseWheelListeners())
+                    .noneMatch(l -> l.getClass().getName().contains("ShipCard$$Lambda") && sp.getClientProperty("deck.wheelToPage") != null)));
         } finally {
             tile.dispose();
             screen.dispose();

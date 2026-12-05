@@ -198,33 +198,30 @@ final class ShipCard extends JPanel {
     static void wheelToPage(java.awt.Component root) {
         if (root instanceof javax.swing.JScrollPane sp && !Boolean.TRUE.equals(sp.getClientProperty("deck.wheelToPage"))) {
             sp.putClientProperty("deck.wheelToPage", true);
-            sp.setWheelScrollingEnabled(false); // the look and feel's own wheel scrolling off: done below
+            // the part's own wheel handling (the look and feel's smooth scrolling, the log's «follow») kept, called only
+            // when the wheel is the part's: scrolling it by hand in steps jerked at the end (seen live 2026-12-05)
+            List<java.awt.event.MouseWheelListener> own = new java.util.ArrayList<>();
             for (java.awt.event.MouseWheelListener l : sp.getMouseWheelListeners()) {
-                if (l.getClass().getName().contains("ShipCard")) {
-                    sp.removeMouseWheelListener(l); // the older hand-over at the edge
+                sp.removeMouseWheelListener(l);
+                if (!l.getClass().getName().contains("ShipCard")) {
+                    own.add(l); // not the older hand-over at the edge
                 }
             }
             long[] ownAt = {0};
-            double[] rest = {0};
             sp.addMouseWheelListener(e -> {
                 long now = System.nanoTime();
                 javax.swing.JScrollBar bar = sp.getVerticalScrollBar();
-                int dir = e.getWheelRotation() < 0 || e.getPreciseWheelRotation() < 0 ? -1 : 1;
+                int dir = e.getPreciseWheelRotation() < 0 ? -1 : 1;
                 boolean canMove = bar.isVisible() && (dir < 0 ? bar.getValue() > bar.getMinimum()
                         : bar.getValue() + bar.getVisibleAmount() < bar.getMaximum());
                 boolean pageScrolling = now - pageWheelAt < LATCH_NANOS;
                 boolean ownScrolling = now - ownAt[0] < LATCH_NANOS;
-                if (!pageScrolling && canMove) {
+                if (!pageScrolling && (canMove || ownScrolling)) {
+                    // the part's scroll: its own handling; at its end within the same move it simply stops there
                     ownAt[0] = now;
-                    rest[0] += e.getPreciseWheelRotation() * e.getScrollAmount() * bar.getUnitIncrement(dir);
-                    int step = (int) rest[0];
-                    rest[0] -= step;
-                    bar.setValue(bar.getValue() + step);
-                    e.consume();
-                    return;
-                }
-                if (ownScrolling && !pageScrolling) {
-                    ownAt[0] = now; // at its end within the same move: stay, no jump to the page
+                    for (java.awt.event.MouseWheelListener l : own) {
+                        l.mouseWheelMoved(e);
+                    }
                     e.consume();
                     return;
                 }
