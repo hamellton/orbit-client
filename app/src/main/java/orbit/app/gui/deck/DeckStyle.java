@@ -176,9 +176,17 @@ final class DeckStyle {
             b.putClientProperty("FlatLaf.style", "background: " + button + "; foreground: " + text + "; borderColor: " + border
                     + "; hoverBackground: " + hover + "; pressedBackground: " + sel + "; focusedBackground: " + button
                     + "; disabledBackground: " + button + "; disabledBorderColor: " + border);
-        } else if (root instanceof javax.swing.text.JTextComponent tc) {
+        } else if (root instanceof javax.swing.JTextField tc) {
             tc.putClientProperty("FlatLaf.style", "background: " + field + "; foreground: " + text + "; borderColor: " + border
                     + "; caretColor: " + text);
+        } else if (root instanceof javax.swing.text.JTextComponent tc) {
+            // text areas and panes have no border colour to style (FlatLaf logged an error for it): colours only
+            if (tc.getBackground() == null || tc.getBackground() instanceof javax.swing.plaf.UIResource) {
+                tc.setBackground(p.field());
+            }
+            if (tc.getForeground() == null || tc.getForeground() instanceof javax.swing.plaf.UIResource) {
+                tc.setForeground(p.text());
+            }
         } else if (root instanceof javax.swing.JComboBox<?> cb) {
             cb.putClientProperty("FlatLaf.style", "background: " + field + "; foreground: " + text + "; buttonBackground: "
                     + field + "; buttonArrowColor: " + dim + "; borderColor: " + border + "; popupBackground: " + field);

@@ -112,6 +112,7 @@ final class TilesPage {
         }
         root.setBackground(DeckPalette.p().bg());
         if (only == null) {
+            radar = "radar".equals(ViewMode.readKey(ViewMode.FILE, radarKey(), "tiles"));
             root.add(bar(), BorderLayout.NORTH);
         }
         // the scrolled page takes the window's width (only the height scrolls): a narrower window gives fewer columns
@@ -132,6 +133,7 @@ final class TilesPage {
             scroll.setBorder(BorderFactory.createEmptyBorder());
             scroll.getVerticalScrollBar().setUnitIncrement(24);
             scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+            tilesPart = scroll;
             root.add(scroll, BorderLayout.CENTER);
         }
         // the maps redrawn ten times a second while the page is on screen, as Radar's overview does
@@ -148,7 +150,75 @@ final class TilesPage {
         return root;
     }
 
-    /** Stops its redrawing: the look is left. */
+    // ---- the «Radar» way: Radar's «All» page for these accounts (user's wish 2026-12-05, docs/DECK.md) ----
+
+    /** The tiles shown (false) or Radar's page of maps (true); kept per tab in the look's file. */
+    private boolean radar;
+    /** Radar's page while shown, and the accounts it was made for (made anew when they change). */
+    private JComponent radarPage;
+    private List<String> radarFor = List.of();
+    /** The scrolled tiles. */
+    private JComponent tilesPart;
+    /** The bar's parts for the tiles only (size, order, problems only): hidden in the Radar way. */
+    private final List<Component> tilesOnly = new ArrayList<>();
+
+    private String radarKey() {
+        return "deckWay." + (group == null ? "*" : group);
+    }
+
+    boolean radarShown() {
+        return radar;
+    }
+
+    /** The tiles or Radar's page, kept for the next start. */
+    void radar(boolean on) {
+        if (only != null) {
+            return;
+        }
+        radar = on;
+        ViewMode.writeKey(ViewMode.FILE, radarKey(), on ? "radar" : "tiles");
+        showWay();
+    }
+
+    private void showWay() {
+        tilesOnly.forEach(c -> c.setVisible(!radar));
+        if (radar) {
+            List<String> names = rows.stream().map(AccountRow::name).toList();
+            if (radarPage == null || !names.equals(radarFor)) {
+                dropRadar();
+                radarFor = names;
+                radarPage = host.overview(names, host::openAccount);
+                if (radarPage != null) {
+                    DeckStyle.keep(radarPage); // Radar's page in Radar's look
+                }
+            }
+            if (radarPage != null && radarPage.getParent() != root) {
+                root.remove(tilesPart);
+                root.add(radarPage, BorderLayout.CENTER);
+            }
+        } else {
+            if (radarPage != null) {
+                root.remove(radarPage);
+                dropRadar();
+            }
+            if (tilesPart.getParent() != root) {
+                root.add(tilesPart, BorderLayout.CENTER);
+            }
+        }
+        root.revalidate();
+        root.repaint();
+    }
+
+    private void dropRadar() {
+        if (radarPage != null) {
+            if (radarPage.getParent() == root) {
+                root.remove(radarPage);
+            }
+            host.dropView(radarPage);
+            radarPage = null;
+        }
+    }
+
     /** The narrow iBot window: one column, in the size chosen; off — as many columns as fit. */
     void compact(boolean on) {
         if (on != compact) {
@@ -159,6 +229,7 @@ final class TilesPage {
 
     void dispose() {
         repaint.stop();
+        dropRadar();
         tiles.values().forEach(t -> {
             t.ship.dispose();
             if (t.log != null) {
@@ -173,6 +244,21 @@ final class TilesPage {
         JPanel bar = new JPanel(new orbit.app.gui.WrapLayout(FlowLayout.LEFT, 8, 6));
         bar.setBackground(DeckPalette.p().surface());
         bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, DeckPalette.p().border()));
+        // the way: the tiles or Radar's page of maps
+        ButtonGroup ways = new ButtonGroup();
+        JToggleButton tilesWay = DeckStyle.toggle(orbit.app.I18n.t("Tiles"));
+        tilesWay.setToolTipText(orbit.app.I18n.t("The accounts as tiles"));
+        JToggleButton radarWay = DeckStyle.toggle(ViewMode.RADAR.label()) /* the look's name, as in the switcher */;
+        radarWay.setToolTipText(orbit.app.I18n.t("As Radar shows them: the maps in a grid, every account's log under them"));
+        ways.add(tilesWay);
+        ways.add(radarWay);
+        (radar ? radarWay : tilesWay).setSelected(true);
+        tilesWay.addActionListener(e -> radar(false));
+        radarWay.addActionListener(e -> radar(true));
+        bar.add(tilesWay);
+        bar.add(radarWay);
+        bar.add(gap());
+        int from = bar.getComponentCount();
         bar.add(dim(orbit.app.I18n.t("Size")));
         ButtonGroup sizes = new ButtonGroup();
         for (Size s : Size.values()) {
@@ -215,6 +301,9 @@ final class TilesPage {
         });
         bar.add(only);
         bar.add(gap());
+        for (int i = from; i < bar.getComponentCount(); i++) {
+            tilesOnly.add(bar.getComponent(i));
+        }
         if (group == null) {
             bar.add(DeckIcons.button(DeckIcons.Kind.PLAY_ALL, orbit.app.I18n.t("Start ticked") + ": "
                     + orbit.app.I18n.t("Ticked accounts, logins 15–45 s apart"), host::startAll));
@@ -234,6 +323,9 @@ final class TilesPage {
         rows = only != null ? host.rows().stream().filter(r -> r.name().equals(only)).toList()
                 : group == null ? host.rows() : host.rows().stream().filter(r -> r.group().equals(group)).toList();
         rebuild();
+        if (only == null && (radar || radarPage != null)) {
+            showWay(); // Radar's page made anew when the accounts changed
+        }
     }
 
     private void rebuild() {

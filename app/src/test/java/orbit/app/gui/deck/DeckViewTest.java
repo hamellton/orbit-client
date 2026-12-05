@@ -136,6 +136,16 @@ class DeckViewTest {
             return java.util.Map.of("PET", "P.E.T.");
         }
 
+        final List<List<String>> overviews = new ArrayList<>();
+
+        @Override
+        public JComponent overview(List<String> accounts, java.util.function.Consumer<String> open) {
+            overviews.add(List.copyOf(accounts));
+            javax.swing.JPanel p = new javax.swing.JPanel();
+            p.setName("overview");
+            return p;
+        }
+
         @Override
         public JComponent card(String account, String kind) {
             return new javax.swing.JPanel();
@@ -434,5 +444,30 @@ class DeckViewTest {
         assertFalse(v.disposed());
         v.dispose();
         assertTrue(v.disposed(), "left: its timer is stopped, nothing of it stays at work");
+    }
+
+    @Test
+    void aGroupTabShowsRadarsPageOfItsAccountsAndBackToTiles() throws Exception {
+        FakeHost h = host();
+        TilesPage page = new TilesPage(h, "Palladium");
+        try {
+            page.refresh();
+            page.radar(true);
+            assertTrue(page.radarShown());
+            assertEquals(List.of(List.of("pal-a", "pal-b")), h.overviews, "the group's accounts only");
+            assertTrue(java.util.Arrays.stream(page.component().getComponents()).anyMatch(c -> "overview".equals(c.getName())));
+            page.refresh();
+            assertEquals(1, h.overviews.size(), "the same accounts: the page kept");
+            h.rows.removeIf(r -> r.name().equals("pal-b"));
+            page.refresh();
+            assertEquals(List.of("pal-a"), h.overviews.getLast(), "an account gone: made anew");
+            int dropped = h.dropped.size();
+            page.radar(false);
+            assertTrue(h.dropped.size() > dropped, "back to tiles: Radar's page let go");
+            assertTrue(java.util.Arrays.stream(page.component().getComponents()).noneMatch(c -> "overview".equals(c.getName())));
+        } finally {
+            page.radar(false);
+            page.dispose();
+        }
     }
 }
