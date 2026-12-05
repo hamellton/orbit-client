@@ -113,6 +113,14 @@ public final class DeckView {
             return null;
         }
 
+        /**
+         * A group tab's ✕ (as Board's): its started accounts stopped after the usual question (exit at a portal or base,
+         * close at once, or cancel); {@code false} — cancelled, the tab stays. None to stop: {@code true} at once.
+         */
+        default boolean stopGroup(String group, List<String> started) {
+            return true;
+        }
+
         /** Opens the account's config for editing ({@code view} as in {@link #tools}). */
         default void editConfig(JComponent view) {
         }
@@ -228,7 +236,7 @@ public final class DeckView {
                 m.add(it);
             }
             java.awt.Component now = tabs.getSelectedComponent();
-            if (now instanceof AccountTab) {
+            if (now instanceof AccountTab || groupOf(now) != null) {
                 m.addSeparator();
                 m.add(new javax.swing.JMenuItem(orbit.app.I18n.t("Close the tab") + " «" + tabs.getTitleAt(tabs.getSelectedIndex())
                         + "»")).addActionListener(e -> {
@@ -515,6 +523,15 @@ public final class DeckView {
     private void refreshGroups(List<AccountRow> rows) {
         java.util.TreeSet<String> now = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         rows.stream().map(AccountRow::group).filter(g -> !g.isEmpty()).forEach(now::add);
+        // closed groups: gone once all their accounts stopped, back when one of them starts
+        for (String g : List.copyOf(closingGroups)) {
+            if (rows.stream().noneMatch(r -> r.group().equals(g) && r.running())) {
+                closingGroups.remove(g);
+                closedGroups.add(g);
+            }
+        }
+        closedGroups.removeIf(g -> rows.stream().anyMatch(r -> r.group().equals(g) && r.running()));
+        now.removeAll(closedGroups);
         for (String g : List.copyOf(groups.keySet())) {
             if (!now.contains(g)) {
                 TilesPage p = groups.remove(g);
@@ -530,6 +547,9 @@ public final class DeckView {
                 p.compact(ibot);
                 DeckStyle.apply(p.component());
                 groups.put(g, p);
+                p.component().putClientProperty("JTabbedPane.tabClosable", true);
+                p.component().putClientProperty("JTabbedPane.tabCloseToolTipText",
+                        orbit.app.I18n.t("Close the group tab (accounts in game — log out at a portal or base, or close at once)"));
                 tabs.insertTab(g, null, p.component(), orbit.app.I18n.t("The group's accounts"), at);
             }
             at++;
@@ -579,7 +599,44 @@ public final class DeckView {
         tabs.setSelectedComponent(tab);
     }
 
+    /** Group tabs closed by their ✕: back when one of the group's accounts starts again. */
+    private final java.util.Set<String> closedGroups = new java.util.HashSet<>();
+    /** Group tabs closed while their accounts were still leaving the game: they go once all have stopped. */
+    private final java.util.Set<String> closingGroups = new java.util.HashSet<>();
+
+    /** The group of a group tab's page, or {@code null}. */
+    private String groupOf(java.awt.Component c) {
+        for (java.util.Map.Entry<String, TilesPage> e : groups.entrySet()) {
+            if (e.getValue().component() == c) {
+                return e.getKey();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * A group tab's ✕, as Board's (user's choice 2026-12-05): its started accounts stopped after the usual question,
+     * then the tab goes — at once with none in game, else once all have left; it is back when one of them starts.
+     */
+    void closeGroup(String g) {
+        List<String> started = host.rows().stream().filter(r -> r.group().equals(g) && r.running()).map(AccountRow::name).toList();
+        if (!started.isEmpty() && !host.stopGroup(g, started)) {
+            return; // cancelled
+        }
+        if (started.isEmpty()) {
+            closedGroups.add(g);
+        } else {
+            closingGroups.add(g);
+        }
+        refresh();
+    }
+
     private void close(java.awt.Component c) {
+        String g = groupOf(c);
+        if (g != null) {
+            closeGroup(g);
+            return;
+        }
         for (java.util.Map.Entry<String, AccountTab> e : List.copyOf(opened.entrySet())) {
             if (e.getValue() == c) {
                 opened.remove(e.getKey());

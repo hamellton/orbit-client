@@ -34,7 +34,7 @@ final class TotalsView extends JPanel {
     private final Timer timer;
 
     TotalsView(WorldFeed feed) {
-        this(feed, orbit.app.gui.deck.ViewMode.current() == orbit.app.gui.deck.ViewMode.IBOT);
+        this(feed, true); // the selector in every card (user's wish 2026-12-05); the «Totals» window keeps its tabs
     }
 
     TotalsView(WorldFeed feed, boolean selector) {
