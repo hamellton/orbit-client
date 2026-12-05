@@ -62,7 +62,20 @@ final class LevelWatch {
             boolean first = true;
             Meter meter = new Meter();
             try {
-                Thread.sleep(FIRST_MS + random.nextInt(60_000));
+                // the first wait: the faction looked at every 10 s meanwhile — a starter config of another faction is
+                // put right at once (docs/LEVELING.md «Выбор «Стартер»»)
+                long until = System.currentTimeMillis() + FIRST_MS + random.nextInt(60_000);
+                boolean factionSeen = false;
+                while (alive.getAsBoolean()) {
+                    long left = until - System.currentTimeMillis();
+                    if (left <= 0) {
+                        break;
+                    }
+                    if (!factionSeen) {
+                        factionSeen = factionCheck(feed, account, config.get(), switchConfig);
+                    }
+                    Thread.sleep(Math.min(10_000, left));
+                }
                 LevelPlan plan = LevelPlan.bundled();
                 while (alive.getAsBoolean()) {
                     String cfg = config.get();
@@ -676,6 +689,45 @@ final class LevelWatch {
         } catch (java.io.IOException | RuntimeException e) {
             LOG.warn("Skylab: failed ({})", e.getMessage());
         }
+    }
+
+    private static final java.util.regex.Pattern FACTION_CONFIG = java.util.regex.Pattern.compile("^Leveling (MMO|EIC|VRU) (.+)$");
+    private static final String[] FACTION_TAG = {null, "MMO", "EIC", "VRU"};
+
+    /**
+     * The same leveling config for the account's own faction when {@code cfg} is another faction's («Leveling MMO x-2»
+     * on an EIC account → «Leveling EIC x-2»); {@code null} when it is its own, of every faction, or the faction unknown.
+     */
+    static String ownFactionConfig(String cfg, int faction) {
+        if (cfg == null || faction < 1 || faction > 3) {
+            return null;
+        }
+        java.util.regex.Matcher m = FACTION_CONFIG.matcher(cfg);
+        if (!m.matches() || m.group(1).equals(FACTION_TAG[faction])) {
+            return null;
+        }
+        return "Leveling " + FACTION_TAG[faction] + " " + m.group(2);
+    }
+
+    /**
+     * The account's faction once the game tells it: kept for choosing «Starter» before a login ({@link AccountFactions}),
+     * and a starter config of another faction switched to its own faction's (the protection added with «Starter», user's
+     * choice 2026-12-05; before, only a line in the log). {@code true} once the faction is known.
+     */
+    static boolean factionCheck(WorldFeed feed, String account, String cfg, java.util.function.Consumer<String> switchConfig) {
+        var snap = feed.snapshot();
+        int faction = snap != null && snap.hero() != null ? snap.hero().factionId() : 0;
+        if (faction == 0) {
+            return false;
+        }
+        AccountFactions.remember(account, faction);
+        String own = ownFactionConfig(cfg, faction);
+        if (own != null && ConfigStore.openDefault().exists(own)
+                && ConfigStore.LEVELING_FOLDER.equals(ConfigStore.openDefault().folderOf(own))) {
+            LOG.info("faction {}: «{}» is another faction's — switching to «{}»", faction, cfg, own);
+            switchConfig.accept(own);
+        }
+        return true;
     }
 
     /** The leveling folder's start config for a faction (1 MMO, 2 EIC, 3 VRU): its quests; {@code null} unknown. */
@@ -1369,10 +1421,7 @@ final class LevelWatch {
         } else {
             switchTo(account, decision, cfg, switchConfig);
         }
-        String start = startConfig(faction);
-        if (start != null && !cfg.startsWith(start.substring(0, start.lastIndexOf(' ') + 1))) {
-            LOG.info("faction {}: config of another faction — need «{}», now «{}»", faction, start, cfg);
-        }
+        factionCheck(feed, account, cfg, switchConfig); // another faction's starter config: its own one
         auction(auth, session.host(), state, plan, account);
         launcherRockets(auth, session.host(), state, plan, feed, account, cfg);
         cpus(conn, feed, account);

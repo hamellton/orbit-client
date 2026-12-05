@@ -1370,7 +1370,8 @@ public final class ManagerWindow {
             goal = orbit.world.I18n.phrase(feed.runner().status());
         }
         return new Object[] {model.picked(n), n, group == null ? "" : group, acc.username(), acc.home(), proxy,
-            config == null ? "—" : config, module(config), goal == null ? "" : goal, schedule,
+            config == null ? "—" : StarterChoice.leveling(config) ? StarterChoice.label(StarterChoice.AUTO, config) : config,
+            module(config), goal == null ? "" : goal, schedule,
             new State(stateText(a), stateColor(a)), session, results};
     }
 
@@ -1582,7 +1583,7 @@ public final class ManagerWindow {
         javax.swing.JPopupMenu menu = new javax.swing.JPopupMenu();
         for (ManagerGroups.Preset p : groups.presets) {
             javax.swing.JMenuItem item = new javax.swing.JMenuItem(orbit.app.I18n.t("Start «") + p.name() + "» — " + p.accounts().size()
-                    + orbit.app.I18n.t(" acc.") + (p.config() == null ? "" : orbit.app.I18n.t(", config «") + p.config() + "»"));
+                    + orbit.app.I18n.t(" acc.") + (p.config() == null ? "" : orbit.app.I18n.t(", config «") + StarterChoice.text(p.config(), null) + "»"));
             item.setToolTipText(String.join(", ", p.accounts()));
             item.addActionListener(e -> startPreset(p));
             menu.add(item);
@@ -1617,11 +1618,20 @@ public final class ManagerWindow {
         javax.swing.JTextField name = new javax.swing.JTextField(20);
         javax.swing.JComboBox<String> config = new javax.swing.JComboBox<>();
         config.addItem(orbit.app.I18n.t("(each its own config)"));
+        // «Starter» in place of the leveling folder's configs: each account gets its own faction's (docs/LEVELING.md)
+        StarterChoice.every().forEach(config::addItem);
         try {
-            orbit.config.ConfigStore.openDefault().list().forEach(config::addItem);
+            StarterChoice.withoutLeveling(orbit.config.ConfigStore.openDefault().list()).forEach(config::addItem);
         } catch (java.io.IOException | RuntimeException e) {
             // no configs listed: own ones
         }
+        config.setRenderer(new javax.swing.DefaultListCellRenderer() {
+            @Override
+            public java.awt.Component getListCellRendererComponent(javax.swing.JList<?> l, Object value, int index,
+                                                                   boolean sel, boolean focus) {
+                return super.getListCellRendererComponent(l, StarterChoice.text(value, null), index, sel, focus);
+            }
+        });
         JPanel p = new JPanel(new java.awt.GridLayout(0, 1, 4, 4));
         p.add(new JLabel(orbit.app.I18n.t("A set of ") + picked.size() + orbit.app.I18n.t(" ticked: name")));
         p.add(name);
@@ -1641,15 +1651,26 @@ public final class ManagerWindow {
             try {
                 var file = AccountSettings.DEFAULT_FILE;
                 var all = AccountSettings.load(file);
+                List<String> unknown = new ArrayList<>();
                 for (String n : p.accounts()) {
                     if (model.names.contains(n)) {
-                        all = all.with(n, all.account(n).withConfig(p.config()));
+                        // «Starter»: each account's own faction's start config (the one it plays kept)
+                        String cfg = StarterChoice.resolve(p.config(), n, all.account(n).config());
+                        if (cfg == null) {
+                            unknown.add(n);
+                            continue;
+                        }
+                        all = all.with(n, all.account(n).withConfig(cfg));
                         if (account(n).phase() != ManagedAccount.Phase.STOPPED) {
-                            account(n).switchConfig(p.config());
+                            account(n).switchConfig(cfg);
                         }
                     }
                 }
                 all.save(file);
+                if (!unknown.isEmpty()) {
+                    JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("The faction is not known yet, the config is kept: ")
+                            + String.join(", ", unknown), orbit.app.I18n.t("Set"), JOptionPane.INFORMATION_MESSAGE);
+                }
             } catch (java.io.IOException | RuntimeException e) {
                 JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("The set's config is not set: ") + orbit.app.I18n.phrase(e.getMessage()), orbit.app.I18n.t("Set"), JOptionPane.WARNING_MESSAGE);
             }
