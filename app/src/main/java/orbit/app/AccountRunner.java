@@ -202,6 +202,24 @@ final class AccountRunner implements ManagedAccount {
                 delayMs > 0 ? " (login in " + delayMs / 1_000 + " s)" : "");
         MDC.remove("account");
         Thread thread = sessions.thread();
+        // the account's faction kept once the game tells it, for choosing «Starter» before a login (docs/LEVELING.md)
+        Thread.ofVirtual().name("faction-" + name).start(() -> {
+            try {
+                while (thread.isAlive()) {
+                    var snap = feed.snapshot();
+                    int f = snap != null && snap.hero() != null ? snap.hero().factionId() : 0;
+                    if (f != 0) {
+                        AccountFactions.remember(name, f);
+                        return;
+                    }
+                    Thread.sleep(15_000);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } catch (RuntimeException e) {
+                // a faction not kept: «Starter» offers each one
+            }
+        });
         Thread.ofVirtual().name("watch-" + name).start(() -> {
             MDC.put("account", name); // its lines belong to this account's log
             try {

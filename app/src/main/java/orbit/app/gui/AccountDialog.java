@@ -61,6 +61,8 @@ final class AccountDialog {
     private final JLabel shipsResult = new JLabel(" ");
     private final char echo;
     private boolean saved;
+    /** The account's config when the dialog opened (a «Starter» kept as the starter config it plays). */
+    private String savedConfig;
 
     private AccountDialog(java.awt.Component parent, Vault vault, String editing, boolean running) {
         this.vault = vault;
@@ -71,7 +73,7 @@ final class AccountDialog {
         server.setEditable(true);
         error.setForeground(new java.awt.Color(0xff6b5b));
         showProxy.addActionListener(e -> proxy.setEchoChar(showProxy.isSelected() ? (char) 0 : echo));
-        config.fill(java.util.List.of(NO_CONFIG), ConfigBox.folders(), NO_CONFIG);
+        config.fillForAccount(java.util.List.of(NO_CONFIG), ConfigBox.folders(), NO_CONFIG, editing);
         trinityConfig.fill(java.util.List.of(), trinityFolders(), orbit.config.AccountSettings.Trinity.DEFAULT_CONFIG);
         trinity.addActionListener(e -> trinityConfig.setEnabled(trinity.isSelected()));
         trinityConfig.setEnabled(false);
@@ -87,7 +89,8 @@ final class AccountDialog {
             try {
                 AccountSettings.Entry entry = AccountSettings.load(AccountSettings.DEFAULT_FILE).account(editing);
                 String c = entry.config();
-                config.setSelectedItem(c == null ? NO_CONFIG : c);
+                savedConfig = c;
+                config.fillForAccount(java.util.List.of(NO_CONFIG), ConfigBox.folders(), c == null ? NO_CONFIG : c, editing);
                 serviceInitial = entry.serviceShip();
                 startInitial = entry.startShip();
                 fillShips(entry.ships(), entry.palladium());
@@ -345,7 +348,7 @@ final class AccountDialog {
 
     private void saveConfig(String n, AccountSettings.PalladiumShips pair) {
         Object c = config.getSelectedItem();
-        String cfg = c == null || NO_CONFIG.equals(c) ? null : c.toString();
+        String cfg = c == null || NO_CONFIG.equals(c) ? null : StarterChoice.resolve(c, n, savedConfig);
         try {
             var file = AccountSettings.DEFAULT_FILE;
             var all = AccountSettings.load(file);

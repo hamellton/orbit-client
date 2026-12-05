@@ -61,6 +61,21 @@ final class AccountsPanel {
             }
         });
         table.setRowHeight(table.getRowHeight() + 4);
+        // «Starter» in words in place of the leveling folder's configs (docs/LEVELING.md «Выбор «Стартер»»)
+        config.setRenderer(new javax.swing.DefaultListCellRenderer() {
+            @Override
+            public java.awt.Component getListCellRendererComponent(javax.swing.JList<?> l, Object value, int index,
+                                                                   boolean sel, boolean focus) {
+                return super.getListCellRendererComponent(l, orbit.app.gui.StarterChoice.text(value, accountConfig()), index,
+                        sel, focus);
+            }
+        });
+        table.getColumnModel().getColumn(3).setCellRenderer(new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            protected void setValue(Object value) {
+                super.setValue(orbit.app.gui.StarterChoice.text(value, null));
+            }
+        });
 
         JButton add = new JButton(orbit.app.I18n.t("Add"));
         add.addActionListener(e -> {
@@ -144,16 +159,29 @@ final class AccountsPanel {
         Object sel = config.getSelectedItem();
         config.removeAllItems();
         config.addItem("—");
-        configs.get().forEach(config::addItem);
+        orbit.app.gui.StarterChoice.every().forEach(config::addItem);
+        choosable().forEach(config::addItem);
         config.setSelectedItem(sel == null ? "—" : sel);
         JComboBox<String> cell = new JComboBox<>();
+        cell.setRenderer(config.getRenderer());
         cell.addItem(BREAK());
-        configs.get().forEach(cell::addItem);
+        orbit.app.gui.StarterChoice.every().stream().skip(1).forEach(cell::addItem); // a window names its faction
+        choosable().forEach(cell::addItem);
         table.getColumnModel().getColumn(3).setCellEditor(new DefaultCellEditor(cell));
     }
 
+    /** The configs an account may be given by hand: the leveling folder's are «Starter». */
+    private List<String> choosable() {
+        return orbit.app.gui.StarterChoice.withoutLeveling(configs.get());
+    }
+
+    /** The chosen account's saved config ({@code null} none). */
+    private String accountConfig() {
+        return current == null || settings == null ? null : settings.account(current).config();
+    }
+
     private String firstConfig() {
-        List<String> c = configs.get();
+        List<String> c = choosable();
         return c.isEmpty() ? BREAK() : c.getFirst();
     }
 
@@ -167,12 +195,14 @@ final class AccountsPanel {
         }
         current = name;
         AccountSettings.Entry e = settings.account(name);
-        config.setSelectedItem(e.config() == null ? "—" : e.config());
+        config.setSelectedItem(e.config() == null ? "—"
+                : orbit.app.gui.StarterChoice.shown(e.config(), orbit.app.gui.StarterChoice.every()));
         scheduleOn.setSelected(e.schedule().enabled());
         Form.set(jitter, e.schedule().jitterMinutes());
         entries.setRowCount(0);
         for (Schedule.Entry s : e.schedule().entries()) {
-            entries.addRow(new Object[] {Days.text(s.days()), s.from(), s.to(), s.isBreak() ? BREAK() : s.config()});
+            entries.addRow(new Object[] {Days.text(s.days()), s.from(), s.to(), s.isBreak() ? BREAK()
+                    : orbit.app.gui.StarterChoice.shown(s.config(), orbit.app.gui.StarterChoice.every().subList(1, 4))});
         }
         showNow();
     }
@@ -189,11 +219,18 @@ final class AccountsPanel {
             List<Schedule.Entry> list = new ArrayList<>();
             for (int r = 0; r < entries.getRowCount(); r++) {
                 String cfg = String.valueOf(entries.getValueAt(r, 3));
+                if (orbit.app.gui.StarterChoice.is(cfg)) {
+                    cfg = orbit.app.gui.StarterChoice.resolve(cfg, current, null); // the faction's start config
+                }
                 list.add(new Schedule.Entry(Days.parse(String.valueOf(entries.getValueAt(r, 0))),
                         time(entries.getValueAt(r, 1)), time(entries.getValueAt(r, 2)), BREAK().equals(cfg) ? null : cfg));
             }
             Object c = config.getSelectedItem();
-            settings = settings.with(current, settings.account(current).withConfig("—".equals(c) || c == null ? null : (String) c)
+            String chosen = "—".equals(c) || c == null ? null : orbit.app.gui.StarterChoice.resolve(c, current, accountConfig());
+            if (chosen == null && orbit.app.gui.StarterChoice.is(c)) {
+                throw new IllegalArgumentException(orbit.app.I18n.t("the account's faction is not known yet: choose «Starter» of its faction"));
+            }
+            settings = settings.with(current, settings.account(current).withConfig(chosen)
                     .withSchedule(new Schedule(scheduleOn.isSelected(), list, Form.intOf(jitter))));
             return true;
         } catch (RuntimeException e) {

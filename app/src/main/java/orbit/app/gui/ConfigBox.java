@@ -24,6 +24,8 @@ public final class ConfigBox extends JComboBox<String> {
     private final Map<String, String> folderOf = new HashMap<>();
     /** Items above the folders (e.g. the no-config item), shown as they are. */
     private final java.util.Set<String> plain = new java.util.HashSet<>();
+    /** The account's config when its list offers «Starter» (its starter config, shown beside the word). */
+    private String starterNow;
 
     public ConfigBox() {
         setMaximumRowCount(24);
@@ -35,7 +37,9 @@ public final class ConfigBox extends JComboBox<String> {
                 boolean head = v.startsWith(HEAD);
                 String text;
                 String category = head ? orbit.config.ConfigStore.categoryOf(v.substring(HEAD.length())) : null;
-                if (category != null) {
+                if (StarterChoice.is(v)) {
+                    text = StarterChoice.label(v, starterNow); // «Starter» for the leveling folder's configs
+                } else if (category != null) {
                     text = "▸ " + orbit.app.I18n.t(category); // a sub-folder of «Default»
                 } else if (head) {
                     text = folderLabel(v.substring(HEAD.length()));
@@ -101,6 +105,21 @@ public final class ConfigBox extends JComboBox<String> {
             addItem(current);
         }
         setSelectedItem(current);
+    }
+
+    /**
+     * The list for choosing an account's config (docs/LEVELING.md «Выбор «Стартер»»): {@code first}, then «Starter» (one
+     * item when the account's faction is known, else one per faction) in place of the leveling folder, then the other
+     * folders; a starter config of the account chosen shows as «Starter · …». The chosen item is turned into a config
+     * by {@link StarterChoice#resolve}.
+     */
+    public void fillForAccount(List<String> first, Map<String, List<String>> folders, String current, String account) {
+        List<String> starters = StarterChoice.items(account, current);
+        List<String> top = new java.util.ArrayList<>(first);
+        top.addAll(starters);
+        starterNow = current;
+        fill(top, StarterChoice.withoutLeveling(folders), StarterChoice.leveling(current)
+                ? StarterChoice.shown(current, starters) : current);
     }
 
     /** The store's folders, read now (none on an error). */
