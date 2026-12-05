@@ -638,22 +638,29 @@ final class AccountsPage {
      * account's own ticked.
      */
     private static void fillConfigs(DeckView.Host host, JMenu into, AccountRow r) {
+        // «Starter» first in the «Default» submenu (user's wish 2026-12-05), in place of the leveling folder
+        JMenu defaults = new JMenu(orbit.config.ConfigStore.DEFAULT_FOLDER);
+        into.add(defaults);
         for (String item : orbit.app.gui.StarterChoice.items(r.name(), r.config())) {
-            JMenuItem it = new javax.swing.JCheckBoxMenuItem(orbit.app.gui.StarterChoice.label(item, r.config()), orbit.app.gui.StarterChoice.same(item, r.config()));
+            JMenuItem it = new javax.swing.JCheckBoxMenuItem(orbit.app.gui.StarterChoice.label(item, r.config()),
+                    orbit.app.gui.StarterChoice.same(item, r.config()));
             it.addActionListener(a -> {
                 String to = orbit.app.gui.StarterChoice.resolve(item, r.name(), r.config());
                 if (to != null && !to.equals(r.config())) {
                     host.switchConfig(r.name(), to);
                 }
             });
-            into.add(it);
+            defaults.add(it);
         }
-        into.addSeparator();
-        JMenu defaults = null;
+        boolean starterApart = true;
         for (Map.Entry<String, List<String>> e : orbit.app.gui.StarterChoice.withoutLeveling(orbit.app.gui.ConfigBox.folders()).entrySet()) {
             String category = orbit.config.ConfigStore.categoryOf(e.getKey());
-            JMenu folder = new JMenu(category != null ? orbit.app.I18n.t(category)
-                    : e.getKey().isEmpty() ? orbit.app.I18n.t("No folder") : e.getKey());
+            boolean inDefault = category != null || e.getKey().equals(orbit.config.ConfigStore.DEFAULT_FOLDER);
+            if (inDefault && starterApart) {
+                defaults.addSeparator();
+                starterApart = false;
+            }
+            JMenu folder = category != null ? new JMenu(orbit.app.I18n.t(category)) : null;
             for (String n : e.getValue()) {
                 JMenuItem it = new javax.swing.JCheckBoxMenuItem(n, n.equals(r.config()));
                 it.addActionListener(a -> {
@@ -661,16 +668,19 @@ final class AccountsPage {
                         host.switchConfig(r.name(), n);
                     }
                 });
-                folder.add(it);
-            }
-            if (category != null) {
-                if (defaults == null) {
-                    defaults = new JMenu(orbit.config.ConfigStore.DEFAULT_FOLDER);
-                    into.add(defaults);
+                if (folder != null) {
+                    folder.add(it);
+                } else if (inDefault) {
+                    defaults.add(it); // «Default» itself, no category
+                } else {
+                    if (folder == null) {
+                        folder = new JMenu(e.getKey().isEmpty() ? orbit.app.I18n.t("No folder") : e.getKey());
+                    }
+                    folder.add(it);
                 }
-                defaults.add(folder);
-            } else {
-                into.add(folder);
+            }
+            if (folder != null) {
+                (category != null ? defaults : into).add(folder);
             }
         }
     }
