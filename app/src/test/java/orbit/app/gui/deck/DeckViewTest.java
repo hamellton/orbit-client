@@ -252,6 +252,7 @@ class DeckViewTest {
         DeckView v = new DeckView(host());
         try {
             TilesPage t = v.tiles();
+            t.filters(false, false); // every account (by default only the running ones)
             assertEquals("pal-b", t.shownNames().getFirst(), "the account with a problem first");
             assertEquals(4, t.shownNames().size());
             t.problemsOnly(true);
@@ -454,6 +455,7 @@ class DeckViewTest {
         FakeHost h = host();
         TilesPage page = new TilesPage(h, "Palladium");
         try {
+            page.filters(false, false);
             page.refresh();
             page.radar(true);
             assertTrue(page.radarShown());
@@ -586,6 +588,7 @@ class DeckViewTest {
         FakeHost h = host();
         TilesPage page = new TilesPage(h, "Palladium");
         try {
+            page.filters(false, false);
             page.refresh();
             assertEquals(2, page.tilesForTest().length);
             page.runningOnly(true);
@@ -596,6 +599,35 @@ class DeckViewTest {
             assertEquals(List.of("pal-a", "pal-b"), h.overviews.getLast());
         } finally {
             page.radar(false);
+            page.dispose();
+        }
+    }
+
+    @Test
+    void onlyRunningIsOnByDefaultAndTheChoiceIsKeptPerTab() throws Exception {
+        java.util.Properties p = new java.util.Properties();
+        if (Files.isRegularFile(ViewMode.FILE)) {
+            try (var r = Files.newBufferedReader(ViewMode.FILE)) {
+                p.load(r);
+            }
+        }
+        p.remove("deckRunning.Palladium"); // never chosen on this tab
+        Files.createDirectories(ViewMode.FILE.getParent());
+        try (var w = Files.newBufferedWriter(ViewMode.FILE)) {
+            p.store(w, null);
+        }
+        FakeHost h = host();
+        TilesPage page = new TilesPage(h, "Palladium");
+        try {
+            page.refresh();
+            assertEquals(1, page.tilesForTest().length, "by default only the running pal-a");
+            page.filters(false, false);
+            TilesPage again = new TilesPage(h, "Palladium");
+            again.refresh();
+            assertEquals(2, again.tilesForTest().length, "taken off: kept for the next start");
+            again.dispose();
+        } finally {
+            page.filters(true, false);
             page.dispose();
         }
     }

@@ -2092,6 +2092,8 @@
  "No CPU for the Eternal Gate": "CPU для Вічної брами немає",
  "No LoginRequest.": "Немає LoginRequest.",
  "No NPC this close — boxes in this radius first; 0 — off.": "Жодного NPC так близько — спершу ящики в цьому радіусі; 0 — вимк.",
+ "No account fits the filter (the funnel icon)": "Під фільтр не підходить жоден акаунт (іконка лійки)",
+ "No account is running — the filter shows only the running ones (the funnel icon)": "Жоден акаунт не запущено — фільтр показує лише запущені (іконка лійки)",
  "No account is ticked — tick them in the first column.": "Жоден акаунт не позначено — поставте галочки в першому стовпці.",
  "No account started": "Жоден акаунт не запущено",
  "No accounts — «Add…»": "Немає акаунтів — «Додати…»",
