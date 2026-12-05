@@ -230,6 +230,9 @@ final class TilesPage {
         private final JLabel[] nums = {new JLabel(), new JLabel(), new JLabel()};
         private final JButton left = new JButton();
         private final JButton more = new JButton("⋯");
+        /** Size L: the old iBot's card under the name (configuration, three bars, tabs). */
+        private final ShipCard ship = new ShipCard();
+        private JComponent numbersRow;
         private AccountRow row;
         private Size shownAt;
 
@@ -270,7 +273,12 @@ final class TilesPage {
             card.add(head, BorderLayout.NORTH);
             doing.setBorder(BorderFactory.createEmptyBorder(0, 8, 6, 8));
             doing.setFont(doing.getFont().deriveFont(12f));
-            card.add(doing, BorderLayout.CENTER);
+            JPanel middle = new JPanel(new BorderLayout());
+            middle.setOpaque(false);
+            middle.add(doing, BorderLayout.NORTH);
+            ship.setVisible(false);
+            middle.add(ship, BorderLayout.CENTER);
+            card.add(middle, BorderLayout.CENTER);
             JPanel foot = new JPanel(new BorderLayout());
             foot.setOpaque(false);
             JPanel numbers = new JPanel(new java.awt.GridLayout(1, 3));
@@ -282,6 +290,7 @@ final class TilesPage {
                 numbers.add(n);
             }
             foot.add(numbers, BorderLayout.CENTER);
+            numbersRow = numbers;
             JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 4));
             buttons.setOpaque(false);
             buttons.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, RULE));
@@ -329,7 +338,12 @@ final class TilesPage {
             if (s != shownAt) {
                 shownAt = s;
                 map.setVisible(s != Size.S); // S: the card alone, for many accounts
-                nums[1].getParent().setVisible(s != Size.S);
+                numbersRow.setVisible(s == Size.M); // L: the numbers are in the card's tabs
+                ship.setVisible(s == Size.L);
+            }
+            if (s == Size.L) {
+                AccountDetails d = host.details(name);
+                ship.show(d == null ? AccountDetails.NONE : d);
             }
         }
 
@@ -482,6 +496,16 @@ final class TilesPage {
     void problemsOnly(boolean on) {
         problemsOnly = on;
         rebuild();
+    }
+
+    void size(Size s) {
+        size = s;
+        rebuild();
+    }
+
+    boolean shipCardShown(String name) {
+        Tile t = tiles.get(name);
+        return t != null && t.ship.isVisible();
     }
 
     boolean redrawing() {

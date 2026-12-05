@@ -376,10 +376,59 @@ public final class ManagerWindow {
             public JComponent minimap(String account) {
                 return new MinimapPanel(account(account).feed(), true, () -> account(account).config());
             }
+
+            @Override
+            public orbit.app.gui.deck.AccountDetails details(String account) {
+                return deckDetails(account);
+            }
         };
     }
 
     private static orbit.world.maps.MapCatalog maps;
+
+    /** More of one account for Deck's big card: its ship, totals, ammunition and gates, read from its own snapshot. */
+    private orbit.app.gui.deck.AccountDetails deckDetails(String n) {
+        ManagedAccount a = account(n);
+        WorldFeed feed = a.feed();
+        WorldSnapshot w = feed.snapshot();
+        WorldSnapshot.Hero h = w.hero();
+        boolean inGame = a.phase() != ManagedAccount.Phase.STOPPED && h.id() != 0 && !feed.loggedOut();
+        orbit.world.Health health = h.health();
+        boolean known = inGame && health.known();
+        double hours = feed.sessionHours();
+        boolean perHour = feed.sessionStartNanos() != 0 && hours >= 1.0 / 60;
+        WorldSnapshot.Rewards r = feed.sessionRewards();
+        List<List<String>> totals = new ArrayList<>();
+        double[][] kinds = {{r.credits(), h.credits()}, {r.uridium(), h.uridium()}, {r.experience(), h.experience()},
+            {r.honor(), h.honor()}};
+        String[] names = {orbit.app.I18n.t("Credits"), orbit.app.I18n.t("Uridium"), orbit.app.I18n.t("Experience"),
+            orbit.app.I18n.t("Honor")};
+        for (int i = 0; i < kinds.length; i++) {
+            totals.add(List.of(names[i], deckNum(kinds[i][0]), perHour ? deckNum(kinds[i][0] / hours) : "—",
+                    inGame ? deckNum(kinds[i][1]) : "—"));
+        }
+        List<List<String>> ammo = new ArrayList<>();
+        for (String category : List.of("lasers", "rockets")) {
+            w.items().values().stream()
+                    .filter(it -> category.equals(it.category()) && it.counter() > 0)
+                    .sorted(java.util.Comparator.comparing(it -> orbit.config.ItemCatalog.label(it.id())))
+                    .forEach(it -> ammo.add(List.of(orbit.config.ItemCatalog.label(it.id()), deckNum(it.counter()))));
+        }
+        List<List<String>> gates = new ArrayList<>();
+        for (orbit.config.GateCatalog.Gate g : orbit.config.GateCatalog.ALL) {
+            WorldSnapshot.Gate st = g.builderId() == 0 ? null : w.gates().gate(g.builderId());
+            if (st != null && (st.parts() > 0 || st.lives() > 0)) {
+                gates.add(List.of(g.name(), Math.max(0, st.parts()) + " / " + g.parts(), st.lives() > 0 ? String.valueOf(st.lives()) : "—"));
+            }
+        }
+        return new orbit.app.gui.deck.AccountDetails(inGame, known ? health.hp() : -1, known ? health.hpMax() : 0,
+                known ? health.shield() : -1, known ? health.shieldMax() : 0, inGame && h.cargoMax() > 0 ? h.cargoMax() - h.cargoFree() : -1,
+                h.cargoMax(), inGame ? h.config() : 0, totals, ammo, gates);
+    }
+
+    private static String deckNum(double v) {
+        return String.format("%,.0f", v).replace(' ', ' ');
+    }
 
     /** One account as Deck shows it: the same texts and numbers as this window's row and the account's tab. */
     private orbit.app.gui.deck.AccountRow deckRow(String n) {
