@@ -123,6 +123,14 @@ final class AccountsPage {
         JPanel bar = new JPanel(new orbit.app.gui.WrapLayout(FlowLayout.LEFT, 8, 6));
         bar.setBackground(Theme.SURFACE);
         bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
+        // the logo first, the language and the look beside it — as in Radar
+        javax.swing.JLabel brand = orbit.app.gui.AppIcon.brand();
+        if (brand != null) {
+            bar.add(brand);
+        }
+        bar.add(host.languagePicker());
+        bar.add(DeckView.switcher(ViewMode.DECK, host::show));
+        bar.add(gap());
         JButton start = button("▶  " + orbit.app.I18n.t("Start"), () -> {
             List<String> s = selected();
             if (!s.isEmpty()) {
@@ -150,8 +158,6 @@ final class AccountsPage {
         problems.setToolTipText(orbit.app.I18n.t("Accounts that need a look: stopped by themselves, alerts"));
         problems.addActionListener(e -> problemsMenu().show(problems, 0, problems.getHeight()));
         bar.add(problems);
-        bar.add(host.languagePicker());
-        bar.add(DeckView.switcher(ViewMode.DECK, host::show));
         JButton more = new JButton(orbit.app.I18n.t("More ▾"));
         more.addActionListener(e -> moreMenu().show(more, 0, more.getHeight()));
         bar.add(more);
