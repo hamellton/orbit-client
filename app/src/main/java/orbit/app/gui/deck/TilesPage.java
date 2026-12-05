@@ -74,6 +74,8 @@ final class TilesPage {
     private Size size = Size.M;
     private Order order = Order.PROBLEMS_FIRST;
     private boolean problemsOnly;
+    /** Only the accounts at work (started), on the tiles and on the Board way (user's wish 2026-12-05). */
+    private boolean runningOnly;
     /** The iBot window: size S in one column, whatever size was chosen. */
     private boolean compact;
     private List<AccountRow> rows = List.of();
@@ -185,7 +187,7 @@ final class TilesPage {
     private void showWay() {
         tilesOnly.forEach(c -> c.setVisible(!radar));
         if (radar) {
-            List<String> names = rows.stream().map(AccountRow::name).toList();
+            List<String> names = rows.stream().filter(r -> !runningOnly || r.running()).map(AccountRow::name).toList();
             if (radarPage == null || !names.equals(radarFor)) {
                 dropRadar();
                 radarFor = names;
@@ -306,6 +308,18 @@ final class TilesPage {
         for (int i = from; i < bar.getComponentCount(); i++) {
             tilesOnly.add(bar.getComponent(i));
         }
+        // for both ways: only the accounts at work
+        JToggleButton working = DeckStyle.toggle(orbit.app.I18n.t("Only running"));
+        working.setToolTipText(orbit.app.I18n.t("Show only the accounts that are started"));
+        working.addActionListener(e -> {
+            runningOnly = working.isSelected();
+            rebuild();
+            if (radar) {
+                showWay(); // Board's page made for these accounts
+            }
+        });
+        bar.add(working);
+        bar.add(gap());
         if (group == null) {
             bar.add(DeckIcons.button(DeckIcons.Kind.PLAY_ALL, orbit.app.I18n.t("Start ticked") + ": "
                     + orbit.app.I18n.t("Ticked accounts, logins 15–45 s apart"), host::startAll));
@@ -333,7 +347,7 @@ final class TilesPage {
     private void rebuild() {
         List<AccountRow> shown = new ArrayList<>();
         for (AccountRow r : rows) {
-            if (!problemsOnly || r.problem() != null) {
+            if ((!problemsOnly || r.problem() != null) && (!runningOnly || r.running())) {
                 shown.add(r);
             }
         }
@@ -951,6 +965,14 @@ final class TilesPage {
     void order(Order o) {
         order = o;
         rebuild();
+    }
+
+    void runningOnly(boolean on) {
+        runningOnly = on;
+        rebuild();
+        if (radar) {
+            showWay();
+        }
     }
 
     void problemsOnly(boolean on) {
