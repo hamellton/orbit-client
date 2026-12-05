@@ -67,7 +67,7 @@ final class DeckStyle {
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g.setColor(hover ? DeckPalette.p().hover() : DeckPalette.p().field());
         g.fillRoundRect(x, y, w - 1, h - 1, 6, 6);
-        g.setColor(DeckPalette.p().border());
+        g.setColor(Theme.CONTROL_BORDER); // clear on Windows too, where nothing shadows the box
         g.drawRoundRect(x, y, w - 1, h - 1, 6, 6);
         g.setFont(font);
         FontMetrics fm = g.getFontMetrics();
@@ -125,6 +125,9 @@ final class DeckStyle {
         String field = DeckPalette.hex(p.field());
         String text = DeckPalette.hex(p.text());
         String border = DeckPalette.hex(p.border());
+        // fields, buttons and lists: the brighter control border (Windows draws no shadow round them)
+        String control = Theme.hex(Theme.CONTROL_BORDER);
+        String menu = Theme.hex(Theme.MENU);
         String button = DeckPalette.hex(p.button());
         String hover = DeckPalette.hex(p.hover());
         String sel = DeckPalette.hex(p.selection());
@@ -173,11 +176,11 @@ final class DeckStyle {
         } else if (root instanceof ConfigButton) {
             // drawn by paintBox
         } else if (root instanceof javax.swing.AbstractButton b) {
-            b.putClientProperty("FlatLaf.style", "background: " + button + "; foreground: " + text + "; borderColor: " + border
+            b.putClientProperty("FlatLaf.style", "background: " + button + "; foreground: " + text + "; borderColor: " + control
                     + "; hoverBackground: " + hover + "; pressedBackground: " + sel + "; focusedBackground: " + button
                     + "; disabledBackground: " + button + "; disabledBorderColor: " + border);
         } else if (root instanceof javax.swing.JTextField tc) {
-            tc.putClientProperty("FlatLaf.style", "background: " + field + "; foreground: " + text + "; borderColor: " + border
+            tc.putClientProperty("FlatLaf.style", "background: " + field + "; foreground: " + text + "; borderColor: " + control
                     + "; caretColor: " + text);
         } else if (root instanceof javax.swing.text.JTextComponent tc) {
             // text areas and panes have no border colour to style (FlatLaf logged an error for it): colours only
@@ -189,7 +192,7 @@ final class DeckStyle {
             }
         } else if (root instanceof javax.swing.JComboBox<?> cb) {
             cb.putClientProperty("FlatLaf.style", "background: " + field + "; foreground: " + text + "; buttonBackground: "
-                    + field + "; buttonArrowColor: " + dim + "; borderColor: " + border + "; popupBackground: " + field);
+                    + field + "; buttonArrowColor: " + dim + "; borderColor: " + control + "; popupBackground: " + menu);
             // (no selection colours: FlatLaf's combo box has none to style and logged an error for them)
         } else if (root instanceof javax.swing.JLabel l) {
             if (l.getForeground() == null || l.getForeground() instanceof javax.swing.plaf.UIResource) {
@@ -211,8 +214,9 @@ final class DeckStyle {
     /** A menu shown in the theme's colours (menus are made when asked for, so they are coloured then). */
     static void show(javax.swing.JPopupMenu m, java.awt.Component at, int x, int y) {
         DeckPalette p = DeckPalette.p();
-        m.putClientProperty("FlatLaf.style", "background: " + DeckPalette.hex(p.field()) + "; borderColor: "
-                + DeckPalette.hex(p.border()));
+        // a menu's own lighter ground and a clear border: over a table of the same colour it showed no edge on Windows
+        m.putClientProperty("FlatLaf.style", "background: " + Theme.hex(Theme.MENU) + "; borderColor: "
+                + Theme.hex(Theme.CONTROL_BORDER));
         colour(m, p);
         m.show(at, x, y);
     }
@@ -221,11 +225,12 @@ final class DeckStyle {
         java.awt.Component[] parts = c instanceof javax.swing.JMenu menu ? menu.getMenuComponents() : c.getComponents();
         for (java.awt.Component k : parts) {
             if (k instanceof javax.swing.JMenuItem it) {
-                it.putClientProperty("FlatLaf.style", "background: " + DeckPalette.hex(p.field()) + "; foreground: "
+                it.putClientProperty("FlatLaf.style", "background: " + Theme.hex(Theme.MENU) + "; foreground: "
                         + DeckPalette.hex(p.text()) + "; selectionBackground: " + DeckPalette.hex(p.selection())
                         + "; selectionForeground: " + DeckPalette.hex(p.text()));
                 if (it instanceof javax.swing.JMenu sub) {
-                    sub.getPopupMenu().putClientProperty("FlatLaf.style", "background: " + DeckPalette.hex(p.field()));
+                    sub.getPopupMenu().putClientProperty("FlatLaf.style", "background: " + Theme.hex(Theme.MENU)
+                            + "; borderColor: " + Theme.hex(Theme.CONTROL_BORDER));
                     colour(sub, p);
                 }
             }
