@@ -80,6 +80,9 @@ public final class DeckView {
 
         /** One side panel card of the account ({@code kind} from {@link #cardKinds}), or its log for {@code LOG}. */
         JComponent card(String account, String kind);
+
+        /** Deck built anew (its theme changed). */
+        void retheme();
     }
 
     private final Host host;
@@ -97,6 +100,7 @@ public final class DeckView {
 
     public DeckView(Host host) {
         this.host = host;
+        DeckPalette.use(DeckPalette.of(ViewMode.deckTheme()));
         this.local = (Host) java.lang.reflect.Proxy.newProxyInstance(Host.class.getClassLoader(), new Class<?>[] {Host.class},
                 (proxy, method, args) -> {
                     if (method.getName().equals("openAccount")) {
@@ -119,6 +123,7 @@ public final class DeckView {
         tiles = new TilesPage(local, null);
         tabs.addTab(orbit.app.I18n.t("All"), tiles.component());
         refresh();
+        DeckStyle.apply(tabs);
         timer = new Timer(1_000, e -> refresh());
         timer.start();
     }
@@ -188,6 +193,7 @@ public final class DeckView {
             TilesPage p = groups.get(g);
             if (p == null) {
                 p = new TilesPage(local, g);
+                DeckStyle.apply(p.component());
                 groups.put(g, p);
                 tabs.insertTab(g, null, p.component(), orbit.app.I18n.t("The group's accounts"), at);
             }
@@ -263,7 +269,7 @@ public final class DeckView {
 
         AccountTab(String account) {
             setLayout(cards);
-            wide = host.accountView(account);
+            wide = DeckStyle.keep(host.accountView(account)); // the program's own account view keeps its look
             narrow = TilesPage.single(local, account);
             add(wide, "wide");
             add(narrow.component(), "narrow");
@@ -274,6 +280,7 @@ public final class DeckView {
                 }
             });
             narrow.refresh();
+            DeckStyle.apply(this);
         }
 
         void choose() {

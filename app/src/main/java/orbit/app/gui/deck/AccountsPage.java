@@ -104,7 +104,7 @@ final class AccountsPage {
 
     AccountsPage(DeckView.Host host) {
         this.host = host;
-        root.setBackground(Theme.BACKGROUND);
+        root.setBackground(DeckPalette.p().bg());
         JPanel top = new JPanel(new BorderLayout());
         top.add(actions(), BorderLayout.NORTH);
         top.add(filters(), BorderLayout.SOUTH);
@@ -121,8 +121,8 @@ final class AccountsPage {
 
     private JComponent actions() {
         JPanel bar = new JPanel(new orbit.app.gui.WrapLayout(FlowLayout.LEFT, 8, 6));
-        bar.setBackground(Theme.SURFACE);
-        bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
+        bar.setBackground(DeckPalette.p().surface());
+        bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, DeckPalette.p().border()));
         // the logo first, the language and the look beside it — as in Radar
         javax.swing.JLabel brand = orbit.app.gui.AppIcon.brand();
         if (brand != null) {
@@ -130,6 +130,15 @@ final class AccountsPage {
         }
         bar.add(host.languagePicker());
         bar.add(DeckView.switcher(ViewMode.DECK, host::show));
+        boolean light = DeckPalette.p().light();
+        JButton theme = new JButton(light ? "☾" : "☀");
+        theme.setFocusable(false);
+        theme.setToolTipText(light ? orbit.app.I18n.t("Dark theme") : orbit.app.I18n.t("Light theme (as the old iBot)"));
+        theme.addActionListener(e -> {
+            ViewMode.chooseDeckTheme(light ? "dark" : "light");
+            javax.swing.SwingUtilities.invokeLater(host::retheme);
+        });
+        bar.add(theme);
         bar.add(gap());
         // pictures instead of words, as the old iBot's buttons (the word is the tooltip)
         bar.add(DeckIcons.button(DeckIcons.Kind.PLAY, orbit.app.I18n.t("Start the selected accounts (or continue the paused ones)")
@@ -152,7 +161,7 @@ final class AccountsPage {
                 host.stop(s);
             }
         }));
-        picked.setForeground(Theme.DIM);
+        picked.setForeground(DeckPalette.p().dim());
         bar.add(picked);
         bar.add(gap());
         // the ticked ones, as in Radar: an account that runs on another machine stays unticked there
@@ -164,18 +173,18 @@ final class AccountsPage {
         bar.add(gap());
         problems.setToolTipText(orbit.app.I18n.t("Accounts that need a look: stopped by themselves, alerts"));
         problems.setFocusable(false);
-        problems.addActionListener(e -> problemsMenu().show(problems, 0, problems.getHeight()));
+        problems.addActionListener(e -> DeckStyle.show(problemsMenu(), problems, 0, problems.getHeight()));
         bar.add(problems);
         JButton more = DeckIcons.button(DeckIcons.Kind.MENU, orbit.app.I18n.t("More: configs, LoW group, sets"), () -> { });
-        more.addActionListener(e -> moreMenu().show(more, 0, more.getHeight()));
+        more.addActionListener(e -> DeckStyle.show(moreMenu(), more, 0, more.getHeight()));
         bar.add(more);
         return bar;
     }
 
     private JComponent filters() {
         JPanel bar = new JPanel(new orbit.app.gui.WrapLayout(FlowLayout.LEFT, 8, 4));
-        bar.setBackground(Theme.SURFACE);
-        bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
+        bar.setBackground(DeckPalette.p().surface());
+        bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, DeckPalette.p().border()));
         search.putClientProperty("JTextField.placeholderText", orbit.app.I18n.t("search: name, server, config, goal"));
         search.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             @Override
@@ -209,7 +218,7 @@ final class AccountsPage {
         }
         bar.add(gap());
         JLabel l = new JLabel(orbit.app.I18n.t("Group"));
-        l.setForeground(Theme.DIM);
+        l.setForeground(DeckPalette.p().dim());
         bar.add(l);
         ButtonGroup gb = new ButtonGroup();
         for (By b : By.values()) {
@@ -227,13 +236,13 @@ final class AccountsPage {
 
     private JComponent statusBar() {
         JPanel bar = new JPanel(new BorderLayout());
-        bar.setBackground(Theme.SURFACE);
-        bar.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.BORDER),
+        bar.setBackground(DeckPalette.p().surface());
+        bar.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, DeckPalette.p().border()),
                 BorderFactory.createEmptyBorder(5, 10, 5, 10)));
-        totals.setForeground(Theme.DIM);
+        totals.setForeground(DeckPalette.p().dim());
         bar.add(totals, BorderLayout.WEST);
         JLabel hint = new JLabel(orbit.app.I18n.t("Double click — the account's tab · right button — menu · a heading — fold"));
-        hint.setForeground(Theme.DIM);
+        hint.setForeground(DeckPalette.p().dim());
         bar.add(hint, BorderLayout.EAST);
         return bar;
     }
@@ -270,7 +279,7 @@ final class AccountsPage {
                         table.setRowSelectionInterval(row, row);
                     }
                     if (!l.heading()) {
-                        rowMenu(l.row()).show(table, e.getX(), e.getY());
+                        DeckStyle.show(rowMenu(l.row()), table, e.getX(), e.getY());
                     }
                 }
             }
@@ -315,10 +324,10 @@ final class AccountsPage {
                             host.pause(r.name(), !r.paused());
                         }
                     } else {
-                        rowMenu(r).show(table, e.getX(), e.getY());
+                        DeckStyle.show(rowMenu(r), table, e.getX(), e.getY());
                     }
                 } else if (col == C_CONFIG) {
-                    configMenu(l.row()).show(table, cell.x, cell.y + cell.height);
+                    DeckStyle.show(configMenu(l.row()), table, cell.x, cell.y + cell.height);
                 } else if (e.getClickCount() == 2) {
                     host.openAccount(l.row().name());
                 }
@@ -334,7 +343,7 @@ final class AccountsPage {
         JScrollPane scroll = new JScrollPane(table);
         scroll.setColumnHeaderView(table.getTableHeader());
         scroll.setBorder(BorderFactory.createEmptyBorder());
-        scroll.getViewport().setBackground(Theme.FIELD);
+        scroll.getViewport().setBackground(DeckPalette.p().field());
         return scroll;
     }
 
@@ -392,8 +401,8 @@ final class AccountsPage {
         }
         long bad = rows.stream().filter(r -> r.problem() != null).count();
         problems.setText(bad > 0 ? String.valueOf(bad) : "");
-        problems.setIcon(DeckIcons.icon(DeckIcons.Kind.WARN, 14, bad > 0 ? new Color(0xe0605a) : Theme.DIM));
-        problems.setForeground(bad > 0 ? new Color(0xe0605a) : Theme.TEXT);
+        problems.setIcon(DeckIcons.icon(DeckIcons.Kind.WARN, 14, bad > 0 ? DeckPalette.p().bad() : DeckPalette.p().dim()));
+        problems.setForeground(bad > 0 ? DeckPalette.p().bad() : DeckPalette.p().text());
         updateTotals();
         updatePicked();
     }
@@ -459,7 +468,7 @@ final class AccountsPage {
         totals.setText("<html>" + orbit.app.I18n.t("Running") + " <b>" + on + "</b> " + orbit.app.I18n.t("of") + " " + rows.size()
                 + "  ·  Σ " + orbit.app.I18n.t("uridium/h") + " <b>" + num(uri) + "</b>  ·  Σ " + orbit.app.I18n.t("credits/h")
                 + " <b>" + num(credits) + "</b>  ·  " + orbit.app.I18n.t("deaths this session") + " <b>" + deaths + "</b>"
-                + (bad > 0 ? "  ·  <font color='#e0605a'>" + orbit.app.I18n.t("Problems") + " " + bad + "</font>" : "") + "</html>");
+                + (bad > 0 ? "  ·  <font color='" + DeckPalette.hex(DeckPalette.p().bad()) + "'>" + orbit.app.I18n.t("Problems") + " " + bad + "</font>" : "") + "</html>");
     }
 
     static String num(double v) {
@@ -497,7 +506,7 @@ final class AccountsPage {
         m.addSeparator();
         m.add(item(orbit.app.I18n.t("Edit…"), () -> host.edit(r.name())));
         JMenuItem del = item(orbit.app.I18n.t("Delete"), () -> host.remove(r.name()));
-        del.setForeground(new Color(0xe0605a));
+        del.setForeground(DeckPalette.p().bad());
         m.add(del);
         return m;
     }
@@ -654,8 +663,6 @@ final class AccountsPage {
         }
     }
 
-    private static final Color BAD = new Color(0xe0605a);
-    private static final Color HEADING = new Color(0x131923);
 
     /** Text cells: headings bold on the surface colour, problems red, the name with its state dot and server. */
     final class Renderer extends DefaultTableCellRenderer {
@@ -667,41 +674,41 @@ final class AccountsPage {
             setHorizontalAlignment(col == C_URI || col == C_CREDITS || col == C_DEATHS || col == C_SESSION
                     ? SwingConstants.RIGHT : SwingConstants.LEFT);
             setFont(t.getFont());
-            setForeground(Theme.TEXT);
+            setForeground(DeckPalette.p().text());
             setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
             if (l.heading()) {
                 if (!sel) {
-                    setBackground(HEADING);
+                    setBackground(DeckPalette.p().headingRow());
                 }
                 if (col == C_NAME) {
                     long on = l.members().stream().filter(AccountRow::running).count();
                     boolean bad = l.members().stream().anyMatch(r -> r.problem() != null);
                     setText("<html><b>" + (folded.contains(l.section()) ? "▸ " : "▾ ") + esc(l.section()) + "</b>&nbsp;&nbsp;"
-                            + "<font color='" + (bad ? "#e0605a" : "#8b96a8") + "'>" + on + " / " + l.members().size() + "</font></html>");
+                            + "<font color='" + (bad ? DeckPalette.hex(DeckPalette.p().bad()) : DeckPalette.hex(DeckPalette.p().dim())) + "'>" + on + " / " + l.members().size() + "</font></html>");
                 } else if (col == C_DOING) {
-                    setForeground(Theme.DIM);
+                    setForeground(DeckPalette.p().dim());
                     setText(folded.contains(l.section()) ? orbit.app.I18n.t("folded") : "");
                 } else if (col == C_URI || col == C_CREDITS || col == C_DEATHS) {
-                    setForeground(Theme.DIM);
+                    setForeground(DeckPalette.p().dim());
                 }
                 return this;
             }
             AccountRow r = l.row();
             if (!sel) {
-                setBackground(r.problem() != null ? new Color(0x2a1a1d) : Theme.FIELD);
+                setBackground(r.problem() != null ? DeckPalette.p().problemRow() : DeckPalette.p().field());
             }
             if (col == C_NAME) {
                 setIcon(new Dot(r.color()));
                 setIconTextGap(7);
-                setText("<html>" + esc(r.name()) + "&nbsp;&nbsp;<font color='#8b96a8' size='-1'>"
+                setText("<html>" + esc(r.name()) + "&nbsp;&nbsp;<font color='" + DeckPalette.hex(DeckPalette.p().dim()) + "' size='-1'>"
                         + esc(r.server().toUpperCase(Locale.ROOT)) + "</font></html>");
             } else if (col == C_DOING) {
                 if (r.problem() != null) {
-                    setForeground(BAD);
+                    setForeground(DeckPalette.p().bad());
                 } else if (!r.running()) {
-                    setForeground(Theme.DIM);
+                    setForeground(DeckPalette.p().dim());
                 } else if (r.paused()) {
-                    setForeground(DeckIcons.HOLD);
+                    setForeground(DeckPalette.p().warn());
                     setText(orbit.app.I18n.t("Paused") + " · " + v);
                 }
                 setToolTipText(String.valueOf(v));
@@ -709,7 +716,7 @@ final class AccountsPage {
                 setText(String.valueOf(v) + "  ⌄");
                 setToolTipText(orbit.app.I18n.t("Click — choose another config (the account switches at once)"));
             } else if ("—".equals(v)) {
-                setForeground(Theme.DIM);
+                setForeground(DeckPalette.p().dim());
             }
             return this;
         }
@@ -721,8 +728,8 @@ final class AccountsPage {
         public Component getTableCellRendererComponent(JTable t, Object v, boolean sel, boolean focus, int row, int col) {
             Line l = model.lines.get(row);
             text = l.heading() ? "" : String.valueOf(v);
-            back = sel ? t.getSelectionBackground() : l.heading() ? HEADING
-                    : l.row().problem() != null ? new Color(0x2a1a1d) : Theme.FIELD;
+            back = sel ? t.getSelectionBackground() : l.heading() ? DeckPalette.p().headingRow()
+                    : l.row().problem() != null ? DeckPalette.p().problemRow() : DeckPalette.p().field();
             setFont(t.getFont().deriveFont(12f));
             setToolTipText(l.heading() ? null : orbit.app.I18n.t("Click — choose another config (the account switches at once)"));
             return this;
@@ -748,8 +755,8 @@ final class AccountsPage {
         public Component getTableCellRendererComponent(JTable t, Object v, boolean sel, boolean focus, int row, int col) {
             Line l = model.lines.get(row);
             hp = l.heading() || !(v instanceof Double d) ? Double.NaN : d;
-            back = sel ? t.getSelectionBackground() : l.heading() ? HEADING
-                    : l.row().problem() != null ? new Color(0x2a1a1d) : Theme.FIELD;
+            back = sel ? t.getSelectionBackground() : l.heading() ? DeckPalette.p().headingRow()
+                    : l.row().problem() != null ? DeckPalette.p().problemRow() : DeckPalette.p().field();
             return this;
         }
 
@@ -762,10 +769,10 @@ final class AccountsPage {
             }
             int w = getWidth() - 16;
             int y = getHeight() / 2 - 4;
-            g.setColor(new Color(0x232a36));
+            g.setColor(DeckPalette.p().track());
             g.fillRect(8, y, w, 8);
             if (hp >= 0) {
-                g.setColor(hp < 0.25 ? BAD : hp < 0.5 ? new Color(0xd9b04a) : new Color(0x3fa864));
+                g.setColor(hp < 0.25 ? DeckPalette.p().bad() : hp < 0.5 ? DeckPalette.p().warn() : DeckPalette.p().hp());
                 g.fillRect(8, y, (int) Math.round(w * Math.min(1, hp)), 8);
             }
         }
@@ -783,18 +790,18 @@ final class AccountsPage {
             Line l = model.lines.get(row);
             if (l.heading()) {
                 kinds = new DeckIcons.Kind[] {DeckIcons.Kind.PLAY, DeckIcons.Kind.STOP};
-                colors = new Color[] {DeckIcons.GO, DeckIcons.HALT};
+                colors = new Color[] {DeckPalette.p().go(), DeckPalette.p().bad()};
                 enabled = new boolean[] {true, true};
             } else {
                 AccountRow r = l.row();
                 kinds = new DeckIcons.Kind[] {r.running() ? DeckIcons.Kind.STOP : DeckIcons.Kind.PLAY,
                     r.paused() ? DeckIcons.Kind.PLAY : DeckIcons.Kind.PAUSE, DeckIcons.Kind.MORE};
-                colors = new Color[] {r.running() ? DeckIcons.HALT : DeckIcons.GO, r.paused() ? DeckIcons.GO : DeckIcons.HOLD,
-                    Theme.TEXT};
+                colors = new Color[] {r.running() ? DeckPalette.p().bad() : DeckPalette.p().go(), r.paused() ? DeckPalette.p().go() : DeckPalette.p().warn(),
+                    DeckPalette.p().text()};
                 enabled = new boolean[] {true, r.canPause(), true};
             }
-            back = sel ? t.getSelectionBackground() : l.heading() ? HEADING
-                    : l.row().problem() != null ? new Color(0x2a1a1d) : Theme.FIELD;
+            back = sel ? t.getSelectionBackground() : l.heading() ? DeckPalette.p().headingRow()
+                    : l.row().problem() != null ? DeckPalette.p().problemRow() : DeckPalette.p().field();
             return this;
         }
 
@@ -811,11 +818,11 @@ final class AccountsPage {
             int y = (getHeight() - bh) / 2;
             for (int i = 0; i < n; i++) {
                 int x = (n == 2 ? i * slot + slot / 2 : i * slot) + (slot - bw) / 2;
-                g.setColor(new Color(0x1d2633));
+                g.setColor(DeckPalette.p().button());
                 g.fillRoundRect(x, y, bw, bh, 6, 6);
-                g.setColor(Theme.BORDER);
+                g.setColor(DeckPalette.p().border());
                 g.drawRoundRect(x, y, bw, bh, 6, 6);
-                Color c = enabled[i] ? colors[i] : new Color(0x4a5466);
+                Color c = enabled[i] ? colors[i] : DeckPalette.p().disabled();
                 DeckIcons.icon(kinds[i], 12, c).paintIcon(this, g, x + (bw - 12) / 2, y + (bh - 12) / 2);
             }
             g.dispose();
