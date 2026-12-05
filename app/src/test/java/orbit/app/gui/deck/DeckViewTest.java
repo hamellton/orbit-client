@@ -117,9 +117,13 @@ class DeckViewTest {
 
         final List<JComponent> dropped = new ArrayList<>();
 
+        final List<JComponent> accountViews = new ArrayList<>();
+
         @Override
         public JComponent accountView(String account) {
-            return new javax.swing.JPanel();
+            JComponent v = new javax.swing.JPanel();
+            accountViews.add(v);
+            return v;
         }
 
         @Override
@@ -418,7 +422,8 @@ class DeckViewTest {
         } finally {
             v.dispose();
         }
-        assertEquals(1, h.dropped.size(), "left: the account's view let go");
+        // (the big cards' totals tabs are let go too)
+        assertTrue(h.dropped.containsAll(h.accountViews) && h.accountViews.size() == 1, "left: the account's view let go");
         assertTrue(v.accountTabs().isEmpty());
     }
 

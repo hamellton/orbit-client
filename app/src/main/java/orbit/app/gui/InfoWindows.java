@@ -102,6 +102,16 @@ final class InfoWindows {
      */
     static void totals(WorldFeed feed) {
         again = () -> totals(feed);
+        Totals t = totalsParts(feed);
+        open(feed, orbit.app.I18n.t("Totals"), t.tabs(), t.note(), false, t.refresh());
+    }
+
+    /** The totals' tabs, their note and how to fill them anew (once a second): the window's and Deck's card's. */
+    record Totals(JTabbedPane tabs, JLabel note, Runnable refresh) {
+    }
+
+    /** The parts of the totals ({@link #totals}): the same tables in the window and in Deck's big card. */
+    static Totals totalsParts(WorldFeed feed) {
         String[] cols = {"", orbit.app.I18n.t("Per session"), orbit.app.I18n.t("Per hour"), orbit.app.I18n.t("Today")};
         HangarWindow.Rows picked = new HangarWindow.Rows(name(orbit.app.I18n.t("Picked up"), cols));
         HangarWindow.Rows loot = new HangarWindow.Rows(name(orbit.app.I18n.t("Loot"), cols));
@@ -119,7 +129,7 @@ final class InfoWindows {
                 orbit.app.I18n.t("Deaths"), orbit.app.I18n.t("Lives bought"), orbit.app.I18n.t("Energy on spins"), orbit.app.I18n.t("Uridium spent"), orbit.app.I18n.t("Completed today"));
         tabs.addTab(orbit.app.I18n.t("Gates"), HangarWindow.table(gateRows));
         JLabel note = new JLabel();
-        open(feed, orbit.app.I18n.t("Totals"), tabs, note, false, () -> {
+        return new Totals(tabs, note, () -> {
             WorldSnapshot.Rewards r = feed.sessionRewards();
             orbit.bot.run.Stats st = feed.sessionStats();
             double hours = feed.sessionHours();
