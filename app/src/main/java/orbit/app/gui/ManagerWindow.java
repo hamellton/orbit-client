@@ -251,25 +251,175 @@ public final class ManagerWindow {
         frame.repaint();
     }
 
-    /** What the new look reads from this manager and asks of it. */
+    /**
+     * What the new look reads from this manager and asks of it: every action is this window's own method (the same
+     * dialogs, checks and spreading of logins), run on the account as if its row were selected here.
+     */
     private orbit.app.gui.v2.NewView.Host newViewHost() {
         return new orbit.app.gui.v2.NewView.Host() {
             @Override
-            public List<String> accounts() {
-                return new ArrayList<>(model.names);
-            }
-
-            @Override
-            public boolean running(String account) {
-                ManagedAccount a = managed.get(account);
-                return a != null && a.phase() != ManagedAccount.Phase.STOPPED;
+            public List<orbit.app.gui.v2.AccountRow> rows() {
+                List<orbit.app.gui.v2.AccountRow> out = new ArrayList<>();
+                for (String n : model.names) {
+                    out.add(newViewRow(n));
+                }
+                return out;
             }
 
             @Override
             public void show(orbit.app.gui.v2.ViewMode mode) {
                 showView();
             }
+
+            @Override
+            public void start(List<String> accounts) {
+                if (accounts.size() == 1) {
+                    startOne(accounts.getFirst(), 0, true);
+                } else {
+                    startEach(accounts);
+                }
+            }
+
+            @Override
+            public void stop(List<String> accounts) {
+                if (accounts.size() == 1) {
+                    select(accounts.getFirst());
+                    ManagerWindow.this.stop();
+                    return;
+                }
+                List<ManagedAccount> running = accounts.stream().map(ManagerWindow.this::account)
+                        .filter(a -> a.phase() != ManagedAccount.Phase.STOPPED).toList();
+                if (!running.isEmpty()) {
+                    StopDialog.stop(frame, orbit.app.I18n.t("Stop") + " (" + running.size() + ")", running, "");
+                }
+                refresh();
+            }
+
+            @Override
+            public void startAll() {
+                ManagerWindow.this.startAll();
+            }
+
+            @Override
+            public void stopAll() {
+                ManagerWindow.this.stopAll();
+            }
+
+            @Override
+            public void add() {
+                ManagerWindow.this.add();
+            }
+
+            @Override
+            public void edit(String account) {
+                select(account);
+                ManagerWindow.this.edit();
+            }
+
+            @Override
+            public void remove(String account) {
+                select(account);
+                ManagerWindow.this.remove();
+            }
+
+            @Override
+            public void checkProxy(String account) {
+                select(account);
+                ManagerWindow.this.checkProxy();
+            }
+
+            @Override
+            public void assignGroup(String account) {
+                select(account);
+                ManagerWindow.this.assignGroup();
+            }
+
+            @Override
+            public void openAccount(String account) {
+                if (grouped.views.containsKey(account)) {
+                    // the account's tab is the classic look's for now (docs/UI-V2.md, stage 5 brings its own)
+                    orbit.app.gui.v2.ViewMode.choose(orbit.app.gui.v2.ViewMode.CLASSIC);
+                    showView();
+                    ManagerWindow.this.openAccount(account);
+                } else {
+                    edit(account);
+                }
+            }
+
+            @Override
+            public void switchConfig(String account, String config) {
+                account(account).switchConfig(config);
+                refresh();
+            }
+
+            @Override
+            public void configs() {
+                orbit.app.gui.config.ConfigWindow.open(orbit.config.ConfigStore.openDefault(), AccountSettings.DEFAULT_FILE, null);
+            }
+
+            @Override
+            public void lowGroup(String account) {
+                LowGroupDialog.show(frame, new ArrayList<>(vault.accounts().keySet()), account);
+            }
+
+            @Override
+            public javax.swing.JPopupMenu sets() {
+                return presetsMenu();
+            }
+
+            @Override
+            public JComponent languagePicker() {
+                return ManagerWindow.this.languagePicker();
+            }
         };
+    }
+
+    private static orbit.world.maps.MapCatalog maps;
+
+    /** One account as the new look shows it: the same texts and numbers as this window's row and the account's tab. */
+    private orbit.app.gui.v2.AccountRow newViewRow(String n) {
+        ManagedAccount a = account(n);
+        WorldFeed feed = a.feed();
+        boolean stopped = a.phase() == ManagedAccount.Phase.STOPPED;
+        WorldSnapshot.Hero h = stopped ? null : feed.snapshot().hero();
+        boolean inGame = h != null && h.id() != 0 && !feed.loggedOut();
+        String map = "";
+        double hp = -1;
+        if (inGame) {
+            if (maps == null) {
+                maps = orbit.world.maps.MapCatalog.bundled();
+            }
+            map = maps.info(h.mapId()).name();
+            orbit.world.Health health = h.health();
+            if (health.known() && health.hpMax() > 0) {
+                hp = health.hp() / health.hpMax();
+            }
+        }
+        boolean session = feed.sessionStartNanos() != 0;
+        double hours = feed.sessionHours();
+        WorldSnapshot.Rewards r = feed.sessionRewards();
+        boolean perHour = session && hours >= 1.0 / 60;
+        orbit.bot.run.Stats stats = feed.sessionStats();
+        String goal = orbit.app.LevelGoals.of(n);
+        if (goal == null && a.phase() == ManagedAccount.Phase.RUNNING && feed.runner() != null) {
+            goal = orbit.world.I18n.phrase(feed.runner().status());
+        }
+        String state = stateText(a);
+        String problem = null;
+        if (stopped && a.problem() != null) {
+            problem = state;
+        } else if (feed.alertAt() != 0) {
+            problem = feed.alertText();
+        } else if (stateColor(a).equals(BAD)) {
+            problem = state;
+        }
+        String group = groups.group(n);
+        return new orbit.app.gui.v2.AccountRow(n, vault.get(n).home(), group == null ? "" : group, a.config(),
+                goal == null || goal.isBlank() ? state : goal, map, hp,
+                perHour ? r.uridium() / hours : -1, perHour ? r.credits() / hours : -1,
+                session && stats != null ? stats.deaths.get() : -1,
+                session ? Hud.clock(java.time.Duration.ofNanos(feed.sessionNanos())) : "", state, stateColor(a), !stopped,
+                problem);
     }
 
     /** This instance takes the frame: its close button and its one-second refreshes. */
@@ -424,16 +574,7 @@ public final class ManagerWindow {
         if (brand != null) {
             bar.add(brand);
         }
-        // the window's language (user's choice 2026-12-04): remembered on this machine, taken at the next start
-        javax.swing.JComboBox<orbit.world.I18n.Lang> lang = new javax.swing.JComboBox<>(orbit.world.I18n.Lang.values());
-        lang.setSelectedItem(orbit.app.I18n.current());
-        lang.setToolTipText("Language · Мова · Язык");
-        lang.addActionListener(e -> {
-            if (lang.getSelectedItem() instanceof orbit.world.I18n.Lang l && l != orbit.app.I18n.current() && frame != null) {
-                SwingUtilities.invokeLater(() -> relanguage(l, lang)); // after the list has closed
-            }
-        });
-        bar.add(lang);
+        bar.add(languagePicker());
         bar.add(orbit.app.gui.v2.NewView.switcher(orbit.app.gui.v2.ViewMode.CLASSIC, m -> showView()));
         bar.add(gap());
         bar.add(button(orbit.app.I18n.t("Add…"), this::add, orbit.app.I18n.t("New account")));
@@ -504,6 +645,19 @@ public final class ManagerWindow {
         page.add(scroll, BorderLayout.CENTER);
         page.add(hint, BorderLayout.SOUTH);
         return page;
+    }
+
+    /** The window's language (user's choice 2026-12-04): remembered on this machine, changed without a restart. */
+    private javax.swing.JComboBox<orbit.world.I18n.Lang> languagePicker() {
+        javax.swing.JComboBox<orbit.world.I18n.Lang> lang = new javax.swing.JComboBox<>(orbit.world.I18n.Lang.values());
+        lang.setSelectedItem(orbit.app.I18n.current());
+        lang.setToolTipText("Language · Мова · Язык");
+        lang.addActionListener(e -> {
+            if (lang.getSelectedItem() instanceof orbit.world.I18n.Lang l && l != orbit.app.I18n.current() && frame != null) {
+                SwingUtilities.invokeLater(() -> relanguage(l, lang)); // after the list has closed
+            }
+        });
+        return lang;
     }
 
     private static JButton button(String text, Runnable action, String tip) {
