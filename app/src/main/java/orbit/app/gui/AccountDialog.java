@@ -161,7 +161,7 @@ final class AccountDialog {
                 : orbit.app.I18n.t("Site login (no game), as the bot does: the saved login, else the password; through the account's proxy"));
         if (running) {
             JLabel note = new JLabel(orbit.app.I18n.t("Login, password and proxy — from the next start"));
-            note.setForeground(Hud.DIM);
+            note.setForeground(Theme.DIM);
             row = row(form, row, "", note, null);
         }
         row(form, row, "", error, null);
@@ -238,7 +238,7 @@ final class AccountDialog {
             return;
         }
         button.setEnabled(false);
-        proxyResult.setForeground(Hud.DIM);
+        proxyResult.setForeground(Theme.DIM);
         proxyResult.setText(orbit.app.I18n.t("Checking…"));
         new SwingWorker<String, Void>() {
             private boolean good;
@@ -428,7 +428,7 @@ final class AccountDialog {
         select(serviceShip, service);
         select(startShip, startOn);
         if (ships.isEmpty()) {
-            shipsResult.setForeground(Hud.DIM);
+            shipsResult.setForeground(Theme.DIM);
             shipsResult.setText(editing == null ? orbit.app.I18n.t("Save the account, then open it again") : orbit.app.I18n.t("Press «Update from the site»"));
         }
     }
@@ -467,7 +467,7 @@ final class AccountDialog {
     /** The ships from the site by the saved login (no password, through the account's proxy). */
     private void refreshShips(JButton button) {
         button.setEnabled(false);
-        shipsResult.setForeground(Hud.DIM);
+        shipsResult.setForeground(Theme.DIM);
         shipsResult.setText(orbit.app.I18n.t("Loading…"));
         new SwingWorker<java.util.List<AccountSettings.Ship>, Void>() {
             private String failure;

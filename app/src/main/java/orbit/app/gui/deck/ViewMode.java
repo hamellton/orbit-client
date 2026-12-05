@@ -50,22 +50,6 @@ public enum ViewMode {
         write(FILE, m);
     }
 
-    private static String theme;
-
-    /** Deck's theme chosen last on this machine: {@code light} (the old iBot's, the default) or {@code dark}. */
-    public static synchronized String deckTheme() {
-        if (theme == null) {
-            theme = readKey(FILE, "deckTheme", "light");
-        }
-        return theme;
-    }
-
-    /** Takes Deck's theme and keeps it for the next start. */
-    public static synchronized void chooseDeckTheme(String t) {
-        theme = t;
-        writeKey(FILE, "deckTheme", t);
-    }
-
     static String readKey(Path file, String key, String otherwise) {
         Properties p = load(file);
         return p.getProperty(key, otherwise).strip();

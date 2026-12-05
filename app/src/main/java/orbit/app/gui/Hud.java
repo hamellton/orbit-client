@@ -28,8 +28,8 @@ final class Hud {
 
     static final Color CARD = new Color(0x171e29);
     static final Color CARD_EDGE = new Color(0x313c4e);
-    static final Color TEXT = Theme.TEXT;
-    static final Color DIM = Theme.DIM;
+    static final Color TEXT = Theme.Dark.TEXT; // the cards and the map keep the dark look in both themes
+    static final Color DIM = Theme.Dark.DIM;
     static final Color HP_BAR = new Color(0x3fa864);
     static final Color SHIELD_BAR = new Color(0x4f82d1);
     static final Color BAR_TRACK = new Color(0x232a36);

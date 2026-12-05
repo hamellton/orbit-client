@@ -100,7 +100,6 @@ public final class DeckView {
 
     public DeckView(Host host) {
         this.host = host;
-        DeckPalette.use(DeckPalette.of(ViewMode.deckTheme()));
         this.local = (Host) java.lang.reflect.Proxy.newProxyInstance(Host.class.getClassLoader(), new Class<?>[] {Host.class},
                 (proxy, method, args) -> {
                     if (method.getName().equals("openAccount")) {

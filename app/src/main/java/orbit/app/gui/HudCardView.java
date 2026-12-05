@@ -37,20 +37,37 @@ final class HudCardView extends JComponent {
 
     @Override
     protected void paintComponent(Graphics g0) {
-        if (Boolean.TRUE.equals(getClientProperty("deck.light")) && getWidth() > 0 && getHeight() > 0) {
-            // Deck's light theme: the card drawn as always, then its lightness turned over (dark ground light, light
-            // words dark), the hues kept — the side panel's own code and colours stay untouched for Radar
-            java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(getWidth(), getHeight(),
-                    java.awt.image.BufferedImage.TYPE_INT_RGB);
-            Graphics2D ig = img.createGraphics();
-            ig.setFont(getFont());
-            draw(ig);
-            ig.dispose();
-            lighten(img);
-            g0.drawImage(img, 0, 0, null);
+        if ((Theme.light() || Boolean.TRUE.equals(getClientProperty("deck.light"))) && getWidth() > 0 && getHeight() > 0) {
+            // the light theme: the card drawn as always, then its lightness turned over (dark ground light, light
+            // words dark), the hues kept — the side panel's own code and colours stay untouched for the map
+            paintLight(g0, this, new java.awt.Rectangle(0, 0, getWidth(), getHeight()), this::draw);
             return;
         }
         draw((Graphics2D) g0);
+    }
+
+    /**
+     * {@code painter} drawn into a picture of {@code area} at the screen's scale (sharp on a Retina screen), its
+     * lightness turned over, then put on {@code g}.
+     */
+    static void paintLight(Graphics g, java.awt.Component c, java.awt.Rectangle area,
+                           java.util.function.Consumer<Graphics2D> painter) {
+        double scale = g instanceof Graphics2D g2 ? Math.max(1, g2.getTransform().getScaleX()) : 1;
+        int w = (int) Math.ceil(area.width * scale);
+        int h = (int) Math.ceil(area.height * scale);
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        Graphics2D ig = img.createGraphics();
+        ig.scale(scale, scale);
+        ig.translate(-area.x, -area.y);
+        ig.setClip(area);
+        ig.setFont(c.getFont());
+        painter.accept(ig);
+        ig.dispose();
+        lighten(img);
+        g.drawImage(img, area.x, area.y, area.width, area.height, null);
     }
 
     /** Each pixel's lightness turned over, its hue and saturation kept (a dark card becomes a light one). */

@@ -71,13 +71,44 @@ public final class LogPanel extends JPanel {
     static final int ROW_H = 22;
     /** How many rows the view keeps at most. */
     static final int MAX_ROWS = 100_000;
-    private static final Color ROW_ALT = new Color(0x111720);
-    private static final Color WARN_FG = new Color(0xfbbf24);
-    private static final Color ERROR_FG = new Color(0xf87171);
-    private static final Color WARN_BG = new Color(0x2a2414);
-    private static final Color ERROR_BG = new Color(0x2e1719);
-    private static final Color SUMMARY_BG = new Color(0x1d1830);
-    private static final Color ROUTINE = new Color(0xa3adbb);
+    // the rows' colours in the window's theme (docs/DECK.md «Темы»): soft tints on white in the light one
+    private static Color rowAlt() {
+        return Theme.light() ? new Color(0xf2f5f9) : new Color(0x111720);
+    }
+
+    private static Color warnFg() {
+        return Theme.light() ? new Color(0x9a6200) : new Color(0xfbbf24);
+    }
+
+    private static Color errorFg() {
+        return Theme.light() ? new Color(0xc0392b) : new Color(0xf87171);
+    }
+
+    private static Color warnBg() {
+        return Theme.light() ? new Color(0xfff5d9) : new Color(0x2a2414);
+    }
+
+    private static Color errorBg() {
+        return Theme.light() ? new Color(0xfde6e3) : new Color(0x2e1719);
+    }
+
+    private static Color summaryBg() {
+        return Theme.light() ? new Color(0xefeafb) : new Color(0x1d1830);
+    }
+
+    private static Color routine() {
+        return Theme.light() ? new Color(0x3d4a5a) : new Color(0xa3adbb);
+    }
+
+    /** A colour made for the dark ground, as ink on the light one: its hue kept, dark enough to read on white. */
+    static Color ink(Color c) {
+        if (!Theme.light()) {
+            return c;
+        }
+        float[] hsb = Color.RGBtoHSB(c.getRed(), c.getGreen(), c.getBlue(), null);
+        Color dark = Color.getHSBColor(hsb[0], Math.min(1f, hsb[1] * 1.1f), Math.min(hsb[2], 0.55f));
+        return new Color(dark.getRed(), dark.getGreen(), dark.getBlue(), c.getAlpha());
+    }
     private static final Color[] ACCOUNT_COLORS = {new Color(0x38bdf8), new Color(0xf472b6), new Color(0xa3e635),
             new Color(0xfbbf24), new Color(0xc084fc), new Color(0x2dd4bf), new Color(0xfb923c), new Color(0x60a5fa)};
     /** The ready periods; any other can be typed in (hours, minutes in Russian units; a bare number = minutes). */
@@ -225,8 +256,8 @@ public final class LogPanel extends JPanel {
         fresh.setFocusable(false);
         fresh.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
         fresh.putClientProperty("JButton.buttonType", "roundRect");
-        fresh.setBackground(new java.awt.Color(0x24496b));
-        fresh.setForeground(Theme.TEXT);
+        fresh.setBackground(Theme.light() ? Theme.ACCENT : new java.awt.Color(0x24496b));
+        fresh.setForeground(Theme.light() ? java.awt.Color.WHITE : Theme.TEXT);
         fresh.setToolTipText(orbit.app.I18n.t("To the last lines — and keep following"));
         fresh.addActionListener(e -> {
             follow.setSelected(true);
@@ -303,8 +334,11 @@ public final class LogPanel extends JPanel {
                 case PROBLEMS -> orbit.app.I18n.t("Problems");
             }, m == mode);
             // the chosen one filled, the others plain: no doubt which is on
-            b.putClientProperty("FlatLaf.style", "arc: 6; selectedBackground: #0e5a7c; selectedForeground: #ffffff;"
-                    + " background: #18202b; foreground: #8b96a8; font: bold");
+            b.putClientProperty("FlatLaf.style", "arc: 6; selectedBackground: " + (Theme.light() ? Theme.hex(Theme.ACCENT)
+                    : "#0e5a7c") + "; background: " + Theme.hex(Theme.FIELD) + "; font: bold");
+            // the words white on the chosen one, dim on the others (a set foreground hid FlatLaf's selected one)
+            b.addItemListener(e -> b.setForeground(b.isSelected() ? java.awt.Color.WHITE : Theme.DIM));
+            b.setForeground(m == mode ? java.awt.Color.WHITE : Theme.DIM);
             b.setToolTipText(switch (m) {
                 case JOURNAL -> orbit.app.I18n.t("Key events: start and stop, deaths, quests, sales, map changes, hourly summary, problems");
                 case ALL -> orbit.app.I18n.t("All lines; identical lines in a row folded into one (×N)");
@@ -563,7 +597,7 @@ public final class LogPanel extends JPanel {
         int n = hidden.size();
         int total = LogCategory.values().length;
         sections.setText(n == 0 ? orbit.app.I18n.t("Sections: all ▾") : orbit.app.I18n.t("Sections: ") + (total - n) + orbit.app.I18n.t(" of ") + total + " ▾");
-        sections.setForeground(n == 0 ? Theme.TEXT : new Color(0xfbbf24));
+        sections.setForeground(n == 0 ? Theme.TEXT : warnFg());
     }
 
     private JPopupMenu moreMenu() {
@@ -984,7 +1018,7 @@ public final class LogPanel extends JPanel {
         if (i < 0) {
             i = Math.abs(a.hashCode());
         }
-        return ACCOUNT_COLORS[i % ACCOUNT_COLORS.length];
+        return ink(ACCOUNT_COLORS[i % ACCOUNT_COLORS.length]);
     }
 
     private static Font font(float size) {
@@ -1024,14 +1058,14 @@ public final class LogPanel extends JPanel {
             int h = getHeight();
             LogEntry e = row;
             Color bg = selected ? Theme.SELECTION
-                    : e.level() == LogEntry.Level.ERROR ? ERROR_BG
-                    : e.level() == LogEntry.Level.WARN ? WARN_BG
-                    : e.category() == LogCategory.SUMMARY ? SUMMARY_BG
-                    : index % 2 == 1 ? ROW_ALT : Theme.BACKGROUND;
+                    : e.level() == LogEntry.Level.ERROR ? errorBg()
+                    : e.level() == LogEntry.Level.WARN ? warnBg()
+                    : e.category() == LogCategory.SUMMARY ? summaryBg()
+                    : index % 2 == 1 ? rowAlt() : Theme.light() ? Theme.FIELD : Theme.BACKGROUND;
             g.setColor(bg);
             g.fillRect(0, 0, w, h);
             // the subject's colour as a strip on the left
-            g.setColor(e.problem() ? (e.level() == LogEntry.Level.ERROR ? ERROR_FG : WARN_FG) : e.category().color());
+            g.setColor(e.problem() ? (e.level() == LogEntry.Level.ERROR ? errorFg() : warnFg()) : ink(e.category().color()));
             g.fillRect(0, 2, 3, h - 4);
             int base = h / 2 + 4;
             int x = 10;
@@ -1046,17 +1080,17 @@ public final class LogPanel extends JPanel {
                 x = pill(g, e.account(), x, accountColor(e.account()), h, false) + 6;
             }
             g.setFont(small);
-            g.setColor(e.category().color());
+            g.setColor(ink(e.category().color()));
             String cat = e.category().label();
             g.drawString(cat, x, base);
             x += Math.max(96, g.getFontMetrics().stringWidth(cat) + 12);
 
             if (e.count() > 1) {
-                x = pill(g, "×" + e.count(), x, new Color(0x94a3b8), h, true) + 6;
+                x = pill(g, "×" + e.count(), x, ink(new Color(0x94a3b8)), h, true) + 6;
             }
             if (e.problem()) {
                 g.setFont(bold);
-                g.setColor(e.level() == LogEntry.Level.ERROR ? ERROR_FG : WARN_FG);
+                g.setColor(e.level() == LogEntry.Level.ERROR ? errorFg() : warnFg());
                 String mark = e.level() == LogEntry.Level.ERROR ? "✖" : "▲";
                 g.drawString(mark, x, base);
                 x += g.getFontMetrics().stringWidth(mark) + 6;
@@ -1079,9 +1113,9 @@ public final class LogPanel extends JPanel {
 
             Font f = e.important() && mode != Mode.JOURNAL || e.category() == LogCategory.SUMMARY ? bold : text;
             g.setFont(f);
-            g.setColor(e.level() == LogEntry.Level.ERROR ? ERROR_FG
-                    : e.level() == LogEntry.Level.WARN ? new Color(0xfde68a)
-                    : e.important() || e.category() == LogCategory.SUMMARY ? Theme.TEXT : ROUTINE);
+            g.setColor(e.level() == LogEntry.Level.ERROR ? errorFg()
+                    : e.level() == LogEntry.Level.WARN ? (Theme.light() ? warnFg() : new Color(0xfde68a))
+                    : e.important() || e.category() == LogCategory.SUMMARY ? Theme.TEXT : routine());
             String words = orbit.world.I18n.phrase(e.liveSince() > 0
                     ? countdown(e.text(), (System.currentTimeMillis() - e.liveSince()) / 1000) : e.text());
             g.drawString(clip(g.getFontMetrics(), words, w - x - rightW - 6), x, base);

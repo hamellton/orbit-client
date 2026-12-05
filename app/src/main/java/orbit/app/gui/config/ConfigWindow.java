@@ -704,21 +704,22 @@ public final class ConfigWindow {
         try {
             problems = ConfigCheck.check(collect(loaded), maps);
         } catch (IllegalArgumentException e) {
-            check.setForeground(new Color(230, 110, 100));
+            check.setForeground(orbit.app.gui.Theme.light() ? new Color(0xc0392b) : new Color(230, 110, 100));
             check.setText(orbit.app.I18n.phrase(e.getMessage()));
             return;
         }
         if (problems.isEmpty()) {
-            check.setForeground(new Color(110, 200, 120));
+            check.setForeground(orbit.app.gui.Theme.light() ? new Color(0x23944a) : new Color(110, 200, 120));
             check.setText(orbit.app.I18n.t("Check: no remarks"));
             return;
         }
         StringBuilder b = new StringBuilder("<html>");
         for (ConfigCheck.Problem p : problems) {
-            String color = p.level() == ConfigCheck.Level.ERROR ? "#e66e64" : "#e6c264";
+            boolean light = orbit.app.gui.Theme.light(); // readable on the light ground too
+            String color = p.level() == ConfigCheck.Level.ERROR ? (light ? "#c0392b" : "#e66e64") : (light ? "#9a6200" : "#e6c264");
             b.append("<span style='color:").append(color).append("'>").append(escape(orbit.app.I18n.phrase(p.toString()))).append("</span><br>");
         }
-        check.setForeground(Color.LIGHT_GRAY);
+        check.setForeground(orbit.app.gui.Theme.DIM);
         check.setText(b.append("</html>").toString());
     }
 
