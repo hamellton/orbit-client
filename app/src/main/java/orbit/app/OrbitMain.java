@@ -691,6 +691,7 @@ public final class OrbitMain {
                 }
                 boolean rested = false;
                 int failures = 0; // sessions in a row whose game connection ended by itself
+                int notDockedTries = 0; // logins again because the site saw the ship undocked (one ship change)
                 orbit.bot.run.BotRunner afterShipChange = null; // the session a ship change continues
                 while (!closed.get() && System.currentTimeMillis() < testEnd) {
                     java.time.LocalDateTime now = java.time.LocalDateTime.now();
@@ -800,9 +801,25 @@ public final class OrbitMain {
                     // the Oracle: the stop file came 4 s after «ship change», was taken, and the account logged in again)
                     if (wantHangar != 0 && !closed.get() && !run.commanded().get() && lastHost.get() != null) {
                         // the module asked for another ship (two-ship palladium): switch it on the site, log in again
-                        if (!switchHangar(auth, source, lastHost.get(), wantHangar, cfg, feed,
-                                () -> closed.get() || java.nio.file.Files.exists(stopFile), SWITCH_GAP_MS,
-                                SWITCH_REFUSED_FIRST_MS)) {
+                        boolean switched;
+                        try {
+                            switched = switchHangar(auth, source, lastHost.get(), wantHangar, cfg, feed,
+                                    () -> closed.get() || java.nio.file.Files.exists(stopFile), SWITCH_GAP_MS,
+                                    SWITCH_REFUSED_FIRST_MS);
+                        } catch (NotDocked e) {
+                            if (++notDockedTries <= NOT_DOCKED_TRIES) {
+                                // the logout hung and the connection was closed: the ship is still in space, the site
+                                // switches only a docked one — in again with this ship, the module asks for the change
+                                // again and this time the logout goes through (st1 the same minute: out in 5 s)
+                                log.warn("Ship change: the site says the ship is not at a station («{}») — logging in again to"
+                                        + " log out properly (try {} of {})", e.getMessage(), notDockedTries, NOT_DOCKED_TRIES);
+                                continue;
+                            }
+                            log.warn("Cannot change ship: the site says the ship is not at a station «{}» even after logging"
+                                    + " in again {} times", e.getMessage(), NOT_DOCKED_TRIES);
+                            switched = false;
+                        }
+                        if (!switched) {
                             if (!closed.get() && !java.nio.file.Files.exists(stopFile)) {
                                 log.error("Ship not changed on the site — account stopped so as not to log in and out"
                                         + " in a loop; check the palladium ships in the account settings");
@@ -810,6 +827,7 @@ public final class OrbitMain {
                             break;
                         }
                         failures = 0;
+                        notDockedTries = 0;
                         if (levelingConfig(playing.get())) {
                             // the leveling mode: the new ship fitted before the login, out of the game (docs/LEVELING.md)
                             LevelWatch.fitOffline(new orbit.auth.Hangars(auth.http(), lastHost.get()), accountName);
@@ -1395,6 +1413,11 @@ public final class OrbitMain {
                 }
                 attempt = 0; // the tries start again with the new login
             } catch (orbit.auth.Hangars.Refused e) {
+                if (notDocked(e.siteMessage())) {
+                    // «only at a station»: the ship was left in space (a logout that hung, the connection closed) — no
+                    // wait helps; the caller logs in again and logs out properly (live 2026-12-05, st5 and ste2)
+                    throw new NotDocked(e.siteMessage());
+                }
                 // the site's own «not yet»: its wait (or a growing pause), again and again, as the reference bot
                 long now = System.currentTimeMillis();
                 refusedSince = refusedSince == 0 ? now : refusedSince;
@@ -1424,6 +1447,22 @@ public final class OrbitMain {
         long extra = s == null ? 5 : Math.max(0, s.path("aditionalWaitingTime").asInt(5));
         Thread.sleep(2_000 + extra * 1_000);
         return true;
+    }
+
+    /** Logins again for one ship change after the site said the ship is not at a station. */
+    static final int NOT_DOCKED_TRIES = 2;
+
+    /** The site refused the ship change because the ship is not docked (left in space by a dropped connection). */
+    static final class NotDocked extends RuntimeException {
+        NotDocked(String siteMessage) {
+            super(siteMessage);
+        }
+    }
+
+    /** The site's «hangars can be switched only at a station» in any of its languages. */
+    static boolean notDocked(String siteMessage) {
+        String m = siteMessage == null ? "" : siteMessage.toLowerCase(java.util.Locale.ROOT);
+        return m.contains("станци") || m.contains("station");
     }
 
     /** Sleeps {@code ms} in steps of a second; false as soon as the account is being stopped. */

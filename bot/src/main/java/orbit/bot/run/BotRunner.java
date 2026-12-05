@@ -1334,7 +1334,7 @@ public final class BotRunner {
             if (logoutPresses >= LOGOUT_TRIES && (!npc || unharmed(h))) {
                 state = State.STOPPED;
                 show("Logged out: " + stopReason);
-                log.warn("Logout does not go through ({} times in a row{}) — wrong cargo here, trying another map", logoutPresses,
+                log.warn("Logout does not go through ({} times in a row{}) — closing the connection", logoutPresses,
                         npc ? "; NPC is hitting, but the hull is intact" : "");
                 return true;
             }
