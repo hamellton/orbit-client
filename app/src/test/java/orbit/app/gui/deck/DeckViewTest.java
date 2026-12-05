@@ -3,6 +3,7 @@ package orbit.app.gui.deck;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Color;
@@ -629,6 +630,33 @@ class DeckViewTest {
         } finally {
             page.filters(true, false);
             page.dispose();
+        }
+    }
+
+    @Test
+    void mapOnlyHidesTheTabRowsAndShowsThePickerInstead() {
+        orbit.app.gui.ViewSettings vs = orbit.app.gui.ViewSettings.shared();
+        boolean was = vs.mapOnlyNow();
+        DeckView v = new DeckView(host());
+        try {
+            vs.mapOnly();
+            v.applyWindow();
+            java.awt.Component picker = ((javax.swing.JPanel) v.view()).getComponent(0);
+            assertTrue(picker.isVisible(), "the picker in «Map only»");
+            assertEquals(Boolean.TRUE, ((JComponent) v.component()).getClientProperty("deck.noTabArea"), "no tab rows");
+            v.open("pal-a");
+            assertNotNull(v.mapToFit(), "the account's map: the window is fitted to it");
+            vs.showAll();
+            v.applyWindow();
+            assertFalse(picker.isVisible(), "show all: the tabs again");
+            assertNull(v.mapToFit());
+        } finally {
+            if (was) {
+                vs.mapOnly();
+            } else {
+                vs.showAll();
+            }
+            v.dispose();
         }
     }
 }

@@ -155,7 +155,149 @@ public final class DeckView {
         protected int calculateTabWidth(int placement, int index, java.awt.FontMetrics metrics) {
             return even() ? EVEN_TAB : super.calculateTabWidth(placement, index, metrics);
         }
+
+        /** «Map only»: no tab rows, the picker above chooses the tab (user's wish 2026-12-05). */
+        private boolean hidden() {
+            return Boolean.TRUE.equals(tabPane.getClientProperty("deck.noTabArea"));
+        }
+
+        @Override
+        protected int calculateTabAreaHeight(int placement, int runs, int maxTabHeight) {
+            return hidden() ? 0 : super.calculateTabAreaHeight(placement, runs, maxTabHeight);
+        }
+
+        @Override
+        protected java.awt.Insets getContentBorderInsets(int placement) {
+            return hidden() ? new java.awt.Insets(0, 0, 0, 0) : super.getContentBorderInsets(placement);
+        }
     }
+
+    /**
+     * The tabs as one drop-down in «Map only» (user's wish 2026-12-05): a box with the chosen tab's dot, its name, «N/M»
+     * and a chevron; a click lists every tab (an account's one can be closed from there). The rows of tabs took a third
+     * of a small window, the map the rest.
+     */
+    final class TabPicker extends JComponent {
+        static final int HEIGHT = 34;
+        private boolean hover;
+
+        TabPicker() {
+            setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+            setToolTipText(orbit.app.I18n.t("Choose a tab"));
+            addMouseListener(new java.awt.event.MouseAdapter() {
+                @Override
+                public void mousePressed(java.awt.event.MouseEvent e) {
+                    DeckStyle.show(menu(), TabPicker.this, 6, getHeight() - 2);
+                }
+
+                @Override
+                public void mouseEntered(java.awt.event.MouseEvent e) {
+                    hover = true;
+                    repaint();
+                }
+
+                @Override
+                public void mouseExited(java.awt.event.MouseEvent e) {
+                    hover = false;
+                    repaint();
+                }
+            });
+            addMouseWheelListener(e -> {
+                int n = tabs.getTabCount();
+                if (n > 0) {
+                    tabs.setSelectedIndex(Math.floorMod(tabs.getSelectedIndex() + (e.getWheelRotation() > 0 ? 1 : -1), n));
+                    repaint();
+                }
+            });
+        }
+
+        private javax.swing.JPopupMenu menu() {
+            javax.swing.JPopupMenu m = new javax.swing.JPopupMenu();
+            for (int i = 0; i < tabs.getTabCount(); i++) {
+                int at = i;
+                javax.swing.JMenuItem it = new javax.swing.JMenuItem(tabs.getTitleAt(i), tabs.getIconAt(i));
+                if (i == tabs.getSelectedIndex()) {
+                    it.setFont(it.getFont().deriveFont(java.awt.Font.BOLD));
+                }
+                it.addActionListener(e -> {
+                    tabs.setSelectedIndex(at);
+                    repaint();
+                });
+                m.add(it);
+            }
+            java.awt.Component now = tabs.getSelectedComponent();
+            if (now instanceof AccountTab) {
+                m.addSeparator();
+                m.add(new javax.swing.JMenuItem(orbit.app.I18n.t("Close the tab") + " «" + tabs.getTitleAt(tabs.getSelectedIndex())
+                        + "»")).addActionListener(e -> {
+                            close(now);
+                            repaint();
+                        });
+            }
+            return m;
+        }
+
+        @Override
+        public java.awt.Dimension getPreferredSize() {
+            return new java.awt.Dimension(200, HEIGHT);
+        }
+
+        @Override
+        protected void paintComponent(java.awt.Graphics g0) {
+            java.awt.Graphics2D g = (java.awt.Graphics2D) g0.create();
+            g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING, java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            DeckPalette p = DeckPalette.p();
+            g.setColor(p.surface());
+            g.fillRect(0, 0, getWidth(), getHeight());
+            int x = 6;
+            int y = 4;
+            int w = getWidth() - 12;
+            int h = getHeight() - 8;
+            g.setColor(hover ? p.hover() : p.field());
+            g.fillRoundRect(x, y, w - 1, h - 1, 10, 10);
+            g.setColor(hover ? p.accent() : orbit.app.gui.Theme.CONTROL_BORDER);
+            g.drawRoundRect(x, y, w - 1, h - 1, 10, 10);
+            int i = tabs.getSelectedIndex();
+            String title = i < 0 ? "" : tabs.getTitleAt(i);
+            javax.swing.Icon icon = i < 0 ? null : tabs.getIconAt(i);
+            int tx = x + 12;
+            if (icon != null) {
+                icon.paintIcon(this, g, tx, y + (h - icon.getIconHeight()) / 2);
+                tx += icon.getIconWidth() + 8;
+            }
+            java.awt.Font bold = getFont().deriveFont(java.awt.Font.BOLD, 13f);
+            java.awt.Font plain = getFont().deriveFont(12f);
+            String count = (i + 1) + "/" + tabs.getTabCount();
+            java.awt.FontMetrics fb = g.getFontMetrics(bold);
+            java.awt.FontMetrics fp = g.getFontMetrics(plain);
+            int room = x + w - 34 - fp.stringWidth(count) - 10 - tx;
+            String shown = title;
+            if (fb.stringWidth(shown) > room) {
+                while (shown.length() > 1 && fb.stringWidth(shown + "…") > room) {
+                    shown = shown.substring(0, shown.length() - 1);
+                }
+                shown += "…";
+            }
+            int base = y + (h + fb.getAscent() - fb.getDescent()) / 2;
+            g.setFont(bold);
+            g.setColor(p.text());
+            g.drawString(shown, tx, base);
+            g.setFont(plain);
+            g.setColor(p.dim());
+            g.drawString(count, x + w - 30 - fp.stringWidth(count), base);
+            int cx = x + w - 16;
+            int cy = y + h / 2 - 1;
+            g.setColor(hover ? p.accent() : p.dim());
+            g.setStroke(new java.awt.BasicStroke(1.8f, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND));
+            g.drawLine(cx - 4, cy - 2, cx, cy + 2);
+            g.drawLine(cx, cy + 2, cx + 4, cy - 2);
+            g.dispose();
+        }
+    }
+    /** The look's content: the tab picker (in «Map only») over the tabs. */
+    private final javax.swing.JPanel root = new javax.swing.JPanel(new java.awt.BorderLayout());
+    private final TabPicker picker = new TabPicker();
     private final AccountsPage accounts;
     private final TilesPage tiles;
     /** A tab per group (after «All»), its tiles only. */
@@ -203,7 +345,13 @@ public final class DeckView {
         tabs.addTab(orbit.app.I18n.t("All"), tiles.component());
         refresh();
         DeckStyle.apply(tabs);
-        timer = new Timer(1_000, e -> refresh());
+        root.add(picker, java.awt.BorderLayout.NORTH);
+        root.add(tabs, java.awt.BorderLayout.CENTER);
+        tabs.addChangeListener(e -> picker.repaint());
+        timer = new Timer(1_000, e -> {
+            refresh();
+            picker.repaint(); // the dots and counts in the box
+        });
         timer.start();
         // map only (the account view's own way) changes the tabs and the account's tab
         unlistenView = orbit.app.gui.ViewSettings.shared().onChange(() -> javax.swing.SwingUtilities.invokeLater(this::applyWindow));
@@ -225,6 +373,10 @@ public final class DeckView {
         }
         boolean even = ibot || mapOnly();
         tabs.putClientProperty("deck.evenTabs", even);
+        // «Map only» (not the iBot window): one picker instead of the rows of tabs, the map gets their room
+        boolean pick = mapOnly() && !ibot;
+        tabs.putClientProperty("deck.noTabArea", pick);
+        picker.setVisible(pick);
         accounts.compact(ibot);
         tiles.compact(ibot);
         groups.values().forEach(g -> g.compact(ibot));
@@ -234,9 +386,30 @@ public final class DeckView {
         tabs.repaint();
     }
 
-    /** The look's content, to put in the manager's frame. */
+    /** The look's tabs. */
     public JComponent component() {
         return tabs;
+    }
+
+    /** The look's content, to put in the manager's frame: the tabs, with the picker over them in «Map only». */
+    public JComponent view() {
+        return root;
+    }
+
+    /**
+     * The account view whose map fills the chosen tab in «Map only» — the window is fitted to its shape, as Board does
+     * (it stopped when Classic came, seen live 2026-12-05) — or {@code null}: another tab, the card, the iBot window.
+     */
+    public JComponent mapToFit() {
+        if (ibot || !mapOnly() || !(tabs.getSelectedComponent() instanceof AccountTab t) || t.narrowShown()) {
+            return null;
+        }
+        return t.wide;
+    }
+
+    /** {@code r} run when another tab is chosen (the manager fits the window again). */
+    public void onTabChange(Runnable r) {
+        tabs.addChangeListener(e -> r.run());
     }
 
     /** Stops its timers and lets its views go: the look is left (another look shown, or the window built again). */
