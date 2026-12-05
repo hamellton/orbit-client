@@ -563,7 +563,8 @@ class DeckViewTest {
         assertTrue(words.stream().noneMatch(w -> w.startsWith("Leveling")), "no leveling config by hand: " + words);
         javax.swing.JMenu defaults = (javax.swing.JMenu) m.getComponent(0);
         assertEquals(orbit.config.ConfigStore.DEFAULT_FOLDER, defaults.getText(), "«Default» first");
-        assertTrue(((javax.swing.JMenuItem) defaults.getMenuComponent(0)).getText().contains("🎓"), "«Starter» first in it");
+        assertTrue(((javax.swing.JMenuItem) defaults.getMenuComponent(defaults.getMenuComponentCount() - 1)).getText()
+                .contains("🎓"), "«Starter» last in it");
     }
 
     private static void collect(java.awt.Component[] parts, List<String> into) {

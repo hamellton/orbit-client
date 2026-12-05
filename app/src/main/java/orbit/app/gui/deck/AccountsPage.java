@@ -638,9 +638,11 @@ final class AccountsPage {
      * account's own ticked.
      */
     private static void fillConfigs(DeckView.Host host, JMenu into, AccountRow r) {
-        // «Starter» first in the «Default» submenu (user's wish 2026-12-05), in place of the leveling folder
+        // «Starter» last in the «Default» submenu (user's wish 2026-12-05: not the users' main choice), in place of the
+        // leveling folder
         JMenu defaults = new JMenu(orbit.config.ConfigStore.DEFAULT_FOLDER);
         into.add(defaults);
+        List<JMenuItem> starters = new java.util.ArrayList<>();
         for (String item : orbit.app.gui.StarterChoice.items(r.name(), r.config())) {
             JMenuItem it = new javax.swing.JCheckBoxMenuItem(orbit.app.gui.StarterChoice.label(item, r.config()),
                     orbit.app.gui.StarterChoice.same(item, r.config()));
@@ -650,16 +652,11 @@ final class AccountsPage {
                     host.switchConfig(r.name(), to);
                 }
             });
-            defaults.add(it);
+            starters.add(it);
         }
-        boolean starterApart = true;
         for (Map.Entry<String, List<String>> e : orbit.app.gui.StarterChoice.withoutLeveling(orbit.app.gui.ConfigBox.folders()).entrySet()) {
             String category = orbit.config.ConfigStore.categoryOf(e.getKey());
             boolean inDefault = category != null || e.getKey().equals(orbit.config.ConfigStore.DEFAULT_FOLDER);
-            if (inDefault && starterApart) {
-                defaults.addSeparator();
-                starterApart = false;
-            }
             JMenu folder = category != null ? new JMenu(orbit.app.I18n.t(category)) : null;
             for (String n : e.getValue()) {
                 JMenuItem it = new javax.swing.JCheckBoxMenuItem(n, n.equals(r.config()));
@@ -683,6 +680,10 @@ final class AccountsPage {
                 (category != null ? defaults : into).add(folder);
             }
         }
+        if (defaults.getMenuComponentCount() > 0) {
+            defaults.addSeparator();
+        }
+        starters.forEach(defaults::add);
     }
 
     private JPopupMenu problemsMenu() {
