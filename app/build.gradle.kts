@@ -30,4 +30,6 @@ tasks.named<Test>("test") {
     // -Porbit.recordings=<dir> runs the recording checks on another set of sessions
     systemProperty("orbit.recordings", providers.gradleProperty("orbit.recordings")
         .getOrElse(rootProject.layout.projectDirectory.dir("recordings").asFile.absolutePath))
+    // the accounts' factions written by tests go to the build folder, never to local/
+    systemProperty("orbit.factions.file", layout.buildDirectory.file("tmp/test-factions.properties").get().asFile.absolutePath)
 }

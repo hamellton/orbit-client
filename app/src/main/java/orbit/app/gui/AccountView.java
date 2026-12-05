@@ -284,14 +284,16 @@ final class AccountView extends JPanel {
                 }
             });
             configs.addActionListener(e -> {
-                String chosen = (String) configs.getSelectedItem();
-                if (!filling[0] && chosen != null && !chosen.equals(tab.config().get())) {
+                String now = tab.config().get();
+                // «Starter»: the faction's start config, or the starter config it plays kept (docs/LEVELING.md)
+                String chosen = StarterChoice.resolve(configs.getSelectedItem(), tab.feed().account(), now);
+                if (!filling[0] && chosen != null && !chosen.equals(now)) {
                     tab.switchConfig().accept(chosen);
                 }
             });
             timer(1_000, e -> {
                 String now = tab.config().get();
-                if (now != null && !configs.isPopupVisible() && !now.equals(configs.getSelectedItem())) {
+                if (now != null && !configs.isPopupVisible() && !StarterChoice.same(configs.getSelectedItem(), now)) {
                     filling[0] = true;
                     fill(configs);
                     filling[0] = false;
@@ -614,7 +616,7 @@ final class AccountView extends JPanel {
 
     /** The configs by folders, the account's own selected. */
     private void fill(ConfigBox box) {
-        box.fill(List.of(), ConfigBox.folders(), tab.config().get());
+        box.fillForAccount(List.of(), ConfigBox.folders(), tab.config().get(), tab.feed().account());
     }
 
     private static JComponent chip(JLabel label) {
