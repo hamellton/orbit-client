@@ -94,7 +94,12 @@ final class ShipCard extends JPanel {
             top.add(javax.swing.Box.createVerticalStrut(3));
             top.add(b);
         }
-        if (host != null) {
+        // the iBot window: no room for the ship's card on top — the tabs under it had a few lines left; there it is a
+        // tab again (user's wish 2026-12-05), nothing over the tabs (the map shows hull and shield)
+        boolean shipOnTop = host != null && ViewMode.current() != ViewMode.IBOT;
+        if (host != null && !shipOnTop) {
+            // nothing on top
+        } else if (host != null) {
             // the ship's card itself on top, whole (hull, shield, the pilot's money, cargo, configuration, formation,
             // keys) in place of our three bars and the configuration line, and no «Ship» tab: they said the same twice
             // (user's choice 2026-12-05)
@@ -126,19 +131,24 @@ final class ShipCard extends JPanel {
         if (host != null) {
             java.util.Map<String, String> kinds = new java.util.LinkedHashMap<>();
             java.util.Map<String, String> all = host.cardKinds();
-            for (String k : FIRST) {
+            List<String> first = new java.util.ArrayList<>(FIRST);
+            if (!shipOnTop) {
+                first.add(1, "SHIP"); // after the state, as before it went on top
+            }
+            for (String k : first) {
                 if (all.containsKey(k)) {
                     kinds.put(k, all.get(k));
                 }
             }
             for (java.util.Map.Entry<String, String> k : all.entrySet()) {
-                if (!k.getKey().equals("SHIP")) { // on top already
-                    kinds.putIfAbsent(k.getKey(), k.getValue());
+                if (shipOnTop && k.getKey().equals("SHIP")) {
+                    continue; // on top already
                 }
+                kinds.putIfAbsent(k.getKey(), k.getValue());
             }
             int ammoAt = -1;
             for (java.util.Map.Entry<String, String> k : kinds.entrySet()) {
-                if (ammoAt < 0 && !FIRST.contains(k.getKey())) {
+                if (ammoAt < 0 && !first.contains(k.getKey())) {
                     ammoAt = tabs.getTabCount();
                     tabs.addTab(orbit.app.I18n.t("Ammo"), scrolled(ammo));
                 }
