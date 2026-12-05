@@ -48,10 +48,12 @@ final class TilesPage {
 
     /** The tiles' order. */
     enum Order {
-        PROBLEMS_FIRST, GROUPS, NAME;
+        /** The accounts' own order, as Board shows them: a tile stays where it is (user's wish 2026-12-05). */
+        LIST, PROBLEMS_FIRST, GROUPS, NAME;
 
         String label() {
             return switch (this) {
+                case LIST -> orbit.app.I18n.t("as in the list");
                 case PROBLEMS_FIRST -> orbit.app.I18n.t("problems first");
                 case GROUPS -> orbit.app.I18n.t("by groups");
                 case NAME -> orbit.app.I18n.t("by name");
@@ -72,7 +74,8 @@ final class TilesPage {
     private final Map<String, Tile> tiles = new HashMap<>();
     private final Timer repaint;
     private Size size = Size.M;
-    private Order order = Order.PROBLEMS_FIRST;
+    /** The list's own order by default: the tiles did not keep their places while the accounts' states changed. */
+    private Order order = Order.LIST;
     private boolean problemsOnly;
     /** Only the accounts at work (started), on the tiles and on the Board way (user's wish 2026-12-05). */
     private boolean runningOnly;
@@ -334,6 +337,7 @@ final class TilesPage {
             // pictures with the words as the tooltip, as the old iBot (user's wish 2026-12-05)
             JToggleButton b = DeckStyle.toggle("");
             b.setIcon(DeckIcons.icon(switch (o) {
+                case LIST -> DeckIcons.Kind.LIST;
                 case PROBLEMS_FIRST -> DeckIcons.Kind.WARN;
                 case GROUPS -> DeckIcons.Kind.GROUPS;
                 case NAME -> DeckIcons.Kind.AZ;
@@ -395,6 +399,7 @@ final class TilesPage {
             }
         }
         shown.sort(switch (order) {
+            case LIST -> (x, y) -> 0; // the manager's order kept (the sort is stable)
             case PROBLEMS_FIRST -> java.util.Comparator.comparing((AccountRow r) -> r.problem() == null ? 1 : 0)
                     .thenComparing(r -> r.running() ? 0 : 1);
             case GROUPS -> java.util.Comparator.comparing((AccountRow r) -> r.group().isEmpty() ? 1 : 0)

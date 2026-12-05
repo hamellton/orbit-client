@@ -249,12 +249,20 @@ class DeckViewTest {
     }
 
     @Test
-    void theTilesShowProblemsFirstAndStopRedrawingWhenLeft() {
-        DeckView v = new DeckView(host());
+    void theTilesKeepTheListsOrderAndShowProblemsFirstWhenChosen() {
+        FakeHost h = host();
+        DeckView v = new DeckView(h);
         try {
             TilesPage t = v.tiles();
             t.filters(false, false); // every account (by default only the running ones)
-            assertEquals("pal-b", t.shownNames().getFirst(), "the account with a problem first");
+            assertEquals(List.of("pal-a", "pal-b", "gate-a", "loose"), t.shownNames(), "by default the list's own order");
+            h.rows.replaceAll(r -> r.name().equals("pal-a") ? row("pal-a", "Palladium", false, "Stopped — a problem") : r);
+            t.refresh();
+            assertEquals(List.of("pal-a", "pal-b", "gate-a", "loose"), t.shownNames(), "a state changed: the tiles keep their places");
+            t.order(TilesPage.Order.PROBLEMS_FIRST);
+            assertEquals("pal-a", t.shownNames().getFirst(), "problems first when chosen");
+            h.rows.replaceAll(r -> r.name().equals("pal-a") ? row("pal-a", "Palladium", true, null) : r);
+            t.refresh();
             assertEquals(4, t.shownNames().size());
             t.problemsOnly(true);
             assertEquals(List.of("pal-b"), t.shownNames());
