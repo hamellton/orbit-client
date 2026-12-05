@@ -801,6 +801,7 @@
     },
     "palladium": {
       "goPortalChange": false,
+      "changeAtBase": true,
       "sellOnDie": false,
       "ignoreSID": false,
       "collectHangar": 0,

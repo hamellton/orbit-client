@@ -85,6 +85,8 @@ public final class BotRunner {
         refitWanted = true;
     }
     private boolean logoutHere;
+    /** The ship change's logout at the own base only (no portal): {@link BotModule#hangarAtBase}. */
+    private boolean logoutAtBase;
     /** The start ship was looked at this session (once). */
     private boolean startChecked;
     /** Honor by the reward log and the pilot's total at the last tick ({@code NaN} before the first). */
@@ -650,6 +652,7 @@ public final class BotRunner {
                         activeHangar, to);
                 hangarRequest = to;
                 logoutHere = true;
+                logoutAtBase = false;
                 stop("ship change");
                 return;
             }
@@ -721,6 +724,7 @@ public final class BotRunner {
             log.info("Changing ship: hangar {} → {} (service: Skylab and enrichment)", activeHangar, visit.switchTo());
             hangarRequest = visit.switchTo();
             logoutHere = false;
+            logoutAtBase = false;
             module.pause();
             stop("ship change (service)");
             return;
@@ -742,6 +746,7 @@ public final class BotRunner {
                 log.info("Changing ship: hangar {} → {} (launch ship from the account settings)", activeHangar, startShip);
                 hangarRequest = startShip;
                 logoutHere = true; // just logged in: out where it stands
+                logoutAtBase = false;
                 module.pause();
                 stop("ship change (start ship)");
                 return;
@@ -755,6 +760,7 @@ public final class BotRunner {
             // out by the usual way (to a portal or the base, the fight first) — not where it stands: NPCs hitting the ship
             // broke the logout again and again (live 2026-11-25, 1-4)
             logoutHere = false;
+            logoutAtBase = false;
             stop("relogging for equipment");
             return;
         }
@@ -766,6 +772,7 @@ public final class BotRunner {
                 log.info("Switching to another ship: hangar {} → {} (log out, switch on the site, log in)", activeHangar, to);
                 hangarRequest = to;
                 logoutHere = false; // the usual way out (portal or base), as above
+                logoutAtBase = false;
                 stop("ship change");
                 return;
             }
@@ -779,7 +786,9 @@ public final class BotRunner {
             }
             log.info("Changing ship: hangar {} → {} (log out, switch on the site, log in)", activeHangar, wantHangar);
             hangarRequest = wantHangar;
-            logoutHere = !module.hangarAtPortal();
+            // at the base when the map has one (x-1 after Trinity, 5-2); on 5-3 (none) out where it stands, as before
+            logoutAtBase = module.hangarAtBase() && !SafePlaces.bases(w).isEmpty();
+            logoutHere = !module.hangarAtPortal() && !logoutAtBase;
             stop("ship change");
             return;
         }
@@ -1105,7 +1114,12 @@ public final class BotRunner {
             ctx.maps().portals(h.mapId()).forEach(x -> all.add(new int[] {x.x(), x.y()}));
         }
         // a base (own or shared) is as safe (on 5-2 the shared base, not a portal)
-        SafePlaces.bases(w).forEach(b -> all.add(new int[] {b.x(), b.y()}));
+        List<int[]> bases = new java.util.ArrayList<>();
+        SafePlaces.bases(w).forEach(b -> bases.add(new int[] {b.x(), b.y()}));
+        if (logoutAtBase && !bases.isEmpty()) {
+            all.clear(); // the ship change of the leveling palladium: docked at the HQ, not by a portal
+        }
+        all.addAll(bases);
         return all.stream().min(Comparator.comparingDouble(x -> Math.hypot(x[0] - h.x(), x[1] - h.y()))).orElse(null);
     }
 
