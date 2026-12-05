@@ -9,7 +9,7 @@ import javax.swing.Timer;
 /**
  * The account manager's new look (docs/UI-V2.md): built beside the classic window, never instead of it. It only reads
  * what the manager already knows and asks the manager to act; the manager itself (its timers, alerts, the accounts'
- * runners) keeps working under both looks. Its tabs: «Accounts» ({@link AccountsPage}).
+ * runners) keeps working under both looks. Its tabs: «Accounts» ({@link AccountsPage}), «All» ({@link TilesPage}).
  */
 public final class NewView {
 
@@ -59,11 +59,15 @@ public final class NewView {
 
         /** The window's language choice (the classic one's: changes the language without a restart). */
         JComponent languagePicker();
+
+        /** A new minimap of the account, the program's own (as in the classic overview); redrawn by whoever shows it. */
+        JComponent minimap(String account);
     }
 
     private final Host host;
     private final javax.swing.JTabbedPane tabs = new javax.swing.JTabbedPane();
     private final AccountsPage accounts;
+    private final TilesPage tiles;
     private final Timer timer;
     private boolean disposed;
 
@@ -72,6 +76,8 @@ public final class NewView {
         tabs.putClientProperty("JTabbedPane.tabType", "card");
         accounts = new AccountsPage(host);
         tabs.addTab(orbit.app.I18n.t("Accounts"), accounts.component());
+        tiles = new TilesPage(host);
+        tabs.addTab(orbit.app.I18n.t("All"), tiles.component());
         refresh();
         timer = new Timer(1_000, e -> refresh());
         timer.start();
@@ -86,6 +92,7 @@ public final class NewView {
     public void dispose() {
         disposed = true;
         timer.stop();
+        tiles.dispose();
     }
 
     boolean disposed() {
@@ -96,9 +103,14 @@ public final class NewView {
         return accounts;
     }
 
+    TilesPage tiles() {
+        return tiles;
+    }
+
     void refresh() {
         if (!disposed) {
             accounts.refresh();
+            tiles.refresh();
         }
     }
 

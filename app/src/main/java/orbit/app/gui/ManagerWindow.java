@@ -371,6 +371,11 @@ public final class ManagerWindow {
             public JComponent languagePicker() {
                 return ManagerWindow.this.languagePicker();
             }
+
+            @Override
+            public JComponent minimap(String account) {
+                return new MinimapPanel(account(account).feed(), true, () -> account(account).config());
+            }
         };
     }
 

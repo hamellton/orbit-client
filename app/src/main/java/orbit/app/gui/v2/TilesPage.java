@@ -1,0 +1,490 @@
+package orbit.app.gui.v2;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Insets;
+import java.awt.LayoutManager;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import javax.swing.BorderFactory;
+import javax.swing.ButtonGroup;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JToggleButton;
+import javax.swing.Scrollable;
+import javax.swing.SwingConstants;
+import javax.swing.Timer;
+import orbit.app.gui.Theme;
+
+/**
+ * The new look's «All» page (docs/UI-V2.md, stage 3): the totals of every account on top, then a tile per account —
+ * its map drawn by the program's own minimap (the same code and look as the classic overview, the map is frozen) and
+ * under it, in the side cards' colours, its name, server and config, what it does and its numbers per hour, problems
+ * first. Only the look: the actions go to the manager.
+ */
+final class TilesPage {
+
+    /** The tiles' size. */
+    enum Size {
+        S(230), M(340), L(460);
+
+        final int width;
+
+        Size(int width) {
+            this.width = width;
+        }
+    }
+
+    /** The tiles' order. */
+    enum Order {
+        PROBLEMS_FIRST, GROUPS, NAME;
+
+        String label() {
+            return switch (this) {
+                case PROBLEMS_FIRST -> orbit.app.I18n.t("problems first");
+                case GROUPS -> orbit.app.I18n.t("by groups");
+                case NAME -> orbit.app.I18n.t("by name");
+            };
+        }
+    }
+
+    static final Color CARD = new Color(0x171e29);
+    static final Color CARD_EDGE = new Color(0x313c4e);
+    static final Color HEADING = new Color(0x97a3b6);
+    static final Color RULE = new Color(0x3a4659);
+    static final Color BAD = new Color(0xe0605a);
+    static final Color WARN = new Color(0xd9b04a);
+
+    private final NewView.Host host;
+    private final JPanel root = new JPanel(new BorderLayout());
+    private final Tiles grid = new Tiles();
+    private final JPanel summary = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+    private final Map<String, Tile> tiles = new HashMap<>();
+    private final Timer repaint;
+    private Size size = Size.M;
+    private Order order = Order.PROBLEMS_FIRST;
+    private boolean problemsOnly;
+    private List<AccountRow> rows = List.of();
+
+    TilesPage(NewView.Host host) {
+        this.host = host;
+        root.setBackground(Theme.BACKGROUND);
+        root.add(bar(), BorderLayout.NORTH);
+        JPanel body = new JPanel(new BorderLayout(0, 10));
+        body.setBackground(Theme.BACKGROUND);
+        body.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        summary.setBackground(CARD);
+        summary.setBorder(BorderFactory.createLineBorder(CARD_EDGE));
+        body.add(summary, BorderLayout.NORTH);
+        body.add(grid, BorderLayout.CENTER);
+        JScrollPane scroll = new JScrollPane(body);
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.getVerticalScrollBar().setUnitIncrement(24);
+        scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        root.add(scroll, BorderLayout.CENTER);
+        // the maps redrawn ten times a second while the page is on screen, as the classic overview does
+        repaint = new Timer(100, e -> {
+            if (onScreen(grid)) {
+                grid.repaint();
+            }
+        });
+        repaint.start();
+    }
+
+    JComponent component() {
+        return root;
+    }
+
+    /** Stops its redrawing: the look is left. */
+    void dispose() {
+        repaint.stop();
+        tiles.clear();
+        grid.removeAll();
+    }
+
+    private JComponent bar() {
+        JPanel bar = new JPanel(new orbit.app.gui.WrapLayout(FlowLayout.LEFT, 8, 6));
+        bar.setBackground(Theme.SURFACE);
+        bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
+        bar.add(dim(orbit.app.I18n.t("Size")));
+        ButtonGroup sizes = new ButtonGroup();
+        for (Size s : Size.values()) {
+            JToggleButton b = new JToggleButton(s.name());
+            b.setSelected(s == size);
+            b.addActionListener(e -> {
+                size = s;
+                rebuild();
+            });
+            sizes.add(b);
+            bar.add(b);
+        }
+        bar.add(gap());
+        bar.add(dim(orbit.app.I18n.t("Order")));
+        ButtonGroup orders = new ButtonGroup();
+        for (Order o : Order.values()) {
+            JToggleButton b = new JToggleButton(o.label());
+            b.setSelected(o == order);
+            b.addActionListener(e -> {
+                order = o;
+                rebuild();
+            });
+            orders.add(b);
+            bar.add(b);
+        }
+        bar.add(gap());
+        JToggleButton only = new JToggleButton(orbit.app.I18n.t("Problems only"));
+        only.addActionListener(e -> {
+            problemsOnly = only.isSelected();
+            rebuild();
+        });
+        bar.add(only);
+        bar.add(gap());
+        bar.add(button(orbit.app.I18n.t("Start ticked"), host::startAll));
+        bar.add(button(orbit.app.I18n.t("Stop all"), host::stopAll));
+        return bar;
+    }
+
+    /** The manager's accounts read again: numbers in the tiles, the tiles' order and the totals. */
+    void refresh() {
+        rows = host.rows();
+        rebuild();
+    }
+
+    private void rebuild() {
+        List<AccountRow> shown = new ArrayList<>();
+        for (AccountRow r : rows) {
+            if (!problemsOnly || r.problem() != null) {
+                shown.add(r);
+            }
+        }
+        shown.sort(switch (order) {
+            case PROBLEMS_FIRST -> java.util.Comparator.comparing((AccountRow r) -> r.problem() == null ? 1 : 0)
+                    .thenComparing(r -> r.running() ? 0 : 1);
+            case GROUPS -> java.util.Comparator.comparing((AccountRow r) -> r.group().isEmpty() ? 1 : 0)
+                    .thenComparing(AccountRow::group, String.CASE_INSENSITIVE_ORDER);
+            case NAME -> java.util.Comparator.comparing(AccountRow::name, String.CASE_INSENSITIVE_ORDER);
+        });
+        tiles.keySet().retainAll(rows.stream().map(AccountRow::name).toList());
+        List<Component> want = new ArrayList<>();
+        for (AccountRow r : shown) {
+            Tile t = tiles.computeIfAbsent(r.name(), n -> new Tile(n));
+            t.show(r, size);
+            want.add(t);
+        }
+        boolean same = want.size() == grid.getComponentCount();
+        for (int i = 0; same && i < want.size(); i++) {
+            same = grid.getComponent(i) == want.get(i);
+        }
+        if (!same) {
+            grid.removeAll();
+            want.forEach(grid::add);
+        }
+        grid.tileWidth = size.width;
+        grid.revalidate();
+        grid.repaint();
+        summary();
+    }
+
+    private void summary() {
+        summary.removeAll();
+        long on = rows.stream().filter(AccountRow::running).count();
+        double uri = rows.stream().filter(r -> r.uridiumPerHour() > 0).mapToDouble(AccountRow::uridiumPerHour).sum();
+        double credits = rows.stream().filter(r -> r.creditsPerHour() > 0).mapToDouble(AccountRow::creditsPerHour).sum();
+        int deaths = rows.stream().filter(r -> r.deaths() > 0).mapToInt(AccountRow::deaths).sum();
+        long bad = rows.stream().filter(r -> r.problem() != null).count();
+        summary.add(cell(orbit.app.I18n.t("Running"), on + " / " + rows.size(), Theme.TEXT));
+        summary.add(cell(orbit.app.I18n.t("Uridium/h"), AccountsPage.num(uri), Theme.TEXT));
+        summary.add(cell(orbit.app.I18n.t("Credits/h"), AccountsPage.num(credits), Theme.TEXT));
+        summary.add(cell(orbit.app.I18n.t("Deaths"), String.valueOf(deaths), Theme.TEXT));
+        summary.add(cell(orbit.app.I18n.t("Problems"), String.valueOf(bad), bad > 0 ? BAD : Theme.TEXT));
+        summary.revalidate();
+        summary.repaint();
+    }
+
+    private static JComponent cell(String label, String value, Color color) {
+        JLabel l = new JLabel("<html><font color='#97a3b6'>" + label + "</font><br><b>" + value + "</b></html>");
+        l.setForeground(color);
+        l.setFont(l.getFont().deriveFont(13f));
+        l.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, RULE),
+                BorderFactory.createEmptyBorder(6, 16, 6, 16)));
+        return l;
+    }
+
+    /** One account: its map on top (the program's own minimap), its card under it. */
+    final class Tile extends JPanel {
+        final String name;
+        private final JComponent map;
+        private final JLabel title = new JLabel();
+        private final JLabel config = new JLabel();
+        private final JLabel doing = new JLabel();
+        private final JLabel[] nums = {new JLabel(), new JLabel(), new JLabel()};
+        private final JButton left = new JButton();
+        private final JButton more = new JButton("⋯");
+        private AccountRow row;
+        private Size shownAt;
+
+        Tile(String name) {
+            super(new BorderLayout());
+            this.name = name;
+            setBackground(CARD);
+            map = host.minimap(name);
+            map.addMouseListener(new java.awt.event.MouseAdapter() {
+                @Override
+                public void mouseClicked(java.awt.event.MouseEvent e) {
+                    if (e.getClickCount() == 2) {
+                        host.openAccount(name);
+                    }
+                }
+            });
+            map.setToolTipText(orbit.app.I18n.t("Double click — the account's tab"));
+            add(map, BorderLayout.CENTER);
+            JPanel card = new JPanel(new BorderLayout());
+            card.setOpaque(false);
+            JPanel head = new JPanel(new BorderLayout(8, 0));
+            head.setOpaque(false);
+            head.setBorder(BorderFactory.createEmptyBorder(6, 8, 2, 8));
+            head.add(title, BorderLayout.WEST);
+            config.setForeground(Theme.DIM);
+            config.setHorizontalAlignment(SwingConstants.RIGHT);
+            config.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+            config.setToolTipText(orbit.app.I18n.t("Click — choose another config (the account switches at once)"));
+            config.addMouseListener(new java.awt.event.MouseAdapter() {
+                @Override
+                public void mouseClicked(java.awt.event.MouseEvent e) {
+                    if (row != null) {
+                        AccountsPage.configMenu(host, row).show(config, 0, config.getHeight());
+                    }
+                }
+            });
+            head.add(config, BorderLayout.EAST);
+            card.add(head, BorderLayout.NORTH);
+            doing.setBorder(BorderFactory.createEmptyBorder(0, 8, 6, 8));
+            doing.setFont(doing.getFont().deriveFont(12f));
+            card.add(doing, BorderLayout.CENTER);
+            JPanel foot = new JPanel(new BorderLayout());
+            foot.setOpaque(false);
+            JPanel numbers = new JPanel(new java.awt.GridLayout(1, 3));
+            numbers.setOpaque(false);
+            for (JLabel n : nums) {
+                n.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(1, 0, 0, 1, RULE),
+                        BorderFactory.createEmptyBorder(4, 8, 4, 8)));
+                n.setFont(n.getFont().deriveFont(12f));
+                numbers.add(n);
+            }
+            foot.add(numbers, BorderLayout.CENTER);
+            JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 4));
+            buttons.setOpaque(false);
+            buttons.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, RULE));
+            for (JButton b : List.of(left, more)) {
+                b.putClientProperty("JButton.buttonType", "toolBarButton");
+                b.setMargin(new Insets(1, 8, 1, 8));
+                buttons.add(b);
+            }
+            left.addActionListener(e -> {
+                if (row != null) {
+                    if (row.running()) {
+                        host.stop(List.of(name));
+                    } else {
+                        host.start(List.of(name));
+                    }
+                }
+            });
+            more.addActionListener(e -> {
+                if (row != null) {
+                    AccountsPage.rowMenu(host, row).show(more, 0, more.getHeight());
+                }
+            });
+            foot.add(buttons, BorderLayout.EAST);
+            card.add(foot, BorderLayout.SOUTH);
+            add(card, BorderLayout.SOUTH);
+        }
+
+        void show(AccountRow r, Size s) {
+            row = r;
+            Color edge = r.problem() != null ? BAD : r.color().equals(new Color(0xf59e0b)) ? WARN : CARD_EDGE;
+            setBorder(BorderFactory.createLineBorder(edge, r.problem() != null ? 2 : 1));
+            title.setText("<html><b>" + esc(r.name()) + "</b>&nbsp;&nbsp;<font color='#8b96a8'>"
+                    + esc(r.server().toUpperCase(Locale.ROOT)) + "</font></html>");
+            title.setForeground(Theme.TEXT);
+            config.setText((r.config() == null ? "—" : r.config()) + "  ⌄");
+            String line = r.problem() != null ? r.problem() : r.doing();
+            doing.setText(line);
+            doing.setToolTipText(line);
+            doing.setForeground(r.problem() != null ? BAD : r.running() ? Theme.TEXT : Theme.DIM);
+            nums[0].setText(number(orbit.app.I18n.t("Uridium/h"), r.uridiumPerHour()));
+            nums[1].setText(number(orbit.app.I18n.t("Credits/h"), r.creditsPerHour()));
+            nums[2].setText(number(orbit.app.I18n.t("Deaths"), r.deaths()));
+            left.setText(r.running() ? "■" : "▶");
+            left.setToolTipText(r.running() ? orbit.app.I18n.t("Stop") : orbit.app.I18n.t("Start"));
+            if (s != shownAt) {
+                shownAt = s;
+                map.setVisible(s != Size.S); // S: the card alone, for many accounts
+                nums[1].getParent().setVisible(s != Size.S);
+            }
+        }
+
+        private String number(String label, double v) {
+            return "<html><font color='#97a3b6' size='-2'>" + label + "</font><br><b>" + AccountsPage.num(v) + "</b></html>";
+        }
+
+        /** The map's height for this width (the game's minimap pictures are 700×436), plus the card. */
+        int heightFor(int width) {
+            int card = getComponent(1).getPreferredSize().height;
+            return (map.isVisible() ? (int) Math.round(width * 436 / 700.0) : 0) + card + 4;
+        }
+    }
+
+    /** The tiles in rows: as many columns of about the chosen width as fit, each tile as high as its map and card. */
+    static final class Tiles extends JPanel implements Scrollable {
+        int tileWidth = Size.M.width;
+
+        Tiles() {
+            setOpaque(false);
+            setLayout(new LayoutManager() {
+                @Override
+                public void layoutContainer(Container parent) {
+                    int gap = 10;
+                    int w = parent.getWidth();
+                    int cols = Math.max(1, (w + gap) / (tileWidth + gap));
+                    int cw = (w - (cols - 1) * gap) / cols;
+                    int y = 0;
+                    int rowH = 0;
+                    Component[] cs = parent.getComponents();
+                    for (int i = 0; i < cs.length; i++) {
+                        int c = i % cols;
+                        if (c == 0 && i > 0) {
+                            y += rowH + gap;
+                            rowH = 0;
+                        }
+                        int h = cs[i] instanceof Tile t ? t.heightFor(cw) : cs[i].getPreferredSize().height;
+                        cs[i].setBounds(c * (cw + gap), y, cw, h);
+                        rowH = Math.max(rowH, h);
+                    }
+                }
+
+                @Override
+                public Dimension preferredLayoutSize(Container parent) {
+                    int gap = 10;
+                    int w = Math.max(parent.getWidth(), 300);
+                    int cols = Math.max(1, (w + gap) / (tileWidth + gap));
+                    int cw = (w - (cols - 1) * gap) / cols;
+                    int y = 0;
+                    int rowH = 0;
+                    Component[] cs = parent.getComponents();
+                    for (int i = 0; i < cs.length; i++) {
+                        if (i % cols == 0 && i > 0) {
+                            y += rowH + gap;
+                            rowH = 0;
+                        }
+                        int h = cs[i] instanceof Tile t ? t.heightFor(cw) : cs[i].getPreferredSize().height;
+                        rowH = Math.max(rowH, h);
+                    }
+                    return new Dimension(w, y + rowH);
+                }
+
+                @Override
+                public Dimension minimumLayoutSize(Container parent) {
+                    return new Dimension(200, 100);
+                }
+
+                @Override
+                public void addLayoutComponent(String name, Component comp) {
+                }
+
+                @Override
+                public void removeLayoutComponent(Component comp) {
+                }
+            });
+        }
+
+        @Override
+        public Dimension getPreferredScrollableViewportSize() {
+            return getPreferredSize();
+        }
+
+        @Override
+        public int getScrollableUnitIncrement(java.awt.Rectangle r, int o, int d) {
+            return 24;
+        }
+
+        @Override
+        public int getScrollableBlockIncrement(java.awt.Rectangle r, int o, int d) {
+            return r.height - 24;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            return true;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportHeight() {
+            return false;
+        }
+    }
+
+    /** Shown, and its window not minimized (the classic overview's rule: no drawing for a minimized window). */
+    static boolean onScreen(Component c) {
+        if (!c.isShowing()) {
+            return false;
+        }
+        java.awt.Window w = javax.swing.SwingUtilities.getWindowAncestor(c);
+        return !(w instanceof java.awt.Frame f) || (f.getExtendedState() & java.awt.Frame.ICONIFIED) == 0;
+    }
+
+    private static JLabel dim(String text) {
+        JLabel l = new JLabel(text);
+        l.setForeground(Theme.DIM);
+        return l;
+    }
+
+    private static JButton button(String text, Runnable action) {
+        JButton b = new JButton(text);
+        b.addActionListener(e -> action.run());
+        return b;
+    }
+
+    private static JComponent gap() {
+        JPanel p = new JPanel();
+        p.setOpaque(false);
+        p.setPreferredSize(new Dimension(6, 1));
+        return p;
+    }
+
+    private static String esc(String s) {
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+    }
+
+    // tests
+    List<String> shownNames() {
+        List<String> out = new ArrayList<>();
+        for (Component c : grid.getComponents()) {
+            out.add(((Tile) c).name);
+        }
+        return out;
+    }
+
+    void order(Order o) {
+        order = o;
+        rebuild();
+    }
+
+    void problemsOnly(boolean on) {
+        problemsOnly = on;
+        rebuild();
+    }
+
+    boolean redrawing() {
+        return repaint.isRunning();
+    }
+}
