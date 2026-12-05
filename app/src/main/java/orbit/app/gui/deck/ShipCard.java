@@ -179,19 +179,55 @@ final class ShipCard extends JPanel {
         made.clear();
     }
 
+    /** How long a scroll keeps to where it began after the wheel's last move (as browsers and macOS latch a scroll). */
+    static final long LATCH_NANOS = 500_000_000L;
+    /** When the page around the tiles was last scrolled by the wheel. */
+    private static volatile long pageWheelAt;
+
+    /** The page around the tiles was scrolled by the wheel now (its scroll keeps going over the tiles' parts). */
+    static void pageWheeled() {
+        pageWheelAt = System.nanoTime();
+    }
+
     /**
-     * Every scrolled part under {@code root} gives the wheel to the page around it, whatever it is scrolled to: scrolling
-     * the «All» or a group page stopped as soon as the mouse came over a tile's log, totals or tab (seen live
-     * 2026-12-05). Those parts are scrolled there by their bars; the account's own screen keeps the wheel in them.
+     * Every scrolled part under {@code root} shares the wheel with the page around it (user's wish 2026-12-05): a
+     * scroll begun on the page keeps scrolling the page when the mouse comes over a tile's log, totals or tab (it stopped
+     * there, seen live); with the mouse resting on such a part, the wheel scrolls it; at its end the scroll does not jump
+     * to the page in the same move — a new one, after a short rest, does.
      */
     static void wheelToPage(java.awt.Component root) {
         if (root instanceof javax.swing.JScrollPane sp && !Boolean.TRUE.equals(sp.getClientProperty("deck.wheelToPage"))) {
             sp.putClientProperty("deck.wheelToPage", true);
-            sp.setWheelScrollingEnabled(false);
+            sp.setWheelScrollingEnabled(false); // the look and feel's own wheel scrolling off: done below
             for (java.awt.event.MouseWheelListener l : sp.getMouseWheelListeners()) {
-                sp.removeMouseWheelListener(l);
+                if (l.getClass().getName().contains("ShipCard")) {
+                    sp.removeMouseWheelListener(l); // the older hand-over at the edge
+                }
             }
+            long[] ownAt = {0};
+            double[] rest = {0};
             sp.addMouseWheelListener(e -> {
+                long now = System.nanoTime();
+                javax.swing.JScrollBar bar = sp.getVerticalScrollBar();
+                int dir = e.getWheelRotation() < 0 || e.getPreciseWheelRotation() < 0 ? -1 : 1;
+                boolean canMove = bar.isVisible() && (dir < 0 ? bar.getValue() > bar.getMinimum()
+                        : bar.getValue() + bar.getVisibleAmount() < bar.getMaximum());
+                boolean pageScrolling = now - pageWheelAt < LATCH_NANOS;
+                boolean ownScrolling = now - ownAt[0] < LATCH_NANOS;
+                if (!pageScrolling && canMove) {
+                    ownAt[0] = now;
+                    rest[0] += e.getPreciseWheelRotation() * e.getScrollAmount() * bar.getUnitIncrement(dir);
+                    int step = (int) rest[0];
+                    rest[0] -= step;
+                    bar.setValue(bar.getValue() + step);
+                    e.consume();
+                    return;
+                }
+                if (ownScrolling && !pageScrolling) {
+                    ownAt[0] = now; // at its end within the same move: stay, no jump to the page
+                    e.consume();
+                    return;
+                }
                 java.awt.Container outer = javax.swing.SwingUtilities.getAncestorOfClass(javax.swing.JScrollPane.class,
                         sp.getParent());
                 if (outer != null) {

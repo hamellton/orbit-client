@@ -481,7 +481,8 @@ class DeckViewTest {
             assertFalse(inTile.isEmpty());
             for (javax.swing.JScrollPane sp : inTile) {
                 assertFalse(sp.isWheelScrollingEnabled(), "a tile's part never stops the page's scrolling");
-                assertEquals(1, sp.getMouseWheelListeners().length, "only the hand-over to the page");
+                assertEquals(1, java.util.Arrays.stream(sp.getMouseWheelListeners())
+                        .filter(l -> l.getClass().getName().contains("ShipCard")).count(), "only the shared wheel of ours");
             }
             assertTrue(scrolls(screen).stream().allMatch(javax.swing.JScrollPane::isWheelScrollingEnabled));
         } finally {
@@ -501,5 +502,51 @@ class DeckViewTest {
             }
         }
         return out;
+    }
+
+    @Test
+    void theWheelScrollsTheBlockUnderARestingMouseAndThePageWhileThePageIsScrolling() throws Exception {
+        javax.swing.SwingUtilities.invokeAndWait(() -> {
+            javax.swing.JPanel tall = new javax.swing.JPanel();
+            tall.setPreferredSize(new java.awt.Dimension(100, 2000));
+            javax.swing.JScrollPane inner = new javax.swing.JScrollPane(tall);
+            inner.getVerticalScrollBar().setUnitIncrement(10);
+            inner.setPreferredSize(new java.awt.Dimension(150, 200));
+            javax.swing.JPanel page = new javax.swing.JPanel(new java.awt.BorderLayout());
+            page.add(inner, java.awt.BorderLayout.NORTH);
+            javax.swing.JPanel filler = new javax.swing.JPanel();
+            filler.setPreferredSize(new java.awt.Dimension(150, 3000));
+            page.add(filler, java.awt.BorderLayout.CENTER);
+            javax.swing.JScrollPane outer = new javax.swing.JScrollPane(page);
+            outer.setSize(200, 400);
+            layOut(outer);
+            ShipCard.wheelToPage(page);
+            javax.swing.JScrollBar in = inner.getVerticalScrollBar();
+            javax.swing.JScrollBar out = outer.getVerticalScrollBar();
+
+            inner.dispatchEvent(wheel(inner));
+            assertTrue(in.getValue() > 0, "the mouse resting on the block: the block scrolls");
+            assertEquals(0, out.getValue());
+
+            int was = in.getValue();
+            ShipCard.pageWheeled(); // the page is being scrolled
+            inner.dispatchEvent(wheel(inner));
+            assertEquals(was, in.getValue(), "a page scroll goes on over the block");
+            assertTrue(out.getValue() > 0, "the page scrolled");
+        });
+    }
+
+    private static java.awt.event.MouseWheelEvent wheel(java.awt.Component c) {
+        return new java.awt.event.MouseWheelEvent(c, java.awt.event.MouseEvent.MOUSE_WHEEL, System.currentTimeMillis(), 0,
+                10, 10, 0, false, java.awt.event.MouseWheelEvent.WHEEL_UNIT_SCROLL, 3, 1);
+    }
+
+    private static void layOut(java.awt.Component c) {
+        c.doLayout();
+        if (c instanceof java.awt.Container k) {
+            for (java.awt.Component x : k.getComponents()) {
+                layOut(x);
+            }
+        }
     }
 }
