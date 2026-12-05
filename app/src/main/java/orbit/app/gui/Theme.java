@@ -164,6 +164,15 @@ public final class Theme {
         UIManager.put("Button.pressedBackground", light ? new Color(0xd5e3f5) : new Color(0x2b384c));
         UIManager.put("Button.default.background", light ? ACCENT : new Color(0x24496b));
         UIManager.put("Button.default.foreground", light ? Color.WHITE : TEXT);
+        if (light) {
+            // the default button stays the accent with white words when it has the focus too (it went light with white
+            // words in the stop dialog, seen live 2026-12-05)
+            UIManager.put("Button.default.focusedBackground", ACCENT);
+            UIManager.put("Button.default.hoverBackground", new Color(0x2a63ab));
+            UIManager.put("Button.default.pressedBackground", new Color(0x24589a));
+            UIManager.put("Button.default.borderColor", new Color(0x2a63ab));
+            UIManager.put("Button.default.focusedBorderColor", new Color(0x1d4f8f));
+        }
         UIManager.put("Separator.foreground", BORDER);
         UIManager.put("ScrollBar.thumbArc", 999);
         UIManager.put("ScrollBar.thumbInsets", new Insets(2, 2, 2, 2));
