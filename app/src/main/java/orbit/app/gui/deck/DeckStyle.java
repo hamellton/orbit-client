@@ -142,9 +142,22 @@ final class DeckStyle {
         } else if (root instanceof javax.swing.JTabbedPane tp) {
             tp.setOpaque(true);
             tp.setBackground(p.surface()); // the strip beside the tabs too, not the window's dark
+            // the chosen, hovered and focused tabs too: the dark theme's white words on a light tab could not be read
             tp.putClientProperty("FlatLaf.style", "background: " + surface + "; foreground: " + text + "; selectedBackground: "
-                    + bg + "; hoverColor: " + hover + "; underlineColor: " + DeckPalette.hex(p.accent())
-                    + "; contentAreaColor: " + border + "; tabSeparatorColor: " + border);
+                    + bg + "; selectedForeground: " + text + "; hoverColor: " + hover + "; hoverForeground: " + text
+                    + "; focusColor: " + bg + "; focusForeground: " + text + "; underlineColor: " + DeckPalette.hex(p.accent())
+                    + "; inactiveUnderlineColor: " + DeckPalette.hex(p.accent()) + "; contentAreaColor: " + border
+                    + "; tabSeparatorColor: " + border + "; disabledForeground: " + dim);
+        } else if (root instanceof javax.swing.JScrollPane sp) {
+            sp.setBackground(p.bg());
+            sp.getViewport().setBackground(p.bg());
+            for (String corner : new String[] {javax.swing.ScrollPaneConstants.UPPER_RIGHT_CORNER,
+                javax.swing.ScrollPaneConstants.LOWER_RIGHT_CORNER}) {
+                java.awt.Component c = sp.getCorner(corner);
+                if (c != null) {
+                    c.setBackground(p.surface());
+                }
+            }
         } else if (root instanceof javax.swing.JScrollBar sb) {
             sb.putClientProperty("FlatLaf.style", "track: " + bg + "; thumb: " + border + "; hoverThumbColor: " + dim
                     + "; hoverTrackColor: " + bg);
@@ -166,11 +179,13 @@ final class DeckStyle {
                     + "; caretColor: " + text);
         } else if (root instanceof javax.swing.JComboBox<?> cb) {
             cb.putClientProperty("FlatLaf.style", "background: " + field + "; foreground: " + text + "; buttonBackground: "
-                    + field + "; borderColor: " + border);
+                    + field + "; buttonArrowColor: " + dim + "; borderColor: " + border + "; popupBackground: " + field
+                    + "; selectionBackground: " + sel + "; selectionForeground: " + text);
         } else if (root instanceof javax.swing.JLabel l) {
             if (l.getForeground() == null || l.getForeground() instanceof javax.swing.plaf.UIResource) {
                 l.setForeground(p.text());
             }
+            l.putClientProperty("FlatLaf.style", "disabledForeground: " + dim);
         } else if (root instanceof javax.swing.JPanel jp) {
             if (jp.getBackground() == null || jp.getBackground() instanceof javax.swing.plaf.UIResource) {
                 jp.setBackground(p.bg());
