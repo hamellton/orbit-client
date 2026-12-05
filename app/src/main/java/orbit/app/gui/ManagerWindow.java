@@ -420,6 +420,14 @@ public final class ManagerWindow {
             }
 
             @Override
+            public boolean stopGroup(String group, List<String> started) {
+                List<ManagedAccount> running = started.stream().map(ManagerWindow.this::account)
+                        .filter(a -> a != null && a.phase() != ManagedAccount.Phase.STOPPED).toList();
+                return running.isEmpty() || StopDialog.stop(frame, orbit.app.I18n.t("Close the group «") + group + "»",
+                        running, orbit.app.I18n.t("and close the group's tab"));
+            }
+
+            @Override
             public JComponent overview(List<String> accounts, java.util.function.Consumer<String> open) {
                 List<MainWindow.Tab> tabs = new ArrayList<>();
                 List<String> names = new ArrayList<>();

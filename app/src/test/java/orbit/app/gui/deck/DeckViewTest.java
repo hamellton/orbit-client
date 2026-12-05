@@ -668,4 +668,24 @@ class DeckViewTest {
             v.dispose();
         }
     }
+
+    @Test
+    void aGroupTabsCrossClosesItAndItComesBackWhenOneOfItsAccountsStarts() {
+        FakeHost h = host();
+        DeckView v = new DeckView(h);
+        try {
+            assertTrue(v.groupTabs().contains("Gates"));
+            v.closeGroup("Gates"); // gate-a runs: stopped (the fake host agrees), the tab goes once it has stopped
+            h.rows.replaceAll(r -> r.group().equals("Gates") ? row(r.name(), "Gates", false, null) : r);
+            v.refresh();
+            assertFalse(v.groupTabs().contains("Gates"), "closed");
+            v.refresh();
+            assertFalse(v.groupTabs().contains("Gates"), "stays closed while its accounts are stopped");
+            h.rows.replaceAll(r -> r.group().equals("Gates") ? row(r.name(), "Gates", true, null) : r);
+            v.refresh();
+            assertTrue(v.groupTabs().contains("Gates"), "one of them started: back");
+        } finally {
+            v.dispose();
+        }
+    }
 }
