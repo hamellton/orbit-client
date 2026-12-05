@@ -15,7 +15,9 @@ import java.util.Properties;
  */
 public enum ViewMode {
     RADAR("radar"),
-    DECK("deck");
+    DECK("deck"),
+    /** Deck in the old iBot's narrow window of a fixed size (user's choice 2026-12-05, docs/DECK.md «iBot»). */
+    IBOT("ibot");
 
     public final String code;
 
@@ -25,7 +27,11 @@ public enum ViewMode {
 
     /** The name shown in the switch, in the window's language. */
     public String label() {
-        return this == RADAR ? "Radar" : "Deck"; // names, the same in every language
+        return switch (this) { // names, the same in every language
+            case RADAR -> "Radar";
+            case DECK -> "Deck";
+            case IBOT -> "iBot";
+        };
     }
 
     @Override

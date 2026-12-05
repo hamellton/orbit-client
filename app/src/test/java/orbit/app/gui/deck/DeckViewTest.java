@@ -280,6 +280,31 @@ class DeckViewTest {
     }
 
     @Test
+    void theIbotLookIsDeckInTheNarrowWindowAndDeckStaysAsItWas() {
+        FakeHost h = host();
+        DeckView deck = new DeckView(h);
+        try {
+            assertFalse(deck.ibot());
+            assertEquals(10, deck.accounts().table().getColumnCount(), "Deck: the whole table");
+            assertTrue(h.asked.contains("fix false"), "Deck: a free window");
+        } finally {
+            deck.dispose();
+        }
+        FakeHost h2 = host();
+        DeckView ibot = new DeckView(h2, true);
+        try {
+            assertTrue(ibot.ibot());
+            assertEquals(3, ibot.accounts().table().getColumnCount(), "iBot: account, doing, buttons");
+            assertTrue(h2.asked.contains("fix true"), "iBot: the window fixed at its size");
+            assertEquals(Boolean.TRUE, ibot.component().getClientProperty("deck.evenTabs"));
+        } finally {
+            ibot.dispose();
+        }
+        assertEquals(ViewMode.IBOT, ViewMode.of("ibot"));
+        assertEquals("iBot", ViewMode.IBOT.label());
+    }
+
+    @Test
     void evenTabsAreAllOfOneWidthNoneStretchedToTheRow() {
         DeckView v = new DeckView(host());
         try {

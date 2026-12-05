@@ -362,6 +362,30 @@ final class TilesPage {
             });
             card.add(foot, BorderLayout.SOUTH);
             add(card, BorderLayout.SOUTH);
+            // the account's menu on the right button anywhere on the tile (not only on ⋯): before it is in game there
+            // is no map with its own menu (seen live 2026-12-05); the live map keeps its orders' menu
+            java.awt.event.MouseAdapter menu = new java.awt.event.MouseAdapter() {
+                @Override
+                public void mousePressed(java.awt.event.MouseEvent e) {
+                    popup(e);
+                }
+
+                @Override
+                public void mouseReleased(java.awt.event.MouseEvent e) {
+                    popup(e);
+                }
+
+                private void popup(java.awt.event.MouseEvent e) {
+                    if (e.isPopupTrigger() && row != null) {
+                        DeckStyle.show(AccountsPage.rowMenu(host, row), e.getComponent(), e.getX(), e.getY());
+                    }
+                }
+            };
+            addMouseListener(menu);
+            empty.addMouseListener(menu);
+            if (only == null) {
+                map.addMouseListener(menu);
+            }
         }
 
         void show(AccountRow r, Size s) {

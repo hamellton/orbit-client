@@ -240,9 +240,15 @@ public final class ManagerWindow {
         if (frame == null) {
             return;
         }
-        if (orbit.app.gui.deck.ViewMode.current() == orbit.app.gui.deck.ViewMode.DECK) {
+        orbit.app.gui.deck.ViewMode look = orbit.app.gui.deck.ViewMode.current();
+        if (look != orbit.app.gui.deck.ViewMode.RADAR) {
+            boolean ibot = look == orbit.app.gui.deck.ViewMode.IBOT; // Deck in the old iBot's window
+            if (deck != null && deck.ibot() != ibot) {
+                deck.dispose();
+                deck = null;
+            }
             if (deck == null) {
-                deck = new orbit.app.gui.deck.DeckView(deckHost());
+                deck = new orbit.app.gui.deck.DeckView(deckHost(), ibot);
             }
             frame.setContentPane(deck.component());
         } else {
@@ -597,9 +603,9 @@ public final class ManagerWindow {
                 beforeIbot = frame.getBounds();
             }
             frame.setExtendedState(JFrame.NORMAL);
-            frame.setMinimumSize(new Dimension(orbit.app.gui.deck.DeckWindow.WIDTH, 300));
+            frame.setMinimumSize(new Dimension(orbit.app.gui.deck.DeckView.IBOT_WIDTH, 300));
             frame.setResizable(false);
-            frame.setSize(orbit.app.gui.deck.DeckWindow.WIDTH, orbit.app.gui.deck.DeckWindow.HEIGHT);
+            frame.setSize(orbit.app.gui.deck.DeckView.IBOT_WIDTH, orbit.app.gui.deck.DeckView.IBOT_HEIGHT);
         } else if (!frame.isResizable()) {
             frame.setResizable(true);
             frame.setMinimumSize(new Dimension(640, 360));

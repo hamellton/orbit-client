@@ -140,11 +140,22 @@ public final class DeckView {
     private final java.util.Map<String, AccountTab> opened = new java.util.LinkedHashMap<>();
     private final Timer timer;
     private boolean disposed;
-    private final Runnable unlistenWindow;
     private final Runnable unlistenView;
+    /** The iBot look: Deck in the old iBot's narrow window of a fixed size. */
+    private final boolean ibot;
+
+    /** The iBot look's window (user's choice 2026-12-05): narrow and of a fixed size, as the old iBot's. */
+    public static final int IBOT_WIDTH = 430;
+    public static final int IBOT_HEIGHT = 860;
 
     public DeckView(Host host) {
+        this(host, false);
+    }
+
+    /** @param ibot the iBot look: the narrow fixed window, the pages compact, the account as its card */
+    public DeckView(Host host, boolean ibot) {
         this.host = host;
+        this.ibot = ibot;
         this.local = (Host) java.lang.reflect.Proxy.newProxyInstance(Host.class.getClassLoader(), new Class<?>[] {Host.class},
                 (proxy, method, args) -> {
                     if (method.getName().equals("openAccount")) {
@@ -162,7 +173,7 @@ public final class DeckView {
         tabs.setTabLayoutPolicy(javax.swing.JTabbedPane.WRAP_TAB_LAYOUT);
         tabs.putClientProperty("JTabbedPane.tabCloseCallback",
                 (java.util.function.BiConsumer<javax.swing.JTabbedPane, Integer>) (t, i) -> close(t.getComponentAt(i)));
-        accounts = new AccountsPage(local);
+        accounts = new AccountsPage(local, ibot ? ViewMode.IBOT : ViewMode.DECK);
         tabs.addTab(orbit.app.I18n.t("Accounts"), accounts.component());
         tiles = new TilesPage(local, null);
         tabs.addTab(orbit.app.I18n.t("All"), tiles.component());
@@ -170,36 +181,9 @@ public final class DeckView {
         DeckStyle.apply(tabs);
         timer = new Timer(1_000, e -> refresh());
         timer.start();
-        // the window's way: show all, map only (the account view's own) or the old iBot's window (Deck's)
-        unlistenWindow = DeckWindow.onChange(() -> javax.swing.SwingUtilities.invokeLater(this::applyWindow));
+        // map only (the account view's own way) changes the tabs and the account's tab
         unlistenView = orbit.app.gui.ViewSettings.shared().onChange(() -> javax.swing.SwingUtilities.invokeLater(this::applyWindow));
         applyWindow(); // at once: the pages compact before they are first shown
-    }
-
-    /** The window's way to choose in Deck's menus: show all, map only, the old iBot's window (the chosen one ticked). */
-    static javax.swing.JMenu windowMenu() {
-        javax.swing.JMenu m = new javax.swing.JMenu(orbit.app.I18n.t("Window"));
-        boolean ibot = DeckWindow.ibot();
-        boolean only = !ibot && mapOnly();
-        javax.swing.JRadioButtonMenuItem all = new javax.swing.JRadioButtonMenuItem(orbit.app.I18n.t("Show all"), !ibot && !only);
-        all.addActionListener(e -> {
-            DeckWindow.ibot(false);
-            orbit.app.gui.ViewSettings.shared().showAll();
-        });
-        javax.swing.JRadioButtonMenuItem map = new javax.swing.JRadioButtonMenuItem(orbit.app.I18n.t("Map only"), only);
-        map.addActionListener(e -> {
-            DeckWindow.ibot(false);
-            orbit.app.gui.ViewSettings.shared().mapOnly();
-        });
-        javax.swing.JRadioButtonMenuItem ib = new javax.swing.JRadioButtonMenuItem(orbit.app.I18n.t("iBot window"), ibot);
-        ib.addActionListener(e -> {
-            orbit.app.gui.ViewSettings.shared().showAll();
-            DeckWindow.ibot(true);
-        });
-        m.add(all);
-        m.add(map);
-        m.add(ib);
-        return m;
     }
 
     /** Map only now (every part around the map hidden in the account view). */
@@ -215,7 +199,6 @@ public final class DeckView {
         if (disposed) {
             return;
         }
-        boolean ibot = DeckWindow.ibot();
         boolean even = ibot || mapOnly();
         tabs.putClientProperty("deck.evenTabs", even);
         accounts.compact(ibot);
@@ -236,7 +219,6 @@ public final class DeckView {
     public void dispose() {
         disposed = true;
         timer.stop();
-        unlistenWindow.run();
         unlistenView.run();
         host.fixWindow(false); // Radar (or Deck built anew, which fixes it again) has a free window
         tiles.dispose();
@@ -244,6 +226,11 @@ public final class DeckView {
         groups.clear();
         opened.values().forEach(AccountTab::dispose);
         opened.clear();
+    }
+
+    /** Deck in the iBot look. */
+    public boolean ibot() {
+        return ibot;
     }
 
     boolean disposed() {
@@ -295,7 +282,7 @@ public final class DeckView {
             TilesPage p = groups.get(g);
             if (p == null) {
                 p = new TilesPage(local, g);
-                p.compact(DeckWindow.ibot());
+                p.compact(ibot);
                 DeckStyle.apply(p.component());
                 groups.put(g, p);
                 tabs.insertTab(g, null, p.component(), orbit.app.I18n.t("The group's accounts"), at);
@@ -389,7 +376,7 @@ public final class DeckView {
         void choose() {
             // the iBot window: always the card; map only: always the account view (its map alone, as before); show
             // all: the card only when the window is narrow
-            boolean n = DeckWindow.ibot() || !mapOnly() && getWidth() > 0 && getWidth() < NARROW;
+            boolean n = ibot || !mapOnly() && getWidth() > 0 && getWidth() < NARROW;
             if (n != narrowShown) {
                 narrowShown = n;
                 cards.show(this, n ? "narrow" : "wide");

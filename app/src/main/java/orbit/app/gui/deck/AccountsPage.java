@@ -103,8 +103,12 @@ final class AccountsPage {
     private By by = By.GROUPS;
     private List<AccountRow> rows = List.of();
 
-    AccountsPage(DeckView.Host host) {
+    /** The look this page is shown in (Deck or iBot): its switch shows it. */
+    private final ViewMode look;
+
+    AccountsPage(DeckView.Host host, ViewMode look) {
         this.host = host;
+        this.look = look;
         root.setBackground(DeckPalette.p().bg());
         JPanel top = new JPanel(new BorderLayout());
         top.add(actions(), BorderLayout.NORTH);
@@ -130,7 +134,7 @@ final class AccountsPage {
             bar.add(brand);
         }
         bar.add(host.languagePicker());
-        bar.add(DeckView.switcher(ViewMode.DECK, host::show));
+        bar.add(DeckView.switcher(look, host::show));
         boolean light = DeckPalette.p().light();
         JButton theme = new JButton(light ? "☾" : "☀");
         theme.setFocusable(false);
@@ -534,7 +538,6 @@ final class AccountsPage {
         m.add(item(orbit.app.I18n.t("Group…"), () -> host.assignGroup(r.name())));
         m.add(item(orbit.app.I18n.t("LoW group…"), () -> host.lowGroup(r.name())));
         m.addSeparator();
-        m.add(DeckView.windowMenu());
         m.add(item(orbit.app.I18n.t("Edit…"), () -> host.edit(r.name())));
         JMenuItem del = item(orbit.app.I18n.t("Delete"), () -> host.remove(r.name()));
         del.setForeground(DeckPalette.p().bad());
@@ -607,7 +610,6 @@ final class AccountsPage {
         JPopupMenu m = new JPopupMenu();
         m.add(item(orbit.app.I18n.t("Configs…"), host::configs));
         m.add(item(orbit.app.I18n.t("LoW group…"), () -> host.lowGroup(selected().isEmpty() ? null : selected().getFirst())));
-        m.add(DeckView.windowMenu());
         JMenu sets = new JMenu(orbit.app.I18n.t("Sets"));
         for (Component c : host.sets().getComponents()) {
             sets.add(c);
@@ -715,14 +717,22 @@ final class AccountsPage {
                 }
                 long on = l.members().stream().filter(AccountRow::running).count();
                 boolean bad = l.members().stream().anyMatch(r -> r.problem() != null);
-                if (col == C_NAME) {
-                    // one line, cut with «…» when the column is narrow (HTML wrapped it onto a cut second line)
+                boolean narrow = !putAway.isEmpty(); // the iBot look's narrow table
+                if (col == C_NAME && narrow) {
+                    // one line, cut with «…» (HTML wrapped it onto a cut second line in the narrow column)
                     setFont(t.getFont().deriveFont(java.awt.Font.BOLD));
                     setText((folded.contains(l.section()) ? "▸ " : "▾ ") + l.section());
                     setToolTipText(l.section());
-                } else if (col == C_DOING) {
+                } else if (col == C_NAME) {
+                    setText("<html><b>" + (folded.contains(l.section()) ? "▸ " : "▾ ") + esc(l.section()) + "</b>&nbsp;&nbsp;"
+                            + "<font color='" + DeckPalette.hex(bad ? DeckPalette.p().bad() : DeckPalette.p().dim()) + "'>" + on
+                            + " / " + l.members().size() + "</font></html>");
+                } else if (col == C_DOING && narrow) {
                     setForeground(bad ? DeckPalette.p().bad() : DeckPalette.p().dim());
                     setText(on + " / " + l.members().size() + (folded.contains(l.section()) ? "  ·  " + orbit.app.I18n.t("folded") : ""));
+                } else if (col == C_DOING) {
+                    setForeground(DeckPalette.p().dim());
+                    setText(folded.contains(l.section()) ? orbit.app.I18n.t("folded") : "");
                 } else if (col == C_URI || col == C_CREDITS || col == C_DEATHS) {
                     setForeground(DeckPalette.p().dim());
                 }
