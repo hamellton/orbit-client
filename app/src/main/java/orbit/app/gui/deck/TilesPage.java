@@ -454,12 +454,24 @@ final class TilesPage {
             DeckPalette p = DeckPalette.p();
             g.setColor(p.headingRow());
             g.fillRect(0, 0, getWidth(), getHeight());
-            g.setColor(p.rule());
-            for (int x = getWidth() % 40 / 2; x < getWidth(); x += 40) {
-                g.drawLine(x, 0, x, getHeight());
+            // a faint grid of square cells, centred, no line on or next to the edges (they made double borders, seen live
+            // 2026-12-05), as the program's own empty map grid
+            java.awt.Color a = p.headingRow();
+            java.awt.Color b = p.border();
+            g.setColor(new java.awt.Color((a.getRed() * 2 + b.getRed()) / 3, (a.getGreen() * 2 + b.getGreen()) / 3,
+                    (a.getBlue() * 2 + b.getBlue()) / 3));
+            int cell = Math.max(24, Math.min(getWidth(), getHeight()) / 6);
+            int x0 = getWidth() / 2 % cell;
+            int y0 = getHeight() / 2 % cell;
+            for (int x = x0; x < getWidth(); x += cell) {
+                if (x > 8 && x < getWidth() - 8) {
+                    g.drawLine(x, 0, x, getHeight());
+                }
             }
-            for (int y = getHeight() % 40 / 2; y < getHeight(); y += 40) {
-                g.drawLine(0, y, getWidth(), y);
+            for (int y = y0; y < getHeight(); y += cell) {
+                if (y > 8 && y < getHeight() - 8) {
+                    g.drawLine(0, y, getWidth(), y);
+                }
             }
             g.setFont(getFont().deriveFont(Font.PLAIN, 13f));
             java.awt.FontMetrics fm = g.getFontMetrics();
