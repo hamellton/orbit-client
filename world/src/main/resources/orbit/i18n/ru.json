@@ -1446,6 +1446,7 @@
  "Fight: Cubikon": "Бой: Cubikon",
  "Fighting {}: {} s, {}, {}; target {}→{}, we {}→{} ({}%/s); avg. distance {} min. {}, within radius {}%;": "Бой с {}: {} с, {}, {}; цель {}→{}, мы {}→{} ({}%/с); дистанция ср. {} мин. {}, в радиусе {}%;",
  "File: ": "Файл: ",
+ "Filter: which accounts to show": "Фильтр: какие аккаунты показывать",
  "Fine settings — all parameters": "Тонкая настройка — все параметры",
  "Finish instantly with a Quick Coupon": "Завершать мгновенно за Quick Coupon",
  "Finish nearby NPC first instead of flying to distant ones": "Сначала добивать NPC рядом, а не лететь к дальним",
