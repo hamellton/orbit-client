@@ -24,7 +24,7 @@ final class GeneralSection implements Section {
             orbit.app.I18n.t("Mimesis (freighter escort)"), orbit.app.I18n.t("Not supported")});
     }
 
-    private final JComboBox<String> module = new JComboBox<>(MODULE_NAMES());
+    private final JComboBox<String> module = new ModuleBox(MODULE_NAMES()); // by category, with a search
     private final MapBox map;
     private final ModeRow offensive = new ModeRow();
     private final ModeRow roam = new ModeRow();
