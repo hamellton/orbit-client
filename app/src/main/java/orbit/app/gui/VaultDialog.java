@@ -71,6 +71,12 @@ public final class VaultDialog {
         c.weightx = 1;
         c.gridy = 0;
         c.insets = new java.awt.Insets(0, 0, 6, 0);
+        // the iBot head beside the title, as on the manager's bar
+        javax.swing.Icon logo = AppIcon.head(36);
+        if (logo != null) {
+            title.setIcon(logo);
+            title.setIconTextGap(12);
+        }
         form.add(title, c);
         c.gridy = 1;
         c.insets = new java.awt.Insets(0, 0, 2, 0);

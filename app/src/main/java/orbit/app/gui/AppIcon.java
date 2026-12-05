@@ -82,6 +82,40 @@ public final class AppIcon {
         return l;
     }
 
+    /** The iBot head alone, {@code size} pixels, sharp at any screen scale (the brand's pictures); {@code null} none. */
+    public static javax.swing.Icon head(int size) {
+        List<Image> variants = new ArrayList<>();
+        for (int s : new int[] {24, 32, 40, 48, 64, 96, 128}) {
+            Image i = read("/orbit/app/icon/icon-" + s + ".png");
+            if (i != null) {
+                variants.add(i);
+            }
+        }
+        if (variants.isEmpty()) {
+            return null;
+        }
+        Image head = new java.awt.image.BaseMultiResolutionImage(variants.toArray(new Image[0]));
+        return new javax.swing.Icon() {
+            @Override
+            public int getIconWidth() {
+                return size;
+            }
+
+            @Override
+            public int getIconHeight() {
+                return size;
+            }
+
+            @Override
+            public void paintIcon(java.awt.Component c, java.awt.Graphics g, int x, int y) {
+                java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+                g2.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+                g2.drawImage(head, x, y, size, size, c);
+                g2.dispose();
+            }
+        };
+    }
+
     /** The manager's logo (the head over «iBot»), this many pixels high; {@code null} when it cannot be read. */
     public static ImageIcon logo(int height) {
         Image i = read("/orbit/app/icon/logo.png");
