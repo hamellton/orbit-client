@@ -131,34 +131,42 @@ final class AccountsPage {
         bar.add(host.languagePicker());
         bar.add(DeckView.switcher(ViewMode.DECK, host::show));
         bar.add(gap());
-        JButton start = button("▶  " + orbit.app.I18n.t("Start"), () -> {
+        // pictures instead of words, as the old iBot's buttons (the word is the tooltip)
+        bar.add(DeckIcons.button(DeckIcons.Kind.PLAY, orbit.app.I18n.t("Start the selected accounts (or continue the paused ones)")
+                + " — " + orbit.app.I18n.t("one row, several (Ctrl/Shift) or a whole group by its heading"), () -> {
+                    List<String> s = selected();
+                    List<String> paused = rows.stream().filter(r -> s.contains(r.name()) && r.paused()).map(AccountRow::name).toList();
+                    paused.forEach(n -> host.pause(n, false));
+                    List<String> stopped = rows.stream().filter(r -> s.contains(r.name()) && !r.running()).map(AccountRow::name).toList();
+                    if (!stopped.isEmpty()) {
+                        host.start(stopped);
+                    }
+                }));
+        bar.add(DeckIcons.button(DeckIcons.Kind.PAUSE, orbit.app.I18n.t("Pause the selected accounts: the bot waits in game, the ship moves only on map clicks"), () -> {
             List<String> s = selected();
-            if (!s.isEmpty()) {
-                host.start(s);
-            }
-        }, orbit.app.I18n.t("The selected accounts: one row, several (Ctrl/Shift) or a whole group by its heading"));
-        start.putClientProperty("JButton.buttonType", "default");
-        start.setBackground(new Color(0x24496b));
-        bar.add(start);
-        bar.add(button("■  " + orbit.app.I18n.t("Stop"), () -> {
-            List<String> s = selected();
+            rows.stream().filter(r -> s.contains(r.name()) && r.canPause() && !r.paused()).forEach(r -> host.pause(r.name(), true));
+        }));
+        bar.add(DeckIcons.button(DeckIcons.Kind.STOP, orbit.app.I18n.t("Stop the selected accounts: log out at a portal or base, or close now"), () -> {
+            List<String> s = selected().stream().filter(this::running).toList();
             if (!s.isEmpty()) {
                 host.stop(s);
             }
-        }, orbit.app.I18n.t("Log out at a portal or base, or close now")));
+        }));
         picked.setForeground(Theme.DIM);
         bar.add(picked);
         bar.add(gap());
         // the ticked ones, as in Radar: an account that runs on another machine stays unticked there
-        bar.add(button(orbit.app.I18n.t("Start ticked"), host::startAll, orbit.app.I18n.t("Ticked accounts, logins 15–45 s apart")));
-        bar.add(button(orbit.app.I18n.t("Stop all"), host::stopAll, orbit.app.I18n.t("Log out at a portal or base, or close now")));
-        bar.add(gap());
-        bar.add(button(orbit.app.I18n.t("Add…"), host::add, orbit.app.I18n.t("New account")));
+        bar.add(DeckIcons.button(DeckIcons.Kind.PLAY_ALL, orbit.app.I18n.t("Start ticked") + ": "
+                + orbit.app.I18n.t("Ticked accounts, logins 15–45 s apart"), host::startAll));
+        bar.add(DeckIcons.button(DeckIcons.Kind.STOP_ALL, orbit.app.I18n.t("Stop all") + ": "
+                + orbit.app.I18n.t("Log out at a portal or base, or close now"), host::stopAll));
+        bar.add(DeckIcons.button(DeckIcons.Kind.ADD, orbit.app.I18n.t("Add…") + " " + orbit.app.I18n.t("New account"), host::add));
         bar.add(gap());
         problems.setToolTipText(orbit.app.I18n.t("Accounts that need a look: stopped by themselves, alerts"));
+        problems.setFocusable(false);
         problems.addActionListener(e -> problemsMenu().show(problems, 0, problems.getHeight()));
         bar.add(problems);
-        JButton more = new JButton(orbit.app.I18n.t("More ▾"));
+        JButton more = DeckIcons.button(DeckIcons.Kind.MENU, orbit.app.I18n.t("More: configs, LoW group, sets"), () -> { });
         more.addActionListener(e -> moreMenu().show(more, 0, more.getHeight()));
         bar.add(more);
         return bar;
@@ -239,7 +247,7 @@ final class AccountsPage {
         table.setFillsViewportHeight(true);
         table.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         table.getTableHeader().setReorderingAllowed(false);
-        int[] widths = {170, 330, 90, 90, 170, 90, 110, 60, 80, 90};
+        int[] widths = {170, 320, 90, 90, 170, 90, 110, 60, 80, 120};
         for (int i = 0; i < widths.length; i++) {
             table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
         }
@@ -294,14 +302,20 @@ final class AccountsPage {
                     return;
                 }
                 if (col == C_ACTIONS) {
-                    if (leftHalf) {
-                        if (l.row().running()) {
-                            host.stop(List.of(l.row().name()));
+                    int third = Math.min(2, Math.max(0, (e.getX() - cell.x) * 3 / Math.max(1, cell.width)));
+                    AccountRow r = l.row();
+                    if (third == 0) {
+                        if (r.running()) {
+                            host.stop(List.of(r.name()));
                         } else {
-                            host.start(List.of(l.row().name()));
+                            host.start(List.of(r.name()));
+                        }
+                    } else if (third == 1) {
+                        if (r.canPause()) {
+                            host.pause(r.name(), !r.paused());
                         }
                     } else {
-                        rowMenu(l.row()).show(table, e.getX(), e.getY());
+                        rowMenu(r).show(table, e.getX(), e.getY());
                     }
                 } else if (col == C_CONFIG) {
                     configMenu(l.row()).show(table, cell.x, cell.y + cell.height);
@@ -377,7 +391,8 @@ final class AccountsPage {
             shows.get(s).setText(s.label() + "  " + n);
         }
         long bad = rows.stream().filter(r -> r.problem() != null).count();
-        problems.setText(orbit.app.I18n.t("Problems") + (bad > 0 ? "  " + bad : ""));
+        problems.setText(bad > 0 ? String.valueOf(bad) : "");
+        problems.setIcon(DeckIcons.icon(DeckIcons.Kind.WARN, 14, bad > 0 ? new Color(0xe0605a) : Theme.DIM));
         problems.setForeground(bad > 0 ? new Color(0xe0605a) : Theme.TEXT);
         updateTotals();
         updatePicked();
@@ -461,6 +476,9 @@ final class AccountsPage {
     static JPopupMenu rowMenu(DeckView.Host host, AccountRow r) {
         JPopupMenu m = new JPopupMenu();
         m.add(item(orbit.app.I18n.t("Open the account's tab"), () -> host.openAccount(r.name())));
+        if (r.canPause()) {
+            m.add(item(r.paused() ? orbit.app.I18n.t("Continue") : orbit.app.I18n.t("Pause"), () -> host.pause(r.name(), !r.paused())));
+        }
         m.add(item(r.running() ? orbit.app.I18n.t("Stop") : orbit.app.I18n.t("Start"),
                 () -> {
                     if (r.running()) {
@@ -682,6 +700,9 @@ final class AccountsPage {
                     setForeground(BAD);
                 } else if (!r.running()) {
                     setForeground(Theme.DIM);
+                } else if (r.paused()) {
+                    setForeground(DeckIcons.HOLD);
+                    setText(orbit.app.I18n.t("Paused") + " · " + v);
                 }
                 setToolTipText(String.valueOf(v));
             } else if (col == C_CONFIG) {
@@ -750,25 +771,30 @@ final class AccountsPage {
         }
     }
 
-    /** The row's buttons drawn in the cell: the one its state calls for (■ or ▶) and ⋯; a heading's ▶ and ■. */
+    /** The row's buttons drawn in the cell: start or stop, pause or continue, ⋯ (a heading: ▶ and ■ for the group). */
     final class ActionsRenderer extends JComponent implements javax.swing.table.TableCellRenderer {
-        private String left;
-        private String right;
+        private DeckIcons.Kind[] kinds;
+        private Color[] colors;
+        private boolean[] enabled;
         private Color back;
 
         @Override
         public Component getTableCellRendererComponent(JTable t, Object v, boolean sel, boolean focus, int row, int col) {
             Line l = model.lines.get(row);
             if (l.heading()) {
-                left = "▶";
-                right = "■";
+                kinds = new DeckIcons.Kind[] {DeckIcons.Kind.PLAY, DeckIcons.Kind.STOP};
+                colors = new Color[] {DeckIcons.GO, DeckIcons.HALT};
+                enabled = new boolean[] {true, true};
             } else {
-                left = l.row().running() ? "■" : "▶";
-                right = "⋯";
+                AccountRow r = l.row();
+                kinds = new DeckIcons.Kind[] {r.running() ? DeckIcons.Kind.STOP : DeckIcons.Kind.PLAY,
+                    r.paused() ? DeckIcons.Kind.PLAY : DeckIcons.Kind.PAUSE, DeckIcons.Kind.MORE};
+                colors = new Color[] {r.running() ? DeckIcons.HALT : DeckIcons.GO, r.paused() ? DeckIcons.GO : DeckIcons.HOLD,
+                    Theme.TEXT};
+                enabled = new boolean[] {true, r.canPause(), true};
             }
             back = sel ? t.getSelectionBackground() : l.heading() ? HEADING
                     : l.row().problem() != null ? new Color(0x2a1a1d) : Theme.FIELD;
-            setFont(t.getFont());
             return this;
         }
 
@@ -776,23 +802,21 @@ final class AccountsPage {
         protected void paintComponent(Graphics g0) {
             Graphics2D g = (Graphics2D) g0.create();
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
             g.setColor(back);
             g.fillRect(0, 0, getWidth(), getHeight());
-            int bw = Math.min(34, getWidth() / 2 - 6);
+            int n = kinds.length;
+            int slot = getWidth() / 3; // the click areas are thirds of the cell
+            int bw = Math.min(30, slot - 6);
             int bh = 22;
             int y = (getHeight() - bh) / 2;
-            int[] xs = {getWidth() / 2 - bw - 3, getWidth() / 2 + 3};
-            String[] texts = {left, right};
-            for (int i = 0; i < 2; i++) {
+            for (int i = 0; i < n; i++) {
+                int x = (n == 2 ? i * slot + slot / 2 : i * slot) + (slot - bw) / 2;
                 g.setColor(new Color(0x1d2633));
-                g.fillRoundRect(xs[i], y, bw, bh, 6, 6);
+                g.fillRoundRect(x, y, bw, bh, 6, 6);
                 g.setColor(Theme.BORDER);
-                g.drawRoundRect(xs[i], y, bw, bh, 6, 6);
-                g.setColor(Theme.TEXT);
-                g.setFont(getFont().deriveFont(Font.PLAIN, 12f));
-                int tw = g.getFontMetrics().stringWidth(texts[i]);
-                g.drawString(texts[i], xs[i] + (bw - tw) / 2, y + bh / 2 + g.getFontMetrics().getAscent() / 2 - 2);
+                g.drawRoundRect(x, y, bw, bh, 6, 6);
+                Color c = enabled[i] ? colors[i] : new Color(0x4a5466);
+                DeckIcons.icon(kinds[i], 12, c).paintIcon(this, g, x + (bw - 12) / 2, y + (bh - 12) / 2);
             }
             g.dispose();
         }

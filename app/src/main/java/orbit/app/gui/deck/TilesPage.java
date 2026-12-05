@@ -260,8 +260,14 @@ final class TilesPage {
         private final DeckStyle.ConfigButton config = new DeckStyle.ConfigButton();
         private final JLabel doing = new JLabel();
         private final JLabel[] nums = {new JLabel(), new JLabel(), new JLabel()};
-        private final JButton left = DeckStyle.bigButton();
-        private final JButton more = new JButton("⋯");
+        // as the old iBot: play, pause, stop as pictures (play also continues a paused one), then ⋯
+        private final JButton play = DeckIcons.button(DeckIcons.Kind.PLAY, orbit.app.I18n.t("Start (or continue the paused one)"),
+                () -> act(0));
+        private final JButton hold = DeckIcons.button(DeckIcons.Kind.PAUSE,
+                orbit.app.I18n.t("Pause: the bot waits in game, the ship moves only on map clicks"), () -> act(1));
+        private final JButton halt = DeckIcons.button(DeckIcons.Kind.STOP,
+                orbit.app.I18n.t("Stop: log out at a portal or base, or close now"), () -> act(2));
+        private final JButton more = DeckIcons.button(DeckIcons.Kind.MORE, orbit.app.I18n.t("The account's menu"), () -> { });
         /** Size L: the old iBot's card under the name (configuration, three bars, tabs). */
         private final ShipCard ship = new ShipCard();
         private JComponent numbersRow;
@@ -295,11 +301,12 @@ final class TilesPage {
             line.add(title, BorderLayout.CENTER);
             JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 0));
             buttons.setOpaque(false);
-            more.setFocusable(false);
-            more.setPreferredSize(new Dimension(36, 28));
-            more.setFont(more.getFont().deriveFont(Font.BOLD, 14f));
-            buttons.add(left);
-            buttons.add(more);
+            play.setIcon(DeckIcons.icon(DeckIcons.Kind.PLAY, 14, DeckIcons.GO));
+            hold.setIcon(DeckIcons.icon(DeckIcons.Kind.PAUSE, 14, DeckIcons.HOLD));
+            halt.setIcon(DeckIcons.icon(DeckIcons.Kind.STOP, 14, DeckIcons.HALT));
+            for (JButton b : List.of(play, hold, halt, more)) {
+                buttons.add(b);
+            }
             line.add(buttons, BorderLayout.EAST);
             line.setAlignmentX(0);
             head.add(line);
@@ -336,15 +343,6 @@ final class TilesPage {
             }
             foot.add(numbers, BorderLayout.CENTER);
             numbersRow = numbers;
-            left.addActionListener(e -> {
-                if (row != null) {
-                    if (row.running()) {
-                        host.stop(List.of(name));
-                    } else {
-                        host.start(List.of(name));
-                    }
-                }
-            });
             more.addActionListener(e -> {
                 if (row != null) {
                     AccountsPage.rowMenu(host, row).show(more, 0, more.getHeight());
@@ -362,15 +360,16 @@ final class TilesPage {
                     + esc(r.server().toUpperCase(Locale.ROOT)) + "</font></html>");
             title.setForeground(Theme.TEXT);
             config.setText(r.config() == null ? "—" : r.config());
-            String line = r.problem() != null ? r.problem() : r.doing();
+            String line = r.problem() != null ? r.problem() : r.paused() ? orbit.app.I18n.t("Paused") + " · " + r.doing() : r.doing();
             doing.setText(line);
             doing.setToolTipText(line);
-            doing.setForeground(r.problem() != null ? BAD : r.running() ? Theme.TEXT : Theme.DIM);
+            doing.setForeground(r.problem() != null ? BAD : r.paused() ? DeckIcons.HOLD : r.running() ? Theme.TEXT : Theme.DIM);
             nums[0].setText(number(orbit.app.I18n.t("Uridium/h"), r.uridiumPerHour()));
             nums[1].setText(number(orbit.app.I18n.t("Credits/h"), r.creditsPerHour()));
             nums[2].setText(number(orbit.app.I18n.t("Deaths"), r.deaths()));
-            left.setText(r.running() ? "■  " + orbit.app.I18n.t("Stop") : "▶  " + orbit.app.I18n.t("Start"));
-            left.setToolTipText(r.running() ? orbit.app.I18n.t("Stop") : orbit.app.I18n.t("Start"));
+            play.setEnabled(!r.running() || r.paused());
+            hold.setEnabled(r.canPause() && !r.paused());
+            halt.setEnabled(r.running());
             if (s != shownAt) {
                 shownAt = s;
                 map.setVisible(s != Size.S); // S: the card alone, for many accounts
@@ -380,6 +379,24 @@ final class TilesPage {
             if (s == Size.L) {
                 AccountDetails d = host.details(name);
                 ship.show(d == null ? AccountDetails.NONE : d);
+            }
+        }
+
+        /** 0 — start or continue, 1 — pause, 2 — stop. */
+        private void act(int what) {
+            if (row == null) {
+                return;
+            }
+            switch (what) {
+                case 0 -> {
+                    if (row.paused()) {
+                        host.pause(name, false);
+                    } else if (!row.running()) {
+                        host.start(List.of(name));
+                    }
+                }
+                case 1 -> host.pause(name, true);
+                default -> host.stop(List.of(name));
             }
         }
 

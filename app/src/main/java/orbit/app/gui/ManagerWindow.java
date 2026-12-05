@@ -296,6 +296,14 @@ public final class ManagerWindow {
             }
 
             @Override
+            public void pause(String account, boolean on) {
+                orbit.bot.run.BotRunner r = account(account).feed().runner();
+                if (r != null && r.takesOrders()) {
+                    r.setPaused(on); // the account view's «Pause»: the module waits, the ship moves on map clicks only
+                }
+            }
+
+            @Override
             public void startAll() {
                 ManagerWindow.this.startAll();
             }
@@ -485,7 +493,8 @@ public final class ManagerWindow {
                 perHour ? r.uridium() / hours : -1, perHour ? r.credits() / hours : -1,
                 session && stats != null ? stats.deaths.get() : -1,
                 session ? Hud.clock(java.time.Duration.ofNanos(feed.sessionNanos())) : "", state, stateColor(a), !stopped,
-                problem);
+                problem, feed.runner() != null && feed.runner().paused(),
+                !stopped && feed.runner() != null && feed.runner().takesOrders());
     }
 
     /** This instance takes the frame: its close button and its one-second refreshes. */
