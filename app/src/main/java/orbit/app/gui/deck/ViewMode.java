@@ -1,4 +1,4 @@
-package orbit.app.gui.v2;
+package orbit.app.gui.deck;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -8,14 +8,14 @@ import java.nio.file.Path;
 import java.util.Properties;
 
 /**
- * Which look the account manager shows (user's choice 2026-12-05, docs/UI-V2.md): the classic one as it always was, or
- * the new one beside it. Only the look: the accounts, their runners and the manager's own work (alerts, schedules) are
+ * Which look the account manager shows (user's choice 2026-12-05, docs/DECK.md): Radar — the look it always had, the
+ * map first and the cards beside it — or Deck, built beside it: the accounts as a table, tiles and cards. Only the look: the accounts, their runners and the manager's own work (alerts, schedules) are
  * the same under both; the choice switches at once, without a restart, and is kept on this machine in
  * {@code local/ui-view.properties} (another file with {@code -Dorbit.view.file=…}).
  */
 public enum ViewMode {
-    CLASSIC("classic"),
-    NEW("new");
+    RADAR("radar"),
+    DECK("deck");
 
     public final String code;
 
@@ -25,7 +25,7 @@ public enum ViewMode {
 
     /** The name shown in the switch, in the window's language. */
     public String label() {
-        return this == CLASSIC ? orbit.app.I18n.t("Classic view") : orbit.app.I18n.t("New view");
+        return this == RADAR ? "Radar" : "Deck"; // names, the same in every language
     }
 
     @Override
@@ -36,7 +36,7 @@ public enum ViewMode {
     static final Path FILE = Path.of(System.getProperty("orbit.view.file", "local/ui-view.properties"));
     private static ViewMode current;
 
-    /** The look chosen last on this machine (classic when nothing was chosen or the file cannot be read). */
+    /** The look chosen last on this machine (Radar when nothing was chosen or the file cannot be read). */
     public static synchronized ViewMode current() {
         if (current == null) {
             current = read(FILE);
@@ -52,13 +52,13 @@ public enum ViewMode {
 
     static ViewMode read(Path file) {
         if (!Files.isRegularFile(file)) {
-            return CLASSIC;
+            return RADAR;
         }
         Properties p = new Properties();
         try (Reader r = Files.newBufferedReader(file)) {
             p.load(r);
         } catch (IOException e) {
-            return CLASSIC;
+            return RADAR;
         }
         return of(p.getProperty("view", ""));
     }
@@ -71,7 +71,7 @@ public enum ViewMode {
                 Files.createDirectories(file.getParent());
             }
             try (Writer w = Files.newBufferedWriter(file)) {
-                p.store(w, "The account manager's look: classic or new (docs/UI-V2.md)");
+                p.store(w, "The account manager's look: radar or deck (docs/DECK.md)");
             }
         } catch (IOException e) {
             org.slf4j.LoggerFactory.getLogger(ViewMode.class).warn("View choice not saved: {}", e.getMessage());
@@ -79,11 +79,15 @@ public enum ViewMode {
     }
 
     static ViewMode of(String code) {
+        String c = code.strip();
+        if (c.equalsIgnoreCase("new")) {
+            return DECK; // kept before the looks had names
+        }
         for (ViewMode m : values()) {
-            if (m.code.equalsIgnoreCase(code.strip())) {
+            if (m.code.equalsIgnoreCase(c)) {
                 return m;
             }
         }
-        return CLASSIC;
+        return RADAR;
     }
 }

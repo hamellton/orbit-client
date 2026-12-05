@@ -1,4 +1,4 @@
-package orbit.app.gui.v2;
+package orbit.app.gui.deck;
 
 import java.util.List;
 import javax.swing.JComboBox;
@@ -7,15 +7,15 @@ import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
 /**
- * The account manager's new look (docs/UI-V2.md): built beside the classic window, never instead of it. It only reads
+ * The account manager's Deck look (docs/DECK.md): built beside Radar, never instead of it. It only reads
  * what the manager already knows and asks the manager to act; the manager itself (its timers, alerts, the accounts'
  * runners) keeps working under both looks. Its tabs: «Accounts» ({@link AccountsPage}), «All» ({@link TilesPage}).
  */
-public final class NewView {
+public final class DeckView {
 
     /**
-     * What the new look reads from the manager and asks it to do. Every action is the classic look's own (the same
-     * dialogs, the same spreading of logins): the new look adds no second way of doing anything.
+     * What Deck reads from the manager and asks it to do. Every action is Radar's own (the same
+     * dialogs, the same spreading of logins): Deck adds no second way of doing anything.
      */
     public interface Host {
         /** Every account of the vault with what the manager knows of it now, in the manager's order. */
@@ -27,7 +27,7 @@ public final class NewView {
         /** Starts these (one: at once, with a word on a refusal; several: logins spread out). */
         void start(List<String> accounts);
 
-        /** Stops these (asks how, as the classic look does). */
+        /** Stops these (asks how, as Radar does). */
         void stop(List<String> accounts);
 
         void startAll();
@@ -44,7 +44,7 @@ public final class NewView {
 
         void assignGroup(String account);
 
-        /** The account's own tab (for now in the classic look). */
+        /** The account's own tab (for now in Radar). */
         void openAccount(String account);
 
         /** Runs another config from now on and keeps it as the account's config. */
@@ -57,10 +57,10 @@ public final class NewView {
         /** The saved start sets, as a menu. */
         javax.swing.JPopupMenu sets();
 
-        /** The window's language choice (the classic one's: changes the language without a restart). */
+        /** The window's language choice (Radar's: changes the language without a restart). */
         JComponent languagePicker();
 
-        /** A new minimap of the account, the program's own (as in the classic overview); redrawn by whoever shows it. */
+        /** A new minimap of the account, the program's own (as in Radar's overview); redrawn by whoever shows it. */
         JComponent minimap(String account);
     }
 
@@ -71,7 +71,7 @@ public final class NewView {
     private final Timer timer;
     private boolean disposed;
 
-    public NewView(Host host) {
+    public DeckView(Host host) {
         this.host = host;
         tabs.putClientProperty("JTabbedPane.tabType", "card");
         accounts = new AccountsPage(host);
