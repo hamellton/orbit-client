@@ -573,4 +573,29 @@ class DeckViewTest {
             }
         }
     }
+
+    @Test
+    void theLightModeLeavesTheTilesWithoutMapsButTheAccountsScreenKeepsIt() {
+        orbit.app.gui.ViewSettings v = orbit.app.gui.ViewSettings.shared();
+        boolean was = v.lean();
+        FakeHost h = host();
+        TilesPage all = new TilesPage(h, null);
+        TilesPage one = TilesPage.single(h, "pal-a");
+        try {
+            v.setLean(true);
+            all.refresh();
+            one.refresh();
+            for (java.awt.Component c : all.madeForTest()) {
+                assertFalse(((TilesPage.Tile) c).mapShownForTest(), "a tile of many: no map");
+            }
+            assertTrue(((TilesPage.Tile) one.madeForTest().getFirst()).mapShownForTest(), "the account's own map stays");
+            v.setLean(false);
+            all.refresh();
+            assertTrue(all.madeForTest().stream().allMatch(c -> ((TilesPage.Tile) c).mapShownForTest()), "back: the maps");
+        } finally {
+            v.setLean(was);
+            all.dispose();
+            one.dispose();
+        }
+    }
 }
