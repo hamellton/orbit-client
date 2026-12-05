@@ -152,9 +152,18 @@ final class Splits {
      */
     static final class Bar extends JPanel {
 
-        private static final java.awt.Color BG = new java.awt.Color(0x18202c);
-        private static final java.awt.Color BG_HOVER = new java.awt.Color(0x1f2a3a);
-        private static final java.awt.Color WARN = new java.awt.Color(0xfbbf24);
+        // in the window's theme (the light one: a silver bar with dark words)
+        private static java.awt.Color bg() {
+            return Theme.light() ? new java.awt.Color(0xdde3ea) : new java.awt.Color(0x18202c);
+        }
+
+        private static java.awt.Color bgHover() {
+            return Theme.light() ? new java.awt.Color(0xd0d8e2) : new java.awt.Color(0x1f2a3a);
+        }
+
+        private static java.awt.Color warn() {
+            return LogPanel.ink(new java.awt.Color(0xfbbf24));
+        }
 
         private final String what;
         private final LogPanel log;
@@ -170,14 +179,14 @@ final class Splits {
             super(new java.awt.BorderLayout(10, 0));
             this.what = what;
             this.log = log;
-            setBackground(BG);
+            setBackground(bg());
             setBorder(javax.swing.BorderFactory.createCompoundBorder(
-                    javax.swing.BorderFactory.createMatteBorder(1, 0, 1, 0, new java.awt.Color(0x2a3546)),
+                    javax.swing.BorderFactory.createMatteBorder(1, 0, 1, 0, Theme.light() ? Theme.BORDER : new java.awt.Color(0x2a3546)),
                     javax.swing.BorderFactory.createEmptyBorder(5, 12, 5, 8)));
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             title.setFont(title.getFont().deriveFont(java.awt.Font.BOLD, title.getFont().getSize2D() + 1f));
             line.setForeground(java.awt.Color.GRAY);
-            problems.setForeground(WARN);
+            problems.setForeground(warn());
             action.setFocusable(false);
             action.addActionListener(e -> toggle.run());
             JPanel left = new JPanel(new java.awt.BorderLayout(12, 0));
@@ -200,12 +209,12 @@ final class Splits {
 
                 @Override
                 public void mouseEntered(MouseEvent e) {
-                    setBackground(BG_HOVER);
+                    setBackground(bgHover());
                 }
 
                 @Override
                 public void mouseExited(MouseEvent e) {
-                    setBackground(BG);
+                    setBackground(bg());
                 }
             };
             addMouseListener(mouse);

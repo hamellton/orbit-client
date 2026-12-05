@@ -106,17 +106,17 @@ final class AccountView extends JPanel {
     AccountView(MainWindow.Tab tab) {
         super(new BorderLayout());
         this.tab = tab;
-        setBackground(MainWindow.SURFACE);
+        setBackground(Theme.BACKGROUND);
         Supplier<String> config = tab.config() != null ? tab.config() : () -> null;
         map = new MinimapPanel(tab.feed(), false, config);
         side = new SidePanel(tab.feed(), config);
         sideScroll = new JScrollPane(side, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         sideScroll.setBorder(BorderFactory.createEmptyBorder());
-        sideScroll.getViewport().setBackground(MainWindow.SURFACE);
+        sideScroll.getViewport().setBackground(Theme.BACKGROUND);
         sideScroll.getVerticalScrollBar().setUnitIncrement(24);
 
         JPanel body = new JPanel(new Responsive());
-        body.setBackground(MainWindow.SURFACE);
+        body.setBackground(Theme.BACKGROUND);
         body.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
         body.add(map);
         body.add(sideScroll);
@@ -235,23 +235,23 @@ final class AccountView extends JPanel {
 
     private JComponent header() {
         JPanel bar = new JPanel(new WrapLayout(FlowLayout.LEFT, 14, 6));
-        bar.setBackground(MainWindow.HEADER);
-        bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, MainWindow.LINE));
+        bar.setBackground(Theme.SURFACE);
+        bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
 
         JLabel title = new JLabel();
         title.setFont(title.getFont().deriveFont(Font.BOLD, 15f));
-        title.setForeground(Hud.TEXT);
+        title.setForeground(Theme.TEXT);
         JLabel status = new JLabel();
         status.setFont(status.getFont().deriveFont(Font.BOLD, 12f));
         JLabel clock = new JLabel();
-        clock.setForeground(Hud.DIM);
+        clock.setForeground(Theme.DIM);
         // groups wrap as a whole: a label never ends a row while its control starts the next
         JPanel who = group();
         who.add(title);
         who.add(chip(status));
         who.add(clock);
         JLabel proxy = new JLabel();
-        proxy.setForeground(Hud.DIM);
+        proxy.setForeground(Theme.DIM);
         proxy.setToolTipText(orbit.app.I18n.t("Which IP the account uses: via proxy or direct; IP and country — from the check before login"));
         bar.add(who);
         // the proxy line apart: long («direct, no proxy · IP … (UA)»), it wraps alone on a narrow window
@@ -261,7 +261,7 @@ final class AccountView extends JPanel {
 
         if (tab.switchConfig() != null) {
             JLabel cfgLabel = new JLabel(orbit.app.I18n.t("Config"));
-            cfgLabel.setForeground(Hud.DIM);
+            cfgLabel.setForeground(Theme.DIM);
             ConfigBox configs = new ConfigBox();
             configs.setPrototypeDisplayValue("📁 Blacklight  ›  Blacklight Invoke 1-BL");
             configs.setToolTipText(orbit.app.I18n.t("Applies at once"));
@@ -604,7 +604,7 @@ final class AccountView extends JPanel {
             String via = tab.feed().proxyInfo();
             proxy.setText(via);
             // no proxy: the computer's own IP — in a warning colour, it is the same for every such account
-            proxy.setForeground(tab.feed().proxied() ? Hud.DIM : new java.awt.Color(0xfbbf24));
+            proxy.setForeground(tab.feed().proxied() ? Theme.DIM : LogPanel.ink(new java.awt.Color(0xfbbf24)));
             proxy.setVisible(!via.isEmpty());
         };
         refresh.run();
@@ -618,7 +618,7 @@ final class AccountView extends JPanel {
     }
 
     private static JComponent chip(JLabel label) {
-        label.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(MainWindow.LINE, 1, true),
+        label.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(Theme.BORDER, 1, true),
                 BorderFactory.createEmptyBorder(2, 8, 2, 8)));
         return label;
     }

@@ -50,7 +50,7 @@ public final class ConfigBox extends JComboBox<String> {
                         || !head && orbit.config.ConfigStore.categoryOf(folderOf.get(v)) != null;
                 if (head) {
                     setFont(getFont().deriveFont(Font.BOLD));
-                    setForeground(Hud.DIM);
+                    setForeground(Theme.DIM);
                     setBorder(BorderFactory.createEmptyBorder(category != null ? 3 : 6, sub ? 16 : 4, 2, 4));
                 } else if (index >= 0 && !plain.contains(v)) {
                     setBorder(BorderFactory.createEmptyBorder(1, sub ? 32 : 20, 1, 4));

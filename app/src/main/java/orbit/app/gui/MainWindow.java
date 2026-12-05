@@ -34,9 +34,6 @@ import orbit.app.WorldFeed;
  */
 public final class MainWindow {
 
-    static final Color SURFACE = Theme.BACKGROUND;
-    static final Color HEADER = Theme.SURFACE;
-    static final Color LINE = Theme.BORDER;
 
     /**
      * An account in the window.
@@ -249,13 +246,13 @@ public final class MainWindow {
     /** As above with {@code extra} (a group's start and stop) at the end of the top row. */
     static JComponent overview(List<Tab> tabs, java.util.function.IntConsumer open, JComponent extra) {
         JPanel grid = new JPanel(new Grid());
-        grid.setBackground(SURFACE);
+        grid.setBackground(Theme.BACKGROUND);
         grid.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         JPanel choose = new JPanel(new WrapLayout(FlowLayout.LEFT, 10, 6));
-        choose.setBackground(HEADER);
-        choose.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, LINE));
+        choose.setBackground(Theme.SURFACE);
+        choose.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
         JLabel show = new JLabel(orbit.app.I18n.t("Show:"));
-        show.setForeground(Hud.DIM);
+        show.setForeground(Theme.DIM);
         choose.add(show);
         List<JCheckBox> boxes = new ArrayList<>();
         List<MinimapPanel> maps = new ArrayList<>();

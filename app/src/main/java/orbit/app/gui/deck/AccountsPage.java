@@ -134,10 +134,7 @@ final class AccountsPage {
         JButton theme = new JButton(light ? "☾" : "☀");
         theme.setFocusable(false);
         theme.setToolTipText(light ? orbit.app.I18n.t("Dark theme") : orbit.app.I18n.t("Light theme (as the old iBot)"));
-        theme.addActionListener(e -> {
-            ViewMode.chooseDeckTheme(light ? "dark" : "light");
-            javax.swing.SwingUtilities.invokeLater(host::retheme);
-        });
+        theme.addActionListener(e -> javax.swing.SwingUtilities.invokeLater(host::retheme)); // the program's theme
         bar.add(theme);
         bar.add(gap());
         // pictures instead of words, as the old iBot's buttons (the word is the tooltip)

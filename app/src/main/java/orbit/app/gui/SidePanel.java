@@ -82,7 +82,7 @@ final class SidePanel extends JPanel implements Scrollable {
         this.hud = new Hud(f != null ? f : getFont());
         hud.menuRoom = MENU_ROOM; // the headings leave the «⋯» button its place
         setOpaque(true);
-        setBackground(MainWindow.SURFACE);
+        setBackground(Theme.Dark.BACKGROUND); // the cards' own ground (turned light with them in the light theme)
         // a block moved (beside, on the map, hidden): laid out anew at once, no place kept for it (the steady places
         // are for data that changes, not for a choice made by hand)
         unlisten = ViewSettings.shared().onChange(() -> {
@@ -218,6 +218,18 @@ final class SidePanel extends JPanel implements Scrollable {
 
     @Override
     protected void paintComponent(Graphics graphics) {
+        if (Theme.light()) {
+            // the light theme: the cards drawn by their own (dark) code, then turned light (HudCardView.lighten) — the
+            // same cards on the map keep their look
+            java.awt.Rectangle clip = graphics.getClipBounds();
+            HudCardView.paintLight(graphics, this, clip != null ? clip : new java.awt.Rectangle(0, 0, getWidth(), getHeight()),
+                    this::paintCards);
+            return;
+        }
+        paintCards(graphics);
+    }
+
+    private void paintCards(Graphics graphics) {
         super.paintComponent(graphics);
         Graphics2D g = (Graphics2D) graphics.create();
         try {

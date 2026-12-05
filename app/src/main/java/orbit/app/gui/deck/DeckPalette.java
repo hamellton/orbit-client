@@ -29,15 +29,9 @@ record DeckPalette(String code, boolean light, Color bg, Color surface, Color fi
             new Color(0xe2b228), new Color(0x2a93ad), new Color(0xc8423a), new Color(0xa86d00), new Color(0x23944a),
             new Color(0xa9b3bf));
 
-    private static volatile DeckPalette current = DARK;
-
-    /** The theme in use (read when drawing, so a change shows on the next repaint and rebuild). */
+    /** The theme in use — the program's one ({@link orbit.app.gui.Theme}), read when drawing. */
     static DeckPalette p() {
-        return current;
-    }
-
-    static void use(DeckPalette p) {
-        current = p;
+        return orbit.app.gui.Theme.light() ? LIGHT : DARK;
     }
 
     static DeckPalette of(String code) {

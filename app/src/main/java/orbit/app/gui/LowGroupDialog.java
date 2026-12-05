@@ -48,7 +48,7 @@ final class LowGroupDialog {
             leader.setSelectedItem(selected);
         }
         JLabel config = new JLabel(" ");
-        config.setForeground(Hud.DIM);
+        config.setForeground(Theme.DIM);
         JPanel boxes = new JPanel(new WrapLayout(FlowLayout.LEFT, 10, 2));
         List<JCheckBox> ticks = new ArrayList<>();
         Runnable fill = () -> {

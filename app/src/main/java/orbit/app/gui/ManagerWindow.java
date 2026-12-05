@@ -48,6 +48,11 @@ public final class ManagerWindow {
 
     private static final Color BAD = new Color(0xff6b5b);
     private static final Color WAIT = new Color(0xf59e0b);
+
+    /** A state's colour as words in the table: as it is on the dark ground, darker on the light one. */
+    static Color words(Color c) {
+        return LogPanel.ink(c);
+    }
     /** Columns of the account table. */
     static final int C_PICK = 0, C_NAME = 1, C_GROUP = 2, C_LOGIN = 3, C_SERVER = 4, C_PROXY = 5, C_CONFIG = 6, C_MODULE = 7,
             C_GOAL = 8, C_SCHEDULE = 9, C_STATE = 10, C_SESSION = 11, C_RESULTS = 12;
@@ -406,11 +411,7 @@ public final class ManagerWindow {
 
             @Override
             public void retheme() {
-                if (deck != null) {
-                    deck.dispose();
-                    deck = null; // built anew in the theme just chosen
-                }
-                showView();
+                toggleTheme(); // every window's theme, Deck's too
             }
 
             @Override
@@ -555,6 +556,31 @@ public final class ManagerWindow {
         org.slf4j.LoggerFactory.getLogger(ManagerWindow.class).info("Window language: {}", l.code);
     }
 
+    /**
+     * The other theme for every window (user's choice 2026-12-05, docs/DECK.md «Темы»), at once: as for a new language,
+     * the windows close and open again where they were, this window is built again over the same accounts — they keep
+     * playing. A «save?» cancelled in the config window keeps the theme.
+     */
+    void toggleTheme() {
+        if (frame == null || !LanguageSwitch.mayCloseAll()) {
+            return;
+        }
+        List<Runnable> again = LanguageSwitch.closeAll();
+        Theme.switchTo(Theme.light() ? Theme.Mode.DARK : Theme.Mode.LIGHT);
+        rebuilt();
+        again.forEach(Runnable::run);
+        org.slf4j.LoggerFactory.getLogger(ManagerWindow.class).info("Window theme: {}", Theme.mode());
+    }
+
+    /** The theme's switch: a moon in the light theme (to the dark one), a sun in the dark one. */
+    JButton themeButton() {
+        JButton b = new JButton(Theme.light() ? "☾" : "☀");
+        b.setFocusable(false);
+        b.setToolTipText(Theme.light() ? orbit.app.I18n.t("Dark theme") : orbit.app.I18n.t("Light theme (as the old iBot)"));
+        b.addActionListener(e -> SwingUtilities.invokeLater(this::toggleTheme));
+        return b;
+    }
+
     /** This window built again in the current language (tests: without a frame). */
     ManagerWindow rebuilt() {
         ManagerWindow next = new ManagerWindow(vault, factory, managed);
@@ -676,6 +702,7 @@ public final class ManagerWindow {
         }
         bar.add(languagePicker());
         bar.add(orbit.app.gui.deck.DeckView.switcher(orbit.app.gui.deck.ViewMode.RADAR, m -> showView()));
+        bar.add(themeButton());
         bar.add(gap());
         bar.add(button(orbit.app.I18n.t("Add…"), this::add, orbit.app.I18n.t("New account")));
         bar.add(button(orbit.app.I18n.t("Edit…"), this::edit, orbit.app.I18n.t("The selected account's settings")));
@@ -684,7 +711,10 @@ public final class ManagerWindow {
         bar.add(button(orbit.app.I18n.t("Check proxy"), this::checkProxy, orbit.app.I18n.t("Site connection and external IP, no login")));
         bar.add(gap());
         JButton start = button(orbit.app.I18n.t("Start"), this::start, orbit.app.I18n.t("Log in and work by the config"));
-        start.setBackground(new Color(0x0e4a66));
+        start.setBackground(Theme.light() ? Theme.ACCENT : new Color(0x0e4a66));
+        if (Theme.light()) {
+            start.setForeground(Color.WHITE); // dark words on the accent could not be read
+        }
         bar.add(start);
         bar.add(button(orbit.app.I18n.t("Stop"), this::stop, orbit.app.I18n.t("Log out at a portal or base, or close now")));
         bar.add(button(orbit.app.I18n.t("Start ticked"), this::startAll, orbit.app.I18n.t("Ticked accounts, logins 15–45 s apart")));
@@ -704,7 +734,7 @@ public final class ManagerWindow {
         bar.add(button(orbit.app.I18n.t("LoW group…"), () -> LowGroupDialog.show(frame, new ArrayList<>(vault.accounts().keySet()),
                 selected()), orbit.app.I18n.t("The LoW leader and the helper accounts it starts itself")));
 
-        hint.setForeground(Hud.DIM);
+        hint.setForeground(Theme.DIM);
         hint.setBorder(BorderFactory.createEmptyBorder(6, 10, 8, 10));
         JScrollPane scroll = new JScrollPane(table);
         scroll.setColumnHeaderView(table.getTableHeader()); // also without a screen (snapshots)
@@ -1280,7 +1310,7 @@ public final class ManagerWindow {
         JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
         p.setOpaque(false);
         JLabel l = new JLabel(label);
-        l.setForeground(Hud.DIM);
+        l.setForeground(Theme.DIM);
         p.add(l);
         p.add(box);
         return p;
@@ -1696,7 +1726,7 @@ public final class ManagerWindow {
                                                        int row, int column) {
             Component c = super.getTableCellRendererComponent(table, value, selected, focus, row, column);
             if (value instanceof State s && !selected) {
-                c.setForeground(s.color());
+                c.setForeground(words(s.color())); // readable on the light theme too
             } else if (!selected) {
                 c.setForeground(table.getForeground());
             }
