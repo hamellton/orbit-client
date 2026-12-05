@@ -111,8 +111,8 @@ final class TotalsView extends JPanel {
 
         private void menu() {
             JPopupMenu m = new JPopupMenu();
-            m.putClientProperty("FlatLaf.style", "background: " + Theme.hex(Theme.FIELD) + "; borderColor: "
-                    + Theme.hex(Theme.BORDER));
+            m.putClientProperty("FlatLaf.style", "background: " + Theme.hex(Theme.MENU) + "; borderColor: "
+                    + Theme.hex(Theme.CONTROL_BORDER));
             for (int i = 0; i < names.size(); i++) {
                 int at = i;
                 JMenuItem it = new JMenuItem(names.get(i));
@@ -123,7 +123,7 @@ final class TotalsView extends JPanel {
                 } else {
                     it.setIcon(new Check(null));
                 }
-                it.putClientProperty("FlatLaf.style", "background: " + Theme.hex(Theme.FIELD) + "; foreground: "
+                it.putClientProperty("FlatLaf.style", "background: " + Theme.hex(Theme.MENU) + "; foreground: "
                         + Theme.hex(Theme.TEXT) + "; selectionBackground: " + Theme.hex(Theme.SELECTION)
                         + "; selectionForeground: " + Theme.hex(Theme.TEXT));
                 it.addActionListener(e -> pick(at));
@@ -147,7 +147,7 @@ final class TotalsView extends JPanel {
             boolean hover = getModel().isRollover();
             g.setColor(hover ? (Theme.light() ? new Color(0xeef3f9) : new Color(0x1f2937)) : Theme.FIELD);
             g.fillRoundRect(0, 0, w - 1, h - 1, 10, 10);
-            g.setColor(hover ? Theme.ACCENT : Theme.BORDER);
+            g.setColor(hover ? Theme.ACCENT : Theme.CONTROL_BORDER);
             g.drawRoundRect(0, 0, w - 1, h - 1, 10, 10);
             // the accent stripe on the left: the selector's mark
             g.setColor(Theme.ACCENT);

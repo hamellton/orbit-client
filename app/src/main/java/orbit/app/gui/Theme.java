@@ -42,6 +42,13 @@ public final class Theme {
     public static Color DIM;
     public static Color ACCENT;
     public static Color SELECTION;
+    /**
+     * Borders of fields, buttons, lists and menus: in the dark theme a step brighter than {@link #BORDER} — Windows draws
+     * no shadow round menus and fields, and they ran into the ground there (seen live 2026-12-05 on the test machine).
+     */
+    public static Color CONTROL_BORDER;
+    /** A menu's ground: in the dark theme a step lighter than the fields and tables it opens over. */
+    public static Color MENU;
 
     /** The dark theme's colours for good: the map, its overlays and the side cards' own drawing. */
     public static final class Dark {
@@ -89,6 +96,8 @@ public final class Theme {
             DIM = new Color(0x5a6878);
             ACCENT = new Color(0x2f6fbf);
             SELECTION = new Color(0xcfe0f6);
+            CONTROL_BORDER = BORDER;
+            MENU = FIELD;
         } else {
             BACKGROUND = Dark.BACKGROUND;
             SURFACE = Dark.SURFACE;
@@ -99,6 +108,8 @@ public final class Theme {
             DIM = Dark.DIM;
             ACCENT = Dark.ACCENT;
             SELECTION = Dark.SELECTION;
+            CONTROL_BORDER = new Color(0x3a4659);
+            MENU = new Color(0x222c3b);
         }
     }
 
@@ -141,7 +152,7 @@ public final class Theme {
                 Map.entry("@foreground", hex(TEXT)),
                 Map.entry("@componentBackground", hex(FIELD)),
                 Map.entry("@buttonBackground", hex(BUTTON)),
-                Map.entry("@menuBackground", hex(light ? FIELD : SURFACE)),
+                Map.entry("@menuBackground", hex(MENU)),
                 Map.entry("@accentColor", hex(ACCENT)),
                 Map.entry("@accentBaseColor", hex(ACCENT)),
                 Map.entry("@selectionBackground", hex(SELECTION)),
@@ -157,9 +168,12 @@ public final class Theme {
         UIManager.put("Button.arc", 6);
         UIManager.put("TextComponent.arc", 5);
         UIManager.put("Component.focusWidth", 1);
-        UIManager.put("Component.borderColor", BORDER);
+        UIManager.put("Component.borderColor", CONTROL_BORDER);
         UIManager.put("Component.disabledBorderColor", BORDER);
-        UIManager.put("Button.borderColor", BORDER);
+        UIManager.put("Button.borderColor", CONTROL_BORDER);
+        UIManager.put("PopupMenu.borderColor", CONTROL_BORDER);
+        UIManager.put("PopupMenu.background", MENU);
+        UIManager.put("ComboBox.popupBackground", MENU);
         UIManager.put("Button.hoverBackground", light ? new Color(0xe6edf6) : new Color(0x243042));
         UIManager.put("Button.pressedBackground", light ? new Color(0xd5e3f5) : new Color(0x2b384c));
         UIManager.put("Button.default.background", light ? ACCENT : new Color(0x24496b));
