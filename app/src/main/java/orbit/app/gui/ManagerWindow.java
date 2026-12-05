@@ -63,8 +63,8 @@ public final class ManagerWindow {
     private Runnable onClosed = () -> { };
     private java.awt.event.WindowListener closer;
     private Runnable viewUnlisten = () -> { };
-    /** The new look over this manager while it is chosen (docs/UI-V2.md); {@code null} under the classic one. */
-    private orbit.app.gui.v2.NewView newView;
+    /** Deck over this manager while it is chosen (docs/DECK.md); {@code null} under Radar. */
+    private orbit.app.gui.deck.DeckView deck;
     /** Made in {@link #show}: none in tests and snapshots (no screen there). */
     private JFrame frame;
     final JTabbedPane pane = new JTabbedPane();
@@ -227,23 +227,23 @@ public final class ManagerWindow {
     }
 
     /**
-     * The chosen look in the frame (user's choice 2026-12-05, docs/UI-V2.md): the classic tabs as they always were, or
-     * the new look. Only what the frame shows changes: this manager — its refreshes, alerts, tabs and the accounts'
+     * The chosen look in the frame (user's choice 2026-12-05, docs/DECK.md): Radar's tabs as they always were, or
+     * Deck. Only what the frame shows changes: this manager — its refreshes, alerts, tabs and the accounts'
      * runners — goes on under both, so a switch stops nothing.
      */
     private void showView() {
         if (frame == null) {
             return;
         }
-        if (orbit.app.gui.v2.ViewMode.current() == orbit.app.gui.v2.ViewMode.NEW) {
-            if (newView == null) {
-                newView = new orbit.app.gui.v2.NewView(newViewHost());
+        if (orbit.app.gui.deck.ViewMode.current() == orbit.app.gui.deck.ViewMode.DECK) {
+            if (deck == null) {
+                deck = new orbit.app.gui.deck.DeckView(deckHost());
             }
-            frame.setContentPane(newView.component());
+            frame.setContentPane(deck.component());
         } else {
-            if (newView != null) {
-                newView.dispose();
-                newView = null;
+            if (deck != null) {
+                deck.dispose();
+                deck = null;
             }
             frame.setContentPane(pane);
         }
@@ -252,22 +252,22 @@ public final class ManagerWindow {
     }
 
     /**
-     * What the new look reads from this manager and asks of it: every action is this window's own method (the same
+     * What Deck reads from this manager and asks of it: every action is this window's own method (the same
      * dialogs, checks and spreading of logins), run on the account as if its row were selected here.
      */
-    private orbit.app.gui.v2.NewView.Host newViewHost() {
-        return new orbit.app.gui.v2.NewView.Host() {
+    private orbit.app.gui.deck.DeckView.Host deckHost() {
+        return new orbit.app.gui.deck.DeckView.Host() {
             @Override
-            public List<orbit.app.gui.v2.AccountRow> rows() {
-                List<orbit.app.gui.v2.AccountRow> out = new ArrayList<>();
+            public List<orbit.app.gui.deck.AccountRow> rows() {
+                List<orbit.app.gui.deck.AccountRow> out = new ArrayList<>();
                 for (String n : model.names) {
-                    out.add(newViewRow(n));
+                    out.add(deckRow(n));
                 }
                 return out;
             }
 
             @Override
-            public void show(orbit.app.gui.v2.ViewMode mode) {
+            public void show(orbit.app.gui.deck.ViewMode mode) {
                 showView();
             }
 
@@ -337,8 +337,8 @@ public final class ManagerWindow {
             @Override
             public void openAccount(String account) {
                 if (grouped.views.containsKey(account)) {
-                    // the account's tab is the classic look's for now (docs/UI-V2.md, stage 5 brings its own)
-                    orbit.app.gui.v2.ViewMode.choose(orbit.app.gui.v2.ViewMode.CLASSIC);
+                    // the account's tab is Radar's for now (docs/DECK.md, stage 5 brings its own)
+                    orbit.app.gui.deck.ViewMode.choose(orbit.app.gui.deck.ViewMode.RADAR);
                     showView();
                     ManagerWindow.this.openAccount(account);
                 } else {
@@ -381,8 +381,8 @@ public final class ManagerWindow {
 
     private static orbit.world.maps.MapCatalog maps;
 
-    /** One account as the new look shows it: the same texts and numbers as this window's row and the account's tab. */
-    private orbit.app.gui.v2.AccountRow newViewRow(String n) {
+    /** One account as Deck shows it: the same texts and numbers as this window's row and the account's tab. */
+    private orbit.app.gui.deck.AccountRow deckRow(String n) {
         ManagedAccount a = account(n);
         WorldFeed feed = a.feed();
         boolean stopped = a.phase() == ManagedAccount.Phase.STOPPED;
@@ -419,7 +419,7 @@ public final class ManagerWindow {
             problem = state;
         }
         String group = groups.group(n);
-        return new orbit.app.gui.v2.AccountRow(n, vault.get(n).home(), group == null ? "" : group, a.config(),
+        return new orbit.app.gui.deck.AccountRow(n, vault.get(n).home(), group == null ? "" : group, a.config(),
                 goal == null || goal.isBlank() ? state : goal, map, hp,
                 perHour ? r.uridium() / hours : -1, perHour ? r.credits() / hours : -1,
                 session && stats != null ? stats.deaths.get() : -1,
@@ -471,9 +471,9 @@ public final class ManagerWindow {
     private void takeOver(ManagerWindow old) {
         old.retired = true;
         old.viewUnlisten.run();
-        if (old.newView != null) {
-            old.newView.dispose(); // the new look is built again over this manager (showView below)
-            old.newView = null;
+        if (old.deck != null) {
+            old.deck.dispose(); // Deck is built again over this manager (showView below)
+            old.deck = null;
         }
         if (old.frame != null) {
             old.refreshTimer.stop();
@@ -580,7 +580,7 @@ public final class ManagerWindow {
             bar.add(brand);
         }
         bar.add(languagePicker());
-        bar.add(orbit.app.gui.v2.NewView.switcher(orbit.app.gui.v2.ViewMode.CLASSIC, m -> showView()));
+        bar.add(orbit.app.gui.deck.DeckView.switcher(orbit.app.gui.deck.ViewMode.RADAR, m -> showView()));
         bar.add(gap());
         bar.add(button(orbit.app.I18n.t("Add…"), this::add, orbit.app.I18n.t("New account")));
         bar.add(button(orbit.app.I18n.t("Edit…"), this::edit, orbit.app.I18n.t("The selected account's settings")));

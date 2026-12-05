@@ -1,4 +1,4 @@
-package orbit.app.gui.v2;
+package orbit.app.gui.deck;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -27,8 +27,8 @@ import javax.swing.Timer;
 import orbit.app.gui.Theme;
 
 /**
- * The new look's «All» page (docs/UI-V2.md, stage 3): the totals of every account on top, then a tile per account —
- * its map drawn by the program's own minimap (the same code and look as the classic overview, the map is frozen) and
+ * Deck's «All» page (docs/DECK.md, stage 3): the totals of every account on top, then a tile per account —
+ * its map drawn by the program's own minimap (the same code and look as Radar's overview, the map is frozen) and
  * under it, in the side cards' colours, its name, server and config, what it does and its numbers per hour, problems
  * first. Only the look: the actions go to the manager.
  */
@@ -65,7 +65,7 @@ final class TilesPage {
     static final Color BAD = new Color(0xe0605a);
     static final Color WARN = new Color(0xd9b04a);
 
-    private final NewView.Host host;
+    private final DeckView.Host host;
     private final JPanel root = new JPanel(new BorderLayout());
     private final Tiles grid = new Tiles();
     private final JPanel summary = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
@@ -76,7 +76,7 @@ final class TilesPage {
     private boolean problemsOnly;
     private List<AccountRow> rows = List.of();
 
-    TilesPage(NewView.Host host) {
+    TilesPage(DeckView.Host host) {
         this.host = host;
         root.setBackground(Theme.BACKGROUND);
         root.add(bar(), BorderLayout.NORTH);
@@ -92,7 +92,7 @@ final class TilesPage {
         scroll.getVerticalScrollBar().setUnitIncrement(24);
         scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         root.add(scroll, BorderLayout.CENTER);
-        // the maps redrawn ten times a second while the page is on screen, as the classic overview does
+        // the maps redrawn ten times a second while the page is on screen, as Radar's overview does
         repaint = new Timer(100, e -> {
             if (onScreen(grid)) {
                 grid.repaint();
@@ -433,7 +433,7 @@ final class TilesPage {
         }
     }
 
-    /** Shown, and its window not minimized (the classic overview's rule: no drawing for a minimized window). */
+    /** Shown, and its window not minimized (Radar's overview's rule: no drawing for a minimized window). */
     static boolean onScreen(Component c) {
         if (!c.isShowing()) {
             return false;

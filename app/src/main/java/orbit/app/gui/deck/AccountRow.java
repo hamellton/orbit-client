@@ -1,9 +1,9 @@
-package orbit.app.gui.v2;
+package orbit.app.gui.deck;
 
 import java.awt.Color;
 
 /**
- * One account as the new look shows it, read by the manager each second (docs/UI-V2.md): nothing here is computed anew
+ * One account as Deck shows it, read by the manager each second (docs/DECK.md): nothing here is computed anew
  * by the look — the manager's own texts and numbers.
  *
  * @param name     the vault's name
@@ -17,8 +17,8 @@ import java.awt.Color;
  * @param creditsPerHour this session's credits per hour, {@code -1} no session
  * @param deaths   this session's deaths, {@code -1} no session
  * @param session  the session's length {@code hh:mm:ss}, {@code ""} none
- * @param state    the state in words (as the classic look's «State» column)
- * @param color    the state's colour (as the classic look's)
+ * @param state    the state in words (as the Radar look's «State» column)
+ * @param color    the state's colour (as the Radar look's)
  * @param running  not stopped (logged in, logging in or out)
  * @param problem  why it needs a look (stopped by itself, an alert), {@code null} nothing wrong
  */

@@ -1,4 +1,4 @@
-package orbit.app.gui.v2;
+package orbit.app.gui.deck;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -36,7 +36,7 @@ import javax.swing.table.DefaultTableCellRenderer;
 import orbit.app.gui.Theme;
 
 /**
- * The new look's «Accounts» page (docs/UI-V2.md, stage 2): actions on the selected rows instead of a button per case,
+ * Deck's «Accounts» page (docs/DECK.md, stage 2): actions on the selected rows instead of a button per case,
  * groups as folding sections of the table with their totals and buttons, a live «doing» line, the config chosen in the
  * row, problems first in sight, a row menu, the totals at the bottom. Only the look: every action goes to the manager.
  */
@@ -88,7 +88,7 @@ final class AccountsPage {
         }
     }
 
-    private final NewView.Host host;
+    private final DeckView.Host host;
     private final JPanel root = new JPanel(new BorderLayout());
     private final Model model = new Model();
     private final JTable table = new JTable(model);
@@ -102,7 +102,7 @@ final class AccountsPage {
     private By by = By.GROUPS;
     private List<AccountRow> rows = List.of();
 
-    AccountsPage(NewView.Host host) {
+    AccountsPage(DeckView.Host host) {
         this.host = host;
         root.setBackground(Theme.BACKGROUND);
         JPanel top = new JPanel(new BorderLayout());
@@ -141,7 +141,7 @@ final class AccountsPage {
         picked.setForeground(Theme.DIM);
         bar.add(picked);
         bar.add(gap());
-        // the ticked ones, as in the classic look: an account that runs on another machine stays unticked there
+        // the ticked ones, as in Radar: an account that runs on another machine stays unticked there
         bar.add(button(orbit.app.I18n.t("Start ticked"), host::startAll, orbit.app.I18n.t("Ticked accounts, logins 15–45 s apart")));
         bar.add(button(orbit.app.I18n.t("Stop all"), host::stopAll, orbit.app.I18n.t("Log out at a portal or base, or close now")));
         bar.add(gap());
@@ -151,7 +151,7 @@ final class AccountsPage {
         problems.addActionListener(e -> problemsMenu().show(problems, 0, problems.getHeight()));
         bar.add(problems);
         bar.add(host.languagePicker());
-        bar.add(NewView.switcher(ViewMode.NEW, host::show));
+        bar.add(DeckView.switcher(ViewMode.DECK, host::show));
         JButton more = new JButton(orbit.app.I18n.t("More ▾"));
         more.addActionListener(e -> moreMenu().show(more, 0, more.getHeight()));
         bar.add(more);
@@ -451,7 +451,7 @@ final class AccountsPage {
     }
 
     /** The account's menu (the row's right button, ⋯ in the row or on a tile). */
-    static JPopupMenu rowMenu(NewView.Host host, AccountRow r) {
+    static JPopupMenu rowMenu(DeckView.Host host, AccountRow r) {
         JPopupMenu m = new JPopupMenu();
         m.add(item(orbit.app.I18n.t("Open the account's tab"), () -> host.openAccount(r.name())));
         m.add(item(r.running() ? orbit.app.I18n.t("Stop") : orbit.app.I18n.t("Start"),
@@ -482,7 +482,7 @@ final class AccountsPage {
     }
 
     /** The configs to switch the account to (a click on its config). */
-    static JPopupMenu configMenu(NewView.Host host, AccountRow r) {
+    static JPopupMenu configMenu(DeckView.Host host, AccountRow r) {
         JPopupMenu m = new JPopupMenu();
         JMenu holder = new JMenu();
         fillConfigs(host, holder, r);
@@ -493,7 +493,7 @@ final class AccountsPage {
     }
 
     /** The configs by folders (Default with its sub-folders), the account's own ticked. */
-    private static void fillConfigs(NewView.Host host, JMenu into, AccountRow r) {
+    private static void fillConfigs(DeckView.Host host, JMenu into, AccountRow r) {
         JMenu defaults = null;
         for (Map.Entry<String, List<String>> e : orbit.app.gui.ConfigBox.folders().entrySet()) {
             String category = orbit.config.ConfigStore.categoryOf(e.getKey());

@@ -1,4 +1,4 @@
-package orbit.app.gui.v2;
+package orbit.app.gui.deck;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -15,10 +15,10 @@ import javax.swing.JPopupMenu;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-class NewViewTest {
+class DeckViewTest {
 
     /** A manager with fixed accounts that writes down what the look asked of it. */
-    static final class FakeHost implements NewView.Host {
+    static final class FakeHost implements DeckView.Host {
         final List<AccountRow> rows = new ArrayList<>();
         final List<String> asked = new ArrayList<>();
 
@@ -130,21 +130,23 @@ class NewViewTest {
     }
 
     @Test
-    void theChosenLookIsKeptAndAnUnknownOneIsTheClassic(@TempDir Path dir) throws Exception {
+    void theChosenLookIsKeptAndAnUnknownOneIsRadar(@TempDir Path dir) throws Exception {
         Path file = dir.resolve("ui-view.properties");
-        assertEquals(ViewMode.CLASSIC, ViewMode.read(file), "nothing chosen yet: the classic look");
-        ViewMode.write(file, ViewMode.NEW);
-        assertEquals(ViewMode.NEW, ViewMode.read(file));
-        ViewMode.write(file, ViewMode.CLASSIC);
-        assertEquals(ViewMode.CLASSIC, ViewMode.read(file));
+        assertEquals(ViewMode.RADAR, ViewMode.read(file), "nothing chosen yet: Radar");
+        ViewMode.write(file, ViewMode.DECK);
+        assertEquals(ViewMode.DECK, ViewMode.read(file));
+        ViewMode.write(file, ViewMode.RADAR);
+        assertEquals(ViewMode.RADAR, ViewMode.read(file));
         Files.writeString(file, "view=fancy\n");
-        assertEquals(ViewMode.CLASSIC, ViewMode.read(file), "a look this build does not know: the classic one");
-        assertEquals(ViewMode.NEW, ViewMode.of(" NEW "));
+        assertEquals(ViewMode.RADAR, ViewMode.read(file), "a look this build does not know: Radar");
+        assertEquals(ViewMode.DECK, ViewMode.of(" NEW "), "kept before the looks had names");
+        assertEquals(ViewMode.RADAR, ViewMode.of("classic"));
+        assertEquals(ViewMode.DECK, ViewMode.of("deck"));
     }
 
     @Test
     void theAccountsAreSectionsOfTheirGroupsWithProblemsFirstAndNoGroupLast() {
-        NewView v = new NewView(host());
+        DeckView v = new DeckView(host());
         try {
             assertEquals(List.of("# Gates", "gate-a", "# Palladium", "pal-b", "pal-a", "# No group", "loose"),
                     lines(v.accounts()));
@@ -162,7 +164,7 @@ class NewViewTest {
 
     @Test
     void aSelectedHeadingPicksItsWholeGroupForTheButtons() {
-        NewView v = new NewView(host());
+        DeckView v = new DeckView(host());
         try {
             AccountsPage p = v.accounts();
             int heading = lines(p).indexOf("# Palladium");
@@ -181,7 +183,7 @@ class NewViewTest {
 
     @Test
     void theTilesShowProblemsFirstAndStopRedrawingWhenLeft() {
-        NewView v = new NewView(host());
+        DeckView v = new DeckView(host());
         try {
             TilesPage t = v.tiles();
             assertEquals("pal-b", t.shownNames().getFirst(), "the account with a problem first");
@@ -200,7 +202,7 @@ class NewViewTest {
 
     @Test
     void theNewLookStopsItsTimerWhenLeft() {
-        NewView v = new NewView(host());
+        DeckView v = new DeckView(host());
         assertNotNull(v.component());
         assertFalse(v.disposed());
         v.dispose();
