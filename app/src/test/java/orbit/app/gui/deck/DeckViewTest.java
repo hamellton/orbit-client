@@ -696,4 +696,19 @@ class DeckViewTest {
             v.dispose();
         }
     }
+
+    @Test
+    void theIBotWindowChoosesItsTabsFromThePickerOnEveryTab() {
+        DeckView v = new DeckView(host(), true);
+        try {
+            v.view().setSize(430, 860);
+            v.updatePicker();
+            assertTrue(v.pickerShown(), "the accounts' tab: the picker");
+            assertEquals(Boolean.TRUE, ((JComponent) v.component()).getClientProperty("deck.noTabArea"), "no tab rows");
+            ((javax.swing.JTabbedPane) v.component()).setSelectedIndex(1);
+            assertTrue(v.pickerShown(), "«All»: the picker");
+        } finally {
+            v.dispose();
+        }
+    }
 }

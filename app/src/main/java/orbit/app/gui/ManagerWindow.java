@@ -654,12 +654,12 @@ public final class ManagerWindow {
             frame.setExtendedState(JFrame.NORMAL);
             frame.setMinimumSize(new Dimension(orbit.app.gui.deck.DeckView.IBOT_WIDTH, 300));
             frame.setResizable(false);
-            frame.setSize(orbit.app.gui.deck.DeckView.IBOT_WIDTH, orbit.app.gui.deck.DeckView.IBOT_HEIGHT);
+            frame.setSize(orbit.app.gui.deck.DeckView.IBOT_WIDTH, ibotHeight());
             // a maximized window comes back to its old size a moment later on macOS, over the iBot size: set it again
             // once that is done
             Timer again = new Timer(350, e -> {
                 if (frame != null && !frame.isResizable()) {
-                    frame.setSize(orbit.app.gui.deck.DeckView.IBOT_WIDTH, orbit.app.gui.deck.DeckView.IBOT_HEIGHT);
+                    frame.setSize(orbit.app.gui.deck.DeckView.IBOT_WIDTH, ibotHeight());
                 }
             });
             again.setRepeats(false);
@@ -671,6 +671,24 @@ public final class ManagerWindow {
                 frame.setBounds(beforeIbot);
             }
         }
+    }
+
+    /**
+     * The iBot window's height: its own 860 px, but never taller than the screen's room (the taskbar and a scaled Windows
+     * screen left less, and the window's bottom was off the screen — seen live 2026-12-05).
+     */
+    private int ibotHeight() {
+        java.awt.GraphicsConfiguration gc = frame.getGraphicsConfiguration();
+        java.awt.Rectangle room = gc != null ? gc.getBounds() : new java.awt.Rectangle(Toolkit.getDefaultToolkit().getScreenSize());
+        if (gc != null) {
+            java.awt.Insets in = Toolkit.getDefaultToolkit().getScreenInsets(gc); // the taskbar or the Dock
+            room = new java.awt.Rectangle(room.x, room.y + in.top, room.width, room.height - in.top - in.bottom);
+        }
+        int h = Math.min(orbit.app.gui.deck.DeckView.IBOT_HEIGHT, room.height - 8);
+        if (frame.getY() + h > room.y + room.height) {
+            frame.setLocation(frame.getX(), Math.max(room.y, room.y + room.height - h)); // its bottom on the screen
+        }
+        return Math.max(400, h);
     }
 
     /** The theme's switch: a moon in the light theme (to the dark one), a sun in the dark one. */

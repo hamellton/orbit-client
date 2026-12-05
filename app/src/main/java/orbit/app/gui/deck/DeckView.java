@@ -426,7 +426,9 @@ public final class DeckView {
      * alone — the height is the map's fitting's, and following it the picker would come and go.
      */
     void updatePicker() {
-        boolean pick = !ibot && mapOnly() && tabs.getSelectedComponent() instanceof AccountTab
+        // the iBot window: always the picker — its narrow window had two or three rows of tabs and did not fit on a
+        // laptop's screen (seen live 2026-12-05 on Windows)
+        boolean pick = ibot || mapOnly() && tabs.getSelectedComponent() instanceof AccountTab
                 && root.getWidth() > 0 && root.getWidth() < SMALL_WIDTH;
         if (pick != picker.isVisible() || pick != Boolean.TRUE.equals(tabs.getClientProperty("deck.noTabArea"))) {
             tabs.putClientProperty("deck.noTabArea", pick);
