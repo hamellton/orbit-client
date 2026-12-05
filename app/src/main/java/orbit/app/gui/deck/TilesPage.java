@@ -251,7 +251,7 @@ final class TilesPage {
         JToggleButton tilesWay = DeckStyle.toggle(orbit.app.I18n.t("Tiles"));
         tilesWay.setToolTipText(orbit.app.I18n.t("The accounts as tiles"));
         JToggleButton radarWay = DeckStyle.toggle(ViewMode.RADAR.label()) /* the look's name, as in the switcher */;
-        radarWay.setToolTipText(orbit.app.I18n.t("As Radar shows them: the maps in a grid, every account's log under them"));
+        radarWay.setToolTipText(orbit.app.I18n.t("As Board shows them: the maps in a grid, every account's log under them"));
         ways.add(tilesWay);
         ways.add(radarWay);
         (radar ? radarWay : tilesWay).setSelected(true);

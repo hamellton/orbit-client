@@ -799,7 +799,7 @@
  "Arrive exactly at its spawn (while too early — wait on own map)": "Прилетать точно к его появлению (пока рано — ждать на своей карте)",
  "Arrived at {}/{}": "Прибыл в {}/{}",
  "Arrived: {} {}/{}": "Прибыл: {} {}/{}",
- "As Radar shows them: the maps in a grid, every account's log under them": "Как в Radar: карты сеткой, журнал всех аккаунтов под ними",
+ "As Board shows them: the maps in a grid, every account's log under them": "Как в Board: карты сеткой, журнал всех аккаунтов под ними",
  "As before — by the shortest column": "Как раньше — по самой короткой колонке",
  "Astral Ascension points": "очки Астрального вознесения",
  "At HQ {} s, and the game doesn't say «at station» — trying anyway": "У штаба {} с, а игра не говорит «в станции» — пробую всё равно",

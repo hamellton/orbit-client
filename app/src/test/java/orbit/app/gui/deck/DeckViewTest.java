@@ -193,17 +193,20 @@ class DeckViewTest {
     }
 
     @Test
-    void theChosenLookIsKeptAndAnUnknownOneIsRadar(@TempDir Path dir) throws Exception {
+    void theChosenLookIsKeptAndAnUnknownOneIsClassic(@TempDir Path dir) throws Exception {
         Path file = dir.resolve("ui-view.properties");
-        assertEquals(ViewMode.RADAR, ViewMode.read(file), "nothing chosen yet: Radar");
+        assertEquals(ViewMode.DECK, ViewMode.read(file), "nothing chosen yet: Classic (Deck)");
         ViewMode.write(file, ViewMode.DECK);
         assertEquals(ViewMode.DECK, ViewMode.read(file));
         ViewMode.write(file, ViewMode.RADAR);
         assertEquals(ViewMode.RADAR, ViewMode.read(file));
         Files.writeString(file, "view=fancy\n");
-        assertEquals(ViewMode.RADAR, ViewMode.read(file), "a look this build does not know: Radar");
+        assertEquals(ViewMode.DECK, ViewMode.read(file), "a look this build does not know: Classic (Deck)");
         assertEquals(ViewMode.DECK, ViewMode.of(" NEW "), "kept before the looks had names");
-        assertEquals(ViewMode.RADAR, ViewMode.of("classic"));
+        assertEquals(ViewMode.RADAR, ViewMode.of("classic"), "the old look's first code");
+        assertEquals("Board", ViewMode.RADAR.label());
+        assertEquals("Classic", ViewMode.DECK.label());
+        assertEquals("iBot", ViewMode.IBOT.label());
         assertEquals(ViewMode.DECK, ViewMode.of("deck"));
     }
 
