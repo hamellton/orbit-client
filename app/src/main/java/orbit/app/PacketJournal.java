@@ -148,7 +148,7 @@ public final class PacketJournal {
     static final long TRACE_BEFORE_MS = 5_000;
     static final long TRACE_AFTER_MS = 20_000;
     /** A packet type that may carry or announce a reward or a gate's end (by its name). */
-    static final Pattern REWARDISH = Pattern.compile("(?i)GateComplete|Reward|Trinity|Prize|Completed");
+    static final Pattern REWARDISH = Pattern.compile("(?i)GateComplete|Reward|Trinity|Prize|Completed|LogMessageCommand");
     private static final java.util.Map<Class<?>, Boolean> REWARDISH_TYPES = new java.util.concurrent.ConcurrentHashMap<>();
     private java.io.Writer traceFile;
     private long traceUntil;
@@ -157,7 +157,8 @@ public final class PacketJournal {
     static boolean rewardish(Packet p) {
         if (p instanceof orbit.protocol.gen.LegacyModule m) {
             String t = String.valueOf(m.message);
-            return t.contains("omplete") || t.contains("|GG|") || t.contains("|TT|");
+            // the game's text of a gate done: «0|A|STD|Gate completed.» as is, or by a key «0|A|STM|<key>|…»
+            return t.contains("omplete") || t.startsWith("0|A|STM|");
         }
         return REWARDISH_TYPES.computeIfAbsent(p.getClass(), c -> REWARDISH.matcher(c.getSimpleName()).find());
     }

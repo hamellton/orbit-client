@@ -794,3 +794,80 @@ the reference bot спинит и во вратах (в его игровом л
 скрыты (`PacketJournal.rewardTrace`). Между вратами ничего не пишется. По этим записям — дописать сюда точный вид наград
 каждых врат и сделать в итогах отдельную строку «награда за врата».
 
+### По коду клиента и the reference bot (разбор 2026-12-06)
+
+Источники: декомпилированный клиент 2026-11-04 (`reference/decompiled/2026-11-04/main/scripts`, пути ниже — от
+`net/bigpoint/darkorbit/`), поля сверены с `reference/protocol/packets-2026-11-18.json`; the reference bot и строки the reference plugin.
+**[код]** — прямо видно в коде, **[вывод]** — следует, но вживую не проверено, **[неизвестно]** — только запись.
+
+**Пакеты сборщика в конце врат.** Обработчики `net/netty/handlers/galaxygatebuilder/*` только обновляют модель
+(`GalaxyGateBuilderModel`), окно не открывают, текстов и наград не показывают **[код]**.
+- `GalaxyGateBuilderGateCompleteCommand{gateId, currPart}` (`updateGateComplete`, `GalaxyGateBuilderModel.as:1840`):
+  `partsCount = currPart`, `livesLeft = -1`, `lifePrice = -1` — врата сняты; при `currPart == partsTotal` — следующие
+  такие врата уже собраны (детали со спинов во время прохода идут в них). Наград в пакете нет **[код]**. Приходит ли он
+  при провале (последняя жизнь) — **[неизвестно]**.
+- `…GateWaveUpdateCommand{gateId, currWave}` — только номер волны (у Hades — «этап»); `…GateLifeLostCommand` — только
+  жизни; `…SetupGateCommand` — врата поставлены (`partsCount = 0`, текст `msg_gate_active`) **[код]**.
+- `GalaxyGateBuilderInfoCommand` (ответ на открытие сборщика): у каждых врат `GalaxyGateBuilderGateModule{id, mode,
+  state (0 в процессе / 1 собраны), currPart, currWave, livesLeft, lifePrice, multiplier, probabilityModules, boosts,
+  multiGateProgressModules (условия Kronos), bonusGGRewardModules{lootId, amount, claimed, countdown}}` и флаги дня
+  `galaxyGateDay`, `bonusRewardsDay`. Бонусная награда врат (`bonusGGRewardModules`, в окне — заголовок, «кол-во +
+  предмет», таймер, «получено») обновляется **только** этим пакетом: «бонус получен» видно лишь новым запросом
+  `GalaxyGateBuilderInfoRequest` после врат **[код + вывод]**. Таблица наград в окне сборщика — из XML ресурсов, не с
+  сервера **[код]**.
+
+**Сама награда.** Отдельного окна или пакета «награда за врата» для ABG/ζ/κ/λ/Kronos/Hades/LoW в клиенте **нет**:
+`RewardContentCommand` — только события PvP-лета и Tiered Arena; `DispatchCollectGateRewardRequest` — ретриверы (окно
+отправки), не галактические врата; у `LMLootCollectedCommand` обработчика нет **[код]**. Награда — строки старого
+протокола плюс обновление счётчиков **[вывод, совпадает с логами the reference bot]**:
+- «Gate completed.» — `0|A|STD|<текст>` (`SetAttributeAssembly.assembleLogMessage`, выводится как есть, поэтому по-английски
+  на любом языке); рядом есть `0|A|STM|<ключ>|<метка>|<значение>…` (текст по ключу перевода) и `0|A|CSTM|<ключ>|<категория>`
+  — их сервер тоже может слать **[неизвестно]**; наш `World.legacy` разбирает только `STD`.
+- Награды — `0|LM|<профиль>|<ТИП>|…` (`ConnectionManager.as:642`, `BoxCollectResponseAssembly.as:546`); профиль `ST`
+  обычная строка, `HP` важная (на экране 7 с вместо 3), `LO` только журнал; старая форма `0|y|<ТИП>|…` = `0|LM|ST|…`. Типы
+  (`initDelegateDict`, `ServerCommands.as`): `CRE`/`URI`/`HON` (получено, итого), `EP` (получено, итого, уровень), `JPE`
+  джекпот, `EPP` очки события, `BAT` патроны / `ROK` ракеты / `RL` ракеты ПУ / `SLU` спецснаряды / `SPL` катушки /
+  `FW` фейерверки (lootId, кол-во), `LOT` любой предмет — руда, ресурс, модуль, пушка (lootId, кол-во), `AMI` мины, `LOG`
+  лог-диски, `XEN` доп. энергия (не ксеномит), `JV` ваучеры прыжка, `PFL` топливо питомца, `HTP`/`DHP` HP, `BMP` банковский
+  множитель, `NB` бустер награды (`QB`/`BB`), `DIS` урезанная награда, `QFC` ядро Quantum Fluid, `SLE`, служебные
+  `BTB`/`BAH`/`MIN`/`SLA`/`SLC`. Неизвестный тип клиент выводит как ключ перевода **[код]**.
+- Руда из ящиков — отдельно `LMCollectResourcesCommand`; инвентарь меняется молча `InventoryItemUpdatedCommand` (для пушек и
+  ядер — и окно варпа) **[код]**.
+- **Пробел нашего разбора:** `World.reward` читает только профиль `ST` и типы `CRE, URI, HON, EP, XEN, LOG, LOT, BAT, ROK,
+  AMI` — строки `HP`/`LO`, форма `0|y|…` и типы `RL, SLU, SPL, FW, JV, PFL, EPP, JPE` в итоги не попадают **[код]**.
+
+**События (EBG, GoP, Мимесис).** `EventRewardConfirmationCommand{rewardType, reward: RewardContentModule[], ranking}` —
+окно наград события с подтверждением; типы: 2 Plutus (GoP), 6 Мимесис, **7 Eternal Blacklight**, 8 Tiered Arena, 9 Astral
+Ascension, 10/11 World Boss и др. Для EBG это, судя по месту в рейтинге, награда за итог события, не за заход **[вывод]**.
+У ABG/ζ/κ/λ/Kronos/LoW/Trinity такого типа нет **[код]**. LoW — своих пакетов награды нет, тот же `STD` + `LM` **[вывод]**.
+
+**Trinity Trials.** `TrinityTrialsGateWindowCommand{attributeType, openAttributes[], openDifficulty, lootId,
+curLootAmount, isFree}` — окно выбора; вход `TrinityTrialsGateEnterRequest{attributeType, difficulty}`;
+`TrinityTrialsPassCommand` — пропуск Trinity (уровни за очки, награды забираются вручную `TrinityTrialsClaimPassRewardRequest`
+— вторая, отложенная награда); `TrinityTrialsDropLevelCommand` — модуль ОС (шансы качества); `TrinityTrialsRewardDescriptionCommand`
+— таблица «что падает на какой сложности» **[код]**. Пакета «арена пройдена» / «награда Trinity» нет: конец — текст
+«Gate completed.», пушка/рефрактор — `LM` `LOT` (lootId вида `c-nidhogg`) и `InventoryItemUpdatedCommand` **[вывод]**.
+
+**Врата и ангар / корабль.** Ни в одном пакете врат нет корабля или ангара; в 58 файлах клиента о сборщике врат — ни
+одной ссылки на ангар **[код]**. Варп в игре — `ShipWarpRequest{shipId}`, отказ `ShipWarpNotAllowedCommand` без полей и без
+текста; активация корабля из ангара — `HangarShipActivateShipCommand{result, …, errorMessage}`, текст ошибки целиком серверный
+**[код]**. Выводы **[вывод]**: прогресс врат (волна, жизни, собранные детали) сервер хранит на аккаунт и тип врат, не на
+корабль — он переживает перезаход и смену ангара; деньги, опыт, честь — счётчики аккаунта, патроны и предметы — общий
+инвентарь; `GateComplete` в один момент выдаёт награду и снимает врата при любом активном корабле — **сменой ангара награду
+не взять с сохранением врат**: смена даёт только то же, что перезаход (незаконченные врата сохраняются). Варп внутри врат
+убран с 2015 (docs/LOW.md).
+
+**the reference bot.** Конец врат определяется не пакетом, а моделью клиента в памяти (`GalaxyBuilderProxy.GateInfoImpl`:
+`currentParts`, `totalParts`, `livesLeft`, `currentWave`, бонус `lootId/amount/claimed/countdown`; на карте — `livesLeft > 0`);
+the reference plugin `SimpleGalaxyGate` считает врата пройденными, когда бот вышел с их карты. Смена ангара — сайт
+`flashAPI/inventory.php action=activateShip` (не чаще раза в 12 с), ядро для врат её не вызывает. the reference plugin умеет
+`builder.switch_ship` (`ship_for_gate` — корабль для врат, `ship_for_build` — для постройки), переключаясь **вне** врат —
+перед входом и на время спинов; в профилях the reference bot выключено. `builder.build_until` — строить следующие врата, пока идут
+текущие (то же, что `currPart` в `GateComplete`). Зачем отдельный «корабль для постройки» — **[неизвестно]**.
+
+**Без живой записи не узнать:** что и в каком порядке приходит в секунду конца врат (`STD` + `LM`, `STM`, `LogMessageCommand`,
+`GateComplete`, `InventoryItemUpdatedCommand`), приходит ли `GateComplete` вне карты врат и при провале; профиль строк награды
+(`ST`/`HP`/`LO`) и форма; как выдаётся бонус `bonusGGRewardModules`; есть ли у Trinity `GateComplete`; шлёт ли EBG окно
+события после захода; ответ сервера на смену ангара с поставленными вратами. Всё это покажет запись
+`logs/gate-rewards-<аккаунт>.log` (её фильтр с 2026-12-06 ловит и `0|A|STM|…`, `LogMessageCommand`,
+`EventRewardConfirmationCommand`).
