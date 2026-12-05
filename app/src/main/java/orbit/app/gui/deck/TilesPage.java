@@ -154,10 +154,18 @@ final class TilesPage {
         }
         // the account's own map ten times a second; the tiles' small maps four; size S — Deck's light mode, the tiles
         // without maps — nothing to draw again (docs/PLAN.md «Нагрузка», user's choice 2026-12-05)
+        // only the maps are drawn again so often — not the whole page with its cards, tabs and tables: that did not keep
+        // up on a slow machine without a graphics card (Oracle, the map moved in jerks, seen live 2026-12-06); the rest
+        // follows the account's news once a second (refresh)
         JComponent drawn = only != null ? single : grid;
         repaint = new Timer(only != null ? 100 : orbit.app.gui.ViewSettings.OVERVIEW_MS, e -> {
-            if (onScreen(drawn) && (only != null || size != Size.S)) {
-                drawn.repaint();
+            if (!onScreen(drawn) || only == null && size == Size.S) {
+                return;
+            }
+            for (Tile t : tiles.values()) {
+                if (t.mapArea.isShowing()) {
+                    t.mapArea.repaint();
+                }
             }
         });
         repaint.start();
