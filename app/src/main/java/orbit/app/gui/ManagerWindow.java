@@ -252,8 +252,13 @@ public final class ManagerWindow {
             }
             if (deck == null) {
                 deck = new orbit.app.gui.deck.DeckView(deckHost(), ibot);
+                deck.onTabChange(() -> {
+                    if (fitLater != null) {
+                        fitLater.restart(); // another tab: the window fitted to its map in «Map only»
+                    }
+                });
             }
-            frame.setContentPane(deck.component());
+            frame.setContentPane(deck.view());
         } else {
             if (deck != null) {
                 deck.dispose();
@@ -1880,13 +1885,23 @@ public final class ManagerWindow {
      * tab opened, the start — and never while its edge is dragged (the map's top was cut in a small window, and
      * the window visibly changing while resizing was not wanted). Same fit as the bot's window.
      */
+    /** Fits the window to the shown account's map in «Map only», a moment after a change. */
+    private Timer fitLater;
+
     private void fitAtQuietMoments() {
         Timer later = new Timer(150, e -> {
-            // Radar's own map only: the window fitted to the map — never while Deck or the iBot window is shown
-            if (!retired && deck == null) {
+            // «Map only»: the window takes the map's shape — Board's account tab, or Classic's (as before Classic came);
+            // never the iBot window, which keeps its size
+            if (retired) {
+                return;
+            }
+            if (deck == null) {
                 MainWindow.fitOnce(frame, pane);
+            } else if (!deck.ibot() && deck.mapToFit() != null) {
+                MainWindow.fitOnce(frame, deck.mapToFit());
             }
         });
+        fitLater = later;
         later.setRepeats(false);
         pane.addChangeListener(e -> later.restart());
         boolean[] mapOnly = {ViewSettings.shared().mapOnlyNow()};
