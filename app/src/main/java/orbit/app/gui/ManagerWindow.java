@@ -1766,7 +1766,7 @@ public final class ManagerWindow {
     private static Color stateColor(ManagedAccount a) {
         return switch (a.phase()) {
             case STOPPED -> a.problem() != null ? BAD : AccountStatus.OFFLINE.color;
-            case STOPPING -> WAIT;
+            case STOPPING -> AccountStatus.OFFLINE.color; // leaving the game is ordinary: grey, as before (2026-12-05)
             case RUNNING -> {
                 AccountStatus s = AccountStatus.of(a.feed());
                 yield s == AccountStatus.OFFLINE ? WAIT : s.color;

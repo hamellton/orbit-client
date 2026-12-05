@@ -629,8 +629,13 @@ final class TilesPage {
 
         void show(AccountRow r, Size s) {
             row = r;
-            Color edge = r.problem() != null ? DeckPalette.p().bad() : r.color().equals(new Color(0xf59e0b)) ? DeckPalette.p().warn() : DeckPalette.p().cardEdge();
-            setBorder(BorderFactory.createLineBorder(edge, r.problem() != null ? 2 : 1));
+            // a state's colour only round the map of the account's own tab (user's wish 2026-12-05): a tile of many keeps
+            // its plain edge, ordinary states must not look like alarms
+            Color edge = r.problem() != null ? DeckPalette.p().bad() : r.color().equals(new Color(0xf59e0b)) ? DeckPalette.p().warn() : null;
+            setBorder(BorderFactory.createLineBorder(DeckPalette.p().cardEdge(), 1));
+            if (only != null) {
+                mapArea.setBorder(edge == null ? null : BorderFactory.createLineBorder(edge, 2));
+            }
             title.setText("<html><b>" + esc(r.name()) + "</b>&nbsp;&nbsp;<font color='" + DeckPalette.hex(DeckPalette.p().dim()) + "'>"
                     + esc(r.server().toUpperCase(Locale.ROOT)) + "</font></html>");
             title.setForeground(DeckPalette.p().text());
