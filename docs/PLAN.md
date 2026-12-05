@@ -1261,12 +1261,14 @@ Abide I 268, Barrage Seeker Rocket 159) — в клиентской таблиц
 
 ### Папка «Default» по категориям (2026-12-05, выбор пользователя)
 
-Конфигов программы стало много, поэтому в окне конфигов и в выпадающих списках конфига они разложены по папкам
-«Default · Farming» (Cubikon, Palladium), «· Galaxy Gates» (ABG, ABG Fast, Zeta, Kappa, Trinity, LoW), «· Eternal Gate» (EBG),
-«· Behemoth», «· Blacklight» (Invoke, Invoke Train, Impulse), «· Mimesis»; потом «Leveling» и папки пользователя.
-Категория — строка `[Категория]` в `orbit/config/defaults/index.txt` (`ConfigStore.categories`). Это только показ: имя конфига
-прежнее, аккаунты и «пока ждём» называют его одним именем, папка на работу не влияет. Все «Default · …» закрыты для правки, как
-«Default» (`ConfigStore.isProgramFolder`); название категории в окне переводится (`ConfigBox.programName`).
+Конфигов программы стало много, поэтому в окне конфигов и в выпадающих списках конфига папка «Default» одна, а внутри неё
+подпапки: Farming (Cubikon, Palladium), Galaxy Gates (ABG, ABG Fast, Zeta, Kappa, Trinity, LoW), Eternal Gate (EBG),
+Behemoth, Blacklight (Invoke, Invoke Train, Impulse), Mimesis; потом «Leveling» и папки пользователя. В закрытом списке
+выбранный конфиг виден как «🔒 Default (программы) › Галактические врата › имя». Название подпапки переводится.
+Подпапка — строка `[Категория]` в `orbit/config/defaults/index.txt`; в `ConfigStore` это папка «Default · Категория»
+(`ConfigStore.categoryOf`), окна рисуют её под общей «Default» (`ConfigWindow.reloadList`, `ConfigBox.fill`). Это только
+показ: имя конфига прежнее, аккаунты и «пока ждём» называют его одним именем, папка на работу не влияет. Подпапки закрыты
+для правки, как «Default» (`ConfigStore.isProgramFolder`).
 
 ## Режим «только карта»: срезанный верх в менеджере (2026-11-17)
 

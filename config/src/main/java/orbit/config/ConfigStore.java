@@ -80,6 +80,12 @@ public final class ConfigStore {
      * A folder of the program's own configs ({@link #DEFAULT_FOLDER}, its categories «Default · …», {@link #LEVELING_FOLDER}):
      * shown locked, never written.
      */
+    /** The category of a program folder «Default · Category» ({@code null} for any other folder): a sub-folder of «Default». */
+    public static String categoryOf(String folder) {
+        return folder != null && folder.startsWith(DEFAULT_FOLDER + CATEGORY)
+                ? folder.substring((DEFAULT_FOLDER + CATEGORY).length()) : null;
+    }
+
     public static boolean isProgramFolder(String folder) {
         return folder != null && (DEFAULT_FOLDER.equals(folder) || folder.startsWith(DEFAULT_FOLDER + CATEGORY)
                 || LEVELING_FOLDER.equals(folder));
@@ -123,7 +129,8 @@ public final class ConfigStore {
     }
 
     /**
-     * The folders and their configs: {@link #DEFAULT_FOLDER}'s categories first in the order of its {@code index.txt}, then
+     * The folders and their configs: {@link #DEFAULT_FOLDER}'s categories first in the order of its {@code index.txt} (the
+     * windows show them as sub-folders of one «Default», {@link #categoryOf}), then
      * {@link #LEVELING_FOLDER} (each when it has configs), the user's folders by name,
      * the configs outside any folder under {@code ""} last.
      */
