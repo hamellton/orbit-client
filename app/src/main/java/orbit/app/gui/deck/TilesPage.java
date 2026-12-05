@@ -166,6 +166,40 @@ final class TilesPage {
     /** The bar's parts for the tiles only (size, order, problems only): hidden in the Radar way. */
     private final List<Component> tilesOnly = new ArrayList<>();
 
+    /** The bar's filter button (lit while a filter is on). */
+    private JToggleButton filterButton;
+
+    /** The filter's menu: only the started, only those with problems (both may be on), or all. */
+    private javax.swing.JPopupMenu filterMenu(JToggleButton filter) {
+        javax.swing.JPopupMenu m = new javax.swing.JPopupMenu();
+        javax.swing.JCheckBoxMenuItem working = new javax.swing.JCheckBoxMenuItem(orbit.app.I18n.t("Only running"), runningOnly);
+        working.setToolTipText(orbit.app.I18n.t("Show only the accounts that are started"));
+        working.addActionListener(e -> filters(working.isSelected(), problemsOnly));
+        javax.swing.JCheckBoxMenuItem problems = new javax.swing.JCheckBoxMenuItem(orbit.app.I18n.t("Problems only"), problemsOnly);
+        problems.addActionListener(e -> filters(runningOnly, problems.isSelected()));
+        javax.swing.JMenuItem all = new javax.swing.JMenuItem(orbit.app.I18n.t("Show all"));
+        all.setEnabled(runningOnly || problemsOnly);
+        all.addActionListener(e -> filters(false, false));
+        m.add(working);
+        m.add(problems);
+        m.addSeparator();
+        m.add(all);
+        return m;
+    }
+
+    /** The filters set: the tiles and Board's page made for the accounts they leave. */
+    void filters(boolean running, boolean problems) {
+        runningOnly = running;
+        problemsOnly = problems;
+        if (filterButton != null) {
+            filterButton.setSelected(running || problems);
+        }
+        rebuild();
+        if (radar) {
+            showWay();
+        }
+    }
+
     private String radarKey() {
         return "deckWay." + (group == null ? "*" : group);
     }
@@ -187,7 +221,8 @@ final class TilesPage {
     private void showWay() {
         tilesOnly.forEach(c -> c.setVisible(!radar));
         if (radar) {
-            List<String> names = rows.stream().filter(r -> !runningOnly || r.running()).map(AccountRow::name).toList();
+            List<String> names = rows.stream().filter(r -> (!runningOnly || r.running())
+                    && (!problemsOnly || r.problem() != null)).map(AccountRow::name).toList();
             if (radarPage == null || !names.equals(radarFor)) {
                 dropRadar();
                 radarFor = names;
@@ -296,29 +331,19 @@ final class TilesPage {
             bar.add(b);
         }
         bar.add(gap());
-        JToggleButton only = DeckStyle.toggle("");
-        only.setIcon(DeckIcons.icon(DeckIcons.Kind.FILTER, 14));
-        only.setToolTipText(orbit.app.I18n.t("Problems only"));
-        only.addActionListener(e -> {
-            problemsOnly = only.isSelected();
-            rebuild();
-        });
-        bar.add(only);
-        bar.add(gap());
         for (int i = from; i < bar.getComponentCount(); i++) {
             tilesOnly.add(bar.getComponent(i));
         }
-        // for both ways: only the accounts at work
-        JToggleButton working = DeckStyle.toggle(orbit.app.I18n.t("Only running"));
-        working.setToolTipText(orbit.app.I18n.t("Show only the accounts that are started"));
-        working.addActionListener(e -> {
-            runningOnly = working.isSelected();
-            rebuild();
-            if (radar) {
-                showWay(); // Board's page made for these accounts
-            }
+        // the filter, for both ways: a menu of what to show (user's wish 2026-12-05), lit while any is on
+        JToggleButton filter = DeckStyle.toggle("");
+        filter.setIcon(DeckIcons.icon(DeckIcons.Kind.FILTER, 14));
+        filter.setToolTipText(orbit.app.I18n.t("Filter: which accounts to show"));
+        filter.addActionListener(e -> {
+            filter.setSelected(runningOnly || problemsOnly); // the menu sets it, not the click
+            DeckStyle.show(filterMenu(filter), filter, 0, filter.getHeight());
         });
-        bar.add(working);
+        filterButton = filter;
+        bar.add(filter);
         bar.add(gap());
         if (group == null) {
             bar.add(DeckIcons.button(DeckIcons.Kind.PLAY_ALL, orbit.app.I18n.t("Start ticked") + ": "
@@ -968,16 +993,11 @@ final class TilesPage {
     }
 
     void runningOnly(boolean on) {
-        runningOnly = on;
-        rebuild();
-        if (radar) {
-            showWay();
-        }
+        filters(on, problemsOnly);
     }
 
     void problemsOnly(boolean on) {
-        problemsOnly = on;
-        rebuild();
+        filters(runningOnly, on);
     }
 
     void size(Size s) {
