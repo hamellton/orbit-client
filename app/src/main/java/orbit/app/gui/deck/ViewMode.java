@@ -25,14 +25,20 @@ public enum ViewMode {
         this.code = code;
     }
 
-    /** The name shown in the switch, in the window's language. */
+    /**
+     * The name shown in the switch, the same in every language (user's choice 2026-12-05: Radar is shown as «Board»,
+     * Deck as «Classic»; the codes in the file and the code's names stay radar / deck).
+     */
     public String label() {
-        return switch (this) { // names, the same in every language
-            case RADAR -> "Radar";
-            case DECK -> "Deck";
+        return switch (this) {
+            case RADAR -> "Board";
+            case DECK -> "Classic";
             case IBOT -> "iBot";
         };
     }
+
+    /** The look of a machine where none was chosen yet: Classic (Deck), user's choice 2026-12-05. */
+    static final ViewMode DEFAULT = DECK;
 
     @Override
     public String toString() {
@@ -42,7 +48,7 @@ public enum ViewMode {
     static final Path FILE = Path.of(System.getProperty("orbit.view.file", "local/ui-view.properties"));
     private static ViewMode current;
 
-    /** The look chosen last on this machine (Radar when nothing was chosen or the file cannot be read). */
+    /** The look chosen last on this machine ({@link #DEFAULT} when nothing was chosen or the file cannot be read). */
     public static synchronized ViewMode current() {
         if (current == null) {
             current = read(FILE);
@@ -81,13 +87,13 @@ public enum ViewMode {
 
     static ViewMode read(Path file) {
         if (!Files.isRegularFile(file)) {
-            return RADAR;
+            return DEFAULT;
         }
         Properties p = new Properties();
         try (Reader r = Files.newBufferedReader(file)) {
             p.load(r);
         } catch (IOException e) {
-            return RADAR;
+            return DEFAULT;
         }
         return of(p.getProperty("view", ""));
     }
@@ -104,7 +110,7 @@ public enum ViewMode {
                 Files.createDirectories(file.getParent());
             }
             try (Writer w = Files.newBufferedWriter(file)) {
-                p.store(w, "The account manager's look: radar or deck (docs/DECK.md)");
+                p.store(w, "The account manager's look: radar (shown as Board), deck (Classic) or ibot (docs/DECK.md)");
             }
         } catch (IOException e) {
             org.slf4j.LoggerFactory.getLogger(ViewMode.class).warn("View choice not saved: {}", e.getMessage());
@@ -116,11 +122,14 @@ public enum ViewMode {
         if (c.equalsIgnoreCase("new")) {
             return DECK; // kept before the looks had names
         }
+        if (c.equalsIgnoreCase("classic")) {
+            return RADAR; // the old look's first code (now «Classic» names Deck — the codes stay)
+        }
         for (ViewMode m : values()) {
             if (m.code.equalsIgnoreCase(c)) {
                 return m;
             }
         }
-        return RADAR;
+        return DEFAULT; // nothing chosen yet, or a look this build does not know
     }
 }
