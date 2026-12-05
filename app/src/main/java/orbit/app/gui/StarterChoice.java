@@ -45,9 +45,29 @@ public final class StarterChoice {
         }
     }
 
-    /** The config is one of the leveling folder's (the starter mode). */
+    /** The leveling folder's configs, read once: they are the program's own and never change while it runs. */
+    private static volatile java.util.Set<String> levelingNames;
+
+    /**
+     * The config is one of the leveling folder's (the starter mode). Asked for every row and list item each second, so
+     * the folder is read once: reading the store each time unpacked every bundled config and kept a core busy (the
+     * laptop heated, seen live 2026-12-05).
+     */
     public static boolean leveling(String cfg) {
-        return cfg != null && ConfigStore.LEVELING_FOLDER.equals(ConfigStore.openDefault().folderOf(cfg));
+        if (cfg == null) {
+            return false;
+        }
+        java.util.Set<String> names = levelingNames;
+        if (names == null) {
+            try {
+                names = java.util.Set.copyOf(ConfigStore.openDefault().folders()
+                        .getOrDefault(ConfigStore.LEVELING_FOLDER, List.of()));
+            } catch (java.io.IOException | RuntimeException e) {
+                names = java.util.Set.of();
+            }
+            levelingNames = names;
+        }
+        return names.contains(cfg);
     }
 
     /** The faction a leveling config is for (by its name), 0 for one of every faction (Trinity, Palladium) or another. */
