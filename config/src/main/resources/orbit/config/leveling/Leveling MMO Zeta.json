@@ -2993,7 +2993,7 @@
   },
   "pet": {
     "enabled": true,
-    "gear": "GUARD",
+    "gear": "PASSIVE",
     "locatorTarget": 13,
     "noRepair": false,
     "comboRepairBelow": 0.0,
