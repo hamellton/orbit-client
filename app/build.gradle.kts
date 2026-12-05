@@ -32,4 +32,6 @@ tasks.named<Test>("test") {
         .getOrElse(rootProject.layout.projectDirectory.dir("recordings").asFile.absolutePath))
     // the manager's look and Deck's choices written by tests go to the build folder, never to local/
     systemProperty("orbit.view.file", layout.buildDirectory.file("tmp/test-ui-view.properties").get().asFile.absolutePath)
+    // the accounts' factions written by tests go to the build folder, never to local/
+    systemProperty("orbit.factions.file", layout.buildDirectory.file("tmp/test-factions.properties").get().asFile.absolutePath)
 }
