@@ -82,7 +82,7 @@ public final class DeckView {
     /** A tab per group (after «All»), its tiles only. */
     private final java.util.Map<String, TilesPage> groups = new java.util.LinkedHashMap<>();
     /** The accounts' own tabs, opened by a double click or the menu, closed by their ✕. */
-    private final java.util.Map<String, JComponent> opened = new java.util.LinkedHashMap<>();
+    private final java.util.Map<String, AccountTab> opened = new java.util.LinkedHashMap<>();
     private final Timer timer;
     private boolean disposed;
 
@@ -126,7 +126,7 @@ public final class DeckView {
         tiles.dispose();
         groups.values().forEach(TilesPage::dispose);
         groups.clear();
-        opened.values().forEach(host::dropView);
+        opened.values().forEach(AccountTab::dispose);
         opened.clear();
     }
 
@@ -159,6 +159,7 @@ public final class DeckView {
         tiles.refresh();
         refreshGroups(rows);
         groups.values().forEach(TilesPage::refresh);
+        opened.values().forEach(AccountTab::refresh);
         refreshTitles(rows);
     }
 
@@ -196,7 +197,7 @@ public final class DeckView {
                     tabs.setTitleAt(i, e.getKey() + "  " + in.stream().filter(AccountRow::running).count() + "/" + in.size());
                 }
             }
-            for (java.util.Map.Entry<String, JComponent> e : opened.entrySet()) {
+            for (java.util.Map.Entry<String, AccountTab> e : opened.entrySet()) {
                 if (e.getValue() == c) {
                     rows.stream().filter(r -> r.name().equals(e.getKey())).findFirst()
                             .ifPresent(r -> tabs.setIconAt(tabs.indexOfComponent(c), new AccountsPage.Dot(r.color())));
@@ -217,25 +218,84 @@ public final class DeckView {
 
     /** The account's own tab in Deck (made once, kept till its ✕), selected. */
     void open(String account) {
-        JComponent view = opened.get(account);
-        if (view == null) {
-            view = host.accountView(account);
-            view.putClientProperty("JTabbedPane.tabClosable", true);
-            opened.put(account, view);
-            tabs.addTab(account, view);
+        AccountTab tab = opened.get(account);
+        if (tab == null) {
+            tab = new AccountTab(account);
+            tab.putClientProperty("JTabbedPane.tabClosable", true);
+            opened.put(account, tab);
+            tabs.addTab(account, tab);
             refreshTitles(host.rows());
         }
-        tabs.setSelectedComponent(view);
+        tabs.setSelectedComponent(tab);
     }
 
     private void close(java.awt.Component c) {
-        for (java.util.Map.Entry<String, JComponent> e : List.copyOf(opened.entrySet())) {
+        for (java.util.Map.Entry<String, AccountTab> e : List.copyOf(opened.entrySet())) {
             if (e.getValue() == c) {
                 opened.remove(e.getKey());
                 tabs.remove(c);
-                host.dropView(e.getValue());
+                e.getValue().dispose();
             }
         }
+    }
+
+    /** Narrower than this, an account's tab shows its big card (as on «All», size L) instead of the full account view. */
+    static final int NARROW = 900;
+
+    /**
+     * An account's tab: the program's full account view (map, cards, log) when the window is wide, the big card of
+     * «All» (map, configuration, bars, tabs) when it is narrow (user's wish 2026-12-05); switched as the width changes.
+     */
+    final class AccountTab extends javax.swing.JPanel {
+        private final java.awt.CardLayout cards = new java.awt.CardLayout();
+        private final JComponent wide;
+        private final TilesPage narrow;
+        private boolean narrowShown;
+
+        AccountTab(String account) {
+            setLayout(cards);
+            wide = host.accountView(account);
+            narrow = TilesPage.single(local, account);
+            add(wide, "wide");
+            add(narrow.component(), "narrow");
+            addComponentListener(new java.awt.event.ComponentAdapter() {
+                @Override
+                public void componentResized(java.awt.event.ComponentEvent e) {
+                    choose();
+                }
+            });
+            narrow.refresh();
+        }
+
+        void choose() {
+            boolean n = getWidth() > 0 && getWidth() < NARROW;
+            if (n != narrowShown) {
+                narrowShown = n;
+                cards.show(this, n ? "narrow" : "wide");
+                if (n) {
+                    narrow.refresh();
+                }
+            }
+        }
+
+        boolean narrowShown() {
+            return narrowShown;
+        }
+
+        void refresh() {
+            if (narrowShown) {
+                narrow.refresh();
+            }
+        }
+
+        void dispose() {
+            host.dropView(wide);
+            narrow.dispose();
+        }
+    }
+
+    AccountTab accountTab(String account) {
+        return opened.get(account);
     }
 
     /** The look's switch, the same in both looks: choosing the other one shows it at once and keeps the choice. */
