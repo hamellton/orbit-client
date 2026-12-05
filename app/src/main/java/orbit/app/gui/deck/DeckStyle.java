@@ -19,7 +19,6 @@ final class DeckStyle {
     private DeckStyle() {
     }
 
-    static final Color BUTTON = new Color(0x1d2633);
 
     /**
      * A choice of a row of choices: the chosen one plainly marked (the selection colour), never by the keyboard focus —
@@ -34,8 +33,8 @@ final class DeckStyle {
     }
 
     private static void mark(JToggleButton b) {
-        b.setBackground(b.isSelected() ? Theme.SELECTION : BUTTON);
-        b.setForeground(b.isSelected() ? Theme.TEXT : Theme.DIM);
+        b.setBackground(b.isSelected() ? DeckPalette.p().selection() : DeckPalette.p().button());
+        b.setForeground(b.isSelected() ? DeckPalette.p().text() : DeckPalette.p().dim());
         b.setFont(b.getFont().deriveFont(b.isSelected() ? Font.BOLD : Font.PLAIN));
     }
 
@@ -66,9 +65,9 @@ final class DeckStyle {
         Graphics2D g = (Graphics2D) g0.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        g.setColor(hover ? new Color(0x243042) : Theme.FIELD);
+        g.setColor(hover ? DeckPalette.p().hover() : DeckPalette.p().field());
         g.fillRoundRect(x, y, w - 1, h - 1, 6, 6);
-        g.setColor(Theme.BORDER);
+        g.setColor(DeckPalette.p().border());
         g.drawRoundRect(x, y, w - 1, h - 1, 6, 6);
         g.setFont(font);
         FontMetrics fm = g.getFontMetrics();
@@ -80,12 +79,12 @@ final class DeckStyle {
             }
             shown += "…";
         }
-        g.setColor(Theme.TEXT);
+        g.setColor(DeckPalette.p().text());
         g.drawString(shown, x + 9, y + (h + fm.getAscent() - fm.getDescent()) / 2);
         // the chevron: two strokes, clearly a drop-down
         int cx = x + w - 15;
         int cy = y + h / 2 - 1;
-        g.setColor(Theme.DIM);
+        g.setColor(DeckPalette.p().dim());
         g.setStroke(new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.drawLine(cx - 4, cy - 2, cx, cy + 2);
         g.drawLine(cx, cy + 2, cx + 4, cy - 2);
@@ -95,7 +94,7 @@ final class DeckStyle {
     /** A cell renderer piece that paints the drop-down box (the accounts table's config column). */
     static class ConfigCell extends JComponent {
         String text = "";
-        Color back = Theme.FIELD;
+        Color back = DeckPalette.p().field();
 
         @Override
         protected void paintComponent(Graphics g) {
@@ -103,6 +102,108 @@ final class DeckStyle {
             g.fillRect(0, 0, getWidth(), getHeight());
             int h = Math.min(24, getHeight() - 6);
             paintBox((Graphics2D) g, 6, (getHeight() - h) / 2, getWidth() - 12, h, text, getFont(), false);
+        }
+    }
+
+    /** Marks a part Deck does not recolour: the map, the program's own account view, its cards and log. */
+    static <T extends JComponent> T keep(T c) {
+        c.putClientProperty("deck.keep", true);
+        return c;
+    }
+
+    /**
+     * Gives the standard parts under {@code root} the theme's colours (FlatLaf's per-part style: the program's other
+     * windows and Radar keep theirs). Parts marked by {@link #keep} and what is under them are left alone.
+     */
+    static void apply(java.awt.Component root) {
+        DeckPalette p = DeckPalette.p();
+        if (root instanceof JComponent j && Boolean.TRUE.equals(j.getClientProperty("deck.keep"))) {
+            return;
+        }
+        String bg = DeckPalette.hex(p.bg());
+        String surface = DeckPalette.hex(p.surface());
+        String field = DeckPalette.hex(p.field());
+        String text = DeckPalette.hex(p.text());
+        String border = DeckPalette.hex(p.border());
+        String button = DeckPalette.hex(p.button());
+        String hover = DeckPalette.hex(p.hover());
+        String sel = DeckPalette.hex(p.selection());
+        String dim = DeckPalette.hex(p.dim());
+        if (root instanceof javax.swing.JTable t) {
+            t.setBackground(p.field());
+            t.setForeground(p.text());
+            t.setGridColor(p.rule());
+            t.setSelectionBackground(p.selection());
+            t.setSelectionForeground(p.text());
+            if (t.getTableHeader() != null) {
+                t.getTableHeader().putClientProperty("FlatLaf.style", "background: " + surface + "; foreground: " + text
+                        + "; separatorColor: " + border + "; bottomSeparatorColor: " + border);
+            }
+        } else if (root instanceof javax.swing.JTabbedPane tp) {
+            tp.setOpaque(true);
+            tp.setBackground(p.surface()); // the strip beside the tabs too, not the window's dark
+            tp.putClientProperty("FlatLaf.style", "background: " + surface + "; foreground: " + text + "; selectedBackground: "
+                    + bg + "; hoverColor: " + hover + "; underlineColor: " + DeckPalette.hex(p.accent())
+                    + "; contentAreaColor: " + border + "; tabSeparatorColor: " + border);
+        } else if (root instanceof javax.swing.JScrollBar sb) {
+            sb.putClientProperty("FlatLaf.style", "track: " + bg + "; thumb: " + border + "; hoverThumbColor: " + dim
+                    + "; hoverTrackColor: " + bg);
+        } else if (root instanceof javax.swing.JViewport v) {
+            if (v.getBackground() == null || v.getBackground() instanceof javax.swing.plaf.UIResource) {
+                v.setBackground(p.bg());
+            }
+        } else if (root instanceof javax.swing.JToggleButton) {
+            // DeckStyle.toggle paints its own choice colours
+            root.setForeground(((javax.swing.JToggleButton) root).isSelected() ? p.text() : p.dim());
+        } else if (root instanceof ConfigButton) {
+            // drawn by paintBox
+        } else if (root instanceof javax.swing.AbstractButton b) {
+            b.putClientProperty("FlatLaf.style", "background: " + button + "; foreground: " + text + "; borderColor: " + border
+                    + "; hoverBackground: " + hover + "; pressedBackground: " + sel + "; focusedBackground: " + button
+                    + "; disabledBackground: " + button + "; disabledBorderColor: " + border);
+        } else if (root instanceof javax.swing.text.JTextComponent tc) {
+            tc.putClientProperty("FlatLaf.style", "background: " + field + "; foreground: " + text + "; borderColor: " + border
+                    + "; caretColor: " + text);
+        } else if (root instanceof javax.swing.JComboBox<?> cb) {
+            cb.putClientProperty("FlatLaf.style", "background: " + field + "; foreground: " + text + "; buttonBackground: "
+                    + field + "; borderColor: " + border);
+        } else if (root instanceof javax.swing.JLabel l) {
+            if (l.getForeground() == null || l.getForeground() instanceof javax.swing.plaf.UIResource) {
+                l.setForeground(p.text());
+            }
+        } else if (root instanceof javax.swing.JPanel jp) {
+            if (jp.getBackground() == null || jp.getBackground() instanceof javax.swing.plaf.UIResource) {
+                jp.setBackground(p.bg());
+            }
+        }
+        if (root instanceof java.awt.Container k) {
+            for (java.awt.Component c : k.getComponents()) {
+                apply(c);
+            }
+        }
+    }
+
+    /** A menu shown in the theme's colours (menus are made when asked for, so they are coloured then). */
+    static void show(javax.swing.JPopupMenu m, java.awt.Component at, int x, int y) {
+        DeckPalette p = DeckPalette.p();
+        m.putClientProperty("FlatLaf.style", "background: " + DeckPalette.hex(p.field()) + "; borderColor: "
+                + DeckPalette.hex(p.border()));
+        colour(m, p);
+        m.show(at, x, y);
+    }
+
+    private static void colour(java.awt.Container c, DeckPalette p) {
+        java.awt.Component[] parts = c instanceof javax.swing.JMenu menu ? menu.getMenuComponents() : c.getComponents();
+        for (java.awt.Component k : parts) {
+            if (k instanceof javax.swing.JMenuItem it) {
+                it.putClientProperty("FlatLaf.style", "background: " + DeckPalette.hex(p.field()) + "; foreground: "
+                        + DeckPalette.hex(p.text()) + "; selectionBackground: " + DeckPalette.hex(p.selection())
+                        + "; selectionForeground: " + DeckPalette.hex(p.text()));
+                if (it instanceof javax.swing.JMenu sub) {
+                    sub.getPopupMenu().putClientProperty("FlatLaf.style", "background: " + DeckPalette.hex(p.field()));
+                    colour(sub, p);
+                }
+            }
         }
     }
 

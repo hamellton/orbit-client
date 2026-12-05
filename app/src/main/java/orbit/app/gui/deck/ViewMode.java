@@ -50,6 +50,45 @@ public enum ViewMode {
         write(FILE, m);
     }
 
+    private static String theme;
+
+    /** Deck's theme chosen last on this machine: {@code light} (the old iBot's, the default) or {@code dark}. */
+    public static synchronized String deckTheme() {
+        if (theme == null) {
+            theme = readKey(FILE, "deckTheme", "light");
+        }
+        return theme;
+    }
+
+    /** Takes Deck's theme and keeps it for the next start. */
+    public static synchronized void chooseDeckTheme(String t) {
+        theme = t;
+        writeKey(FILE, "deckTheme", t);
+    }
+
+    static String readKey(Path file, String key, String otherwise) {
+        Properties p = load(file);
+        return p.getProperty(key, otherwise).strip();
+    }
+
+    private static Properties load(Path file) {
+        Properties p = new Properties();
+        if (Files.isRegularFile(file)) {
+            try (Reader r = Files.newBufferedReader(file)) {
+                p.load(r);
+            } catch (IOException e) {
+                return new Properties();
+            }
+        }
+        return p;
+    }
+
+    static void writeKey(Path file, String key, String value) {
+        Properties p = load(file);
+        p.setProperty(key, value);
+        store(file, p);
+    }
+
     static ViewMode read(Path file) {
         if (!Files.isRegularFile(file)) {
             return RADAR;
@@ -64,8 +103,12 @@ public enum ViewMode {
     }
 
     static void write(Path file, ViewMode m) {
-        Properties p = new Properties();
+        Properties p = load(file); // the theme kept beside it
         p.setProperty("view", m.code);
+        store(file, p);
+    }
+
+    private static void store(Path file, Properties p) {
         try {
             if (file.getParent() != null) {
                 Files.createDirectories(file.getParent());

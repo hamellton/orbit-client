@@ -125,7 +125,4 @@ final class DeckIcons {
         return b;
     }
 
-    static final Color GO = new Color(0x2fa868);
-    static final Color HALT = new Color(0xe0605a);
-    static final Color HOLD = new Color(0xe0a33a);
 }

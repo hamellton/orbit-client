@@ -59,12 +59,6 @@ final class TilesPage {
         }
     }
 
-    static final Color CARD = new Color(0x171e29);
-    static final Color CARD_EDGE = new Color(0x313c4e);
-    static final Color HEADING = new Color(0x97a3b6);
-    static final Color RULE = new Color(0x3a4659);
-    static final Color BAD = new Color(0xe0605a);
-    static final Color WARN = new Color(0xd9b04a);
 
     private final DeckView.Host host;
     /** A group's tab: only its accounts and the group's buttons; {@code null} — «All». */
@@ -97,17 +91,17 @@ final class TilesPage {
         if (only != null) {
             size = Size.L;
         }
-        root.setBackground(Theme.BACKGROUND);
+        root.setBackground(DeckPalette.p().bg());
         if (only == null) {
             root.add(bar(), BorderLayout.NORTH);
         }
         // the scrolled page takes the window's width (only the height scrolls): a narrower window gives fewer columns
         // instead of tiles cut off at the right edge (seen live 2026-12-05 shrinking the window)
         JPanel body = new WidthTracking(new BorderLayout(0, 10));
-        body.setBackground(Theme.BACKGROUND);
+        body.setBackground(DeckPalette.p().bg());
         body.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        summary.setBackground(CARD);
-        summary.setBorder(BorderFactory.createLineBorder(CARD_EDGE));
+        summary.setBackground(DeckPalette.p().card());
+        summary.setBorder(BorderFactory.createLineBorder(DeckPalette.p().cardEdge()));
         if (only == null) {
             body.add(summary, BorderLayout.NORTH);
         }
@@ -140,8 +134,8 @@ final class TilesPage {
 
     private JComponent bar() {
         JPanel bar = new JPanel(new orbit.app.gui.WrapLayout(FlowLayout.LEFT, 8, 6));
-        bar.setBackground(Theme.SURFACE);
-        bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
+        bar.setBackground(DeckPalette.p().surface());
+        bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, DeckPalette.p().border()));
         bar.add(dim(orbit.app.I18n.t("Size")));
         ButtonGroup sizes = new ButtonGroup();
         for (Size s : Size.values()) {
@@ -210,7 +204,11 @@ final class TilesPage {
         tiles.keySet().retainAll(rows.stream().map(AccountRow::name).toList());
         List<Component> want = new ArrayList<>();
         for (AccountRow r : shown) {
-            Tile t = tiles.computeIfAbsent(r.name(), n -> new Tile(n));
+            Tile t = tiles.computeIfAbsent(r.name(), n -> {
+                Tile made = new Tile(n);
+                DeckStyle.apply(made);
+                return made;
+            });
             t.show(r, size);
             want.add(t);
         }
@@ -235,20 +233,20 @@ final class TilesPage {
         double credits = rows.stream().filter(r -> r.creditsPerHour() > 0).mapToDouble(AccountRow::creditsPerHour).sum();
         int deaths = rows.stream().filter(r -> r.deaths() > 0).mapToInt(AccountRow::deaths).sum();
         long bad = rows.stream().filter(r -> r.problem() != null).count();
-        summary.add(cell(orbit.app.I18n.t("Running"), on + " / " + rows.size(), Theme.TEXT));
-        summary.add(cell(orbit.app.I18n.t("Uridium/h"), AccountsPage.num(uri), Theme.TEXT));
-        summary.add(cell(orbit.app.I18n.t("Credits/h"), AccountsPage.num(credits), Theme.TEXT));
-        summary.add(cell(orbit.app.I18n.t("Deaths"), String.valueOf(deaths), Theme.TEXT));
-        summary.add(cell(orbit.app.I18n.t("Problems"), String.valueOf(bad), bad > 0 ? BAD : Theme.TEXT));
+        summary.add(cell(orbit.app.I18n.t("Running"), on + " / " + rows.size(), DeckPalette.p().text()));
+        summary.add(cell(orbit.app.I18n.t("Uridium/h"), AccountsPage.num(uri), DeckPalette.p().text()));
+        summary.add(cell(orbit.app.I18n.t("Credits/h"), AccountsPage.num(credits), DeckPalette.p().text()));
+        summary.add(cell(orbit.app.I18n.t("Deaths"), String.valueOf(deaths), DeckPalette.p().text()));
+        summary.add(cell(orbit.app.I18n.t("Problems"), String.valueOf(bad), bad > 0 ? DeckPalette.p().bad() : DeckPalette.p().text()));
         summary.revalidate();
         summary.repaint();
     }
 
     private static JComponent cell(String label, String value, Color color) {
-        JLabel l = new JLabel("<html><font color='#97a3b6'>" + label + "</font><br><b>" + value + "</b></html>");
+        JLabel l = new JLabel("<html><font color='" + DeckPalette.hex(DeckPalette.p().heading()) + "'>" + label + "</font><br><b>" + value + "</b></html>");
         l.setForeground(color);
         l.setFont(l.getFont().deriveFont(13f));
-        l.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, RULE),
+        l.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, DeckPalette.p().rule()),
                 BorderFactory.createEmptyBorder(6, 16, 6, 16)));
         return l;
     }
@@ -278,8 +276,8 @@ final class TilesPage {
         Tile(String name) {
             super(new BorderLayout());
             this.name = name;
-            setBackground(CARD);
-            map = host.minimap(name);
+            setBackground(DeckPalette.p().card());
+            map = DeckStyle.keep(host.minimap(name)); // the map keeps its look (frozen)
             map.addMouseListener(new java.awt.event.MouseAdapter() {
                 @Override
                 public void mouseClicked(java.awt.event.MouseEvent e) {
@@ -302,9 +300,9 @@ final class TilesPage {
             line.add(title, BorderLayout.CENTER);
             JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 0));
             buttons.setOpaque(false);
-            play.setIcon(DeckIcons.icon(DeckIcons.Kind.PLAY, 14, DeckIcons.GO));
-            hold.setIcon(DeckIcons.icon(DeckIcons.Kind.PAUSE, 14, DeckIcons.HOLD));
-            halt.setIcon(DeckIcons.icon(DeckIcons.Kind.STOP, 14, DeckIcons.HALT));
+            play.setIcon(DeckIcons.icon(DeckIcons.Kind.PLAY, 14, DeckPalette.p().go()));
+            hold.setIcon(DeckIcons.icon(DeckIcons.Kind.PAUSE, 14, DeckPalette.p().warn()));
+            halt.setIcon(DeckIcons.icon(DeckIcons.Kind.STOP, 14, DeckPalette.p().bad()));
             for (JButton b : List.of(play, hold, halt, more)) {
                 buttons.add(b);
             }
@@ -314,7 +312,7 @@ final class TilesPage {
             head.add(javax.swing.Box.createVerticalStrut(5));
             config.addActionListener(e -> {
                 if (row != null) {
-                    AccountsPage.configMenu(host, row).show(config, 0, config.getHeight());
+                    DeckStyle.show(AccountsPage.configMenu(host, row), config, 0, config.getHeight());
                 }
             });
             JPanel configLine = new JPanel(new BorderLayout());
@@ -338,7 +336,7 @@ final class TilesPage {
             JPanel numbers = new JPanel(new java.awt.GridLayout(1, 3));
             numbers.setOpaque(false);
             for (JLabel n : nums) {
-                n.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(1, 0, 0, 1, RULE),
+                n.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(1, 0, 0, 1, DeckPalette.p().rule()),
                         BorderFactory.createEmptyBorder(4, 8, 4, 8)));
                 n.setFont(n.getFont().deriveFont(12f));
                 numbers.add(n);
@@ -347,7 +345,7 @@ final class TilesPage {
             numbersRow = numbers;
             more.addActionListener(e -> {
                 if (row != null) {
-                    AccountsPage.rowMenu(host, row).show(more, 0, more.getHeight());
+                    DeckStyle.show(AccountsPage.rowMenu(host, row), more, 0, more.getHeight());
                 }
             });
             card.add(foot, BorderLayout.SOUTH);
@@ -356,16 +354,16 @@ final class TilesPage {
 
         void show(AccountRow r, Size s) {
             row = r;
-            Color edge = r.problem() != null ? BAD : r.color().equals(new Color(0xf59e0b)) ? WARN : CARD_EDGE;
+            Color edge = r.problem() != null ? DeckPalette.p().bad() : r.color().equals(new Color(0xf59e0b)) ? DeckPalette.p().warn() : DeckPalette.p().cardEdge();
             setBorder(BorderFactory.createLineBorder(edge, r.problem() != null ? 2 : 1));
-            title.setText("<html><b>" + esc(r.name()) + "</b>&nbsp;&nbsp;<font color='#8b96a8'>"
+            title.setText("<html><b>" + esc(r.name()) + "</b>&nbsp;&nbsp;<font color='" + DeckPalette.hex(DeckPalette.p().dim()) + "'>"
                     + esc(r.server().toUpperCase(Locale.ROOT)) + "</font></html>");
-            title.setForeground(Theme.TEXT);
+            title.setForeground(DeckPalette.p().text());
             config.setText(r.config() == null ? "—" : r.config());
             String line = r.problem() != null ? r.problem() : r.paused() ? orbit.app.I18n.t("Paused") + " · " + r.doing() : r.doing();
             doing.setText(line);
             doing.setToolTipText(line);
-            doing.setForeground(r.problem() != null ? BAD : r.paused() ? DeckIcons.HOLD : r.running() ? Theme.TEXT : Theme.DIM);
+            doing.setForeground(r.problem() != null ? DeckPalette.p().bad() : r.paused() ? DeckPalette.p().warn() : r.running() ? DeckPalette.p().text() : DeckPalette.p().dim());
             nums[0].setText(number(orbit.app.I18n.t("Uridium/h"), r.uridiumPerHour()));
             nums[1].setText(number(orbit.app.I18n.t("Credits/h"), r.creditsPerHour()));
             nums[2].setText(number(orbit.app.I18n.t("Deaths"), r.deaths()));
@@ -403,7 +401,7 @@ final class TilesPage {
         }
 
         private String number(String label, double v) {
-            return "<html><font color='#97a3b6' size='-2'>" + label + "</font><br><b>" + AccountsPage.num(v) + "</b></html>";
+            return "<html><font color='" + DeckPalette.hex(DeckPalette.p().heading()) + "' size='-2'>" + label + "</font><br><b>" + AccountsPage.num(v) + "</b></html>";
         }
 
         /** The map's height for this width (the game's minimap pictures are 700×436), plus the card. */
@@ -545,7 +543,7 @@ final class TilesPage {
 
     private static JLabel dim(String text) {
         JLabel l = new JLabel(text);
-        l.setForeground(Theme.DIM);
+        l.setForeground(DeckPalette.p().dim());
         return l;
     }
 

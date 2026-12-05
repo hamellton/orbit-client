@@ -29,17 +29,13 @@ import orbit.app.gui.Theme;
  */
 final class ShipCard extends JPanel {
 
-    static final Color HP = new Color(0x3fa864);
-    static final Color SHIELD = new Color(0x4f82d1);
-    static final Color CARGO = new Color(0x7a63b8);
-    static final Color TRACK = new Color(0x232a36);
     /** The tabs' height: their row and about five lines; more scroll. */
     static final int TABS_HEIGHT = 150;
 
     private final JLabel[] configs = {new JLabel("1", SwingConstants.CENTER), new JLabel("2", SwingConstants.CENTER)};
-    private final Bar hp = new Bar(HP);
-    private final Bar shield = new Bar(SHIELD);
-    private final Bar cargo = new Bar(CARGO);
+    private final Bar hp = new Bar(DeckPalette.p().hp());
+    private final Bar shield = new Bar(DeckPalette.p().shield());
+    private final Bar cargo = new Bar(DeckPalette.p().cargo());
     private final JTabbedPane tabs = new JTabbedPane();
     private final Table totals = new Table(4);
     private final Table ammo = new Table(2);
@@ -64,14 +60,14 @@ final class ShipCard extends JPanel {
         JPanel line = new JPanel(new BorderLayout());
         line.setOpaque(false);
         JLabel conf = new JLabel(orbit.app.I18n.t("Configuration"));
-        conf.setForeground(Theme.DIM);
+        conf.setForeground(DeckPalette.p().dim());
         line.add(conf, BorderLayout.WEST);
         JPanel seg = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
         seg.setOpaque(false);
         for (JLabel c : configs) {
             c.setOpaque(true);
             c.setPreferredSize(new Dimension(26, 18));
-            c.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
+            c.setBorder(BorderFactory.createLineBorder(DeckPalette.p().border()));
             seg.add(c);
         }
         line.add(seg, BorderLayout.EAST);
@@ -111,7 +107,7 @@ final class ShipCard extends JPanel {
         if (kind == null || made.containsKey(i)) {
             return;
         }
-        JComponent view = host.card(account, kind);
+        JComponent view = DeckStyle.keep(host.card(account, kind)); // the side panel's own card and log
         made.put(i, view);
         tabs.setComponentAt(i, kind.equals("LOG") ? view : scrolled(view));
     }
@@ -155,8 +151,8 @@ final class ShipCard extends JPanel {
     void show(AccountDetails d) {
         for (int i = 0; i < 2; i++) {
             boolean on = d.shipConfig() == i + 1;
-            configs[i].setBackground(on ? Theme.SELECTION : new Color(0x1d2633));
-            configs[i].setForeground(on ? Theme.TEXT : Theme.DIM);
+            configs[i].setBackground(on ? DeckPalette.p().selection() : DeckPalette.p().button());
+            configs[i].setForeground(on ? DeckPalette.p().text() : DeckPalette.p().dim());
         }
         hp.set(d.inGame() ? d.hp() : -1, d.hpMax(), AccountsPage.num(d.hp()) + " / " + AccountsPage.num(d.hpMax()));
         shield.set(d.inGame() ? d.shield() : -1, d.shieldMax(), AccountsPage.num(d.shield()) + " / " + AccountsPage.num(d.shieldMax()));
@@ -195,14 +191,15 @@ final class ShipCard extends JPanel {
         protected void paintComponent(Graphics g0) {
             Graphics2D g = (Graphics2D) g0.create();
             g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-            g.setColor(TRACK);
+            g.setColor(DeckPalette.p().track());
             g.fillRect(0, 0, getWidth(), getHeight());
             if (value >= 0 && max > 0) {
                 g.setColor(color);
                 g.fillRect(0, 0, (int) Math.round(getWidth() * Math.min(1, value / max)), getHeight());
             }
             g.setFont(getFont().deriveFont(Font.PLAIN, 11f));
-            g.setColor(Color.WHITE);
+            boolean overFill = value >= 0 && max > 0 && value / max >= 0.5; // the words sit on the bar's middle
+            g.setColor(DeckPalette.on(overFill ? color : DeckPalette.p().track()));
             int tw = g.getFontMetrics().stringWidth(text);
             g.drawString(text, (getWidth() - tw) / 2, getHeight() / 2 + g.getFontMetrics().getAscent() / 2 - 1);
             g.dispose();
@@ -217,7 +214,7 @@ final class ShipCard extends JPanel {
         Table(int cols) {
             super(new GridBagLayout());
             this.cols = cols;
-            setBackground(new Color(0x171e29));
+            setBackground(DeckPalette.p().card());
             setBorder(BorderFactory.createEmptyBorder(4, 8, 6, 8));
         }
 
@@ -262,7 +259,7 @@ final class ShipCard extends JPanel {
         private static JLabel cell(String text, int col, boolean head) {
             JLabel l = new JLabel(text, col == 0 ? SwingConstants.LEFT : SwingConstants.RIGHT);
             l.setFont(l.getFont().deriveFont(12f));
-            l.setForeground(head ? new Color(0x97a3b6) : col == 0 ? Theme.DIM : Theme.TEXT);
+            l.setForeground(head ? DeckPalette.p().heading() : col == 0 ? DeckPalette.p().dim() : DeckPalette.p().text());
             return l;
         }
     }

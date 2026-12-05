@@ -405,6 +405,15 @@ public final class ManagerWindow {
             }
 
             @Override
+            public void retheme() {
+                if (deck != null) {
+                    deck.dispose();
+                    deck = null; // built anew in the theme just chosen
+                }
+                showView();
+            }
+
+            @Override
             public java.util.Map<String, String> cardKinds() {
                 return HudCardView.kinds();
             }
