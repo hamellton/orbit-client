@@ -409,6 +409,8 @@ public final class ManagerWindow {
                 orbit.app.I18n.t("Configs and schedule")));
         bar.add(button(orbit.app.I18n.t("LoW group…"), () -> LowGroupDialog.show(frame, new ArrayList<>(vault.accounts().keySet()),
                 selected()), orbit.app.I18n.t("The LoW leader and the helper accounts it starts itself")));
+        bar.add(gap());
+        bar.add(leanSwitch());
 
         hint.setForeground(Hud.DIM);
         hint.setBorder(BorderFactory.createEmptyBorder(6, 10, 8, 10));
@@ -1182,6 +1184,35 @@ public final class ManagerWindow {
             menu.add(del);
         }
         return menu;
+    }
+
+    /**
+     * The light mode's switch (docs/PLAN.md «Нагрузка»): the overviews without maps, for many accounts at a small load;
+     * an account's own tab keeps its map.
+     */
+    static javax.swing.JCheckBox leanSwitch() {
+        javax.swing.JCheckBox box = new javax.swing.JCheckBox(orbit.app.I18n.t("Light mode"), ViewSettings.shared().lean());
+        box.setToolTipText(orbit.app.I18n.t("For many accounts: «All» and the groups draw no maps (the window hardly loads the computer); an account's map is on its own tab"));
+        box.setOpaque(false);
+        box.setFocusable(false);
+        box.addActionListener(e -> ViewSettings.shared().setLean(box.isSelected()));
+        // follows a change made elsewhere (the overview's «Show the maps»); heard only while the box is on a window, so a
+        // window built again (another language or look) leaves no listener behind
+        Runnable follow = () -> SwingUtilities.invokeLater(() -> box.setSelected(ViewSettings.shared().lean()));
+        Runnable[] unlisten = {null};
+        box.addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & java.awt.event.HierarchyEvent.DISPLAYABILITY_CHANGED) == 0) {
+                return;
+            }
+            if (box.isDisplayable() && unlisten[0] == null) {
+                unlisten[0] = ViewSettings.shared().onChange(follow);
+                follow.run();
+            } else if (!box.isDisplayable() && unlisten[0] != null) {
+                unlisten[0].run();
+                unlisten[0] = null;
+            }
+        });
+        return box;
     }
 
     private void savePreset() {

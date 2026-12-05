@@ -226,6 +226,26 @@ public final class ViewSettings {
         return SHARED;
     }
 
+    /**
+     * The light mode for many accounts (user's choice 2026-12-05, docs/PLAN.md «Нагрузка»): the overviews («All», the
+     * groups) draw no maps — an account's map is drawn when its own tab is opened. Off by default.
+     */
+    private boolean lean;
+
+    /** How often the overviews' small maps are drawn again: 4 times a second (an account's own map — 10). */
+    public static final int OVERVIEW_MS = 250;
+
+    public synchronized boolean lean() {
+        return lean;
+    }
+
+    public void setLean(boolean on) {
+        synchronized (this) {
+            lean = on;
+        }
+        changed();
+    }
+
     /** Defaults, not saved (tests, snapshots). */
     static ViewSettings defaults() {
         return new ViewSettings(null);
@@ -253,6 +273,7 @@ public final class ViewSettings {
                 } catch (IllegalArgumentException ignored) {
                     // an old or broken value: the split
                 }
+                v.lean = Boolean.parseBoolean(p.getProperty("lean", "false"));
                 try {
                     v.numbers = Numbers.valueOf(p.getProperty("numbers", Numbers.EXACT.name()));
                 } catch (IllegalArgumentException ignored) {
@@ -364,6 +385,7 @@ public final class ViewSettings {
         p.setProperty("numbers", numbers.name());
         p.setProperty("cards.layout", cardLayout.name());
         p.setProperty("map.background", mapBackground.name());
+        p.setProperty("lean", String.valueOf(lean));
         try {
             Files.createDirectories(file.getParent());
             try (Writer w = Files.newBufferedWriter(file)) {
