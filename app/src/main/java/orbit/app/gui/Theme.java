@@ -187,6 +187,9 @@ public final class Theme {
         UIManager.put("TabbedPane.inactiveUnderlineColor", light ? ACCENT : DIM);
         UIManager.put("TabbedPane.contentAreaColor", BORDER);
         UIManager.put("TabbedPane.tabSeparatorsFullHeight", true);
+        // tabs in rows keep their order: the chosen tab's row is not moved down to the content (it jumbled Deck's
+        // tabs in the narrow iBot window, seen live 2026-12-05); only windows with tabs in rows are touched
+        UIManager.put("TabbedPane.rotateTabRuns", false);
         UIManager.put("Panel.background", BACKGROUND);
         UIManager.put("SplitPane.background", BACKGROUND);
         // the divider: a visible grip and arrows big enough to hit

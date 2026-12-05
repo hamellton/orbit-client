@@ -66,6 +66,12 @@ public final class DeckView {
         /** A new minimap of the account, the program's own (as in Radar's overview); redrawn by whoever shows it. */
         JComponent minimap(String account);
 
+        /**
+         * The account's live map — as on its own tab in Radar: a click flies there, a portal is jumped, the right button
+         * gives the orders and the window's ways (map only, show all, the iBot window).
+         */
+        JComponent liveMap(String account);
+
         /** More of the account for the big card (its bars, totals, ammunition, gates); {@code null} none. */
         AccountDetails details(String account);
 
@@ -133,7 +139,7 @@ public final class DeckView {
         // the window's way: show all, map only (the account view's own) or the old iBot's window (Deck's)
         unlistenWindow = DeckWindow.onChange(() -> javax.swing.SwingUtilities.invokeLater(this::applyWindow));
         unlistenView = orbit.app.gui.ViewSettings.shared().onChange(() -> javax.swing.SwingUtilities.invokeLater(this::applyWindow));
-        javax.swing.SwingUtilities.invokeLater(this::applyWindow);
+        applyWindow(); // at once: the pages compact before they are first shown
     }
 
     /** The window's way to choose in Deck's menus: show all, map only, the old iBot's window (the chosen one ticked). */

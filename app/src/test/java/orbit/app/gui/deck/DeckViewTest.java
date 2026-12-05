@@ -106,6 +106,11 @@ class DeckViewTest {
         }
 
         @Override
+        public JComponent liveMap(String account) {
+            return new javax.swing.JPanel();
+        }
+
+        @Override
         public JComponent minimap(String account) {
             return new javax.swing.JPanel();
         }
