@@ -29,6 +29,10 @@ Status: Stage 2 done; stage 3 in progress (login, game connection, vault, client
   Remote `origin` = `git@github-hamellton:hamellton/orbit-client.git` (personal account, private).
   Repo-local identity `hamellton <hamelltonn@gmail.com>` — never commit here with the work email.
 - Never log passwords, dosid, sessionID or keys.
+- Load: the program must stay as light as possible, to run very many accounts on one computer (user's rule,
+  2026-12-05). Every change is weighed for its CPU and memory cost: nothing heavy per frame, per row or per second
+  (read files, configs, snapshots once and keep them; draw only what is seen, as rarely as it still looks right); after
+  a change that runs often, measure the load. Notes and open checks: `docs/PLAN.md` «Нагрузка программы».
 - Stable point: tag `stable-2026-11-25` (cfee6aa) — the build before the leveling mode work; the builds after it are unstable
   while the leveling mode is being built. The leveling work must not touch what worked before it: everything it adds is for the
   leveling mode only (its configs, `orbit.bot.level`, `LevelWatch`/`AuctionWatch`, settings off by default); a fix to shared
