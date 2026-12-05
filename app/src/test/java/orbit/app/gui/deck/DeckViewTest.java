@@ -19,7 +19,7 @@ import org.junit.jupiter.api.io.TempDir;
 class DeckViewTest {
 
     /** A manager with fixed accounts that writes down what the look asked of it. */
-    static final class FakeHost implements DeckView.Host {
+    static class FakeHost implements DeckView.Host {
         final List<AccountRow> rows = new ArrayList<>();
         final List<String> asked = new ArrayList<>();
 
@@ -710,5 +710,43 @@ class DeckViewTest {
         } finally {
             v.dispose();
         }
+    }
+
+    @Test
+    void theIBotWindowKeepsTheShipAsATabOtherLooksOnTop() {
+        ViewMode was = ViewMode.current();
+        FakeHost h = new FakeHost() {
+            @Override
+            public java.util.Map<String, String> cardKinds() {
+                java.util.Map<String, String> m = new java.util.LinkedHashMap<>();
+                m.put("STATUS", "State");
+                m.put("SHIP", "Ship");
+                m.put("PET", "P.E.T.");
+                return m;
+            }
+        };
+        try {
+            ViewMode.choose(ViewMode.IBOT);
+            assertTrue(titles(new ShipCard(h, "pal-a")).contains("Ship"), "iBot: the ship is a tab");
+            ViewMode.choose(ViewMode.DECK);
+            assertFalse(titles(new ShipCard(h, "pal-a")).contains("Ship"), "Classic: the ship on top, not a tab");
+        } finally {
+            ViewMode.choose(was);
+        }
+    }
+
+    private static List<String> titles(ShipCard card) {
+        javax.swing.JTabbedPane tabs = null;
+        for (java.awt.Component c : card.getComponents()) {
+            if (c instanceof javax.swing.JTabbedPane t) {
+                tabs = t;
+            }
+        }
+        List<String> out = new ArrayList<>();
+        for (int i = 0; tabs != null && i < tabs.getTabCount(); i++) {
+            out.add(tabs.getTitleAt(i));
+        }
+        card.dispose();
+        return out;
     }
 }
