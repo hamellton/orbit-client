@@ -20,7 +20,7 @@ final class DeckIcons {
     }
 
     enum Kind {
-        PLAY, PAUSE, STOP, PLAY_ALL, STOP_ALL, ADD, WARN, MORE, MENU
+        PLAY, PAUSE, STOP, PLAY_ALL, STOP_ALL, ADD, WARN, MORE, MENU, GROUPS, AZ, FILTER
     }
 
     /** A picture of {@code kind}, {@code size} px, in the button's text colour (greyed when the button is off). */
@@ -72,6 +72,31 @@ final class DeckIcons {
                     for (int i = 0; i < 3; i++) {
                         g.fillOval((int) (s * 0.1 + i * s * 0.33), s / 2 - d / 2, d, d);
                     }
+                }
+                case GROUPS -> {
+                    // three stacked cards: the accounts by their groups
+                    int w = (int) (s * 0.62);
+                    int h = Math.max(3, (int) (s * 0.2));
+                    for (int i = 0; i < 3; i++) {
+                        g.fillRoundRect((int) (s * 0.06 + i * s * 0.16), (int) (s * 0.12 + i * s * 0.28), w, h, 3, 3);
+                    }
+                }
+                case AZ -> {
+                    g.setFont(c.getFont().deriveFont(java.awt.Font.BOLD, s * 0.62f));
+                    java.awt.FontMetrics fm = g.getFontMetrics();
+                    g.drawString("A", 0, (int) (s * 0.62));
+                    g.drawString("Z", s - fm.stringWidth("Z"), s);
+                }
+                case FILTER -> {
+                    Path2D p = new Path2D.Double();
+                    p.moveTo(s * 0.06, s * 0.14);
+                    p.lineTo(s * 0.94, s * 0.14);
+                    p.lineTo(s * 0.58, s * 0.52);
+                    p.lineTo(s * 0.58, s * 0.9);
+                    p.lineTo(s * 0.42, s * 0.8);
+                    p.lineTo(s * 0.42, s * 0.52);
+                    p.closePath();
+                    g.fill(p);
                 }
                 case MENU -> {
                     int h = Math.max(2, s / 8);

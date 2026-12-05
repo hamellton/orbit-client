@@ -3589,5 +3589,7 @@
  "mimesis ai reflector box": "ящик Mimesis: Reflector",
  "mimesis ai hardy box": "ящик Mimesis: Hardy",
  "mindfire behemoth box": "ящик Mindfire Behemoth",
- "turkey cargo": "груз индейки"
+ "turkey cargo": "груз индейки",
+ "Gates: nothing to run (not placed, not enough parts, no spins)": "Врата: проходить нечего (не поставлены, частей не хватает, спинов нет)",
+ "Gates: nothing to run (not placed, not enough parts, building is off)": "Врата: проходить нечего (не поставлены, частей не хватает, постройка выключена)"
 }

@@ -67,7 +67,6 @@ final class TilesPage {
     private final String only;
     private final JPanel root = new JPanel(new BorderLayout());
     private final Tiles grid = new Tiles();
-    private final JPanel summary = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
     private final Map<String, Tile> tiles = new HashMap<>();
     private final Timer repaint;
     private Size size = Size.M;
@@ -100,11 +99,7 @@ final class TilesPage {
         JPanel body = new WidthTracking(new BorderLayout(0, 10));
         body.setBackground(DeckPalette.p().bg());
         body.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        summary.setBackground(DeckPalette.p().card());
-        summary.setBorder(BorderFactory.createLineBorder(DeckPalette.p().cardEdge()));
-        if (only == null) {
-            body.add(summary, BorderLayout.NORTH);
-        }
+        // no totals bar over the tiles (user's wish 2026-12-05: the «Accounts» page's bottom line has them)
         body.add(grid, BorderLayout.CENTER);
         JScrollPane scroll = new JScrollPane(body);
         scroll.setBorder(BorderFactory.createEmptyBorder());
@@ -152,7 +147,14 @@ final class TilesPage {
         bar.add(dim(orbit.app.I18n.t("Order")));
         ButtonGroup orders = new ButtonGroup();
         for (Order o : Order.values()) {
-            JToggleButton b = DeckStyle.toggle(o.label());
+            // pictures with the words as the tooltip, as the old iBot (user's wish 2026-12-05)
+            JToggleButton b = DeckStyle.toggle("");
+            b.setIcon(DeckIcons.icon(switch (o) {
+                case PROBLEMS_FIRST -> DeckIcons.Kind.WARN;
+                case GROUPS -> DeckIcons.Kind.GROUPS;
+                case NAME -> DeckIcons.Kind.AZ;
+            }, 14));
+            b.setToolTipText(orbit.app.I18n.t("Order") + ": " + o.label());
             b.setSelected(o == order);
             b.addActionListener(e -> {
                 order = o;
@@ -162,7 +164,9 @@ final class TilesPage {
             bar.add(b);
         }
         bar.add(gap());
-        JToggleButton only = DeckStyle.toggle(orbit.app.I18n.t("Problems only"));
+        JToggleButton only = DeckStyle.toggle("");
+        only.setIcon(DeckIcons.icon(DeckIcons.Kind.FILTER, 14));
+        only.setToolTipText(orbit.app.I18n.t("Problems only"));
         only.addActionListener(e -> {
             problemsOnly = only.isSelected();
             rebuild();
@@ -170,11 +174,14 @@ final class TilesPage {
         bar.add(only);
         bar.add(gap());
         if (group == null) {
-            bar.add(button(orbit.app.I18n.t("Start ticked"), host::startAll));
-            bar.add(button(orbit.app.I18n.t("Stop all"), host::stopAll));
+            bar.add(DeckIcons.button(DeckIcons.Kind.PLAY_ALL, orbit.app.I18n.t("Start ticked") + ": "
+                    + orbit.app.I18n.t("Ticked accounts, logins 15–45 s apart"), host::startAll));
+            bar.add(DeckIcons.button(DeckIcons.Kind.STOP_ALL, orbit.app.I18n.t("Stop all") + ": "
+                    + orbit.app.I18n.t("Log out at a portal or base, or close now"), host::stopAll));
         } else {
-            bar.add(button(orbit.app.I18n.t("Start group"), () -> host.start(rows.stream().map(AccountRow::name).toList())));
-            bar.add(button(orbit.app.I18n.t("Stop group"),
+            bar.add(DeckIcons.button(DeckIcons.Kind.PLAY_ALL, orbit.app.I18n.t("Start group"),
+                    () -> host.start(rows.stream().map(AccountRow::name).toList())));
+            bar.add(DeckIcons.button(DeckIcons.Kind.STOP_ALL, orbit.app.I18n.t("Stop group"),
                     () -> host.stop(rows.stream().filter(AccountRow::running).map(AccountRow::name).toList())));
         }
         return bar;
@@ -223,32 +230,6 @@ final class TilesPage {
         grid.tileWidth = only != null ? Integer.MAX_VALUE / 4 : size.width; // one account: the whole width
         grid.revalidate();
         grid.repaint();
-        summary();
-    }
-
-    private void summary() {
-        summary.removeAll();
-        long on = rows.stream().filter(AccountRow::running).count();
-        double uri = rows.stream().filter(r -> r.uridiumPerHour() > 0).mapToDouble(AccountRow::uridiumPerHour).sum();
-        double credits = rows.stream().filter(r -> r.creditsPerHour() > 0).mapToDouble(AccountRow::creditsPerHour).sum();
-        int deaths = rows.stream().filter(r -> r.deaths() > 0).mapToInt(AccountRow::deaths).sum();
-        long bad = rows.stream().filter(r -> r.problem() != null).count();
-        summary.add(cell(orbit.app.I18n.t("Running"), on + " / " + rows.size(), DeckPalette.p().text()));
-        summary.add(cell(orbit.app.I18n.t("Uridium/h"), AccountsPage.num(uri), DeckPalette.p().text()));
-        summary.add(cell(orbit.app.I18n.t("Credits/h"), AccountsPage.num(credits), DeckPalette.p().text()));
-        summary.add(cell(orbit.app.I18n.t("Deaths"), String.valueOf(deaths), DeckPalette.p().text()));
-        summary.add(cell(orbit.app.I18n.t("Problems"), String.valueOf(bad), bad > 0 ? DeckPalette.p().bad() : DeckPalette.p().text()));
-        summary.revalidate();
-        summary.repaint();
-    }
-
-    private static JComponent cell(String label, String value, Color color) {
-        JLabel l = new JLabel("<html><font color='" + DeckPalette.hex(DeckPalette.p().heading()) + "'>" + label + "</font><br><b>" + value + "</b></html>");
-        l.setForeground(color);
-        l.setFont(l.getFont().deriveFont(13f));
-        l.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, DeckPalette.p().rule()),
-                BorderFactory.createEmptyBorder(6, 16, 6, 16)));
-        return l;
     }
 
     /** One account: its map on top (the program's own minimap), its card under it. */
