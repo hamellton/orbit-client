@@ -1722,6 +1722,9 @@ public final class OrbitMain {
                 log.error("Error in the bot loop", e);
             } finally {
                 feed.setRunner(null);
+                if (runner.state() == orbit.bot.run.BotRunner.State.STOPPED && !connectionEnded.get()) {
+                    feed.endedByItself(); // the bot's own end (its module done, its limits): ordinary, not a problem
+                }
                 if (!stopRequested.get()) {
                     conn.close(); // finished by itself (time, deaths, error, command): the session is over
                 }

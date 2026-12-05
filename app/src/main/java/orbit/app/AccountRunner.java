@@ -234,7 +234,10 @@ final class AccountRunner implements ManagedAccount {
                 phase = Phase.STOPPED;
                 sessions = null;
             }
-            if (byItself) {
+            // stopped by itself without a logout (the connection lost, an error, a refused login): a problem; a logout the
+            // server confirmed — a stop file, the schedule, the run done — is an ordinary exit, no alarm (user's wish
+            // 2026-12-05: it showed red everywhere)
+            if (byItself && !feed.endedCleanly()) {
                 problem = feed.state();
             }
             feed.stopped();

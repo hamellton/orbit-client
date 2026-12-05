@@ -495,6 +495,7 @@ public final class WorldFeed {
     /** A new login is about to start: the last one's logout and clock no longer count. */
     public void newSession() {
         loggedOut = false;
+        endedByItself = false;
         sessionStart = 0;
         sessionEnd = 0;
         // a new session's results from nothing: the world's rewards run on over the account's stay
@@ -521,6 +522,18 @@ public final class WorldFeed {
 
     public boolean loggedOut() {
         return loggedOut;
+    }
+
+    private volatile boolean endedByItself;
+
+    /** The bot ended its session itself as planned (its module done, its limits): an ordinary end, no alarm. */
+    public void endedByItself() {
+        endedByItself = true;
+    }
+
+    /** The session ended as planned: a logout the server confirmed, or the bot's own end. */
+    public boolean endedCleanly() {
+        return loggedOut || endedByItself;
     }
 
     /** {@link #now()} when the session started, 0 before the ship is known. */
