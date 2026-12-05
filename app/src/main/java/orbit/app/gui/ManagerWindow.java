@@ -415,6 +415,20 @@ public final class ManagerWindow {
             }
 
             @Override
+            public JComponent overview(List<String> accounts, java.util.function.Consumer<String> open) {
+                List<MainWindow.Tab> tabs = new ArrayList<>();
+                List<String> names = new ArrayList<>();
+                for (String n : accounts) {
+                    ManagedAccount a = account(n);
+                    if (a != null) {
+                        tabs.add(MainWindow.Tab.of(a));
+                        names.add(n);
+                    }
+                }
+                return MainWindow.overview(tabs, i -> open.accept(names.get(i)));
+            }
+
+            @Override
             public javax.swing.JPopupMenu tools(JComponent view) {
                 return view instanceof AccountView v ? v.tools() : null;
             }
@@ -434,6 +448,8 @@ public final class ManagerWindow {
                     p.dispose();
                 } else if (view instanceof TotalsView t) {
                     t.dispose();
+                } else {
+                    MainWindow.disposeOverview(view); // Radar's «All» page shown in Deck: its timers and log
                 }
             }
 
@@ -626,6 +642,15 @@ public final class ManagerWindow {
             frame.setMinimumSize(new Dimension(orbit.app.gui.deck.DeckView.IBOT_WIDTH, 300));
             frame.setResizable(false);
             frame.setSize(orbit.app.gui.deck.DeckView.IBOT_WIDTH, orbit.app.gui.deck.DeckView.IBOT_HEIGHT);
+            // a maximized window comes back to its old size a moment later on macOS, over the iBot size: set it again
+            // once that is done
+            Timer again = new Timer(350, e -> {
+                if (frame != null && !frame.isResizable()) {
+                    frame.setSize(orbit.app.gui.deck.DeckView.IBOT_WIDTH, orbit.app.gui.deck.DeckView.IBOT_HEIGHT);
+                }
+            });
+            again.setRepeats(false);
+            again.start();
         } else if (!frame.isResizable()) {
             frame.setResizable(true);
             frame.setMinimumSize(new Dimension(640, 360));
@@ -1805,7 +1830,8 @@ public final class ManagerWindow {
      */
     private void fitAtQuietMoments() {
         Timer later = new Timer(150, e -> {
-            if (!retired) {
+            // Radar's own map only: the window fitted to the map — never while Deck or the iBot window is shown
+            if (!retired && deck == null) {
                 MainWindow.fitOnce(frame, pane);
             }
         });

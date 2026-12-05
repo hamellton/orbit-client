@@ -104,6 +104,15 @@ public final class DeckView {
             return null;
         }
 
+        /**
+         * Radar's «All» page for {@code accounts} — their maps in a grid with «Show:» ticks and every account's log
+         * under them, made by Radar's own code — for the «Radar» way of Deck's «All» and group tabs; a click on a map
+         * gives its account to {@code open}. Let go of by {@link #dropView}. None by default.
+         */
+        default JComponent overview(List<String> accounts, java.util.function.Consumer<String> open) {
+            return null;
+        }
+
         /** Opens the account's config for editing ({@code view} as in {@link #tools}). */
         default void editConfig(JComponent view) {
         }
