@@ -29,6 +29,11 @@ Status: Stage 2 done; stage 3 in progress (login, game connection, vault, client
   Remote `origin` = `git@github-hamellton:hamellton/orbit-client.git` (personal account, private).
   Repo-local identity `hamellton <hamelltonn@gmail.com>` — never commit here with the work email.
 - Never log passwords, dosid, sessionID or keys.
+- Interface changes (user's rule, 2026-12-05): every feature and fix goes into all three looks (Classic, Board, iBot),
+  both themes (dark, light), all three languages (en key + ru + uk), every window way (show all, map only, small and
+  low windows, the iBot window) and both macOS and Windows — unless the user decided otherwise, which is noted. Go
+  through the checklist in `docs/UI.md` §2 before every interface commit; what is left out or not checked live goes
+  to `docs/UI.md` §4 «Открыто» with its reason, and the day's changes and the problems met go to its journal.
 - Load: the program must stay as light as possible, to run very many accounts on one computer (user's rule,
   2026-12-05). Every change is weighed for its CPU and memory cost: nothing heavy per frame, per row or per second
   (read files, configs, snapshots once and keep them; draw only what is seen, as rarely as it still looks right); after
@@ -97,7 +102,9 @@ Status: Stage 2 done; stage 3 in progress (login, game connection, vault, client
   `GateCatalog.instanced` like gates.
 - `app` — the bot application `orbit`; without arguments the account manager (`ManagerWindow`: master
   password in `VaultDialog`, accounts add/edit/remove with proxy check, start/stop each or all through
-  `AccountRunner`, a tab per started account). Otherwise modes (FlatLaf window that fits any size: per account a header with a
+  `AccountRunner`, a tab per started account; three looks over the same manager — Classic `orbit.app.gui.deck`
+  (default), Board (the original manager), iBot (Classic in a narrow window) — two themes `Theme`; map of the code and
+  the change checklist: `docs/UI.md`). Otherwise modes (FlatLaf window that fits any size: per account a header with a
   live config switch, the minimap on the game's own pictures, cards beside or under it, the log; «Все»
   grid; `MainWindow.snapshot` renders it offscreen; modes bot / observe / replay / render; `--headless`). Logging config `orbit/app/logback-app.xml` (masking, `logs/orbit.log`,
   per account `logs/orbit-<a>.log` and the journal `logs/journal-<a>.log`, daily rotation to `logs/archive/`).
