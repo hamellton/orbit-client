@@ -72,6 +72,8 @@ final class TilesPage {
     private Size size = Size.M;
     private Order order = Order.PROBLEMS_FIRST;
     private boolean problemsOnly;
+    /** The iBot window: size S in one column, whatever size was chosen. */
+    private boolean compact;
     private List<AccountRow> rows = List.of();
 
     TilesPage(DeckView.Host host, String group) {
@@ -120,6 +122,14 @@ final class TilesPage {
     }
 
     /** Stops its redrawing: the look is left. */
+    /** The narrow iBot window: size S in one column; off — as chosen. */
+    void compact(boolean on) {
+        if (on != compact) {
+            compact = on;
+            rebuild();
+        }
+    }
+
     void dispose() {
         repaint.stop();
         tiles.values().forEach(t -> t.ship.dispose());
@@ -216,7 +226,7 @@ final class TilesPage {
                 DeckStyle.apply(made);
                 return made;
             });
-            t.show(r, size);
+            t.show(r, compact && only == null ? Size.S : size);
             want.add(t);
         }
         boolean same = want.size() == grid.getComponentCount();
@@ -227,7 +237,8 @@ final class TilesPage {
             grid.removeAll();
             want.forEach(grid::add);
         }
-        grid.tileWidth = only != null ? Integer.MAX_VALUE / 4 : size.width; // one account: the whole width
+        // one account, or the narrow iBot window: the whole width
+        grid.tileWidth = only != null || compact ? Integer.MAX_VALUE / 4 : size.width;
         grid.revalidate();
         grid.repaint();
     }

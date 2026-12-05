@@ -83,6 +83,9 @@ public final class DeckView {
 
         /** Deck built anew (its theme changed). */
         void retheme();
+
+        /** The window fixed at the iBot window's size (not resizable), or back to what it was. */
+        void fixWindow(boolean ibot);
     }
 
     private final Host host;
@@ -97,6 +100,8 @@ public final class DeckView {
     private final java.util.Map<String, AccountTab> opened = new java.util.LinkedHashMap<>();
     private final Timer timer;
     private boolean disposed;
+    private final Runnable unlistenWindow;
+    private final Runnable unlistenView;
 
     public DeckView(Host host) {
         this.host = host;
@@ -125,6 +130,63 @@ public final class DeckView {
         DeckStyle.apply(tabs);
         timer = new Timer(1_000, e -> refresh());
         timer.start();
+        // the window's way: show all, map only (the account view's own) or the old iBot's window (Deck's)
+        unlistenWindow = DeckWindow.onChange(() -> javax.swing.SwingUtilities.invokeLater(this::applyWindow));
+        unlistenView = orbit.app.gui.ViewSettings.shared().onChange(() -> javax.swing.SwingUtilities.invokeLater(this::applyWindow));
+        javax.swing.SwingUtilities.invokeLater(this::applyWindow);
+    }
+
+    /** The window's way to choose in Deck's menus: show all, map only, the old iBot's window (the chosen one ticked). */
+    static javax.swing.JMenu windowMenu() {
+        javax.swing.JMenu m = new javax.swing.JMenu(orbit.app.I18n.t("Window"));
+        boolean ibot = DeckWindow.ibot();
+        boolean only = !ibot && mapOnly();
+        javax.swing.JRadioButtonMenuItem all = new javax.swing.JRadioButtonMenuItem(orbit.app.I18n.t("Show all"), !ibot && !only);
+        all.addActionListener(e -> {
+            DeckWindow.ibot(false);
+            orbit.app.gui.ViewSettings.shared().showAll();
+        });
+        javax.swing.JRadioButtonMenuItem map = new javax.swing.JRadioButtonMenuItem(orbit.app.I18n.t("Map only"), only);
+        map.addActionListener(e -> {
+            DeckWindow.ibot(false);
+            orbit.app.gui.ViewSettings.shared().mapOnly();
+        });
+        javax.swing.JRadioButtonMenuItem ib = new javax.swing.JRadioButtonMenuItem(orbit.app.I18n.t("iBot window"), ibot);
+        ib.addActionListener(e -> {
+            orbit.app.gui.ViewSettings.shared().showAll();
+            DeckWindow.ibot(true);
+        });
+        m.add(all);
+        m.add(map);
+        m.add(ib);
+        return m;
+    }
+
+    /** Map only now (every part around the map hidden in the account view). */
+    static boolean mapOnly() {
+        return orbit.app.gui.ViewSettings.shared().mapOnlyNow();
+    }
+
+    /**
+     * The window's way applied: in «Map only» and the iBot window the tabs all of one middle width (user's wish
+     * 2026-12-05); in the iBot window the pages compact and the window fixed at its size.
+     */
+    void applyWindow() {
+        if (disposed) {
+            return;
+        }
+        boolean ibot = DeckWindow.ibot();
+        boolean even = ibot || mapOnly();
+        tabs.putClientProperty("JTabbedPane.tabWidthMode", even ? "equal" : null);
+        tabs.putClientProperty("JTabbedPane.minimumTabWidth", even ? 110 : null);
+        tabs.putClientProperty("JTabbedPane.maximumTabWidth", even ? 150 : null);
+        accounts.compact(ibot);
+        tiles.compact(ibot);
+        groups.values().forEach(g -> g.compact(ibot));
+        opened.values().forEach(AccountTab::choose);
+        host.fixWindow(ibot);
+        tabs.revalidate();
+        tabs.repaint();
     }
 
     /** The look's content, to put in the manager's frame. */
@@ -136,6 +198,9 @@ public final class DeckView {
     public void dispose() {
         disposed = true;
         timer.stop();
+        unlistenWindow.run();
+        unlistenView.run();
+        host.fixWindow(false); // Radar (or Deck built anew, which fixes it again) has a free window
         tiles.dispose();
         groups.values().forEach(TilesPage::dispose);
         groups.clear();
@@ -192,6 +257,7 @@ public final class DeckView {
             TilesPage p = groups.get(g);
             if (p == null) {
                 p = new TilesPage(local, g);
+                p.compact(DeckWindow.ibot());
                 DeckStyle.apply(p.component());
                 groups.put(g, p);
                 tabs.insertTab(g, null, p.component(), orbit.app.I18n.t("The group's accounts"), at);
@@ -283,7 +349,9 @@ public final class DeckView {
         }
 
         void choose() {
-            boolean n = getWidth() > 0 && getWidth() < NARROW;
+            // the iBot window: always the card; map only: always the account view (its map alone, as before); show
+            // all: the card only when the window is narrow
+            boolean n = DeckWindow.ibot() || !mapOnly() && getWidth() > 0 && getWidth() < NARROW;
             if (n != narrowShown) {
                 narrowShown = n;
                 cards.show(this, n ? "narrow" : "wide");

@@ -98,11 +98,26 @@ final class BlockMenu {
         ViewSettings v = ViewSettings.shared();
         java.util.List<JMenuItem> out = new java.util.ArrayList<>();
         JMenuItem only = new JMenuItem(orbit.app.I18n.t("Map only"));
-        only.addActionListener(e -> v.mapOnly());
+        only.addActionListener(e -> {
+            orbit.app.gui.deck.DeckWindow.ibot(false);
+            v.mapOnly();
+        });
         JMenuItem all = new JMenuItem(orbit.app.I18n.t("Show all"));
-        all.addActionListener(e -> v.showAll());
+        all.addActionListener(e -> {
+            orbit.app.gui.deck.DeckWindow.ibot(false);
+            v.showAll();
+        });
         out.add(only);
         out.add(all);
+        if (orbit.app.gui.deck.ViewMode.current() == orbit.app.gui.deck.ViewMode.DECK) {
+            // Deck's third way: the window as the old iBot's (docs/DECK.md «Окно iBot»)
+            JMenuItem ibot = new JMenuItem(orbit.app.I18n.t("iBot window"));
+            ibot.addActionListener(e -> {
+                v.showAll(); // not map only at the same time: the iBot window has its own shape
+                orbit.app.gui.deck.DeckWindow.ibot(true);
+            });
+            out.add(ibot);
+        }
         for (ViewSettings.Section s : ViewSettings.Section.values()) {
             javax.swing.JCheckBoxMenuItem c = new javax.swing.JCheckBoxMenuItem(s.label, v.shown(s));
             c.addActionListener(e -> v.show(s, c.isSelected()));

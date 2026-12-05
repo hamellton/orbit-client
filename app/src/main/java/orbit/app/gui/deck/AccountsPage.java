@@ -284,12 +284,13 @@ final class AccountsPage {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
                 int row = table.rowAtPoint(e.getPoint());
-                int col = table.columnAtPoint(e.getPoint());
-                if (row < 0 || !javax.swing.SwingUtilities.isLeftMouseButton(e)) {
+                int viewCol = table.columnAtPoint(e.getPoint());
+                if (row < 0 || viewCol < 0 || !javax.swing.SwingUtilities.isLeftMouseButton(e)) {
                     return;
                 }
+                int col = table.convertColumnIndexToModel(viewCol); // columns may be hidden (the iBot window)
                 Line l = model.lines.get(row);
-                java.awt.Rectangle cell = table.getCellRect(row, col, false);
+                java.awt.Rectangle cell = table.getCellRect(row, viewCol, false);
                 boolean leftHalf = e.getX() - cell.x < cell.width / 2;
                 if (l.heading()) {
                     if (col == C_ACTIONS) {
@@ -342,6 +343,35 @@ final class AccountsPage {
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.getViewport().setBackground(DeckPalette.p().field());
         return scroll;
+    }
+
+    /** The columns put away in the narrow iBot window: map, HP, config, the numbers, the session. */
+    private final java.util.List<javax.swing.table.TableColumn> putAway = new java.util.ArrayList<>();
+
+    /** Narrow (the iBot window): only the account, what it does and its buttons; else every column again. */
+    void compact(boolean on) {
+        javax.swing.table.TableColumnModel cm = table.getColumnModel();
+        if (on && putAway.isEmpty()) {
+            for (int i = cm.getColumnCount() - 1; i >= 0; i--) {
+                javax.swing.table.TableColumn c = cm.getColumn(i);
+                int m = c.getModelIndex();
+                if (m != C_NAME && m != C_DOING && m != C_ACTIONS) {
+                    putAway.add(0, c);
+                    cm.removeColumn(c);
+                }
+            }
+        } else if (!on && !putAway.isEmpty()) {
+            for (javax.swing.table.TableColumn c : putAway) {
+                cm.addColumn(c);
+                // back to its own place among the shown ones
+                int at = 0;
+                while (at < cm.getColumnCount() - 1 && cm.getColumn(at).getModelIndex() < c.getModelIndex()) {
+                    at++;
+                }
+                cm.moveColumn(cm.getColumnCount() - 1, at);
+            }
+            putAway.clear();
+        }
     }
 
     /** The manager's accounts read again; the list rebuilt with the selection kept. */
@@ -501,6 +531,7 @@ final class AccountsPage {
         m.add(item(orbit.app.I18n.t("Group…"), () -> host.assignGroup(r.name())));
         m.add(item(orbit.app.I18n.t("LoW group…"), () -> host.lowGroup(r.name())));
         m.addSeparator();
+        m.add(DeckView.windowMenu());
         m.add(item(orbit.app.I18n.t("Edit…"), () -> host.edit(r.name())));
         JMenuItem del = item(orbit.app.I18n.t("Delete"), () -> host.remove(r.name()));
         del.setForeground(DeckPalette.p().bad());
@@ -573,6 +604,7 @@ final class AccountsPage {
         JPopupMenu m = new JPopupMenu();
         m.add(item(orbit.app.I18n.t("Configs…"), host::configs));
         m.add(item(orbit.app.I18n.t("LoW group…"), () -> host.lowGroup(selected().isEmpty() ? null : selected().getFirst())));
+        m.add(DeckView.windowMenu());
         JMenu sets = new JMenu(orbit.app.I18n.t("Sets"));
         for (Component c : host.sets().getComponents()) {
             sets.add(c);
@@ -666,6 +698,7 @@ final class AccountsPage {
         @Override
         public Component getTableCellRendererComponent(JTable t, Object v, boolean sel, boolean focus, int row, int col) {
             super.getTableCellRendererComponent(t, v, sel, false, row, col);
+            col = t.convertColumnIndexToModel(col); // columns may be hidden (the iBot window)
             Line l = model.lines.get(row);
             setIcon(null);
             setHorizontalAlignment(col == C_URI || col == C_CREDITS || col == C_DEATHS || col == C_SESSION
