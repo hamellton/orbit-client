@@ -104,8 +104,8 @@ public final class DeckView {
                     }
                 });
         tabs.putClientProperty("JTabbedPane.tabType", "card");
-        tabs.putClientProperty("JTabbedPane.scrollButtonsPolicy", "asNeeded");
-        tabs.setTabLayoutPolicy(javax.swing.JTabbedPane.SCROLL_TAB_LAYOUT);
+        // the tabs in rows when they do not fit (as the old iBot), not one row scrolled by arrows (user's wish 2026-12-05)
+        tabs.setTabLayoutPolicy(javax.swing.JTabbedPane.WRAP_TAB_LAYOUT);
         tabs.putClientProperty("JTabbedPane.tabCloseCallback",
                 (java.util.function.BiConsumer<javax.swing.JTabbedPane, Integer>) (t, i) -> close(t.getComponentAt(i)));
         accounts = new AccountsPage(local);
