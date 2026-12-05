@@ -48,7 +48,7 @@ class StarterChoiceTest {
     }
 
     @Test
-    void starterStandsFirstInTheDefaultFolder() {
+    void starterStandsLastInTheDefaultFolder() {
         ConfigBox box = new ConfigBox();
         Map<String, List<String>> folders = new java.util.LinkedHashMap<>();
         folders.put("Default · Gates", List.of("Galaxy Gates ABG"));
@@ -59,8 +59,9 @@ class StarterChoiceTest {
         for (int i = 0; i < box.getItemCount(); i++) {
             items.add(box.getItemAt(i));
         }
-        assertEquals(List.of("—", ConfigBox.HEAD + orbit.config.ConfigStore.DEFAULT_FOLDER, StarterChoice.AUTO,
-                ConfigBox.HEAD + "Default · Gates", "Galaxy Gates ABG", ConfigBox.HEAD + "mine", "My farm"), items);
+        assertEquals(List.of("—", ConfigBox.HEAD + orbit.config.ConfigStore.DEFAULT_FOLDER,
+                ConfigBox.HEAD + "Default · Gates", "Galaxy Gates ABG", StarterChoice.AUTO, ConfigBox.HEAD + "mine", "My farm"),
+                items, "«Starter» last in «Default»");
         assertEquals(StarterChoice.AUTO, box.getSelectedItem(), "the starter account shows as «Starter»");
     }
 }
