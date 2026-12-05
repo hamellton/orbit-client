@@ -179,8 +179,8 @@ final class DeckStyle {
                     + "; caretColor: " + text);
         } else if (root instanceof javax.swing.JComboBox<?> cb) {
             cb.putClientProperty("FlatLaf.style", "background: " + field + "; foreground: " + text + "; buttonBackground: "
-                    + field + "; buttonArrowColor: " + dim + "; borderColor: " + border + "; popupBackground: " + field
-                    + "; selectionBackground: " + sel + "; selectionForeground: " + text);
+                    + field + "; buttonArrowColor: " + dim + "; borderColor: " + border + "; popupBackground: " + field);
+            // (no selection colours: FlatLaf's combo box has none to style and logged an error for them)
         } else if (root instanceof javax.swing.JLabel l) {
             if (l.getForeground() == null || l.getForeground() instanceof javax.swing.plaf.UIResource) {
                 l.setForeground(p.text());

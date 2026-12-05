@@ -415,6 +415,11 @@ public final class ManagerWindow {
             }
 
             @Override
+            public void fixWindow(boolean ibot) {
+                ManagerWindow.this.fixWindow(ibot);
+            }
+
+            @Override
             public java.util.Map<String, String> cardKinds() {
                 return HudCardView.kinds();
             }
@@ -570,6 +575,33 @@ public final class ManagerWindow {
         rebuilt();
         again.forEach(Runnable::run);
         org.slf4j.LoggerFactory.getLogger(ManagerWindow.class).info("Window theme: {}", Theme.mode());
+    }
+
+    private java.awt.Rectangle beforeIbot;
+
+    /**
+     * Deck's iBot window (docs/DECK.md «Окно iBot»): the frame narrow and of a fixed size, as the old iBot's; off — free
+     * again, where and as big as it was.
+     */
+    void fixWindow(boolean ibot) {
+        if (frame == null) {
+            return;
+        }
+        if (ibot) {
+            if (frame.isResizable()) {
+                beforeIbot = frame.getBounds();
+            }
+            frame.setExtendedState(JFrame.NORMAL);
+            frame.setMinimumSize(new Dimension(orbit.app.gui.deck.DeckWindow.WIDTH, 300));
+            frame.setResizable(false);
+            frame.setSize(orbit.app.gui.deck.DeckWindow.WIDTH, orbit.app.gui.deck.DeckWindow.HEIGHT);
+        } else if (!frame.isResizable()) {
+            frame.setResizable(true);
+            frame.setMinimumSize(new Dimension(640, 360));
+            if (beforeIbot != null) {
+                frame.setBounds(beforeIbot);
+            }
+        }
     }
 
     /** The theme's switch: a moon in the light theme (to the dark one), a sun in the dark one. */

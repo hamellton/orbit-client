@@ -138,6 +138,11 @@ class DeckViewTest {
         }
 
         @Override
+        public void fixWindow(boolean ibot) {
+            asked.add("fix " + ibot);
+        }
+
+        @Override
         public AccountDetails details(String account) {
             return new AccountDetails(true, 800, 1000, 500, 1000, 120, 2000, 1,
                     List.of(List.of("Credits", "100", "50", "1 000")), List.of(List.of("MCB-50", "1 113 049")),
@@ -242,6 +247,30 @@ class DeckViewTest {
             v.dispose();
         }
         assertFalse(v.tiles().redrawing(), "left: the maps are not redrawn any more");
+    }
+
+    @Test
+    void theIbotWindowKeepsTheAccountTheDoingAndTheButtonsAndPutsEveryColumnBack() {
+        DeckView v = new DeckView(host());
+        try {
+            javax.swing.JTable t = v.accounts().table();
+            assertEquals(10, t.getColumnCount());
+            v.accounts().compact(true);
+            assertEquals(3, t.getColumnCount(), "account, doing, buttons");
+            assertEquals(AccountsPage.C_ACTIONS, t.getColumnModel().getColumn(2).getModelIndex());
+            v.accounts().compact(false);
+            assertEquals(10, t.getColumnCount());
+            for (int i = 0; i < 10; i++) {
+                assertEquals(i, t.getColumnModel().getColumn(i).getModelIndex(), "each in its own place again");
+            }
+            v.tiles().size(TilesPage.Size.L);
+            v.tiles().compact(true);
+            assertFalse(v.tiles().shipCardShown("gate-a"), "the iBot window: the list in size S");
+            v.tiles().compact(false);
+            assertTrue(v.tiles().shipCardShown("gate-a"), "back to the chosen size L");
+        } finally {
+            v.dispose();
+        }
     }
 
     @Test
