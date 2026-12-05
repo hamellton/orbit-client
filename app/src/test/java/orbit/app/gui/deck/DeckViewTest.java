@@ -270,9 +270,27 @@ class DeckViewTest {
             }
             v.tiles().size(TilesPage.Size.L);
             v.tiles().compact(true);
-            assertFalse(v.tiles().shipCardShown("gate-a"), "the iBot window: the list in size S");
+            assertTrue(v.tiles().shipCardShown("gate-a"), "the iBot window keeps the size chosen (one column)");
+            v.tiles().size(TilesPage.Size.S);
+            assertFalse(v.tiles().shipCardShown("gate-a"), "S chosen there: S");
             v.tiles().compact(false);
-            assertTrue(v.tiles().shipCardShown("gate-a"), "back to the chosen size L");
+        } finally {
+            v.dispose();
+        }
+    }
+
+    @Test
+    void evenTabsAreAllOfOneWidthNoneStretchedToTheRow() {
+        DeckView v = new DeckView(host());
+        try {
+            v.open("pal-a");
+            javax.swing.JTabbedPane tabs = (javax.swing.JTabbedPane) v.component();
+            tabs.putClientProperty("deck.evenTabs", true);
+            tabs.setSize(430, 800);
+            tabs.doLayout();
+            for (int i = 0; i < tabs.getTabCount(); i++) {
+                assertEquals(DeckView.EVEN_TAB, tabs.getBoundsAt(i).width, tabs.getTitleAt(i));
+            }
         } finally {
             v.dispose();
         }
