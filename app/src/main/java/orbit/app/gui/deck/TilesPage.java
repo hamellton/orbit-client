@@ -76,6 +76,8 @@ final class TilesPage {
     private boolean problemsOnly;
     /** Only the accounts at work (started), on the tiles and on the Board way (user's wish 2026-12-05). */
     private boolean runningOnly;
+    /** Shown when the filter leaves no account. */
+    private final JLabel emptyNote = new JLabel();
     /** The iBot window: size S in one column, whatever size was chosen. */
     private boolean compact;
     private List<AccountRow> rows = List.of();
@@ -115,6 +117,8 @@ final class TilesPage {
         root.setBackground(DeckPalette.p().bg());
         if (only == null) {
             radar = "radar".equals(ViewMode.readKey(ViewMode.FILE, radarKey(), "tiles"));
+            // «Only running» on unless taken off on this tab (user's wish 2026-12-05)
+            runningOnly = !"false".equals(ViewMode.readKey(ViewMode.FILE, runningKey(), "true"));
             root.add(bar(), BorderLayout.NORTH);
         }
         // the scrolled page takes the window's width (only the height scrolls): a narrower window gives fewer columns
@@ -124,6 +128,12 @@ final class TilesPage {
         body.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         // no totals bar over the tiles (user's wish 2026-12-05: the «Accounts» page's bottom line has them)
         body.add(grid, BorderLayout.CENTER);
+        // the filter left nothing to show: say so, a blank page looked broken
+        emptyNote.setForeground(DeckPalette.p().dim());
+        emptyNote.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        emptyNote.setBorder(BorderFactory.createEmptyBorder(30, 10, 30, 10));
+        emptyNote.setVisible(false);
+        body.add(emptyNote, BorderLayout.NORTH);
         if (only != null) {
             // one account's card fills the page, nothing of it scrolls but its tabs at the bottom (the whole page
             // scrolled in the iBot window, seen live 2026-12-05)
@@ -189,6 +199,9 @@ final class TilesPage {
 
     /** The filters set: the tiles and Board's page made for the accounts they leave. */
     void filters(boolean running, boolean problems) {
+        if (only == null && running != runningOnly) {
+            ViewMode.writeKey(ViewMode.FILE, runningKey(), String.valueOf(running)); // kept for the next start
+        }
         runningOnly = running;
         problemsOnly = problems;
         if (filterButton != null) {
@@ -198,6 +211,10 @@ final class TilesPage {
         if (radar) {
             showWay();
         }
+    }
+
+    private String runningKey() {
+        return "deckRunning." + (group == null ? "*" : group);
     }
 
     private String radarKey() {
@@ -343,6 +360,7 @@ final class TilesPage {
             DeckStyle.show(filterMenu(filter), filter, 0, filter.getHeight());
         });
         filterButton = filter;
+        filter.setSelected(runningOnly || problemsOnly); // lit: «Only running» is on by default
         bar.add(filter);
         bar.add(gap());
         if (group == null) {
@@ -383,6 +401,13 @@ final class TilesPage {
                     .thenComparing(AccountRow::group, String.CASE_INSENSITIVE_ORDER);
             case NAME -> java.util.Comparator.comparing(AccountRow::name, String.CASE_INSENSITIVE_ORDER);
         });
+        boolean hidden = only == null && shown.isEmpty() && !rows.isEmpty();
+        if (hidden) {
+            emptyNote.setText(runningOnly && !problemsOnly
+                    ? orbit.app.I18n.t("No account is running — the filter shows only the running ones (the funnel icon)")
+                    : orbit.app.I18n.t("No account fits the filter (the funnel icon)"));
+        }
+        emptyNote.setVisible(hidden);
         tiles.keySet().retainAll(rows.stream().map(AccountRow::name).toList());
         List<Component> want = new ArrayList<>();
         for (AccountRow r : shown) {

@@ -2092,6 +2092,8 @@
  "No CPU for the Eternal Gate": "CPU для Вечных врат нет",
  "No LoginRequest.": "Нет LoginRequest.",
  "No NPC this close — boxes in this radius first; 0 — off.": "Ни одного NPC так близко — сначала ящики в этом радиусе; 0 — выкл.",
+ "No account fits the filter (the funnel icon)": "Под фильтр не подходит ни один аккаунт (иконка воронки)",
+ "No account is running — the filter shows only the running ones (the funnel icon)": "Ни один аккаунт не запущен — фильтр показывает только запущенные (иконка воронки)",
  "No account is ticked — tick them in the first column.": "Ни один аккаунт не отмечен — поставьте галочки в первом столбце.",
  "No account started": "Ни один аккаунт не запущен",
  "No accounts — «Add…»": "Нет аккаунтов — «Добавить…»",
