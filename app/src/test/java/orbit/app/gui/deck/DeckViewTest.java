@@ -305,6 +305,43 @@ class DeckViewTest {
     }
 
     @Test
+    void theAccountsTableShowsTheColumnsThatFitAtEveryWidthInTheirOrder() throws Exception {
+        // on the Swing thread, as in the program (the resize events run there too)
+        javax.swing.SwingUtilities.invokeAndWait(this::columnsAtEveryWidth);
+    }
+
+    private void columnsAtEveryWidth() {
+        DeckView v = new DeckView(host());
+        try {
+            JComponent page = v.accounts().component();
+            int last = Integer.MAX_VALUE;
+            for (int width : new int[] {1500, 1100, 900, 700, 500, 360}) {
+                page.setSize(width, 700);
+                for (int pass = 0; pass < 3; pass++) {
+                    lay(page);
+                }
+                v.accounts().fitColumns();
+                javax.swing.JTable t = v.accounts().table();
+                int n = t.getColumnCount();
+                assertTrue(n <= last, width + ": no more columns than at a wider window");
+                assertTrue(n >= 3, width + ": the account, what it does and the buttons always");
+                for (int i = 1; i < n; i++) {
+                    assertTrue(t.getColumnModel().getColumn(i - 1).getModelIndex() < t.getColumnModel().getColumn(i).getModelIndex(),
+                            width + ": in their order");
+                }
+                last = n;
+            }
+            assertEquals(3, last, "a very narrow window: the three");
+            page.setSize(1500, 700);
+            lay(page);
+            v.accounts().fitColumns();
+            assertEquals(10, v.accounts().table().getColumnCount(), "wide again: every column back");
+        } finally {
+            v.dispose();
+        }
+    }
+
+    @Test
     void evenTabsAreAllOfOneWidthNoneStretchedToTheRow() {
         DeckView v = new DeckView(host());
         try {

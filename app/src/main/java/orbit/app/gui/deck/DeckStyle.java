@@ -142,12 +142,14 @@ final class DeckStyle {
         } else if (root instanceof javax.swing.JTabbedPane tp) {
             tp.setOpaque(true);
             tp.setBackground(p.surface()); // the strip beside the tabs too, not the window's dark
+            tp.putClientProperty("JTabbedPane.showTabSeparators", true); // each tab plainly apart (seen live 2026-12-05)
             // the chosen, hovered and focused tabs too: the dark theme's white words on a light tab could not be read
             tp.putClientProperty("FlatLaf.style", "background: " + surface + "; foreground: " + text + "; selectedBackground: "
                     + bg + "; selectedForeground: " + text + "; hoverColor: " + hover + "; hoverForeground: " + text
                     + "; focusColor: " + bg + "; focusForeground: " + text + "; underlineColor: " + DeckPalette.hex(p.accent())
                     + "; inactiveUnderlineColor: " + DeckPalette.hex(p.accent()) + "; contentAreaColor: " + border
-                    + "; tabSeparatorColor: " + border + "; disabledForeground: " + dim);
+                    + "; tabSeparatorColor: " + DeckPalette.hex(p.light() ? new java.awt.Color(0x9aa7b6) : new java.awt.Color(0x3a4659))
+                    + "; disabledForeground: " + dim);
         } else if (root instanceof javax.swing.JScrollPane sp) {
             sp.setBackground(p.bg());
             sp.getViewport().setBackground(p.bg());

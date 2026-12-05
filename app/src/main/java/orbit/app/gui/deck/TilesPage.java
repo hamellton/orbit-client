@@ -67,6 +67,8 @@ final class TilesPage {
     private final String only;
     private final JPanel root = new JPanel(new BorderLayout());
     private final Tiles grid = new Tiles();
+    /** One account's card alone, filling the page (its tab in a narrow window or the iBot look). */
+    private final JPanel single = new JPanel(new BorderLayout());
     private final Map<String, Tile> tiles = new HashMap<>();
     private final Timer repaint;
     private Size size = Size.M;
@@ -103,15 +105,24 @@ final class TilesPage {
         body.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         // no totals bar over the tiles (user's wish 2026-12-05: the «Accounts» page's bottom line has them)
         body.add(grid, BorderLayout.CENTER);
-        JScrollPane scroll = new JScrollPane(body);
-        scroll.setBorder(BorderFactory.createEmptyBorder());
-        scroll.getVerticalScrollBar().setUnitIncrement(24);
-        scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-        root.add(scroll, BorderLayout.CENTER);
+        if (only != null) {
+            // one account's card fills the page, nothing of it scrolls but its tabs at the bottom (the whole page
+            // scrolled in the iBot window, seen live 2026-12-05)
+            single.setBackground(DeckPalette.p().bg());
+            single.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+            root.add(single, BorderLayout.CENTER);
+        } else {
+            JScrollPane scroll = new JScrollPane(body);
+            scroll.setBorder(BorderFactory.createEmptyBorder());
+            scroll.getVerticalScrollBar().setUnitIncrement(24);
+            scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+            root.add(scroll, BorderLayout.CENTER);
+        }
         // the maps redrawn ten times a second while the page is on screen, as Radar's overview does
+        JComponent drawn = only != null ? single : grid;
         repaint = new Timer(100, e -> {
-            if (onScreen(grid)) {
-                grid.repaint();
+            if (onScreen(drawn)) {
+                drawn.repaint();
             }
         });
         repaint.start();
@@ -233,7 +244,11 @@ final class TilesPage {
         for (int i = 0; same && i < want.size(); i++) {
             same = grid.getComponent(i) == want.get(i);
         }
-        if (!same) {
+        if (only != null) {
+            if (single.getComponentCount() == 0 && !want.isEmpty()) {
+                single.add(want.getFirst(), BorderLayout.CENTER);
+            }
+        } else if (!same) {
             grid.removeAll();
             want.forEach(grid::add);
         }
@@ -299,7 +314,12 @@ final class TilesPage {
                     }
                 }
             });
-            add(mapArea, BorderLayout.CENTER);
+            if (only != null) {
+                // the card alone: the map on top at its own shape, the card under it takes the rest
+                add(new Shaped(mapArea), BorderLayout.NORTH);
+            } else {
+                add(mapArea, BorderLayout.CENTER);
+            }
             JPanel card = new JPanel(new BorderLayout());
             card.setOpaque(false);
             // under the map, first: the name and the start or stop button (big enough to hit), then the config
@@ -361,7 +381,7 @@ final class TilesPage {
                 }
             });
             card.add(foot, BorderLayout.SOUTH);
-            add(card, BorderLayout.SOUTH);
+            add(card, only != null ? BorderLayout.CENTER : BorderLayout.SOUTH);
             // the account's menu on the right button anywhere on the tile (not only on ⋯): before it is in game there
             // is no map with its own menu (seen live 2026-12-05); the live map keeps its orders' menu
             java.awt.event.MouseAdapter menu = new java.awt.event.MouseAdapter() {
@@ -450,6 +470,21 @@ final class TilesPage {
         int heightFor(int width) {
             int card = getComponent(1).getPreferredSize().height;
             return (mapArea.isVisible() ? (int) Math.round(width * 436 / 700.0) : 0) + card + 4;
+        }
+    }
+
+    /** A part as high as the game's minimap pictures are for its width (700 × 436). */
+    static final class Shaped extends JPanel {
+        Shaped(JComponent inner) {
+            super(new BorderLayout());
+            setOpaque(false);
+            add(inner, BorderLayout.CENTER);
+        }
+
+        @Override
+        public Dimension getPreferredSize() {
+            int w = getParent() != null && getParent().getWidth() > 0 ? getParent().getWidth() : 420;
+            return new Dimension(w, (int) Math.round(w * 436 / 700.0));
         }
     }
 

@@ -247,7 +247,21 @@ final class AccountsPage {
         hint.setText(orbit.app.I18n.t("Double click — the account's tab · right button — menu · a heading — fold"));
         hint.setForeground(DeckPalette.p().dim());
         bar.add(hint, BorderLayout.EAST);
+        // the hint only when it fits beside the whole totals (they ran into each other in a narrow window)
+        bar.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                fitHint(bar);
+            }
+        });
         return bar;
+    }
+
+    /** Shows the bottom line's hint only when it fits beside the totals (never in the iBot look). */
+    private void fitHint(JComponent bar) {
+        int room = bar.getWidth() - 20;
+        boolean fits = totals.getPreferredSize().width + hint.getPreferredSize().width + 24 <= room;
+        hint.setVisible(!compactLook && fits);
     }
 
     // ---- the table ----
@@ -260,8 +274,11 @@ final class AccountsPage {
         table.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         table.getTableHeader().setReorderingAllowed(false);
         int[] widths = {170, 320, 90, 90, 170, 90, 110, 60, 80, 120};
+        columns = new javax.swing.table.TableColumn[widths.length];
         for (int i = 0; i < widths.length; i++) {
             table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
+            table.getColumnModel().getColumn(i).setMinWidth(LEAST[i]); // readable in a narrow window
+            columns[i] = table.getColumnModel().getColumn(i);
         }
         Renderer r = new Renderer();
         for (int i = 0; i < model.getColumnCount(); i++) {
@@ -345,39 +362,86 @@ final class AccountsPage {
             updatePicked();
         });
         JScrollPane scroll = new JScrollPane(table);
+        scroll.getViewport().addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                fitColumns(); // the window narrowed or widened: the columns that fit
+            }
+        });
         scroll.setColumnHeaderView(table.getTableHeader());
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.getViewport().setBackground(DeckPalette.p().field());
         return scroll;
     }
 
-    /** The columns put away in the narrow iBot window: map, HP, config, the numbers, the session. */
+    /** Every column of the table by its model index (hidden ones too), to put them back in their places. */
+    private javax.swing.table.TableColumn[] columns;
+    /** The least width of each column, by model index: below the sum, the less needed ones are hidden. */
+    static final int[] LEAST = {120, 140, 50, 50, 120, 60, 70, 45, 60, 110};
+    /** The order columns are hidden in as the window narrows: the session first, the config last. */
+    static final int[] HIDE_ORDER = {C_SESSION, C_DEATHS, C_CREDITS, C_HP, C_MAP, C_URI, C_CONFIG};
+    /** The iBot look: only the account, what it does and its buttons. */
+    private boolean compactLook;
+    /** Columns hidden now (kept for the tests' sake as the list of hidden ones). */
     private final java.util.List<javax.swing.table.TableColumn> putAway = new java.util.ArrayList<>();
 
-    /** Narrow (the iBot window): only the account, what it does and its buttons; else every column again. */
+    /** The iBot look's narrow table; off — the columns as the window's width allows. */
     void compact(boolean on) {
-        hint.setVisible(!on); // a narrow window: the totals alone in the bottom line
-        javax.swing.table.TableColumnModel cm = table.getColumnModel();
-        if (on && putAway.isEmpty()) {
-            for (int i = cm.getColumnCount() - 1; i >= 0; i--) {
-                javax.swing.table.TableColumn c = cm.getColumn(i);
-                int m = c.getModelIndex();
-                if (m != C_NAME && m != C_DOING && m != C_ACTIONS) {
-                    putAway.add(0, c);
-                    cm.removeColumn(c);
+        compactLook = on;
+        if (hint.getParent() instanceof JComponent bar) {
+            fitHint(bar); // the iBot look: the totals alone
+        } else {
+            hint.setVisible(!on);
+        }
+        fitColumns();
+    }
+
+    /**
+     * The columns that fit (user's wish 2026-12-05: the table readable at any width): the account, what it does and the
+     * buttons always; the others hidden one by one as the window narrows and back as it widens, each in its place.
+     */
+    void fitColumns() {
+        if (columns == null) {
+            return;
+        }
+        java.util.Set<Integer> hide = new java.util.HashSet<>();
+        if (compactLook) {
+            for (int i = 0; i < columns.length; i++) {
+                if (i != C_NAME && i != C_DOING && i != C_ACTIONS) {
+                    hide.add(i);
                 }
             }
-        } else if (!on && !putAway.isEmpty()) {
-            for (javax.swing.table.TableColumn c : putAway) {
-                cm.addColumn(c);
-                // back to its own place among the shown ones
-                int at = 0;
-                while (at < cm.getColumnCount() - 1 && cm.getColumn(at).getModelIndex() < c.getModelIndex()) {
+        } else {
+            int width = table.getParent() != null ? table.getParent().getWidth() : 0;
+            int sum = java.util.Arrays.stream(LEAST).sum();
+            for (int c : HIDE_ORDER) {
+                if (width <= 0 || sum <= width) {
+                    break;
+                }
+                hide.add(c);
+                sum -= LEAST[c];
+            }
+        }
+        javax.swing.table.TableColumnModel cm = table.getColumnModel();
+        java.util.Set<Integer> shown = new java.util.HashSet<>();
+        for (int i = 0; i < cm.getColumnCount(); i++) {
+            shown.add(cm.getColumn(i).getModelIndex());
+        }
+        for (int m = 0; m < columns.length; m++) {
+            if (hide.contains(m) && shown.contains(m)) {
+                cm.removeColumn(columns[m]);
+            } else if (!hide.contains(m) && !shown.contains(m)) {
+                cm.addColumn(columns[m]);
+                int at = 0; // back to its own place among the shown ones
+                while (at < cm.getColumnCount() - 1 && cm.getColumn(at).getModelIndex() < m) {
                     at++;
                 }
                 cm.moveColumn(cm.getColumnCount() - 1, at);
             }
-            putAway.clear();
+        }
+        putAway.clear();
+        for (int m : hide) {
+            putAway.add(columns[m]);
         }
     }
 
@@ -438,6 +502,9 @@ final class AccountsPage {
         problems.setIcon(DeckIcons.icon(DeckIcons.Kind.WARN, 14, bad > 0 ? DeckPalette.p().bad() : DeckPalette.p().dim()));
         problems.setForeground(bad > 0 ? DeckPalette.p().bad() : DeckPalette.p().text());
         updateTotals();
+        if (hint.getParent() instanceof JComponent bar) {
+            fitHint(bar); // the totals' length changed
+        }
         updatePicked();
     }
 
@@ -717,7 +784,9 @@ final class AccountsPage {
                 }
                 long on = l.members().stream().filter(AccountRow::running).count();
                 boolean bad = l.members().stream().anyMatch(r -> r.problem() != null);
-                boolean narrow = !putAway.isEmpty(); // the iBot look's narrow table
+                // one line at any width: the name cut with «…», the count beside it (an HTML heading wrapped onto a cut
+                // second line in a narrow column, seen live 2026-12-05)
+                boolean narrow = true;
                 if (col == C_NAME && narrow) {
                     // one line, cut with «…» (HTML wrapped it onto a cut second line in the narrow column)
                     setFont(t.getFont().deriveFont(java.awt.Font.BOLD));
@@ -745,7 +814,7 @@ final class AccountsPage {
             if (col == C_NAME) {
                 setIcon(new Dot(r.color()));
                 setIconTextGap(7);
-                setText("<html>" + esc(r.name()) + "&nbsp;&nbsp;<font color='" + DeckPalette.hex(DeckPalette.p().dim()) + "' size='-1'>"
+                setText("<html><nobr>" + esc(r.name()) + "&nbsp;&nbsp;<font color='" + DeckPalette.hex(DeckPalette.p().dim()) + "' size='-1'>"
                         + esc(r.server().toUpperCase(Locale.ROOT)) + "</font></html>");
             } else if (col == C_DOING) {
                 if (r.problem() != null) {
