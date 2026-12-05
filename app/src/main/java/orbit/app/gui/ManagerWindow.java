@@ -214,15 +214,18 @@ public final class ManagerWindow {
     private void show(Runnable onClosed) {
         this.onClosed = onClosed;
         frame = new JFrame(AppIcon.NAME);
-        showView();
-        frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
-        attach();
-        JFrame f = frame;
-        MinimapBackgrounds.onLoaded(() -> SwingUtilities.invokeLater(f::repaint));
+        // the window's usual size first, then the look: the iBot look makes it narrow and fixed (it was made big again
+        // after it, the iBot table in a wide window, seen live 2026-12-05)
         Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
         frame.setMinimumSize(new Dimension(640, 360));
         frame.setSize(Math.min(1440, (int) (screen.width * 0.85)), Math.min(920, (int) (screen.height * 0.85)));
         frame.setLocationRelativeTo(null);
+        showView();
+        frame.setLocationRelativeTo(null); // centred at the size the look gave it
+        frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
+        attach();
+        JFrame f = frame;
+        MinimapBackgrounds.onLoaded(() -> SwingUtilities.invokeLater(f::repaint));
         refresh();
         frame.setVisible(true);
         fitAtQuietMoments();
