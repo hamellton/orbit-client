@@ -749,4 +749,30 @@ class DeckViewTest {
         card.dispose();
         return out;
     }
+
+    @Test
+    void mapOnlyInTheIBotWindowShowsTheMapAloneToFitTheWindowTo() {
+        orbit.app.gui.ViewSettings vs = orbit.app.gui.ViewSettings.shared();
+        boolean was = vs.mapOnlyNow();
+        DeckView v = new DeckView(host(), true);
+        try {
+            v.open("pal-a");
+            DeckView.AccountTab tab = v.accountTab("pal-a");
+            vs.showAll();
+            v.applyWindow();
+            assertTrue(tab.narrowShown(), "show all: the card");
+            assertNull(v.mapToFit());
+            vs.mapOnly();
+            v.applyWindow();
+            assertFalse(tab.narrowShown(), "map only: the map alone");
+            assertNotNull(v.mapToFit(), "the iBot window is shrunk to the map's shape");
+        } finally {
+            if (was) {
+                vs.mapOnly();
+            } else {
+                vs.showAll();
+            }
+            v.dispose();
+        }
+    }
 }

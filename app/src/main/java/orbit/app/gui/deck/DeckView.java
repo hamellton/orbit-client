@@ -456,10 +456,10 @@ public final class DeckView {
 
     /**
      * The account view whose map fills the chosen tab in «Map only» — the window is fitted to its shape, as Board does
-     * (it stopped when Classic came, seen live 2026-12-05) — or {@code null}: another tab, the card, the iBot window.
+     * (it stopped when Classic came, seen live 2026-12-05), the iBot window too — or {@code null}: another tab, the card.
      */
     public JComponent mapToFit() {
-        if (ibot || !mapOnly() || !(tabs.getSelectedComponent() instanceof AccountTab t) || t.narrowShown()) {
+        if (!mapOnly() || !(tabs.getSelectedComponent() instanceof AccountTab t) || t.narrowShown()) {
             return null;
         }
         return t.wide;
@@ -678,7 +678,8 @@ public final class DeckView {
             // the iBot window and show all: the account screen (the map and the card side by side or one over the
             // other, as the window's shape allows — nothing of it scrolls but the card's tabs; user's wish 2026-12-05);
             // map only: the account view, its map alone, as before
-            boolean n = ibot || !mapOnly();
+            // «Map only» in the iBot window too (user's wish 2026-12-05): the map alone, the window shrunk to its shape
+            boolean n = !mapOnly();
             if (n != narrowShown) {
                 narrowShown = n;
                 cards.show(this, n ? "narrow" : "wide");

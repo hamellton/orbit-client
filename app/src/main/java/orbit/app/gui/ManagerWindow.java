@@ -659,7 +659,11 @@ public final class ManagerWindow {
             // once that is done
             Timer again = new Timer(350, e -> {
                 if (frame != null && !frame.isResizable()) {
-                    frame.setSize(orbit.app.gui.deck.DeckView.IBOT_WIDTH, ibotHeight());
+                    if (deck != null && deck.mapToFit() != null && fitLater != null) {
+                        fitLater.restart(); // «Map only» on an account's tab: the map's shape, not the full height
+                    } else {
+                        frame.setSize(orbit.app.gui.deck.DeckView.IBOT_WIDTH, ibotHeight());
+                    }
                 }
             });
             again.setRepeats(false);
@@ -1923,8 +1927,11 @@ public final class ManagerWindow {
             }
             if (deck == null) {
                 MainWindow.fitOnce(frame, pane);
-            } else if (!deck.ibot() && deck.mapToFit() != null) {
-                MainWindow.fitOnce(frame, deck.mapToFit());
+            } else if (deck.mapToFit() != null) {
+                MainWindow.fitOnce(frame, deck.mapToFit()); // Classic, or the iBot window shrunk to the map
+            } else if (deck.ibot() && !frame.isResizable()
+                    && frame.getHeight() != ibotHeight()) {
+                frame.setSize(orbit.app.gui.deck.DeckView.IBOT_WIDTH, ibotHeight()); // its card again: its own height
             }
         });
         fitLater = later;
