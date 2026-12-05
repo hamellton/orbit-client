@@ -233,6 +233,76 @@ final class AccountView extends JPanel {
         }
     }
 
+    // the header's menus and switches, for Deck's account screen (tools()): it shows them in one menu of its own
+    private javax.swing.JPopupMenu windowsMenu;
+    private javax.swing.JPopupMenu moreMenu;
+    private java.util.function.Supplier<List<javax.swing.JMenuItem>> clientItems;
+    private javax.swing.JCheckBox enrichSwitch;
+    private javax.swing.JCheckBox skylabSwitch;
+    private Runnable editConfig;
+
+    /**
+     * The header's tools as one menu, for Deck's account screen (docs/DECK.md «Экран аккаунта»): the windows, the
+     * client, the rest, the enrichment and Skylab switches. Each item does what the header's own does (the header itself
+     * is not shown there); made anew each time, so it shows the switches as they are.
+     */
+    public javax.swing.JPopupMenu tools() {
+        javax.swing.JPopupMenu m = new javax.swing.JPopupMenu();
+        if (editConfig != null) {
+            m.add(item(orbit.app.I18n.t("Edit config…"), orbit.app.I18n.t("Open config"), editConfig));
+        }
+        m.add(mirrorMenu(orbit.app.I18n.t("Windows"), windowsMenu == null ? List.of() : List.of(windowsMenu.getComponents())));
+        if (clientItems != null) {
+            m.add(mirrorMenu(orbit.app.I18n.t("Client"), new java.util.ArrayList<>(clientItems.get())));
+        }
+        List<Component> more = new java.util.ArrayList<>();
+        if (moreMenu != null) {
+            for (Component c : moreMenu.getComponents()) {
+                // «Blocks…» places the side panel's cards, which this screen does not show
+                if (!(c instanceof javax.swing.JMenuItem it && orbit.app.I18n.t("Blocks…").equals(it.getText()))) {
+                    more.add(c);
+                }
+            }
+        }
+        m.add(mirrorMenu(orbit.app.I18n.t("More"), more));
+        m.addSeparator();
+        for (javax.swing.JCheckBox box : new javax.swing.JCheckBox[] {enrichSwitch, skylabSwitch}) {
+            if (box != null) {
+                javax.swing.JCheckBoxMenuItem it = new javax.swing.JCheckBoxMenuItem(box.getText(), box.isSelected());
+                it.setToolTipText(box.getToolTipText());
+                it.setEnabled(box.isEnabled());
+                it.addActionListener(e -> box.doClick(0));
+                m.add(it);
+            }
+        }
+        return m;
+    }
+
+    /** A submenu of items doing what {@code items} do (separators kept). */
+    private static javax.swing.JMenu mirrorMenu(String name, List<Component> items) {
+        javax.swing.JMenu menu = new javax.swing.JMenu(name);
+        for (Component c : items) {
+            if (c instanceof javax.swing.JPopupMenu.Separator) {
+                menu.addSeparator();
+            } else if (c instanceof javax.swing.JMenuItem src) {
+                javax.swing.JMenuItem it = new javax.swing.JMenuItem(src.getText());
+                it.setToolTipText(src.getToolTipText());
+                it.setEnabled(src.isEnabled());
+                it.addActionListener(e -> src.doClick(0));
+                menu.add(it);
+            }
+        }
+        menu.setEnabled(menu.getItemCount() > 0);
+        return menu;
+    }
+
+    /** Opens the account's config in the configs window (the header's «Edit…»); nothing without a config. */
+    public void editConfig() {
+        if (editConfig != null) {
+            editConfig.run();
+        }
+    }
+
     private JComponent header() {
         JPanel bar = new JPanel(new WrapLayout(FlowLayout.LEFT, 14, 6));
         bar.setBackground(Theme.SURFACE);
@@ -303,8 +373,9 @@ final class AccountView extends JPanel {
             bar.add(cfg);
             JButton edit = new JButton(orbit.app.I18n.t("Edit…"));
             edit.setToolTipText(orbit.app.I18n.t("Open config"));
-            edit.addActionListener(e -> orbit.app.gui.config.ConfigWindow.open(orbit.config.ConfigStore.openDefault(),
-                    orbit.config.AccountSettings.DEFAULT_FILE, null, tab.config().get(), tab.feed().title()));
+            editConfig = () -> orbit.app.gui.config.ConfigWindow.open(orbit.config.ConfigStore.openDefault(),
+                    orbit.config.AccountSettings.DEFAULT_FILE, null, tab.config().get(), tab.feed().title());
+            edit.addActionListener(e -> editConfig.run());
             // apart from the config box: on a narrow window it goes to the next row instead of being cut off
             JPanel editGroup = group();
             editGroup.add(edit);
@@ -340,6 +411,7 @@ final class AccountView extends JPanel {
                     }
                 }));
         windows.addActionListener(e -> windowsMenu.show(windows, 0, windows.getHeight()));
+        this.windowsMenu = windowsMenu;
         menus.add(windows);
 
         String handAccount = tab.feed().account();
@@ -445,6 +517,10 @@ final class AccountView extends JPanel {
                     told.accept(orbit.app.I18n.t("Locate client"), orbit.app.I18n.t("Could not save the choice: ") + orbit.app.I18n.phrase(ex.getMessage()));
                 }
             });
+            clientItems = () -> {
+                showClient.run();
+                return orbit.app.HandPlay.clientAvailable() ? List.of(watch, hand, site, choose) : List.of(install, choose);
+            };
             client.addActionListener(e -> {
                 showClient.run();
                 clientMenu.removeAll();
@@ -492,6 +568,7 @@ final class AccountView extends JPanel {
                     }
                 }));
         more.addActionListener(e -> moreMenu.show(more, 0, more.getHeight()));
+        this.moreMenu = moreMenu;
         menus.add(more);
 
         // quick switches of the running config (simple ways to turn things on and off):
@@ -531,6 +608,8 @@ final class AccountView extends JPanel {
         timer(2_000, e -> showQuick.run());
         quick.add(enrichOn);
         quick.add(skylabOn);
+        enrichSwitch = enrichOn;
+        skylabSwitch = skylabOn;
 
         JButton pause = new JButton(orbit.app.I18n.t("Pause"));
         Runnable showPause = () -> {

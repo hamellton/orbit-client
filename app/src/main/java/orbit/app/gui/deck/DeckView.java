@@ -95,6 +95,18 @@ public final class DeckView {
 
         /** The window fixed at the iBot window's size (not resizable), or back to what it was. */
         void fixWindow(boolean ibot);
+
+        /**
+         * The account view's header tools as one menu (windows, client, more, the enrichment and Skylab switches) for
+         * the account screen; {@code view} is the one {@link #accountView} gave. None by default.
+         */
+        default javax.swing.JPopupMenu tools(JComponent view) {
+            return null;
+        }
+
+        /** Opens the account's config for editing ({@code view} as in {@link #tools}). */
+        default void editConfig(JComponent view) {
+        }
     }
 
     private final Host host;
@@ -347,9 +359,6 @@ public final class DeckView {
         }
     }
 
-    /** Narrower than this, an account's tab shows its big card (as on «All», size L) instead of the full account view. */
-    static final int NARROW = 900;
-
     /**
      * An account's tab: the program's full account view (map, cards, log) when the window is wide, the big card of
      * «All» (map, configuration, bars, tabs) when it is narrow (user's wish 2026-12-05); switched as the width changes.
@@ -363,7 +372,7 @@ public final class DeckView {
         AccountTab(String account) {
             setLayout(cards);
             wide = DeckStyle.keep(host.accountView(account)); // the program's own account view keeps its look
-            narrow = TilesPage.single(local, account);
+            narrow = TilesPage.single(local, account, wide);
             add(wide, "wide");
             add(narrow.component(), "narrow");
             addComponentListener(new java.awt.event.ComponentAdapter() {
@@ -377,9 +386,10 @@ public final class DeckView {
         }
 
         void choose() {
-            // the iBot window: always the card; map only: always the account view (its map alone, as before); show
-            // all: the card only when the window is narrow
-            boolean n = ibot || !mapOnly() && getWidth() > 0 && getWidth() < NARROW;
+            // the iBot window and show all: the account screen (the map and the card side by side or one over the
+            // other, as the window's shape allows — nothing of it scrolls but the card's tabs; user's wish 2026-12-05);
+            // map only: the account view, its map alone, as before
+            boolean n = ibot || !mapOnly();
             if (n != narrowShown) {
                 narrowShown = n;
                 cards.show(this, n ? "narrow" : "wide");
