@@ -123,6 +123,16 @@ class DeckViewTest {
         }
 
         @Override
+        public java.util.Map<String, String> cardKinds() {
+            return java.util.Map.of("PET", "P.E.T.");
+        }
+
+        @Override
+        public JComponent card(String account, String kind) {
+            return new javax.swing.JPanel();
+        }
+
+        @Override
         public AccountDetails details(String account) {
             return new AccountDetails(true, 800, 1000, 500, 1000, 120, 2000, 1,
                     List.of(List.of("Credits", "100", "50", "1 000")), List.of(List.of("MCB-50", "1 113 049")),

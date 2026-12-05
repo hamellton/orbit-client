@@ -45,8 +45,17 @@ final class ShipCard extends JPanel {
     private final Table ammo = new Table(2);
     private final Table gates = new Table(3);
 
-    ShipCard() {
+    private final DeckView.Host host;
+    private final String account;
+    /** The tabs' views made so far (a tab's view is made when it is first opened), to let go of them. */
+    private final java.util.Map<Integer, JComponent> made = new java.util.HashMap<>();
+    /** What each lazy tab shows: a side panel card's block name, or {@code LOG}. */
+    private final java.util.Map<Integer, String> lazy = new java.util.HashMap<>();
+
+    ShipCard(DeckView.Host host, String account) {
         super(new BorderLayout());
+        this.host = host;
+        this.account = account;
         setOpaque(false);
         JPanel top = new JPanel();
         top.setOpaque(false);
@@ -80,10 +89,37 @@ final class ShipCard extends JPanel {
         tabs.setFont(tabs.getFont().deriveFont(12f));
         tabs.addTab(orbit.app.I18n.t("Totals"), scrolled(totals));
         tabs.addTab(orbit.app.I18n.t("Ammo"), scrolled(ammo));
-        tabs.addTab(orbit.app.I18n.t("Gates"), scrolled(gates));
+        // every card of the account view's side panel as a tab (as the old iBot's many tabs), then the log; each made
+        // when first opened, by the program's own code
+        if (host != null) {
+            for (java.util.Map.Entry<String, String> k : host.cardKinds().entrySet()) {
+                lazy.put(tabs.getTabCount(), k.getKey());
+                tabs.addTab(k.getValue(), new JPanel());
+            }
+            lazy.put(tabs.getTabCount(), "LOG");
+            tabs.addTab(orbit.app.I18n.t("Log"), new JPanel());
+            tabs.addChangeListener(e -> make(tabs.getSelectedIndex()));
+        }
         // compact: the tabs as high as a few rows, a longer list scrolls (no empty band under a short one)
         tabs.setPreferredSize(new Dimension(200, TABS_HEIGHT));
         add(tabs, BorderLayout.CENTER);
+    }
+
+    /** The tab's view, made the first time it is opened. */
+    private void make(int i) {
+        String kind = lazy.get(i);
+        if (kind == null || made.containsKey(i)) {
+            return;
+        }
+        JComponent view = host.card(account, kind);
+        made.put(i, view);
+        tabs.setComponentAt(i, kind.equals("LOG") ? view : scrolled(view));
+    }
+
+    /** Lets go of the views made for the tabs (their timers and log listeners). */
+    void dispose() {
+        made.values().forEach(host::dropView);
+        made.clear();
     }
 
     static javax.swing.JScrollPane scrolled(JComponent c) {
@@ -129,6 +165,10 @@ final class ShipCard extends JPanel {
         totals.rows(List.of("", orbit.app.I18n.t("Session"), orbit.app.I18n.t("Per hour"), orbit.app.I18n.t("Total")), d.totals());
         ammo.rows(List.of(orbit.app.I18n.t("Ammunition"), orbit.app.I18n.t("Left")), d.ammo());
         gates.rows(List.of(orbit.app.I18n.t("Gate"), orbit.app.I18n.t("Parts"), orbit.app.I18n.t("Lives")), d.gates());
+        JComponent open = made.get(tabs.getSelectedIndex());
+        if (open != null) {
+            open.repaint(); // the card drawn anew with the account's news
+        }
     }
 
     /** A thick bar with its numbers centred on it (the account view's look). */

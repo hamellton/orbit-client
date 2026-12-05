@@ -133,6 +133,7 @@ final class TilesPage {
     /** Stops its redrawing: the look is left. */
     void dispose() {
         repaint.stop();
+        tiles.values().forEach(t -> t.ship.dispose());
         tiles.clear();
         grid.removeAll();
     }
@@ -269,7 +270,7 @@ final class TilesPage {
                 orbit.app.I18n.t("Stop: log out at a portal or base, or close now"), () -> act(2));
         private final JButton more = DeckIcons.button(DeckIcons.Kind.MORE, orbit.app.I18n.t("The account's menu"), () -> { });
         /** Size L: the old iBot's card under the name (configuration, three bars, tabs). */
-        private final ShipCard ship = new ShipCard();
+        private final ShipCard ship;
         private JComponent numbersRow;
         private AccountRow row;
         private Size shownAt;
@@ -328,6 +329,7 @@ final class TilesPage {
             JPanel middle = new JPanel(new BorderLayout());
             middle.setOpaque(false);
             middle.add(doing, BorderLayout.NORTH);
+            ship = new ShipCard(host, name);
             ship.setVisible(false);
             middle.add(ship, BorderLayout.CENTER);
             card.add(middle, BorderLayout.CENTER);

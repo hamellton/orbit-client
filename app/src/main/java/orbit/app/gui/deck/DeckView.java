@@ -72,8 +72,14 @@ public final class DeckView {
         /** A new view of the account — the program's own account tab (map, cards, log), the same code as Radar's. */
         JComponent accountView(String account);
 
-        /** Lets a view from {@link #accountView} go: its timers and log listeners stop. */
+        /** Lets a view from {@link #accountView} or {@link #card} go: its timers and log listeners stop. */
         void dropView(JComponent view);
+
+        /** The account view's side panel cards a big card can show as tabs: block name → its name on screen. */
+        java.util.Map<String, String> cardKinds();
+
+        /** One side panel card of the account ({@code kind} from {@link #cardKinds}), or its log for {@code LOG}. */
+        JComponent card(String account, String kind);
     }
 
     private final Host host;
