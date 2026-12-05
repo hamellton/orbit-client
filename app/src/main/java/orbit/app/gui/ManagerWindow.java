@@ -84,7 +84,7 @@ public final class ManagerWindow {
     private final javax.swing.JTextField search = new javax.swing.JTextField(16);
     private final javax.swing.JComboBox<String> groupFilter = new javax.swing.JComboBox<>();
     private final javax.swing.JComboBox<String> stateFilter = new javax.swing.JComboBox<>(
-            new String[] {orbit.app.I18n.t("All"), orbit.app.I18n.t("Running"), orbit.app.I18n.t("Stopped"), orbit.app.I18n.t("With problems")});
+            new String[] {orbit.app.I18n.t("All"), orbit.app.I18n.t("Running"), orbit.app.I18n.t("Stopped ones"), orbit.app.I18n.t("With problems")});
     private final javax.swing.JComboBox<String> serverFilter = new javax.swing.JComboBox<>();
     private final javax.swing.JComboBox<String> moduleFilter = new javax.swing.JComboBox<>();
     /** Translated anew after a change of the window's language; the same object within one language. */
@@ -383,6 +383,11 @@ public final class ManagerWindow {
             @Override
             public JComponent languagePicker() {
                 return ManagerWindow.this.languagePicker();
+            }
+
+            @Override
+            public JComponent liveMap(String account) {
+                return new MinimapPanel(account(account).feed(), false, () -> account(account).config());
             }
 
             @Override
@@ -1433,7 +1438,7 @@ public final class ManagerWindow {
         if (st.equals(orbit.app.I18n.t("Running"))) {
             return a.phase() != ManagedAccount.Phase.STOPPED;
         }
-        if (st.equals(orbit.app.I18n.t("Stopped"))) {
+        if (st.equals(orbit.app.I18n.t("Stopped ones"))) {
             return a.phase() == ManagedAccount.Phase.STOPPED;
         }
         if (st.equals(orbit.app.I18n.t("With problems"))) {

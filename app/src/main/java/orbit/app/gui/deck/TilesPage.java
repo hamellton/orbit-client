@@ -273,16 +273,20 @@ final class TilesPage {
             super(new BorderLayout());
             this.name = name;
             setBackground(DeckPalette.p().card());
-            map = DeckStyle.keep(host.minimap(name)); // the map keeps its look (frozen)
-            map.addMouseListener(new java.awt.event.MouseAdapter() {
-                @Override
-                public void mouseClicked(java.awt.event.MouseEvent e) {
-                    if (e.getClickCount() == 2) {
-                        host.openAccount(name);
+            // the account's own card (its tab): the live map, clicks give orders, the right button its menu; a tile of
+            // many: the overview's map, a double click opens the account (the map keeps its look, frozen)
+            map = DeckStyle.keep(only != null ? host.liveMap(name) : host.minimap(name));
+            if (only == null) {
+                map.addMouseListener(new java.awt.event.MouseAdapter() {
+                    @Override
+                    public void mouseClicked(java.awt.event.MouseEvent e) {
+                        if (e.getClickCount() == 2) {
+                            host.openAccount(name);
+                        }
                     }
-                }
-            });
-            map.setToolTipText(orbit.app.I18n.t("Double click — the account's tab"));
+                });
+                map.setToolTipText(orbit.app.I18n.t("Double click — the account's tab"));
+            }
             // the map while the account is in game; before that a card of the theme's colours (the map itself is not
             // touched, it is frozen: its dark empty grid showed through the light theme, seen live 2026-12-05)
             mapArea.add(map, "map");

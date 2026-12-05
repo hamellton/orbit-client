@@ -63,7 +63,7 @@ final class AccountsPage {
                 case ALL -> orbit.app.I18n.t("All");
                 case RUNNING -> orbit.app.I18n.t("Running");
                 case PROBLEMS -> orbit.app.I18n.t("Problems");
-                case STOPPED -> orbit.app.I18n.t("Stopped");
+                case STOPPED -> orbit.app.I18n.t("Stopped ones"); // the filter: «stopped ones», not an account's «stopped»
             };
         }
     }
@@ -97,6 +97,7 @@ final class AccountsPage {
     private final JButton problems = new JButton();
     private final JLabel picked = new JLabel();
     private final JLabel totals = new JLabel(" ");
+    private final JLabel hint = new JLabel();
     private final Set<String> folded = new LinkedHashSet<>();
     private Show show = Show.ALL;
     private By by = By.GROUPS;
@@ -237,8 +238,9 @@ final class AccountsPage {
         bar.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, DeckPalette.p().border()),
                 BorderFactory.createEmptyBorder(5, 10, 5, 10)));
         totals.setForeground(DeckPalette.p().dim());
-        bar.add(totals, BorderLayout.WEST);
-        JLabel hint = new JLabel(orbit.app.I18n.t("Double click — the account's tab · right button — menu · a heading — fold"));
+        // the totals first and whole; the hint after them only when there is room (they overlapped in a narrow window)
+        bar.add(totals, BorderLayout.CENTER);
+        hint.setText(orbit.app.I18n.t("Double click — the account's tab · right button — menu · a heading — fold"));
         hint.setForeground(DeckPalette.p().dim());
         bar.add(hint, BorderLayout.EAST);
         return bar;
@@ -350,6 +352,7 @@ final class AccountsPage {
 
     /** Narrow (the iBot window): only the account, what it does and its buttons; else every column again. */
     void compact(boolean on) {
+        hint.setVisible(!on); // a narrow window: the totals alone in the bottom line
         javax.swing.table.TableColumnModel cm = table.getColumnModel();
         if (on && putAway.isEmpty()) {
             for (int i = cm.getColumnCount() - 1; i >= 0; i--) {
@@ -492,7 +495,7 @@ final class AccountsPage {
         double credits = rows.stream().filter(r -> r.creditsPerHour() > 0).mapToDouble(AccountRow::creditsPerHour).sum();
         int deaths = rows.stream().filter(r -> r.deaths() > 0).mapToInt(AccountRow::deaths).sum();
         long bad = rows.stream().filter(r -> r.problem() != null).count();
-        totals.setText("<html>" + orbit.app.I18n.t("Running") + " <b>" + on + "</b> " + orbit.app.I18n.t("of") + " " + rows.size()
+        totals.setText("<html><nobr>" + orbit.app.I18n.t("Running") + " <b>" + on + "</b> " + orbit.app.I18n.t("of") + " " + rows.size()
                 + "  ·  Σ " + orbit.app.I18n.t("uridium/h") + " <b>" + num(uri) + "</b>  ·  Σ " + orbit.app.I18n.t("credits/h")
                 + " <b>" + num(credits) + "</b>  ·  " + orbit.app.I18n.t("deaths this session") + " <b>" + deaths + "</b>"
                 + (bad > 0 ? "  ·  <font color='" + DeckPalette.hex(DeckPalette.p().bad()) + "'>" + orbit.app.I18n.t("Problems") + " " + bad + "</font>" : "") + "</html>");
@@ -710,14 +713,16 @@ final class AccountsPage {
                 if (!sel) {
                     setBackground(DeckPalette.p().headingRow());
                 }
+                long on = l.members().stream().filter(AccountRow::running).count();
+                boolean bad = l.members().stream().anyMatch(r -> r.problem() != null);
                 if (col == C_NAME) {
-                    long on = l.members().stream().filter(AccountRow::running).count();
-                    boolean bad = l.members().stream().anyMatch(r -> r.problem() != null);
-                    setText("<html><b>" + (folded.contains(l.section()) ? "▸ " : "▾ ") + esc(l.section()) + "</b>&nbsp;&nbsp;"
-                            + "<font color='" + (bad ? DeckPalette.hex(DeckPalette.p().bad()) : DeckPalette.hex(DeckPalette.p().dim())) + "'>" + on + " / " + l.members().size() + "</font></html>");
+                    // one line, cut with «…» when the column is narrow (HTML wrapped it onto a cut second line)
+                    setFont(t.getFont().deriveFont(java.awt.Font.BOLD));
+                    setText((folded.contains(l.section()) ? "▸ " : "▾ ") + l.section());
+                    setToolTipText(l.section());
                 } else if (col == C_DOING) {
-                    setForeground(DeckPalette.p().dim());
-                    setText(folded.contains(l.section()) ? orbit.app.I18n.t("folded") : "");
+                    setForeground(bad ? DeckPalette.p().bad() : DeckPalette.p().dim());
+                    setText(on + " / " + l.members().size() + (folded.contains(l.section()) ? "  ·  " + orbit.app.I18n.t("folded") : ""));
                 } else if (col == C_URI || col == C_CREDITS || col == C_DEATHS) {
                     setForeground(DeckPalette.p().dim());
                 }
