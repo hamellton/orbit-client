@@ -46,4 +46,21 @@ class StarterChoiceTest {
         assertEquals(List.of("Palladium"), names);
         assertEquals("Palladium", StarterChoice.resolve("Palladium", "x", "Leveling MMO x-1"), "a config name as it is");
     }
+
+    @Test
+    void starterStandsFirstInTheDefaultFolder() {
+        ConfigBox box = new ConfigBox();
+        Map<String, List<String>> folders = new java.util.LinkedHashMap<>();
+        folders.put("Default · Gates", List.of("Galaxy Gates ABG"));
+        folders.put(orbit.config.ConfigStore.LEVELING_FOLDER, List.of("Leveling EIC x-2"));
+        folders.put("mine", List.of("My farm"));
+        box.fillForAccount(List.of("—"), folders, "Leveling EIC x-2", "x");
+        List<String> items = new java.util.ArrayList<>();
+        for (int i = 0; i < box.getItemCount(); i++) {
+            items.add(box.getItemAt(i));
+        }
+        assertEquals(List.of("—", ConfigBox.HEAD + orbit.config.ConfigStore.DEFAULT_FOLDER, StarterChoice.AUTO,
+                ConfigBox.HEAD + "Default · Gates", "Galaxy Gates ABG", ConfigBox.HEAD + "mine", "My farm"), items);
+        assertEquals(StarterChoice.AUTO, box.getSelectedItem(), "the starter account shows as «Starter»");
+    }
 }
