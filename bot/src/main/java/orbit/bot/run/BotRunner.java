@@ -699,7 +699,13 @@ public final class BotRunner {
                 }
             }
             // a target nearly dead is finished first, while the hull allows (live 2026-11-13: Impulse II left at 7 %)
-            String who = finishing(w) || module != null && module.holdsGround() ? null
+            // never while the hold is being sold, a ship change waits, or the two-ship palladium is on its selling ship
+            // (it trades at 5-2's station and changes ships there: live 2026-12-06 the sell ship logged in by the
+            // station with a full hold, moved off from a player seen there and left the station before selling)
+            boolean trading = ctx.stats().selling || hangarRequest != 0
+                    || moduleKind == orbit.config.BotConfig.Module.PALLADIUM && ctx.ships().palladiumSell() > 0
+                    && activeHangar == ctx.ships().palladiumSell();
+            String who = finishing(w) || trading || module != null && module.holdsGround() ? null
                     : offenders.escape(w, portalOnTheWay(h));
             if (who != null) {
                 if (!avoiding && module != null) {

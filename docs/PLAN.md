@@ -525,7 +525,10 @@ are not decompiled. The options are from `reference/astra-config.json` (sections
         around him, does not fly through the circle, flies around the map farther away; a ship in the circle leaves in
         another direction (not to the portal) and works there. The log says «Remembered an offender …», «… nearby —
         moving to the other side», «Moved away from …». The reason: on 2026-11-12 on 5-3 one player killed the palladium
-        ship 5 times in 9 min;
+        ship 5 times in 9 min The ship does not move away while the hold is being sold, while a ship
+        change waits, or while the two-ship palladium is on its selling ship (it trades at 5-2's station and changes
+        ships there; on 2026-12-06 the selling ship logged in by the station with a full hold and left it for a player
+        seen there before selling);
       - a Wi-Fi drop: turn Wi-Fi off for ~1 min or change the network; the log says «the server is silent for 30 s —
         connection lost», «Connection to the game lost — doing nothing…», a reconnection, «Connection restored —
         continuing»; the bot continues from the same place;
