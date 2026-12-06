@@ -48,7 +48,8 @@ public final class FitPlanner {
 
     /**
      * Havoc designs from the inventory onto the drones without a design (user's wish 2026-12-06: the starters get them in
-     * Zeta): one per drone, the drones in the site's order. A drone with another design keeps it. A design is the drone's
+     * Zeta), only in the main ship's hangar — never the Nostromo's (user's rule, the caller checks): one per drone, the
+     * drones in the site's order. A drone with another design keeps it. A design is the drone's
      * own, not a config's; the move names config 1 as the page does with its active one.
      */
     public static List<Move> designs(SiteHangars.HangarInfo h, SiteHangars.DroneView v, int hangarId) {
@@ -122,7 +123,6 @@ public final class FitPlanner {
                 }
             }
         }
-        out.addAll(designs(h, v, hangarId));
         return out;
     }
 

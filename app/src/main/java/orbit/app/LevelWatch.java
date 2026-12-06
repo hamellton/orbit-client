@@ -215,8 +215,9 @@ final class LevelWatch {
             }
             var moves = new java.util.ArrayList<>(orbit.bot.level.FitPlanner.plan(active, list.activeHangar(),
                     SiteHangars.withExtender(list.slots(), active), plan));
-            moves.addAll(orbit.bot.level.FitPlanner.drones(active, SiteHangars.droneView(activeJson, list.activeHangar()),
-                    list.activeHangar(), plan));
+            var activeDrones = SiteHangars.droneView(activeJson, list.activeHangar());
+            moves.addAll(orbit.bot.level.FitPlanner.drones(active, activeDrones, list.activeHangar(), plan));
+            moves.addAll(havoc(active, activeDrones, list.activeHangar(), list));
             LOG.info("offline: layout on «{}» (hangar {}): {} transfers", list.activeShip(), list.activeHangar(), moves.size());
             int done = fitMain(site, list, plan, moves, () -> true);
             if (!moves.isEmpty() && done == 0) {
@@ -284,7 +285,9 @@ final class LevelWatch {
             SiteHangars.HangarInfo active = SiteHangars.hangar(activeJson, mh);
             var moves = new java.util.ArrayList<>(orbit.bot.level.FitPlanner.plan(active, mh,
                     SiteHangars.withExtender(list.slots(), active), plan));
-            moves.addAll(orbit.bot.level.FitPlanner.drones(active, SiteHangars.droneView(activeJson, mh), mh, plan));
+            var mainDrones = SiteHangars.droneView(activeJson, mh);
+            moves.addAll(orbit.bot.level.FitPlanner.drones(active, mainDrones, mh, plan));
+            moves.addAll(havoc(active, mainDrones, mh, list));
             LOG.info("offline (palladium): main ship «{}» (hangar {}) before entry — layout by plan: {} transfers",
                     list.activeShip(), mh, moves.size());
             moved += fitMain(site, list, plan, moves, () -> true);
@@ -365,6 +368,26 @@ final class LevelWatch {
                 && Math.hypot(a.x() - w.hero().x(), a.y() - w.hero().y()) <= STATION_RANGE);
     }
 
+    /**
+     * Havoc onto the main ship's drones (FitPlanner.designs) — none in the Nostromo's hangar (user's rule 2026-12-06: the
+     * designs belong to the main ship; the Nostromo's fitting planned them too).
+     */
+    static java.util.List<orbit.bot.level.FitPlanner.Move> havoc(SiteHangars.HangarInfo h, SiteHangars.DroneView v,
+                                                                 int hangarId, SiteHangars.ListInfo list) {
+        String ship = list.hangars().get(hangarId);
+        if (ship == null || ship.equals(orbit.bot.level.PalladiumKit.bundled().ship())) {
+            return java.util.List.of();
+        }
+        return orbit.bot.level.FitPlanner.designs(h, v, hangarId);
+    }
+
+    /**
+     * The drones a design was put on in this run (drone ids): the Nostromo's fitting right after the main
+     * ship's read the drones before and planned the same Havoc again, the site refusing four moves each round (live
+     * 2026-12-06 on st1). A design stays on its drone, so once is enough.
+     */
+    private static final java.util.Set<String> DESIGNED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     /** The fitting's moves done on the site, one by one with a person's pause; the number that went through. */
     private static int apply(orbit.auth.Hangars site, int hangarId, java.util.List<orbit.bot.level.FitPlanner.Move> moves)
             throws InterruptedException {
@@ -379,14 +402,19 @@ final class LevelWatch {
                              BooleanSupplier still) throws InterruptedException {
         int done = 0;
         for (var m : moves) {
+            boolean design = m.droneId() != null && orbit.bot.level.FitPlanner.DESIGN_SLOTSET.equals(m.slotset());
+            if (design && DESIGNED.contains(m.droneId())) {
+                continue; // a design already put on this drone: a view read before it (the Nostromo's) still shows none
+            }
             Thread.sleep(GAP_MS);
             if (!still.getAsBoolean()) {
                 LOG.info("layout: ship left the base station — the rest {} transfers later", moves.size() - done);
                 break;
             }
             try {
-                if (m.droneId() != null && orbit.bot.level.FitPlanner.DESIGN_SLOTSET.equals(m.slotset())) {
+                if (design) {
                     site.moveDroneDesign(hangarId, m.itemId(), m.config(), m.droneId());
+                    DESIGNED.add(m.droneId());
                 } else if (m.droneId() != null) {
                     site.moveDrone(hangarId, java.util.List.of(m.itemId()), m.config(), m.toShip(), m.droneId());
                 } else {
@@ -421,8 +449,9 @@ final class LevelWatch {
             SiteHangars.HangarInfo view = SiteHangars.hangar(json, list.activeHangar());
             var again = new java.util.ArrayList<>(orbit.bot.level.FitPlanner.plan(view, list.activeHangar(),
                     SiteHangars.withExtender(list.slots(), view), plan));
-            again.addAll(orbit.bot.level.FitPlanner.drones(view, SiteHangars.droneView(json, list.activeHangar()),
-                    list.activeHangar(), plan));
+            var againDrones = SiteHangars.droneView(json, list.activeHangar());
+            again.addAll(orbit.bot.level.FitPlanner.drones(view, againDrones, list.activeHangar(), plan));
+            again.addAll(havoc(view, againDrones, list.activeHangar(), list));
             if (!again.isEmpty()) {
                 LOG.info("layout: extension changed — more {} transfers (what the site dropped into the inventory)", again.size());
                 done += apply(site, list.activeHangar(), again, still);
@@ -1348,6 +1377,7 @@ final class LevelWatch {
                     SiteHangars.withExtender(list.slots(), hangar), plan));
             if (drones != null) {
                 moves.addAll(orbit.bot.level.FitPlanner.drones(hangar, drones, list.activeHangar(), plan));
+                moves.addAll(havoc(hangar, drones, list.activeHangar(), list));
             }
             if (moves.isEmpty()) {
                 PENDING_SINCE.remove(account);
