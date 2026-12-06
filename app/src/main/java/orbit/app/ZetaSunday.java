@@ -22,7 +22,25 @@ final class ZetaSunday {
     /** The gate module's status when the builder has no energy left (GateModule.spin). */
     static final String NO_ENERGY = "nothing to spin with";
 
+    /** The gate module's status when no gate can be run or built (GateModule: it follows the {@link #NO_ENERGY} line). */
+    static final String NOTHING_TO_RUN = "nothing to run";
+
     enum Want { NONE, ZETA, BACK }
+
+    /**
+     * The extra energy is spent: the module said so, or it has nothing to run while the builder shows no energy for a
+     * spin. The module's «nothing to spin with» is followed at once by «nothing to run», so the status read between the
+     * rounds was mostly the second line and the starters stood at the base for hours (live 2026-12-06).
+     *
+     * @param status  the gate module's last status, {@code null} none
+     * @param samples the builder's extra energy, {@code -1} not known yet
+     */
+    static boolean energyOut(String status, double samples) {
+        if (status == null) {
+            return false;
+        }
+        return status.contains(NO_ENERGY) || status.contains(NOTHING_TO_RUN) && samples >= 0 && samples < 1;
+    }
 
     private ZetaSunday() {
     }

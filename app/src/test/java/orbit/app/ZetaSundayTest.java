@@ -38,4 +38,17 @@ class ZetaSundayTest {
         assertTrue(ZetaSunday.isZetaConfig("Leveling VRU Zeta"));
         assertFalse(ZetaSunday.isZetaConfig("Galaxy Gates Zeta INT7"));
     }
+
+    @Test
+    void theEnergyIsOutWhenTheModuleHasNothingToRunWithNoEnergyLeft() {
+        assertEquals(true, ZetaSunday.energyOut("Gates ζ Zeta: nothing to spin with (energy 0, uridium 5, energy only)", 0));
+        assertEquals(true, ZetaSunday.energyOut("Gates: nothing to run (not placed, not enough parts, no spins)", 0),
+                "the line after «nothing to spin with», energy 0");
+        assertEquals(false, ZetaSunday.energyOut("Gates: nothing to run (not placed, not enough parts, no spins)", 40),
+                "a refused spin with energy left: keep building");
+        assertEquals(false, ZetaSunday.energyOut("Gates: nothing to run (not placed, not enough parts, no spins)", -1),
+                "energy not known yet");
+        assertEquals(false, ZetaSunday.energyOut("Gates ζ Zeta: spins by 1, parts 50 of 111", 0));
+        assertEquals(false, ZetaSunday.energyOut(null, 0));
+    }
 }

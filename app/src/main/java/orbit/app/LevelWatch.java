@@ -25,10 +25,26 @@ final class LevelWatch {
 
     static final long FIRST_MS = 90_000;
     static final long EVERY_MS = 30 * 60_000L;
+    /** Between the rounds: how often Sunday's Zeta is looked at for its spent energy (status and snapshot only). */
+    static final long ZETA_LOOK_MS = 60_000L;
+    /** The least time between a round and an early one for Zeta (a ship switch takes a while; the site not asked often). */
+    static final long ZETA_GAP_MS = 5 * 60_000L;
     /** Between two calls of the site's inventory: it refuses one right after another (live 2026-11-14). */
     static final long GAP_MS = 4_000;
 
     private LevelWatch() {
+    }
+
+    /** On Sunday's Zeta config, out of the gate, the extra energy spent: the round should come now. */
+    static boolean zetaSpent(WorldFeed feed, String cfg, String status) {
+        if (!ZetaSunday.isZetaConfig(cfg)) {
+            return false;
+        }
+        var snap = feed.snapshot();
+        if (snap == null || snap.hero() == null || orbit.config.GateCatalog.instanced(snap.hero().mapId())) {
+            return false;
+        }
+        return ZetaSunday.energyOut(status, snap.gates().samples());
     }
 
     /** Starts the advisor's thread for this game connection; it ends with the game thread. */
@@ -86,8 +102,15 @@ final class LevelWatch {
                         first = false;
                     }
                     // gear waiting for the base station: the next look sooner, to fit it by a re-login if still waiting
-                    Thread.sleep(PENDING_SINCE.containsKey(account) ? PENDING_LOOK_MS + random.nextInt(30_000)
-                            : EVERY_MS + random.nextInt(120_000));
+                    long roundAt = System.currentTimeMillis();
+                    long next = roundAt + (PENDING_SINCE.containsKey(account)
+                            ? PENDING_LOOK_MS + random.nextInt(30_000) : EVERY_MS + random.nextInt(120_000));
+                    // Sunday's Zeta: the energy spent out of the gate — the round at once, not at the base for up to half
+                    // an hour (live 2026-12-06); the look reads only the module's status and the snapshot, no site
+                    while (alive.getAsBoolean() && System.currentTimeMillis() < next
+                            && !(System.currentTimeMillis() - roundAt >= ZETA_GAP_MS && zetaSpent(feed, config.get(), status.get()))) {
+                        Thread.sleep(Math.min(ZETA_LOOK_MS, Math.max(1, next - System.currentTimeMillis())));
+                    }
                 }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
@@ -1380,7 +1403,8 @@ final class LevelWatch {
                 String zeta = ZetaSunday.config(faction);
                 boolean onZeta = zeta != null && zeta.equals(cfg);
                 boolean inGate = snap != null && snap.hero() != null && orbit.config.GateCatalog.instanced(snap.hero().mapId());
-                boolean energyOut = onZeta && moduleStatus != null && moduleStatus.contains(ZetaSunday.NO_ENERGY);
+                boolean energyOut = onZeta && ZetaSunday.energyOut(moduleStatus,
+                        snap == null ? -1 : snap.gates().samples());
                 boolean sunday = ZetaSunday.sunday(nowMs);
                 var want = zeta == null || !ConfigStore.openDefault().exists(zeta) ? ZetaSunday.Want.NONE
                         : ZetaSunday.decide(sunday, ZetaSunday.doneToday(account, nowMs), onZeta, inGate, energyOut);
