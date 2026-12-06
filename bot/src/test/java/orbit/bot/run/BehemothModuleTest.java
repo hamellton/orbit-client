@@ -538,7 +538,7 @@ class BehemothModuleTest {
 
     @Test
     void aLeaderOutsideTheGroupIsFoundByTheFriendListsMapOrTheProgramsBoard() throws Exception {
-        // a common follow approach: the friend list tells an online friend's map; the program's own accounts tell theirs
+        // a common follow approach: the friend list tells an online contact's map; the program's own accounts tell theirs
         Sim sim = new Sim(with(config(300), "{\"role\": \"FOLLOWER\", \"leader\": \"Boss\"}"), 308, 5_700, 2_600);
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
         friendOnMap(sim, 50, "Boss", 307);

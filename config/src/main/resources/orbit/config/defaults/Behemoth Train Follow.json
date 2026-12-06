@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Behemoth in a train as a fighting follower: follows the group's leader (or a named player, an account of this program, a friend or clanmate by the friend list's map), defends him and itself, attacks enemy players within 800 with UCB-100, hits the NPCs, picks the Behemoth's boxes during the fight, fights on 20 s after the leader dies; accepts group invitations.",
+  "description": "[Default] Behemoth in a train as a fighting follower: follows the group's leader (or a named player, an account of this program, a contact of the friend list or the clan by its map), defends him and itself, attacks enemy players within 800 with UCB-100, hits the NPCs, picks the Behemoth's boxes during the fight, fights on 20 s after the leader dies; accepts group invitations.",
   "module": "BEHEMOTH",
   "general": {
     "workingMap": 306,
