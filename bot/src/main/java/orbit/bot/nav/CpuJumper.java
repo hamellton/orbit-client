@@ -43,7 +43,7 @@ public final class CpuJumper {
     static final long RETRY_CANCELLED_MS = 2 * 60_000L;
     /**
      * A jump not ticked this long is over: the callers tick only while the ship is not on the map, so a jump that landed
-     * is never told so; left as it was, the next jump to that map (after a death, 2026-12-03 on gb2) found the old
+     * is never told so; left as it was, the next jump to that map (after a death, 2026-12-03) found the old
      * countdown long past and flew by portals for ten minutes.
      */
     static final long STALE_MS = 5_000;

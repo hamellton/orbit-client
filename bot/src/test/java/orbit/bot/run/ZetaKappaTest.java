@@ -17,7 +17,7 @@ import orbit.protocol.gen.ShipSelectionCommand;
 import orbit.world.WorldSnapshot;
 import org.junit.jupiter.api.Test;
 
-/** ζ and κ as the reference bot's the reference plugin plays them (ZetaGate, AnyGate) and the reference bot's Zeta chromin farmer. */
+/** ζ and κ as the reference gate behaviours play them, and the Zeta chromin farmer. */
 class ZetaKappaTest {
 
     static final int ZETA1 = 71;
@@ -64,13 +64,13 @@ class ZetaKappaTest {
         assertEquals(560, GateCatalog.defaultRule(zeta, "( UberStreuner ) ζ33").radius(), 0.1);
         assertEquals(590, GateCatalog.defaultRule(zeta, "-=[ Devourer ]=- ζ27").radius(), 0.1);
         assertEquals(40, zeta.waves(), "the reward came after wave 40");
-        assertTrue(GateCatalog.anyGate(GateCatalog.byKey("kappa")));
-        assertFalse(GateCatalog.anyGate(zeta));
+        assertTrue(GateCatalog.genericGate(GateCatalog.byKey("kappa")));
+        assertFalse(GateCatalog.genericGate(zeta));
     }
 
     @Test
     void noPlannedLoginOnAGatesMap() throws Exception {
-        // the reference plugin's canRefresh: false while isMapGG (live 2026-11-22: planned logins inside ζ on int1 and int7)
+        // the reference "can refresh": false while on a gate map (live 2026-11-22: planned logins inside ζ on int1 and int7)
         Sim sim = new Sim(GateModuleTest.config("{\"gates\":[\"zeta\"]}"), ZETA1, 10_000, 6_000);
         GateModule m = new GateModule(sim.ctx);
         m.tick();
@@ -153,7 +153,7 @@ class ZetaKappaTest {
         hp(off, 900, 5);
         GateModule m = new GateModule(off.ctx);
         GateModuleTest.run(off, m, 3_000);
-        assertEquals(900, m.fightTarget(), "no Chromin Rush: as the reference bot");
+        assertEquals(900, m.fightTarget(), "no Chromin Rush: as commonly done");
 
         Sim last = new Sim(GateModuleTest.config(s), ZETA3, 10_000, 6_000);
         last.lasers("ammunition_laser_ucb-100");
@@ -228,7 +228,7 @@ class ZetaKappaTest {
         fx(sim, "start", 900);
         GateModule m = new GateModule(sim.ctx);
         GateModuleTest.run(sim, m, 3_000);
-        assertEquals(900, m.fightTarget(), "SharedPlugin shoots it when no other NPC is there");
+        assertEquals(900, m.fightTarget(), "the reference behaviour shoots it when no other NPC is there");
     }
 
     @Test
@@ -249,7 +249,7 @@ class ZetaKappaTest {
 
     @Test
     void kappaAsAnyGateWaitsWhereItIsAndLeavesByItsOnlyPortal() throws Exception {
-        String s = "{\"gates\":[\"kappa\"],\"anyGate\":{\"npcRadius\":560,\"killAllNpcs\":true,\"jumpToNextMap\":true,"
+        String s = "{\"gates\":[\"kappa\"],\"anyGate\":{\"npcRadius\":560,\"killAllNpcs\":true,\"jumpToNextMap\":true," // neutral-ok: the saved config key
                 + "\"moveToCenter\":false}}";
         Sim sim = new Sim(GateModuleTest.config(s), KAPPA, 14_000, 8_000);
         GateModuleTest.info(sim, 0, new int[] {7, 0, 3});
@@ -259,7 +259,7 @@ class ZetaKappaTest {
         assertTrue(Math.hypot(h.x() - 14_000, h.y() - 8_000) < 300, "no centre: " + h.x() + "/" + h.y());
         sim.npc(950, "-=[ Vagrant ]=- κ2", 14_500, 8_000);
         GateModuleTest.run(sim, m, 2_000);
-        assertEquals(950, m.fightTarget(), "AnyGate kills them all");
+        assertEquals(950, m.fightTarget(), "the generic gate kills them all");
         assertEquals(560, Math.round(orbit.bot.mod.Targets.radius(m.config(),
                 sim.world.snapshot(sim.now).ships().get(950), KAPPA)));
         orbit.protocol.gen.ShipRemoveCommand gone = new orbit.protocol.gen.ShipRemoveCommand();

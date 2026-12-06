@@ -8,8 +8,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * A fight with another player (the behemoth module's defence and enemy hunting, as the reference bot's
- * group behemoth and the reference bot's PvpHelper / DefenseMode do it): select like a player, the laser ammunition, fire, keep
+ * A fight with another player (the behemoth module's defence and enemy hunting, as common
+ * group behemoth routines and defence modes do it): select like a player, the laser ammunition, fire, keep
  * within laser range of a ship that runs, no circling (players are not NPCs: nothing is learned of them).
  */
 public final class PlayerFight {

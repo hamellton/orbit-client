@@ -99,7 +99,7 @@ final class Hud {
     /**
      * Fonts made once and kept: on Windows FlatLaf's base font is a composite with fallbacks, and each
      * {@code deriveFont} to another style makes a new composite font with its own glyph caches (soft references, so
-     * only memory pressure frees them) — derived on every frame they took the test machine program to 3.6 GB in an hour
+     * only memory pressure frees them) — derived on every frame they took a test machine's program to 3.6 GB in an hour
      * (live 2026-11-16: 517 000 CompositeFont objects, all from {@link #boostPills}).
      */
     private final java.util.Map<Long, Font> fonts = new java.util.concurrent.ConcurrentHashMap<>();
@@ -157,8 +157,8 @@ final class Hud {
     }
 
     /**
-     * The smallest form of a block over the map (on a small window nothing was open and nothing fit — the reference bot shows
-     * less, but shows it): a few lines, used when the short card does not fit; {@code null}
+     * The smallest form of a block over the map (on a small window nothing was open and nothing fit — showing
+     * less is better than nothing): a few lines, used when the short card does not fit; {@code null}
      * for a block with none (it folds to its heading).
      */
     Card mini(ViewSettings.Block b, WorldSnapshot w, WorldFeed feed) {
@@ -738,7 +738,7 @@ final class Hud {
             int x = isRight ? right - width : left;
             int y = isRight ? ry : ly;
             if (y + h > bottom && onMap) {
-                // no room for the card: its smallest form, if that fits (the reference bot shows less, but shows it)
+                // no room for the card: its smallest form, if that fits (less, but shown)
                 Card m = mini(e.getKey(), w, feed);
                 if (m != null && y + m.height(width) <= bottom) {
                     c = m;
@@ -1746,8 +1746,8 @@ final class Hud {
     static final int TARGET_STRIP_HEIGHT = 40;
 
     /**
-     * The target over the map's bottom, on the right, in the bottom strip's style (as the reference bot and
-     * the reference bot — the ship left, the target right): its name in red, what and how far, hull and shield. Nothing without one.
+     * The target over the map's bottom, on the right, in the bottom strip's style (a common bot
+     * layout — the ship left, the target right): its name in red, what and how far, hull and shield. Nothing without one.
      *
      * @param right the strip's right edge; @param bottom its bottom
      */

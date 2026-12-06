@@ -24,7 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * «Play by hand» (docs/PLAN.md, a user's wish 2026-11-26): the account's game handed to the official client and back, no
+ * «Play by hand» (docs/PLAN.md): the account's game handed to the official client and back, no
  * logout. The bot is paused and its connection let go ({@link GameConnection#hold}); the client starts with the same site
  * session ({@code --url} the game page, {@code --dosid}, its own profile folder), its site and game traffic through a
  * relay on loopback and out by the account's proxy (never direct when the account has one); the game packets go to the
@@ -43,7 +43,7 @@ public final class HandPlay {
 
     /**
      * The game ports the client's Flash sockets come to: the ten of the session's port — a cluster's game servers sit on one
-     * ten (seen: GE1 cluster 22 on 6003–6007, ru1 68 on 6021–6022, int7 277 on 6071–6073, gb2 502 on 6101–6103, 574 on
+     * ten (seen: GE1 cluster 22 on 6003–6007, ru1 68 on 6021–6022, instance 277 on 6071–6073, instance 502 on 6101–6103, 574 on
      * 6111–6112), and a map change takes the client to another of them.
      */
     static List<Integer> gamePorts(int sessionPort) {
@@ -80,9 +80,9 @@ public final class HandPlay {
     }
 
     /**
-     * The official client is on this machine: the macOS app or the Windows install of the same client (kaiserdj's
-     * DarkOrbit Client; there is none for Linux) — without it the window shows no «Client» menu (2026-11-27: on the Oracle
-     * Linux server «Watch» only said the app was not found).
+     * The official client is on this machine: the macOS app or the Windows install of the same client (the open
+     * DarkOrbit Client project on GitHub; there is none for Linux) — without it the window shows no «Client» menu (2026-11-27:
+     * on a Linux test server «Watch» only said the app was not found).
      */
     public static boolean clientAvailable() {
         return clientApp() != null;
@@ -272,7 +272,7 @@ public final class HandPlay {
     }
 
     /**
-     * «Watch» (docs/PLAN.md, a user's wish 2026-11-26): the official client shows the bot's game and can change nothing.
+     * «Watch» (docs/PLAN.md): the official client shows the bot's game and can change nothing.
      * The bot plays on, untouched; the client's game sockets meet the app's {@link MirrorServer} (the bot's login, then the
      * server's packets to the bot live, the client's own packets dropped), its site pages go through the account's proxy,
      * the game hosts refused there.
@@ -367,9 +367,9 @@ public final class HandPlay {
     }
 
     /**
-     * «Account website» (docs/PLAN.md «Сайт аккаунта», a user's wish 2026-11-26): the account's site in the official client (it has
+     * «Account website» (docs/PLAN.md «Account website»): the account's site in the official client (it has
      * Flash for the hangar page) with the bot's site session, through the account's proxy; the bot goes on untouched. The
-     * site's «Выйти» (Log out) is not let through ({@link orbit.sniffer.SiteGuard}), and the game page cannot reach the game servers
+     * site's «Log out» is not let through ({@link orbit.sniffer.SiteGuard}), and the game page cannot reach the game servers
      * (their hosts are refused): a login there would throw the bot out. No game ports: several site windows at once.
      */
     public static synchronized void site(String account, Consumer<String> status) {

@@ -23,7 +23,7 @@ final class HudCardView extends JComponent {
     private int height = 80;
     /**
      * The card's contents read at most twice a second: the screen redraws ten times a second, and reading every side
-     * panel block each time was work thrown away (docs/PLAN.md «Нагрузка»).
+     * panel block each time was work thrown away (docs/PLAN.md «Program load»).
      */
     static final long READ_NANOS = 500_000_000L;
     private Hud.Card card;

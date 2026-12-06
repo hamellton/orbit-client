@@ -174,7 +174,7 @@ public final class VaultDialog {
     /**
      * The program's own folder when it was started from another one, else {@code null}: the vault is looked for beside the
      * folder the program runs in, and a start from its {@code bin} folder (the launcher clicked there) found none and made
-     * a new, empty vault there (2026-12-06 on a friend's test machine — the accounts seemed gone). Only for a vault that is not
+     * a new, empty vault there (2026-12-06 on a test machine — the accounts seemed gone). Only for a vault that is not
      * there: the folder above (or the one above it, an {@code app\bin} layout) holding {@code local/<vault>}, or a working
      * folder named {@code bin} beside a {@code lib}.
      */

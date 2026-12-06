@@ -14,8 +14,8 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * Which NPCs live on which map, by the names the game shows ({@code -=[ Protegit ]=-}). Neither the client nor
- * the reference bot has this: the reference bot learns it while flying, and so does the bot — the bundled start
+ * Which NPCs live on which map, by the names the game shows ({@code -=[ Protegit ]=-}). The client does not
+ * have this: a common approach learns it while flying, and so does the bot — the bundled start
  * ({@code reference/maps/npc-maps.json}, from the recorded sessions) plus every NPC seen since
  * ({@code local/npc-maps.json}, shared by all accounts).
  */

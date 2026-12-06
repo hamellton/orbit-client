@@ -10,7 +10,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
 /**
- * A section in two levels (user's choice 2026-12-04): on top the few settings everyone sets, under «▸ Fine settings»
+ * A section in two levels: on top the few settings everyone sets, under «▸ Fine settings»
  * (closed when the window opens) every other one. Only the look: the fields and the config's keys stay as they are.
  */
 final class TwoLevel {

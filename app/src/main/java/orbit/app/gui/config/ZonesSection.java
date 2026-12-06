@@ -23,13 +23,13 @@ import orbit.world.maps.MapCatalog;
 
 /**
  * The Zones section: preferred and avoided areas drawn on the map, cell by cell (a 30 × 30 grid over the map,
- * the way the reference bot stores them), edited the way the reference bot's zone editor does it: drag a frame over the cells (a
+ * the common profile format's zone grid), edited the way common zone editors do it: drag a frame over the cells (a
  * click is a frame of one); on release, a frame whose cells are all like the first one flips them, a mixed one
  * is filled by the left button and cleared by the right; the middle button flips every cell on its own.
  */
 final class ZonesSection implements Section {
 
-    /** The grid's usual size (the reference bot's «zone resolution»); finer ones for small zones (the reference bot's are ~300 units). */
+    /** The grid's usual size (the usual «zone resolution»); finer ones for small zones (~300 units are common). */
     static final int RESOLUTION = 30;
     static final Integer[] RESOLUTIONS = {30, 70, 100};
     /** The cells a side now: the finest grid of the config, else the usual. */
@@ -37,7 +37,7 @@ final class ZonesSection implements Section {
     private final javax.swing.JComboBox<Integer> resBox = new javax.swing.JComboBox<>(RESOLUTIONS);
     private static final Color PREFERRED = new Color(70, 190, 90, 120);
     private static final Color AVOIDED = new Color(220, 70, 60, 120);
-    // the reference bot's colour scheme (ColorScheme: BARRIER, BARRIER_BORDER, NO_CLOACK, BASES, BASE_SPOTS, PORTALS)
+    // the usual colour scheme (BARRIER, BARRIER_BORDER, NO_CLOACK, BASES, BASE_SPOTS, PORTALS)
     private static final Color BARRIER = new Color(255, 255, 255, 0x30);
     private static final Color BARRIER_BORDER = new Color(255, 255, 255, 0x80);
     private static final Color MIST = new Color(0x18, 0xa0, 0xff, 0x30);
@@ -374,7 +374,7 @@ final class ZonesSection implements Section {
         }
 
         /**
-         * the reference bot's rule for the released frame: the middle button flips each cell; otherwise, all cells like
+         * The rule for the released frame: the middle button flips each cell; otherwise, all cells like
          * the first one — flip them all; mixed — the left button fills, the right one clears.
          */
         private void apply(boolean each, boolean left) {
@@ -398,7 +398,7 @@ final class ZonesSection implements Section {
         }
 
         /**
-         * The zones the bot saw here, drawn as the reference bot draws them: no-access zones as barriers
+         * The zones the bot saw here, drawn the usual way: no-access zones as barriers
          * (white, a light fill and a border), damage, radiation, mines and the like as a blue mist, a base's no-fight
          * ring as its green spot.
          */
@@ -417,20 +417,20 @@ final class ZonesSection implements Section {
                 if (o.type() == orbit.app.MapFeatures.BASE_ZONE) {
                     g.setColor(BASE_SPOT);
                     g.fill(sh);
-                } else if (o.type() == 5 || o.type() == 6) { // NO_ACCESS, FACTION_NO_ACCESS: the reference bot's barriers
+                } else if (o.type() == 5 || o.type() == 6) { // NO_ACCESS, FACTION_NO_ACCESS: barriers
                     g.setColor(BARRIER);
                     g.fill(sh);
                     g.setColor(BARRIER_BORDER);
                     g.setStroke(new BasicStroke(1f));
                     g.draw(sh);
-                } else { // damage, radiation, mine fields, cages, asteroids: the reference bot's mist
+                } else { // damage, radiation, mine fields, cages, asteroids: mist
                     g.setColor(MIST);
                     g.fill(sh);
                 }
             }
         }
 
-        /** The portals of the map (the reference bot: a grey ring with the map it leads to). */
+        /** The portals of the map (a grey ring with the map it leads to). */
         private void portals(Graphics2D g, java.awt.Rectangle a, MapCatalog.MapInfo info) {
             g.setColor(PORTAL);
             g.setStroke(new BasicStroke(1.2f));
@@ -482,7 +482,7 @@ final class ZonesSection implements Section {
         }
 
         /**
-         * Stations as the reference bot draws them: a base's spots as green circles (HQ 3 500 across, the outpost HQ 3 000, the
+         * Stations drawn the usual way: a base's spots as green circles (HQ 3 500 across, the outpost HQ 3 000, the
          * other stations 1 000), a clan battle station as an oval — red another company's or a hostile clan's, green
          * the own or an allied one — with its clan tag; the base's name beside its HQ.
          */
@@ -642,7 +642,7 @@ final class ZonesSection implements Section {
     }
 
     /**
-     * the reference bot's zone editor rule for a frame from the cell (fx, fy) to (tx, ty): {@code each} (middle button) flips
+     * The zone editor's rule for a frame from the cell (fx, fy) to (tx, ty): {@code each} (middle button) flips
      * every cell; otherwise, all cells like the first one — all flipped; mixed — {@code left} fills, else clears.
      */
     static void frame(boolean[][] layer, int fx, int fy, int tx, int ty, boolean each, boolean left) {

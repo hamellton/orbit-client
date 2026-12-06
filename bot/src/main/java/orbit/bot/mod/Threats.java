@@ -9,7 +9,7 @@ import orbit.world.maps.MapCatalog;
 
 /**
  * How safe a point is to be in during a fight (docs/FIGHT-MOVEMENT.md, item D2): 0 is clear, lower is worse,
- * {@link #BLOCKED} is never. the reference bot steers its circle off other NPCs' radii; this adds who is dangerous:
+ * {@link #BLOCKED} is never. The common circle steers off other NPCs' radii; this adds who is dangerous:
  * <ul>
  *   <li>other NPCs by how deep the point is inside their radius — most for those shooting the ship now, then for
  *       the kinds seen attacking first (learned here), little for the rest: they shoot only when touched;</li>
@@ -87,8 +87,8 @@ public final class Threats {
         this.targetId = targetId;
         WorldSnapshot.Hero h = w.hero();
         this.map = ctx.maps().info(h.mapId());
-        // a galaxy gate: the reference bot's canMove — only off the map is no place (its NPCs end in the corners: live 2026-11-15 on
-        // gb2, GG β, Sibelonits in a corner, the ship held 800 off behind the 500 margin and never shot)
+        // a galaxy gate: the common move check — only off the map is no place (its NPCs end in the corners: live 2026-11-15,
+        // GG β, Sibelonits in a corner, the ship held 800 off behind the 500 margin and never shot)
         this.margin = orbit.config.GateCatalog.instanced(h.mapId()) ? 1 : MARGIN;
         BotConfig.Zones z = c.zones().get(h.mapId());
         this.preferred = z == null || z.preferred() == null || z.preferred().isEmpty() ? null : z.preferred();
@@ -148,13 +148,13 @@ public final class Threats {
         return score(x, y) <= BLOCKED;
     }
 
-    /** the reference bot's mark of a point the ship cannot be at. */
+    /** The common mark of a point the ship cannot be at. */
     static final double CANNOT = 1000;
 
     /**
-     * the reference bot's score of a point on the circle (SharedLootModule.score): {@code -}{@link #CANNOT} where the ship may
+     * The common score of a point on the circle: {@code -}{@link #CANNOT} where the ship may
      * not be (here also the danger circles, mines, the avoided zone), minus how deep it lies inside each other NPC's
-     * radius — the radius the NPC list fights it at, every NPC alike (as in the reference bot).
+     * radius — the radius the NPC list fights it at, every NPC alike (as is common).
      */
     double darkScore(double x, double y) {
         double s = blocked(x, y) ? -CANNOT : 0;
@@ -205,7 +205,7 @@ public final class Threats {
 
     /**
      * The nearest allowed point to {@code (x, y)} going round {@code (cx, cy)}: a spiral outwards, the angle turning
-     * the way {@code dir} (the reference bot's search for a valid location); {@code null} when none.
+     * the way {@code dir} (the common search for a valid location); {@code null} when none.
      */
     double[] valid(double cx, double cy, double x, double y, int dir) {
         if (!blocked(x, y)) {
@@ -213,8 +213,8 @@ public final class Threats {
         }
         double angle = Math.atan2(y - cy, x - cx);
         double dist = Math.hypot(x - cx, y - cy);
-        // the reference bot's searchValidLocation: +0.3 rad and +2 a step up to 10 000 (a gate: the corner of the field by a
-        // target outside it — live 2026-11-15 on gb2, GG β: a Sibelonit at 210/135, our +25 steps ended 800 off)
+        // the common valid location search: +0.3 rad and +2 a step up to 10 000 (a gate: the corner of the field by a
+        // target outside it — live 2026-11-15, GG β: a Sibelonit at 210/135, our +25 steps ended 800 off)
         boolean dark = margin < MARGIN;
         if (dark) {
             // off the map: its nearest point on the edge first (the 0.3 rad steps skip past the corner, ending 620 off

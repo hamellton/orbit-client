@@ -19,7 +19,7 @@ import orbit.protocol.gen.VersionCommand;
  * (the version, the login answer, settings, the UI) and the current map as it is now, not its history: the boxes, ships,
  * mines, assets and gates that are there (a create without its remove), each item's and window's last state, each ship's last
  * move, the last beacon; the passing packets (shots, hits, sounds, keep-alives) left out. A replay of the whole history made
- * the client step through it for half a minute, the ship standing at the login portal (live st2 2026-11-26: 17 387 packets).
+ * the client step through it for half a minute, the ship standing at the login portal (live 2026-11-26: 17 387 packets).
  */
 public final class MirrorCapture {
 

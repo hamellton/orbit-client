@@ -78,7 +78,7 @@ public final class LogStore {
         LogRules.Kind kind = LogRules.of(logger, level != LogEntry.Level.INFO, message);
         String simple = LogRules.simpleName(logger);
         boolean loot = message.startsWith(LOOT);
-        // every loot line a row of its own with its time (user's choice 2026-11-20: the folded ×N rows hid what came
+        // every loot line a row of its own with its time (the folded ×N rows hid what came
         // when); other journal lines fold only worded the same
         boolean fold = !loot && kind.category() != LogCategory.SUMMARY && (details == null || details.isEmpty());
         String key = level + "|" + simple + "|" + (kind.important() ? message : NUMBER.matcher(message).replaceAll("#"));

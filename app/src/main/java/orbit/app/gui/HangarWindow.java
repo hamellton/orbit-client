@@ -160,7 +160,7 @@ final class HangarWindow {
         });
         new TreeMap<>(w.inventory().resources()).forEach((id, n) -> {
             // the game's item updates carry every item, ammunition too (mines, rockets after a craft or a buy): those have
-            // their own tabs, so they are not listed here again (seen 2026-12-04 on gb2)
+            // their own tabs, so they are not listed here again (seen live 2026-12-04)
             if (n > 0 && !id.startsWith("ammunition_")) {
                 out.put(orbit.config.ItemCatalog.friendly(id.replaceFirst("^resource_(collectable_)?", "")),
                         orbit.app.SessionSummary.number(n));

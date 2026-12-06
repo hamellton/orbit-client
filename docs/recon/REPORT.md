@@ -1,182 +1,181 @@
-# Этап 0. Отчёт разведки
+# Stage 0. Recon report
 
-Дата: 2026-11-09. Источники: официальный `main.swf`, декомпилированный JPEXS FFDec 26.4.0,
-инструменты ProjectOpenOrbit, Electron-клиент `DarkOrbit Client.app`.
-Описание составлено своими словами по результатам анализа. Декомпилированный код в репозиторий
-не входит (лежит локально в `reference/decompiled/`, исключён из git).
+Date: 2026-11-09. Sources: the official `main.swf` decompiled with JPEXS FFDec 26.4.0, the ProjectOpenOrbit tools,
+the Electron client `DarkOrbit Client.app`.
+The description was written in our own words from the analysis. The decompiled code is not part of the repository
+(it lies locally in `reference/decompiled/`, excluded from git).
 
-## 1. Версия клиента
+## 1. Client version
 
-| Параметр | Значение |
+| Parameter | Value |
 |---|---|
-| `main.swf` | 4 711 810 байт, `Last-Modified: 2026-11-04 11:58:48 GMT`, SHA-256 `ea4d67ade0a97586…` |
-| `preloader.swf` | 107 295 байт, SHA-256 `525d762720da2d63…` |
-| `loadingscreen.swf` | 287 063 байт, SHA-256 `6f63d8f5ae7bfc2b…` |
-| Источник | `https://darkorbit-22.bpsecure.com/spacemap/{main,preloader,loadingscreen}.swf` |
-| Версия клиента | `10.0`, сборка `71960444` |
-| Хэш протокола (`VersionRequest`) | `0b64b1b04d103c9ec4b4f121acb7de36` |
-| Возможность сжатия (`LoginRequest.version`) | `do-lz4-block-v3` |
+| `main.swf` | 4 711 810 bytes, `Last-Modified: 2026-11-04 11:58:48 GMT`, SHA-256 `ea4d67ade0a97586…` |
+| `preloader.swf` | 107 295 bytes, SHA-256 `525d762720da2d63…` |
+| `loadingscreen.swf` | 287 063 bytes, SHA-256 `6f63d8f5ae7bfc2b…` |
+| Source | `https://darkorbit-22.bpsecure.com/spacemap/{main,preloader,loadingscreen}.swf` |
+| Client version | `10.0`, build `71960444` |
+| Protocol hash (`VersionRequest`) | `0b64b1b04d103c9ec4b4f121acb7de36` |
+| Compression capability (`LoginRequest.version`) | `do-lz4-block-v3` |
 
-Swf — обычные сжатые `CWS`. **Обфускации нет:** имена пакетов, классов и полей читаются,
-`do-swf-decryptor` не нужен (совпадает с их README).
+The swf files are ordinary compressed `CWS`. **There is no obfuscation:** names of packets, classes and fields are
+readable, and `do-swf-decryptor` is not needed (this matches its README).
 
-## 2. Транспорт
+## 2. Transport
 
-- Обычный TCP-сокет Flash (`flash.net.Socket`), **без TLS и без шифрования**.
-- Порядок байтов — **big-endian**.
-- Адрес сервера: для каждой карты берётся из `<dynamicHost><basePath>xml/maps.php`, поле
-  `gameserverIP` вида `host:port`. Если порта нет — 5001.
-  Пример (кластер 22): `gameserver-22-01-public.prod.darkorbit.com:6003`. Все хосты кластера
-  указывают на один IP (`170.33.12.50`), различаются портами 6001–6007 (2 арены + 5 игровых).
-- Flashvar `localGS` может переопределить сервер для всех карт (отладочный механизм клиента).
-- Сразу после установления соединения клиент шлёт **один байт `0x00`**.
+- A plain Flash TCP socket (`flash.net.Socket`), **no TLS and no encryption**.
+- Byte order is **big-endian**.
+- Server address: for each map it is taken from `<dynamicHost><basePath>xml/maps.php`, the field `gameserverIP` of the
+  form `host:port`. If there is no port, it is 5001.
+  Example (cluster 22): `gameserver-22-01-public.prod.darkorbit.com:6003`. All hosts of the cluster point to one IP
+  (`170.33.12.50`) and differ by ports 6001–6007 (2 arenas + 5 game).
+- The flashvar `localGS` can override the server for all maps (a debugging mechanism of the client).
+- Right after the connection is established the client sends **a single byte `0x00`**.
 
-## 3. Формат кадра
+## 3. Frame format
 
-### Исходящие (клиент → сервер)
+### Outgoing (client → server)
 ```
-[len: 3 байта, uint24 BE] [packetId: int16 BE] [поля пакета…]
+[len: 3 bytes, uint24 BE] [packetId: int16 BE] [packet fields…]
 ```
-`len` — длина всего, что после заголовка (id + поля). Сжатия нет.
+`len` is the length of everything after the header (id + fields). No compression.
 
-### Входящие (сервер → клиент)
-Тот же 3-байтовый заголовок длины. Дальше тело:
-- если первые два байта **не** `FF FF` — это один пакет без сжатия: `[packetId int16][поля]`;
-- если `FF FF` — сжатый конверт (только если клиент заявил сжатие в `LoginRequest`):
-  - magic (4 байта): `DOB3` — блок из нескольких пакетов; `DOL4` — старый формат, один пакет;
-  - размер распакованных данных (uint32 BE), CRC-32 распакованных данных (uint32 BE);
-  - данные в формате **LZ4 block** (стандартный: токен, литералы, смещение 2 байта LE, match ≥ 4);
-  - конверт `DOB3` после распаковки — последовательность `[len uint24][пакет]`, каждый пакет
-    обычный `[packetId][поля]`; вложенных `FF FF` быть не может;
-  - лимит распакованного размера — 3 МБ; при ошибке клиент рвёт соединение.
+### Incoming (server → client)
+The same 3-byte length header. Then the body:
+- if the first two bytes are **not** `FF FF`, it is one packet without compression: `[packetId int16][fields]`;
+- if `FF FF`, it is a compressed envelope (only if the client declared compression in `LoginRequest`):
+  - magic (4 bytes): `DOB3` is a block of several packets; `DOL4` is the old format, one packet;
+  - size of the decompressed data (uint32 BE), CRC-32 of the decompressed data (uint32 BE);
+  - data in **LZ4 block** format (the standard one: token, literals, 2-byte LE offset, match ≥ 4);
+  - a `DOB3` envelope after decompression is a sequence of `[len uint24][packet]`, each packet an ordinary
+    `[packetId][fields]`; nested `FF FF` cannot occur;
+  - the limit of the decompressed size is 3 MB; on an error the client drops the connection.
 
-Бот может заявить сжатие (как настоящий клиент) — это нужно и для правдоподобия, и для
-экономии трафика. Реализация LZ4-распаковки в Java тривиальна (есть `lz4-java` или своя ~80 строк).
+The bot can declare compression (like the real client), both for plausibility and to save traffic. An LZ4
+decompressor in Java is trivial (`lz4-java` exists, or our own ~80 lines).
 
-## 4. Кодирование полей
+## 4. Field encoding
 
-Примитивы `IDataOutput`: `writeInt` (int32), `writeShort` (int16), `writeByte`, `writeBoolean` (1 байт),
-`writeDouble` (float64), `writeFloat` (float32), `writeUTF` (uint16 длина + UTF-8).
+`IDataOutput` primitives: `writeInt` (int32), `writeShort` (int16), `writeByte`, `writeBoolean` (1 byte),
+`writeDouble` (float64), `writeFloat` (float32), `writeUTF` (uint16 length + UTF-8).
 
-**Запутывание:** почти каждое целое поле перед записью циклически сдвигается (rotate) на
-константу, своя для каждого поля каждого класса. Int — rotate по 32 битам, short — по 16 битам.
-Чтение делает обратный сдвиг. Константы меняются от сборки к сборке — именно поэтому протокол
-нужно перегенерировать после каждого патча.
+**Scrambling:** almost every integer field is cyclically shifted (rotated) by a constant before writing, a different
+one for each field of each class. An int rotates over 32 bits, a short over 16 bits. Reading does the reverse shift.
+The constants change from build to build, which is exactly why the protocol has to be regenerated after every patch.
 
-Составные части:
-- **подмодуль** (вложенный пакет): пишется как полноценный пакет со своим id; вместо отсутствующего
-  — `int16 0`. Реальный тип определяется по id (полиморфизм через фабрику);
-- **массив**: длина (int/short/byte), затем элементы — примитивы (тоже со сдвигом) или подмодули;
-- **наследование**: потомок пишет свой id, затем поля родителя (`super.write`), затем свои.
+Composite parts:
+- **submodule** (a nested packet): written as a full packet with its own id; `int16 0` stands for an absent one. The
+  real type is determined by the id (polymorphism through a factory);
+- **array**: the length (int/short/byte), then elements, either primitives (also shifted) or submodules;
+- **inheritance**: a descendant writes its own id, then the parent's fields (`super.write`), then its own.
 
-`ModuleFactory` — реестр «id → класс», `HandlerLookup` — «id → обработчик» на стороне клиента.
+`ModuleFactory` is the "id → class" registry, `HandlerLookup` is "id → handler" on the client side.
 
-## 5. Последовательность входа
+## 5. Login sequence
 
-1. HTTP: вход на сайт, страница игры с flashvars (`userID`, `sessionID`, `factionID`, `dynamicHost`,
-   `basePath`, `pid`/instance и др.). Детали входа на сайт — этап 3.
-2. Клиент грузит `maps.php`, выбирает `gameserverIP` для текущей карты.
-3. TCP-подключение → байт `0x00`.
-4. → `VersionRequest` (id 666): хэш протокола.
-5. ← `VersionCommand` (id 667): `version`, `equal`. Если `equal = false` — сервер считает клиент
-   устаревшим → **это и есть наш детектор «протокол устарел, запустите регенерацию»**.
+1. HTTP: website login, the game page with flashvars (`userID`, `sessionID`, `factionID`, `dynamicHost`,
+   `basePath`, `pid`/instance and others). Details of the website login are stage 3.
+2. The client loads `maps.php` and picks `gameserverIP` for the current map.
+3. TCP connection → byte `0x00`.
+4. → `VersionRequest` (id 666): the protocol hash.
+5. ← `VersionCommand` (id 667): `version`, `equal`. If `equal = false`, the server considers the client outdated
+   → **this is our detector "the protocol is outdated, run the regeneration"**.
 6. → `LoginRequest` (id 7): `userID`, `factionID`, `sessionID`, `version = "do-lz4-block-v3"`,
-   `instanceId`, `isMiniClient` (true для «клиентской» платформы).
-7. ← `LoginResponse` / инициализация корабля и карты (`ShipInitializationCommand` и др.) — уточнить
-   по живому трафику на этапе 1.
-8. До завершения входа клиент отправляет только `VersionRequest`, `LoginRequest`,
-   `KillScreenRepairRequest`, `ChannelCloseRequest`; остальное складывает в очередь.
-9. Дальше `KeepAlive` (id 2, поле `MouseClick: boolean`) каждые **15 с**.
+   `instanceId`, `isMiniClient` (true for the "client" platform).
+7. ← `LoginResponse` / initialisation of the ship and map (`ShipInitializationCommand` and others), to be
+   clarified from live traffic in stage 1.
+8. Until the login completes, the client sends only `VersionRequest`, `LoginRequest`,
+   `KillScreenRepairRequest`, `ChannelCloseRequest`; the rest it queues.
+9. Then `KeepAlive` (id 2, field `MouseClick: boolean`) every **15 s**.
 
-Есть также `LegacyModule` — строковые команды старого протокола (`"a|b|c"`), используются для части
-действий; разбор по живому трафику.
+There is also `LegacyModule`, string commands of the old protocol (`"a|b|c"`), used for some actions; to be parsed
+from live traffic.
 
-## 6. Пакеты (JSON)
+## 6. Packets (JSON)
 
-Файл: `reference/protocol/packets-2026-11-04.json` — **1374 пакета**, все id уникальны.
-Получен upstream-парсером `darkorbit-netcode-parser` без изменений (`tools/recon/run_parser.py`).
+File: `reference/protocol/packets-2026-11-04.json`, **1374 packets**, all ids unique.
+Produced by the upstream parser `darkorbit-netcode-parser` without changes (`tools/recon/run_parser.py`).
 
-| Тип | Кол-во |
+| Type | Count |
 |---|---|
-| `*Command` (сервер → клиент) | 780 |
-| `*Request` (клиент → сервер) | 321 |
-| `*Module` (вложенные структуры) | 236 |
-| прочие имена | 37 |
+| `*Command` (server → client) | 780 |
+| `*Request` (client → server) | 321 |
+| `*Module` (nested structures) | 236 |
+| other names | 37 |
 
-Проверка (`tools/recon/validate_packets.py`): для каждого класса число примитивных записей в
-`write()` сверено с JSON — расхождений нет (два найденных отличия оказались ошибками самой проверки).
-Не разобран 1 файл — `CannonType`, это перечисление, не пакет.
+Check (`tools/recon/validate_packets.py`): for each class the number of primitive writes in `write()` was compared with
+the JSON; there are no mismatches (the two differences found turned out to be errors of the check itself).
+One file is not parsed, `CannonType`, which is an enumeration, not a packet.
 
-Ограничения парсера, которые учтём в своём генераторе:
-- в JSON нет явного направления пакета (определяем по суффиксу имени и по `HandlerLookup`);
-- разбирается только `write()`; `read()` считаем симметричным — **подтвердим тестами на живом трафике**;
-- ветки `if/else` с подмодулями сведены к «submodule» — для полиморфных полей нужен базовый тип.
+Parser limitations that our own generator takes into account:
+- the JSON has no explicit packet direction (determined by the name suffix and `HandlerLookup`);
+- only `write()` is parsed; `read()` is assumed symmetric, **to be confirmed by tests on live traffic**;
+- `if/else` branches with submodules are reduced to "submodule", so polymorphic fields need a base type.
 
-`darkorbit-netcode-generator` — заготовка на 16 строк, функциональности нет. **Генератор пишем свой на Java** (этап 2).
+`darkorbit-netcode-generator` is a 16-line stub with no functionality. **We write our own generator in Java** (stage 2).
 
-## 7. Что важно для безопасности и `humanize`
+## 7. What matters for safety and `humanize`
 
-- `CaptchaTriggerCommand` / `CaptchaCollectRequest` / `CaptchaResolvedCommand` — **внутриигровая капча**
-  (ящики на карте). Бот обязан её распознавать и решать или останавливаться — иначе бан.
-- `LogBoxInformationRequest` — пакет с контрольными суммами (adler32/crc32, `classId`, `pixelColor`…),
-  похож на проверку целостности клиента. В текущем коде клиента **не отправляется** (есть только в
-  фабрике) — проверить по живому трафику, не шлёт ли его сервер по запросу.
-- Клиент шлёт аналитику на отдельный канал (`EventStreamClient`: подключение, разрывы, ошибки).
-  Пакетный бот её не шлёт — это потенциальное отличие от настоящего клиента. Оценить на этапе 1.
-- Признак `isMiniClient` в `LoginRequest` и `MouseClick` в `KeepAlive` — сервер видит тип клиента
-  и наличие кликов мыши. Бот должен выставлять их как реальный клиент.
+- `CaptchaTriggerCommand` / `CaptchaCollectRequest` / `CaptchaResolvedCommand` are the **in-game captcha** (boxes on
+  the map). The bot must recognise it and solve it or stop, otherwise a ban follows.
+- `LogBoxInformationRequest` is a packet with checksums (adler32/crc32, `classId`, `pixelColor`…), which looks like a
+  client integrity check. The current client code does **not send** it (it exists only in the factory); check in live
+  traffic whether the server sends it on request.
+- The client sends analytics on a separate channel (`EventStreamClient`: connections, drops, errors). A packet bot does
+  not send it, which is a potential difference from the real client. To be assessed in stage 1.
+- The `isMiniClient` flag in `LoginRequest` and `MouseClick` in `KeepAlive`: the server sees the client type and the
+  presence of mouse clicks. The bot must set them like the real client.
 
-## 8. Способ MITM для `DarkOrbit Client.app` (без правки swf)
+## 8. MITM method for `DarkOrbit Client.app` (without patching the swf)
 
-Клиент — Electron 2.8.0 (Kaiserdj, open source) с PepperFlash. Запускается с
-`ignore-certificate-errors`, понимает `--dosid`, `--url`, `--dev`.
+The client is Electron 2.8.0 (an open-source build) with PepperFlash. It starts with `ignore-certificate-errors`
+and understands `--dosid`, `--url`, `--dev`.
 
-**Выбранный способ:** перенаправить DNS-имена игровых серверов на `127.0.0.1`.
-Сниффер слушает те же порты (6001–6007…) локально и пересылает трафик на настоящий IP,
-расшифровывая/распаковывая по пути. Варианты перенаправления:
-1. Chromium-флаг при запуске: `--host-resolver-rules="MAP *.prod.darkorbit.com 127.0.0.1"`
-   (без sudo, без правки системы, только этот процесс). **Проверить первым на этапе 1** — что
-   PepperFlash-сокеты используют резолвер браузера.
-2. Если (1) не сработает — записи в `/etc/hosts` (macOS) / `hosts` (Windows) для 7 хостов
-   кластера (нужен sudo, обратимо).
-3. Запасной: подмена `gameserverIP` в ответе `maps.php` через HTTP-прокси (`--proxy-server`) —
-   клиент уже игнорирует ошибки сертификатов.
+**Chosen method:** redirect the DNS names of the game servers to `127.0.0.1`.
+The sniffer listens locally on the same ports (6001–6007…) and forwards the traffic to the real IP, decrypting and
+unpacking on the way. Ways to redirect:
+1. A Chromium flag at start: `--host-resolver-rules="MAP *.prod.darkorbit.com 127.0.0.1"`
+   (no sudo, no change to the system, this process only). **Check first in stage 1** that PepperFlash sockets use
+   the browser's resolver.
+2. If (1) does not work, entries in `/etc/hosts` (macOS) / `hosts` (Windows) for the 7 hosts of the cluster (needs
+   sudo, reversible).
+3. A fallback: replacing `gameserverIP` in the `maps.php` answer through an HTTP proxy (`--proxy-server`); the client
+   already ignores certificate errors.
 
-Flash перед подключением запрашивает socket policy (`<policy-file-request/>`) — сниффер будет
-прозрачно пересылать его на настоящий сервер.
+Before connecting, Flash requests a socket policy (`<policy-file-request/>`); the sniffer forwards it transparently
+to the real server.
 
-Альтернатива для Windows: в клиенте есть `darkDev/packet_dumper.py` (Frida-хук внутри PepperFlash,
-снимает пакеты уже в виде объектов). Для macOS не поддерживается — как основной путь не берём.
+An alternative for Windows: the client has `darkDev/packet_dumper.py` (a Frida hook inside PepperFlash that captures
+packets as objects). It is not supported on macOS, so we do not take it as the main path.
 
-## 9. Открытые вопросы (закрываются на этапе 1)
+## 9. Open questions (closed in stage 1)
 
-1. Работает ли `--host-resolver-rules` для сокетов PepperFlash.
-2. Какой кластер/`dynamicHost` у GE1 (в примере выше — кластер 22, его привязку к серверам смотрим
-   во flashvars после входа).
-3. Точная последовательность пакетов после `LoginRequest` и тайминги — по записи.
-4. Симметричность `read()`/`write()` для всех пакетов — тестами на записи.
-5. Отправляется ли `LogBoxInformationRequest` и при каких условиях.
+1. Does `--host-resolver-rules` work for PepperFlash sockets.
+2. Which cluster/`dynamicHost` GE1 has (in the example above it is cluster 22; its mapping to servers is seen in the
+   flashvars after login).
+3. The exact packet sequence after `LoginRequest` and the timings, from a recording.
+4. The symmetry of `read()`/`write()` for all packets, by tests on a recording.
+5. Whether `LogBoxInformationRequest` is sent and under what conditions.
 
-## 10. Окружение
+## 10. Environment
 
-- JPEXS FFDec 26.4.0 — `~/tools/ffdec-26.4.0/` (Homebrew-каска нет, взят официальный zip).
-- Temurin 21 — **не установлен** (нужен sudo, ставит пользователь). Для этапа 0 хватило JDK 17.
-- ProjectOpenOrbit — `tools/external/` (вне git): `do-swf-decryptor` не нужен,
-  `darkorbit-netcode-parser` работает без правок, `darkorbit-netcode-generator` — пустой.
+- JPEXS FFDec 26.4.0 in `~/tools/ffdec-26.4.0/` (no Homebrew cask, the official zip was used).
+- Temurin 21 was **not installed** (needs sudo, to be installed by hand). JDK 17 was enough for stage 0.
+- ProjectOpenOrbit in `tools/external/` (outside git): `do-swf-decryptor` is not needed,
+  `darkorbit-netcode-parser` works without changes, `darkorbit-netcode-generator` is empty.
 
-## Как воспроизвести
+## How to reproduce
 
 ```sh
-# 1. скачать swf
+# 1. download the swf
 D=reference/client/$(date +%F); mkdir -p $D
 for f in preloader loadingscreen main; do
   curl -sSA Mozilla/5.0 -o $D/$f.swf https://darkorbit-22.bpsecure.com/spacemap/$f.swf; done
-# 2. декомпилировать
+# 2. decompile
 java -jar ~/tools/ffdec-26.4.0/ffdec.jar -format script:as -export script reference/decompiled/<ver>/main $D/main.swf
-# 3. распарсить
+# 3. parse
 python3 -I tools/recon/run_parser.py tools/external/darkorbit-netcode-parser/src \
   reference/decompiled/<ver>/main/scripts/net/bigpoint/darkorbit/com/module reference/protocol/packets-<ver>.json
 python3 -I tools/recon/validate_packets.py reference/protocol/packets-<ver>.json \
   reference/decompiled/<ver>/main/scripts/net/bigpoint/darkorbit/com/module
 ```
-Полное время — около 2 минут. В этап 2 это превратится в один скрипт `update-protocol`.
+The full run takes about 2 minutes. In stage 2 this turned into the single script `update-protocol`.

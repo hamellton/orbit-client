@@ -1,340 +1,348 @@
-# Classic (в коде Deck) и iBot — виды менеджера (с 2026-12-05 в `dev`)
+# Classic (Deck in code) and iBot — manager looks (on `dev` since 2026-12-05)
 
-> Общее устройство интерфейса, чек-лист изменений для всех видов, тем и языков и журнал 2026-12-05 — `docs/UI.md`.
+> The general structure of the interface, the change checklist for all looks, themes and languages, and the 2026-12-05
+> journal are in `docs/UI.md`.
 
-Выбор пользователя (2026-12-05): нынешний вид менеджера — **Radar** (карта крупно, карточки сбоку) — остаётся как есть,
-целиком; рядом строится второй вид — **Deck** (аккаунты таблицей, плитками и карточками, ближе к старому iBot), в цветах и
-элементах нашей программы. Названия видов выбрал пользователь, одни на всех языках. Виды не пересекаются, переключаются без перезапуска, аккаунты при
-переключении продолжают играть. Главное — ничего не сломать в Radar.
+Chosen setup (2026-12-05): the present manager look — **Radar** (a big map, cards at the side) — stays as it is, whole;
+next to it a second look is built — **Deck** (accounts as a table, tiles and cards, closer to the old iBot), in the
+colors and elements of our program. The names of the looks are chosen, the same in all languages. The looks do not
+overlap, switch without a restart, and accounts keep playing during a switch. The main point is to break nothing in
+Radar.
 
-Работа идёт в ветке `ui-v2`; в `dev` — только когда пользователь скажет. Макеты (локально, не в git):
+The work goes on the `ui-v2` branch; into `dev` only on request. Mockups (local, not in git):
 `local/mockups/accounts.html`, `local/mockups/tiles.html`.
 
-## Как устроено
+## How it works
 
-- Менеджер аккаунтов (`ManagerWindow`) работает всегда, при любом виде: его ежесекундное обновление показывает тревоги,
-  открывает вкладки помощникам LoW, закрывает остановленные группы, держит бегунки аккаунтов. Поэтому Deck его не
-  заменяет: переключатель меняет только то, что показано в окне (`ManagerWindow.showView`) — вкладки Radar или Deck (`orbit.app.gui.deck.DeckView`).
-- Deck только читает то, что менеджер уже знает, и просит менеджер действовать (`DeckView.Host`). Логику бота, вход,
-  модули и конфиги он не трогает.
-- Выбор вида — `orbit.app.gui.deck.ViewMode` (Radar / Deck; значение `radar` или `deck`, прежние `classic` / `new` читаются), хранится в своём файле `local/ui-view.properties`
-  (общие настройки окна `local/ui.properties` не трогаются). Нет файла или неизвестное значение — Radar.
-- Переключатель — выпадающий список рядом с выбором языка в обоих видах. Выбор применяется сразу
-  и запоминается.
-- Уход с Deck (`DeckView.dispose`) останавливает его таймер; при смене языка менеджер пересобирается и строит Deck
-  заново, старый освобождается — ничего не копится.
-- Карта заморожена: Deck рисует её тем же кодом и без изменений; всё новое — под картой.
+- The account manager (`ManagerWindow`) always works, in any look: its update every second shows alarms, opens tabs for
+  the LoW helpers, closes stopped groups, holds the accounts' runners. So Deck does not replace it: the switch changes
+  only what is shown in the window (`ManagerWindow.showView`) — the Radar tabs or Deck (`orbit.app.gui.deck.DeckView`).
+- Deck only reads what the manager already knows and asks the manager to act (`DeckView.Host`). It does not touch the
+  bot's logic, login, modules or configs.
+- The look choice is `orbit.app.gui.deck.ViewMode` (Radar / Deck; the value `radar` or `deck`, the earlier `classic` /
+  `new` are still read), stored in its own file `local/ui-view.properties` (the window's general settings
+  `local/ui.properties` are not touched). No file or an unknown value — Radar.
+- The switch is a drop-down list next to the language choice in both looks. The choice applies at once and is
+  remembered.
+- Leaving Deck (`DeckView.dispose`) stops its timer; on a language change the manager is rebuilt and builds Deck anew,
+  the old one is released — nothing accumulates.
+- The map is frozen: Deck draws it with the same code and without changes; everything new is under the map.
 
-## Этапы
+## Stages
 
-1. Сделано (2026-12-05): переключатель вида и заготовка Deck, переключение
-   туда-обратно без перезапуска.
-2. Сделано (2026-12-05): вкладка «Аккаунты» в Deck (`deck.AccountsPage`, строка — `deck.AccountRow`, её собирает
-   `ManagerWindow.deckRow` из тех же данных, что строка таблицы Radar и вкладка аккаунта):
-   - «Запустить / Остановить» работают на выделенных строках (одна, несколько с Ctrl/Shift, вся группа — выделить её
-     заголовок); «Запустить отмеченные» — как в Radar, только отмеченные (аккаунт, который работает на
-     другой машине, там не отмечен и не запустится); «Остановить все», «Добавить…»;
-   - «Проблемы N» — список аккаунтов с проблемой (остановились сами, тревога), клик — показать только их; язык, вид,
-     «Ещё ▾» (конфиги, группа LoW, наборы);
-   - фильтры: поиск, все / запущенные / проблемы / остановленные с числами; разрезать по группам, по серверам или одним
-     списком;
-   - таблица: группа — раздел с заголовком (запущено из скольких, красным при проблеме, суммы уридия и кредитов в час,
-     смерти, кнопки ▶ ■ на всю группу), клик по заголовку сворачивает; в разделе проблемные первыми; колонки — аккаунт
-     (точка состояния, логин на сайте, если он не совпадает с именем, и сервер; полностью — в подсказке), что делает (строка модуля или цель; у проблемного — причина красным), карта, полоса HP,
-     конфиг (клик — меню конфигов по папкам, Default с подпапками; аккаунт переключается сразу), уридий/ч, кредиты/ч,
-     смерти, сессия, кнопки ■/▶ и ⋯;
-   - меню строки (правая кнопка или ⋯): открыть вкладку, запустить/остановить, конфиг, проверить прокси, группа, группа
-     LoW, изменить, удалить;
-   - внизу итоги по всем: запущено, Σ уридий/ч, Σ кредиты/ч, смерти за сессию, проблемы.
-   Все действия — методы менеджера Radar (`DeckView.Host`, реализация в `ManagerWindow.deckHost`): аккаунт
-   выделяется в таблице Radar и вызывается её же метод — те же диалоги и проверки. Двойной клик пока открывает
-   вкладку аккаунта в Radar (переключает вид); своя вкладка аккаунта — этап 5.
-3. Сделано (2026-12-05): «Все» в Deck (`deck.TilesPage`): сверху сводка по всем (запущено, уридий/ч, кредиты/ч,
-   смерти, проблемы) в цветах карточек боковой панели; плитка на аккаунт — карта программы (`MinimapPanel` в режиме
-   сводки, тот же код и вид, что во «Все» Radar; новый экземпляр на плитку, перерисовка 10 раз в секунду только
-   пока страница на экране и окно не свёрнуто — правило сводки Radar) и под ней карточка: имя, сервер, конфиг
-   (клик — меню конфигов), что делает или причина проблемы (красным), уридий/ч, кредиты/ч, смерти, ■/▶ и ⋯ (меню
-   аккаунта). Рамка: красная — проблема, жёлтая — переход (вход, перезаход), иначе цвет карточки. Размер S (без карты и
-   чисел — для многих аккаунтов), M, L (крупнее; карточка как в iBot — этап 4); порядок: проблемы сверху, по группам,
-   по имени; «Только проблемы»; «Запустить отмеченные», «Остановить все». Двойной клик по карте — вкладка аккаунта.
-4. Сделано (2026-12-05): плитка L — карточка как в старом iBot (`deck.ShipCard`, данные — `deck.AccountDetails`, их
-   собирает `ManagerWindow.deckDetails` из снимка мира и сессии аккаунта, только чтение): под картой и именем —
-   «Конфигурация 1 | 2» (подсвечена та, что сейчас на корабле; переключение — позже), три толстые полосы с числами по
-   центру (HP, щит, трюм — цвета полос вкладки аккаунта) и вкладки: «Итоги» (кредиты, уридий, опыт, честь — за сессию,
-   в час, всего на аккаунте, как «User» в iBot), «Патроны» (лазеры и ракеты, сколько осталось), «Врата» (врата в
-   постройке или поставленные: части и жизни). В L строка трёх чисел убрана (они во вкладке «Итоги»), в S убраны карта
-   и числа.
-5. Сделано (2026-12-05): вкладки групп и вкладки аккаунтов в Deck (`DeckView`):
-   - после «Все» — вкладка на каждую группу (по имени), заголовок «группа  запущено/всего», точка — худшее состояние
-     (красная — проблема, зелёная — кто-то работает, серая — все стоят); внутри — те же плитки (`TilesPage` с группой):
-     сводка по группе, «Запустить группу» / «Остановить группу». Группа исчезла — её вкладка тоже;
-   - двойной клик (по строке таблицы или карте плитки) и «Открыть вкладку аккаунта» открывают вкладку аккаунта в самом
-     Deck, Radar больше не включается: вкладка — тот же вид аккаунта, что в Radar (`AccountView`: карта, карточки,
-     журнал), но свой экземпляр (`Host.accountView`); закрывается своим ✕, вид освобождается (`Host.dropView` →
-     `AccountView.dispose`: таймеры и подписки журнала), при уходе с Deck освобождаются все.
-   Страницы получают менеджер через обёртку (`DeckView.local`): то же самое, только «открыть аккаунт» — вкладка Deck.
+1. Done (2026-12-05): the look switch and a Deck stub, switching back and forth without a restart.
+2. Done (2026-12-05): the «Accounts» tab in Deck (`deck.AccountsPage`, a row is `deck.AccountRow`, built by
+   `ManagerWindow.deckRow` from the same data as a Radar table row and the account tab):
+   - «Start / Stop» work on the selected rows (one, several with Ctrl/Shift, a whole group — select its header);
+     «Start checked» — as in Radar, only the checked ones (an account that works on another machine is not checked
+     there and will not start); «Stop all», «Add…»;
+   - «Problems N» — a list of accounts with a problem (stopped by themselves, an alarm), a click shows only them;
+     language, look, «More ▾» (configs, the LoW group, sets);
+   - filters: search, all / running / problems / stopped with counts; split by groups, by servers or one list;
+   - the table: a group is a section with a header (running out of how many, red on a problem, sums of uridium and
+     credits per hour, deaths, ▶ ■ buttons for the whole group), a click on the header collapses it; problem rows first
+     in a section; columns — account (state dot, the site login if it differs from the name, and the server; in full in
+     the tooltip), what it does (the module's line or the goal; for a problem account the reason in red), map, HP bar,
+     config (a click opens the config menu by folders, Default with subfolders; the account switches at once),
+     uridium/h, credits/h, deaths, session, the ■/▶ and ⋯ buttons;
+   - the row menu (right button or ⋯): open the tab, start/stop, config, check the proxy, group, LoW group, edit,
+     delete;
+   - at the bottom the totals of all: running, Σ uridium/h, Σ credits/h, deaths per session, problems.
+   All actions are methods of the Radar manager (`DeckView.Host`, implemented in `ManagerWindow.deckHost`): the account
+   is selected in the Radar table and its own method is called — the same dialogs and checks. A double click for now
+   opens the account tab in Radar (switches the look); an own account tab is stage 5.
+3. Done (2026-12-05): «All» in Deck (`deck.TilesPage`): on top a summary of all (running, uridium/h, credits/h, deaths,
+   problems) in the colors of the side-panel cards; a tile per account is the program's map (`MinimapPanel` in overview
+   mode, the same code and look as in Radar's «All»; a new instance per tile, repainted 10 times a second only while the
+   page is on screen and the window is not minimized — the overview rule of Radar) and under it a card: name, server,
+   config (a click opens the config menu), what it does or the reason of a problem (red), uridium/h, credits/h, deaths,
+   ■/▶ and ⋯ (the account menu). The frame: red — a problem, yellow — a transition (login, relogin), otherwise the card's
+   color. Size S (without map and numbers — for many accounts), M, L (larger; the card as in iBot — stage 4); order:
+   problems on top, by groups, by name; «Only problems»; «Start checked», «Stop all». A double click on the map opens
+   the account tab.
+4. Done (2026-12-05): tile L — a card as in the old iBot (`deck.ShipCard`, the data is `deck.AccountDetails`, built by
+   `ManagerWindow.deckDetails` from the world snapshot and the account's session, read-only): under the map and name —
+   «Configuration 1 | 2» (the one on the ship now is highlighted; switching comes later), three thick bars with numbers
+   in the center (HP, shield, hold — the colors of the account tab's bars) and tabs: «Totals» (credits, uridium,
+   experience, honor — per session, per hour, total on the account, like «User» in iBot), «Ammo» (lasers and rockets,
+   how much is left), «Gates» (a gate being built or set up: parts and lives). In L the row of three numbers is removed
+   (they are in the «Totals» tab), in S the map and numbers are removed.
+5. Done (2026-12-05): group tabs and account tabs in Deck (`DeckView`):
+   - after «All» a tab per group (by name), the title «group  running/total», the dot is the worst state (red — a
+     problem, green — someone works, gray — all stand); inside the same tiles (`TilesPage` with a group): a summary of
+     the group, «Start group» / «Stop group». A group is gone — its tab too;
+   - a double click (on a table row or a tile's map) and «Open the account tab» open the account tab in Deck itself,
+     Radar is no longer switched on: the tab is the same account view as in Radar (`AccountView`: map, cards, journal),
+     but its own instance (`Host.accountView`); it is closed by its own ✕, the view is released (`Host.dropView` →
+     `AccountView.dispose`: timers and journal subscriptions), on leaving Deck all are released.
+   The pages get the manager through a wrapper (`DeckView.local`): the same, only «open an account» is a Deck tab.
 
-## Правки после первого живого просмотра (2026-12-05)
+## Fixes after the first live look (2026-12-05)
 
-- Выбор размера (и другие переключатели Deck) после смены вкладки показывал не тот пункт: выбранный выглядел как
-  обычный, а рамка фокуса — как выбор. Теперь выбранный пункт закрашен цветом выделения и жирный, кнопки без фокуса
-  (`DeckStyle.toggle`).
-- ▶/■ и ⋯ на плитке — сразу под картой, рядом с именем, крупные, со словом («▶ Запустить», «■ Остановить»), ширина по
-  тексту.
-- Конфиг на плитке и в таблице «Аккаунты» — как закрытый выпадающий список: поле, рамка, имя (длинное — с «…»), ясная
-  стрелка (`DeckStyle.ConfigButton`, `ConfigCell`); клик — меню конфигов.
-- Карточка L компактная: вкладки «Итоги / Патроны / Врата» высотой в пять строк, длиннее — прокрутка внутри (без
-  пустой полосы под короткой вкладкой).
-- Вкладка аккаунта в узком окне (уже 900 px) показывает карточку L, как на «Все» (`TilesPage.single`), в широком —
-  полный вид аккаунта; переключается сама при изменении ширины (`DeckView.AccountTab`).
-- Узкое окно на «Все»: плитки перестраиваются в меньше колонок, а не уходят за край.
-- Логотип iBot в начале верхней панели «Аккаунтов» Deck, рядом выбор языка и переключатель Radar / Deck — как в Radar.
+- The size choice (and other Deck switches) showed a wrong item after a tab change: the selected one looked ordinary
+  and the focus frame looked like the choice. Now the selected item is filled with the selection color and bold,
+  buttons without focus (`DeckStyle.toggle`).
+- ▶/■ and ⋯ on a tile — right under the map, next to the name, large, with a word («▶ Start», «■ Stop»), width by the
+  text.
+- The config on a tile and in the «Accounts» table — like a closed drop-down list: a field, a frame, the name (a long one
+  with «…»), a clear arrow (`DeckStyle.ConfigButton`, `ConfigCell`); a click opens the config menu.
+- The L card is compact: the tabs «Totals / Ammo / Gates» are five rows high, longer ones scroll inside (no empty strip
+  under a short tab).
+- The account tab in a narrow window (narrower than 900 px) shows the L card, as on «All» (`TilesPage.single`), in a wide
+  one the full account view; it switches itself when the width changes (`DeckView.AccountTab`).
+- A narrow window on «All»: the tiles are rearranged into fewer columns instead of going past the edge.
+- The iBot logo at the start of Deck's «Accounts» top bar, next to it the language choice and the Radar / Deck switch —
+  as in Radar.
 
-## Как в iBot: пауза, иконки, все вкладки, темы (2026-12-05)
+## As in iBot: pause, icons, all tabs, themes (2026-12-05)
 
-- Пауза — та же, что кнопка «Пауза» в виде аккаунта (`BotRunner.setPaused`: модуль ждёт, корабль двигается только по
-  кликам на карте; `Host.pause`). В строке таблицы — вторая кнопка (❚❚ / ▶ продолжить), в меню строки — «Пауза» /
-  «Продолжить», вверху — ❚❚ для выделенных, ▶ продолжает выделенные на паузе и запускает остановленные; на плитке —
-  три кнопки как в iBot: ▶ (запустить или продолжить), ❚❚, ■, затем ⋯. В «Что делает» — «На паузе · …» жёлтым.
-- Иконки вместо слов (как в старом iBot, `DeckIcons`, рисуются фигурами — чёткие при любом масштабе экрана): ▶ ❚❚ ■,
-  ▶▶ (запустить отмеченные), ■■ (остановить все), ＋ (добавить), ⚠ N (проблемы), ☰ (ещё); слово — во всплывающей
-  подсказке.
-- Карточка L: вкладки «Итоги», «Патроны» и все карточки боковой панели вида аккаунта — Состояние, Корабль, Цель,
-  Атакующие, Бустеры, P.E.T., Итоги сессии, Группа, Квесты, Врата, Скайлаб, Обогащение — и «Журнал»; карточка рисуется
-  тем же кодом, что в боковой панели (`gui.HudCardView` поверх `Hud.blocks`), журнал — `LogPanel` аккаунта; вкладка
-  создаётся при первом открытии и освобождается вместе с плиткой. Вкладки — рядами, как в iBot (не одна строка со
-  стрелками), и так же вкладки самого Deck.
-- Вкладка «Итоги» большой карточки — то же, что окно «Итоги» (`gui.TotalsView` из `InfoWindows.totalsParts`): свои
-  вкладки «Доход и активность», «Собрано», «Добыча», «Расход», «NPC», «Врата», каждая за сессию / в час / за сегодня,
-  обновляется раз в секунду (по желанию пользователя). Вместо этих вкладок — один выпадающий выбор (с 2026-12-05 во
-  всех карточках, не только в окне iBot; отдельное окно «Итоги» — по-прежнему с вкладками)
-  (`TotalsView.Selector`: «Итоги · <категория>», номер N/6, стрелка; список с галочкой у выбранной, колесо мыши листает)
-  — шесть вкладок рядами занимали пол-карточки.
-- Колесо мыши над вкладкой карточки прокручивает её, пока есть куда, дальше — страницу (`ShipCard.passWheelAtEdge`).
-- Две темы Deck (выбор пользователя): светлая — цвета старого iBot, современнее (серебристые панели, белые таблицы,
-  зелёная полоса HP, синяя щита, жёлтая трюма) — по умолчанию, и тёмная — цвета программы. Кнопка ☾ / ☀ рядом с
-  переключателем вида; выбор хранится в `local/ui-view.properties` (`deckTheme`), Deck пересобирается сразу.
-  Палитра — `deck.DeckPalette`; стандартные элементы красятся стилем FlatLaf у каждого элемента (`DeckStyle.apply`,
-  меню — `DeckStyle.show`), общая тема программы не меняется: Radar и остальные окна остаются как были. Карта, полный
-  вид аккаунта, карточки боковой панели и журнал не перекрашиваются (`DeckStyle.keep`).
-- Светлая тема без тёмных пятен (2026-12-05): пока аккаунт не в игре, плитка показывает вместо карты свою заглушку
-  в цветах темы — сетка и «Не в игре» / состояние (`TilesPage.NoMap`; сама карта не тронута, она заморожена); у
-  вкладок цвета выбранной, наведённой и с фокусом заданы явно (белые слова тёмной темы на светлой вкладке не читались);
-  выпадающие списки, их списки, углы прокрутки — в цветах темы; жёлтый «пауза» темнее, чтобы читался на белом.
-  Карточки боковой панели во вкладках карточки L рисуются своим кодом в тёмных цветах; в светлой теме готовая картинка
-  перекрашивается: светлота наоборот, оттенки те же (`HudCardView.lighten`) — код и цвета боковой панели Radar не
-  меняются. Журнал во вкладке — в цветах темы. Тёмными остаются только сама карта (картинка игры) и полный вид аккаунта
-  во вкладке аккаунта в широком окне (это вид Radar), а также всплывающие подсказки (общие для программы).
-- Прокручиваемая часть карточки L — 380 px вместо 150 (больше чем вдвое): большинство карточек видно целиком.
+- Pause is the same as the «Pause» button in the account view (`BotRunner.setPaused`: the module waits, the ship moves
+  only on map clicks; `Host.pause`). In a table row a second button (❚❚ / ▶ resume), in the row menu «Pause» /
+  «Resume», on top ❚❚ for the selected, ▶ resumes the selected ones on pause and starts the stopped ones; on a tile
+  three buttons as in iBot: ▶ (start or resume), ❚❚, ■, then ⋯. In «What it does» — «Paused · …» in yellow.
+- Icons instead of words (as in the old iBot, `DeckIcons`, drawn with shapes — sharp at any screen scale): ▶ ❚❚ ■,
+  ▶▶ (start checked), ■■ (stop all), ＋ (add), ⚠ N (problems), ☰ (more); the word is in the popup tooltip.
+- The L card: the tabs «Totals», «Ammo» and all side-panel cards of the account view — State, Ship, Target, Attackers,
+  Boosters, P.E.T., Session totals, Group, Quests, Gates, Skylab, Enrichment — and «Journal»; the card is drawn by the
+  same code as in the side panel (`gui.HudCardView` over `Hud.blocks`), the journal is the account's `LogPanel`; a tab
+  is created on first opening and released together with the tile. The tabs are in rows, as in iBot (not one line with
+  arrows), and so are the tabs of Deck itself.
+- The «Totals» tab of the big card is the same as the «Totals» window (`gui.TotalsView` from
+  `InfoWindows.totalsParts`): its own tabs «Income and activity», «Collected», «Loot», «Spending», «NPC», «Gates», each
+  per session / per hour / today, updated once a second. Instead of these tabs there is one drop-down choice (since
+  2026-12-05 in all cards, not only in the iBot window; the separate «Totals» window still has tabs)
+  (`TotalsView.Selector`: «Totals · <category>», number N/6, an arrow; a list with a check mark at the chosen one, the
+  mouse wheel flips through) — six rows of tabs took half the card.
+- The mouse wheel over a card's tab scrolls it while there is room, then the page (`ShipCard.passWheelAtEdge`).
+- Two Deck themes: the light one — the colors of the old iBot, more modern (silver panels, white tables, a green HP
+  bar, blue shield, yellow hold) — the default, and the dark one — the program's colors. The ☾ / ☀ button next to the
+  look switch; the choice is stored in `local/ui-view.properties` (`deckTheme`), Deck is rebuilt at once. The palette is
+  `deck.DeckPalette`; standard elements are painted by a FlatLaf style on each element (`DeckStyle.apply`, menus —
+  `DeckStyle.show`), the program's general theme does not change: Radar and the other windows stay as they were. The
+  map, the full account view, the side-panel cards and the journal are not recolored (`DeckStyle.keep`).
+- The light theme without dark patches (2026-12-05): while an account is not in the game, a tile shows its own stub
+  instead of the map in the theme's colors — a grid and «Not in game» / the state (`TilesPage.NoMap`; the map itself is
+  untouched, it is frozen); tabs have the colors of the selected, hovered and focused ones set explicitly (the dark
+  theme's white words were unreadable on a light tab); drop-down lists, their lists, scroll corners — in the theme's
+  colors; the yellow «pause» is darker to read on white. The side-panel cards in the L card's tabs are drawn by their own
+  code in dark colors; in the light theme the finished picture is recolored: lightness reversed, the same hues
+  (`HudCardView.lighten`) — Radar's side-panel code and colors do not change. The journal in a tab is in the theme's
+  colors. Only the map itself (the game's picture) and the full account view in the account tab of a wide window (that
+  is the Radar view) stay dark, as do the tooltips (shared by the program).
+- The scrollable part of the L card is 380 px instead of 150 (more than twice): most cards are seen whole.
 
-## Темы для всей программы (2026-12-05, выбор пользователя)
+## Themes for the whole program (2026-12-05)
 
-Светлая и тёмная тема — у всех окон, не только у Deck: менеджер (Radar и Deck), вид аккаунта, журнал, окно конфигов,
-диалоги, ангар, итоги. Одна тема на всё; кнопка ☾ / ☀ рядом с выбором языка и вида в обоих видах. Переключение — как
-смена языка: окна закрываются и открываются на тех же местах, менеджер пересобирается над теми же аккаунтами, они
-продолжают играть (`ManagerWindow.toggleTheme`). Выбор хранится в `local/ui-view.properties` (`theme=light|dark`,
-прежний `deckTheme` убирается); по умолчанию — тёмная, как было.
+A light and a dark theme for all windows, not only Deck: the manager (Radar and Deck), the account view, the journal,
+the config window, dialogs, hangar, totals. One theme for everything; the ☾ / ☀ button next to the language and look
+choice in both looks. Switching is like a language change: windows are closed and opened in the same places, the manager
+is rebuilt over the same accounts, they keep playing (`ManagerWindow.toggleTheme`). The choice is stored in
+`local/ui-view.properties` (`theme=light|dark`, the earlier `deckTheme` is removed); the default is dark, as it was.
 
-- `Theme`: две палитры; цвета `Theme.BACKGROUND …` берутся из выбранной (больше не постоянные), `Theme.switchTo` ставит
-  FlatLaf Light или Dark с цветами палитры и обновляет все окна (`FlatLaf.updateUI`).
-- Карта и всё на ней (миникарта, её полосы и надписи, редактор зон) — всегда в тёмных цветах (`Theme.Dark`,
-  `Hud.TEXT/DIM` постоянные): картинки игры тёмные, карта заморожена.
-- Карточки боковой панели рисуются своим тёмным кодом и в светлой теме перекрашиваются целиком: светлота наоборот,
-  оттенки те же (`SidePanel` → `HudCardView.paintLight`, в масштабе экрана — чётко на Retina).
-- Журнал (`LogPanel`): фон строк, предупреждения, ошибки, итоги — светлые оттенки на белом; цвета разделов и аккаунтов —
-  те же оттенки, но темнее, чтобы читались (`LogPanel.ink`). Полоса «Журнал» над ним (`Splits`) — серебристая.
-- Мелочи: «Запустить» в Radar — акцентом с белыми словами; состояние в таблице Radar темнее на светлом; предупреждения
-  проверки конфига — тёмно-жёлтым и красным; выбранная кнопка журнала — белые слова (раньше заданный цвет перекрывал
-  цвет выбранной).
-- Deck берёт палитру из той же темы (`DeckPalette.p()`).
+- `Theme`: two palettes; the colors `Theme.BACKGROUND …` are taken from the chosen one (no longer constants),
+  `Theme.switchTo` sets FlatLaf Light or Dark with the palette's colors and updates all windows (`FlatLaf.updateUI`).
+- The map and everything on it (the minimap, its bars and labels, the zone editor) is always in dark colors
+  (`Theme.Dark`, `Hud.TEXT/DIM` constants): the game's pictures are dark, the map is frozen.
+- The side-panel cards are drawn by their own dark code and recolored whole in the light theme: lightness reversed, the
+  same hues (`SidePanel` → `HudCardView.paintLight`, at the screen scale — sharp on Retina).
+- The journal (`LogPanel`): row background, warnings, errors, totals — light shades on white; the colors of sections and
+  accounts are the same hues, but darker, to be readable (`LogPanel.ink`). The «Journal» strip above it (`Splits`) is
+  silver.
+- Small things: «Start» in Radar is an accent with white words; the state in the Radar table is darker on light; config
+  check warnings in dark yellow and red; the selected journal button has white words (before, a set color overrode the
+  selected one's color).
+- Deck takes its palette from the same theme (`DeckPalette.p()`).
 
-Проверено снимками без экрана: менеджер, вид аккаунта и окно конфигов в обеих темах, Deck в обеих; тёмная тема — как
-прежде.
-- «Все» без сводки сверху (итоги — в нижней строке «Аккаунтов»); порядок (⚠ проблемы сверху, ▤ по группам, AZ по
-  имени), «Только проблемы» (воронка), ▶▶ / ■■ (запустить отмеченные / остановить все; на вкладке группы — группу) —
-  иконками со словами в подсказке.
-- Перевод: «Gates: nothing to run (…)» переводился кусками («Врата: ничего to run …») — шаблон «Gates: {}» срабатывал
-  раньше длинного куска; обе строки целиком добавлены в `log-ru.json` / `log-uk.json`.
+Checked with screenless snapshots: the manager, the account view and the config window in both themes, Deck in both; the
+dark theme as before.
+- «All» without a summary on top (the totals are in the bottom row of «Accounts»); the order (⚠ problems on top, ▤ by
+  groups, AZ by name), «Only problems» (the funnel), ▶▶ / ■■ (start checked / stop all; on a group tab — the group) — as
+  icons with the word in the tooltip.
+- Translation: «Gates: nothing to run (…)» was translated by pieces (a mix of Russian and English) — the template
+  «Gates: {}» fired before the longer piece; both whole strings were added to `log-ru.json` / `log-uk.json`.
 
-## Окно iBot и три режима окна (2026-12-05, выбор пользователя)
+## The iBot window and three window ways (2026-12-05)
 
-Три режима окна в Deck: «Показать всё», «Только карта» (оба — прежние настройки вида аккаунта, `ViewSettings`) и «Окно
-iBot» (только Deck, `deck.DeckWindow`, хранится в `local/ui-view.properties`: `deckWindow=ibot`). Выбор — в меню вида
-аккаунта рядом с «Только карта» / «Показать всё» (пункт «Окно iBot» виден только в Deck) и в подменю «Окно» в меню
-Deck (☰ и ⋯ аккаунта).
+Three window ways in Deck: «Show all», «Map only» (both are the earlier settings of the account view, `ViewSettings`)
+and «iBot window» (Deck only, `deck.DeckWindow`, stored in `local/ui-view.properties`: `deckWindow=ibot`). The choice is
+in the account view's menu next to «Map only» / «Show all» (the «iBot window» item is visible only in Deck) and in the
+«Window» submenu in Deck's menu (☰ and the account's ⋯).
 
-- «Только карта» — как было до Deck: вкладка аккаунта всегда показывает вид аккаунта программы (одну карту), при любом
-  размере окна. Карточка L во вкладке аккаунта — только при «Показать всё» и окне уже 900 px.
-- «Окно iBot» — окно как у старого iBot: 430 × 860, размер не меняется (`ManagerWindow.fixWindow`; при выходе из
-  режима или из Deck окно снова свободное, где и каким было). Вкладка аккаунта — карточка (карта, кнопки ▶ ❚❚ ■, конфиг,
-  конфигурация 1 | 2, полосы, вкладки снизу); «Все» и группы — плитки S в одну колонку; «Аккаунты» — узкая таблица:
-  аккаунт, что делает, кнопки (остальные колонки возвращаются на свои места при выходе). Включение «Окна iBot»
-  снимает «Только карта».
-- В «Только карта» и «Окне iBot» вкладки сверху (Аккаунты, Все, группы, аккаунты) одной средней ширины (110–150 px,
-  ряды при нехватке места).
-- Таблица «Аккаунтов» работает с номерами колонок модели (колонки могут быть скрыты).
-- Исправлено: стиль выпадающих списков Deck задавал цвета выделения, которых у FlatLaf нет, — в лог шла ошибка.
-- Окно iBot, исправления после живого просмотра (2026-12-05): карта в карточке аккаунта (его вкладка) — живая, как
-  во вкладке Radar (`Host.liveMap`, `MinimapPanel` не в режиме сводки): клик — лететь, портал — прыжок, правая кнопка —
-  приказы и режимы окна (Показать всё / Только карта / Окно iBot); плитки многих аккаунтов — по-прежнему карта сводки
-  (двойной клик — вкладка). Ряды вкладок не переставляются (`TabbedPane.rotateTabRuns` false: ряд выбранной вкладки
-  уезжал вниз, порядок путался). Таблица «Аккаунты»: заголовок группы — одна строка с «…» (HTML переносил его на
-  обрезанную вторую строку), «запущено / всего» — в колонке «Что делает»; нижняя строка — итоги целиком, подсказка
-  прячется в узком окне (они налезали друг на друга). Перевод: у аккаунта «Stopped» — «Остановлен» (было
-  «Остановленные» — так же, как фильтр); фильтры Radar и Deck — отдельная фраза «Stopped ones» («Остановленные»).
-- Вкладки Deck (`DeckView.DeckTabsUI`, своё оформление поверх FlatLaf): ряды никогда не переставляются; в «Окне iBot»
-  и «Только карта» каждая вкладка шириной 140 px, ряды не растягиваются до края (одна вкладка занимала целый ряд).
-  Ряд с первыми вкладками — у содержимого, как в старом iBot.
-- В окне iBot «Все» и группы показывают плитки выбранного размера S / M / L в одну колонку (раньше размер подменялся
-  на S, и выбор не действовал).
-- Исправлено: при запуске программы в виде iBot окно снова становилось большим (обычный стартовый размер ставился после
-  размера iBot) — в широком окне была узкая таблица iBot. Теперь сначала обычный размер, потом вид, окно — по центру.
-- Исправлено: окно iBot получало неверный размер после выбора вида — развёрнутое окно macOS возвращало к прежнему
-  размеру с задержкой, поверх 430 × 860 (размер ставится ещё раз через 0,35 с); подгонка окна под карту Radar
-  («Только карта») больше не срабатывает, когда показан Deck или окно iBot. Стиль Deck больше не задаёт цвет рамки
-  многострочным текстовым полям (у FlatLaf его нет — в лог шла ошибка).
+- «Map only» — as before Deck: the account tab always shows the program's account view (one map), at any window size.
+  The L card in the account tab — only with «Show all» and a window narrower than 900 px.
+- «iBot window» — a window like the old iBot's: 430 × 860, the size does not change (`ManagerWindow.fixWindow`; on
+  leaving the way or Deck the window is free again, where and as it was). The account tab is a card (map, buttons
+  ▶ ❚❚ ■, config, configuration 1 | 2, bars, tabs below); «All» and groups are S tiles in one column; «Accounts» is a
+  narrow table: account, what it does, buttons (the other columns return to their places on leaving). Turning «iBot
+  window» on removes «Map only».
+- In «Map only» and the «iBot window» the tabs on top (Accounts, All, groups, accounts) are of one middle width
+  (110–150 px, rows when there is not enough room).
+- The «Accounts» table works with the model's column numbers (columns may be hidden).
+- Fixed: Deck's drop-down style set selection colors that FlatLaf does not have — an error went to the log.
+- The iBot window, fixes after a live look (2026-12-05): the map in the account's card (its tab) is live, as in the Radar
+  tab (`Host.liveMap`, `MinimapPanel` not in overview mode): a click — fly, a portal — jump, the right button — orders
+  and window ways (Show all / Map only / iBot window); tiles of many accounts are still the overview map (a double click
+  — the tab). Rows of tabs are not rearranged (`TabbedPane.rotateTabRuns` false: the selected tab's row moved down, the
+  order got confused). The «Accounts» table: the group header is one line with «…» (HTML wrapped it to a cut-off second
+  line), «running / total» is in the «What it does» column; the bottom line is the totals whole, the hint hides in a
+  narrow window (they overlapped). Translation: the account's «Stopped» is the Russian singular (it was the plural, same
+  as the filter); the Radar and Deck filters are a separate phrase «Stopped ones».
+- The Deck tabs (`DeckView.DeckTabsUI`, own styling over FlatLaf): rows are never rearranged; in the «iBot window» and
+  «Map only» every tab is 140 px wide, rows are not stretched to the edge (one tab took a whole row). The row with the
+  first tabs is next to the content, as in the old iBot.
+- In the iBot window «All» and groups show tiles of the chosen size S / M / L in one column (before, the size was
+  replaced by S and the choice did nothing).
+- Fixed: when the program was started in the iBot look the window became big again (the usual start size was set after
+  the iBot size) — a narrow iBot table in a wide window. Now the usual size first, then the look, the window centered.
+- Fixed: the iBot window got a wrong size after choosing the look — a maximized macOS window was returned to its
+  earlier size with a delay, over 430 × 860 (the size is set once more after 0.35 s); fitting the window to Radar's map
+  («Map only») no longer fires when Deck or the iBot window is shown. Deck's style no longer sets a border color on
+  multi-line text fields (FlatLaf has none — an error went to the log).
 
-## iBot — третий вид вместо режима окна (2026-12-05, выбор пользователя)
+## iBot — a third look instead of a window way (2026-12-05)
 
-«Окно iBot» как режим внутри Deck убрано: оно меняло Deck (таблицу, размер окна при смене вкладок), а сменить режим было
-нечем, пока у аккаунта нет карты. Теперь iBot — третий вид в том же переключателе, что Radar и Deck (`ViewMode.IBOT`,
-`view=ibot`): это Deck в узком окне старого iBot (`DeckView(host, true)`): 430 × 860, размер не меняется, вкладки одной
-ширины, таблица «Аккаунты» узкая (аккаунт, что делает, кнопки; заголовок группы — одна строка, «запущено / всего» —
-рядом), «Все» и группы — плитки выбранного размера в одну колонку, вкладка аккаунта — карточка с живой картой.
-Deck — как до режима iBot: таблица целиком, заголовок группы с числом рядом, окно свободное; «Только карта» — как было
-(вкладка аккаунта — карта программы, вкладки одной ширины). Пункт «Окно iBot» из меню вида аккаунта и подменю «Окно»
-убраны (`deck.DeckWindow` удалён). Меню аккаунта — по правой кнопке на всей плитке и карточке (на заглушке без карты,
-обзорной карте, имени, полосах), не только на ⋯; живая карта оставляет своё меню приказов.
-- Правки после живого просмотра (2026-12-05, вечер): кнопка по умолчанию в светлой теме — всегда акцент с белыми
-  словами, и с фокусом (в окне «Остановить» была светлой с белыми словами; `Theme`: `Button.default.focusedBackground`
-  и соседние). Карточка аккаунта (вкладка аккаунта в iBot и в узком окне) не прокручивается целиком: карта сверху по
-  своей форме, под ней кнопки, конфиг и полосы, вкладки внизу занимают остаток и прокручиваются сами
-  (`TilesPage.single`, `Shaped`). Вкладки Deck и iBot — с разделителями между вкладками (`showTabSeparators`, линия
-  темнее рамок). Таблица «Аккаунты» при любой ширине окна: заголовок группы — одна строка с «…», «запущено / всего» —
-  в колонке «Что делает»; имя аккаунта не переносится; колонки, что не помещаются, прячутся по одной (сессия, смерти,
-  кредиты/ч, HP, карта, уридий/ч, конфиг) и возвращаются на свои места при расширении (`AccountsPage.fitColumns`); у
-  каждой колонки — наименьшая ширина; подсказка в нижней строке — только когда помещается рядом с итогами.
+The «iBot window» as a way inside Deck is removed: it changed Deck (the table, the window size on tab changes), and
+there was no way to change the way while an account has no map. Now iBot is a third look in the same switch as Radar and
+Deck (`ViewMode.IBOT`, `view=ibot`): it is Deck in the narrow window of the old iBot (`DeckView(host, true)`): 430 × 860,
+the size does not change, tabs of one width, a narrow «Accounts» table (account, what it does, buttons; the group
+header is one line, «running / total» next to it), «All» and groups are tiles of the chosen size in one column, the
+account tab is a card with a live map. Deck is as before the iBot way: the whole table, the group header with the
+number next to it, a free window; «Map only» as it was (the account tab is the program's map, tabs of one width). The
+«iBot window» item is removed from the account view menu and the «Window» submenu (`deck.DeckWindow` deleted). The
+account menu is on the right button over the whole tile and card (on the stub without a map, the overview map, the name,
+the bars), not only on ⋯; the live map keeps its own orders menu.
+- Fixes after a live look (2026-12-05, evening): the default button in the light theme is always an accent with white
+  words, and with focus too (in the «Stop» window it was light with white words; `Theme`:
+  `Button.default.focusedBackground` and neighbours). The account card (the account tab in iBot and in a narrow window)
+  does not scroll as a whole: the map on top in its own shape, under it buttons, config and bars, the tabs below take the
+  rest and scroll themselves (`TilesPage.single`, `Shaped`). Deck and iBot tabs have separators between tabs
+  (`showTabSeparators`, a line darker than the frames). The «Accounts» table at any window width: the group header is one
+  line with «…», «running / total» is in the «What it does» column; the account name does not wrap; columns that do not
+  fit hide one by one (session, deaths, credits/h, HP, map, uridium/h, config) and return to their places when widened
+  (`AccountsPage.fitColumns`); every column has a minimum width; the hint in the bottom line only when it fits next to
+  the totals.
 
-## Экран аккаунта (2026-12-05, по желанию пользователя)
+## The account screen (2026-12-05)
 
-Вкладка аккаунта в Deck при «Показать всё» (и в окне iBot) — экран как карточка iBot, без прокрутки всей страницы:
-живая карта и карточка (имя, ▶ ❚❚ ■ ⋯ ☰, конфиг и «Изменить…», что делает, конфигурация 1 | 2, полосы HP / щит / трюм,
-вкладки). Прокручивается только содержимое открытой вкладки. «Только карта» — по-прежнему вид аккаунта программы (одна
-карта); Radar не менялся. Точка отката перед этой работой — тег `ui-v2-before-account-screen`.
+The account tab in Deck with «Show all» (and in the iBot window) is a screen like the iBot card, without scrolling the
+whole page: a live map and a card (name, ▶ ❚❚ ■ ⋯ ☰, config and «Edit…», what it does, configuration 1 | 2, bars HP /
+shield / hold, tabs). Only the content of the open tab scrolls. «Map only» is still the program's account view (one
+map); Radar did not change. The rollback point before this work is the tag `ui-v2-before-account-screen`.
 
-- Раскладка по размеру окна (`TilesPage.ScreenLayout.place`, меняется на лету): карточка справа (треть ширины, 360–560
-  px, шире — когда карта упирается в высоту) или под картой (не ниже 330 px) — что даёт карте больше места; карта всегда
-  в форме мини-карты игры 700 × 436, по центру своей части. Окно ниже ~420 px — только карточка. Проверено тестом на
-  всех размерах 300 × 300 … 3840 × 2160 (без наложений, ничего не вылезает).
-- Карточка справа и под картой осталось место (от 100 px) — там журнал аккаунта (`LogPanel`), во всю ширину карты.
-- ☰ — инструменты шапки вида аккаунта одним меню (`AccountView.tools`): «Изменить конфиг…», Окна (ангар, итоги,
-  обогащение, Скайлаб, пакеты, обновить данные), Клиент (смотреть, играть руками, сайт аккаунта, установить / указать
-  клиент), Ещё (конфиги, группа, имя в игре, сброс статистики; «Блоки…» не нужен — боковой панели нет), галочки
-  «Обогащение» и «Скайлаб». Пункты делают то же, что кнопки шапки.
-- Вкладки карточки: Итоги, Состояние, Корабль, Бустеры, Врата, Квесты, P.E.T., Скайлаб, Обогащение, затем Патроны и
-  остальные (Цель, Атакующие, Итоги сессии, Группа), последняя — Журнал. Открытая вкладка запоминается для аккаунта
-  (пока программа работает: после смены темы или вида открывается она же). Порядок тот же в окне iBot.
+- The layout by window size (`TilesPage.ScreenLayout.place`, changes on the fly): the card on the right (a third of the
+  width, 360–560 px, wider when the map hits the height) or under the map (not lower than 330 px) — whichever gives the
+  map more room; the map is always in the shape of the game's 700 × 436 minimap, centered in its part. A window lower
+  than ~420 px — only the card. Checked by a test on all sizes 300 × 300 … 3840 × 2160 (no overlaps, nothing sticks out).
+- With the card on the right and room left under the map (from 100 px) — the account's journal (`LogPanel`) is there, the
+  full width of the map.
+- ☰ — the account view's header tools as one menu (`AccountView.tools`): «Edit config…», Windows (hangar, totals,
+  enrichment, Skylab, packets, refresh data), Client (watch, play by hand, the account's site, install / set the
+  client), More (configs, group, in-game name, statistics reset; «Blocks…» is not needed — there is no side panel),
+  the checkboxes «Enrichment» and «Skylab». The items do the same as the header buttons.
+- Card tabs: Totals, State, Ship, Boosters, Gates, Quests, P.E.T., Skylab, Enrichment, then Ammo and the rest (Target,
+  Attackers, Session totals, Group), the last is Journal. The open tab is remembered for the account (while the program
+  runs: after a theme or look change the same one opens). The same order in the iBot window.
 
-## Вид «Radar» во вкладках «Все» и групп (2026-12-05, по желанию пользователя)
+## The «Radar» look in the «All» and group tabs (2026-12-05)
 
-На панели вкладок «Все» и каждой группы — переключатель «Плитки | Radar». «Radar» показывает страницу «Все» из Radar её
-же кодом (`MainWindow.overview` через `Host.overview`): карты сеткой, строка «Показать:» с галочками, журнал всех
-аккаунтов снизу; в группе — только её аккаунты. Клик по карте открывает вкладку аккаунта в Deck (экран аккаунта).
-Размер, порядок и «только проблемы» в этом виде скрыты (они для плиток), кнопки запуска и остановки остаются. Выбор
-хранится для каждой вкладки в `local/ui-view.properties` (`deckWay.*` для «Все», `deckWay.<группа>`). Страница Radar
-делается заново, когда меняется список аккаунтов вкладки, и освобождается (таймеры, журнал) при возврате к плиткам.
-Тесты пишут выбор вида в `app/build/tmp/test-ui-view.properties`, не в `local/`.
-- Исправлено: на «Все» и в группах прокрутка страницы колесом останавливалась, когда мышь попадала на журнал, итоги или
-  вкладку плитки L. Теперь прокрутка «держится» за место, где началась (как в браузерах и macOS,
-  `ShipCard.wheelToPage`): страница, прокручиваемая колесом, продолжает ехать над частями плиток, пока колесо не стоит
-  0,5 с; мышь стоит на журнале, итогах или вкладке — колесо прокручивает их; дойдя до конца, прокрутка в том же движении
-  не перескакивает на страницу (новое движение после паузы — перескакивает). На экране аккаунта — как было. Саму
-  прокрутку части делает её собственный обработчик (плавная прокрутка FlatLaf, «следить» журнала) — ручные шаги по
-  строкам дёргались у конца.
+On the tab bar of «All» and of each group there is a «Tiles | Radar» switch. «Radar» shows Radar's «All» page by the
+same code (`MainWindow.overview` through `Host.overview`): maps as a grid, the «Show:» row with checkboxes, the journal
+of all accounts below; in a group only its accounts. A click on a map opens the account tab in Deck (the account
+screen). Size, order and «only problems» are hidden in this look (they are for tiles), the start and stop buttons stay.
+The choice is stored for every tab in `local/ui-view.properties` (`deckWay.*` for «All», `deckWay.<group>`). The Radar
+page is made anew when the tab's account list changes, and released (timers, journal) on returning to tiles. Tests write
+the look choice to `app/build/tmp/test-ui-view.properties`, not to `local/`.
+- Fixed: on «All» and in groups the page's wheel scrolling stopped when the mouse hit the journal, the totals or an L
+  tile's tab. Now scrolling «stays» with the place where it started (as in browsers and macOS, `ShipCard.wheelToPage`):
+  a page scrolled by the wheel keeps moving over parts of tiles until the wheel has stood for 0.5 s; with the mouse on
+  the journal, the totals or a tab the wheel scrolls them; having reached the end, the scrolling in the same movement
+  does not jump to the page (a new movement after a pause does). On the account screen as it was. The part's own handler
+  does the scrolling itself (FlatLaf's smooth scrolling, the journal's «follow») — manual steps by rows jerked at the
+  end.
 
-- Выбор конфига в Deck (меню конфига в таблице, плитках и на экране аккаунта) — как везде с 2026-12-05: вместо папки
-  «Leveling» пункт «🎓 Стартер» — последним в подменю «Default» (docs/LEVELING.md «Выбор «Стартер»»); аккаунт на конфиге стартера показан как
-  «🎓 Стартер · EIC x-2».
+- Config choice in Deck (the config menu in the table, tiles and on the account screen) — as everywhere since
+  2026-12-05: instead of the «Leveling» folder an item «🎓 Starter» — last in the «Default» submenu
+  (docs/LEVELING.md «Choice of "Starter"»); an account on a starter config is shown as «🎓 Starter · EIC x-2».
 
-- Нагрузка (2026-12-05, docs/PLAN.md «Нагрузка»): маленькие карты плиток «Все» и групп рисуются 4 раза в секунду
-  (карта экрана аккаунта — 10). Лёгкий режим Deck — размер плиток S (плитки без карт, их страница не
-  перерисовывается); отдельной кнопки нет (выбор пользователя). Вид «Radar» во вкладках следует галочке «Лёгкий режим»
-  в Radar (одна настройка); экран аккаунта показывает карту как обычно.
+- Load (2026-12-05, docs/PLAN.md «Program load»): the small maps of the «All» and group tiles are drawn 4 times a second
+  (the account screen's map — 10). Deck's light mode is tile size S (tiles without maps, their page is not repainted);
+  there is no separate button (a chosen setting). The «Radar» look in tabs follows the «Light mode» checkbox in Radar
+  (one setting); the account screen shows the map as usual.
 
-## Названия видов (2026-12-05, выбор пользователя)
+## Names of the looks (2026-12-05)
 
-В переключателе вида и везде, где видно пользователю: Deck называется **Classic**, Radar — **Board**, iBot — как был;
-названия одинаковые на всех языках. В коде и в файле `local/ui-view.properties` прежние имена (`DeckView`, `view=deck` /
-`radar` / `ibot`), так что выбор, сделанный раньше, сохраняется. Если вид ещё не выбирали (нет файла или ключа `view`,
-или в нём незнакомое значение) — открывается **Classic** (`ViewMode.DEFAULT`). Старый код `classic` в файле по-прежнему
-означает Radar (Board) — его записывали до появления названий. В этом документе дальше — прежние имена Deck и Radar.
+In the look switch and everywhere a person sees: Deck is called **Classic**, Radar — **Board**, iBot — as it was; the
+names are the same in all languages. In code and in the file `local/ui-view.properties` the earlier names stay
+(`DeckView`, `view=deck` / `radar` / `ibot`), so a choice made earlier is kept. If a look has not been chosen yet (no
+file or no `view` key, or an unknown value in it) — **Classic** opens (`ViewMode.DEFAULT`). The old code `classic` in
+the file still means Radar (Board) — it was written before the names appeared. In this document further on the earlier
+names Deck and Radar are used.
 
-- Исправлено (2026-12-05, увидено на Windows): в тёмной теме выпадающие меню и рамки полей, кнопок и списков сливались
-  с фоном — Windows не рисует вокруг них тени, как macOS. Теперь у меню свой фон на шаг светлее таблиц
-  (`Theme.MENU`), у меню, полей, кнопок и списков — рамка на шаг ярче (`Theme.CONTROL_BORDER`); в светлой теме как было.
+- Fixed (2026-12-05, seen on Windows): in the dark theme the drop-down menus and the frames of fields, buttons and lists
+  merged with the background — Windows draws no shadows around them as macOS does. Now menus have their own background
+  a step lighter than tables (`Theme.MENU`), menus, fields, buttons and lists have a frame a step brighter
+  (`Theme.CONTROL_BORDER`); in the light theme as it was.
 
-- Фильтр (2026-12-05, по желанию пользователя): иконка воронки на панели вкладок «Все» и групп в Classic открывает
-  меню — «Только в работе» (запущенные), «Только проблемы» (можно оба сразу) и «Показать все»; иконка подсвечена, пока
-  фильтр включён. Действует и в плитках, и в виде «Board» (его страница делается для оставшихся аккаунтов). «Только
-  в работе» включён по умолчанию (по желанию пользователя); снятый на вкладке остаётся снятым после перезапуска
-  (`local/ui-view.properties`, `deckRunning.*` для «Все», `deckRunning.<группа>`). Фильтр не оставил ни одного аккаунта
-  — на странице надпись об этом, а не пустота.
+- Filter (2026-12-05): a funnel icon on the tab bar of «All» and groups in Classic opens a menu — «Only running»
+  (started), «Only problems» (both can be on at once) and «Show all»; the icon is highlighted while a filter is on. It
+  works both in tiles and in the «Board» look (its page is made for the remaining accounts). «Only running» is on by
+  default; one removed on a tab stays removed after a restart (`local/ui-view.properties`, `deckRunning.*` for «All»,
+  `deckRunning.<group>`). A filter that left no account — the page has a caption about it, not emptiness.
 
-- «Только карта» в Classic (2026-12-05, по желанию пользователя): вместо рядов вкладок сверху — один селектор
-  (`DeckView.TabPicker`: точка состояния, имя вкладки, N/M, стрелка; клик — список всех вкладок, у вкладки аккаунта —
-  «Закрыть вкладку»; колесо мыши листает; шириной по самому длинному имени вкладки, не меньше 240 px, не на всё
-  окно), карта получает их место. Селектор — только когда всё сразу: «Только карта», открыта вкладка аккаунта,
-  окно уже 1000 px (`DeckView.SMALL_WIDTH`; по высоте не смотрит — её меняет подгонка под карту); иначе — вкладки как
-  были (на «Аккаунтах», «Все», группах, в большом окне). Окно снова подгоняется под форму карты аккаунта,
-  как в Board (`DeckView.mapToFit`, `MainWindow.fitOnce`): подгонка пропала с появлением Classic. Окно iBot по-прежнему
-  не подгоняется и держит свой размер.
+- «Map only» in Classic (2026-12-05): instead of rows of tabs on top — one selector (`DeckView.TabPicker`: state dot,
+  tab name, N/M, an arrow; a click — a list of all tabs, for an account tab — «Close tab»; the wheel flips through;
+  width by the longest tab name, not less than 240 px, not the whole window), the map gets their place. The selector
+  only when all conditions hold: «Map only», an account tab is open, the window is narrower than 1000 px
+  (`DeckView.SMALL_WIDTH`; the height is not looked at — fitting to the map changes it); otherwise the tabs are as they
+  were (on «Accounts», «All», groups, in a big window). The window is fitted to the account map's shape again, as in
+  Board (`DeckView.mapToFit`, `MainWindow.fitOnce`): fitting disappeared when Classic appeared. The iBot window is still
+  not fitted and holds its own size.
 
-- ✕ у вкладок групп в Classic (2026-12-05, выбор пользователя — как в Board): закрывает вкладку группы и
-  останавливает её запущенные аккаунты (тот же вопрос: выход у портала или базы, закрыть сразу, отмена); вкладка уходит,
-  когда все остановились, и возвращается, когда один из аккаунтов группы снова запущен. У «Все» и «Аккаунтов» крестика нет.
+- ✕ on group tabs in Classic (2026-12-05, as in Board): closes the group's tab and stops its running accounts (the same
+  question: exit at a portal or the base, close at once, cancel); the tab goes when all have stopped, and returns when
+  one of the group's accounts is started again. «All» and «Accounts» have no cross.
 
-- Карточка аккаунта (2026-12-05, выбор пользователя): наверху — карточка «Корабль» целиком (корпус, щит, кредиты,
-  уридий, опыт, честь, скорость, трюм, конфигурация, формация, ключи), тем же кодом, что в боковой панели, вместо наших
-  трёх полос и строки «Конфигурация 1 | 2»; вкладки «Корабль» больше нет — информация повторялась. Содержимое
-  карточек боковой панели во вкладках и наверху читается не чаще двух раз в секунду (`HudCardView.READ_NANOS`), хотя
-  экран перерисовывается 10 раз в секунду, — меньше нагрузки. В окне iBot карточка «Корабль» — по-прежнему вкладка (после «Состояние»),
-  а наверху ничего (по желанию пользователя): узкому окну не хватало места для вкладок, которые прокручиваются.
+- The account card (2026-12-05): on top — the whole «Ship» card (hull, shield, credits, uridium, experience, honor,
+  speed, hold, configuration, formation, keys), by the same code as in the side panel, instead of our three bars and the
+  «Configuration 1 | 2» row; there is no «Ship» tab any more — the information repeated. The content of the side-panel
+  cards in tabs and on top is read at most twice a second (`HudCardView.READ_NANOS`), although the screen repaints 10
+  times a second — less load. In the iBot window the «Ship» card is still a tab (after «State»), and nothing on top:
+  the narrow window had no room for tabs that scroll.
 
-- Порядок плиток «Все» и групп (2026-12-05, по желанию пользователя): по умолчанию — как в списке аккаунтов, как в
-  Board (кнопка-список первой среди «Порядок»): плитка стоит на своём месте, когда у аккаунта меняется состояние (раньше
-  по умолчанию «проблемы первыми», и плитки переставлялись). «Проблемы первыми», «по группам», «по имени» — по выбору.
+- The order of the «All» and group tiles (2026-12-05): by default as in the account list, as in Board (the list button
+  first among «Order»): a tile stays in its place when an account's state changes (before, the default was «problems
+  first» and tiles were rearranged). «Problems first», «by groups», «by name» — by choice.
 
-- Окно iBot (2026-12-05, по желанию пользователя): вкладки сверху всегда выбираются селектором (`DeckView.TabPicker`) —
-  два-три ряда вкладок в узком окне не давали ему поместиться на экране ноутбука. Высота окна iBot — 860 px, но не больше
-  свободного места на экране (без панели задач / Dock, `ManagerWindow.ibotHeight`); низ окна ставится на экран.
+- The iBot window (2026-12-05): tabs on top are always chosen by a selector (`DeckView.TabPicker`) — two or three rows of
+  tabs in the narrow window did not let it fit a laptop screen. The iBot window's height is 860 px, but not more than the
+  free space on the screen (without the taskbar / Dock, `ManagerWindow.ibotHeight`); the bottom of the window is put on
+  the screen.
 
-- Спокойные состояния (2026-12-05, по желанию пользователя: обычное не должно выглядеть тревожным): «В бою» — цвета
-  «В игре», не красный (`AccountStatus.FIGHT`); выход из игры, пока идёт, — серый (Board и Classic, `stateColor`
-  STOPPING); остановка сама собой — проблема, только если сессия кончилась не штатно: штатно — выход, подтверждённый
-  сервером (файл остановки, расписание), или собственный конец бота (модулю нечего делать, его пределы) —
-  `WorldFeed.endedCleanly`, `AccountRunner`; проблема — обрыв связи, ошибка, отказ входа. Цветная рамка состояния —
-  только вокруг карты на вкладке аккаунта; у плиток «Все» и групп рамка обычная.
+- Calm states (2026-12-05: the ordinary must not look alarming): «In a fight» — the «In game» colors, not red
+  (`AccountStatus.FIGHT`); leaving the game, while it goes, is gray (Board and Classic, `stateColor` STOPPING); stopping
+  by itself is a problem only if the session ended not normally: normal is an exit confirmed by the server (a stop file,
+  a schedule) or the bot's own end (the module has nothing to do, its limits) — `WorldFeed.endedCleanly`,
+  `AccountRunner`; a problem is a connection break, an error, a login refusal. The colored state frame is only around
+  the map on the account tab; the «All» and group tiles have an ordinary frame.
 
-- «Только карта» в окне iBot (2026-12-05, по желанию пользователя): на вкладке аккаунта — одна живая карта, а окно iBot
-  ужимается до её формы (ширина 430, высота по карте + селектор вкладок; `DeckView.mapToFit`, `MainWindow.fitOnce`);
-  выключили «Только карта» или открыли «Аккаунты», «Все», группу — окно снова 430 × 860 (не выше экрана). Раньше в
-  iBot на вкладке аккаунта всегда была карточка, и «Только карта» ничего не менял.
+- «Map only» in the iBot window (2026-12-05): on the account tab one live map, and the iBot window shrinks to its shape
+  (width 430, height by the map + the tab selector; `DeckView.mapToFit`, `MainWindow.fitOnce`); «Map only» turned off or
+  «Accounts», «All», a group opened — the window is 430 × 860 again (not taller than the screen). Before, in iBot the
+  account tab always had a card, and «Map only» changed nothing.
 
-- Низкое окно (2026-12-05, по желанию пользователя): правая колонка экрана аккаунта (шапка, «Корабль», вкладки)
-  прокручивается целиком, если не помещается по высоте (`TilesPage.Column`): у содержимого вкладки остаётся её обычная
-  высота — раньше в широком низком окне от вкладок не оставалось ничего и журналу не было места. Помещается — без
-  прокрутки, как было. Колесо — как на «Все»: прокрутка колонки едет дальше над журналом и таблицами, мышь стоит на
-  них — крутятся они.
+- A low window (2026-12-05): the right column of the account screen (header, «Ship», tabs) scrolls as a whole if it does
+  not fit by height (`TilesPage.Column`): the tab content keeps its usual height — before, in a wide low window nothing
+  was left of the tabs and the journal had no room. If it fits — no scrolling, as it was. The wheel as on «All»: the
+  column's scrolling goes on over the journal and tables, with the mouse standing on them they scroll.
 
-- Разделитель карта ↔ журнал на экране аккаунта Classic (2026-12-06, по желанию пользователя): когда карточка справа,
-  под картой — полоса с точками (`TilesPage.MapGrip`); тянуть вверх — карта меньше в своей форме (по центру своей
-  части), журнал выше; двойной клик — раскладка как раньше. Правая колонка не меняется (выбор пользователя). Доля карты
-  запоминается (`local/ui-view.properties`, `deckMapShare`). Нет места для журнала — разделитель внизу карты, чтобы его
-  можно было потянуть. В окне iBot и когда карточка под картой разделителя нет.
+- The map ↔ journal divider on the Classic account screen (2026-12-06): when the card is on the right, a strip with dots
+  is under the map (`TilesPage.MapGrip`); drag up — the map is smaller in its shape (centered in its part), the journal
+  higher; a double click — the layout as before. The right column does not change (a chosen setting). The map's share is
+  remembered (`local/ui-view.properties`, `deckMapShare`). No room for the journal — the divider is at the bottom of the
+  map so it can be pulled. In the iBot window and when the card is under the map there is no divider.
 
-- Какие аккаунты и вкладки видны — как в Board (2026-12-06, по желанию пользователя; вид плиток прежний): фильтр
-  «Только запущенные» (по умолчанию) показывает аккаунты, запущенные с начала работы программы, — вышедший из игры
-  остаётся (на карточке «Не в игре»), пока его не уберут пунктом «Убрать из «Все»» в его меню (как ✕ вкладки в Board;
-  `Host.forget`, `GroupedTabs.started`, `AccountRow.started`); запущен снова — опять виден. Вкладка группы появляется,
-  когда запущен первый её аккаунт, и остаётся до закрытия ✕. Вкладки «Аккаунты» и «Все» — всегда.
-
+- Which accounts and tabs are visible — as in Board (2026-12-06; the tile look as before): the «Only running» filter (the
+  default) shows the accounts started since the program began — one that left the game stays (on the card «Not in
+  game») until it is removed with the «Remove from "All"» item in its menu (like the ✕ of a tab in Board; `Host.forget`,
+  `GroupedTabs.started`, `AccountRow.started`); started again — visible again. A group tab appears when the first of its
+  accounts is started, and stays until closed with ✕. The «Accounts» and «All» tabs are always there.

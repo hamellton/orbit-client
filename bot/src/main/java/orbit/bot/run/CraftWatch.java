@@ -63,7 +63,7 @@ public final class CraftWatch {
                 rules.add(cpu);
             }
         }
-        // the Mimesis escort: EMAA-20 crafted from the Byte Remnants (modules.mimesis.craftEmaa, the reference bot «Craft EMAA-20»)
+        // the Mimesis escort: EMAA-20 crafted from the Byte Remnants (modules.mimesis.craftEmaa, a common «Craft EMAA-20» option)
         if (cfg.module() == BotConfig.Module.MIMESIS) {
             BotConfig.CraftRule emaa = orbit.bot.mod.MimesisModule.craftRule(cfg);
             if (emaa != null) {
@@ -71,7 +71,7 @@ public final class CraftWatch {
             }
         }
         // LoW: the Energy Leech for the Century Falcon and the Precision Targeter (modules.low.craftLeech/craftPrecision,
-        // the reference bot «craftLeechCredits» / «craftPrecision»)
+        // common options «craftLeechCredits» / «craftPrecision»)
         if (cfg.module() == BotConfig.Module.LOW) {
             rules.addAll(orbit.bot.mod.LowModule.craftRules(cfg));
         }
@@ -117,7 +117,7 @@ public final class CraftWatch {
                     return; // one action a check
                 }
                 case BUILDING -> {
-                    // «ready» lost (a map change right after the start: gb2 2026-11-20, Seprom BL paid, never collected):
+                    // «ready» lost (a map change right after the start: live 2026-11-20, Seprom BL paid, never collected):
                     // long past its time it is collected as if ready — the game tells the recipes' states only at a
                     // login (an opened window brings nothing, recording 2026-11-14), and answers a collect with them
                     if (rec.readyNanos() > 0 && now - rec.readyNanos() > STALE_MS * 1_000_000) {
@@ -256,7 +256,7 @@ public final class CraftWatch {
             return inv;
         }
         // an ore (resource_ore_seprom: what the Seprom (BL) recipe makes) lies in the hold, the game counts it there
-        // (2026-11-20 on gb2: crafting refused because the game sent no count of resource_ore_seprom)
+        // (2026-11-20: crafting refused because the game sent no count of resource_ore_seprom)
         Integer ore = item.startsWith(ORE_PREFIX) ? HOLD_ORES.get(item.substring(ORE_PREFIX.length())) : null;
         if (ore != null && !w.inventory().ores().isEmpty() && w.inventory().oresSinceLogin()) {
             return w.inventory().ore(ore);

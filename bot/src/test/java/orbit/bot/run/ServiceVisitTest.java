@@ -139,7 +139,7 @@ class ServiceVisitTest {
     }
     @Test
     void theHoldOfTheShipComeInCountsNotTheLastShipsOres() throws Exception {
-        // live 2026-11-18 on gb2: the quest ship's 20 000 seprom and the Skylab ship's capacity — 14 192 ordered into a
+        // live 2026-11-18: the quest ship's 20 000 seprom and the Skylab ship's capacity — 14 192 ordered into a
         // hold of 8 000, refused
         Sim sim = sim();
         orbit.protocol.gen.ShipInitializationCommand quest = new orbit.protocol.gen.ShipInitializationCommand();
@@ -321,7 +321,7 @@ class ServiceVisitTest {
 
     @Test
     void aSmallHoldGetsTheOreInSeveralTripsOfOneVisit() throws Exception {
-        // live 2026-11-16 on gb2: 14 000 promerium wanted, an 8 000 hold with 5 000 in it — one trip of 2 997, back
+        // live 2026-11-16: 14 000 promerium wanted, an 8 000 hold with 5 000 in it — one trip of 2 997, back
         Sim sim = sim();
         orbit.protocol.gen.ShipInitializationCommand si = new orbit.protocol.gen.ShipInitializationCommand();
         si.userId = 1;
@@ -429,7 +429,7 @@ class ServiceVisitTest {
 
     @Test
     void aQuickTransportSpentBeforeItsOrderIsDoneStillLeadsToTheNextTrip() throws Exception {
-        // live 2026-11-16 on gb2: the ore landed and went into the lab while the site's page was read again
+        // live 2026-11-16: the ore landed and went into the lab while the site's page was read again
         Sim sim = sim();
         orbit.protocol.gen.ShipInitializationCommand si = new orbit.protocol.gen.ShipInitializationCommand();
         si.userId = 1;
@@ -493,7 +493,7 @@ class ServiceVisitTest {
     @Test
     void stoppedOnTheServiceShipItGoesBackToItsOwnAfterTheNextStart(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
             throws Exception {
-        // live 2026-11-16 on gb2: stopped on the Citadel mid-visit, started again — it flew off to the cubes on it
+        // live 2026-11-16: stopped on the Citadel mid-visit, started again — it flew off to the cubes on it
         Sim sim = sim();
         BotContext c = sim.ctx;
         BotContext disk = new BotContext(c.world(), c.config(), c.actions(), c.nav(), c.traveler(), c.maps(), c.random(),

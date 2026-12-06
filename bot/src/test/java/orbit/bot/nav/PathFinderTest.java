@@ -66,7 +66,7 @@ class PathFinderTest {
 
     @Test
     void theWayOutOfAnAvoidedZoneNeverCrossesAWall() {
-        // live 2026-12-04 on gb2, 3-BL: the config's avoided zone drawn over both sides of the long wall; from inside it
+        // live 2026-12-04, 3-BL: the config's avoided zone drawn over both sides of the long wall; from inside it
         // the nearest free point lay beyond the wall and the ship flew straight through it, at the same spot again
         WorldSnapshot.Zone wall = zone(MapAddPOICommand.SHAPETYPE_RECTANGLE, false, 6275, 2287, 7275, 2287, 7275, 11060,
                 6275, 11060);
@@ -262,7 +262,7 @@ class PathFinderTest {
         a.assetId = 77;
         a.type = new orbit.protocol.gen.AssetTypeModule();
         a.type.typeValue = 36;
-        a.userName = "Lynx";
+        a.userName = "Outpost";
         a.factionId = faction;
         a.posX = stationX;
         a.posY = stationY;
@@ -304,7 +304,7 @@ class PathFinderTest {
             a.assetId = 77;
             a.type = new orbit.protocol.gen.AssetTypeModule();
             a.type.typeValue = 36;
-            a.userName = "Lynx";
+            a.userName = "Outpost";
             a.factionId = 2;
             a.posX = 7000;
             a.posY = 6000;
@@ -356,7 +356,7 @@ class PathFinderTest {
         assertEquals(9_500, end[0], 1);
     }
 
-    /** A real 5-3 avoided zone (the reference bot profile PALLADIUM): all but the palladium field and one-cell lanes. */
+    /** A real 5-3 avoided zone (an imported palladium profile): all but the palladium field and one-cell lanes. */
     private static orbit.config.BotConfig.ZoneGrid fiveThree() {
         return new orbit.config.BotConfig.ZoneGrid(30, List.of(
                 "##############################", "##############################", "##############################",
@@ -410,6 +410,6 @@ class PathFinderTest {
         double[] end = PathFinder.of(s, maps, false, false, 0, null, preferred).path(10_000, 2_000, 10_000, 8_200).getLast();
         assertEquals(8_200, end[1], 1, "right into the field");
         double[] plain = PathFinder.of(s, maps, false, false, 0, null, null).path(10_000, 2_000, 10_000, 8_200).getLast();
-        assertEquals(8_200, plain[1], 1, "a damage zone is open space anyway, as in the reference bot");
+        assertEquals(8_200, plain[1], 1, "a damage zone is open space anyway, as in other bots");
     }
 }

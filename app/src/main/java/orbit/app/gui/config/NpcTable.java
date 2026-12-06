@@ -12,7 +12,7 @@ import javax.swing.table.AbstractTableModel;
 import orbit.config.BotConfig;
 import orbit.world.maps.MapCatalog;
 
-/** The NPC list of a config as an editable table (like the reference bot's NPC list). */
+/** The NPC list of a config as an editable table (a common NPC list layout). */
 final class NpcTable extends AbstractTableModel {
 
     /** Translated anew after a change of the window's language; the same object within one language. */
@@ -112,7 +112,7 @@ final class NpcTable extends AbstractTableModel {
         Row r = new Row();
         r.name = name;
         r.kill = true;
-        r.ownRadius = 0; // the recommended one (the reference bot's list)
+        r.ownRadius = 0; // the recommended one (the reference radius list)
         r.radius = (int) Math.round(orbit.bot.mod.Targets.shownRadius(name, 0));
         r.shownAtLoad = r.radius;
         r.maps = mapId == 0 ? new LinkedHashSet<>() : new LinkedHashSet<>(Set.of(mapId));

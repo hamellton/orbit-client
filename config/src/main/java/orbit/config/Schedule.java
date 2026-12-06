@@ -13,7 +13,7 @@ import java.util.Set;
 import java.util.SplittableRandom;
 
 /**
- * Timetable of an account (like the reference bot's {@code enableTimeTable}): which config runs when, the
+ * Timetable of an account (a common time table setting): which config runs when, the
  * rest of the time the bot is offline. Entries are checked in order, the first one covering the
  * moment wins; an entry without a config is a break. A window may cross midnight
  * ({@code 22:00–02:00}); its days are the days it starts on.

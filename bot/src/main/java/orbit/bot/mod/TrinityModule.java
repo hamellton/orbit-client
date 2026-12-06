@@ -4,7 +4,7 @@ import orbit.world.WorldSnapshot;
 
 /**
  * Trinity's OS module (Orbital Sweeper, docs/CANNONS.md §6): what to pay next. The module is upgraded on every account and
- * an upgrade under way is skipped with Xyralith (user's choice, 2026-11-30); the cost is the one the server names in
+ * an upgrade under way is skipped with Xyralith; the cost is the one the server names in
  * {@code TrinityTrialsDropLevelCommand}, paid only in Quantum-prisms for an upgrade and only in Xyralith for a skip — never
  * uridium, whatever the server asks.
  */

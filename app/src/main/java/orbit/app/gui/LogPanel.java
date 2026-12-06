@@ -71,7 +71,7 @@ public final class LogPanel extends JPanel {
     static final int ROW_H = 22;
     /** How many rows the view keeps at most. */
     static final int MAX_ROWS = 100_000;
-    // the rows' colours in the window's theme (docs/DECK.md «Темы»): soft tints on white in the light one
+    // the rows' colours in the window's theme (docs/DECK.md «Themes»): soft tints on white in the light one
     private static Color rowAlt() {
         return Theme.light() ? new Color(0xf2f5f9) : new Color(0x111720);
     }
@@ -1259,7 +1259,7 @@ public final class LogPanel extends JPanel {
             String unit = m.group(2) == null ? "m" : m.group(2); // a bare number: minutes
             double mul = switch (unit) {
                 case "сут", "дн", "доб", "д", "d" -> 86_400_000;
-                case "год", "час", "ч", "h" -> 3_600_000; // «год» — Ukrainian hours (the periods translated)
+                case "год", "час", "ч", "h" -> 3_600_000; // the first word is the Ukrainian for hours (the periods translated)
                 case "сек", "с", "s" -> 1_000;
                 default -> 60_000;
             };

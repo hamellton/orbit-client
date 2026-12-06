@@ -11,15 +11,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The account's hangars on the website, as the reference bot reads and switches them (facts from its open
- * {@code HangarManager}/{@code LegacyHangarManager}):
+ * The account's hangars on the website, as an open-source reference reads and switches them (facts from its
+ * hangar managers):
  * <ul>
  *   <li>the list: {@code flashAPI/inventory.php?action=getHangarList}, answer base64 JSON {@code {isError,
  *       data:{ret:{hangars:[{hangarID, hangar_is_active, general:{ship:{L}}}]}, map:{lootIds:[…]}}}} — the ship's
  *       {@code L} indexes {@code lootIds} ({@code ship_goliath}…); {@code hangars} may be an object too;</li>
  *   <li>the switch: {@code POST flashAPI/inventory.php}, {@code action=activateShip}, {@code params} = base64 of
  *       {@code {"params":{"hi":<active hangar>,"hangarId":<wanted>}}}; done when the answer has {@code "isError":0};
- *       the reference bot waits 12 s before the next switch.</li>
+ *       a common wait of 12 s before the next switch.</li>
  * </ul>
  */
 public final class Hangars {
@@ -35,7 +35,7 @@ public final class Hangars {
         }
     }
 
-    /** The site sent a page instead of the list: its login is stale (live 2026-11-12 on gb2, after a night). */
+    /** The site sent a page instead of the list: its login is stale (live 2026-11-12, after a night). */
     public static final class Expired extends IOException {
 
         Expired() {
@@ -44,8 +44,8 @@ public final class Hangars {
     }
 
     /**
-     * The site refused the switch with its own text (live 2026-11-22 on int1: «Переключаться между кораблями можно ещё
-     * раз через …», though a switch back 53 s after the last one had always passed before).
+     * The site refused the switch with its own text (live 2026-11-22 on int1: the site's «you can switch
+     * ships again in …» text, though a switch back 53 s after the last one had always passed before).
      */
     public static final class Refused extends IOException {
 
@@ -61,7 +61,7 @@ public final class Hangars {
             return siteMessage;
         }
 
-        /** The wait the site's text names, in seconds ({@code через 15 с}, {@code 2 мин}); -1 when it names none. */
+        /** The wait the site's text names, in seconds (the Russian «in 15 s», «2 min»); -1 when it names none. */
         public long waitSeconds() {
             return waitSeconds(siteMessage);
         }
@@ -218,7 +218,7 @@ public final class Hangars {
     /**
      * The items of one kind ({@code equipment_extra_cpu_cl04k-xl}…) the site shows for {@code hangarId}:
      * {@code action=getHangar}, {@code params} = base64 of {@code {"params":{"hi":<hangar>}}} (the inventory page's
-     * own call, read from its {@code inventory.swf}, 2026-11-14 on gb2). The answer: {@code data.ret.items[]} — {@code I}
+     * own call, read from its {@code inventory.swf}, 2026-11-14). The answer: {@code data.ret.items[]} — {@code I}
      * the id, {@code L} an index into {@code data.map.lootIds}, {@code EQH} the hangar it is fitted in (null = spare),
      * {@code CH} "Charges: N"; {@code data.ret.hangars{…}.config{"1","2"}.ship.EQ.extras} — what each config fits.
      * Items fitted in other hangars are listed too.
@@ -282,7 +282,7 @@ public final class Hangars {
      * inventory page's drag does ({@code inventory.swf}: {@code DragComponent} → {@code ConnectionProxy.itemMoveRequest}):
      * {@code action=move}, {@code params} = base64 of {@code {"action":"move","params":{"hi":<hangar>},
      * "from":{"configId":c,"target":"inventory","items":[id]},"to":{"configId":c,"target":"ship","slotset":"extras"}}}
-     * (out: {@code from} the ship with its slotset, {@code to} the inventory at index 0). Tried 2026-11-14 on gb2 with
+     * (out: {@code from} the ship with its slotset, {@code to} the inventory at index 0). Tried 2026-11-14 with
      * the cloak CPU, out and back: {@code {"isError":0,"data":{"ret":1,…}}}.
      */
     public void move(int hangarId, String itemId, int config, boolean toShip, String slotset) throws IOException {
@@ -292,7 +292,7 @@ public final class Hangars {
     /**
      * The ids the active ship's pet fits in {@code slotset} ({@code lasers}, {@code generators}, {@code gears},
      * {@code protocols}) per config: {@code data.ret.hangars{…}.config{"1","2"}.pet.EQ.<slotset>} of {@code getHangar}
-     * (2026-11-14 on gb2: seven lasers in each config).
+     * (2026-11-14: seven lasers in each config).
      */
     public Map<Integer, List<String>> petItems(int hangarId, String slotset) throws IOException {
         return petItems(call("getHangar", "{\"params\":{\"hi\":" + hangarId + "}}"), hangarId, slotset);
@@ -384,7 +384,7 @@ public final class Hangars {
     /**
      * Marks a ship as a favourite (or not), as the inventory page's star does ({@code inventory.swf} 2026-11-26:
      * {@code ConnectionProxy.setFavourite} → action {@code setFavourite}, {@code params {hangarId, activate}}): only the
-     * favourite ships are offered by the game's ship warp (ССД, {@code ShipWarpWindowCommand}).
+     * favourite ships are offered by the game's ship warp ({@code ShipWarpWindowCommand}).
      */
     public void setFavourite(int activeHangar, int hangarId, boolean on) throws IOException {
         JsonNode root = call("setFavourite", "{\"params\":{\"hi\":" + activeHangar + ",\"hangarId\":" + hangarId
@@ -452,7 +452,7 @@ public final class Hangars {
         return JSON.readTree(decodeBytes(body));
     }
 
-    /** The answers are base64 (the reference bot: {@code Base64Utils.decode}); plain JSON passes as it is. */
+    /** The answers are base64 (a common reading: base64 decoded first); plain JSON passes as it is. */
     static byte[] decodeBytes(String body) {
         String b = body.strip();
         if (b.startsWith("{")) {

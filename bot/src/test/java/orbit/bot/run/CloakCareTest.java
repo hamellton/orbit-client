@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Cloaks crafted and fitted when the account runs out of them: in a free window a flight to the own base on x-8, the
- * new CPU fitted and the work goes on, as the reference bot does it in the reference bot.
+ * new CPU fitted and the work goes on, as a common behemoth cycle does it.
  */
 class CloakCareTest {
 

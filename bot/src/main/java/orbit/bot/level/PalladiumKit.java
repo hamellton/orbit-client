@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The palladium stage's own ship and its kit (docs/LEVELING.md «План v2», ПД1–ПД3, the user's choice 2026-11-26): the
+ * The palladium stage's own ship and its kit (docs/LEVELING.md "Plan v2", PD1–PD3, the chosen setting): the
  * Nostromo has its own items, so nothing is taken off the main ship for it each time — in both configs one of each extra
  * of the kit, the engines in its generators (after the P.E.T.), shields in the drones' places of its hangar (the drones are
  * the account's, what lies in them is each hangar's own). From {@code plan.json} → {@code palladium}. Pure: it reads the
@@ -27,12 +27,12 @@ public final class PalladiumKit {
      * @param shields   what its drones hold in both configs, best first
      * @param kitAuction the extras won on the auction a second time for it (two of each kind: the main ship's and its own)
      * @param enginePrice the engine's shop price in uridium
-     * @param enginesAfter the goal the engines wait for (the P.E.T., Ц3а)
+     * @param enginesAfter the goal the engines wait for (the P.E.T., G3a)
      * @param collector  the resource collector gear on its P.E.T. ({@code equipment_petgear_g-ar1})
      * @param collectorLevel the collector's level it takes (the 3rd)
      * @param park       the ship parked at 5-2's trader to sell from (any Vengeance)
-     * @param uridiumReserve the uridium kept for the P.E.T.'s fuel before the stage starts (ПД4)
-     * @param energyTarget the extra energy (15 palladium = 1) the stage collects before it ends (ПД7)
+     * @param uridiumReserve the uridium kept for the P.E.T.'s fuel before the stage starts (PD4)
+     * @param energyTarget the extra energy (15 palladium = 1) the stage collects before it ends (PD7)
      * @param config     the stage's config (read-only, folder «Leveling»)
      * @param sellMap    the map of the trader (5-2)
      */
@@ -64,7 +64,7 @@ public final class PalladiumKit {
             return null;
         }
         return new Kit(p.path("ship").asText(), list(p.path("extras")), list(p.path("kitAuction")), list(p.path("engines")),
-                p.path("enginePrice").asInt(0), list(p.path("shields")), p.path("enginesAfter").asText("Ц3а"),
+                p.path("enginePrice").asInt(0), list(p.path("shields")), p.path("enginesAfter").asText("G3a"),
                 p.path("collector").asText(""), p.path("collectorLevel").asInt(3), list(p.path("park")),
                 p.path("uridiumReserve").asLong(0), p.path("energyTarget").asLong(0), p.path("config").asText(""),
                 p.path("sellMap").asInt(92));
@@ -105,7 +105,7 @@ public final class PalladiumKit {
     public static List<LevelPlan.Goal> auctionGoals(List<String> missing) {
         List<LevelPlan.Goal> out = new ArrayList<>();
         for (String loot : missing) {
-            out.add(new LevelPlan.Goal("ПД2 " + loot, "Nostromo kit: second " + loot + " (auction)",
+            out.add(new LevelPlan.Goal("PD2 " + loot, "Nostromo kit: second " + loot + " (auction)",
                     LevelPlan.Kind.UNKNOWN, "", List.of(), Set.of(loot), 2, "Nostromo kit", null, List.of(loot), "", true));
         }
         return out;
@@ -122,11 +122,11 @@ public final class PalladiumKit {
 
     /**
      * As above, the main ship first: an extra of a kind the main ship does not hold ({@code mainKinds}, {@link
-     * FitPlanner#kind}) is not taken from the inventory — it is the main ship's, out for a moment (live 2026-11-26 on st2:
+     * FitPlanner#kind}) is not taken from the inventory — it is the main ship's, out for a moment (live 2026-11-26:
      * the SLE-03 taken off for the won SLE-04 dropped the places to 3, the site put AROL-X, RLLB-X, G3X-CRGO-X in the
      * inventory, and the Nostromo took them) — and one fitted on the Nostromo goes out for the main ship to take.
      * {@code mainKinds} null: no main ship to mind. Empty: the main ship holds no extras at all — a new ship not fitted yet
-     * (live 2026-12-03 on ste3: the won Aegis Elite became the main ship and the Nostromo gave away its whole kit, the
+     * (live 2026-12-03: the won Aegis Elite became the main ship and the Nostromo gave away its whole kit, the
      * repair robot too, while the main ship is fitted only when it flies) — nothing of its own is out for a moment, so the
      * Nostromo keeps its kit.
      */

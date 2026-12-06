@@ -101,7 +101,7 @@ public final class ViewSettings {
         }
 
         /**
-         * The choices offered: the map has the reference bot's overlays only (what the reference bot does not draw on the map goes to the
+         * The choices offered: the map has the common bot overlays only (what those do not draw on the map goes to the
          * side panel only), so a block is beside it or hidden.
          */
         public static List<Place> choices() {
@@ -185,7 +185,7 @@ public final class ViewSettings {
         }
         changed();
     }
-    /** Under the map's marks: the game's minimap picture, a dark ground, or the reference bot's slate. */
+    /** Under the map's marks: the game's minimap picture, a dark ground, or a slate. */
     public enum MapBackground {
         PICTURE(orbit.app.I18n.t("Game picture")),
         DARK(orbit.app.I18n.t("Dark")),
@@ -227,7 +227,7 @@ public final class ViewSettings {
     }
 
     /**
-     * The light mode for many accounts (user's choice 2026-12-05, docs/PLAN.md «Нагрузка»): the overviews («All», the
+     * The light mode for many accounts (docs/PLAN.md «Program load»): the overviews («All», the
      * groups) draw no maps — an account's map is drawn when its own tab is opened. Off by default.
      */
     private boolean lean;

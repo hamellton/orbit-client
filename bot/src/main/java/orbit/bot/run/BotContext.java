@@ -45,7 +45,7 @@ public record BotContext(Supplier<WorldSnapshot> world, Supplier<BotConfig> conf
 
     /**
      * A human's reaction before an action (select, press, jump, launch, log out, click a box): {@link #pause} with the
-     * config's human pauses on, nothing with it off (the default; the reference bot took the invokes
+     * config's human pauses on, nothing with it off (the default; a reference behaviour takes the invokes
      * first). Retry gaps and the movement's rhythm stay {@link #pause}: they keep the server from being flooded.
      */
     public long react(long minMs, long maxMs) {

@@ -90,7 +90,7 @@ public final class QuestTexts {
             case Quests.VISIT_MAP -> w("visit ") + map(c.match(0));
             case Quests.MAP, Quests.ON_MAP -> w("on map ") + String.join(w(" or "), maps(c));
             // x, y and the map (the client's CoordinatesCondition calls it z: 200 is LoW, the point of 408001 and the other
-            // epic missions is there — the user's word 2026-12-01), then the radius
+            // epic missions is there), then the radius
             case Quests.COORDINATES -> w("fly to ") + c.match(0) / 100 + "/" + c.match(1) / 100 + " ("
                     + map(c.match(2)) + ")";
             case Quests.TRAVEL -> w("travel");

@@ -170,7 +170,7 @@ public final class PetCare {
         }
         fuelTries = 0;
         if (Boolean.FALSE.equals(moduleOut.get())) {
-            // the reference bot's petOnlyOnBehemoth: in until the behemoth is here
+            // a common "pet only on the behemoth" option: in until the behemoth is here
             launchAt = 0;
             if (pet.active() && ms(now - recalledAt) > LAUNCH_RETRY_MS) {
                 if (!recallTold) {
@@ -257,7 +257,7 @@ public final class PetCare {
                 BotConfig.NpcRule r = orbit.bot.mod.Targets.rule(c, s, h.mapId());
                 if (r == null) {
                     // a gate NPC the config does not list: the catalog's rule, as the gate module fights it (live
-                    // 2026-11-15 on gb2, GG α: Kristallins fought by lasers, the pet never went off)
+                    // 2026-11-15, GG α: Kristallins fought by lasers, the pet never went off)
                     r = orbit.config.GateCatalog.defaultRule(orbit.config.GateCatalog.byMap(h.mapId()), s.name());
                 }
                 if (r != null && r.has(BotConfig.NpcFlag.KAMIKAZE)) {
@@ -329,19 +329,19 @@ public final class PetCare {
         moduleGear = gear;
     }
 
-    /** The NPC the module fights now (0 none): the reference bot's HP Link is used in a fight only. */
+    /** The NPC the module fights now (0 none): the common HP Link use is in a fight only. */
     private volatile java.util.function.IntSupplier moduleFight = () -> 0;
 
     public void setModuleFight(java.util.function.IntSupplier fight) {
         moduleFight = fight;
     }
 
-    /** the reference bot's pet repair before a link: below this share of the pet's HP (a reference profile {@code PetStuff}). */
+    /** A common pet repair before a link: below this share of the pet's HP (a reference pet helper). */
     static final double LINK_PET_REPAIR_BELOW = 0.975;
 
     /**
-     * the reference bot's HP Link (a reference profile / OrbitHelper {@code PetStuff}, the the reference bot behemoth profiles; HP Link as in the reference bot,
-     * in every module), over the module's word: a link running ({@code VisualModifierCommand} 86)
+     * HP Link as common pet helpers and behemoth profiles use it (in every module), over the module's word: a link
+     * running ({@code VisualModifierCommand} 86)
      * is kept, never broken off; else, in a fight with the rule on, the pet repaired first below 97.5 % of its HP; else the
      * link in a fight when the hull is below the config's share (or the module asks for it: an NPC's flag) and its gear is
      * not on its cooldown; a link asked for on its cooldown — not asked (the config's mode meanwhile). {@code -1}: none.
@@ -353,7 +353,7 @@ public final class PetCare {
             return asked;
         }
         if (pet.hpLink()) {
-            return link; // running: kept till it ends (the reference plugin's PetGearHelper never breaks a restricted gear)
+            return link; // running: kept till it ends (a common pet gear helper never breaks a restricted gear)
         }
         boolean fighting = moduleFight.getAsInt() != 0;
         double below = cfg.hpLinkShare();
@@ -405,8 +405,8 @@ public final class PetCare {
             return;
         }
         // the locator's target back in its list (a new one after the last died): the game sends no points for it until it
-        // is chosen again (live 2026-11-17 on the test machine: silent after the first invoke died, once the fights no longer
-        // switched the mode back and forth) — chosen again, as the reference bot's PetManager does when its pick is not selected
+        // is chosen again (live 2026-11-17: silent after the first invoke died, once the fights no longer
+        // switched the mode back and forth) — chosen again, as a common pet manager does when its pick is not selected
         if (want == PetGearTypeModule.PETGEARTYPE_ENEMY_LOCATOR && param > 0 && pet.locatorTargetsNanos() != listSeenNanos) {
             boolean listed = pet.locatorTargets().contains(param);
             if (listed && paramGone && askedGear == want && askedParam == param) {
@@ -463,7 +463,7 @@ public final class PetCare {
     }
 
     /**
-     * Out of fuel and the config buys it (the reference bot's {@code buyFuel}): the game's own «buy fuel» key, as a player
+     * Out of fuel and the config buys it (a common {@code buyFuel} option): the game's own «buy fuel» key, as a player
      * presses it in the pet window; the game takes the price itself. Given up after {@link #FUEL_TRIES} tries with no
      * fuel coming (no money, or the game refused).
      */

@@ -11,7 +11,7 @@ import orbit.config.ConfigStore;
 import orbit.game.GameConnection;
 
 /**
- * The leveling mode's bids on the website auction (docs/LEVELING.md «Аукцион», with the user's consent 2026-11-25): while
+ * The leveling mode's bids on the website auction (docs/LEVELING.md «Auction», an approved behaviour): while
  * the account plays a config of the folder {@link ConfigStore#LEVELING_FOLDER}, it wakes a few minutes before the hourly
  * auction ends, reads the hourly page and the daily list, places the bids {@link BidPlanner} gives for now (one form per
  * lot, as the page's {@code placeBid}), reads the page back to see each bid stand, and looks again till the end — an

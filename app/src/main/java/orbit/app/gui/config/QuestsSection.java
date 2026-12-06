@@ -20,7 +20,7 @@ import orbit.config.BotConfig;
 final class QuestsSection implements Section {
 
     private static final String KEY = BotConfig.Module.QUESTS.key();
-    /** Types by setting key; the first four are on by default (user's choice, 2026-11-12). */
+    /** Types by setting key; the first four are on by default. */
     static final Map<String, String> TYPES = new LinkedHashMap<>();
     /** Condition kinds by setting key, all on by default. */
     static final Map<String, String> KINDS = new LinkedHashMap<>();

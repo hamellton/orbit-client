@@ -177,7 +177,7 @@ public final class Attacker {
     }
 
     /**
-     * The galaxy gate's way (the reference plugin's CustomLootModule): always the reference bot's circle (no kiting, standing or leading
+     * The galaxy gate's way (the common gate loot routine): always the common circle (no kiting, standing or leading
      * off), roam beyond {@link #GATE_ROAM}, the circle's way fixed toward the map's centre ({@code approachToCenter});
      * {@code null} the usual way.
      */
@@ -185,7 +185,7 @@ public final class Attacker {
         gateStyle(centre, CENTER_ON);
     }
 
-    /** With the gate's tolerance (the reference plugin's toleranceDistance: 4 000; EBG's Uber Kristallon wave 1 500). */
+    /** With the gate's tolerance (the reference tolerance distance: 4 000; EBG's Uber Kristallon wave 1 500). */
     public void gateStyle(double[] centre, double tolerance) {
         this.gate = centre;
         this.centerOn = tolerance;
@@ -198,12 +198,12 @@ public final class Attacker {
     private double followRadius;
     /** The edge distance below which a {@code NO_CORNER} NPC is kept from the corner ({@code 0} off). */
     private double cornerMargin;
-    /** The circle's way always towards the gate's centre (the reference bot «drag ship to center»). */
+    /** The circle's way always towards the gate's centre (the reference setting «drag ship to center»). */
     private boolean dragToCentre;
     private String movesTold;
 
     /**
-     * The gate's own moves (the reference bot's settings, docs/EBG.md): the follow radius of {@code FOLLOW} NPCs, the edge margin of
+     * The gate's own moves (the reference settings, docs/EBG.md): the follow radius of {@code FOLLOW} NPCs, the edge margin of
      * {@code NO_CORNER} ones, the pull to the gate's centre; zeros and false — off (as before).
      */
     public void gateMoves(double followRadius, double cornerMargin, boolean dragToCentre) {
@@ -228,7 +228,7 @@ public final class Attacker {
 
     private double centerOn = CENTER_ON;
 
-    /** The fast gates' way of circling (the reference bot GalaxyModule, {@link GateFast}); {@code null} — the gate's usual way. */
+    /** The fast gates' way of circling (a fast gate routine, {@link GateFast}); {@code null} — the gate's usual way. */
     private GateFast fast;
 
     /**
@@ -246,14 +246,14 @@ public final class Attacker {
         this.fast = f != null && f.enabled() ? f : null;
     }
 
-    /** For the next {@link #tick}: the repair's circle (the reference plugin: round the target at 2 000 in this mode). */
+    /** For the next {@link #tick}: the repair's circle (the reference behaviour: round the target at 2 000 in this mode). */
     public void repairCircle(BotConfig.ShipMode mode) {
         this.repairMode = mode;
     }
 
-    /** the reference plugin's setConfig: farther from the target than this — the roam configuration. */
+    /** The configuration switch: farther from the target than this — the roam configuration. */
     static final double GATE_ROAM = 2_000;
-    /** the reference plugin's repairRadius. */
+    /** The repair radius. */
     static final double GATE_REPAIR_RADIUS = 2_000;
     /** approachToCenter: on when the ship and the target are both this far from the centre, off below it − 800. */
     static final double CENTER_ON = 4_000;
@@ -292,7 +292,7 @@ public final class Attacker {
 
     /** The last NPC killed: where, when, whether its boxes are left ({@code IGNORE_BOXES}). */
     /**
-     * The ship's mode for this tick while it goes for a box in the fight (the reference bot's {@code setConfig(box)}: the roam mode
+     * The ship's mode for this tick while it goes for a box in the fight (the common {@code setConfig(box)}: the roam mode
      * for a box over three radii away), {@code null} the fight's own.
      */
     private BotConfig.ShipMode boxShipMode;
@@ -330,10 +330,10 @@ public final class Attacker {
             "ability_berserker_berserk", "ability_citadel_fortify", "ability_liberator-plus_self-repair",
             "ability_tempest_volt-discharge", "ability_basilisk_heightened-valour", "ability_keres_spread",
             "ability_goliath-x_frozen-claw", "ability_paladin_ripper", "ability_orcus_assimilate");
-    /** Prismatic shielding (Spectrum, Spectrum+, Citadel+) — the reference bot «usePrismatic». */
+    /** Prismatic shielding (Spectrum, Spectrum+, Citadel+) — the setting «usePrismatic». */
     static final java.util.List<String> PRISMATIC = java.util.List.of("ability_spectrum",
             "ability_spectrum-plus_prismatic-reflecting", "ability_citadel-plus_prismatic-endurance");
-    /** Spearhead's JAM-X (and the Spearhead+'s) — the reference bot «useSpearheadJamx». */
+    /** Spearhead's JAM-X (and the Spearhead+'s) — the setting «useSpearheadJamx». */
     static final java.util.List<String> JAMX = java.util.List.of("ability_spearhead_jam-x",
             "ability_spearhead-plus_jamx-creed");
     /** An ability or tech asked for: not again this soon (the game's cooldown comes back a moment later). */
@@ -351,7 +351,7 @@ public final class Attacker {
     }
 
     /**
-     * A module's own use of EMP-01 and ISH-01 over the NPC list's flags (the behemoth module: the reference bot's useEmp /
+     * A module's own use of EMP-01 and ISH-01 over the NPC list's flags (the behemoth module: the reference useEmp /
      * empPercent, useIsh / ishPercent): each below its hull fraction ({@code -1} = EMP at once, ISH never).
      */
     public record AbilityPlan(boolean emp, double empBelow, boolean ish, double ishBelow, double prismaticBelow,
@@ -404,7 +404,7 @@ public final class Attacker {
     }
 
     /**
-     * The NPC list's abilities (the reference bot's «Use EMP», «Use ISH»): EMP-01 once a fight when in range and shooting, ISH-01
+     * The NPC list's abilities («Use EMP», «Use ISH»): EMP-01 once a fight when in range and shooting, ISH-01
      * while the hull is below the threshold; only when the game shows the item ready.
      */
     private void abilities(BotConfig c, BotConfig.NpcRule rule, WorldSnapshot w, WorldSnapshot.Hero h, double dist,
@@ -412,7 +412,7 @@ public final class Attacker {
         if (rule == null && plan == null || plan != null && plan.off()) {
             return;
         }
-        // the behemoth's staged defence holds on the way in too: the train shoots from 1 600 (live 2026-11-14 on the test machine,
+        // the behemoth's staged defence holds on the way in too: the train shoots from 1 600 (live 2026-11-14,
         // 3-BL: ISH at 11 %, EMP at 1 % — nothing while out of reach)
         boolean staged = plan != null && plan.threatPlayers() > 0;
         if (plan == null && rule != null && rule.has(BotConfig.NpcFlag.RUSH)) {
@@ -542,10 +542,10 @@ public final class Attacker {
             }
         }
         boolean threat = players >= plan.threatPlayers();
-        // the reference bot's behemoth (a reference profile: the ship's ability by the NPC's flag, EblExtraFlags' offensive EMP and ISH):
+        // a reference behemoth routine (the ship's ability by the NPC's flag, offensive EMP and ISH by extra flags):
         // the ability on arrival at the behemoth, EMP once other ships (not NPCs) start shooting, ISH right after it
         // the prismatic shield only: Citadel's Fortify roots the ship, used 1 700 out it stood 11 s short of the behemoth
-        // (live 2026-11-14 on the test machine, 2-BL 13:57; Citadel+ is to use the prismatic shield)
+        // (live 2026-11-14, 2-BL 13:57; Citadel+ is to use the prismatic shield)
         if (plan.abilityAtStart() && useFirstReady(w, PRISMATIC, now, "prismatic shield (reached the behemoth)")) {
             abilityAt = now;
             return;
@@ -598,7 +598,7 @@ public final class Attacker {
             ishAt = now;
             return;
         }
-        // EMP only breaks players' locks: with none shooting it is wasted (live 2026-11-14 on the test machine, 3-BL: come at 29 %
+        // EMP only breaks players' locks: with none shooting it is wasted (live 2026-11-14, 3-BL: come at 29 %
         // after a train on the way, EMP at once with nobody shooting); {@code empOnlyPlayers} off — by HP alone
         if (plan.emp() && !plan.empThenIsh() && plan.empBelow() > 0 && hp >= 0 && hp < plan.empBelow()
                 && (players > 0 || !plan.empOnlyPlayers())
@@ -666,7 +666,7 @@ public final class Attacker {
     private final java.util.Map<String, Long> unansweredUntil = new java.util.HashMap<>();
     /** The game answers a use within this: the cooldown starts or a charge goes. */
     static final long USE_ANSWER_NS = 4_000_000_000L;
-    /** After an unanswered use the next one waits this (live 2026-11-16 on gb2: ISH every 5 s for a minute while the
+    /** After an unanswered use the next one waits this (live 2026-11-16: ISH every 5 s for a minute while the
      *  connection lagged, each counted as used). */
     static final long UNANSWERED_PAUSE_NS = 20_000_000_000L;
 
@@ -824,7 +824,7 @@ public final class Attacker {
     }
 
     /**
-     * Where the target will be a moment from now (the reference bot's idea: its location some hundred milliseconds ahead), never
+     * Where the target will be a moment from now (the common idea: its location some hundred milliseconds ahead), never
      * beyond where it flies to.
      */
     private double[] ahead(WorldSnapshot.Ship t, WorldSnapshot.Hero h, double radius) {
@@ -832,7 +832,7 @@ public final class Attacker {
             return new double[] {t.x(), t.y()};
         }
         double dist = t.distanceTo(h.x(), h.y());
-        // the reference bot's moveToAnSafePosition: destinationInTime(400) in a gate
+        // the common safe-position move: destinationInTime(400) in a gate
         double lead = gate != null ? 0.4
                 : Math.min(LEAD_MAX_S, LEAD_MIN_S + Math.max(0, dist - radius) / Math.max(200, h.speed()));
         double px = t.x() + vx * lead;
@@ -914,27 +914,27 @@ public final class Attacker {
         BotConfig.NpcRule rule = Targets.rule(c, t, h.mapId());
         targetRule = rule; // the pet's HP Link and the boxes go by it from the first moment of the fight
         track(t, now);
-        // the run mode to catch up is the config's «chase» only: the reference bot's AGGRESSIVE_FOLLOW changes the radius alone
-        // (exactly as the reference bot)
+        // the run mode to catch up is the config's «chase» only: the common AGGRESSIVE_FOLLOW changes the radius alone
+        // (exactly as the common approach)
         // a target flagged RUSH: the run mode to it too (invokes through the enemy trains)
         boolean chasing = move && dist > radius + CHASE_GAP
                 && (c.general().runModeChase() || rule != null && rule.has(BotConfig.NpcFlag.RUSH));
         boolean onTheWay = move && dist > radius + APPROACH && h.attackers().isEmpty();
         BotConfig.FightMove mode = mode(c, rule, t, h, now);
-        // the reference bot's RUN_CONFIG_IN_CIRCLE: the run configuration to catch a nearly dead target that got away (below
+        // RUN_CONFIG_IN_CIRCLE: the run configuration to catch a nearly dead target that got away (below
         // 25 % and farther than twice the radius) — not for the fight (live 2026-11-13: fought in the speed
         // configuration, Impulse II lost 20 % in 25 s)
         boolean runCircle = c.loot().runCircle() && dist > 2 * radius && t.health().known()
                 && t.health().hpPercent() < 0.25;
         BotConfig.ShipMode fightMode = c.general().offensive();
         if (rule != null && rule.formation() != null && !rule.formation().isBlank() && fightMode != null) {
-            // the NPC's own formation (the reference bot: Invoke XVI in Drill), the config's configuration
+            // the NPC's own formation (e.g. Invoke XVI in Drill), the config's configuration
             fightMode = new BotConfig.ShipMode(fightMode.config(), rule.formation());
         }
         BotConfig.ShipMode boxMode = boxShipMode;
         boxShipMode = null;
         if (gate != null) {
-            // the reference plugin's setConfig: the repair's mode as it is, beyond 2 000 roam, else the fight's
+            // the configuration switch: the repair's mode as it is, beyond 2 000 roam, else the fight's
             ctx.ship().want(repair != null ? repair : dist > GATE_ROAM ? c.general().roam() : fightMode);
         } else {
             ctx.ship().want(boxMode != null ? boxMode
@@ -948,7 +948,7 @@ public final class Attacker {
         }, now);
         boolean holding = mode == BotConfig.FightMove.KITE || mode == BotConfig.FightMove.STAND;
         if (gate != null && move) {
-            // the reference plugin's moveToAnSafePosition: the circle near and far alike (its pull to the radius brings the
+            // the reference safe-position move: the circle near and far alike (its pull to the radius brings the
             // ship in), NO_CIRCLE stands
             if (now >= nextApproach) {
                 if (mode == BotConfig.FightMove.STAND) {
@@ -990,7 +990,7 @@ public final class Attacker {
                     // instead, it follows the ship and the slow one stays behind (2026-11-13 on 3-BL:
                     // Impulse II fought by Attend IX, the ship flew right up to it)
                     // never the cube: its Protegits stay by it wherever it goes, leading it off only kept the ship out
-                    // of its reach (2026-11-16: it did not circle the cube); the reference bot just circles it
+                    // of its reach (2026-11-16: it did not circle the cube); the common approach just circles it
                     WorldSnapshot.Ship danger = threats != null && !CubikonModule.isCubikon(t)
                             ? threats.dangerNear(t, radius) : null;
                     if (danger != null) {
@@ -1020,7 +1020,7 @@ public final class Attacker {
         // close enough to shoot: it must lose something soon, whether the attack started or not (without
         // ammunition the game never starts it)
         if (gate == null && cannotWin(c, t, h, now)) {
-            return false; // in a gate the reference bot never gives a target up as too strong
+            return false; // in a gate the common approach never gives a target up as too strong
         }
         if (dist <= radius + 200) {
             if ((rule == null || !rule.has(BotConfig.NpcFlag.HOLD_TARGET)) && noDamage(t, now)) {
@@ -1055,7 +1055,7 @@ public final class Attacker {
         }
         WorldSnapshot.Item wanted = ammo == null ? null : w.items().get(ammo);
         // (the item bar comes a few seconds after the login: nothing is missing before it)
-        // and the lasers' part of it: the bar comes in parts (live 2026-11-15 on gb2: MCB-50 reported missing a second
+        // and the lasers' part of it: the bar comes in parts (live 2026-11-15: MCB-50 reported missing a second
         // after the login, 1 113 049 of them on the account)
         boolean lasersKnown = w.items().keySet().stream().anyMatch(k -> k.startsWith("ammunition_laser_"));
         if (ammo != null && lasersKnown && (wanted == null || wanted.counter() < MIN_AMMO)
@@ -1081,7 +1081,7 @@ public final class Attacker {
         if (wanted != null && !switched && ammoTries >= AMMO_TRIES && now - ammoAt > AMMO_PAUSE_NS) {
             ammoTries = 0; // try again after the pause
         }
-        // as the reference bot: one press for each change of the wanted ammunition; the game takes a while to switch (it waits
+        // as the common approach: one press for each change of the wanted ammunition; the game takes a while to switch (it waits
         // for the shot under way, RSB-75's 3 s reload), so a press is repeated only when after AMMO_RECHECK_NS it has
         // neither switched nor fired
         if (wanted != null && !switched && wanted.counter() >= MIN_AMMO && ammoTries < AMMO_TRIES
@@ -1156,7 +1156,7 @@ public final class Attacker {
     /** The temporary record of the fight (FightLog). */
     private final FightLog fight = new FightLog();
     private String endReason = "interrupted (repair, escape, pause)";
-    /** the reference bot's: a side this much better turns the circle. */
+    /** As the common approach: a side this much better turns the circle. */
     static final double SIDE_BETTER = 300;
 
     /** NPC kinds' top speed seen (units per second): {@link BotConfig.FightMove#AUTO} goes by it. */
@@ -1219,9 +1219,9 @@ public final class Attacker {
         if (m == BotConfig.FightMove.CIRCLE && rule != null && rule.has(BotConfig.NpcFlag.NO_CIRCLE)) {
             m = BotConfig.FightMove.STAND;
         }
-        // by the map's edge the circle goes on as the reference bot's: its points beyond the edge score «cannot», the way turns
+        // by the map's edge the circle goes on as the common approach: its points beyond the edge score «cannot», the way turns
         // and the ship goes to and fro on the map's side (2026-11-17: it stood still by the radiation with the
-        // «hold the distance from the centre's side» of 2026-11-15 — now exactly as the reference bot)
+        // «hold the distance from the centre's side» of 2026-11-15 — now exactly as the common approach)
         if (m != modeTold) {
             modeTold = m;
             log.info("{}: {}", t.name(), switch (m) {
@@ -1342,7 +1342,7 @@ public final class Attacker {
     }
 
     /**
-     * the reference bot's circling with the threats: round where the target will be, the angle step from both ships'
+     * The common circling with the threats: round where the target will be, the angle step from both ships'
      * speeds, the radius reached gradually, the side chosen by the 5 points ahead each way (switched when one way is
      * blocked and the other not, or better by 300), a blocked point searched round (docs item D1).
      */
@@ -1367,7 +1367,7 @@ public final class Attacker {
             log.info("Circling around {} ({}, radius {})", t.name(), circleDir > 0 ? "clockwise" : "counterclockwise",
                     (int) radius);
         }
-        // where it will be: the reference bot looks 250 ms ahead; a target on the run needs the longer lead of the chase
+        // where it will be: the common approach looks 250 ms ahead; a target on the run needs the longer lead of the chase
         // (live 2026-11-12: Boss Kristallon slipped out of range)
         double[] c0 = ahead(t, h, radius);
         double cx = c0[0];
@@ -1387,12 +1387,12 @@ public final class Attacker {
         }
         double r = radius;
         if (!raw) {
-            // the reference bot's NpcAttacker.modifyRadius exactly, on every map: not shooting it yet — 550 at most, so the first
+            // the common NPC attacker's radius rule exactly, on every map: not shooting it yet — 550 at most, so the first
             // shot reaches; a still or nearly dead one — 600; a nearly dead follower ×0.75 (the repair's 2 000 is raw)
             boolean low = t.health().known() && t.health().hpPercent() < 0.25;
             BotConfig.NpcRule rr0 = Targets.rule(ctx.config().get(), t, h.mapId());
             if (gate != null && followRadius > 0 && rr0 != null && rr0.has(BotConfig.NpcFlag.FOLLOW)) {
-                r = Math.min(r, followRadius); // the reference bot «Aggressive Follow»: its afRadius, closer than the NPC's own
+                r = Math.min(r, followRadius); // «Aggressive Follow»: its afRadius, closer than the NPC's own
             }
             if (low && rr0 != null && rr0.has(BotConfig.NpcFlag.AGGRESSIVE_FOLLOW)) {
                 r *= 0.75;
@@ -1403,7 +1403,7 @@ public final class Attacker {
                 r = Math.min(600, r);
             }
             if (gate != null && fast != null) {
-                // the reference bot's commit chase: below 25 % the circle tighter, unless the NPC is «no rush»
+                // a commit chase: below 25 % the circle tighter, unless the NPC is «no rush»
                 r = fast.commitRadius(r, t.health().known() ? t.health().hpPercent() : -1,
                         rr0 != null && rr0.has(BotConfig.NpcFlag.NO_RUSH));
             }
@@ -1418,18 +1418,18 @@ public final class Attacker {
         double npcSpeed = Math.max(200, Math.hypot(vx, vy));
         double step = Math.max(0.05, Math.max(0, 0.625 * Math.max(1, h.speed()) + 0.625 * npcSpeed - gap) / rr);
         if (gate != null) {
-            // the reference bot's moveToAnSafePosition exactly: the point radius + clamp(radius − distance, ±radius / 2) from the
+            // the common safe-position move exactly: the point radius + clamp(radius − distance, ±radius / 2) from the
             // target — from afar half the radius off it, straight in (no step: the gap eats it); the NPC's speed at most
-            // 200 (live 2026-11-15 on gb2, GG β: Sibelonits in a corner 6 600 off, the ship went round far from them)
+            // 200 (live 2026-11-15, GG β: Sibelonits in a corner 6 600 off, the ship went round far from them)
             rr = Math.max(1, r + Math.max(-r / 2, Math.min(r / 2, r - dist)));
             if (fast != null && !raw) {
-                // the reference bot's factual distance floor: from afar the point no deeper than the tolerance inside the radius
+                // a factual distance floor: from afar the point no deeper than the tolerance inside the radius
                 rr = fast.floor(rr, r);
             }
             gap = Math.hypot(cx + Math.cos(angle) * rr - h.x(), cy + Math.sin(angle) * rr - h.y());
             step = Math.max(0, 0.625 * Math.max(1, h.speed()) + 0.625 * Math.min(200, Math.hypot(vx, vy)) - gap) / rr;
         }
-        // the reference bot «Don't let to corner»: a flagged NPC near the map's edge — the ship to its side facing the gate's centre
+        // «Don't let to corner»: a flagged NPC near the map's edge — the ship to its side facing the gate's centre
         double[] corner = gate != null && !raw && cornerMargin > 0 ? cornerPoint(h, t, cx, cy, angle, rr, step) : null;
         if (corner != null) {
             if (th != null) {
@@ -1442,7 +1442,7 @@ public final class Attacker {
         // approachToCenter: the way fixed, no scoring (the point is still searched valid)
         boolean fixedWay = gate != null && towardCentre(h, t);
         if (gate != null && !raw && dragToCentre && !fixedWay && Math.hypot(cx - gate[0], cy - gate[1]) > DRAG_FROM) {
-            // the reference bot «drag ship to center»: the way round that brings the ship nearer the gate's centre — the NPCs
+            // «drag ship to center»: the way round that brings the ship nearer the gate's centre — the NPCs
             // following the ship come along out of the edges
             double dPlus = Math.hypot(cx + Math.cos(angle + step) * rr - gate[0], cy + Math.sin(angle + step) * rr - gate[1]);
             double dMinus = Math.hypot(cx + Math.cos(angle - step) * rr - gate[0], cy + Math.sin(angle - step) * rr - gate[1]);
@@ -1451,8 +1451,8 @@ public final class Attacker {
             tellMoves("to the gate center");
         }
         if (th != null && !fixedWay) {
-            // the reference bot's getBestDir (as in the reference bot): up to N points each way (the config's
-            // «smart circling», the reference bot's MAX_CIRCLE_ITERATIONS, 0 = never turn); stop as soon as one side is clear and
+            // the common best-direction search: up to N points each way (the config's
+            // «smart circling», the common MAX_CIRCLE_ITERATIONS, 0 = never turn); stop as soon as one side is clear and
             // the other not, or one is better by 300; turn to the better side then, else keep the way
             int max = ctx.config().get().loot().circleIterations();
             double plus = 0;
@@ -1481,7 +1481,7 @@ public final class Attacker {
         orbit.world.maps.MapCatalog.MapInfo railMap = rail != null ? ctx.maps().info(h.mapId()) : null;
         double[] railC = rail != null ? rail.centre(railMap.width(), railMap.height()) : null;
         if (rail != null && rail.approach()) {
-            // the reference bot's «approach to center»: the way round that brings the ship nearer the rail's centre
+            // «approach to center»: the way round that brings the ship nearer the rail's centre
             double dPlus = Math.hypot(cx + Math.cos(angle + step) * rr - railC[0], cy + Math.sin(angle + step) * rr - railC[1]);
             double dMinus = Math.hypot(cx + Math.cos(angle - step) * rr - railC[0], cy + Math.sin(angle - step) * rr - railC[1]);
             circleDir = dMinus < dPlus ? -1 : 1;
@@ -1537,7 +1537,7 @@ public final class Attacker {
     }
 
     /**
-     * the reference plugin's approachToCenter: with the ship and the target both over {@link #CENTER_ON} from the gate's centre
+     * The reference approach to centre: with the ship and the target both over {@link #CENTER_ON} from the gate's centre
      * (till both are under {@link #CENTER_OFF}) and the target above 30 % HP, the circle's way is fixed: when the ship
      * and the target lie on (nearly) the same ray from the centre, the way is set by the side the ship is on.
      */
@@ -1807,12 +1807,12 @@ public final class Attacker {
                 && t.health().shield() >= l.sabNpcShieldMin() && t.health().shield() > 0) {
             return l.sab();
         }
-        // RSB when it is ready (the config's «RSB»; the reference bot «Use RSB»): one salvo, then the usual ammunition while it
+        // RSB when it is ready (the config's «RSB»; «Use RSB»): one salvo, then the usual ammunition while it
         // reloads (its cooldown is the item's timer)
-        // the reference bot «Use RSB»: once the config flags some NPC with it, only those get it
+        // «Use RSB»: once the config flags some NPC with it, only those get it
         boolean rsbHere = r != null && r.has(BotConfig.NpcFlag.USE_RSB) || !c.anyNpc(BotConfig.NpcFlag.USE_RSB);
         // only once the ship already shoots this target: pressed out of reach the game starts no attack and the ship sat
-        // on RSB-75 without firing for 6–12 s (2026-11-20 on gb2, Invoke XVI picked 1 000–1 900 away); the usual
+        // on RSB-75 without firing for 6–12 s (2026-11-20, Invoke XVI picked 1 000–1 900 away); the usual
         // ammunition starts the fight
         boolean shooting = w.hero().attackTargetId() == t.id();
         if (rsbHere && shooting && l.rsb() != null && ready(w, l.rsb(), w.nanos()) && w.items().get(l.rsb()).counter() >= MIN_AMMO) {
@@ -1823,7 +1823,7 @@ public final class Attacker {
 
     /** True (and the target dropped) when the ship has shot at an NPC for a while without it losing anything. */
     private boolean noDamage(WorldSnapshot.Ship t, long now) {
-        // the reference bot's AttackAPI counts a target behind its invincibility shield as hit (no bugged target)
+        // the common attack API counts a target behind its invincibility shield as hit (no bugged target)
         if (!t.health().known() || t0Cubikon || t.invincible()) {
             healthDropAt = now;
             return false;

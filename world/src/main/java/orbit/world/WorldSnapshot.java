@@ -196,7 +196,7 @@ public record WorldSnapshot(long nanos, Hero hero, Map<Integer, Ship> ships, Map
     }
 
     /**
-     * The Chromin Rush event's chromin ({@code ChrominUpdateCommand}, the reference bot's {@code chrominEvent} facade): collected so
+     * The Chromin Rush event's chromin ({@code ChrominUpdateCommand}): collected so
      * far and the event's cap (160 000 in the past events), when it last came ({@code 0} never). During the event the gates'
      * NPCs drop «Chromin Boxes» ({@code CHROMIN_BOX_*}).
      */
@@ -381,7 +381,7 @@ public record WorldSnapshot(long nanos, Hero hero, Map<Integer, Ship> ships, Map
     }
 
     /**
-     * The game's box check ({@code CaptchaTriggerCommand}, live 2026-11-12 on gb2): pick some or all of the
+     * The game's box check ({@code CaptchaTriggerCommand}, live 2026-11-12): pick some or all of the
      * black or red boxes laid round the ship within the time; the ship is held inside the circle meanwhile. Solved —
      * {@code CaptchaResolvedCommand}, failed — {@code CaptchaExplodeCommand}. {@code null} when there is none.
      *
@@ -665,7 +665,7 @@ public record WorldSnapshot(long nanos, Hero hero, Map<Integer, Ship> ships, Map
     /**
      * Free room in the hold now: the capacity less the ore in it (-1 before the game said). Ores listed before the ship
      * came into the game are another ship's (a ship change: the quest ship's 20 000 seprom with the Skylab ship's
-     * capacity, live 2026-11-18 on gb2 — 14 192 ordered into a hold of 8 000): then the free room the login told.
+     * capacity, live 2026-11-18 — 14 192 ordered into a hold of 8 000): then the free room the login told.
      */
     public long cargoFree() {
         return hero.cargoMax() < 0 || inventory.ores().isEmpty() || !inventory.oresSinceLogin() ? hero.cargoFree()
@@ -694,8 +694,8 @@ public record WorldSnapshot(long nanos, Hero hero, Map<Integer, Ship> ships, Map
      *                       this map yet
      * @param locatorNoneNanos when the locator last said «nothing» (its point in the map's corner, -1/-1): its target is
      *                         not on this map now; 0 never
-     * @param hpLink   the HP Link is working now ({@code VisualModifierCommand} HP_LINK 86 on the pet or the hero — the reference bot's
-     *                 «effect 326»)
+     * @param hpLink   the HP Link is working now ({@code VisualModifierCommand} HP_LINK 86 on the pet or the hero — also known
+     *                 as «effect 326»)
      * @param hpLinkReadyNanos the HP Link gear's cooldown ends then ({@code PetBuffCommand} buff 9 PET_HP_LINK_GEAR with
      *                         its seconds; removed — ready), 0 ready
      */

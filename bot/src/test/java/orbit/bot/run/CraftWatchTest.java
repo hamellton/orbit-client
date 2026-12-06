@@ -112,7 +112,7 @@ class CraftWatchTest {
 
     @Test
     void anOreIsCountedInTheHold() {
-        // the Seprom (BL) recipe counts resource_ore_seprom: the game tells it only as the hold's ore (gb2, 2026-11-20)
+        // the Seprom (BL) recipe counts resource_ore_seprom: the game tells it only as the hold's ore (live 2026-11-20)
         Sim sim = sim(1_000);
         assertEquals(-1, CraftWatch.count(sim.world.snapshot(sim.now), "resource_ore_seprom"), "the hold not told yet");
         EnricherTest.hold(sim, new int[] {7, 1_200}, new int[] {6, 50});
@@ -122,7 +122,7 @@ class CraftWatchTest {
 
     @Test
     void aBuildLongOverdueIsCollected() {
-        // gb2 2026-11-20: a map change right after the start, «ready» never came, the batch paid and left in the assembly
+        // live 2026-11-20: a map change right after the start, «ready» never came, the batch paid and left in the assembly
         Sim sim = sim(1_000);
         have(sim, 500);
         AssemblyRecipeBuildStatusModule building = new AssemblyRecipeBuildStatusModule();

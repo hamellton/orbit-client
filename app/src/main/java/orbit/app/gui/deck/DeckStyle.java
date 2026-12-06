@@ -242,7 +242,7 @@ final class DeckStyle {
         JButton b = new JButton();
         b.setFocusable(false);
         b.setFont(b.getFont().deriveFont(Font.BOLD, 13f));
-        b.putClientProperty("JComponent.minimumHeight", 28); // as wide as its words, never cut to «Оста…»
+        b.putClientProperty("JComponent.minimumHeight", 28); // as wide as its words, never cut short («Sto…»)
         b.setMargin(new java.awt.Insets(2, 10, 2, 10));
         return b;
     }

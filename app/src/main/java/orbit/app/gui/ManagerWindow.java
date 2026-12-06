@@ -39,7 +39,7 @@ import orbit.secrets.VaultException;
 import orbit.world.WorldSnapshot;
 
 /**
- * The account manager (like the reference bot's account list): every account of the vault with its server, proxy,
+ * The account manager (a common account list): every account of the vault with its server, proxy,
  * config, timetable, state and session results; add, edit, remove, proxy check; start and stop each or
  * all without restarting the program. A started account gets its tab (map, cards, log), the All tab shows them
  * side by side. Closing the window logs every running account out at a portal first.
@@ -77,7 +77,7 @@ public final class ManagerWindow {
     private final JTable table = new JTable(model);
     private final javax.swing.table.TableRowSorter<Model> sorter = new javax.swing.table.TableRowSorter<>(model);
     private final JLabel hint = new JLabel(" ");
-    /** Groups, pinned accounts and start sets (docs/PLAN.md «Менеджер: группы»). */
+    /** Groups, pinned accounts and start sets (docs/PLAN.md «Manager: groups»). */
     final ManagerGroups groups = ManagerGroups.openDefault();
     /** The accounts' tabs by groups (after «Accounts»), the same as in the bot's window. */
     final GroupedTabs grouped;
@@ -188,7 +188,7 @@ public final class ManagerWindow {
     }
 
     /**
-     * The accounts given at the start, logins spread out as the buttons do (15–45 s apart, the user's wish 2026-11-27: 5 s
+     * The accounts given at the start, logins spread out as the buttons do (15–45 s apart, by design: 5 s
      * apart is no person); the ones without a saved site session (a password login) last — a few password logins in a row
      * from one address bring the site's captcha.
      */
@@ -235,7 +235,7 @@ public final class ManagerWindow {
     }
 
     /**
-     * The chosen look in the frame (user's choice 2026-12-05, docs/DECK.md): Radar's tabs as they always were, or
+     * The chosen look in the frame (docs/DECK.md): Radar's tabs as they always were, or
      * Deck. Only what the frame shows changes: this manager — its refreshes, alerts, tabs and the accounts'
      * runners — goes on under both, so a switch stops nothing.
      */
@@ -613,7 +613,7 @@ public final class ManagerWindow {
     }
 
     /**
-     * The window's language changed (user's choice 2026-12-05): the window is built again in the new language on the
+     * The window's language changed: the window is built again in the new language on the
      * same frame, with the same account tabs, filters and selection; the other windows close and open again where they
      * were. The accounts (their runners) go on untouched — only the windows over them are new. A «save?» cancelled in
      * the config window keeps the old language.
@@ -631,7 +631,7 @@ public final class ManagerWindow {
     }
 
     /**
-     * The other theme for every window (user's choice 2026-12-05, docs/DECK.md «Темы»), at once: as for a new language,
+     * The other theme for every window (docs/DECK.md «Themes»), at once: as for a new language,
      * the windows close and open again where they were, this window is built again over the same accounts — they keep
      * playing. A «save?» cancelled in the config window keeps the theme.
      */
@@ -649,7 +649,7 @@ public final class ManagerWindow {
     private java.awt.Rectangle beforeIbot;
 
     /**
-     * Deck's iBot window (docs/DECK.md «Окно iBot»): the frame narrow and of a fixed size, as the old iBot's; off — free
+     * Deck's iBot window (docs/DECK.md «iBot window»): the frame narrow and of a fixed size, as the old iBot's; off — free
      * again, where and as big as it was.
      */
     void fixWindow(boolean ibot) {
@@ -911,7 +911,7 @@ public final class ManagerWindow {
         return page;
     }
 
-    /** The window's language (user's choice 2026-12-04): remembered on this machine, changed without a restart. */
+    /** The window's language: remembered on this machine, changed without a restart. */
     private javax.swing.JComboBox<orbit.world.I18n.Lang> languagePicker() {
         javax.swing.JComboBox<orbit.world.I18n.Lang> lang = new javax.swing.JComboBox<>(orbit.world.I18n.Lang.values());
         lang.setSelectedItem(orbit.app.I18n.current());
@@ -1660,7 +1660,7 @@ public final class ManagerWindow {
     }
 
     /**
-     * The light mode's switch (docs/PLAN.md «Нагрузка»): the overviews without maps, for many accounts at a small load;
+     * The light mode's switch (docs/PLAN.md «Program load»): the overviews without maps, for many accounts at a small load;
      * an account's own tab keeps its map.
      */
     static javax.swing.JCheckBox leanSwitch() {

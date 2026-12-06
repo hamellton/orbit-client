@@ -48,7 +48,7 @@ final class TilesPage {
 
     /** The tiles' order. */
     enum Order {
-        /** The accounts' own order, as Board shows them: a tile stays where it is (user's wish 2026-12-05). */
+        /** The accounts' own order, as Board shows them: a tile stays where it is. */
         LIST, PROBLEMS_FIRST, GROUPS, NAME;
 
         String label() {
@@ -77,7 +77,7 @@ final class TilesPage {
     /** The list's own order by default: the tiles did not keep their places while the accounts' states changed. */
     private Order order = Order.LIST;
     private boolean problemsOnly;
-    /** Only the accounts at work (started), on the tiles and on the Board way (user's wish 2026-12-05). */
+    /** Only the accounts at work (started), on the tiles and on the Board way. */
     private boolean runningOnly;
     /** Shown when the filter leaves no account. */
     private final JLabel emptyNote = new JLabel();
@@ -120,7 +120,7 @@ final class TilesPage {
         root.setBackground(DeckPalette.p().bg());
         if (only == null) {
             radar = "radar".equals(ViewMode.readKey(ViewMode.FILE, radarKey(), "tiles"));
-            // «Only running» on unless taken off on this tab (user's wish 2026-12-05)
+            // «Only running» on unless taken off on this tab
             runningOnly = !"false".equals(ViewMode.readKey(ViewMode.FILE, runningKey(), "true"));
             root.add(bar(), BorderLayout.NORTH);
         }
@@ -129,7 +129,7 @@ final class TilesPage {
         JPanel body = new WidthTracking(new BorderLayout(0, 10));
         body.setBackground(DeckPalette.p().bg());
         body.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        // no totals bar over the tiles (user's wish 2026-12-05: the «Accounts» page's bottom line has them)
+        // no totals bar over the tiles (the «Accounts» page's bottom line has them)
         body.add(grid, BorderLayout.CENTER);
         // the filter left nothing to show: say so, a blank page looked broken
         emptyNote.setForeground(DeckPalette.p().dim());
@@ -153,9 +153,9 @@ final class TilesPage {
             root.add(scroll, BorderLayout.CENTER);
         }
         // the account's own map ten times a second; the tiles' small maps four; size S — Deck's light mode, the tiles
-        // without maps — nothing to draw again (docs/PLAN.md «Нагрузка», user's choice 2026-12-05)
+        // without maps — nothing to draw again (docs/PLAN.md «Program load»)
         // only the maps are drawn again so often — not the whole page with its cards, tabs and tables: that did not keep
-        // up on a slow machine without a graphics card (Oracle, the map moved in jerks, seen live 2026-12-06); the rest
+        // up on a slow machine without a graphics card (a test machine, the map moved in jerks, seen live 2026-12-06); the rest
         // follows the account's news once a second (refresh)
         JComponent drawn = only != null ? single : grid;
         repaint = new Timer(only != null ? 100 : orbit.app.gui.ViewSettings.OVERVIEW_MS, e -> {
@@ -175,7 +175,7 @@ final class TilesPage {
         return root;
     }
 
-    // ---- the «Radar» way: Radar's «All» page for these accounts (user's wish 2026-12-05, docs/DECK.md) ----
+    // ---- the «Radar» way: Radar's «All» page for these accounts (docs/DECK.md) ----
 
     /** The tiles shown (false) or Radar's page of maps (true); kept per tab in the look's file. */
     private boolean radar;
@@ -193,7 +193,7 @@ final class TilesPage {
     /** The filter's menu: only the started, only those with problems (both may be on), or all. */
     private javax.swing.JPopupMenu filterMenu(JToggleButton filter) {
         javax.swing.JPopupMenu m = new javax.swing.JPopupMenu();
-        // as Board's «All» (user's wish 2026-12-06): every account started since the program started, a stopped one stays
+        // as Board's «All»: every account started since the program started, a stopped one stays
         // (its card says so) till it is removed from its menu
         javax.swing.JCheckBoxMenuItem working = new javax.swing.JCheckBoxMenuItem(orbit.app.I18n.t("Only started"), runningOnly);
         working.setToolTipText(orbit.app.I18n.t("The accounts started since the program started, as Board's «All»: a stopped one stays until removed from its menu"));
@@ -344,7 +344,7 @@ final class TilesPage {
         bar.add(dim(orbit.app.I18n.t("Order")));
         ButtonGroup orders = new ButtonGroup();
         for (Order o : Order.values()) {
-            // pictures with the words as the tooltip, as the old iBot (user's wish 2026-12-05)
+            // pictures with the words as the tooltip, as the old iBot
             JToggleButton b = DeckStyle.toggle("");
             b.setIcon(DeckIcons.icon(switch (o) {
                 case LIST -> DeckIcons.Kind.LIST;
@@ -365,7 +365,7 @@ final class TilesPage {
         for (int i = from; i < bar.getComponentCount(); i++) {
             tilesOnly.add(bar.getComponent(i));
         }
-        // the filter, for both ways: a menu of what to show (user's wish 2026-12-05), lit while any is on
+        // the filter, for both ways: a menu of what to show, lit while any is on
         JToggleButton filter = DeckStyle.toggle("");
         filter.setIcon(DeckIcons.icon(DeckIcons.Kind.FILTER, 14));
         filter.setToolTipText(orbit.app.I18n.t("Filter: which accounts to show"));
@@ -431,7 +431,7 @@ final class TilesPage {
                 DeckStyle.apply(made);
                 return made;
             });
-            t.show(r, size); // the size chosen, in the iBot window too (user's wish 2026-12-05)
+            t.show(r, size); // the size chosen, in the iBot window too
             want.add(t);
         }
         boolean same = want.size() == grid.getComponentCount();
@@ -601,8 +601,8 @@ final class TilesPage {
             card.add(foot, BorderLayout.SOUTH);
             JComponent column = card;
             if (only != null) {
-                // a low window: the column scrolls as a whole, the tab's contents keep a readable height (user's wish
-                // 2026-12-05: in a wide, low window nothing of the tabs was left, the log had no room)
+                // a low window: the column scrolls as a whole, the tab's contents keep a readable height (in a
+                // wide, low window nothing of the tabs was left, the log had no room)
                 Column view = new Column(card);
                 JScrollPane scroll = new JScrollPane(view);
                 scroll.setBorder(BorderFactory.createEmptyBorder());
@@ -659,7 +659,7 @@ final class TilesPage {
 
         void show(AccountRow r, Size s) {
             row = r;
-            // a state's colour only round the map of the account's own tab (user's wish 2026-12-05): a tile of many keeps
+            // a state's colour only round the map of the account's own tab (by design): a tile of many keeps
             // its plain edge, ordinary states must not look like alarms
             Color edge = r.problem() != null ? DeckPalette.p().bad() : r.color().equals(new Color(0xf59e0b)) ? DeckPalette.p().warn() : null;
             setBorder(BorderFactory.createLineBorder(DeckPalette.p().cardEdge(), 1));
@@ -729,7 +729,7 @@ final class TilesPage {
     }
 
     /**
-     * The bar between an account's map and its log (user's wish 2026-12-06): dragged up — the map smaller in its shape,
+     * The bar between an account's map and its log: dragged up — the map smaller in its shape,
      * the log higher; a double click — back to the layout's own; kept for the next start.
      */
     static final class MapGrip extends JComponent {
@@ -820,7 +820,7 @@ final class TilesPage {
     }
 
     /**
-     * One account's screen (user's wish 2026-12-05, docs/DECK.md «Экран аккаунта»): the map at the game's minimap shape
+     * One account's screen (docs/DECK.md «Account screen»): the map at the game's minimap shape
      * (700 × 436) and the card beside it or under it, whichever gives the map more room at this window's size; the card
      * takes all the rest, so only its tabs scroll. While the account is not in game its map's place is the same.
      */
@@ -919,7 +919,7 @@ final class TilesPage {
             card.setBounds(in.left + p[4], in.top + p[5], p[6], p[7]); // the card's column as the layout sees fit, always
             side = p[8] == 1;
             if (side && log != null && grip != null) {
-                // the left part: the map, the grip, the log; the grip's share (user's wish 2026-12-06) shrinks the map in
+                // the left part: the map, the grip, the log; the grip's share shrinks the map in
                 // its shape, centred, and gives the log the rest — the card's column is not touched
                 int leftW = Math.max(0, p[4] - GAP);
                 int mapH = p[3];

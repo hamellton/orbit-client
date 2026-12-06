@@ -10,8 +10,8 @@ import java.util.regex.Pattern;
 
 /**
  * The account's Skylab as the website shows it ({@code indexInternal.es?action=internalSkylab}) — read only. The page's
- * marks are those the reference bot's plugins read (the reference plugin's SkylabBuilder, the reference plugin's SkylabSender), checked against a
- * saved page of a gb2 account on 2026-11-15; the ore stock is read from {@code view_<ore>_stock}, the plugins' pattern
+ * marks are those common open-source Skylab tools read, checked against a
+ * saved page of an account on 2026-11-15; the ore stock is read from {@code view_<ore>_stock}, those tools' pattern
  * cut the numbers short there.
  */
 public final class Skylab {
@@ -82,7 +82,7 @@ public final class Skylab {
         return info;
     }
 
-    /** The website's ore fields of the transport form, in its order (the reference plugin's SkylabSender, OrbitHelper). */
+    /** The website's ore fields of the transport form, in its order (as the page lists them). */
     static final List<String> TRANSPORT_ORES = List.of("prometium", "endurium", "terbium", "prometid", "duranium",
             "xenomit", "promerium", "seprom");
     private static final Pattern TOKEN = Pattern.compile("name=\"reloadToken\"\s+value=\"([^\"]+)\"");
@@ -90,7 +90,7 @@ public final class Skylab {
     /**
      * Starts the transport module: these amounts by ore name into the ship's hold, {@code fast} the quick paid one
      * ({@code mode=fast}) else the normal one. The page is read again after it: the transport must be on its way, else
-     * the site refused (the answer itself is not read by the reference bot either).
+     * the site refused (the answer itself is not read by the reference tools either).
      *
      * @return the page after the request
      */
@@ -146,7 +146,7 @@ public final class Skylab {
             form.put("count_" + ore, String.valueOf(Math.max(0, amounts.getOrDefault(ore, 0L))));
         }
         // a person reads the page before pressing «Send»: the order used to leave 0 ms after the page, and the site
-        // refused a visit's every order now and then (2026-12-02: 23 of 36 on gb2, no word why)
+        // refused a visit's every order now and then (2026-12-02: 23 of 36 on one account, no word why)
         thinkPause();
         long postAt = System.currentTimeMillis();
         Long last = LAST_SENT.put(origin, postAt);
@@ -158,7 +158,7 @@ public final class Skylab {
         Info before = parse(r.body(), System.currentTimeMillis());
         String afterBody = http.get(page, page).body();
         Info after = parse(afterBody, System.currentTimeMillis());
-        // the quick one lands at once, no transport on its way after it (live 2026-11-16 on gb2: 2 997 promerium came,
+        // the quick one lands at once, no transport on its way after it (live 2026-11-16: 2 997 promerium came,
         // the visit took it for a refusal): taken when the ore left the storage
         boolean left = amounts.entrySet().stream().anyMatch(e -> e.getValue() > 0 && before.ore(e.getKey()) != null
                 && after.ore(e.getKey()) != null && after.ore(e.getKey()).amount() < before.ore(e.getKey()).amount());

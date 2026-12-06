@@ -19,7 +19,7 @@ final class Migrations {
             throw new IOException("Config from a newer version (schema " + schema + ") — update the bot");
         }
         if (schema < 2) {
-            // 2: enemy bases are kept off (500, like the reference bot) unless a config says otherwise
+            // 2: enemy bases are kept off (500, a common default) unless a config says otherwise
             ObjectNode general = tree.path("general") instanceof ObjectNode g ? g : tree.putObject("general");
             if (!general.has("baseRadius")) {
                 general.put("baseRadius", BotConfig.General.DEFAULT_BASE_RADIUS);
@@ -35,6 +35,19 @@ final class Migrations {
                 if (!safety.has("paidReviveMinutes")) {
                     safety.put("paidReviveMinutes", BotConfig.Safety.DEFAULT_PAID_REVIVE_MINUTES);
                 }
+            }
+        }
+        // an imported profile's settings kept as they were: their keys carry the neutral prefix «imported.» now; files
+        // written before keep the old prefix until read here (any schema)
+        if (tree.path("extra") instanceof ObjectNode extra) {
+            java.util.List<String> legacy = new java.util.ArrayList<>();
+            extra.fieldNames().forEachRemaining(k -> {
+                if (k.startsWith(ProfileImport.LEGACY_PREFIX)) {
+                    legacy.add(k);
+                }
+            });
+            for (String k : legacy) {
+                extra.set(ProfileImport.PREFIX + k.substring(ProfileImport.LEGACY_PREFIX.length()), extra.remove(k));
             }
         }
         tree.put("schema", BotConfig.SCHEMA);

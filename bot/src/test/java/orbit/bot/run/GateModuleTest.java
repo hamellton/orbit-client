@@ -19,7 +19,7 @@ import orbit.world.WorldSnapshot;
 import orbit.world.maps.MapCatalog;
 import org.junit.jupiter.api.Test;
 
-/** Galaxy gates modelled on the reference bot and the reference bot: first ABG, then the Zeta, Kappa and Trinity gates. */
+/** Galaxy gates modelled on common gate behaviour: first ABG, then the Zeta, Kappa and Trinity gates. */
 class GateModuleTest {
 
     static BotConfig config(String json) throws Exception {
@@ -99,7 +99,7 @@ class GateModuleTest {
         Sim sim = new Sim(config("{\"gates\":[\"trinity\"]}"), home(), 10_000, 6_000);
         assertEquals(home(), new GateModule(sim.ctx).workingMap(), "the client by hand at the base of 2-1");
         Sim eight = new Sim(config("{\"gates\":[\"trinity\"],\"trinityMap\":8}"), home(), 10_000, 6_000);
-        assertEquals(MapCatalog.bundled().byName("3-8").id(), new GateModule(eight.ctx).workingMap(), "AstraBot's X-8");
+        assertEquals(MapCatalog.bundled().byName("3-8").id(), new GateModule(eight.ctx).workingMap(), "the company's X-8");
         Sim both = new Sim(config("{\"gates\":[\"alpha\",\"trinity\"]}"), home(), 10_000, 6_000);
         assertEquals(home(), new GateModule(both.ctx).workingMap(), "with portal gates: their x-1");
     }
@@ -185,7 +185,7 @@ class GateModuleTest {
 
     @Test
     void trinityIsEnteredByItsOwnPortalNotByAJumpElsewhere() throws Exception {
-        // Oracle 2026-11-28: jumps at the base and out of another portal got no window; the client by hand jumped at
+        // live 2026-11-28: jumps at the base and out of another portal got no window; the client by hand jumped at
         // portal 304 of 2-1 and had it
         Sim sim = new Sim(config("{\"gates\":[\"trinity\"]}"), home(), 2_000, 2_000);
         info(sim, 0);
@@ -324,7 +324,7 @@ class GateModuleTest {
 
     @Test
     void inTheGateAstraBotsFormationsTheFightsModeAndVeteranOnTheLastStage() throws Exception {
-        // as the reference bot: Wheel on Streuner, Lordakia, Saimon, Drill on Kristallin; at the gate's end configuration 2 and
+        // as a reference gate profile: Wheel on Streuner, Lordakia, Saimon, Drill on Kristallin; at the gate's end configuration 2 and
         // Veteran
         BotConfig base = config("""
                 {"gates":["alpha"],"useEndGateConfig":true,"endGateConfig":2,"endGateFormation":"drone_formation_f-3d-vt",
@@ -353,7 +353,7 @@ class GateModuleTest {
 
     @Test
     void theSpinsGoToTheGateNearestItsPartsNotTheFirstOfTheList() throws Exception {
-        // live 2026-11-15 on gb2: α done, α spun from 0/34 while β had 47/48
+        // live 2026-11-15: α done, α spun from 0/34 while β had 47/48
         Sim sim = new Sim(config("{\"gates\":[\"alpha\",\"beta\",\"gamma\"],\"build\":true}"), home(), 10_000, 6_000);
         info(sim, 50, new int[] {1, 0, -1}, new int[] {2, 47, -1}, new int[] {3, 6, -1});
         GateModule m = new GateModule(sim.ctx);
@@ -366,7 +366,7 @@ class GateModuleTest {
 
     @Test
     void withBuildInGateItSpinsForTheNextGateWhilePassingOne() throws Exception {
-        // user's choice 2026-12-05: in α (placed, run now) the builder spins for β, as the reference bot and the reference plugin do
+        // the chosen setting: in α (placed, run now) the builder spins for β, as common gate spinners do
         String on = "{\"gates\":[\"alpha\",\"beta\"],\"build\":true,\"buildInGate\":true}";
         Sim sim = new Sim(config(on), 51, 10_000, 6_500);
         info(sim, 50, new int[] {1, 0, 3}, new int[] {2, 20, -1});
@@ -389,7 +389,7 @@ class GateModuleTest {
         assertFalse(ready.sent.stream().anyMatch(p -> p instanceof orbit.protocol.gen.GalaxyGateBuilderMultiEnergyRequest),
                 "β has all its parts: the next run is ready, no spins (as at the base)");
 
-        // live 2026-12-05 on gb2: in α (placed, run now) a second α was built and the spins went on — with one builder
+        // live 2026-12-05: in α (placed, run now) a second α was built and the spins went on — with one builder
         // for the three, the parts that fell to the full α were lost
         Sim again = new Sim(config(on), 51, 10_000, 6_500);
         info(again, 50, new int[] {1, 34, 3}, new int[] {2, 20, -1});
@@ -417,7 +417,7 @@ class GateModuleTest {
 
     @Test
     void kamikazeAsDarkBotGathersTheFlaggedOnesThenStopsAndBlowsWhenTheyAreTight() throws Exception {
-        // kamikaze and the ship's behaviour exactly as the reference bot (the reference plugin KamikazeHandler)
+        // kamikaze and the ship's behaviour exactly as the reference kamikaze behaviour
         Sim sim = new Sim(config("{\"gates\":[\"alpha\"],\"kamikaze\":{\"enabled\":true,\"minNpcs\":5}}")
                 .withPet(new BotConfig.Pet(true, "GUARD")), 51, 8_500, 6_200);
         PetCareTest.owned(sim);
@@ -437,7 +437,7 @@ class GateModuleTest {
         kristallins(sim, 8_500, 5_000, 50); // spread 200: tight
         run(sim, m, 300);
         assertEquals(orbit.protocol.gen.PetGearTypeModule.PETGEARTYPE_KAMIKAZE, m.petGear(), "tight and full hull: the blast");
-        // the nearest one locked (selected) as the reference bot does before the gear, never shot at
+        // the nearest one locked (selected) as is commonly done before the gear, never shot at
         assertTrue(sim.sent.stream().anyMatch(p -> p instanceof orbit.protocol.gen.ShipSelectRequest r && r.targetId >= 800
                 && r.targetId < 805), "one of them locked");
         assertTrue(sim.sent.stream().noneMatch(p -> p instanceof orbit.protocol.gen.AttackLaserRequest), "no shooting");
@@ -445,7 +445,7 @@ class GateModuleTest {
 
     @Test
     void aloneTheShipBringsItsPetUnderNineteenPercentWithRocketsFirst() throws Exception {
-        // the reference plugin petReadyForKamikaze: no group and the pet at full HP — lock the own pet and launch rockets at it
+        // the reference "pet ready for kamikaze" rule: no group and the pet at full HP — lock the own pet and launch rockets at it
         Sim sim = new Sim(config("{\"gates\":[\"alpha\"],\"kamikaze\":{\"enabled\":true,\"minNpcs\":5}}")
                 .withPet(new BotConfig.Pet(true, "GUARD")), 51, 8_500, 6_200);
         PetCareTest.owned(sim);
@@ -466,8 +466,8 @@ class GateModuleTest {
 
     @Test
     void flaggedOnesFlyingAtTheShipCountFromTheStartAsDarkBotsIsAiming() throws Exception {
-        // live 2026-11-15 on gb2, GG β: Sibelonits coming at the ship, not shooting yet — fought by lasers; the reference bot's
-        // isAiming is the way the NPC faces, so it gathers them from the wave's start
+        // live 2026-11-15, GG β: Sibelonits coming at the ship, not shooting yet — fought by lasers; the common
+        // aiming check is the way the NPC faces, so it gathers them from the wave's start
         Sim sim = new Sim(config("{\"gates\":[\"beta\"],\"kamikaze\":{\"enabled\":true,\"minNpcs\":5}}")
                 .withPet(new BotConfig.Pet(true, "GUARD")), 52, 9_500, 5_500);
         sim.lasers("ammunition_laser_lcb-10");
@@ -491,7 +491,7 @@ class GateModuleTest {
 
     @Test
     void flaggedOnesNotAimingAreFoughtAsUsualAsInDarkBot() throws Exception {
-        // the reference plugin counts only the ones aiming at the ship; no "wave of flagged ones" guess
+        // the reference behaviour counts only the ones aiming at the ship; no "wave of flagged ones" guess
         Sim sim = new Sim(config("{\"gates\":[\"beta\"],\"kamikaze\":{\"enabled\":true,\"minNpcs\":5}}")
                 .withPet(new BotConfig.Pet(true, "GUARD")), 52, 17_000, 11_000);
         sim.lasers("ammunition_laser_lcb-10");
@@ -507,7 +507,7 @@ class GateModuleTest {
 
     @Test
     void betweenWavesTheShipWaitsByTheCentreAsSharedPluginInTheRunMode() throws Exception {
-        // the reference plugin moveToCenter: (centre − 500, centre − 500), within 250; useRunConfig
+        // the reference "move to centre": (centre − 500, centre − 500), within 250; useRunConfig
         Sim sim = new Sim(config("{\"gates\":[\"beta\"]}"), 52, 13_000, 8_000);
         GateModule m = new GateModule(sim.ctx);
         run(sim, m, 30_000);
@@ -518,7 +518,7 @@ class GateModuleTest {
 
     @Test
     void aFarNearlyDeadTargetIsLeftForAHealthyOneNearerTheCentre() throws Exception {
-        // the reference plugin skipFarTarget
+        // the reference "skip far target"
         WorldSnapshot.Hero h = new Sim(config("{}"), 52, 14_000, 6_000).world.snapshot(0).hero();
         double[] c = {10_000, 6_000};
         orbit.world.World world = new orbit.world.World();
@@ -547,8 +547,8 @@ class GateModuleTest {
 
     @Test
     void aTargetBeyondTheFieldsCornerIsShotFromTheCornerAsDarkBot() throws Exception {
-        // live 2026-11-15 on gb2, GG β: Sibelonits at 210/135, past the 21 000 × 13 100 field — the reference bot's
-        // searchValidLocation (+0.3 rad, +2) finds the corner, within the laser's reach
+        // live 2026-11-15, GG β: Sibelonits at 210/135, past the 21 000 × 13 100 field — the common
+        // valid-location search (+0.3 rad, +2) finds the corner, within the laser's reach
         Sim sim = new Sim(config("{\"gates\":[\"beta\"]}"), 52, 19_000, 11_500);
         sim.lasers("ammunition_laser_lcb-10");
         GateModule m = new GateModule(sim.ctx);

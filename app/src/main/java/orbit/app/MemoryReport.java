@@ -5,7 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * One line an hour for the whole program (docs/PLAN.md «Нагрузка программы»): the heap in use, what Java took from the
+ * One line an hour for the whole program (docs/PLAN.md «Program load»): the heap in use, what Java took from the
  * system and its ceiling — to tell a leak (the used part keeps growing) from a heap that only grew because nothing caps
  * it (2026-12-06: 1.8 GB on the Windows laptop with no -Xmx, the ceiling a quarter of 32 GB). Asked by every account's
  * hourly thread each second; the first one in a new clock hour writes it, the rest only read a number.

@@ -13,7 +13,7 @@ import orbit.config.Json;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-/** The galaxy gate section made easy to use, as in the reference bot's gate module. */
+/** The galaxy gate section made easy to use, as in a common gate module. */
 class GateSectionTest {
 
     @BeforeAll

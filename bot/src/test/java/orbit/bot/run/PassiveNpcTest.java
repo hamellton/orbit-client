@@ -22,7 +22,7 @@ class PassiveNpcTest {
         Sim sim = new Sim(config(), 307, 10_000, 6_000);
         sim.npc(7, "\\\\ Impulse II //", 10_400, 6_000);
         assertNull(Targets.best(sim.config, sim.world.snapshot(sim.now), Double.MAX_VALUE),
-                "DarkBot «Passive»: left alone while it does not shoot");
+                "a common «Passive» flag: left alone while it does not shoot");
 
         AttackLaserRunCommand run = new AttackLaserRunCommand();
         run.attackerId = 7;

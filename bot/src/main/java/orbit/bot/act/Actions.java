@@ -145,7 +145,7 @@ public final class Actions {
 
     /**
      * Opens or closes the galaxy gate builder as the client's window does ({@code UIWindowUpdateRequest{itemId="ggBuilder"}},
-     * recording gb2 2026-11-14: 807×435 at 3/45).
+     * recording live 2026-11-14: 807×435 at 3/45).
      */
     public void gateWindow(boolean open) {
         orbit.protocol.gen.UIWindowUpdateRequest r = new orbit.protocol.gen.UIWindowUpdateRequest();
@@ -539,7 +539,7 @@ public final class Actions {
         sender.accept(r);
     }
 
-    // ---- quests: the quest giver's window, as the client (user's recording ru1 2026-11-12) ----
+    // ---- quests: the quest giver's window, as the client (a recording on ru1 2026-11-12) ----
 
     /** The window opened on a quest giver the server switched on ({@code QuestGiverApproachedRequest}, its asset id). */
     public void questGiverApproached(int assetId) {

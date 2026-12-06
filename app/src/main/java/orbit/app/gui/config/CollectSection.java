@@ -40,7 +40,7 @@ final class CollectSection implements Section {
     private final javax.swing.JComboBox<String> cargo = new javax.swing.JComboBox<>(CARGO_NAMES());
     private final JSpinner cargoFullAt = Form.number(0, 100_000, 50);
     private final JCheckBox[] sell = new JCheckBox[ORES.length];
-    /** the reference plugin's booty keys whose chest is collected while the account has such a key, with a reserve and a limit. */
+    /** Booty keys whose chest is collected while the account has such a key, with a reserve and a limit. */
     private final Keys keys = new Keys();
     private final JTable keyTable = new JTable(keys);
 
@@ -49,7 +49,7 @@ final class CollectSection implements Section {
         table.setFillsViewportHeight(true);
         JButton add = new JButton(orbit.app.I18n.t("Add"));
         add.addActionListener(e -> {
-            // the known boxes not in the list yet (user's list, 2026-11-12), or any other type typed in
+            // the known boxes not in the list yet, or any other type typed in
             javax.swing.JComboBox<String> pick = new javax.swing.JComboBox<>();
             pick.setEditable(true);
             for (orbit.config.BoxCatalog.Box b : orbit.config.BoxCatalog.all()) {
@@ -98,7 +98,7 @@ final class CollectSection implements Section {
                         + orbit.app.I18n.t("Prices via the pet are 30% higher."))
                 .section(orbit.app.I18n.t("Chests by keys"))
                 .note(orbit.app.I18n.t("A checked key turns on collecting its chest while keys last, and turns it off when they run out ")
-                        + orbit.app.I18n.t("(like BootyKeyCollectorManager in the reference plugin). Green keys — the yellow chest PIRATE_BOOTY_GOLD. ")
+                        + orbit.app.I18n.t("(a common booty key manager). Green keys — the yellow chest PIRATE_BOOTY_GOLD. ")
                         + orbit.app.I18n.t("Reserve — how many keys to keep; «spend» — no more than this many per session (0 — no limit)."))
                 .wide(keyScroll, false)
                 .section(orbit.app.I18n.t("Boxes"))
@@ -289,7 +289,7 @@ final class CollectSection implements Section {
             return out;
         }
 
-        /** A new box: collected, with the wait the reference bot users set for it (palladium 750 ms, booty 5 500 ms). */
+        /** A new box: collected, with the wait profiles usually set for it (palladium 750 ms, booty 5 500 ms). */
         void add(String type) {
             if (has(type)) {
                 return;

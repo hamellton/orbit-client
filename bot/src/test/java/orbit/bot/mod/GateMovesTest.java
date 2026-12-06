@@ -8,7 +8,7 @@ import java.util.Set;
 import orbit.config.BotConfig;
 import org.junit.jupiter.api.Test;
 
-/** The gate's own moves of the reference bot's settings: follow radius, no corner, drag to the centre (docs/EBG.md). */
+/** The gate's own moves from the common gate settings: follow radius, no corner, drag to the centre (docs/EBG.md). */
 class GateMovesTest {
 
     @Test

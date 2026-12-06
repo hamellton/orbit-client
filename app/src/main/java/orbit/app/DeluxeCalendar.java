@@ -14,7 +14,7 @@ import org.slf4j.LoggerFactory;
  * client opens the window by itself; its «Claim» button sends {@code MonthlyDeluxeClaimRequest} (no fields; the client
  * blocks a second click for 5 s). The button is there only with the pass bought ({@code timeToPassEnd > 0}), and the
  * day's reward only while {@code isClaimable} (client 2026-11-04, {@code MonthlyDeluxeUIData}, {@code MonthlyDeluxeMediator};
- * the reference plugin's CalendarBonus clicks the same button). The bot claims like that button, at most once a {@link #RETRY_MS}.
+ * a common calendar-bonus feature clicks the same button). The bot claims like that button, at most once a {@link #RETRY_MS}.
  */
 public final class DeluxeCalendar {
 

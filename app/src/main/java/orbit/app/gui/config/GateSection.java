@@ -18,7 +18,7 @@ import orbit.config.BotConfig;
 import orbit.config.GateCatalog;
 
 /**
- * Gates. Two levels (user's choice 2026-12-04): on top the gates in their order with on/off and the lives needed, the way
+ * Gates. Two levels (by design): on top the gates in their order with on/off and the lives needed, the way
  * («Normal» / «Fast» = {@code fast.enabled}), the building (none / free energy / uridium down to a stock), placing and
  * lives; under «Fine settings» (closed at first) every other setting in plain words. Keys the form does not know are
  * kept as they were; the file's keys are as before.
@@ -136,7 +136,7 @@ final class GateSection implements Section {
     private final ItemBox trinityLaser = new ItemBox(orbit.config.ItemCatalog.LASERS, true);
     private final JComboBox<String> trinityLaserFrom = new JComboBox<>(new String[] {"I", "II", "III", "IV", "V"});
 
-    // the simple top (user's choice 2026-12-04): the way and the building as choices over the same fields
+    // the simple top: the way and the building as choices over the same fields
     private final javax.swing.ButtonGroup ways = new javax.swing.ButtonGroup();
     private final javax.swing.JRadioButton normal = new javax.swing.JRadioButton(orbit.app.I18n.t("Normal"));
     private final javax.swing.JRadioButton quick = new javax.swing.JRadioButton(orbit.app.I18n.t("Fast"));
@@ -501,7 +501,7 @@ final class GateSection implements Section {
                 }
             }
         } else {
-            // the reference bot's one gate (its map id, as the import keeps it), else α, β, γ — as the module reads it
+            // an imported profile's one gate (its map id, as the import keeps it), else α, β, γ — as the module reads it
             int id = m.path("gateId").asInt(0);
             GateCatalog.Gate one = id == 0 ? null
                     : GateCatalog.byMap(id) != null ? GateCatalog.byMap(id) : GateCatalog.byBuilderId(id);
@@ -551,7 +551,7 @@ final class GateSection implements Section {
         Form.setFraction(kamikazeShieldAbort, m.path("kamikaze").path("shieldAbort").asDouble(0.4));
         kamikazeMode.setSelectedIndex("fight".equals(m.path("kamikaze").path("mode").asText("run")) ? 1 : 0);
         kamikazeLevel.setSelectedIndex(Math.max(0, Math.min(2, m.path("kamikaze").path("level").asInt(3) - 1)));
-        JsonNode ag = m.path("anyGate");
+        JsonNode ag = m.path("anyGate"); // neutral-ok: the saved config key
         Form.set(anyRadius, ag.path("npcRadius").asInt(560));
         anyKillAll.setSelected(ag.path("killAllNpcs").asBoolean(true));
         anyJump.setSelected(ag.path("jumpToNextMap").asBoolean(false));
@@ -615,7 +615,7 @@ final class GateSection implements Section {
         }
         ObjectNode out = form(m);
         if (out.equals(loaded)) {
-            return c; // untouched: the imported the reference bot settings stay as they are
+            return c; // untouched: the imported profile settings stay as they are
         }
         return c.withModuleSettings(KEY, out);
     }
@@ -631,7 +631,7 @@ final class GateSection implements Section {
                 e.put("minLives", r.minLives);
             }
         }
-        m.remove("gateId"); // the reference bot's single gate gives way to the list
+        m.remove("gateId"); // an imported single gate gives way to the list
         m.remove("energyOnly");
         m.remove("keepUridium");
         m.remove("spinMultiplier");
@@ -671,7 +671,7 @@ final class GateSection implements Section {
         kz.put("shieldMin", Form.fraction(kamikazeShield));
         kz.put("hpAbort", Form.fraction(kamikazeHpAbort));
         kz.put("shieldAbort", Form.fraction(kamikazeShieldAbort));
-        ObjectNode ag = m.putObject("anyGate");
+        ObjectNode ag = m.putObject("anyGate"); // neutral-ok: the saved config key
         ag.put("npcRadius", Form.intOf(anyRadius));
         ag.put("killAllNpcs", anyKillAll.isSelected());
         ag.put("jumpToNextMap", anyJump.isSelected());

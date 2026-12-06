@@ -5,7 +5,7 @@ import java.util.Map;
 
 /**
  * Russian names of what the bot picks up, for the log, the status and the session's results: the config's box
- * types ({@code BONUS_BOX}…) and ore as {@code ore_<n>} (the reference bot's names: 5-3's palladium is {@code ore_8}).
+ * types ({@code BONUS_BOX}…) and ore as {@code ore_<n>} (the common profile names: 5-3's palladium is {@code ore_8}).
  */
 public final class LootNames {
 

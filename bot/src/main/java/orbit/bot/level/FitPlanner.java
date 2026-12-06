@@ -9,7 +9,7 @@ import java.util.Set;
 
 /**
  * Which items the active ship's configs should hold and the inventory moves that get them there (docs/LEVELING.md
- * «Раскладка»): a pure function over the hangar view and the plan's {@link LevelPlan#fit} order — it moves nothing.
+ * "Fitting"): a pure function over the hangar view and the plan's {@link LevelPlan#fit} order — it moves nothing.
  *
  * <p>Per config (1, 2) and slotset: the best items of the order that this hangar owns (spare, or fitted here — one item
  * may stand in both configs, docs/recon/ASSEMBLY.md) fill its slots. When the slots are full, the worst fitted ones go
@@ -47,8 +47,8 @@ public final class FitPlanner {
     public static final String HAVOC = "drone_designs_havoc";
 
     /**
-     * Havoc designs from the inventory onto the drones without a design (user's wish 2026-12-06: the starters get them in
-     * Zeta), only in the main ship's hangar — never the Nostromo's (user's rule, the caller checks): one per drone, the
+     * Havoc designs from the inventory onto the drones without a design (the chosen setting: the starters get them in
+     * Zeta), only in the main ship's hangar — never the Nostromo's (required behaviour, the caller checks): one per drone, the
      * drones in the site's order. A drone with another design keeps it. A design is the drone's
      * own, not a config's; the move names config 1 as the page does with its active one.
      */
@@ -71,8 +71,8 @@ public final class FitPlanner {
     }
 
     /**
-     * The drones' items per config by the plan's {@code fit.drone<c>} order, best first (docs/LEVELING.md «Дроны»; a user's
-     * choice 2026-11-26: config 1 — the lasers the ship does not take, config 2 — the shields): the best owned items not on
+     * The drones' items per config by the plan's {@code fit.drone<c>} order, best first (docs/LEVELING.md "Drones"; the chosen
+     * setting: config 1 — the lasers the ship does not take, config 2 — the shields): the best owned items not on
      * the ship fill the drones' places; an item outside the order or no longer among the best goes out first.
      */
     public static List<Move> drones(SiteHangars.HangarInfo h, SiteHangars.DroneView v, int hangarId, LevelPlan plan) {
@@ -174,7 +174,7 @@ public final class FitPlanner {
                 List<SiteHangars.Owned> ins = new ArrayList<>(in.stream().limit(free + worst.size() - twins.size()).toList());
                 // the slot extender needs one of the ship's own places itself, its places come after it: with the own ones
                 // full it never goes in (live 2026-11-29 on a G-Veteran, 3 own all taken: the site refused the SLE-04 and every
-                // CPU after it, «Данный предмет нельзя разместить в данном слоте») — the worst fitted extra steps out first
+                // CPU after it, the site's "this item cannot be placed in this slot") — the worst fitted extra steps out first
                 // and goes back in after the extender
                 SiteHangars.Owned back = null;
                 if ("extras".equals(set)) {

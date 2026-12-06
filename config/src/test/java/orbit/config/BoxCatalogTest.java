@@ -24,17 +24,17 @@ class BoxCatalogTest {
     }
 
     @Test
-    void darkBotNamesABoxByTheFirstTypeOfItsPicture() {
-        // the client's collectables XML: one picture for several server types, the reference bot keeps the first
-        assertEquals("SOLAR_CLASH", BoxCatalog.darkBotName("MINDFIRE_BEHEMOTH_BOX_2"));
-        assertEquals("SOLAR_CLASH", BoxCatalog.darkBotName("INVOKE_XVI_BOX_1"));
-        assertEquals("TREASURE", BoxCatalog.darkBotName("MIMESIS_AI_MEDIC_BOX"));
-        assertEquals("FROM_SHIP", BoxCatalog.darkBotName("FROM_SPACEBALL"));
-        assertEquals(null, BoxCatalog.darkBotName("PIRATE_BOOTY"), "a picture of its own: the same name");
+    void aBoxIsNamedByTheFirstTypeOfItsPicture() {
+        // the client's collectables XML: one picture for several server types, the common profile name is the first
+        assertEquals("SOLAR_CLASH", BoxCatalog.pictureName("MINDFIRE_BEHEMOTH_BOX_2"));
+        assertEquals("SOLAR_CLASH", BoxCatalog.pictureName("INVOKE_XVI_BOX_1"));
+        assertEquals("TREASURE", BoxCatalog.pictureName("MIMESIS_AI_MEDIC_BOX"));
+        assertEquals("FROM_SHIP", BoxCatalog.pictureName("FROM_SPACEBALL"));
+        assertEquals(null, BoxCatalog.pictureName("PIRATE_BOOTY"), "a picture of its own: the same name");
     }
 
     @Test
-    void dmPluginsKeysAndTheirChests() {
+    void bootyKeysAndTheirChests() {
         assertEquals("PIRATE_BOOTY_GOLD", BoxCatalog.bootyKey("GREEN").box(), "green keys open the yellow chest");
         assertEquals("BK", BoxCatalog.bootyKey("GREEN").code());
         assertEquals("BLUE", BoxCatalog.keyFor("PIRATE_BOOTY_BLUE").name());

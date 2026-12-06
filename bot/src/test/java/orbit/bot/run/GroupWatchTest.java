@@ -57,12 +57,12 @@ class GroupWatchTest {
 
     @Test
     void acceptsOnlyListedAndRejectsTheRest() {
-        Sim sim = sim(new BotConfig.GroupRules(BotConfig.Accept.LIST, true, false, Set.of("Friend"), false, false, null, null));
+        Sim sim = sim(new BotConfig.GroupRules(BotConfig.Accept.LIST, true, false, Set.of("Ally"), false, false, null, null));
         invited(sim, 50, "Stranger");
-        invited(sim, 51, "FRIEND");
+        invited(sim, 51, "ALLY");
         GroupWatch w = new GroupWatch(sim.ctx);
         run(sim, w, 20_000);
-        assertTrue(sim.sent.stream().anyMatch(p -> p instanceof InvitationAcceptRequest a && a.inviterId == 51), "the friend");
+        assertTrue(sim.sent.stream().anyMatch(p -> p instanceof InvitationAcceptRequest a && a.inviterId == 51), "the listed one");
         assertTrue(sim.sent.stream().anyMatch(p -> p instanceof InvitationRejectRequest r && r.inviterId == 50), "the stranger");
         assertEquals(1, count(sim, InvitationAcceptRequest.class));
     }

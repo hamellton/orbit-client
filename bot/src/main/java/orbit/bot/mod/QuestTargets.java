@@ -60,7 +60,7 @@ public final class QuestTargets {
 
     /**
      * Conditions that count other quests (N Season Pass missions, N objectives): they grow as the rest is done — no work
-     * of their own, and no reason to reroll their mission (the reference bot's the reference plugin and the reference bot leave them alone too).
+     * of their own, and no reason to reroll their mission (common quest routines leave them alone too).
      */
     public static boolean grows(Quests.Condition c) {
         return c.type() == Quests.COMPLETE_SEASON_PASS_QUESTS || c.type() == Quests.COMPLETED_OBJECTIVES;

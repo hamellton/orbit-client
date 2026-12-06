@@ -6,8 +6,8 @@ import java.time.ZoneId;
 import orbit.secrets.SecretMask;
 
 /**
- * The daily login calendar's reward of the logged-in account, claimed on the website as the reference bot does right after its
- * login ({@code flashAPI/dailyLogin.php?doBook=1}; the reference bot's the reference plugin plugin asks the site the same way once a day).
+ * The daily login calendar's reward of the logged-in account, claimed on the website right after the
+ * login ({@code flashAPI/dailyLogin.php?doBook=1}, a common approach; other references ask the site the same way once a day).
  * A day missed is a reward lost, so it is asked once every server day.
  */
 public final class DailyLogin {

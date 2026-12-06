@@ -16,7 +16,7 @@ import orbit.config.BotConfig;
 import orbit.config.Json;
 import org.junit.jupiter.api.Test;
 
-/** The invokes' config while the behemoth is waited for (docs/BLACKLIGHT.md «Пока ждём бегемота — другой конфиг»). */
+/** The invokes' config while the behemoth is waited for (docs/BLACKLIGHT.md "Another config while waiting for the behemoth"). */
 class BehemothBreaksTest {
 
     static BotConfig behemoth(String breakConfig) throws Exception {

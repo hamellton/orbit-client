@@ -11,7 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The group by the config's {@code group} rules (the reference bot's INVITATION section): accept or reject
+ * The group by the config's {@code group} rules (like a common invitation settings section): accept or reject
  * invitations, invite the listed players, leave a group without them, as the leader remove the others,
  * hand the lead over, set who may invite. Every action waits a few seconds like a player reading the
  * window, and nothing is repeated more often than a player would.

@@ -6,7 +6,7 @@ import java.util.Random;
 import orbit.config.BotConfig;
 import orbit.world.maps.MapCatalog;
 
-/** The config's zones of a map (the reference bot's preferred and avoided zones), for roaming and picking. */
+/** The config's zones of a map (preferred and avoided zones), for roaming and picking. */
 final class Zones {
 
     private Zones() {

@@ -100,7 +100,7 @@ class PalladiumKitTest {
 
     @Test
     void theMainShipsExtrasOutForAMomentStayItsOwn() {
-        // st2 2026-11-26: the main ship holds SLE-04, REP-4, NC-RRB-X; AROL-X and RLLB-X went into the inventory when
+        // live 2026-11-26: the main ship holds SLE-04, REP-4, NC-RRB-X; AROL-X and RLLB-X went into the inventory when
         // its SLE-03 came off and the Nostromo took them; a spare REP-2 is a second repair robot for the Nostromo
         String rrb = "equipment_extra_cpu_nc-rrb-x";
         String sle4 = "equipment_extra_cpu_sle-04";

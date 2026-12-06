@@ -27,7 +27,7 @@ import orbit.config.AccountSettings;
 import orbit.config.Schedule;
 
 /**
- * Accounts and timetable: the config of each account and its timetable (like the reference bot's time table):
+ * Accounts and timetable: the config of each account and its timetable (a common time table):
  * windows "days, from, to, config"; a window with the break config is a break; outside the windows the bot is offline.
  */
 final class AccountsPanel {
@@ -61,7 +61,7 @@ final class AccountsPanel {
             }
         });
         table.setRowHeight(table.getRowHeight() + 4);
-        // «Starter» in words in place of the leveling folder's configs (docs/LEVELING.md «Выбор «Стартер»»)
+        // «Starter» in words in place of the leveling folder's configs (docs/LEVELING.md «Choosing «Starter»»)
         config.setRenderer(new javax.swing.DefaultListCellRenderer() {
             @Override
             public java.awt.Component getListCellRendererComponent(javax.swing.JList<?> l, Object value, int index,

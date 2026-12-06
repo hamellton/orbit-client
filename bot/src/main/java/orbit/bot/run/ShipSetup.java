@@ -79,7 +79,7 @@ public final class ShipSetup {
             return Integer.parseInt(m.group(1));
         }
         return switch (item) {
-            // the game's order after Bat 13 (the reference bot's HasFormationCondition.Formation, id = ordinal; Ring and Drill seen
+            // the game's order after Bat 13 (the formation list of open-source bots, id = ordinal; Ring and Drill seen
             // in the recordings)
             case "drone_formation_f-3d-rg" -> 14;
             case "drone_formation_f-3d-dr" -> 15;
@@ -157,7 +157,7 @@ public final class ShipSetup {
             if (asked != null && h.formationNanos() > formationAt) {
                 Integer table = formationId(asked);
                 // only a formation the table does not know is learned from the answer; a known one answered with
-                // another number was not this request's answer (live 2026-11-22 on gb2: Moth asked, the link reset,
+                // another number was not this request's answer (live 2026-11-22: Moth asked, the link reset,
                 // the login's Ring came back, Moth was taken for 14 and the ship flew Ring on Devolarium for hours)
                 if (table == null || table == h.formation()) {
                     if (table == null) {

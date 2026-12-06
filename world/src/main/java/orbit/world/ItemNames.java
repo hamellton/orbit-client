@@ -51,7 +51,7 @@ public final class ItemNames {
     }
 
     /**
-     * The client's name of a loot id ({@code resource_blueprint_zeus-part} → «Фрагмент чертежа («Zeus»)»), or
+     * The client's name of a loot id ({@code resource_blueprint_zeus-part} → the Russian «Blueprint fragment («Zeus»)»), or
      * {@code null} when the texts have none; a collectable is looked for with and without {@code collectable_}.
      */
     public static String of(String lootId) {

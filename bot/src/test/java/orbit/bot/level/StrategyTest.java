@@ -82,6 +82,6 @@ class StrategyTest {
         assertTrue(Advisor.farmStageMissing(low, plan).contains("level 11"));
         AccountState fewIris = new AccountState(12, 0, 0, 1, "ship_goliath", Set.of("ship_goliath"),
                 Map.of("lasers", 15, "generators", 15, "drones", 8), fitted, Map.of("drone_iris", 7, "drone_flax", 1), 8);
-        assertTrue(Advisor.farmStageMissing(fewIris, plan).contains("Ц6"), "seven Iris: no farm stage yet");
+        assertTrue(Advisor.farmStageMissing(fewIris, plan).contains("G6"), "seven Iris: no farm stage yet");
     }
 }

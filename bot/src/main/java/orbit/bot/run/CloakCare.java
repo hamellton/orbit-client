@@ -13,8 +13,8 @@ import org.slf4j.LoggerFactory;
 
 /**
  * A new cloaking CPU when the fitted one has no charges left (cloak CPUs crafted and fitted when used up, in a free
- * window: a flight to the own base on x-8, a new CPU fitted and on with the work, as the reference bot's the reference bot does; the reference bot's
- * the reference bot log: «cloak craft to base» 2-BL → 2-8 and back in ~1.5 min). In a free
+ * window: a flight to the own base on x-8, a new CPU fitted and on with the work, as a common behemoth cycle does; its
+ * log: «cloak craft to base» 2-BL → 2-8 and back in ~1.5 min). In a free
  * window ({@link BotModule#freeFor}) the ship flies to its company's x-8, into the base, and there:
  * <ol>
  *   <li>asks the site for the account's CL04K-XL CPUs ({@link HangarAccess#cpus});</li>
@@ -39,7 +39,7 @@ final class CloakCare {
 
     static final String CLOAK = "equipment_extra_cpu_cl04k-xl";
     static final String RECIPE = "recipe_blueprint-cloakcpu-blacklight";
-    /** The free window the trip needs: there, the base, back (the reference bot: ~1.5 min from 2-BL). */
+    /** The free window the trip needs: there, the base, back (a reference cycle: ~1.5 min from 2-BL). */
     static final long WINDOW_MS = 4 * 60_000L;
     /** Nothing before the game has sent its item bar for a while after a login. */
     static final long SETTLE_MS = 30_000;
@@ -633,7 +633,7 @@ final class CloakCare {
                 .toList());
     }
 
-    /** The company's x-8 (the cloak's base, as the reference bot's 2-8), when a way there is known. */
+    /** The company's x-8 (the cloak's base, as 2-8 for 2-BL), when a way there is known. */
     private int homeBase(WorldSnapshot.Hero h) {
         MapCatalog.MapInfo m = ctx.maps().byName(h.factionId() + "-8");
         if (m == null) {

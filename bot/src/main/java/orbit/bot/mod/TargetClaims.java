@@ -4,7 +4,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The NPCs the accounts of this program are fighting (docs/PLAN.md «Чужие цели», the user's choice 2026-11-26): one account's
+ * The NPCs the accounts of this program are fighting (docs/PLAN.md, others' targets; a chosen rule): one account's
  * target is not taken by another of them — before the server greys it for the second one (its {@code LSH} comes after the
  * first shots) both shot at it, the second for nothing (the five starters: 8–21 such targets dropped a day each). A claim
  * is renewed every fight tick and lapses {@link #HOLD_NS} after the last one (an account stopped or gone off). The account

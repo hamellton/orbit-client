@@ -113,7 +113,7 @@ public final class World {
         Health health = Health.UNKNOWN;
         int attackTargetId;
         boolean lockedByOther;
-        /** Shot at to no avail until then (nanos): the client's INVINCIBILITY effect, the reference bot's NPC_ISH / ISH. */
+        /** Shot at to no avail until then (nanos): the client's INVINCIBILITY effect, commonly called NPC_ISH / ISH. */
         long invincibleUntil = Long.MIN_VALUE;
 
         ShipState(int id, ShipKind kind, Motion motion) {
@@ -255,7 +255,7 @@ public final class World {
                 g.remove((int) p.gearType.typeValue);
                 pet = petWith(pet.gearNanos(), g, pet.repairCost(), pet.comboRepair());
             }
-            // destroyed or repaired: the old hit points no longer hold (live 2026-11-15 on gb2: «5 %» kept after a kamikaze
+            // destroyed or repaired: the old hit points no longer hold (live 2026-11-15: «5 %» kept after a kamikaze
             // blast and the repair — the next blast came with a full pet, no kill)
             case orbit.protocol.gen.PetIsDestroyedCommand p -> pet = pet(pet.owned(), false, pet.hasFuel(), false, pet.id(),
                     pet.name(), pet.level(), Health.UNKNOWN, pet.fuel(), pet.fuelMax(), pet.heat(), pet.heatMax(), pet.gear());
@@ -385,7 +385,7 @@ public final class World {
                     gateMoney = p.money;
                     gateSamples = p.samples;
                     gateSpinSelected = p.spinamount_selected;
-                    // the answer names the gate by its mode ("alpha"), its parts are the gate's collected ones (gb2:
+                    // the answer names the gate by its mode ("alpha"), its parts are the gate's collected ones (a live run:
                     // [2, 6, 5, 20, 13] — α's five)
                     for (WorldSnapshot.Gate g : List.copyOf(gates.values())) {
                         if (!g.mode().isEmpty() && g.mode().equalsIgnoreCase(p.gateMode)) {
@@ -993,7 +993,7 @@ public final class World {
             spentUridium += Math.max(0, hero.uridium - uridium);
             if (hero.uridium - uridium >= 1) {
                 // each fall told: the spent amount in the hourly summary came with no purchase in the log (live
-                // 2026-11-17 on the test machine, 1 709 uridium) — what fell when, to be matched with what the bot did then
+                // 2026-11-17, 1 709 uridium) — what fell when, to be matched with what the bot did then
                 log.info("Uridium: −{} (was {}, now {})", Num.group(hero.uridium - uridium),
                         Num.group(hero.uridium), Num.group(uridium));
             }
@@ -1054,10 +1054,10 @@ public final class World {
         pet = petTargets(List.of(), 0); // and its targets
         // a login on a new connection (a map change, a reconnect) and a revive start with the pet in: the real client
         // launches it again and the server answers PetHeroActivationCommand (the recordings). Kept «out» when the line
-        // dropped and no PetDeactivationCommand came, the bot never launched it again (live 2026-11-17 on gb2: dead
+        // dropped and no PetDeactivationCommand came, the bot never launched it again (live 2026-11-17: dead
         // during a reconnect at 01:45, the pet shown working and its locator silent for 9 hours). A jump on the same
         // connection (a gate's next part) leaves it out: taken for in there, the launch got no answer and the kamikaze
-        // waited for it for half an hour (live 2026-11-21 on gb2, α)
+        // waited for it for half an hour (live 2026-11-21, α)
         if (newConnection || revived) {
             pet = pet(pet.owned(), pet.alive(), pet.hasFuel(), false, pet.id(), pet.name(), pet.level(), pet.health(),
                     pet.fuel(), pet.fuelMax(), pet.heat(), pet.heatMax(), pet.gear());
@@ -1109,7 +1109,7 @@ public final class World {
                     (int) m.y(nanos) / 100, p.positionX / 100, p.positionY / 100);
             hero.motion = Motion.at(p.positionX, p.positionY, nanos);
         }
-        // diagnostics (2026-12-04, gb2 on 3-BL: the ship went through the long wall twice, the walls known): where the
+        // diagnostics (2026-12-04, a live run on 3-BL: the ship went through the long wall twice, the walls known): where the
         // server and our reckoning have the ship once it is in a wall, one line an entry
         boolean in = inWall(p.positionX, p.positionY) || inWall(hero.motion.x(nanos), hero.motion.y(nanos));
         if (in && !beaconWallTold) {
@@ -1566,7 +1566,7 @@ public final class World {
                         }
                     }
                     // the shield no laser goes through (the client's MapEventsAssembly: «0|n|fx|start|INVINCIBILITY|<id>»,
-                    // RESPAWN_PROTECTION alike, the effect 16 the reference bot calls NPC_ISH, till «fx|end»; the Zeta Devourer
+                    // RESPAWN_PROTECTION alike, the effect 16 commonly called NPC_ISH, till «fx|end»; the Zeta Devourer
                     // wears it — live 2026-11-22 on int1 it was shot at for two hours without losing anything)
                     case "fx" -> {
                         ShipState s = a.length >= 6 ? ships.get(parseInt(a[5], 0)) : null;
@@ -1576,7 +1576,7 @@ public final class World {
                             }
                         }
                     }
-                    // the insta-shield's flash (INSTA_SHIELD 84, the reference bot's ISH: a passing effect, ISH-01 holds ~3 s)
+                    // the insta-shield's flash (INSTA_SHIELD 84, commonly called ISH: a passing effect, ISH-01 holds ~3 s)
                     case "ISH" -> {
                         ShipState s = ships.get(parseInt(a[3], 0));
                         if (s != null) {
@@ -1743,7 +1743,7 @@ public final class World {
 
     /**
      * Boosters are kept by loot id and kind: a group's shared DMG-B02 is another entry than the hero's own timed
-     * DMG-B02, and one does not overwrite or remove the other (2026-12-01 on int7 the shared one hid the own one, and
+     * DMG-B02, and one does not overwrite or remove the other (live 2026-12-01 the shared one hid the own one, and
      * the bot bought the booster again and again).
      */
     private static String boosterKey(orbit.protocol.gen.BoosterDetailModule d) {

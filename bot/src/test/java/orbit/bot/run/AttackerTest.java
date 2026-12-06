@@ -59,7 +59,7 @@ class AttackerTest {
 
     @Test
     void byTheMapsEdgeTheDistanceIsHeldFromTheOpenSideNoCircle() {
-        // live 2026-11-15 on gb2, GG α: Protegits in a corner, the circle ran into the edge, 60 from one
+        // live 2026-11-15, GG α: Protegits in a corner, the circle ran into the edge, 60 from one
         Sim sim = new Sim(config(true, null, Set.of()), 1, 1_500, 6_000);
         sim.lasers("ammunition_laser_lcb-10");
         sim.npc(7, "-=[ Target ]=-", 300, 6_000);
@@ -79,7 +79,7 @@ class AttackerTest {
 
     @Test
     void inACornerTheShipStandsTowardTheMapsCentreNotOnTheEdge() {
-        // live 2026-11-15 on gb2, GG α: a Protegit in the corner, the ship ended at 204/131 — on the very edge
+        // live 2026-11-15, GG α: a Protegit in the corner, the ship ended at 204/131 — on the very edge
         Sim sim = new Sim(config(true, null, Set.of()), 1, 17_000, 12_900);
         sim.lasers("ammunition_laser_lcb-10");
         sim.npc(7, "-=[ Target ]=-", 20_800, 12_950);
@@ -265,7 +265,7 @@ class AttackerTest {
 
     @Test
     void anNpcAnotherPlayerShootsOrTheServerGreysIsSomebodyElses() {
-        // another player's laser on it makes it his (the reference bot's isAttacked; the user's choice 2026-11-26), till he stops;
+        // another player's laser on it makes it his (a common "is attacked" rule; the chosen setting), till he stops;
         // the server's LSH says so too, its USH frees it again; cubes and group NPCs are fought anyway
         Sim sim = new Sim(config(false, null, Set.of()), 1, 10_500, 6_000);
         sim.npc(77, "-=[ Target ]=-", 10_000, 6_000);
@@ -302,7 +302,7 @@ class AttackerTest {
 
     @Test
     void empOnceAFightAndIshWhenTheHullIsLow() {
-        // the reference bot's «Invoke XVI»: Use EMP, Use ISH
+        // a common «Invoke XVI» profile: Use EMP, Use ISH
         Sim sim = new Sim(invoke(Set.of("USE_EMP", "USE_ISH"), null), 1, 10_500, 6_000);
         sim.lasers("ammunition_laser_lcb-10", "ammunition_specialammo_emp-01", "equipment_extra_cpu_ish-01");
         sim.npc(7, "-=[ Target ]=-", 10_000, 6_000);
@@ -329,7 +329,7 @@ class AttackerTest {
         sim.npc(7, "-=[ Target ]=-", 10_000, 6_000);
         ShipCreateCommand enemy = new ShipCreateCommand();
         enemy.userId = 500;
-        enemy.userName = "Morreti";
+        enemy.userName = "Rival";
         enemy.factionId = 1; // the ship is VRU (3)
         enemy.x = 10_700; // by the invoke, as a train camps it
         enemy.y = 6_300;
@@ -346,7 +346,7 @@ class AttackerTest {
 
     @Test
     void energyLeechAndTheShipsFightAbilityWhenReadyNeverATravelOne() {
-        // the reference bot «Use Energy Leech», «Use Ship Ability»
+        // common options «Use Energy Leech», «Use Ship Ability»
         Sim sim = new Sim(invoke(Set.of("USE_LEECH", "USE_ABILITY"), null), 1, 10_500, 6_000);
         sim.lasers("ammunition_laser_lcb-10", "tech_energy-leech", "ability_citadel_travel", "ability_venom");
         sim.npc(7, "-=[ Target ]=-", 10_000, 6_000);
@@ -360,7 +360,7 @@ class AttackerTest {
 
     @Test
     void aModulesPlanUsesJamxInItsDistanceAndThePrismaticShieldBelowItsHull() {
-        // the reference bot's behemoth module: useSpearheadJamx / jamxDistance, usePrismatic / prismaticPercent
+        // a common behemoth module's options: useSpearheadJamx / jamxDistance, usePrismatic / prismaticPercent
         Sim sim = new Sim(invoke(Set.of(), null), 1, 10_500, 6_000);
         sim.lasers("ammunition_laser_lcb-10", "ability_spearhead_jam-x", "ability_spectrum");
         sim.npc(7, "-=[ Target ]=-", 10_000, 6_000);
@@ -392,7 +392,7 @@ class AttackerTest {
 
     @Test
     void aTrainByTheTargetIsSeen() {
-        // the reference bot «avoidTrain»: 3 players not of the group within 1 500 of it
+        // a common «avoidTrain» option: 3 players not of the group within 1 500 of it
         Sim sim = new Sim(config(false, null, Set.of()), 1, 10_500, 6_000);
         sim.npc(77, "-=[ Target ]=-", 10_000, 6_000);
         for (int i = 0; i < 3; i++) {
@@ -412,7 +412,7 @@ class AttackerTest {
 
     @Test
     void thePetIsInHpLinkWhileAFlaggedNpcIsFought() {
-        // the reference bot's «HP Link» on Invoke XVI
+        // a common «HP Link» on Invoke XVI
         Sim sim = new Sim(invoke(Set.of("HP_LINK"), null).withModule(BotConfig.Module.KILL_COLLECT), 1, 10_500, 6_000);
         sim.lasers("ammunition_laser_lcb-10");
         sim.npc(7, "-=[ Target ]=-", 10_000, 6_000);
@@ -516,8 +516,8 @@ class AttackerTest {
         sim.npc(2, "-=[ Kristallon ]=-", 10_300, 6_000);
         sim.npc(3, "-=[ Somebody ]=-", 10_400, 6_000);
         var w = sim.world.snapshot(sim.now);
-        assertEquals(615, orbit.bot.mod.Targets.radius(c, w.ships().get(1), 23), "DarkBot's recommendation");
-        assertEquals(700, orbit.bot.mod.Targets.radius(c, w.ships().get(2), 23), "the user's own");
+        assertEquals(615, orbit.bot.mod.Targets.radius(c, w.ships().get(1), 23), "the common recommendation");
+        assertEquals(700, orbit.bot.mod.Targets.radius(c, w.ships().get(2), 23), "the config's own");
         assertEquals(560, orbit.bot.mod.Targets.radius(c, w.ships().get(3), 23), "neither");
     }
 
@@ -642,7 +642,7 @@ class AttackerTest {
 
     @Test
     void theCubeIsCircledThoughItsGuardShootsTheShip() {
-        // live 2026-11-16 on gb2, 3-6: leading Cubikon away from the Protegit, no circling, the cube in reach 55 % of the fight
+        // live 2026-11-16, 3-6: leading Cubikon away from the Protegit, no circling, the cube in reach 55 % of the fight
         double cube = turnsBesideAShooter("-=[ Cubikon ]=-");
         double other = turnsBesideAShooter("-=[ Target ]=-");
         assertTrue(cube > 3, "the cube circled " + cube + " turns");
@@ -795,7 +795,7 @@ class AttackerTest {
 
     @Test
     void noEmpWhenNoPlayerShoots() {
-        // live 2026-11-14 on the test machine, 3-BL: come at 29 % after a train on the way, EMP at once with nobody shooting
+        // live 2026-11-14, 3-BL: come at 29 % after a train on the way, EMP at once with nobody shooting
         Sim sim = new Sim(invoke(Set.of(), null), 1, 10_500, 6_000);
         sim.lasers("ammunition_laser_lcb-10", "ammunition_specialammo_emp-01");
         sim.npc(7, "-=[ Target ]=-", 10_000, 6_000);
@@ -859,7 +859,7 @@ class AttackerTest {
 
     @Test
     void rsbWaitsTillTheShipShootsTheTarget() {
-        // live 2026-11-20 on gb2: RSB-75 pressed as Invoke XVI was picked 1 000-1 900 away started no attack, the ship
+        // live 2026-11-20: RSB-75 pressed as Invoke XVI was picked 1 000-1 900 away started no attack, the ship
         // sat on it 6-12 s without firing; the usual ammunition starts the fight, RSB joins once it shoots
         BotConfig c = BotConfig.empty()
                 .withLoot(new BotConfig.Loot("ammunition_laser_a-bl", null, 0, 0, "ammunition_laser_rsb-75", true, 0, null,
@@ -881,7 +881,7 @@ class AttackerTest {
 
     @Test
     void anIshTheGameNeverAnswersIsNotPressedEveryFewSeconds() {
-        // live 2026-11-16 on gb2: the connection lagged at a Behemoth, ISH pressed every 5 s for a minute, none answered
+        // live 2026-11-16: the connection lagged at a Behemoth, ISH pressed every 5 s for a minute, none answered
         Sim sim = new Sim(invoke(Set.of("USE_ISH"), null), 1, 10_500, 6_000);
         sim.lasers("ammunition_laser_lcb-10", "equipment_extra_cpu_ish-01");
         sim.npc(7, "-=[ Target ]=-", 10_000, 6_000);
@@ -920,8 +920,8 @@ class AttackerTest {
 
     @Test
     void aSwitchTheGameShowsLateIsPressedOnce() {
-        // live 2026-11-20 on gb2: A-BL after RSB-75 showed selected only after the RSB reload, and a second press 1.5 s
-        // after the first came with a false "the game does not switch"; the reference bot presses once for each change
+        // live 2026-11-20: A-BL after RSB-75 showed selected only after the RSB reload, and a second press 1.5 s
+        // after the first came with a false "the game does not switch"; a common approach presses once for each change
         Sim sim = switching(2_500);
         Attacker a = new Attacker(sim.ctx);
         a.target(sim.world.snapshot(sim.now).ships().get(7));

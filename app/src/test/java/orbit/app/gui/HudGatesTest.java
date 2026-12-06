@@ -31,8 +31,8 @@ class HudGatesTest {
         c.money = 297_546;
         c.samples = 9_546;
         List<GalaxyGateBuilderGateModule> gates = new ArrayList<>();
-        int[][] gb2 = {{1, 5, -1, 0}, {2, 45, -1, 0}, {3, 82, 3, 12}, {6, 0, -1, 0}, {7, 0, -1, 0}, {19, 100, 5, 0}};
-        for (int[] g : gb2) {
+        int[][] seen = {{1, 5, -1, 0}, {2, 45, -1, 0}, {3, 82, 3, 12}, {6, 0, -1, 0}, {7, 0, -1, 0}, {19, 100, 5, 0}};
+        for (int[] g : seen) {
             GalaxyGateBuilderGateModule m = new GalaxyGateBuilderGateModule();
             m.id = (byte) g[0];
             m.currPart = (short) g[1];
@@ -49,7 +49,7 @@ class HudGatesTest {
     void inAGateTheCardShowsTheBuilderAndTheGateHere() throws Exception {
         World w = world(53);
         Hud hud = new Hud(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
-        var cards = hud.blocks(w.snapshot(3), new WorldFeed("test"), "врата абг гб2");
+        var cards = hud.blocks(w.snapshot(3), new WorldFeed("test"), "Galaxy Gates ABG");
         Hud.Card card = cards.get(ViewSettings.Block.GATES);
         assertNotNull(card);
         int width = 300;

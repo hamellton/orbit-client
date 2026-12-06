@@ -46,7 +46,7 @@ final class MinimapPanel extends JPanel {
     static final Color ZONE_DANGER = new Color(255, 60, 60, 60);
     static final Color ZONE_BLOCKED = new Color(160, 160, 160, 70);
     static final Color ZONE_OTHER = new Color(120, 160, 255, 28);
-    /** A «DMG» zone (the reference bot: mist, the cloak does not hold; 5-3's palladium field): open to fly. */
+    /** A «DMG» zone (drawn as mist, the cloak does not hold; 5-3's palladium field): open to fly. */
     static final Color ZONE_MIST = new Color(170, 120, 255, 40);
     /** Faction colours of stations: MMO, EIC, VRU. */
     static final Color[] FACTION = {new Color(0x9e9e9e), new Color(0xe53935), new Color(0x1e88e5), new Color(0x43a047)};
@@ -59,7 +59,7 @@ final class MinimapPanel extends JPanel {
     /** Where the blocks on the map were drawn last, for the right-click menu. */
     private volatile java.util.Map<java.awt.Rectangle, ViewSettings.Block> cardsAt = java.util.Map.of();
     /**
-     * A map of the «All» grid: drawn as the account's own tab (user's choice 2026-11-21), but a click opens the
+     * A map of the «All» grid: drawn as the account's own tab (by design), but a click opens the
      * account instead of giving orders, and the map-only mode is the account tab's.
      */
     private final boolean overview;
@@ -124,7 +124,7 @@ final class MinimapPanel extends JPanel {
         return new double[] {mx, my};
     }
 
-    /** Portals of the hero's map near a click this far (game units) or 25 px, whichever is more; like the reference bot. */
+    /** Portals of the hero's map near a click this far (game units) or 25 px, whichever is more; a common approach. */
     private static final double PORTAL_MENU_REACH = 1_000;
 
     /** The bot's orders for a right click at {@code pt}: jump through a portal there, fly here, pause. */
@@ -234,7 +234,7 @@ final class MinimapPanel extends JPanel {
         java.awt.image.BufferedImage bg = hero.id() == 0 || ground != ViewSettings.MapBackground.PICTURE
                 ? null : MinimapBackgrounds.get(hero.mapId());
         double dpi = Math.max(1, g.getTransform().getScaleX());
-        // the reference bot's map name: «3-BL→2-BL» while a jump is under way
+        // the map's name as is usual: «3-BL→2-BL» while a jump is under way
         String title = w.jumpingTo() != 0 && w.jumpingTo() != map.id() && hero.id() != 0
                 ? map.name() + "→" + catalog.info(w.jumpingTo()).name() : map.name();
         BackKey key = new BackKey(getWidth(), getHeight(), dpi, ox, oy, mw, mh, map.id(), title, ground, bg,
@@ -444,15 +444,15 @@ final class MinimapPanel extends JPanel {
         double vy = Math.max(oy, 0);
         double vw = Math.min(ox + mw, getWidth()) - vx;
         double vh = Math.min(oy + mh, getHeight()) - vy;
-        // the overlays as the reference bot draws them, one to one (the bottom strip,
+        // the overlays in the common bot layout, one to one (the bottom strip,
         // the game's fading lines and the map itself stay ours): stats left, boosters right, both in the middle of the
         // height; the target's bars bottom right, the pet's bottom left, above our strip
-        // the map's bottom strip as the reference bot's too: the ship's name and
+        // the map's bottom strip in that layout too: the ship's name and
         // bars on the left half, the target's on the right, the pet over the ship's, the configuration in the corner
         int bottom = (int) Math.round(vy + vh);
         int stripTop = bottom - 96; // over the ship's bars and the pet's
         boolean roomForBlocks = vh >= 260;
-        // the stats on smaller maps too (the «All» tab's cells, the user's request 2026-12-02): squeezed to fit there
+        // the stats on smaller maps too (the «All» tab's cells, by design): squeezed to fit there
         statsRight = 0;
         if (hero.id() != 0 && vh >= STATS_MIN_HEIGHT) {
             dbStats(g, vx, vy, vh, stripTop, w);
@@ -463,7 +463,7 @@ final class MinimapPanel extends JPanel {
         if (hero.id() != 0) {
             int nameTop = dbHero(g, vx + 10, vw / 2 - 20, bottom - 10, w);
             dbTarget(g, vx + vw / 2 + 10, vw / 2 - 20, bottom - 10, w);
-            // the pet over the ship's name, clear of it (on top of each other in the reference bot's places)
+            // the pet over the ship's name, clear of it (on top of each other in the reference layout's places)
             dbPet(g, vx + 10, (vw / 2 - 20) * 0.25, vx + vw / 2 - 10, nameTop - 4, w);
         } else {
             g.setFont(hud.font(Font.PLAIN, 12f));
@@ -483,7 +483,7 @@ final class MinimapPanel extends JPanel {
         }
     }
 
-    /** The map without the game's picture: the reference bot's slate (preferred to a plain ground). */
+    /** The map without the game's picture: a slate ground (preferred to a plain ground). */
     static final Color SLATE = new Color(0x26303b);
     /** Players named on the map: the nearest this many (the rest under the mouse). */
     static final int NAMED_PLAYERS = 3;
@@ -591,7 +591,7 @@ final class MinimapPanel extends JPanel {
         return nw > fit ? (float) Math.max(20, size * fit / nw) : size;
     }
 
-    /** The map's name big and faint in the middle (as the reference bot and the reference bot); the session's time is drawn live. */
+    /** The map's name big and faint in the middle (a common bot layout); the session's time is drawn live. */
     private void watermark(Graphics2D g, double ox, double oy, double mw, double mh, String name) {
         g.setFont(hud.font(Font.BOLD, watermarkSize(g, mw, mh, name)));
         java.awt.FontMetrics fm = g.getFontMetrics();
@@ -618,7 +618,7 @@ final class MinimapPanel extends JPanel {
     private static final java.util.regex.Pattern COUNT = java.util.regex.Pattern.compile("-=-\\s*(\\d+)\\s*-=-");
 
     /**
-     * The account's state and the bot's action, top left where the reference bot writes the module's status (always shown on
+     * The account's state and the bot's action, top left where bots usually write the module's status (always shown on
      * the map too): a dot, "in game", then e.g. "waiting for the behemoth...". @return the line's bottom
      */
     private int mapStatus(Graphics2D g, double vx, double vy, double vw) {
@@ -630,8 +630,8 @@ final class MinimapPanel extends JPanel {
         int y = (int) Math.round(vy) + 8;
         int h = fm.getHeight() + 6;
         int dot = 8;
-        // the overview's cards: the account and its server first (the game's nick alone did not say which account it is,
-        // user's request 2026-12-02), the state by the dot's colour; the line gets most of the card's width
+        // the overview's cards: the account and its server first (the game's nick alone did not say which account it is),
+        // the state by the dot's colour; the line gets most of the card's width
         String who = overview ? accountLabel() : "";
         String text = Hud.clip(g, (who.isEmpty() ? st.label : who) + (action == null || action.isBlank() ? "" : "  ·  " + action)
                 + fightAmmo(), (int) (vw * (overview ? 0.85 : 0.45)));
@@ -645,7 +645,7 @@ final class MinimapPanel extends JPanel {
         return y + h;
     }
 
-    /** «st1 · int1»: the account's name in the bot and its server; empty when the feed has no account. */
+    /** «name · int1»: the account's name in the bot and its server; empty when the feed has no account. */
     private String accountLabel() {
         String a = feed.account();
         if (a == null || a.isBlank()) {
@@ -656,7 +656,7 @@ final class MinimapPanel extends JPanel {
     }
 
     /**
-     * While the ship shoots: the ammunition in use, as the reference bot's line "Killing … | ammo: A-BL";
+     * While the ship shoots: the ammunition in use, as a common status line "Killing … | ammo: A-BL";
      * nothing out of a fight.
      */
     private String fightAmmo() {
@@ -691,11 +691,11 @@ final class MinimapPanel extends JPanel {
         g.drawString(hint, (float) (vx + 16), (float) (vy + 19));
     }
 
-    /** the reference bot's {@code texts_background}: a dark band the map shows through. */
+    /** The text background: a dark band the map shows through. */
     static final Color DB_BACK = new Color(10, 12, 18, 170);
 
     /**
-     * the reference bot's stats area ({@code OverlayDrawer.drawStats}): per hour credits, uridium, experience and honour, the hold,
+     * The stats area: per hour credits, uridium, experience and honour, the hold,
      * the deaths of the limit — small, on a dark band at the left edge, in the middle of the map's height.
      */
     private void dbStats(Graphics2D g, double vx, double vy, double vh, int bottom, WorldSnapshot w) {
@@ -717,7 +717,7 @@ final class MinimapPanel extends JPanel {
         int limit = run == null ? -1 : run.maxDeaths();
         rows.add(new String[] {orbit.app.I18n.t("deaths"), (st == null ? 0 : st.deaths.get()) + " / " + (limit > 0 ? String.valueOf(limit) : "∞")});
         rows.add(null);
-        // the reference bot's stats have these too: the ship, configuration | formation, speed, cloak
+        // stats overlays commonly show these too: the ship, configuration | formation, speed, cloak
         if (!hero.shipType().isBlank()) {
             rows.add(new String[] {orbit.app.I18n.t("ship"), Hud.shipName(hero.shipType().replaceFirst("_design_.*$", ""))});
         }
@@ -731,7 +731,7 @@ final class MinimapPanel extends JPanel {
     }
 
     /**
-     * The stats as a table on the reference bot's dark band: titles dim, values in the text colour flush right, a {@code null} row a
+     * The stats as a table on the dark band: titles dim, values in the text colour flush right, a {@code null} row a
      * thin line between groups; centred on the map's height like {@link #backgrounded}.
      */
     private void statsTable(Graphics2D g, java.util.List<String[]> rows, double edge, double vy, double vh, int bottom) {
@@ -802,7 +802,7 @@ final class MinimapPanel extends JPanel {
         return h;
     }
 
-    /** Booster kinds in the reference bot's short words, with a colour each (the reference bot colours them by kind). */
+    /** Booster kinds in short words, with a colour each (coloured by kind, as is usual). */
     record DbBoost(String small, String prefix, Color color) {
     }
 
@@ -818,7 +818,7 @@ final class MinimapPanel extends JPanel {
             java.util.Map.entry("SHIELD_REGENERATION", new DbBoost("SHR", "shr", new Color(0x5c6bc0))));
 
     /**
-     * the reference bot's booster area ({@code OverlayDrawer.drawBoosters}): a row a kind, «%3s %2.0f%% %s» — the time left, the
+     * The booster area: a row a kind, «%3s %2.0f%% %s» — the time left, the
      * bonus, the kind — in the kind's colour, on a dark band at the right edge, in the middle of the map's height.
      */
     private void dbBoosters(Graphics2D g, double right, double vy, double vh, int bottom, WorldSnapshot w) {
@@ -858,7 +858,7 @@ final class MinimapPanel extends JPanel {
         backgrounded(g, rows, colors, right, vy, vh, bottom, true);
     }
 
-    /** the reference bot's {@code Time.secondsToShort}: «2h», «47m», «30s»; «∞» for a booster with no time. */
+    /** A short time: «2h», «47m», «30s»; «∞» for a booster with no time. */
     static String shortTime(long seconds) {
         if (seconds < 0) {
             return "∞";
@@ -866,12 +866,12 @@ final class MinimapPanel extends JPanel {
         return seconds >= 3600 ? seconds / 3600 + "h" : seconds >= 60 ? seconds / 60 + "m" : seconds + "s";
     }
 
-    /** 12 345 678: the reference bot's «###,###,###» with spaces. */
+    /** 12 345 678: «###,###,###» with spaces. */
     static String group(double v) {
         return String.format(java.util.Locale.ROOT, "%,.0f", v).replace(',', ' ');
     }
 
-    /** the reference bot's {@code drawBackgrounded}: rows of 15 px on a band as wide as the widest, centred on the height. */
+    /** Rows on a background: rows of 15 px on a band as wide as the widest, centred on the height. */
     private void backgrounded(Graphics2D g, java.util.List<String> rows, java.util.List<Color> colors, double edge,
                               double vy, double vh, int bottom, boolean right) {
         if (rows.isEmpty()) {
@@ -894,7 +894,7 @@ final class MinimapPanel extends JPanel {
     }
 
     /**
-     * the reference bot's target ({@code InfosDrawer.drawHealth}): its name in its side's colour, centred, then hull and shield as
+     * The target's health: its name in its side's colour, centred, then hull and shield as
      * bars of 12 px with the numbers on them — over the bottom strip, on the right half.
      */
     private void dbTarget(Graphics2D g, double x, double width, int bottom, WorldSnapshot w) {
@@ -905,7 +905,7 @@ final class MinimapPanel extends JPanel {
             return;
         }
         int bar = 12;
-        int barsTop = bottom - 2 * bar; // the reference bot's place: the shield row under it, there or not
+        int barsTop = bottom - 2 * bar; // the reference place: the shield row under it, there or not
         g.setFont(hud.font(Font.PLAIN, 12f));
         g.setColor(shipColor(t, h, w.group()));
         String name = Hud.clip(g, label(t), (int) width);
@@ -917,8 +917,8 @@ final class MinimapPanel extends JPanel {
     }
 
     /**
-     * the reference bot's own ship ({@code InfosDrawer.drawHealth}): the name over hull and shield bars of 12 px with numbers; the
-     * configuration at the name line's left (the reference bot puts it in the corner, on the bars). @return the name's top
+     * The own ship's health: the name over hull and shield bars of 12 px with numbers; the
+     * configuration at the name line's left (the reference layout puts it in the corner, on the bars). @return the name's top
      */
     private int dbHero(Graphics2D g, double x, double width, int bottom, WorldSnapshot w) {
         WorldSnapshot.Hero h = w.hero();
@@ -942,7 +942,7 @@ final class MinimapPanel extends JPanel {
     }
 
     /**
-     * the reference bot's pet ({@code InfosDrawer.drawHealth}): a quarter-wide hull bar of 6 px with the name over it, the fuel under
+     * The pet's health: a quarter-wide hull bar of 6 px with the name over it, the fuel under
      * it; the pet's target likewise at the right end of the left half — over the bottom strip.
      */
     private void dbPet(Graphics2D g, double x, double width, double rightEnd, int bottom, WorldSnapshot w) {
@@ -952,7 +952,7 @@ final class MinimapPanel extends JPanel {
         }
         int bar = 6;
         int fuelTop = bottom - bar;
-        int hullTop = fuelTop - 2 * bar; // the reference bot: the hull at −52, the fuel at −40
+        int hullTop = fuelTop - 2 * bar; // reference layout: the hull at −52, the fuel at −40
         g.setFont(hud.font(Font.PLAIN, 10f));
         if (pet.health().known()) {
             dbBars(g, x, hullTop, width, bar, pet.health().hp(), pet.health().hpMax(), 0, 0, false);
@@ -981,7 +981,7 @@ final class MinimapPanel extends JPanel {
     static final Color DB_HEALTH = new Color(0x3fa864);
     static final Color DB_SHIELD = new Color(0x4f82d1);
 
-    /** the reference bot's bars: hull on a darker track, the shield under it; the numbers on them when {@code numbers}. */
+    /** The bars: hull on a darker track, the shield under it; the numbers on them when {@code numbers}. */
     private void dbBars(Graphics2D g, double x, int y, double width, int height, double hp, double hpMax, double sh,
                         double shMax, boolean numbers) {
         int ix = (int) Math.round(x);
@@ -1014,7 +1014,7 @@ final class MinimapPanel extends JPanel {
         g.drawString(text, x + (width - fm.stringWidth(text)) / 2, baseline);
     }
 
-    /** the reference bot's trail ({@code TrailDrawer}): the ship's way over the last seconds, fading from the oldest. */
+    /** The trail: the ship's way over the last seconds, fading from the oldest. */
     static final long TRAIL_NS = 15_000_000_000L;
     private final java.util.ArrayDeque<double[]> trail = new java.util.ArrayDeque<>();
     private int trailMap;

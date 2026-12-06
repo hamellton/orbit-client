@@ -100,7 +100,7 @@
   },
   "goals": [
     {
-      "id": "Ц0",
+      "id": "G0",
       "title": "«X» formation — in attack, flight and escape",
       "check": {
         "kind": "has",
@@ -117,7 +117,7 @@
       "farm": "quests (Leveling <faction> Quests), x-1…x-3 between them"
     },
     {
-      "id": "Ц1",
+      "id": "G1",
       "title": "«Spectral Scalpel II» lasers (the best for credits)",
       "check": {
         "kind": "fill",
@@ -152,7 +152,7 @@
       "farm": "quests (Leveling <faction> Quests), x-1…x-3 between them"
     },
     {
-      "id": "Ц2",
+      "id": "G2",
       "title": "Nostromo (or Goliath)",
       "check": {
         "kind": "ship",
@@ -193,7 +193,7 @@
       "farm": "quests (Leveling <faction> Quests), x-1…x-3 between them"
     },
     {
-      "id": "Ц3",
+      "id": "G3",
       "title": "G3N-7900 engines in all generators",
       "check": {
         "kind": "fill",
@@ -217,7 +217,7 @@
       "farm": "quests (Leveling <faction> Quests), x-1…x-3 between them"
     },
     {
-      "id": "Ц3а",
+      "id": "G3a",
       "title": "P.E.T. 10 — always out, passive (for its level: the resource collector needs P.E.T. 8)",
       "check": {
         "kind": "has",
@@ -234,8 +234,8 @@
       "farm": "quests (Leveling <faction> Quests), x-1…x-3 between them"
     },
     {
-      "id": "Ц3б",
-      "title": "Resource collector level 2 (P.E.T. 4+) — at once, for palladium; level 3 — after «Moth» (Ц3г)",
+      "id": "G3b",
+      "title": "Resource collector level 2 (P.E.T. 4+) — at once, for palladium; level 3 — after «Moth» (G3d)",
       "check": {
         "kind": "has",
         "min": 1,
@@ -252,7 +252,7 @@
       }
     },
     {
-      "id": "Ц3в",
+      "id": "G3c",
       "title": "«Moth» formation — in attack (Zeta), after the level 2 resource collector",
       "check": {
         "kind": "has",
@@ -270,7 +270,7 @@
       "farm": "quests (Leveling <faction> Quests), x-1…x-3 between them"
     },
     {
-      "id": "Ц3г",
+      "id": "G3d",
       "title": "Resource collector level 3 (P.E.T. 8+) — after «Moth», in the Nostromo P.E.T. instead of level 2",
       "check": {
         "kind": "has",
@@ -288,7 +288,7 @@
       "farm": "quests (Leveling <faction> Quests), x-1…x-3 between them"
     },
     {
-      "id": "ПД1",
+      "id": "PD1",
       "side": true,
       "title": "Nostromo — a ship of its own for palladium (shop, for credits; «Palladium» stage)",
       "check": {
@@ -304,8 +304,8 @@
       }
     },
     {
-      "id": "Ц4",
-      "title": "Flax drones — up to 6, for credits, alongside the chain from Ц1 (in drones: config 1 — lasers, config 2 — shields)",
+      "id": "G4",
+      "title": "Flax drones — up to 6, for credits, alongside the chain from G1 (in drones: config 1 — lasers, config 2 — shields)",
       "check": {
         "kind": "drones",
         "min": 6
@@ -319,7 +319,7 @@
       "side": true
     },
     {
-      "id": "Ц4а",
+      "id": "G4a",
       "title": "Lasers in config 1 drones — Spectral Scalpel II for credits, one laser per drone slot",
       "check": {
         "kind": "fill",
@@ -341,8 +341,8 @@
       "side": true
     },
     {
-      "id": "Ц4б",
-      "title": "Shields in config 2 drones — SG3N-A03 for credits, one shield per drone slot (better — SG3N-B02, П8)",
+      "id": "G4b",
+      "title": "Shields in config 2 drones — SG3N-A03 for credits, one shield per drone slot (better — SG3N-B02, S8)",
       "check": {
         "kind": "fill",
         "slotset": "drones",
@@ -363,7 +363,7 @@
       "side": true
     },
     {
-      "id": "П12",
+      "id": "S12",
       "title": "Auto Particle Cannon CPU — the cannon fires by itself during laser attacks (only with Nidhogg and with more than 300 000 uridium)",
       "check": {
         "kind": "has",
@@ -381,7 +381,7 @@
       "side": true
     },
     {
-      "id": "Ц5",
+      "id": "G5",
       "title": "Goliath (a design too; Bastion first at the auction)",
       "check": {
         "kind": "ship",
@@ -415,7 +415,7 @@
       ]
     },
     {
-      "id": "Ц6",
+      "id": "G6",
       "title": "8 Iris — at the auction alongside Flax; with 8 drones including Flax — sell one Flax for an Iris",
       "check": {
         "kind": "has",
@@ -430,7 +430,7 @@
       "side": true
     },
     {
-      "id": "Ц7",
+      "id": "G7",
       "title": "LF-3 lasers or better — an upgrade along the way (auction)",
       "check": {
         "kind": "fill",
@@ -463,7 +463,7 @@
       "side": true
     },
     {
-      "id": "Ц8",
+      "id": "G8",
       "title": "Aegis Elite or Aegis (heal)",
       "check": {
         "kind": "ship",
@@ -480,7 +480,7 @@
       ]
     },
     {
-      "id": "Ц9",
+      "id": "G9",
       "title": "Level 17 — BL maps (palladium on 5-3 opens at 12)",
       "check": {
         "kind": "level",
@@ -489,7 +489,7 @@
       "farm": "quests (Leveling <faction> Quests), x-1…x-3 by level between them"
     },
     {
-      "id": "Ц10",
+      "id": "G10",
       "title": "Zeta: green booty keys, UCB-100",
       "check": {
         "kind": "unknown",
@@ -497,7 +497,7 @@
       }
     },
     {
-      "id": "Ц11",
+      "id": "G11",
       "title": "Blacklight: Rinusk → RSB-75",
       "check": {
         "kind": "unknown",
@@ -505,7 +505,7 @@
       }
     },
     {
-      "id": "Ц12",
+      "id": "G12",
       "title": "Prometheus in all lasers",
       "check": {
         "kind": "fill",
@@ -520,7 +520,7 @@
       }
     },
     {
-      "id": "П1",
+      "id": "S1",
       "side": true,
       "title": "Solace by assembly as soon as there are enough materials",
       "check": {
@@ -533,7 +533,7 @@
       "farm": "assembly: high-frequency cable ×10, microtransistors ×1, nano condenser ×8 (only during the event, once)"
     },
     {
-      "id": "П3",
+      "id": "S3",
       "side": true,
       "title": "Auto-repair CPU (auction)",
       "check": {
@@ -548,7 +548,7 @@
       ]
     },
     {
-      "id": "П4",
+      "id": "S4",
       "side": true,
       "title": "SLE-04 slot expander — +10 extras slots (auction; SLE-02/03 before it do not count)",
       "check": {
@@ -563,7 +563,7 @@
       ]
     },
     {
-      "id": "П5",
+      "id": "S5",
       "side": true,
       "title": "Hellstorm-2 rocket launcher (auction)",
       "check": {
@@ -578,7 +578,7 @@
       ]
     },
     {
-      "id": "П6",
+      "id": "S6",
       "side": true,
       "title": "Auto rocket launcher — auto-rocket CPU (auction)",
       "check": {
@@ -593,7 +593,7 @@
       ]
     },
     {
-      "id": "П7",
+      "id": "S7",
       "side": true,
       "title": "Rocket launcher auto-reload — «Rocket launcher» CPU (auction)",
       "check": {
@@ -608,7 +608,7 @@
       ]
     },
     {
-      "id": "П8",
+      "id": "S8",
       "side": true,
       "title": "SG3N-B02 shields in config 2 drones, the escape one (auction; up to 8 — one shield per drone)",
       "check": {
@@ -623,7 +623,7 @@
       ]
     },
     {
-      "id": "П9",
+      "id": "S9",
       "side": true,
       "title": "REP-4 repair bot — the whole hull in 90 s (auction)",
       "check": {
@@ -638,7 +638,7 @@
       ]
     },
     {
-      "id": "П10",
+      "id": "S10",
       "side": true,
       "title": "ROK-T01 — double rocket launch speed (auction)",
       "check": {
@@ -653,7 +653,7 @@
       ]
     },
     {
-      "id": "П11",
+      "id": "S11",
       "side": true,
       "title": "G3X-CRGO-X — cargo bay ×2 (auction)",
       "check": {
@@ -668,7 +668,7 @@
       ]
     },
     {
-      "id": "ПД3",
+      "id": "PD3",
       "side": true,
       "title": "Vengeance — empty, to park on 5-2 (auction; «Palladium» stage)",
       "check": {
@@ -687,7 +687,7 @@
       ]
     },
     {
-      "id": "П2",
+      "id": "S2",
       "side": true,
       "title": "Citadel or Citadel Elite (big cargo hold) — for later",
       "check": {
@@ -803,7 +803,7 @@
     "engines": [
       "equipment_generator_speed_g3n-7900"
     ],
-    "enginesAfter": "Ц3а",
+    "enginesAfter": "G3a",
     "enginePrice": 1900,
     "shields": [
       "equipment_generator_shield_sg3n-b02",

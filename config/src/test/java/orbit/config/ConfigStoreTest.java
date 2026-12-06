@@ -17,7 +17,7 @@ import org.junit.jupiter.api.io.TempDir;
 class ConfigStoreTest {
 
     static BotConfig sample() throws IOException {
-        return DarkBotImport.convert(Json.MAPPER.readTree(DarkBotImportTest.PROFILE), "text").config()
+        return ProfileImport.convert(Json.MAPPER.readTree(ProfileImportTest.PROFILE), "text").config()
                 .withModuleSettings("cubikon", Json.MAPPER.readTree("{\"waitSeconds\": 60}"));
     }
 

@@ -10,8 +10,8 @@ import orbit.config.AccountSettings;
 import org.junit.jupiter.api.Test;
 
 /**
- * The daily Trinity of a starter on the palladium stage (live 2026-12-02: ste1–ste3 and ste5 set off to x-1 on the Nostromo
- * and the empty Vengeance, ste1 as far as 4-4): never a flight on a stage ship — held still, the switch to the main ship.
+ * The daily Trinity of a starter on the palladium stage (live 2026-12-02: several accounts set off to x-1 on the Nostromo
+ * and the empty Vengeance, one as far as 4-4): never a flight on a stage ship — held still, the switch to the main ship.
  */
 class TrinityStageTest {
 

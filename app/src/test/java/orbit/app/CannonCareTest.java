@@ -93,7 +93,7 @@ class CannonCareTest {
 
     @Test
     void theNidhoggOnTheNostromoGoesToTheMainShip() {
-        // st4 2026-12-03: the UC-Nidhogg on the Nostromo (hangar 20) in both configs, the main Goliath (5) without one
+        // live 2026-12-03: the UC-Nidhogg on the Nostromo (hangar 20) in both configs, the main Goliath (5) without one
         var ships = ships(item(5, UC, 20), item(6, "equipment_weapon_cannon_c-helios", 20));
         var steps = CannonCare.steps(ships, equipment(5, List.of(), List.of()), List.of(equipment(20, List.of(5, 6), List.of(5))));
         assertEquals("[-5@20/1, -5@20/2, +5@5/1, +5@5/2]", show(steps), "off the Nostromo first, the Helios stays");

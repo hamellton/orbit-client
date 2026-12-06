@@ -23,8 +23,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Trinity Trials once a server day, whatever the account runs (docs/GALAXY-GATES.md §14; the account's setting, user's
- * choice): after 00:00 server time, when the ship is in the game and in no gate (Galaxy Gates, LoW, EBG — those are waited
+ * Trinity Trials once a server day, whatever the account runs (docs/GALAXY-GATES.md §14; the account's setting, the
+ * chosen behaviour): after 00:00 server time, when the ship is in the game and in no gate (Galaxy Gates, LoW, EBG — those are waited
  * for, anything else is left), the account switches to its Trinity config, passes the day's free entries and switches back
  * to the config it ran before, the plan (schedule) leading again when nothing was chosen by hand. The state is kept in
  * {@code local/trinity-<account>.properties}: a restart of the program finishes the day the same way.
@@ -169,7 +169,7 @@ public final class TrinityDaily {
                     || ZetaSunday.isZetaConfig(playing.get())
                     || LevelWatch.mainHangar(account) == 0)) {
                 // a gate (Galaxy Gates, LoW, EBG) is waited for; the stage's travel and switches too; and the main ship's
-                // hangar known first (the advisor's first round after a start) — ste1 2026-12-02 set off on the Vengeance
+                // hangar known first (the advisor's first round after a start) — an account set off on the Vengeance (live 2026-12-02)
                 return;
             }
             String cfg = config(t, today);
@@ -201,15 +201,15 @@ public final class TrinityDaily {
         private long shipAskedMs;
 
         /**
-         * On the palladium stage the run is the main ship's, not the Nostromo's or the Vengeance's (the user's choice
-         * 2026-12-02): the switch to it asked (the site, a re-login); after the run the palladium config's module takes
+         * On the palladium stage the run is the main ship's, not the Nostromo's or the Vengeance's (the chosen
+         * setting): the switch to it asked (the site, a re-login); after the run the palladium config's module takes
          * the account back to its collect ship itself (a third ship → the collect one).
          */
         private boolean pausedForShip;
 
         /**
          * @return true while the ship is a stage ship (the Nostromo, the Vengeance): the bot is held still meanwhile — the
-         *         empty Vengeance must not leave 5-2's station, the Nostromo not fly to x-1 (live 2026-12-02 on ste1–ste3)
+         *         empty Vengeance must not leave 5-2's station, the Nostromo not fly to x-1 (live 2026-12-02 on several accounts)
          */
         boolean shipToMain(WorldSnapshot w, boolean inGate) {
             var runner = feed.runner();

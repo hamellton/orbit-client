@@ -130,7 +130,7 @@ class HealingTest {
 
     @Test
     void aRepairTargetBelowTheStartIsNoTrip() {
-        // the palladium profile: go repair below 15 % with no NPC, repair up to 0 % — the reference bot never leaves then
+        // the palladium profile: go repair below 15 % with no NPC, repair up to 0 % — a common approach never leaves then
         BotConfig c = BotConfig.empty().withSafety(new BotConfig.Safety(0, 0, 0.15, 0, null,
                 new BotConfig.Heal(0.6, -1, -1), 10, "PORTAL", 0, 0));
         Sim sim = new Sim(c, 1, 5_000, 5_000);
@@ -219,7 +219,7 @@ class HealingTest {
             s.tick(true);
             sim.now += 100 * Sim.MS;
         }
-        // once is no proof (live 2026-11-13 on the test machine: the first jump right after a revive did not go): the second
+        // once is no proof (live 2026-11-13: the first jump right after a revive did not go): the second
         assertEquals(2, sim.sent.stream().filter(p -> p instanceof orbit.protocol.gen.JumpRequest).count());
         assertTrue(sim.ctx.stats().closedPortals.contains("2:2000:2000"));
     }
@@ -239,7 +239,7 @@ class HealingTest {
 
     @Test
     void onABlacklightMapTheRepairStaysAtThePortalWhileNobodyShoots() {
-        // the reference bot's SafetyFinder: no fire — no jump, the repair at the portal
+        // a common safety finder: no fire — no jump, the repair at the portal
         Sim sim = lowHp(308, 19_400, 11_854); // 3-BL by its 2-BL portal
         hp(sim, 28_000);
         Safety s = new Safety(sim.ctx);
@@ -252,7 +252,7 @@ class HealingTest {
 
     @Test
     void aRepairWhoseHullStopsGrowingEndsAfterAMinute() {
-        // live 2026-11-19 on the test machine: daredevil an hour at the 4-2 portal at 59 % of a 60 % target
+        // live 2026-11-19: a ship an hour at the 4-2 portal at 59 % of a 60 % target
         Sim sim = lowHp(308, 19_400, 11_854);
         hp(sim, 28_000);
         Safety s = new Safety(sim.ctx);
@@ -313,8 +313,8 @@ class HealingTest {
 
     @Test
     void onABlacklightMapShotItJumpsAndComesStraightBackThenRepairsAtThatPortal() {
-        // the reference bot's SafetyFinder (shot: jump through the portal and come back); live 2026-11-19
-        // on the test machine (dr strange): 3 hours from BL map to BL map, the repair never done
+        // a common safety finder (shot: jump through the portal and come back); live 2026-11-19:
+        // 3 hours from BL map to BL map, the repair never done
         Sim sim = lowHp(308, 19_400, 11_854);
         onMap(sim, 308, 19_400, 11_854); // 3-BL by its 2-BL portal
         Safety s = new Safety(sim.ctx);
@@ -370,7 +370,7 @@ class HealingTest {
         }
         assertEquals(11_084, (int) sim.ctx.nav().destination().x(), "to the 2-BL portal, not the base");
         assertEquals(11_084, (int) sim.ctx.nav().destination().y());
-        // at that portal: straight back into 2-BL, as the reference bot (the jump left a BL map), the repair at its portal there
+        // at that portal: straight back into 2-BL, as commonly done (the jump left a BL map), the repair at its portal there
         si.x = 11_084;
         si.y = 11_084;
         sim.world.apply(si, sim.now);
@@ -439,7 +439,7 @@ class HealingTest {
 
     @Test
     void inAGateTheRepairIsAwayFromTheNpcsNotAtAPortal() {
-        // live 2026-11-15 on gb2, GG α: off to the learned portal home at 59 %, shot there, jumped at 21 %, killed
+        // live 2026-11-15, GG α: off to the learned portal home at 59 %, shot there, jumped at 21 %, killed
         BotConfig c = BotConfig.empty().withSafety(new BotConfig.Safety(0.5, 0.9, 0.5, 0, null, null, 10, "BASE", 0, 0));
         Sim sim = new Sim(c, 51, 10_000, 6_500);
         orbit.protocol.gen.JumpgateCreateCommand home = new orbit.protocol.gen.JumpgateCreateCommand();
@@ -465,7 +465,7 @@ class HealingTest {
 
     @Test
     void insideARingOfNpcsTheRepairGoesOutThroughItsGap() {
-        // live 2026-11-15 on gb2, GG β: after the kamikaze, inside a ring of Kristallins, the ship tossed about
+        // live 2026-11-15, GG β: after the kamikaze, inside a ring of Kristallins, the ship tossed about
         java.util.List<double[]> ring = new java.util.ArrayList<>();
         for (int deg = 60; deg <= 300; deg += 30) { // a ring with its gap to the east (−60°…60°)
             double a = Math.toRadians(deg);

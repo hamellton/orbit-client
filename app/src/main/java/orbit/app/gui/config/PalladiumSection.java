@@ -9,8 +9,8 @@ import orbit.config.BotConfig;
 
 /**
  * Palladium (PALLADIUM): how the full hold of palladium is sold — with one ship (fly to 5-2's trader and back) or
- * with two (the collect ship logs out, the sell ship parked at 5-2 sells, then the collect ship again), as the
- * user's the reference bot does it (the reference plugin "Palladium Hangar" settings: {@code collectHangar}, {@code sellHangar},
+ * with two (the collect ship logs out, the sell ship parked at 5-2 sells, then the collect ship again), as an
+ * imported profile's palladium hangar settings name them ( {@code collectHangar}, {@code sellHangar},
  * {@code goPortalChange}, {@code sellOnDie}, {@code aditionalWaitingTime}).
  */
 final class PalladiumSection implements Section {
@@ -85,9 +85,9 @@ final class PalladiumSection implements Section {
         boolean untouched = c.module() != BotConfig.Module.PALLADIUM && m.isEmpty();
         boolean two = way.getSelectedIndex() == 0;
         if (m.has("twoShips") || !two) {
-            m.put("twoShips", two); // the reference bot has no such key: two ships whenever there are two hangars
+            m.put("twoShips", two); // the imported format has no such key: two ships whenever there are two hangars
         }
-        // collectHangar/sellHangar (the reference bot's) stay as imported: used until the account has its own pair
+        // collectHangar/sellHangar (imported) stay as imported: used until the account has its own pair
         m.put("goPortalChange", portal.isSelected());
         m.put("sellOnDie", sellOnDie.isSelected());
         m.put("aditionalWaitingTime", Form.intOf(extraWait));

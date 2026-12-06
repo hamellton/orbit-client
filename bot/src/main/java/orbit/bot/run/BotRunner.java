@@ -47,7 +47,7 @@ public final class BotRunner {
 
     /**
      * After an order is done the module waits this long before it takes the ship back — the account's setting
-     * ({@code clickHoldMs} in {@code local/accounts.json}, 1 second by default; the reference bot waits 5 s).
+     * ({@code clickHoldMs} in {@code local/accounts.json}, 1 second by default; a common choice is 5 s).
      */
     static final long HOLD_MS = 1_000;
     private volatile long holdMs = HOLD_MS;
@@ -70,7 +70,7 @@ public final class BotRunner {
     private volatile int shipWanted;
 
     /**
-     * Asks for the ship in {@code hangarId} (the leveling mode, docs/LEVELING.md «Пересадка»): once the module is not
+     * Asks for the ship in {@code hangarId} (the leveling mode, docs/LEVELING.md "Ship change"): once the module is not
      * busy, the bot logs out, the app switches the ship on the site and logs in again — the palladium's own way.
      */
     public void requestShip(int hangarId) {
@@ -156,7 +156,7 @@ public final class BotRunner {
     private double logoutHpStart = -1;
     /**
      * Presses after which the logout is given up and the session ended by closing the connection: the server cancelled
-     * every one with nobody shooting (live 2026-12-02, ste1 after Trinity's window at its portal: 6 h of presses).
+     * every one with nobody shooting (live 2026-12-02, an account after Trinity's window at its portal: 6 h of presses).
      */
     static final int LOGOUT_TRIES = 8;
     private String lastStatus = "";
@@ -196,8 +196,8 @@ public final class BotRunner {
         this.offenders = new Offenders(ctx);
         ctx.nav().setAvoidedPlayers(() -> {
             if (module != null && module.holdsGround()) {
-                // to the behemoth or fighting it in the train mode: the train round it is no detour (live 2026-11-14 on
-                // the test machine: the way to it went round the offenders' circles, the ship off to the far side)
+                // to the behemoth or fighting it in the train mode: the train round it is no detour (live 2026-11-14:
+                // the way to it went round the offenders' circles, the ship off to the far side)
                 return module.avoidCircles();
             }
             List<double[]> own = module == null ? List.of() : module.avoidCircles();
@@ -355,10 +355,10 @@ public final class BotRunner {
     }
 
     /**
-     * Honor lost for a kill (the reference bot's {@code StatsManager.checkHonor}: lost in one go — logs out and stops; here a
+     * Honor lost for a kill (a common honor check: lost in one go — logs out and stops; here a
      * kill with minus honor means a 15 min break): the game's reward log
      * ({@code 0|LM|ST|HON|<gained>|<total>}) with a minus, the pilot's total down with it — out of the game for
-     * {@code honorBreakMinutes}. the reference bot reads the total from memory and counts only 100·2ⁿ as a kill's; the reward
+     * {@code honorBreakMinutes}. A client-memory reader sees the total and counts only 100·2ⁿ as a kill's; the reward
      * line is the server's own word for it, any minus counts.
      */
     private void watchHonor(WorldSnapshot w) {
@@ -543,7 +543,7 @@ public final class BotRunner {
         }
         countAmmo(w);
         // the game's box check: drop everything and pick the boxes it asks for, as a player does with the client
-        // (live 2026-11-12 on gb2: the bot kept flying at the circle's edge while the timer ran)
+        // (live 2026-11-12: the bot kept flying at the circle's edge while the timer ran)
         if (w.boxCheck() != null) {
             if (!inBoxCheck) {
                 inBoxCheck = true;
@@ -569,7 +569,7 @@ public final class BotRunner {
         if (w.death() != null && module != null && hangarRequest == 0 && state != State.STOPPING) {
             int want = module.hangarOnDeath(activeHangar, w);
             if (want != 0 && want != activeHangar) {
-                // destroyed with the cargo aboard: the other ship instead of a revive (the reference plugin «sellOnDie»)
+                // destroyed with the cargo aboard: the other ship instead of a revive (a common «sell on death» option)
                 log.info("Ship destroyed — changing ship (hangar {}) instead of revive", want);
                 hangarRequest = want;
                 stopReason = "ship change";
@@ -641,7 +641,7 @@ public final class BotRunner {
         }
         // a ship asked for while paused (the palladium stage held still for Trinity on the main ship): the pause returns
         // before the usual request below, so it is taken here and out where the ship stands — the sale ship must not leave
-        // the 5-2 base (live 2026-12-02: st3, ste2, ste3, ste5 asked every 2 min and never changed ships); any map but a
+        // the 5-2 base (live 2026-12-02: four accounts asked every 2 min and never changed ships); any map but a
         // gate's — 5-2 and 5-3 are «pirate» maps, not the plain ones the request below waits for
         if (paused && shipWanted != 0 && hangarRequest == 0 && module != null && activeHangar != 0
                 && !orbit.config.GateCatalog.instanced(h.mapId())) {
@@ -737,7 +737,7 @@ public final class BotRunner {
             return;
         }
         // the account's start ship (account settings «Run on»): once, as soon as the site's active ship is known;
-        // the two-ship palladium's collect ship rules over it there (user's choice)
+        // the two-ship palladium's collect ship rules over it there (the chosen setting)
         int startShip = ctx.ships().startShip();
         if (!startChecked && startShip != 0 && activeHangar != 0 && hangarRequest == 0 && !ownShipChanges
                 && service.phase() == ServiceVisit.Phase.IDLE) {
@@ -822,7 +822,7 @@ public final class BotRunner {
     }
 
     /**
-     * A ship standing on one spot for minutes gets a server kick (suspected idle kick; live on the test machine: KIK about 5 min
+     * A ship standing on one spot for minutes gets a server kick (suspected idle kick; live: KIK about 5 min
      * after each login while it stood still on 2-8):
      * after {@link #STILL_MIN_MS}–{@link #STILL_MAX_MS} without moving, a short step aside (150–300); the module puts the
      * ship back on its spot if it wants it there.
@@ -859,7 +859,7 @@ public final class BotRunner {
     /**
      * Logging out on a Blacklight map: the first portal of the way to the company's x-8 (1-BL → 2-BL → 2-8 for the
      * second company) — not just the nearest, which may lead to the next BL map and back without end (live 2026-11-13
-     * on the test machine).
+     *).
      */
     private SafePlaces.Place wayHome(WorldSnapshot.Hero h) {
         int x8 = switch (h.factionId()) {
@@ -928,7 +928,7 @@ public final class BotRunner {
                 ctx.traveler().tick();
                 Traveler.State ts = ctx.traveler().state();
                 if (ts == Traveler.State.FAILED && holdUntil == 0) {
-                    // once: the hold after it ticks here ten times a second (live 2026-12-02, ste1: hundreds of lines)
+                    // once: the hold after it ticks here ten times a second (live 2026-12-02, an account: hundreds of lines)
                     log.warn("By click: jump failed — {}", ctx.traveler().failure());
                 }
                 done = ts != Traveler.State.TRAVELLING;
@@ -1115,7 +1115,7 @@ public final class BotRunner {
         // not the galaxy gates' portals: the server sends them on x-1 too (seven on 3-1, company 0, unknown to the map's
         // facts), they lead nowhere without a built gate — the ship went to one to log out (live 2026-11-17); a
         // company's portal the facts lack still counts (5-3's to 5-2, 2026-11-11)
-        // only the plain portals between maps (type 1, user's rule 2026-12-06): not Trinity's (304), an event's or a gate's
+        // only the plain portals between maps (type 1, required behaviour): not Trinity's (304), an event's or a gate's
         // of an unknown type either — the ship logged out by Trinity's portal
         w.portals().values().stream()
                 .filter(x -> orbit.world.maps.PortalTypes.plain(x.designId()))
@@ -1169,7 +1169,7 @@ public final class BotRunner {
     }
 
     /**
-     * The hull at 80 % or more and not lower than at the first logout press: an NPC shooting the ship (st3 on 1-1 after
+     * The hull at 80 % or more and not lower than at the first logout press: an NPC shooting the ship (an account on 1-1 after
      * Trinity, 2026-12-02: 25 presses, every one cancelled) does it no harm, so the connection may be closed.
      */
     private boolean unharmed(WorldSnapshot.Hero h) {
@@ -1263,7 +1263,7 @@ public final class BotRunner {
             logoutAt = 0;
             return false;
         }
-        // the reference bot's DisconnectModule: the logout only once the escape is over — a player shooting the ship (a battle map:
+        // a common disconnect logic: the logout only once the escape is over — a player shooting the ship (a battle map:
         // the server cancels the logout under fire) — away from him, through a portal when at one,
         // and the logout only after PLAYER_QUIET_NS without a shot (it used to stand still at the portal pressing it)
         if (underPlayerFire(w)) {
@@ -1301,10 +1301,10 @@ public final class BotRunner {
             show("Logging out: a player is shooting me — waiting until they stop");
             return true;
         }
-        // out only at a plain portal or a base (user's rule, 2026-12-06): in place (a ship change, a module's own choice
-        // as the palladium's on 5-3) only while no gate's, Trinity's or event's portal is near — account 5 logged out by
+        // out only at a plain portal or a base (required behaviour): in place (a ship change, a module's own choice
+        // as the palladium's on 5-3) only while no gate's, Trinity's or event's portal is near — an account logged out by
         // Trinity's portal on 3-1 and its logout never went through; and while paused (the user steers the ship)
-        // … and only on a map without a base (5-3): where there is a base, to it or a plain portal — account 4 logged in by
+        // … and only on a map without a base (5-3): where there is a base, to it or a plain portal — an account logged in by
         // the gate portals on 3-1 for a ship change, its logout never went through, it closed the connection and came
         // back to the same spot again and again (live 2026-12-06)
         boolean inPlace = logoutHere && (paused || SafePlaces.bases(w).isEmpty() && !specialPortalNear(w));
@@ -1360,7 +1360,7 @@ public final class BotRunner {
             logoutAt = now + ctx.react(1_000, 3_000);
         }
         // pressed again once its countdown is over and the ship is still in (the server cancels it under fire or when
-        // the ship moves; the reference bot waits 25 s) — not 30 s every time
+        // the ship moves; a common wait is 25 s) — not 30 s every time
         if (now >= logoutAt && !h.moving() && now - logoutPressedAt > (logoutSeconds + 8) * 1_000_000_000L) {
             boolean npc = underNpcFire(w);
             if (logoutPresses >= LOGOUT_TRIES && (!npc || unharmed(h))) {
@@ -1389,12 +1389,12 @@ public final class BotRunner {
 
     /**
      * The leveling mode's refit and ship change wait for an ordinary map ({@code normal} in maps-config: x-1…x-8), out at its
-     * portal or base the usual way — never in a gate or another instance (live 2026-11-26 on int1: st5 jumped into the
+     * portal or base the usual way — never in a gate or another instance (live 2026-11-26 on int1: an account jumped into the
      * starter gate and the refit's logout began there, cancelled again and again).
      */
     private boolean plainMap(WorldSnapshot w) {
         int map = w.hero().mapId();
-        // the companies' x-8 are plain maps too, the maps-config just gives them no type (live 2026-11-26: st2 farmed
+        // the companies' x-8 are plain maps too, the maps-config just gives them no type (live 2026-11-26: an account farmed
         // 1-8 for hours, its re-login for the gear waited all that time)
         String name = ctx.maps().info(map).name();
         boolean x8 = name.matches("[123]-8");

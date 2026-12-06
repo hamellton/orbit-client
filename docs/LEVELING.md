@@ -1,1043 +1,1041 @@
-# Прокачка аккаунта с нуля до Прометеев
+# Leveling an account from scratch to Prometheus lasers
 
-Цель: бот сам, без участия пользователя, ведёт новый аккаунт от 1-го уровня до полного набора лазеров «Прометей».
-v2 (2026-11-25): решения пользователя по кораблю, снаряжению, аукциону, конфигам и логу. Факты цен — `docs/recon/SHOP-AUCTION.md`.
+Goal: the bot, on its own, leads a new account from level 1 to the full set of "Prometheus" lasers.
+v2 (2026-11-25): decisions on the ship, equipment, auction, configs and log. Price facts — `docs/recon/SHOP-AUCTION.md`.
 
-## Правила
+## Rules
 
-- **Все стартеры одинаковые** (правило пользователя 2026-12-01). Правило для квестов или прокачки, введённое для одной группы
-  стартеров (st — MMO, ste — EIC), сразу ставится всем: в конфиги «Leveling MMO Quests», «Leveling EIC Quests» и «Leveling VRU
-  Quests» одинаково (настройки модуля квестов в трёх конфигах совпадают — `ConfigFoldersTest.allStartersFollowTheSameQuestRules`).
-- **Не ломать то, что уже работает.** Прокачка только выбирает конфиг и тратит деньги; бой, сбор, квесты, безопасность, палладий,
-  Скайлаб, обогащение — существующие модули без изменений их логики. Новое — отдельными классами (`orbit.bot.level`); в старом коде —
-  только подключение. Аккаунт не на конфиге прокачки — работает ровно как раньше.
-- **Всё через конфиги.** Конфиги прокачки — встроенная папка программы «Leveling» (как «Default»: закрыта для правки, можно сделать
-  копию). Режим прокачки включён, когда конфиг аккаунта — из этой папки. План (цели и порядок) — тоже встроенный файл
-  (`orbit/bot/level/plan.json`), не правится в окне.
-- **Скрытый подробный лог.** Каждое действие режима (снимок аккаунта, решение и причина, покупка, ставка, смена конфига, проверка
-  после покупки) — в `logs/leveling-<account>.log` (логгер `orbit.level`, в окно и журнал не идёт): для разбора, что бот делал и
-  почему. В интерфейсе этих строк нет.
-- Денег на старте нет: сначала всё за кредиты, уридий копится. **Первая покупка за уридий — двигатели G3N-7900 (2 000 уридия за штуку)**
-  (выбор пользователя 2026-11-16).
-- Каждая трата — в лог прокачки: что, за сколько, зачем, какая цель. Резерв на патроны (список покупок конфига) не трогается.
-- Сначала «советчик»: бот пишет в лог прокачки, что купил бы, ничего не покупая и не меняя; покупки включаются по шагам, когда
-  пользователь согласен.
+- **All starters are the same** (rule of 2026-12-01). A rule for quests or leveling introduced for one group of starters
+  (MMO, EIC) is applied to all at once: in the configs "Leveling MMO Quests", "Leveling EIC Quests" and "Leveling VRU
+  Quests" identically (the quest module settings in the three configs match — `ConfigFoldersTest.allStartersFollowTheSameQuestRules`).
+- **Do not break what already works.** Leveling only chooses a config and spends money; fighting, collecting, quests, safety, palladium,
+  Skylab, enrichment — existing modules with their logic unchanged. The new code is separate classes (`orbit.bot.level`); in the old code —
+  only the hook-up. An account not on a leveling config works exactly as before.
+- **Everything through configs.** The leveling configs are the program's built-in folder "Leveling" (like "Default": closed for editing, a
+  copy can be made). The leveling mode is on when the account's config is from this folder. The plan (goals and order) is also a built-in file
+  (`orbit/bot/level/plan.json`), not editable in the window.
+- **Hidden detailed log.** Every action of the mode (account snapshot, decision and reason, purchase, bid, config change, check
+  after a purchase) goes to `logs/leveling-<account>.log` (logger `orbit.level`, not to the window or the journal): to analyse what the bot did and
+  why. These lines are not in the interface.
+- There is no money at the start: everything for credits first, uridium accumulates. **The first purchase for uridium — G3N-7900 engines (2 000 uridium each)**
+  (chosen 2026-11-16).
+- Every spending goes to the leveling log: what, for how much, why, which goal. The ammunition reserve (the config's purchase list) is not touched.
+- An "advisor" first: the bot writes to the leveling log what it would buy, without buying or changing anything; purchases are switched on step by step once
+  approved.
 
-## Решения пользователя (2026-11-25)
+## Decisions (2026-11-25)
 
-- **Цель и подцели.** Главная цель — Прометеи; до неё — цепочка подцелей, у каждой своё условие «готово» (ниже). Бот всегда знает
-  текущую подцель, чего ей не хватает и чем это добыть.
-- **Корабль.** Nostromo за кредиты, пока нет Goliath; Goliath — с аукциона как можно скорее (главная цель аукциона).
-- **Лазеры.** Сразу лучшие кредитовые лазеры магазина — «Спектральный скальпель II» (300 000 кр). Параллельно — ставки на аукционе на LF-3 и щиты (SG3N-B02);
-  это не главный приоритет аукциона.
-- **Генераторы корабля и дроны.** Конфиг 1: на корабле все генераторы — двигатели, в дронах — урон (лазеры). Конфиг 2: на корабле
-  все — двигатели, в дронах — щиты. Лазеры корабля — в обоих конфигах.
-- **Бюджет аукциона.** Свободные кредиты распределяются по нужным предметам (по приоритету плана), так чтобы всегда хватало на
-  закупку патронов.
-- **Тактика аукциона.** Ставка — в конце часового аукциона (меньше людей успевают перебить). После ставки бот следит за лотом;
-  перебили — снова оценивает и ставит, если ресурсов хватает.
-- **После аукциона.** Выигранное — сразу на корабль или в дроны, по плану конфигов 1 и 2.
-- Аккаунт для пробы — новый аккаунт из хранилища.
+- **Goal and subgoals.** The main goal is Prometheus; before it — a chain of subgoals, each with its own "done" condition (below). The bot always knows
+  the current subgoal, what it lacks and how to get it.
+- **Ship.** Nostromo for credits until there is a Goliath; Goliath — from the auction as soon as possible (the main goal of the auction).
+- **Lasers.** At once the best credit lasers of the shop — "Spectral Scalpel II" (300 000 cr). In parallel — bids at the auction for LF-3 and shields (SG3N-B02);
+  this is not the main auction priority.
+- **Ship generators and drones.** Config 1: on the ship all generators are engines, in the drones — damage (lasers). Config 2: on the ship
+  all are engines, in the drones — shields. The ship's lasers — in both configs.
+- **Auction budget.** Free credits are distributed among the needed items (by plan priority), so that there is always enough for
+  buying ammunition.
+- **Auction tactics.** Bid at the end of the hourly auction (fewer people manage to outbid). After a bid the bot watches the lot;
+  outbid — it evaluates again and bids if the resources suffice.
+- **After the auction.** What was won goes at once onto the ship or into the drones, by the plan of configs 1 and 2.
+- The account for trying it out is a new account from the vault.
 
-## Подцели (план v1, `bot/src/main/resources/orbit/bot/level/plan.json`)
+## Subgoals (plan v1, `bot/src/main/resources/orbit/bot/level/plan.json`)
 
-Порядок — по номерам; бот работает над первой невыполненной. Подцель снова становится невыполненной, если условие перестало
-выполняться (новый корабль с большим числом слотов — Ц1 снова: лазеры на него). Аукцион идёт параллельно с любой подцелью.
-Резерв плана: 30 000 кредитов (патроны), уридий — без резерва.
+The order is by number; the bot works on the first unfinished one. A subgoal becomes unfinished again if its condition stopped
+holding (a new ship with more slots — G1 again: lasers onto it). The auction runs in parallel with any subgoal.
+The plan's reserve: 30 000 credits (ammunition), uridium — no reserve.
 
-| № | Подцель | Готово, когда | Покупка в магазине | Аукцион |
+| № | Subgoal | Done when | Shop purchase | Auction |
 |---|---|---|---|---|
-| Ц1 | Лазеры «Спектральный скальпель II» | все слоты лазеров в конфигах 1 и 2 — скальпель II или лучше (LF-3…LF-5, Прометей) | скальпель II, 300 000 кр | LF-3 |
-| Ц2 | Nostromo | есть Nostromo, Goliath любого дизайна или Aegis | Nostromo, 195 000 кр | Goliath Bastion, Goliath, Veteran, Exalted, Enforcer |
-| Ц3 | Двигатели G3N-7900 | все слоты генераторов в конфигах 1 и 2 — G3N-7900 | 2 000 ури за штуку | G3N-7900 |
-| Ц4 | Дроны Flax — до 6, за кредиты раньше P.E.T. (конфиг 1 — лазеры, конфиг 2 — щиты) | дронов не меньше 6 (`general.drones`); больше 6 Flax не брать; оснащение — «Дроны» ниже | Flax, 100 000 кр | — |
-| Ц4а | Лазеры в дроны конфига 1 — SLL-02 за кредиты, по лазеру на место (параллельно, после Ц1) | места всех дронов (Flax 1, Iris 2) в конфиге 1 заняты LF-4/LF-3/SLL-02 (слотсет `drones`, `SiteHangars.withDrones`) | SLL-02, 300 000 кр | — |
-| Ц4б | Щиты в дроны конфига 2 — SG3N-A03 за кредиты, по щиту на место (лучше B02, П8) | места дронов в конфиге 2 заняты B02/B01/A03 | SG3N-A03, 128 000 кр | — |
-| П12 | Auto Particle Cannon CPU — пушка сама стреляет при атаке лазерами (параллельно, после Ц1) | есть `equipment_extra_cpu_rg-sl`; покупка только при уридии больше 300 000 и со стоящей Nidhogg (выбор пользователя) | 25 000 ури | — |
-| Ц5 | Goliath | Goliath любого дизайна (Bastion, Veteran, Exalted, Enforcer…) или Aegis | 50 000 ури | первым Goliath Bastion, потом Goliath и другие дизайны |
-| Ц6 | 8 дронов: Iris | дронов не меньше 8; под Iris без свободного места — продать один Flax | Iris, 15 000 ури | Iris |
-| Ц7 | LF-3 | все лазеры — LF-3 или лучше | 10 000 ури | LF-3 |
-| Ц8 | Aegis Elite или Aegis (хил) | есть Aegis, Aegis Elite или Aegis Veteran | Aegis, 80 000 ури | дневной: Aegis Elite, Aegis, Aegis Veteran |
-| Ц9 | Уровень 17 — BL-карты (палладий 5-3 открыт с 12-го) | уровень ≥ 17 (BL открываются с 17-го, миссия 117041) | — | — |
-| Ц10 | Zeta | проверки пока нет (ключи, UCB-100) | — | — |
-| Ц11 | Blacklight | проверки пока нет (Ринуск, RSB-75) | — | — |
-| Ц12 | Прометеи | все лазеры — Прометей (`equipment_weapon_laser_pr-l`) | сборка: 75 ключей, 2 500 RSB-75, 15 000 UCB-100, 6 000 Ринуска за пушку | — |
+| G1 | "Spectral Scalpel II" lasers | all laser slots in configs 1 and 2 — Scalpel II or better (LF-3…LF-5, Prometheus) | Scalpel II, 300 000 cr | LF-3 |
+| G2 | Nostromo | there is a Nostromo, a Goliath of any design or an Aegis | Nostromo, 195 000 cr | Goliath Bastion, Goliath, Veteran, Exalted, Enforcer |
+| G3 | G3N-7900 engines | all generator slots in configs 1 and 2 — G3N-7900 | 2 000 uri each | G3N-7900 |
+| G4 | Flax drones — up to 6, for credits before the P.E.T. (config 1 — lasers, config 2 — shields) | at least 6 drones (`general.drones`); do not take more than 6 Flax; equipping — "Drones" below | Flax, 100 000 cr | — |
+| G4a | Lasers into the drones of config 1 — SLL-02 for credits, a laser per place (in parallel, after G1) | the places of all drones (Flax 1, Iris 2) in config 1 are filled with LF-4/LF-3/SLL-02 (slot set `drones`, `SiteHangars.withDrones`) | SLL-02, 300 000 cr | — |
+| G4b | Shields into the drones of config 2 — SG3N-A03 for credits, a shield per place (better B02, S8) | the drone places in config 2 are filled with B02/B01/A03 | SG3N-A03, 128 000 cr | — |
+| S12 | Auto Particle Cannon CPU — the cannon fires by itself when attacking with lasers (in parallel, after G1) | there is `equipment_extra_cpu_rg-sl`; buy only with uridium above 300 000 and with a Nidhogg in place (chosen) | 25 000 uri | — |
+| G5 | Goliath | a Goliath of any design (Bastion, Veteran, Exalted, Enforcer…) or an Aegis | 50 000 uri | Goliath Bastion first, then Goliath and other designs |
+| G6 | 8 drones: Iris | at least 8 drones; with no free place for an Iris — sell one Flax | Iris, 15 000 uri | Iris |
+| G7 | LF-3 | all lasers — LF-3 or better | 10 000 uri | LF-3 |
+| G8 | Aegis Elite or Aegis (heal) | there is an Aegis, Aegis Elite or Aegis Veteran | Aegis, 80 000 uri | daily: Aegis Elite, Aegis, Aegis Veteran |
+| G9 | Level 17 — BL maps (palladium 5-3 is open from 12) | level ≥ 17 (BL opens from 17, mission 117041) | — | — |
+| G10 | Zeta | no check yet (keys, UCB-100) | — | — |
+| G11 | Blacklight | no check yet (Rinusk, RSB-75) | — | — |
+| G12 | Prometheus | all lasers — Prometheus (`equipment_weapon_laser_pr-l`) | assembly: 75 keys, 2 500 RSB-75, 15 000 UCB-100, 6 000 Rinusk per cannon | — |
 
-Попутные цели (`"side": true`) советчик пишет рядом с текущей («попутно: …»); они не держат цепочку и берутся, когда случаются:
+Side goals (`"side": true`) are written by the advisor next to the current one ("meanwhile: …"); they do not hold the chain and are taken when they come up:
 
-| № | Цель | Готово, когда | Как |
+| № | Goal | Done when | How |
 |---|---|---|---|
-| П1 | Solace | есть Solace или Solace Plus | сборка, как только хватит материалов: высокочастотный кабель ×10, микротранзисторы ×1, наноконденсатор ×8 (только в событие, один раз; `docs/CRAFT.md`) |
-| П3 | Процессор авторемонта | есть `nc-rrb-x` | часовой аукцион |
-| П4 | Расширитель отсеков SLE-04 (+10 мест) | есть SLE-04 (с 2026-11-26: SLE-02/03 до него не в счёт) | часовой аукцион |
-| П5 | Ракетомёт Hellstorm-2 | есть `hst-2` | часовой аукцион |
-| П6 | Автопускатель ракет (авторакетный процессор) | есть `arol-x` | часовой аукцион |
-| П7 | Автозарядка ракетомёта (процессор «Ракетомёт») | есть `rllb-x` | часовой аукцион |
-| П8 | Щиты SG3N-B02 в дроны конфига 2 | 8 штук | часовой аукцион |
-| П9 | Ремонтный робот REP-4 (обшивка за 90 с) | есть `rep-4` | часовой аукцион |
-| П10 | ROK-T01 (двойная скорость пуска ракет) | есть `rok-t01` | часовой аукцион |
-| П11 | G3X-CRGO-X (грузовой отсек ×2) | есть `g3x-crgo-x` | часовой аукцион |
-| П2 | Citadel или Citadel Elite — на будущее (большой трюм) | есть Citadel, Citadel Elite или Citadel Veteran | дневной аукцион |
+| S1 | Solace | there is a Solace or a Solace Plus | assembly, as soon as the materials suffice: high-frequency cable ×10, microtransistors ×1, nanocapacitor ×8 (event only, once; `docs/CRAFT.md`) |
+| S3 | Auto-repair processor | there is `nc-rrb-x` | hourly auction |
+| S4 | Slot expander SLE-04 (+10 places) | there is an SLE-04 (since 2026-11-26: SLE-02/03 below it do not count) | hourly auction |
+| S5 | Rocket launcher Hellstorm-2 | there is `hst-2` | hourly auction |
+| S6 | Auto rocket launcher (auto-rocket processor) | there is `arol-x` | hourly auction |
+| S7 | Rocket launcher autoloader ("Rocket launcher" processor) | there is `rllb-x` | hourly auction |
+| S8 | SG3N-B02 shields into the drones of config 2 | 8 pieces | hourly auction |
+| S9 | Repair robot REP-4 (hull in 90 s) | there is `rep-4` | hourly auction |
+| S10 | ROK-T01 (double rocket launch speed) | there is `rok-t01` | hourly auction |
+| S11 | G3X-CRGO-X (cargo bay ×2) | there is `g3x-crgo-x` | hourly auction |
+| S2 | Citadel or Citadel Elite — for the future (a big hold) | there is a Citadel, Citadel Elite or Citadel Veteran | daily auction |
 
-П3–П7 — выбор пользователя 2026-11-25: «всё для корабля» с аукциона, в этом порядке (П2 — после них). «Есть» — проверка `has`:
-предмет стоит на активном корабле или лежит в запасе. Раскладка: дополнения — SLE-04…02 первыми (дают слоты), REP-4…1,
-авторемонт, «Ракетомёт», авторакетный, G3X-CRGO-X, ROK-T01, JP-02, JP-01; тяжёлое оружие — Hellstorm-2, Hellstorm-1.
-SLE-04, REP-4, ROK-T01 и G3X-CRGO-X на аукционе — по просьбе пользователя 2026-11-26 (предметы найдены по описаниям лотов
-часового аукциона: «освобождая 10 мест», «за 90 секунд», «удваивает пусковую скорость», «молекулярной компрессии»).
+S3–S7 — chosen 2026-11-25: "everything for the ship" from the auction, in this order (S2 — after them). "There is" — the `has` check:
+the item stands on the active ship or lies in the storage. Layout: extensions — SLE-04…02 first (they give slots), REP-4…1,
+auto-repair, "Rocket launcher", auto-rocket, G3X-CRGO-X, ROK-T01, JP-02, JP-01; heavy weapons — Hellstorm-2, Hellstorm-1.
+SLE-04, REP-4, ROK-T01 and G3X-CRGO-X at the auction — added 2026-11-26 (the items were found by the lot descriptions of the
+hourly auction: "freeing 10 places", "in 90 seconds", "doubles the launch speed", "molecular compression").
 
-Корабли по решению пользователя (2026-11-25): Goliath с дизайном засчитывается как Goliath, на аукционе первым — Bastion; пока нет
-материалов на Solace — Aegis Elite (лучше) или Aegis ради хила; Vengeance не нужен. Дроны: Flax продаются (со слов пользователя 2026-11-25);
-Flax берём не больше 6. Перед ставкой или покупкой Iris бот смотрит, есть ли место под дрона; нет — продаёт один Flax (по одному на
-каждый Iris). Как сайт продаёт дрона (запрос, цена продажи) — записать, когда появится первый Flax.
+Ships by the decision of 2026-11-25: a Goliath with a design counts as a Goliath, at the auction Bastion is first; until there are
+materials for Solace — Aegis Elite (better) or Aegis for the heal; Vengeance is not needed. Drones: Flax can be sold (2026-11-25);
+take no more than 6 Flax. Before a bid or buying an Iris the bot checks whether there is a place for the drone; if not — it sells one Flax (one for
+each Iris). How the site sells a drone (the request, the sale price) — to be recorded when the first Flax appears.
 
-Подцель «проверки пока нет» советчик не пропускает: пишет, что не умеет её проверить, и дальше не идёт.
-Лучший лазер за кредиты — «Спектральный скальпель II» (300 000 кр): сильнее MP-1 и скальпеля I, слабее только уридиевых LF-3 и выше (выбор пользователя 2026-11-25).
+A subgoal "no check yet" is not skipped by the advisor: it writes that it cannot check it, and goes no further.
+The best laser for credits is "Spectral Scalpel II" (300 000 cr): stronger than MP-1 and Scalpel I, weaker only than the uridium LF-3 and above (chosen 2026-11-25).
 
-Цены и откуда факты — `docs/recon/SHOP-AUCTION.md`; рецепт Прометея — журнал одного аккаунта (сборки 20.10, 03.11, 04.11).
+Prices and where the facts come from — `docs/recon/SHOP-AUCTION.md`; the Prometheus recipe — the journal of one account (assemblies of 20.10, 03.11, 04.11).
 
-## План v2: параллельные дорожки и этап «Палладий» (решение пользователя 2026-11-26; ещё не в коде)
+## Plan v2: parallel tracks and the "Palladium" stage (decision of 2026-11-26; not in code yet)
 
-Так бот должен двигаться дальше; `plan.json` и советчик переделываются под это отдельной работой. До неё действует план v1
-выше (с уже сделанным: Flax за кредиты «в другой валюте», потолок Flax 800 000, Iris на аукционе с любого уровня).
+This is how the bot should move on; `plan.json` and the advisor are reworked for it as a separate task. Until then plan v1 above applies
+(with what is already done: Flax for credits "in another currency", the Flax ceiling 800 000, Iris at the auction from any level).
 
-### Что меняется в порядке целей
+### What changes in the order of goals
 
-1. **Дроны — не звенья цепочки, а дорожка параллельно ей.** Начинается сразу, как есть все лазеры за кредиты (Ц1 —
-   «Спектральный скальпель II» во всех слотах), и идёт рядом с уридиевой цепочкой (P.E.T., механизм сбора, «Мотылёк»):
-   - Flax за кредиты — до 6 (потолок цены 800 000, как сейчас);
-   - Iris — на аукционе всё время, параллельно Flax, а не после них;
-   - как только дронов 8 и среди них есть Flax: продать один Flax и вместо него выиграть Iris, по одному, пока Flax
-     не кончатся (8 Iris — цель дорожки).
-   **Сделано 2026-11-26:** Ц4 (Flax) и Ц6 (8 Iris) в `plan.json` — попутные (`side`); дроны с сайта по видам лежат в запасе
-   состояния (`drone_flax`, `drone_iris` — `SiteHangars.hangar`), Ц6 — «есть 8 `drone_iris`» (раньше — 8 любых дронов);
-   Flax покупается советчиком «параллельно» (`Advisor.sideBuy`: после Ц1, первая попутная цель с покупкой за кредиты;
-   уридий не трогает — он цепочке), с потолком 800 000; при 8 дронах с Flax среди них обход продаёт самый слабый Flax
-   (`LevelWatch.sellFlaxForIris`, `Hangars.sellDrone`: `inventory.php action=sellDrone`, `itemId` дрона, `quantity` 1 —
-   формат из `inventory.swf`, первую продажу проверить по строке «дроны: продал Flax …»); строка «дроны: всего N, Flax N,
-   Iris N» — каждый обход.
-2. **Ц7 LF-3 во всех лазерах — попутное улучшение, не звено цепочки** (сделано 2026-11-26: Ц7 — `side`). Ставки на LF-3 идут параллельно, как у прочих
-   попутных целей (П…), и ничего не держат.
-3. **Перед Ц8 (Aegis), Ц9 (уровень 17), Zeta и Blacklight — новый этап «Палладий»** (ниже). Порядок после него:
-   Ц8 Aegis → Ц9 уровень 17 → Zeta → Blacklight.
+1. **Drones are not links of the chain but a track parallel to it.** It starts as soon as all lasers for credits are in place (G1 —
+   "Spectral Scalpel II" in all slots), and runs beside the uridium chain (P.E.T., the collector mechanism, "Moth"):
+   - Flax for credits — up to 6 (price ceiling 800 000, as now);
+   - Iris — at the auction all the time, in parallel with Flax, not after them;
+   - as soon as there are 8 drones and a Flax among them: sell one Flax and win an Iris instead, one by one, until the Flax
+     are gone (8 Iris is the track's goal).
+   **Done 2026-11-26:** G4 (Flax) and G6 (8 Iris) in `plan.json` are side goals (`side`); drones from the site by kind lie in the state's
+   storage (`drone_flax`, `drone_iris` — `SiteHangars.hangar`), G6 — "there are 8 `drone_iris`" (before — 8 drones of any kind);
+   Flax is bought by the advisor "in parallel" (`Advisor.sideBuy`: after G1, the first side goal with a credit purchase;
+   it does not touch uridium — that is for the chain), with a ceiling of 800 000; with 8 drones with a Flax among them the round sells the weakest Flax
+   (`LevelWatch.sellFlaxForIris`, `Hangars.sellDrone`: `inventory.php action=sellDrone`, the drone's `itemId`, `quantity` 1 —
+   the format from `inventory.swf`, check the first sale by the line "drones: sold Flax …"); the line "drones: total N, Flax N,
+   Iris N" — every round.
+2. **G7 LF-3 in all lasers is a side improvement, not a link of the chain** (done 2026-11-26: G7 is `side`). Bids for LF-3 run in parallel, like other
+   side goals (S…), and hold nothing.
+3. **Before G8 (Aegis), G9 (level 17), Zeta and Blacklight — a new "Palladium" stage** (below). The order after it:
+   G8 Aegis → G9 level 17 → Zeta → Blacklight.
 
-### Этап «Палладий»: зачем
+### The "Palladium" stage: why
 
-Палладий — это доп. энергия для Zeta: 15 палладия = 1 доп. энергия, одна Zeta ≈ 1 500 доп. энергии. Нужно хотя бы
-2 500 ключей к зелёным сундукам — на лазеры «Прометей» и на золотые сундуки в акцию Зевса (части Apis и Zeus). С одной
-Zeta по воскресеньям 50 ключей → 2 500 ключей ≈ 50 Zeta ≈ 75 000 доп. энергии ≈ 1 125 000 палладия. Поэтому на палладии
-бот работает долго, а P.E.T. там всё время собирает с механизмом сбора и жжёт топливо — на топливо нужен уридий.
+Palladium is extra energy for Zeta: 15 palladium = 1 extra energy, one Zeta ≈ 1 500 extra energy. At least
+2 500 keys to the green chests are needed — for the "Prometheus" lasers and for the golden chests in the Zeus promotion (Apis and Zeus parts). With one
+Zeta on Sundays 50 keys → 2 500 keys ≈ 50 Zeta ≈ 75 000 extra energy ≈ 1 125 000 palladium. So the bot
+works on palladium for a long time, and the P.E.T. there collects all the time with the collector mechanism and burns fuel — uridium is needed for the fuel.
 
-### Этап «Палладий»: подцели по порядку
+### The "Palladium" stage: subgoals in order
 
-| № | Подцель | Готово, когда | Как |
+| № | Subgoal | Done when | How |
 |---|---|---|---|
-| ПД1 | Nostromo — свой корабль для палладия | есть `ship_nostromo` | магазин, 195 000 кредитов (7 лазеров, 10 генераторов, 3 дополнения) |
-| ПД2 | Nostromo укомплектован отдельно от Goliath | на Nostromo в конфигах 1 и 2 — двигатели во всех генераторах; в дронах щиты; дополнения — свой комплект всего, что выигрываем на аукционе (П3–П11) | свои предметы для Nostromo, чтобы не снимать всё с Goliath и не ставить на Nostromo каждый раз |
-| ПД3 | Vengeance — пустой, для стоянки на 5-2 | есть `ship_vengeance` (любой) | выиграть на аукционе; снаряжать не нужно |
-| ПД4 | Запас уридия на топливо P.E.T. | уридий ≥ 50 000 (было 200 000–300 000, изменено 2026-12-01) | копить перед переходом на палладий |
-| ПД5 | P.E.T. на Nostromo собирает ресурсы | на P.E.T. в ангаре Nostromo стоит механизм сбора ресурсов (G-AR, 3-го уровня — Ц3б), режим сбора, топливо докупается | раскладка P.E.T. на сайте + режим P.E.T. в конфиге палладия |
-| ПД6 | Ангары под палладий на 5-2 | Vengeance стоит на станции 5-2 (на него заходят продавать палладий), Nostromo — корабль для сбора | на Goliath долететь до станции 5-2, там сделать ССД Vengeance, затем ССД Nostromo (см. вопросы) |
-| ПД7 | Работа на палладии | собрано палладия на 75 000 доп. энергии (≈ 1 125 000) — или пользователь решил иначе | конфиг «Leveling Palladium» — копия обычного конфига палладия в папке «Leveling» (только чтение, менять нельзя, как прочие конфиги прокачки) |
+| PD1 | Nostromo — a ship of its own for palladium | there is `ship_nostromo` | shop, 195 000 credits (7 lasers, 10 generators, 3 extensions) |
+| PD2 | Nostromo equipped separately from the Goliath | on the Nostromo in configs 1 and 2 — engines in all generators; shields in the drones; extensions — a set of its own of everything won at the auction (S3–S11) | own items for the Nostromo, so as not to take everything off the Goliath and put it on the Nostromo each time |
+| PD3 | Vengeance — empty, to park at 5-2 | there is `ship_vengeance` (any) | win at the auction; no need to equip |
+| PD4 | A uridium reserve for the P.E.T. fuel | uridium ≥ 50 000 (was 200 000–300 000, changed 2026-12-01) | accumulate before switching to palladium |
+| PD5 | The P.E.T. on the Nostromo collects resources | the P.E.T. in the Nostromo's hangar has the resource collector mechanism (G-AR, level 3 — G3b), the collection mode, fuel is topped up | the P.E.T. layout on the site + the P.E.T. mode in the palladium config |
+| PD6 | Hangars for palladium at 5-2 | Vengeance stands at the station 5-2 (it enters to sell palladium), Nostromo is the collecting ship | on the Goliath fly to the station 5-2, there do a ship warp (SW) to Vengeance, then a SW to Nostromo (see the questions) |
+| PD7 | Work on palladium | palladium collected for 75 000 extra energy (≈ 1 125 000) — or decided otherwise | the config "Leveling Palladium" — a copy of the regular palladium config in the folder "Leveling" (read-only, cannot be changed, like other leveling configs) |
 
-После ПД7 — Ц8 Aegis, Ц9 уровень 17, Zeta (нужен «Мотылёк», Ц3в), Blacklight.
+After PD7 — G8 Aegis, G9 level 17, Zeta (needs "Moth", G3c), Blacklight.
 
-### Сделано: ПД1–ПД3, комплект Nostromo (2026-11-26, ещё не запущено — перезапуск, когда всё будет готово)
+### Done: PD1–PD3, the Nostromo set (2026-11-26, not started yet — a restart when everything is ready)
 
-- ПД1: цель `plan.json` «Nostromo» (попутная, корабль, магазин 195 000 кредитов) стоит перед Ц4 — советчик покупает её
-  «параллельно» за кредиты (`Advisor.sideBuy`) раньше Flax (Flax у потолка цены покупку не загораживает).
-- ПД3: «Vengeance» — попутная цель с аукционом (`ship_vengeance`; засчитывается любой Vengeance).
-- Комплект — `plan.json` → `palladium` (`PalladiumKit`): дополнения (SLE-04, REP-4…2, авторемонт, RLLB-X, AROL-X,
-  G3X-CRGO-X, ROK-T01), двигатели G3N-7900 (после Ц3а — P.E.T.; цена 1 900 уридия), щиты в дроны в обоих конфигах.
-- Каждый обход (`LevelWatch.nostromo`): чего из `kitAuction` в аккаунте меньше двух — ставки на аукционе (цели «ПД2 …»
-  добавляются к плану и у потока аукциона, `LevelPlan.withGoals`); ангар Nostromo раскладывается из запаса (вещи на
-  основном корабле не берутся), его дроны — щитами; после P.E.T. — докупка двигателей на свободный уридий и раскладка их.
-  Строка лога «Nostromo: ангар N, слоты …; с аукциона ещё нужно …; перекладок M (сделано K); двигателей не хватает N».
-- Ангар Nostromo не раздевается раскладкой вне игры перед пересадкой (`fitOffline`), Nostromo не становится основным.
-- Основной корабль первым (2026-11-26, после ошибки на одном стартере): Nostromo берёт из запаса дополнение только того вида, что уже
-  стоит на основном корабле; стоящее на Nostromo дополнение вида, которого у основного нет, снимается — его забирает
-  основной. Так было: снят SLE-03 под выигранный SLE-04 — мест стало 3, сайт выкинул AROL-X, RLLB-X, G3X-CRGO-X
-  в инвентарь, Nostromo их забрал; теперь они вернутся основному.
-- Перекладки Nostromo — как у основного: в игре сайт меняет ангар только у станции базы («Станция с ангаром…»), поэтому у
-  станции — сразу, иначе — перезаход и раскладка вне игры (`fitOffline` → `nostromoMoves`: сначала Nostromo отдаёт чужое,
-  потом основной раскладывается и забирает его); вещи основного на Nostromo — перезаход сразу, остальное — после ожидания.
-- В обходе Nostromo — первым: отданное им основному кораблю (у станции) перечитывается и ставится на основной в том же
-  обходе, а не через полчаса. Смена расширителя (`FitPlanner.kind` «sle») — после неё ангар перечитывается и то, что сайт
-  выкинул в инвентарь из-за упавших мест, ставится сразу (`LevelWatch.fitMain`, в игре и вне игры).
-- Раскладка (`FitPlanner`, обе: основной корабль и Nostromo): дополнений — по одному каждого вида; ремонтные роботы —
-  один вид (лучший), расширители отсеков — один вид; лишний того же вида снимается и при свободных местах.
-- Расширитель сам занимает одно из собственных мест корабля. Если все они заняты, сайт его не ставит, а за ним ни
-  одного процессора («Данный предмет нельзя разместить в данном слоте»). Так было 2026-11-29 у двух стартеров (G-Veteran,
-  3 своих места заняты REP-4, NC-RRB-X, RLLB-X). Теперь `FitPlanner` сначала снимает худшее из стоящих дополнений,
-  потом ставит расширитель, потом остальные процессоры и возвращает снятое последним. Расширитель всегда идёт первым.
-- Раскладка вне игры, которая не поставила ни одной вещи (сайт отказал во всём), задерживает следующий перезаход ради
-  снаряжения на 3 ч (`LevelWatch.FUTILE_AT`, лог «прошлый перезаход не поставил ничего»). До этого два стартера с 01:58 до
-  17:30 перезаходили каждые ~4 мин и были в игре полчаса из часа.
-- Проверить вживую: перекладки в неактивный ангар во время игры (сайт мог их не пускать — тогда только вне игры).
+- PD1: the `plan.json` goal "Nostromo" (side, a ship, shop 195 000 credits) stands before G4 — the advisor buys it
+  "in parallel" for credits (`Advisor.sideBuy`) before Flax (a Flax at the price ceiling does not block the purchase).
+- PD3: "Vengeance" is a side goal with an auction (`ship_vengeance`; any Vengeance counts).
+- The set — `plan.json` → `palladium` (`PalladiumKit`): extensions (SLE-04, REP-4…2, auto-repair, RLLB-X, AROL-X,
+  G3X-CRGO-X, ROK-T01), G3N-7900 engines (after G3a — P.E.T.; price 1 900 uridium), shields into the drones in both configs.
+- Each round (`LevelWatch.nostromo`): of what is in `kitAuction` the account has fewer than two — auction bids (goals "PD2 …"
+  are added to the plan and to the auction flow too, `LevelPlan.withGoals`); the Nostromo hangar is laid out from the storage (things
+  on the main ship are not taken), its drones — with shields; after the P.E.T. — topping up engines with free uridium and laying them out.
+  The log line "Nostromo: hangar N, slots …; still needed from the auction …; moves M (done K); engines lacking N".
+- The Nostromo hangar is not stripped by the offline layout before switching ships (`fitOffline`), the Nostromo does not become the main ship.
+- The main ship first (2026-11-26, after an error on one starter): the Nostromo takes from the storage an extension only of a kind that already
+  stands on the main ship; an extension on the Nostromo of a kind the main ship does not have is taken off — the main ship takes it.
+  What happened: SLE-03 was taken off for a won SLE-04 — the places became 3, the site threw AROL-X, RLLB-X, G3X-CRGO-X
+  into the inventory, the Nostromo took them; now they will return to the main ship.
+- The Nostromo's moves are like the main ship's: in the game the site changes a hangar only at the base station ("A station with a hangar…"), so at
+  the station — at once, otherwise a re-entry and an offline layout (`fitOffline` → `nostromoMoves`: first the Nostromo gives up what is not its own,
+  then the main ship is laid out and takes it); things of the main ship on the Nostromo — a re-entry at once, the rest — after waiting.
+- In the round the Nostromo goes first: what it gave to the main ship (at the station) is re-read and put on the main ship in the same
+  round, not half an hour later. A change of the expander (`FitPlanner.kind` "sle") — after it the hangar is re-read and what the site
+  threw into the inventory because the places fell is put at once (`LevelWatch.fitMain`, in the game and offline).
+- The layout (`FitPlanner`, both: the main ship and the Nostromo): extensions — one of each kind; repair robots —
+  one kind (the best), slot expanders — one kind; an extra of the same kind is taken off even with free places.
+- The expander takes one of the ship's own places itself. If all of them are occupied, the site does not place it, and no processor
+  after it ("This item cannot be placed in this slot"). It happened on 2026-11-29 with two starters (G-Veteran,
+  3 own places occupied by REP-4, NC-RRB-X, RLLB-X). Now `FitPlanner` first takes off the worst of the standing extensions,
+  then puts the expander, then the other processors and returns the removed one last. The expander always goes first.
+- An offline layout that placed nothing (the site refused everything) delays the next re-entry for equipment
+  by 3 h (`LevelWatch.FUTILE_AT`, log "the previous re-entry placed nothing"). Before that two starters from 01:58 to
+  17:30 re-entered every ~4 min and were in the game half an hour out of an hour.
+- To check live: moves into an inactive hangar during play (the site might not allow them — then only offline).
 
-### Сделано: механизм сбора G-AR 3-го уровня (Ц3б, ПД5; 2026-11-26)
+### Done: the G-AR level 3 collector mechanism (G3b, PD5; 2026-11-26)
 
-- Предмет один — `equipment_petgear_g-ar1`, уровень выбирается при покупке (вкладка магазина `PetGear`: `isLevelSetable`,
-  `levelGrades [1,2,3]`, `maxLevel` — до какого уровня пускает нынешний P.E.T., цены по уровням в `levelItemShopData`:
-  2 500 / 6 000 / 17 500 уридия); в форме покупки поле `level` (`Shop.purchase(…, level)`). G-AR2/G-AR3 как отдельных
-  предметов нет — в плане раньше стоял угаданный `g-ar3`.
-- Ц3б: покупка `g-ar1` за 17 500 уридия, только 3-го уровня (`LevelWatch.GEAR_LEVEL`); пока магазин даёт ниже — «в продаже
-  только до уровня N (P.E.T. ещё мал) — жду». Готово — когда в аккаунте есть механизм 3-го уровня где угодно: состояние
-  несёт его как `equipment_petgear_g-ar1@3` (уровень = LV сайта + 1; проверить на первом купленном по строке «механизм
-  сбора: … уровень N»). Ц3в «Мотылёк» ждёт его же (`needs`).
-- ПД5: в обходе Nostromo механизм 3-го уровня (из запаса или уже там) ставится в P.E.T. ангара Nostromo в оба конфига
-  (`move` с `target "pet"`, `slotset "gears"`, `LevelWatch.collectorGear`); режим P.E.T. и топливо — из конфига палладия.
+- It is a single item — `equipment_petgear_g-ar1`, the level is chosen on purchase (the shop tab `PetGear`: `isLevelSetable`,
+  `levelGrades [1,2,3]`, `maxLevel` — up to which level the current P.E.T. allows, prices by level in `levelItemShopData`:
+  2 500 / 6 000 / 17 500 uridium); the purchase form has the field `level` (`Shop.purchase(…, level)`). G-AR2/G-AR3 do not exist as separate
+  items — the plan earlier had a guessed `g-ar3`.
+- G3b: buying `g-ar1` for 17 500 uridium, level 3 only (`LevelWatch.GEAR_LEVEL`); while the shop gives lower — "on sale
+  only up to level N (the P.E.T. is still small) — waiting". Done — when the account has a level 3 mechanism anywhere: the state
+  carries it as `equipment_petgear_g-ar1@3` (level = the site's LV + 1; check on the first bought one by the line "collector
+  mechanism: … level N"). G3c "Moth" waits for it too (`needs`).
+- PD5: in the Nostromo round a level 3 mechanism (from the storage or already there) is put into the P.E.T. of the Nostromo hangar in both configs
+  (`move` with `target "pet"`, `slotset "gears"`, `LevelWatch.collectorGear`); the P.E.T. mode and fuel — from the palladium config.
 
-### Сделано: ПД4, ПД6, ПД7 и учёт палладия (2026-11-26; не пересобрано — пересборка по слову пользователя)
+### Done: PD4, PD6, PD7 and palladium accounting (2026-11-26; not rebuilt)
 
-- ПД7: конфиг «Leveling Palladium» (`config/…/leveling/Leveling Palladium.json`, только чтение) — копия обычного конфига
-  палладия пользователя: модуль PALLADIUM, 5-3, его зоны, NPC, формация «Икс»; отличия — своё описание, P.E.T. с докупкой топлива
-  (`buyFuel: true`, механизм `AUTO_RESOURCE_COLLECTION` как было), ангары сбора/продажи 0 (бот берёт их сам). На этом
-  конфиге `LevelGear` не переводит P.E.T. в пассивный режим.
-- ПД4: этап начинается, только когда всё готово (`LevelWatch.nostromo`, строка «палладий: этап ещё не готов — нет: …»):
-  комплект с аукциона, раскладка Nostromo, двигатели Nostromo (после P.E.T.), механизм сбора в P.E.T. Nostromo (оба
-  конфига), Vengeance, уридий ≥ 50 000 (`palladium.uridiumReserve`; до 2026-12-01 — 200 000).
-- ПД6 (`PalladiumStage`) — через ССД, игровой варп корабля (не смена ангара на сайте с выходом из игры): Nostromo и Vengeance
-  отмечаются избранными на сайте (`inventory.php action=setFavourite`, `params {hangarId, activate}` — только избранные
-  есть в окне ССД; `LevelWatch.favourite`, по `shipInfo[].fav` списка ангаров); пара «сбор — Nostromo, продажа —
-  Vengeance» пишется в настройки аккаунта (`local/accounts.json`, её читают модуль палладия и каждый вход); бот на паузе
-  (бегство и ремонт идут — они раньше паузы в цикле) летит приказом на 5-2 и в её станцию; там — ССД Vengeance, на нём —
-  ССД Nostromo (Vengeance остаётся у торговца), на Nostromo — конфиг «Leveling Palladium», пауза снята. ССД
-  (`PalladiumStage.warp`, по клиенту 2026-11-18 `WarpWindowMediator` и the reference bot `ShipWarpProxy`): окно — как кнопка меню
-  `UIButtonTriggerRequest{itemId "ship_warp"}`, сервер шлёт `ShipWarpWindowCommand{isNearSpacestation, ships[ShipWarpModule
-  {shipId, typeId, hangarId, mapId, uridiumPrice, voucherPrice}]}`; варп — `ShipWarpRequest{shipId}`, ответ
-  `ShipWarpCompletedCommand{currentShipLootId}` или `ShipWarpNotAllowedCommand`. У станции ССД бесплатна, вдали — уридий
-  или ваучеры прыжка: бот варпает только бесплатно. Фаза — в `local/palladium-stage-<account>.json` (после перезапуска
-  программы продолжается с неё); корабль не стал новым за 5 мин — ССД снова. Пока этап идёт — нет пересадки на «лучший
-  корабль», стратег не меняет конфиг (в фазе RUN держит «Leveling Palladium»), раскладка вне игры не раздевает ангары.
-- Учёт: каждый обход в фазе RUN доп. энергия сессии (`rewards.extra_energy`, 15 палладия = 1) прибавляется к счёту этапа;
-  на 75 000 (`palladium.energyTarget`) — этап окончен (DONE), дальше снова обычный план. Строка «палладий: доп. энергии за
-  этап N из 75000 (≈ M палладия)». Разбить этап на круги (палладий в будни, Zeta по воскресеньям) — следующей работой.
-- Проверить вживую: первую ССД (окно, цена 0 у станции, ответ сервера); что ССД-корабль появляется у станции 5-2.
+- PD7: the config "Leveling Palladium" (`config/…/leveling/Leveling Palladium.json`, read-only) — a copy of the regular palladium
+  config: module PALLADIUM, 5-3, its zones, NPCs, the formation "X"; differences — its own description, a P.E.T. with fuel top-up
+  (`buyFuel: true`, the mechanism `AUTO_RESOURCE_COLLECTION` as it was), collection/selling hangars 0 (the bot takes them itself). On this
+  config `LevelGear` does not put the P.E.T. into passive mode.
+- PD4: the stage begins only when everything is ready (`LevelWatch.nostromo`, line "palladium: the stage is not ready yet — missing: …"):
+  the auction set, the Nostromo layout, the Nostromo engines (after the P.E.T.), the collector mechanism in the Nostromo's P.E.T. (both
+  configs), Vengeance, uridium ≥ 50 000 (`palladium.uridiumReserve`; until 2026-12-01 — 200 000).
+- PD6 (`PalladiumStage`) — through the SW, the game's ship warp (not a hangar change on the site with leaving the game): Nostromo and Vengeance
+  are marked as favourites on the site (`inventory.php action=setFavourite`, `params {hangarId, activate}` — only the favourites
+  are in the SW window; `LevelWatch.favourite`, by `shipInfo[].fav` of the hangar list); the pair "collecting — Nostromo, selling —
+  Vengeance" is written to the account settings (`local/accounts.json`, read by the palladium module and every login); the bot on pause
+  (flight and repair go — they are before the pause in the loop) flies by order to 5-2 and into its station; there — the SW to Vengeance, on it — the
+  SW to Nostromo (Vengeance stays at the trader), on the Nostromo — the config "Leveling Palladium", the pause lifted. The SW
+  (`PalladiumStage.warp`, by the client of 2026-11-18 `WarpWindowMediator` and a reference bot's `ShipWarpProxy`): the window — like a menu button
+  `UIButtonTriggerRequest{itemId "ship_warp"}`, the server sends `ShipWarpWindowCommand{isNearSpacestation, ships[ShipWarpModule
+  {shipId, typeId, hangarId, mapId, uridiumPrice, voucherPrice}]}`; the warp — `ShipWarpRequest{shipId}`, the reply
+  `ShipWarpCompletedCommand{currentShipLootId}` or `ShipWarpNotAllowedCommand`. At a station the SW is free, far away — uridium
+  or jump vouchers: the bot warps only for free. The phase — in `local/palladium-stage-<account>.json` (after the program restarts it
+  continues from it); if the ship did not become new in 5 min — the SW again. While the stage runs — no switching to the "best
+  ship", the strategist does not change the config (in the RUN phase it holds "Leveling Palladium"), the offline layout does not strip the hangars.
+- Accounting: each round in the RUN phase the session's extra energy (`rewards.extra_energy`, 15 palladium = 1) is added to the stage count;
+  at 75 000 (`palladium.energyTarget`) the stage is over (DONE), then the regular plan again. The line "palladium: extra energy for the
+  stage N of 75000 (≈ M palladium)". Splitting the stage into rounds (palladium on weekdays, Zeta on Sundays) — the next task.
+- To check live: the first SW (the window, price 0 at the station, the server's reply); that the SW ship appears at the station 5-2.
 
-### Что нужно в боте (когда возьмёмся)
+### What the bot needs (when we get to it)
 
-- советчик: дорожки (уридиевая цепочка, дроны, попутные) вместо одной цепочки; продажа Flax под Iris при 8 дронах;
-- раскладка второго корабля (Nostromo) своими предметами, в обоих конфигах, и P.E.T. с механизмом сбора на нём;
-- пересадка по этапу: «лучший корабль» сейчас — по списку `ships`; на этапе «Палладий» корабль — Nostromo, стоянка — Vengeance;
-- переезд и ССД на 5-2 одним сценарием; конфиг «Leveling Palladium» в программных конфигах «Leveling»;
-- стратег: переход на палладий только при запасе уридия ПД4, счётчик собранного палладия к цели ПД7.
+- the advisor: tracks (the uridium chain, drones, side goals) instead of a single chain; selling Flax for Iris with 8 drones;
+- the layout of the second ship (Nostromo) with its own items, in both configs, and the P.E.T. with the collector mechanism on it;
+- switching by stage: the "best ship" is now by the list `ships`; at the "Palladium" stage the ship is the Nostromo, the parking — Vengeance;
+- the move and the SW at 5-2 as one scenario; the config "Leveling Palladium" among the program's "Leveling" configs;
+- the strategist: switching to palladium only with the PD4 uridium reserve, the counter of collected palladium towards the PD7 goal.
 
-### Ответы пользователя (2026-11-26)
+### Answers (2026-11-26)
 
-1. ССД — игровая функция варпа корабля (не просто смена ангара): корабль из избранного ангаров (на сайте) переносится к
-   игроку, у станции бесплатно; Vengeance остаётся стоять на станции 5-2, бот там же переходит на Nostromo.
-2. Дроны одни на весь аккаунт; то, что лежит в дронах, — своё у каждого ангара: в ангаре Nostromo свои щиты в дронах.
-3. Второй комплект двигателей для Nostromo (10 × G3N-7900 ≈ 19 000 уридия) — после P.E.T.
-4. Пиратские карты 5-1…5-3 — с 12-го уровня, вместе с 4-5; попасть — только через портал на 4-5, процессор прыжка туда не
-   возит (FAQ уровней на форуме игры и фанатские гайды; источники старые, проверить по первому заходу). Пятёрке 13 —
-   палладий открыт, этап «Палладий» стоит перед Ц9; Ц9 — уровень 17 ради BL-карт, не палладия.
-5. Цель этапа пока целиком: 75 000 доп. энергии (≈ 1 125 000 палладия). Потом этап разбить: собирать меньше, переходить к
-   Zeta и возвращаться на палладий по кругу. Galaxy Gates (Zeta) — только по воскресеньям: только в воскресенье в игре
-   двойная награда за врата, то есть вдвое больше ключей с Zeta; в другие дни — палладий.
+1. The SW is a game function of ship warp (not just a hangar change): a ship from the favourite hangars (on the site) is carried to
+   the player, free at a station; Vengeance stays parked at the station 5-2, the bot switches to the Nostromo there.
+2. The drones are one for the whole account; what lies in the drones is its own for each hangar: the Nostromo hangar has its own shields in the drones.
+3. A second set of engines for the Nostromo (10 × G3N-7900 ≈ 19 000 uridium) — after the P.E.T.
+4. Pirate maps 5-1…5-3 — from level 12, together with 4-5; one gets there only through the portal on 4-5, the jump processor does not
+   take there (level FAQ on the game forum and fan guides; the sources are old, check on the first entry). For the five 13 —
+   palladium is open, the "Palladium" stage stands before G9; G9 is level 17 for the BL maps, not palladium.
+5. The stage goal for now is whole: 75 000 extra energy (≈ 1 125 000 palladium). Later split the stage: collect less, go to
+   Zeta and return to palladium in a circle. Galaxy Gates (Zeta) — only on Sundays: only on Sunday the game gives a
+   double gate reward, that is twice as many keys from Zeta; on other days — palladium.
 
-## Этап фарма, механизм сбора 2-го уровня, «Мотылёк» до 3-го (решение пользователя 2026-12-01)
+## The farming stage, the level 2 collector mechanism, "Moth" up to level 3 (decision of 2026-12-01)
 
-Квесты слишком долгие, когда корабль уже собран; ждать механизм сбора 3-го уровня (P.E.T. 8) — тоже.
+Quests take too long when the ship is already built; waiting for the level 3 collector mechanism (P.E.T. 8) does too.
 
-- **Этап фарма** (`Advisor.farmStageMissing`, `Strategy`): уровень 12 или выше и готовы Ц1 (лазеры за кредиты во всех
-  слотах корабля), Ц3 (G3N-7900 во всех генераторах), Ц4а (лазер за кредиты в каждом дроне) и Ц6 (8 Iris) — стратег больше
-  не берёт квесты, а ставит «Leveling <faction> x-6» и «x-7» по очереди, по 2 ч (`Strategy.FARM_TURN_MS`): Kristallin и
-  Kristallon, боссы — не бить, остальное как в x-3. Пока не готово — в логе прокачки «этап фарма (x-6/x-7 без квестов): ещё
-  нет — …». Этап «Палладий» и дневной Trinity, когда держат аккаунт, важнее.
-- **Ц3б — механизм сбора 2-го уровня** (`equipment_petgear_g-ar1@2`, 6 000 уридия, с P.E.T. 4), сразу после P.E.T.; засчитан
-  и 3-й. Уровень покупки пишется в предмете плана после «@» (`LevelWatch.buy`); без него — 3-й, как раньше.
-- **Ц3в «Мотылёк»** — после механизма 2-го (или 3-го) уровня (`needs` — любой из списка через запятую, `Advisor.needs`).
-- **Ц3г — механизм сбора 3-го уровня** (17 500, с P.E.T. 8) — после «Мотылька».
-- Этап «Палладий» принимает механизм 2-го уровня (`palladium.collectorLevel` 2). В P.E.T. Nostromo ставится лучший из
-  имеющихся; купленный 3-й встаёт вместо 2-го (2-й сперва снимается с P.E.T., `LevelWatch.collectorGear`).
-- Палладий 5-3 открыт с 12-го уровня; заголовок Ц9 исправлен («Уровень 17 — BL-карты»).
-- Остальные условия начала палладия прежние (ПД4): комплект Nostromo, Vengeance; запас уридия на топливо P.E.T. —
-  50 000 вместо 200 000 (`palladium.uridiumReserve`, выбор пользователя 2026-12-01: палладий сразу после механизма 2-го уровня).
-  Zeta по воскресеньям ещё не сделана (см. «Ответы пользователя (2026-11-26)», п. 5).
-- Изоляция: только режим прокачки (стратег, советчик, `plan.json`, конфиги папки «Leveling», `LevelWatch`).
-- **Чужая руда на палладии** (живьём 2026-12-01): трюм — у пилота, не у корабля; после ССД Nostromo пришёл с рудой
-  основного корабля (прометий 678, прометид 880, дюраниум 880, свободно −329) и палладий не брал. Новая настройка модуля
-  палладия `modules.palladium.sellOres` (по умолчанию выкл. — у обычных конфигов палладия ничего не меняется; в «Leveling
-  Palladium» вкл.): полный трюм с рудой из `collect.sellOres` тоже ведёт на корабль продажи у торговца 5-2, и он продаёт её
-  вместе с палладием. Руда, которой нет в ценах окна 5-2, не в счёт (если торговец 5-2 её не берёт — проверить по первой
-  продаже: строки CargoCare «Продаю прометий …»). Проверено 2026-12-01 23:18: Vengeance у торговца 5-2 продал
-  2 438 ед. чужой руды за 385 180 кредитов и вернулся на Nostromo.
-- **Механизм сбора в P.E.T. Nostromo — тоже только у станции базы или вне игры** (живьём 2026-12-01, два стартера на 2-6:
-  сайт «Станция с ангаром на…», палладий не начинался): в игре вдали от базы —
-  и он ставится вне игры (`nostromoMoves`) — перезаход сразу, без 10 мин ожидания станции (фармящий корабль у базы
-  не бывает); у станции — сразу в игре. Ждёт только имеющийся механизм.
-- **Корабли этапа «Палладий» — не корабль плана** (живьём 2026-12-02): советчик смотрел на активный корабль и на пустых
-  слотах Vengeance покупал 7 «Спектральных скальпелей II» (2 100 000 кредитов) при каждой продаже (у восьми стартеров);
-  раскладка вне игры при каждой смене корабля раздевала Nostromo и одевала Vengeance (~66 перекладок, ~5 мин в каждую
-  сторону — продажа шла 11 мин вместо минуты). Теперь на Nostromo/Vengeance советчик смотрит на основной корабль (лучший из
-  `ships`), раскладки по плану на них нет ни в игре, ни вне игры (`LevelWatch.stageOffline`): Vengeance раздевается и стоит
-  пустым, Nostromo держит свой комплект.
-- **Новый пустой основной корабль не забирает комплект Nostromo** (живьём 2026-12-03 на ste3): выигранный Aegis Elite стал
-  основным кораблём без единого дополнения, и правило «дополнения основного корабля, снятые на время, — его» сочло его
-  всеми видами сразу: вне игры с Nostromo сняли все 7 дополнений в обоих конфигах (с роботом REP-4), а основной корабль
-  раскладывается только когда летит — Nostromo остался без ремонта. Теперь основной корабль без дополнений (новый, ещё
-  не одетый) ничего у Nostromo не забирает (`PalladiumKit.moves`), и Nostromo снова ставит свой комплект из запаса.
-- **Сепром и промерий на палладии не продаются, а идут в обогащение** (выбор пользователя 2026-12-01): в «Leveling Palladium»
-  обогащение включено — промерий в двигатели, сепром в ракеты, без порога (всё, что есть в трюме), по 500 и 100 за раз,
-  сначала двигатели; лазеры и щиты выключены, поездок за рудой нет (`visit` выкл.).
+- **The farming stage** (`Advisor.farmStageMissing`, `Strategy`): level 12 or higher and ready G1 (credit lasers in all
+  ship slots), G3 (G3N-7900 in all generators), G4a (a credit laser in each drone) and G6 (8 Iris) — the strategist no longer
+  takes quests, but sets "Leveling <faction> x-6" and "x-7" in turn, 2 h each (`Strategy.FARM_TURN_MS`): Kristallin and
+  Kristallon, bosses — do not hit, the rest as in x-3. While not ready — in the leveling log "farming stage (x-6/x-7 without quests): not
+  yet — …". The "Palladium" stage and the daily Trinity, when they hold the account, are more important.
+- **G3b — the level 2 collector mechanism** (`equipment_petgear_g-ar1@2`, 6 000 uridium, with P.E.T. 4), right after the P.E.T.; level 3 is
+  accepted too. The purchase level is written in the plan item after "@" (`LevelWatch.buy`); without it — level 3, as before.
+- **G3c "Moth"** — after the level 2 (or 3) mechanism (`needs` — any of a comma-separated list, `Advisor.needs`).
+- **G3d — the level 3 collector mechanism** (17 500, with P.E.T. 8) — after "Moth".
+- The "Palladium" stage accepts the level 2 mechanism (`palladium.collectorLevel` 2). Into the Nostromo's P.E.T. the best of
+  what is available is put; a bought level 3 replaces level 2 (level 2 is first taken off the P.E.T., `LevelWatch.collectorGear`).
+- Palladium 5-3 is open from level 12; the heading of G9 is corrected ("Level 17 — BL maps").
+- The other conditions for starting palladium are as before (PD4): the Nostromo set, Vengeance; the uridium reserve for the P.E.T. fuel —
+  50 000 instead of 200 000 (`palladium.uridiumReserve`, chosen 2026-12-01: palladium right after the level 2 mechanism).
+  Zeta on Sundays is not done yet (see "Answers (2026-11-26)", item 5).
+- Isolation: only the leveling mode (the strategist, the advisor, `plan.json`, the configs of the folder "Leveling", `LevelWatch`).
+- **Foreign ore on palladium** (live 2026-12-01): the hold belongs to the pilot, not the ship; after the SW the Nostromo came with the ore
+  of the main ship (prometium 678, promerium 880, duranium 880, free −329) and did not take palladium. A new setting of the palladium
+  module `modules.palladium.sellOres` (off by default — regular palladium configs change nothing; on in "Leveling
+  Palladium"): a full hold with ore from `collect.sellOres` also leads to the selling ship at the trader 5-2, and it sells it
+  together with the palladium. Ore that is not in the prices of the 5-2 window does not count (if the 5-2 trader does not take it — check by the first
+  sale: the CargoCare lines "Selling prometium …"). Checked 2026-12-01 23:18: Vengeance at the 5-2 trader sold
+  2 438 units of foreign ore for 385 180 credits and returned to the Nostromo.
+- **The collector mechanism in the Nostromo's P.E.T. — also only at the base station or offline** (live 2026-12-01, two starters on 2-6:
+  the site "A station with a hangar at…", palladium did not start): in the game far from the base —
+  and it is put offline (`nostromoMoves`) — a re-entry at once, without waiting 10 min for the station (a farming ship is never at the
+  base); at the station — at once in the game. It waits only for an existing mechanism.
+- **The ships of the "Palladium" stage are not the plan's ship** (live 2026-12-02): the advisor looked at the active ship and on the empty
+  slots of Vengeance bought 7 "Spectral Scalpels II" (2 100 000 credits) at every sale (on eight starters);
+  the offline layout at every ship change stripped the Nostromo and dressed Vengeance (~66 moves, ~5 min each
+  way — a sale took 11 min instead of a minute). Now for the Nostromo/Vengeance the advisor looks at the main ship (the best of
+  `ships`), there is no plan layout for them either in the game or offline (`LevelWatch.stageOffline`): Vengeance is stripped and stands
+  empty, the Nostromo keeps its set.
+- **A new empty main ship does not take the Nostromo's set** (live 2026-12-03): a won Aegis Elite became the
+  main ship with no extension at all, and the rule "extensions of the main ship taken off for a while are its own" counted it as
+  all kinds at once: offline all 7 extensions were taken off the Nostromo in both configs (with the REP-4 robot), and the main ship
+  is laid out only when it flies — the Nostromo stayed without repair. Now a main ship without extensions (new, not yet
+  dressed) takes nothing from the Nostromo (`PalladiumKit.moves`), and the Nostromo puts its set from the storage again.
+- **Seprom and promerium on palladium are not sold but go to enrichment** (chosen 2026-12-01): in "Leveling Palladium"
+  enrichment is on — promerium into engines, seprom into rockets, with no threshold (all there is in the hold), by 500 and 100 at a time,
+  engines first; lasers and shields off, no trips for ore (`visit` off).
 
-## Корабли — только с аукциона, кроме Nostromo (выбор пользователя 2026-12-02)
+## Ships — only from the auction, except the Nostromo (chosen 2026-12-02)
 
-Стартерам корабли за уридий не покупаются: у Ц5 (Goliath, 50 000 уридия) и Ц8 (Aegis, 80 000 уридия) покупки в магазине
-больше нет — только ставки на аукционе. В магазине покупается один Nostromo (Ц2 / ПД1, за кредиты).
+Ships are not bought for uridium for starters: G5 (Goliath, 50 000 uridium) and G8 (Aegis, 80 000 uridium) no longer have a
+shop purchase — only auction bids. In the shop only one Nostromo is bought (G2 / PD1, for credits).
 
-## Zeta по воскресеньям (выбор пользователя 2026-12-02; не проверено вживую — первое воскресенье 2026-12-06)
+## Zeta on Sundays (chosen 2026-12-02; not checked live — the first Sunday is 2026-12-06)
 
-Стартер на этапе «Палладий» в воскресенье по серверному дню (Europe/Berlin; в воскресенье награда за врата двойная) уходит
-с Nostromo на основной корабль (лучший из `ships`) со всем его снаряжением и строит/проходит Zeta, пока есть доп. энергия с
-палладия; потом обратно на Nostromo и палладий (`ZetaSunday`, ветка этапа в `LevelWatch`).
+A starter at the "Palladium" stage on a Sunday by the server day (Europe/Berlin; on Sunday the gate reward is doubled) leaves
+the Nostromo for the main ship (the best of `ships`) with all its equipment and builds/passes Zeta while there is extra energy from
+palladium; then back to the Nostromo and palladium (`ZetaSunday`, a branch of the stage in `LevelWatch`).
 
-- Когда этап в фазе RUN: воскресенье и Zeta за это воскресенье ещё не окончена — конфиг «Leveling <faction> Zeta» и смена
-  ангара на основной корабль (выход, сайт, вход; не ССД). Модуль врат пишет «спинить нечем» (энергии нет) и корабль не во
-  вратах — Zeta за воскресенье окончена (`local/zeta-sunday-<account>.txt`), назад: конфиг палладия и Nostromo. Воскресенье
-  прошло, а корабль ещё во вратах — врата доигрываются, потом назад. Перезаход и пересадка во вратах не делаются (`busy`).
-- Конец энергии (с 2026-12-06): «спинить нечем» модуль врат сразу перекрывает строкой «нечего запускать», и раунд раз в
-  30 мин её не видел — стартеры с пустой энергией стояли на базе. Теперь энергия кончилась, если модуль пишет «спинить
-  нечем» или «нечего запускать» при доп. энергии 0 в окне постройки (`ZetaSunday.energyOut`; при отказе спина с энергией —
-  нет). Между раундами раз в минуту лёгкая проверка без сайта (статус модуля и снимок, `LevelWatch.zetaSpent`): на Zeta, вне
-  врат, энергии нет — раунд сразу, но не раньше 5 мин после прошлого (пересадка идёт не мгновенно).
-- Конфиги «Leveling MMO/EIC/VRU Zeta» — из «Galaxy Gates Zeta INT7» пользователя: карта своя x-1 (портал ζ), спины только за
-  доп. энергию, жизни держать 3 за уридий (жизнь важнее «Мотылька», вход от 2), патроны MCB-50, запасные MCB-25, потом
-  LCB-10 (MCB с наград постройки), SAB нет (на боевой конфигурации щитов нет — все лазеры и двигатели); ракеты, покупки
-  (LCB-10, PLT-2026, ECO-10) и обогащение — как в конфигах прокачки, без бустеров; формация «Мотылёк» (пока его нет —
-  текущая), бегство «Икс»; P.E.T. — пассивный режим (с 2026-12-06, по желанию пользователя: в пассивном пет набирает уровень), топливо
-  докупается; возрождение на базе.
-- Раскладка: основной корабль не раздевается (на нём его снаряжение), на кораблях палладия раскладки по плану нет. Перед
-  входом на основном (дневной Trinity, воскресная Zeta) он вне игры снаряжается по плану (`LevelWatch.stageOffline`,
-  2026-12-03): выигранный на аукционе корабль становился основным пустым (Aegis Elite у ste3), а в игре раскладка шла только
-  после врат — он вошёл бы во врата без лазеров. Снаряжение прочих кораблей (прежнего основного Goliath) сперва снимается в
-  запас, и основной берёт лучшее, как вне этапа; Nostromo свой комплект держит, Vengeance и так пустой. Пушки сайт не
-  двигает — Nidhogg на прежнем корабле остаётся там (`CannonCare` снимает её только с корабля, на котором летит).
+- When the stage is in the RUN phase: Sunday and the Zeta of this Sunday is not over yet — the config "Leveling <faction> Zeta" and a change of
+  hangar to the main ship (leave, site, enter; not the SW). The gate module writes "nothing to spin with" (no energy) and the ship is not in
+  the gates — the Zeta of the Sunday is over (`local/zeta-sunday-<account>.txt`), back: the palladium config and the Nostromo. Sunday
+  has passed and the ship is still in the gates — the gates are finished, then back. A re-entry and a switch in the gates are not made (`busy`).
+- End of energy (since 2026-12-06): the gate module's "nothing to spin with" was at once overwritten by the line "nothing to launch", and the round, once
+  every 30 min, did not see it — starters with empty energy stood at the base. Now the energy is out if the module writes "nothing to
+  spin with" or "nothing to launch" with extra energy 0 in the build window (`ZetaSunday.energyOut`; on a refusal of a spin with energy —
+  no). Between rounds, once a minute, a light check without the site (the module status and the snapshot, `LevelWatch.zetaSpent`): on Zeta, outside
+  the gates, no energy — a round at once, but not earlier than 5 min after the previous (the switch is not instant).
+- The configs "Leveling MMO/EIC/VRU Zeta" — from a regular Zeta gate config: its own map x-1 (the ζ portal), spins only for
+  extra energy, keep 3 lives for uridium (a life is more important than "Moth", entry from 2), ammunition MCB-50, spare MCB-25, then
+  LCB-10 (MCB from the build rewards), no SAB (the combat configuration has no shields — all lasers and engines); rockets, purchases
+  (LCB-10, PLT-2026, ECO-10) and enrichment — as in the leveling configs, no boosters; the formation "Moth" (until it exists —
+  the current one), flee "X"; P.E.T. — passive mode (since 2026-12-06, as a P.E.T. levels up in passive mode), fuel is
+  topped up; revive at the base.
+- The layout: the main ship is not stripped (it has its equipment), on the palladium ships there is no plan layout. Before
+  entering on the main one (the daily Trinity, the Sunday Zeta) it is equipped offline by the plan (`LevelWatch.stageOffline`,
+  2026-12-03): a ship won at the auction became the main one empty (Aegis Elite on one starter), and in the game the layout went only
+  after the gates — it would have entered the gates without lasers. The equipment of other ships (the former main Goliath) is first taken off into the
+  storage, and the main ship takes the best, as outside the stage; the Nostromo keeps its set, Vengeance is empty anyway. The site does not
+  move cannons — a Nidhogg on the former ship stays there (`CannonCare` takes it off only the ship it flies on).
 
-## Конфиги папки «Leveling»
+## Configs of the "Leveling" folder
 
-`config/src/main/resources/orbit/config/leveling/` (список — `index.txt`), по фракции аккаунта (MMO — 1-x, EIC — 2-x, VRU — 3-x):
+`config/src/main/resources/orbit/config/leveling/` (the list — `index.txt`), by the account's faction (MMO — 1-x, EIC — 2-x, VRU — 3-x):
 
-| Конфиг | Модуль | Карта | Кого бьёт |
+| Config | Module | Map | Whom it hits |
 |---|---|---|---|
-| Leveling <faction> Quests | квесты | своя x-1 (дальше — куда ведёт квест) | что требуют квесты; таблица NPC — x-1…x-3 своей фракции |
+| Leveling <faction> Quests | quests | its own x-1 (then wherever the quest leads) | what the quests require; the NPC table — x-1…x-3 of its faction |
 | Leveling <faction> x-1 | kill & collect | 1-1 / 2-1 / 3-1 | Recruit Streuner, Streuner, Lordakia |
-| Leveling <faction> x-2 | kill & collect | 1-2 / 2-2 / 3-2 | Lordakia, Recruit Streuner, Streuner; боссы — не бить |
-| Leveling <faction> x-3 | kill & collect | 1-3 / 2-3 / 3-3 | Lordakia, Saimon, Mordon, Devolarium; боссы — не бить |
-| Leveling Trinity | врата (одни Trinity Trials) | своя x-1, портал 304 → арена | волны арены; раз в день, см. «Trinity у стартеров» |
+| Leveling <faction> x-2 | kill & collect | 1-2 / 2-2 / 3-2 | Lordakia, Recruit Streuner, Streuner; bosses — do not hit |
+| Leveling <faction> x-3 | kill & collect | 1-3 / 2-3 / 3-3 | Lordakia, Saimon, Mordon, Devolarium; bosses — do not hit |
+| Leveling Trinity | gates (Trinity Trials only) | its own x-1, portal 304 → the arena | the arena waves; once a day, see "Trinity for starters" |
 
-Общее: только бонусные ящики (с 12-го уровня — нет: `untilLevel` 12 у `BONUS_BOX`, выбор пользователя 2026-12-03; ящики
-грузов и прочее — как были, ящики, которые требует взятый квест, собираются на любом уровне), патроны LCB-10 (докупка 3 000, когда меньше 1 000), без ракет и питомца, бегство от врагов,
-возрождение у портала, как в обычных конфигах (`safety.revive` PORTAL; до 2026-11-26 было на базе — смена по решению
-пользователя), формации не трогаются. Радиусы — рекомендованные the reference bot (`reference/maps/npc-radius.json`): Streuner и
-Lordakia 450, Mordon и Saimon 500, Devolarium 536 (Recruit Streuner — как Streuner). Кто где живёт — `reference/maps/npc-maps.json`.
-Квестовый конфиг: типы STARTER (обучающие), MISSION, DAILY, WEEKLY, EVENT; к квестодателю — раз в час; пеленгатора нет.
-Сборка ради квестов (`craft`) в квестовых конфигах прокачки выключена: 2026-11-25 бот собрал 6 «Precision Targeter» по 20 000
-кредитов (120 000) ради заданий Season Pass «собрать что-нибудь» — на прокачке эти деньги идут на снаряжение.
+Common: only bonus boxes (from level 12 — no: `untilLevel` 12 on `BONUS_BOX`, chosen 2026-12-03; cargo boxes and the rest — as they were,
+boxes that a taken quest requires are collected at any level), LCB-10 ammunition (top-up 3 000 when below 1 000), no rockets and no pet, flee from enemies,
+revive at the portal, as in the regular configs (`safety.revive` PORTAL; until 2026-11-26 it was at the base — changed by decision),
+formations are not touched. Radii — as recommended by a reference bot (`reference/maps/npc-radius.json`): Streuner and
+Lordakia 450, Mordon and Saimon 500, Devolarium 536 (Recruit Streuner — as Streuner). Who lives where — `reference/maps/npc-maps.json`.
+The quest config: types STARTER (tutorial), MISSION, DAILY, WEEKLY, EVENT; to the quest giver — once an hour; no locator.
+Crafting for quests (`craft`) is off in the leveling quest configs: on 2026-11-25 the bot crafted 6 "Precision Targeters" at 20 000
+credits (120 000) for the Season Pass tasks "craft anything" — in leveling this money goes to equipment.
 
-## Выбор «Стартер» (2026-12-05, выбор пользователя)
+## The "Starter" choice (2026-12-05, chosen)
 
-Пользователь выбирает не конфиг папки «Leveling», а режим: везде, где аккаунту задают конфиг (выпадающий список в шапке
-вида аккаунта, окно аккаунта, вкладка «Аккаунты» окна конфигов с расписанием, наборы запуска), вместо 23 конфигов папки —
-пункт **«🎓 Стартер»** (`gui.StarterChoice`) — последним в папке «Default» (выбор пользователя: для пользователей он не главный), не отдельно от неё. Логика
-прокачки не менялась: стратег сам переключает конфиги папки, как раньше.
+The choice is not a config of the "Leveling" folder but a mode: everywhere an account is given a config (the drop-down in the header of the
+account view, the account window, the "Accounts" tab of the config windows with the schedule, launch sets), instead of the folder's 23 configs there is
+the item **"🎓 Starter"** (`gui.StarterChoice`) — last in the "Default" folder (chosen: it is not the main one for users), not apart from it. The leveling
+logic did not change: the strategist itself switches the configs of the folder, as before.
 
-- Выбор «Стартер» ставит стартовый конфиг фракции аккаунта — «Leveling MMO / EIC / VRU Quests». Если аккаунт уже на
-  конфиге стартера, он остаётся (выбор стратега не сбрасывается).
-- Фракцию игра сообщает только после входа: программа запоминает её у каждого аккаунта (`AccountFactions`,
-  `local/factions.properties`) при любом конфиге. Фракция известна — один пункт «Стартер»; неизвестна (новый аккаунт) —
-  три: «Стартер · MMO», «Стартер · EIC», «Стартер · VRU». В расписании и наборах запуска — «Стартер» (своя фракция у
-  каждого аккаунта) и три по фракциям; аккаунт набора с неизвестной фракцией оставляет свой конфиг (сообщение).
-- Аккаунт на конфиге стартера показан как «🎓 Стартер · EIC x-2» — что он играет сейчас. Окно «Конфиги» показывает
-  папку «Leveling» по-прежнему (только чтение).
-- Защита: конфиг стартера чужой фракции (например «Leveling MMO x-2» у аккаунта EIC) после входа сам меняется на тот же
-  своей фракции («Leveling EIC x-2») — в первые минуты сессии (проверка каждые 10 с до первого обхода советчика) и в
-  каждом обходе (`LevelWatch.factionCheck`, лог прокачки «faction N: … is another faction's — switching to …»). Раньше
-  была только строка в логе.
+- The "Starter" choice sets the account faction's starting config — "Leveling MMO / EIC / VRU Quests". If the account is already on a
+  starter config, it stays (the strategist's choice is not reset).
+- The game reports the faction only after login: the program remembers it for each account (`AccountFactions`,
+  `local/factions.properties`) under any config. The faction is known — one item "Starter"; unknown (a new account) —
+  three: "Starter · MMO", "Starter · EIC", "Starter · VRU". In the schedule and launch sets — "Starter" (each
+  account's own faction) and three by faction; an account of a set with an unknown faction keeps its config (a message).
+- An account on the starter config is shown as "🎓 Starter · EIC x-2" — what it plays now. The "Configs" window shows the
+  "Leveling" folder as before (read-only).
+- Protection: a starter config of another faction (for example "Leveling MMO x-2" on an EIC account) after login changes itself to the same one of
+  its own faction ("Leveling EIC x-2") — in the first minutes of the session (a check every 10 s until the advisor's first round) and in
+  every round (`LevelWatch.factionCheck`, the leveling log "faction N: … is another faction's — switching to …"). Before there
+  was only a log line.
 
-## Прокачка с квестами (как задумано)
+## Leveling with quests (as designed)
 
-Квесты — главный источник уровня, кредитов, уридия и стартового снаряжения; фарм — между квестами. Флоу:
+Quests are the main source of level, credits, uridium and starting equipment; farming is between quests. The flow:
 
-1. **Старт.** Конфиг «Leveling <faction> Quests». Обучающие квесты (тип STARTER; первыми — через список «first» этого конфига,
-   1010–1020; общий порядок модуля квестов не тронут; данные — вики, проверить
-   вживую): 1010 Liberator; 1011 убить Streuner → LF-2; 1012 бонус-ящики 5 → процессор авторемонта; 1013 2-й уровень → щит SG3N-B01;
-   1014 прометий 10 → 1 000 уридия; 1015 продать руду → 2 500 MCB-50; 1016 прыжок на x-2 → G3N-7900; 1017 убить Lordakia → 100
-   прометиума; 1018 улучшить генератор прометиумом → LF-3; 1019 купить патроны «Купить сейчас» → 500 PLT-2021; 1020 группа → Flax.
-   Чего бот не умеет (улучшение прометиумом, группа, покупка через «Купить сейчас») — записать, когда увидим их на аккаунте.
-2. **Сразу ставить полученное.** Награды квестов приходят в инвентарь — советчик раскладки (`FitPlanner`) видит их в следующем
-   обходе и называет перекладку: LF-2 и LF-3 — в лазеры обоих конфигов, G3N-7900 — в генераторы.
-3. **Квесты по уровню.** После каждого уровня у квестодателя появляются миссии следующего уровня (MISSION, `docs/quests/105000-124999.md`
-   по уровням) — бот берёт те, что умеет. Закрытые для уровня карты бот узнаёт от сервера («закрыта для пилота: уровень N»).
-4. **Квесты или заработок — стратег** (`Strategy`, ниже). Карты и боссы — по квестам (выбор пользователя 2026-11-25): модуль
-   квестов сам ставит «бить» тем NPC, которых требует квест (боссам тоже), радиус — из конфига; в фарм-конфигах боссы не бьются.
-   В квестовых конфигах есть Boss Kristallon и Boss Lordakium (2026-11-27, с согласия пользователя): радиус 600, приоритет 2,
-   «не бить» — бьются только по квесту; карты — Boss Kristallon только x-7 (на x-8 он бывает лишь на акциях и сильнее — не берём, решение пользователя),
-   Boss Lordakium x-5 (MMO: 1-7 и 1-5, EIC: 2-7 и 2-5). Обоим боссам — движение «кружить вокруг цели», как the reference bot (остальные NPC — «Авто»;
-   выбор пользователя 2026-11-27); модуль квестов теперь сохраняет у NPC его движение и формацию из конфига (раньше терял). Обычные Kristallon — как были.
-5. **17-й уровень** — палладий («Palladium» из Default) и BL-карты; миссия 117041 на BL даёт лазер «Прометей».
-6. **Покупки и аукцион** идут параллельно по подцелям (выше), из денег квестов и фарма.
+1. **Start.** The config "Leveling <faction> Quests". Tutorial quests (type STARTER; first — through this config's list "first",
+   1010–1020; the quest module's general order is not touched; data — the wiki, check
+   live): 1010 Liberator; 1011 kill Streuner → LF-2; 1012 bonus boxes 5 → the auto-repair processor; 1013 level 2 → shield SG3N-B01;
+   1014 prometium 10 → 1 000 uridium; 1015 sell ore → 2 500 MCB-50; 1016 jump to x-2 → G3N-7900; 1017 kill Lordakia → 100
+   prometium; 1018 upgrade a generator with prometium → LF-3; 1019 buy ammunition with "Buy now" → 500 PLT-2021; 1020 a group → Flax.
+   What the bot cannot do (upgrading with prometium, a group, buying through "Buy now") — to be recorded when we see them on an account.
+2. **Put on what was received at once.** Quest rewards arrive in the inventory — the layout advisor (`FitPlanner`) sees them in the next
+   round and names a move: LF-2 and LF-3 — into the lasers of both configs, G3N-7900 — into the generators.
+3. **Quests by level.** After each level the quest giver gets the missions of the next level (MISSION, `docs/quests/105000-124999.md`
+   by level) — the bot takes those it can do. Maps closed for the level the bot learns from the server ("closed for the pilot: level N").
+4. **Quests or earning — the strategist** (`Strategy`, below). Maps and bosses — by quests (chosen 2026-11-25): the quest
+   module itself sets "hit" for the NPCs the quest requires (bosses too), the radius from the config; in the farming configs bosses are not hit.
+   The quest configs have Boss Kristallon and Boss Lordakium (2026-11-27): radius 600, priority 2,
+   "do not hit" — they are hit only for a quest; maps — Boss Kristallon only x-7 (on x-8 it appears only at promotions and is stronger — not taken, decided),
+   Boss Lordakium x-5 (MMO: 1-7 and 1-5, EIC: 2-7 and 2-5). Both bosses get the movement "circle around the target", as a reference bot (other NPCs — "Auto";
+   chosen 2026-11-27); the quest module now keeps an NPC's movement and formation from the config (before it lost them). Regular Kristallon — as they were.
+5. **Level 17** — palladium ("Palladium" from Default) and the BL maps; the mission 117041 on BL gives the "Prometheus" laser.
+6. **Purchases and the auction** go in parallel by subgoals (above), from the money of quests and farming.
 
-## Модуль квестов в прокачке: что увидели вживую и что добавлено (2026-11-25)
+## The quest module in leveling: what was seen live and what was added (2026-11-25)
 
-- Обучающая цепочка у нового аккаунта — не 1010–1020 из вики, а «начальные» (STARTER) с 20000: 20000 «Испытательный срок» — к
-  квестодателю → 500 LCB-10 (засчитан, когда бот долетел до квестодателя); 20001 «Цена предательства» — убить Streuner 2, подобрать
-  грузовые ящики 2, к квестодателю → 100 R-310, 12 000 кредитов, G3N-3310.
-- Квесты Season Pass (700041 «Boss Streuner 25; Kristallin 5; Boss Devolarium 3») сервер помечает дневными — в общем порядке модуля
-  они шли раньше миссий; миссия 101001 («Saimon 100, Boss Saimon 50, Boss Mordon 20») — раньше лёгких 105010/105011 по номеру.
-- Добавлено в модуль квестов, только по настройкам (в «Leveling … Quests» включены, у остальных конфигов — нет):
-  `do: GIVER` — условие «к квестодателю» (тип 62): поход к квестодателю, не чаще раза в 3 мин; `starterFirst` — начальные раньше
-  всех; `typeOrder` — свой порядок типов (STARTER, MISSION, DAILY, WEEKLY, EVENT); `easyFirst` — внутри типа сначала квест, где
-  меньше всего осталось сделать (сумма открытых количеств).
-  `avoidUber` (выбор пользователя 2026-11-30, включён в трёх «Leveling … Quests»): квест, в невыполненном условии которого
-  есть Uber NPC (имя из `npcs.json` начинается с «Uber»), не берётся у квестодателя и не выбирается в работу, а уже
-  взятый — отменяется (`QuestModule.cancelMarked`, по одному, лог «Квест N отменяю — в нём Uber NPC (…)»). Корабли стартеров
-  Uber NPC не тянут.
-  `highLevelFirst` (выбор пользователя 2026-11-25): у квестодателя предложения читаются и берутся от самого высокого требуемого
-  уровня (`Offer.minLevel`, не выше уровня пилота) — места под миссии занимают квесты последнего уровня; из взятых внутри типа
-  первым — квест более высокого уровня (уровень — из предложения, иначе `QuestCatalog`).
-  `killNoCount` (2026-11-25): условие «убить» не растёт после 15 убийств — квест откладывается до конца сессии, в лог —
-  сырые условия сервера («откладываю до конца сессии; условия сервера: …»). Случай: 106008 «Saimon на 1-3» стоял 0/12 после 23
-  Saimon на 1-3, а 101001 их считал. Позже (23:00) видно: сервер засчитывает убийство **одному** квесту — пять Saimon ушли в 107005,
-  пока бот работал на 107002, и только потом 107002 пошёл дальше. Поэтому отсчёт сбрасывается, пока растёт любой другой взятый
-  квест: откладывается только квест, когда за 15 убийств не вырос ни он, ни другие.
-  `finishFirst` (выбор пользователя 2026-11-25): за новыми квестами — только когда из взятых миссий и начальных не осталось ни
-  одного, который бот может делать (не считаются: задания пропусков и дневные, отложенные, невыполнимые и длинные — больше 60
-  осталось сделать, как 101001: его бот делает, но новые ради него не ждут; не отменяется — выбор пользователя).
-- Исправлено вживую: поход «к квестодателю» по условию квеста обнулял текущую работу, а статус читал её — цикл бота падал
-  (NullPointerException, перезаход 17:35); пауза 3 мин считалась от любого похода, а не от похода по этому квесту — корабль стоял.
-  Теперь пауза — на квест, статус пишется до похода. Квест, который бот не умеет, пишется в лог один раз на аккаунт насовсем (`local/quests-skipped-told.txt`, выбор пользователя 2026-11-25)
-  (раньше — при каждом походе к квестодателю).
-- Вживую 17:43–17:49: квест 20003 («собрать resource_ore_prometium 10; продать прометий 10») пропускался — руда пришла как «добыча»
-  (COLLECT_LOOT); `oreAsLoot` (в конфигах прокачки) собирает её как руду. Миссия 105011 (Aider Streuner, бот видел его только на
-  2-2) повела Liberator 1-го уровня на карту EIC; `ownMapsOnly` (в конфигах прокачки) — квесты только на картах своей фирмы.
-- По пути портал 1-2 → 1-3 не пускал (видимо, 1-3 закрыта для 1-го уровня; сервер молчит), бот нажимал 35 раз за 3 мин, потом обрыв
-  связи и стояние у портала. Перелёт (`Traveler`, для всех) теперь сдаётся после 6 нажатий без прыжка, запоминает карту закрытой для
-  этого уровня до конца запуска и туда больше не жмёт; модуль квестов такие карты не выбирает; бот на квестах из-за закрытой карты
-  квеста не останавливается (`BotRunner`), а берёт другую работу — у остальных модулей «нет пути» по-прежнему останавливает.
-- Прогресс больших целей (пролететь 15 000 000, выстрелить 250 000) пишется в лог при каждом новом проценте, а не каждые 1,5 с.
-- Почему 2-2 у MMO: где живут NPC, бот знает из общего справочника этого Мака (`local/npc-maps.json`, пополняют все аккаунты);
-  Aider Streuner был записан только на 2-2 (его видел аккаунт EIC), на 1-1 и 1-2 — с 17:45, уже после выбора. Теперь при
-  `ownMapsOnly` NPC с чужой 1-x/2-x/3-x ищется на своей карте того же номера (2-2 → 1-2 для MMO): карты фирм устроены одинаково.
-  Квест сам называет карты («Mordon на 2-4 или 3-4») — бот летит туда, и на чужие карты тоже: убийства засчитываются только там
-  (стартер 2026-11-29 бил на 1-4; решение пользователя). Портал, закрытый для уровня, по-прежнему не пускает.
-- «Сервер не прислал условия» (20003, 500483 в 17:56, пока сервер поправлял позицию корабля): квест спрашивается ещё раз в конце
-  того же похода к квестодателю (один повтор; для всех модулей квестов).
-- 18:11: квест 20006 «Все в укрытие!» (после 20005 → SG3N-B02, 1 000 MCB-50) — «поставить предмет на панель» (тип 70,
-  `PUT_ITEM_IN_SLOT_BAR`: панель, ячейка, предмет; клиент шлёт `SlotBarConfigSetRequest`: откуда — пусто/0, куда — панель и
-  ячейка, предмет) и «побывать на картах» (тип 71, `VISIT_MULTIPLE_MAPS`: номера карт). Сделано: тип 71 — перелёт на ближайшую из
-  карт (вид `VISITMAPS` в «do», только в конфигах прокачки). Тип 70 — ещё нет: сначала настоящие значения сервера — у квестов,
-  которые бот не умеет, в лог идут сырые условия («условия сервера тип:[…]»).
-- 2026-11-26: квест 20008 «Опытный пилот» (`71:[2]; 6:[14]; 6:[15]; 71:[1]; 75:[48]`: на 1-2, Boss Streuner, Boss Lordakia, на 1-1,
-  посетить объект карты) — тип 75 (`VISIT_MAP_ASSET`, номер — тип объекта по `AssetTypeModule`: 46 штаб, 48 ангар, 50 торговля
-  рудой, 53 ремонт). Сделано (вид `VISITASSET` в «do», только в конфигах прокачки): перелёт на x-1 своей фирмы, там подлёт к объекту
-  этого типа, нет такого — к ближайшей части станции.
-- 2026-11-26: стартер не взял 20008 — места под миссии заняты четырьмя миссиями 7-го уровня (их взяли первыми по `highLevelFirst`),
-  на принятие сервер промолчал: начальный квест тоже занимает место. Решение пользователя: в конфигах «Leveling … Quests» начальная
-  цепочка до квестов с премиумом и они сами (20000–20014, премиум — 20012 и 20014 по вики) вписаны в `first` — берутся у
-  квестодателя и делаются раньше всех; остальное — как было (сначала высшего уровня).
-- 2026-11-26: четыре новых аккаунта стояли у станции на 20003 «продать прометий 10» — правило «до 17-го руду не продавать»
-  (`keepAllBelowLevel`) снимало прометий с продажи квеста (у первого аккаунта 25.11 квест прошёл, потому что трюм был полон). Теперь продажа
-  модуля (квест «продать руду») продаёт свою руду при любых правилах обогащения, «любая руда» — прометий.
-- 2026-11-26: начальный квест занимает место миссии — после 20009 сервер промолчал на четыре миссии подряд (по ~8 с). Квестодатель
-  теперь считает место и за взятый начальный квест (начальные берут только конфиги прокачки).
-- 2026-11-26: стартер на 20003 «продать прометий 10» имел в трюме 1 — подбирал и продавал по одному, вторую продажу (следующий кусок
-  уже упал в трюм) счёл неудачной и ждал 5 мин. Настройка `sellAtOnce` (конфиги «Leveling … Quests»): сначала набрать, сколько
-  осталось продать, потом продать за один раз.
-- 2026-11-26: премиум даёт 20012 «Меры предосторожности» (`68:[]; 62:[HOME]`: пройти стартовые врата, к квестодателю). Тип 68 —
-  `FINISH_STARTER_GATE`; в клиенте у условия нет данных, карта врат — 223 «Devolarium Attack» (maps-config). Первый шаг (вид
-  `STARTERGATE` в «do», только в конфигах квестов прокачки): квест берётся, корабль на x-1 своей фирмы; портал, которого нет в
-  каталоге карты, считался порталом врат — 26.11 стартер так нажимал прыжок у портала галактических врат (вид 307). Теперь только
-  портал вида 34 (по the reference bot: на «Devolarium Attack» ведёт лишь он, с домашних карт; на 1-1 — 12500/8500), не больше 6 нажатий —
-  подлёт и прыжок (26.11 01:47 — прыжок прошёл, карта 223; но бот остановился «нет пути на 1-1»: работа ещё вела на x-1.
-  Во 01:57 вход сразу во врата — квестодатель и квест сезона на 1-1 снова «нет пути».
-  Теперь на карте 223 модуль квестов делает только врата: бьёт всех NPC в виду, нет NPC 20 с — к ближайшему порталу и прыжок
-  (выход); ни квестодателя, ни работы на других картах). Волны (02:01): Streuner, Boss Streuner, … Saimon, Mordon, отсчёт
-  сервера «-=- 4 -=-» между ними. Один боец на все врата, список NPC растёт с волнами (новый боец на каждое новое имя бросал бой
-  с целью на 1–5 %). 02:07 врата пройдены (условие засчитано, сервер вернул на 1-1; добыча: 5 000 уридия, 300 RSB-75, LF-2,
-  2 лог-диска), но работа врат осталась — бот полетел обратно «на рабочую карту Devolarium Attack» запомненным порталом.
-  Теперь вне врат их работа не ведёт никуда, выбирается новая); на карте 223 бьются все NPC в виду.
-  Что видно на карте (порталы: номер, вид, место; активные объекты) — в лог при каждой перемене; портала нет 3 мин — квест
-  откладывается. Как на самом деле открываются врата — проверить по логу и поправить.
-- 2026-11-26 02:30: стартер на 108002 «собрать 50 дураниума» (1 000 тербия и 500 эндуриума; тербия на 1-1/1-2 почти нет) — 0/50
-  больше 10 мин, а по `finishFirst` новые квесты не брались. Настройка `stuckMinutes: 30` (конфиги «Leveling … Quests»): условие,
-  которое 30 мин не сдвинулось, откладывается до конца сессии (не отменяется) и не держит новые квесты (оставлено по решению
-  пользователя 2026-11-26); квесты из `first`
-(начальная цепочка до премиума) — никогда (два стартера на 20009 «Saimon 0/5» шли почти 40 мин). Пока растёт другой квест (сервер засчитывает убийство
-  одному квесту: Boss Saimon у одного стартера шли в 101001, а 106002 стоял 0/2), отсчёт начинается заново —
-  считаются только условия, которые растут от самой работы (убийства, урон, руда, грузы, ящики), не «пролететь» (700036 рос
-  всё время, и 108002 у стартера не откладывался), и только у миссий и начальных квестов (задания пропуска, 700037 «1 500 грузовых
-  ящиков», растут рядом с любой работой); то же для проверки `killNoCount`. Оставлено по решению
-  пользователя 2026-11-26.
-- 2026-11-26 04:17…09:20: аккаунты пятёрки погибали от игроков на 1-3 и 1-4 (возрождение у портала возвращало туда же).
-  Ночью была настройка `playerDeathAvoidMinutes` (карта гибели 30 мин не выбиралась для квестов) — **убрана по решению
-  пользователя** 2026-11-26.
-- 2026-11-26 07:03: `killNoCount` отложил у стартера 108004 «Boss Mordon 0/2» после 15 убийств любых NPC — редкий босс ещё не
-  попался, а другой стартер тот же квест сдал. Теперь в счёт идут только убийства нужного NPC (по имени из квеста).
-- 2026-11-26 08:12: четверо из пятёрки (8-й уровень) взяли 108002 «собрать 50 дураниума» (1 000 тербия и 500 эндуриума на
-  переработку, тербия на x-1…x-4 почти нет) и 108011 «собрать 20 промерия», в 08:52 и 108006 «собрать 50 прометида» (прометид из переработки в трюме сервер не
-  засчитывает, готовый на картах не попадается) — не выполнимы без Скайлаба. В 11:50 два стартера сдали 108002 и 108006 — дураниум и прометид
-  пришли в праздничном грузе NPC (TURKEY_CARGO); оба сняты со `skip`; в 12:11 один из них сдал и 108011 (промерий из того же груза) — `skip` пуст. В `skip` конфигов
-  «Leveling … Quests»: не берутся и не делаются. **Ждёт подтверждения пользователя** — поставлено ночью.
-- 2026-11-26, решение пользователя: Boss Lordakia искать на x-2 своей фирмы (`npcMaps: {bosslordakia: 2}` в конфигах
-  «Leveling … Quests»; бот вёл 109002 на 1-4, где его когда-то видел) и бить сразу, если он нужен квесту (`sideAllQuests`: NPC,
-  которого просит другая взятая миссия или начальный квест, бьётся заодно, когда он в виду).
-- 2026-11-26: у квестодателя при чтении квестов «беру» заменено на «подходит, в очередь» (по просьбе пользователя): это ещё не
-  взятие — берутся по очереди, пока есть места; взятые — строки «Квест … взят» и итог «Квестодатель: взято N [...]».
-- 2026-11-26, решение пользователя: 101001 «На шаг позади» (100 Saimon, 50 Boss Saimon, 20 Boss Mordon) добавлен в `first`
-  после начальной цепочки — за него 20 000 000 опыта (стартер сдал его в 13:22 и ушёл далеко вперёд; все остальные квесты дали каждому
-  меньше 700 000). Длинный: новые квесты по `finishFirst` не держит (осталось больше 60), правило «30 мин без сдвига» его не
-  откладывает.
-- Сырые условия 20006: `70:[standardSlotBar, ammunition_laser_mcb-50]; 71:[2]; 6:[2]; 71:[1]; 62:[HOME]` — MCB-50 на стандартную
-  панель, на 1-2, убить Lordakia 5, на 1-1, к квестодателю. Тип 70 сделан (вид `SLOTBAR` в «do», только в конфигах прокачки):
-  `SlotBarConfigSetRequest` как у клиента (из меню, откуда — пусто/0, куда — панель и ячейка: названная условием, иначе первая
-  пустая — сервер шлёт только занятые ячейки, неназванная считается пустой; все заняты — 10-я), повтор не чаще раза в 30 с. Снимок мира теперь знает ячейки панелей
-  (`WorldSnapshot.slotBars`, из `MenuInitializationCommand`).
-- Aider Streuner (105011): бот видел его на 1-1 и 1-2 (17:45); не найден за 10 мин на карте — модуль берёт другую. Частые перезапуски
-  сбрасывали этот отсчёт.
+- The tutorial chain of a new account is not 1010–1020 of the wiki but the "initial" (STARTER) ones from 20000: 20000 "Probation" — to the
+  quest giver → 500 LCB-10 (counted when the bot reached the quest giver); 20001 "The Price of Betrayal" — kill Streuner 2, pick up
+  cargo boxes 2, to the quest giver → 100 R-310, 12 000 credits, G3N-3310.
+- The Season Pass quests (700041 "Boss Streuner 25; Kristallin 5; Boss Devolarium 3") are marked daily by the server — in the module's general order
+  they went before missions; the mission 101001 ("Saimon 100, Boss Saimon 50, Boss Mordon 20") — before the easy 105010/105011 by number.
+- Added to the quest module, by settings only (on in "Leveling … Quests", off in other configs):
+  `do: GIVER` — the condition "to the quest giver" (type 62): a trip to the quest giver, no more often than once in 3 min; `starterFirst` — the initial ones before
+  all; `typeOrder` — its own order of types (STARTER, MISSION, DAILY, WEEKLY, EVENT); `easyFirst` — within a type the quest with
+  the least left to do first (the sum of open amounts).
+  `avoidUber` (chosen 2026-11-30, on in the three "Leveling … Quests"): a quest whose unfinished condition
+  has an Uber NPC (the name from `npcs.json` starts with "Uber") is not taken from the quest giver and not chosen for work, and an already
+  taken one is cancelled (`QuestModule.cancelMarked`, one by one, the log "Quest N cancelling — it has an Uber NPC (…)"). The ships of starters
+  do not handle Uber NPCs.
+  `highLevelFirst` (chosen 2026-11-25): at the quest giver the offers are read and taken from the highest required
+  level (`Offer.minLevel`, not above the pilot's level) — the places for missions are taken by the quests of the last level; of those taken within a type
+  the first is the quest of a higher level (the level — from the offer, otherwise `QuestCatalog`).
+  `killNoCount` (2026-11-25): the condition "kill" does not grow after 15 kills — the quest is postponed to the end of the session, the log has
+  the server's raw conditions ("postponing to the end of the session; server conditions: …"). The case: 106008 "Saimon on 1-3" stood at 0/12 after 23
+  Saimon on 1-3, while 101001 counted them. Later (23:00) it is seen: the server counts a kill for **one** quest — five Saimon went to 107005
+  while the bot worked on 107002, and only then did 107002 move on. So the count resets while any other taken
+  quest grows: only a quest is postponed when over 15 kills neither it nor the others grew.
+  `finishFirst` (chosen 2026-11-25): go for new quests only when of the taken missions and initial ones none is left
+  that the bot can do (not counted: pass tasks and dailies, postponed, impossible and long ones — more than 60
+  left to do, like 101001: the bot does it, but new ones do not wait for it; it is not cancelled — chosen).
+- Fixed live: a trip "to the quest giver" by a quest condition zeroed the current work, while the status read it — the bot's loop fell
+  (NullPointerException, re-entry 17:35); the 3 min pause was counted from any trip, not from a trip for this quest — the ship stood.
+  Now the pause is per quest, the status is written before the trip. A quest the bot cannot do is written to the log once per account for good (`local/quests-skipped-told.txt`, chosen 2026-11-25)
+  (before — at every trip to the quest giver).
+- Live 17:43–17:49: the quest 20003 ("collect resource_ore_prometium 10; sell prometium 10") was skipped — the ore came as "loot"
+  (COLLECT_LOOT); `oreAsLoot` (in the leveling configs) collects it as ore. The mission 105011 (Aider Streuner, the bot had seen it only on
+  2-2) led a level 1 Liberator to an EIC map; `ownMapsOnly` (in the leveling configs) — quests only on the maps of its own company.
+- On the way the portal 1-2 → 1-3 did not let in (apparently 1-3 is closed for level 1; the server is silent), the bot pressed 35 times in 3 min, then a connection
+  drop and standing at the portal. The flight (`Traveler`, for all) now gives up after 6 presses without a jump, remembers the map as closed for
+  this level until the end of the run and no longer presses there; the quest module does not choose such maps; the bot on quests does not stop because of a closed map
+  of a quest (`BotRunner`), but takes other work — for other modules "no path" still stops.
+- The progress of big goals (fly 15 000 000, fire 250 000) is written to the log at each new percent, not every 1.5 s.
+- Why 2-2 for MMO: where NPCs live, the bot knows from this machine's common reference (`local/npc-maps.json`, filled by all accounts);
+  Aider Streuner was recorded only on 2-2 (an EIC account saw it), on 1-1 and 1-2 — from 17:45, already after the choice. Now with
+  `ownMapsOnly` an NPC of a foreign 1-x/2-x/3-x is looked for on its own map of the same number (2-2 → 1-2 for MMO): the maps of the companies are built the same.
+  The quest itself names maps ("Mordon on 2-4 or 3-4") — the bot flies there, to foreign maps too: kills count only there
+  (a starter on 2026-11-29 hit on 1-4; decided). A portal closed for the level still does not let in.
+- "The server did not send the conditions" (20003, 500483 at 17:56, while the server was correcting the ship's position): the quest is asked again at the end of
+  the same trip to the quest giver (one repeat; for all quest modules).
+- 18:11: the quest 20006 "Everybody to cover!" (after 20005 → SG3N-B02, 1 000 MCB-50) — "put an item on the bar" (type 70,
+  `PUT_ITEM_IN_SLOT_BAR`: bar, cell, item; the client sends `SlotBarConfigSetRequest`: from where — empty/0, to where — the bar and
+  the cell, the item) and "visit maps" (type 71, `VISIT_MULTIPLE_MAPS`: map numbers). Done: type 71 — a flight to the nearest of the
+  maps (kind `VISITMAPS` in "do", only in the leveling configs). Type 70 — not yet: first the server's real values — for quests
+  the bot cannot do, the raw conditions go to the log ("server conditions type:[…]").
+- 2026-11-26: the quest 20008 "Experienced Pilot" (`71:[2]; 6:[14]; 6:[15]; 71:[1]; 75:[48]`: on 1-2, Boss Streuner, Boss Lordakia, on 1-1,
+  visit a map object) — type 75 (`VISIT_MAP_ASSET`, the number is the object type by `AssetTypeModule`: 46 headquarters, 48 hangar, 50 ore
+  trade, 53 repair). Done (kind `VISITASSET` in "do", only in the leveling configs): a flight to the x-1 of its company, there an approach to an object
+  of this type, none — to the nearest part of the station.
+- 2026-11-26: a starter did not take 20008 — the places for missions were occupied by four level 7 missions (taken first by `highLevelFirst`),
+  the server was silent on acceptance: an initial quest also takes a place. Decision: in the configs "Leveling … Quests" the initial
+  chain up to the quests with premium and they themselves (20000–20014, premium — 20012 and 20014 by the wiki) are written into `first` — taken at the
+  quest giver and done before all; the rest — as it was (highest level first).
+- 2026-11-26: four new accounts stood at the station on 20003 "sell prometium 10" — the rule "do not sell ore before level 17"
+  (`keepAllBelowLevel`) took prometium off the quest's sale (for the first account on 25.11 the quest passed because the hold was full). Now the module's
+  sale (the quest "sell ore") sells its ore under any enrichment rules, "any ore" — prometium.
+- 2026-11-26: an initial quest takes a mission's place — after 20009 the server was silent on four missions in a row (~8 s each). The quest giver
+  now counts a place for a taken initial quest too (initial ones are taken only by the leveling configs).
+- 2026-11-26: a starter on 20003 "sell prometium 10" had 1 in the hold — picked up and sold one by one, counted the second sale (the next piece
+  had already fallen into the hold) as failed and waited 5 min. The setting `sellAtOnce` (configs "Leveling … Quests"): first gather as much as is
+  left to sell, then sell in one go.
+- 2026-11-26: premium gives 20012 "Precautions" (`68:[]; 62:[HOME]`: pass the starter gate, to the quest giver). Type 68 —
+  `FINISH_STARTER_GATE`; in the client the condition has no data, the gate map is 223 "Devolarium Attack" (maps-config). The first step (kind
+  `STARTERGATE` in "do", only in the leveling quest configs): the quest is taken, the ship on the x-1 of its company; a portal not in the
+  map catalog was taken for a gate portal — on 26.11 a starter pressed a jump like that at the portal of galaxy gates (kind 307). Now only a
+  portal of kind 34 (by a reference bot: on "Devolarium Attack" only it leads, from the home maps; on 1-1 — 12500/8500), no more than 6 presses —
+  approach and jump (26.11 01:47 — the jump went through, map 223; but the bot stopped "no path to 1-1": the work still led to x-1.
+  At 01:57 entering the gates at once — the quest giver and the season quest on 1-1 again "no path".
+  Now on map 223 the quest module does only the gates: hits all NPCs in view, no NPC for 20 s — to the nearest portal and a jump
+  (exit); neither the quest giver nor work on other maps). The waves (02:01): Streuner, Boss Streuner, … Saimon, Mordon, the server's
+  countdown "-=- 4 -=-" between them. One fighter for the whole gate, the NPC list grows with waves (a new fighter for each new name dropped the fight
+  with a target at 1–5 %). 02:07 the gates are passed (the condition counted, the server returned to 1-1; loot: 5 000 uridium, 300 RSB-75, LF-2,
+  2 log disks), but the gate work remained — the bot flew back "to the working map Devolarium Attack" by the remembered portal.
+  Now outside the gates their work leads nowhere, a new one is chosen); on map 223 all NPCs in view are hit.
+  What is seen on the map (portals: number, kind, place; active objects) — to the log at every change; no portal for 3 min — the quest
+  is postponed. How the gates really open — check by the log and correct.
+- 2026-11-26 02:30: a starter on 108002 "collect 50 duranium" (1 000 terbium and 500 endurium; there is almost no terbium on 1-1/1-2) — 0/50
+  for more than 10 min, and by `finishFirst` new quests were not taken. The setting `stuckMinutes: 30` (configs "Leveling … Quests"): a condition
+  that did not move for 30 min is postponed to the end of the session (not cancelled) and does not hold new quests (kept by decision
+  of 2026-11-26); quests from `first`
+  (the initial chain up to premium) — never (two starters on 20009 "Saimon 0/5" went almost 40 min). While another quest grows (the server counts a kill for
+  one quest: Boss Saimon of one starter went to 101001, and 106002 stood at 0/2), the count starts anew —
+  only conditions that grow from the work itself count (kills, damage, ore, cargo, boxes), not "fly" (700036 grew
+  all the time, and 108002 of a starter was not postponed), and only for missions and initial quests (pass tasks, 700037 "1 500 cargo
+  boxes", grow beside any work); the same for the `killNoCount` check. Kept by decision
+  of 2026-11-26.
+- 2026-11-26 04:17…09:20: the accounts of the group of five died from players on 1-3 and 1-4 (revive at the portal returned to the same place).
+  At night there was a setting `playerDeathAvoidMinutes` (the death map was not chosen for quests for 30 min) — **removed by decision**
+  of 2026-11-26.
+- 2026-11-26 07:03: `killNoCount` postponed 108004 "Boss Mordon 0/2" of a starter after 15 kills of any NPCs — the rare boss had not
+  turned up yet, while another starter turned in the same quest. Now only kills of the needed NPC (by the name from the quest) count.
+- 2026-11-26 08:12: four of the five (level 8) took 108002 "collect 50 duranium" (1 000 terbium and 500 endurium for
+  processing, there is almost no terbium on x-1…x-4) and 108011 "collect 20 promerium", at 08:52 also 108006 "collect 50 promethid" (promethid from processing in the hold the server does not
+  count, ready-made is not found on the maps) — not doable without Skylab. At 11:50 two starters turned in 108002 and 108006 — duranium and promethid
+  came in the festive NPC cargo (TURKEY_CARGO); both were removed from `skip`; at 12:11 one of them turned in 108011 too (promerium from the same cargo) — `skip` is empty. In `skip` of the configs
+  "Leveling … Quests": not taken and not done. **Awaits confirmation** — set at night.
+- 2026-11-26, decision: look for Boss Lordakia on the x-2 of its company (`npcMaps: {bosslordakia: 2}` in the configs
+  "Leveling … Quests"; the bot led 109002 to 1-4, where it had once seen it) and hit it at once if a quest needs it (`sideAllQuests`: an NPC
+  asked for by another taken mission or an initial quest is hit along the way when in view).
+- 2026-11-26: at the quest giver, when reading quests, "taking" is replaced by "fits, queued": this is not yet
+  taking — they are taken in turn while there are places; taken — the lines "Quest … taken" and the total "Quest giver: taken N [...]".
+- 2026-11-26, decision: 101001 "A Step Behind" (100 Saimon, 50 Boss Saimon, 20 Boss Mordon) was added to `first`
+  after the initial chain — it gives 20 000 000 experience (a starter turned it in at 13:22 and went far ahead; all other quests gave each
+  less than 700 000). Long: it does not hold new quests by `finishFirst` (more than 60 left), the rule "30 min without movement" does not
+  postpone it.
+- The raw conditions of 20006: `70:[standardSlotBar, ammunition_laser_mcb-50]; 71:[2]; 6:[2]; 71:[1]; 62:[HOME]` — MCB-50 onto the standard
+  bar, to 1-2, kill Lordakia 5, to 1-1, to the quest giver. Type 70 is done (kind `SLOTBAR` in "do", only in the leveling configs):
+  `SlotBarConfigSetRequest` as the client's (from the menu, from where — empty/0, to where — the bar and the cell: the one named by the condition, otherwise the first
+  empty — the server sends only occupied cells, an unnamed one is taken as empty; all occupied — the 10th), a repeat no more often than once in 30 s. The world snapshot now knows the bars' cells
+  (`WorldSnapshot.slotBars`, from `MenuInitializationCommand`).
+- Aider Streuner (105011): the bot saw it on 1-1 and 1-2 (17:45); not found in 10 min on the map — the module takes another. Frequent restarts
+  reset this count.
 
-## Что узнали на пятёрке стартеров (2026-11-26)
+## What was learned on a group of five starters (2026-11-26)
 
-- Доступ к картам: стартеру на 13-м уровне (после 101001, 20 000 000 опыта) пустил портал на 1-7 (миссия 113002, Kristallon).
-  Квесты на x-6/x-7 по справочнику (`reference/quests/research-ru.json`) — с 12-го уровня (112006 Kristallin, 112016 Kristallon),
-  много — с 14-го; на x-5 — с 11-го. Ниже 12-го бот туда сам не летит: работы там нет.
-- Проверка с ящиками (CaptchaTrigger) приходит и на этих аккаунтах: 26.11 у трёх в 11:34, 11:53, 12:10 — все пройдены.
-  У одного она пришла во время обрыва связи: сервер прислал «не пройдена — корабль взорван», но после переподключения выдал её
-  заново (5 с), бот собрал ящики, «пройдена», корабль цел. Риск: проверка во время обрыва без повторной выдачи.
-- Обрыв связи у всех сразу: 26.11 06:12:33 сервер молчал ~50 с у всех пятерых, бот сам переподключил;
-  один в это время стоял без управления у Sibelon на 1-4 и погиб (ремонт предложили только на базе).
-- Смерти от игроков на 1-3 и 1-4 (PsIcHoKiLlEr97 караулил 1-3 и убивал раз за разом): бегство начинается сразу, корабль 8–9-го
-  уровня гибнет за ~5 с; возрождение у портала (бесплатно) — на ту же карту.
-- ECO-10 для ракетомёта — 1 500 кредитов за штуку (100 шт. = 150 000); PLT-2026 — 500 кредитов.
-- Процессоры AROL-X и RLLB-X: игра показывает их в категории предметов `cpus` (рядом и чужие: pa-x, rg-sl…); включение через
-  `MenuActionRequest` отправлено 26.11 14:26 — **включаются ли на деле, ещё не проверено** (ответа сервера в логе нет).
+- Access to maps: a starter at level 13 (after 101001, 20 000 000 experience) was let in by the portal to 1-7 (mission 113002, Kristallon).
+  Quests on x-6/x-7 by the reference (`reference/quests/research-en.json`) — from level 12 (112006 Kristallin, 112016 Kristallon),
+  many — from 14; on x-5 — from 11. Below 12 the bot does not fly there itself: there is no work there.
+- The box check (CaptchaTrigger) also comes to these accounts: on 26.11 for three at 11:34, 11:53, 12:10 — all passed.
+  For one it came during a connection drop: the server sent "not passed — the ship is blown up", but after the reconnect it issued it
+  again (5 s), the bot collected the boxes, "passed", the ship intact. The risk: a check during a drop without being reissued.
+- A connection drop for all at once: on 26.11 06:12:33 the server was silent for ~50 s for all five, the bot reconnected itself;
+  one at that time stood without control at Sibelon on 1-4 and died (repair was offered only at the base).
+- Deaths from players on 1-3 and 1-4 (a player guarded 1-3 and killed again and again): fleeing starts at once, a level 8–9 ship
+  dies in ~5 s; revive at the portal (free) — on the same map.
+- ECO-10 for the rocket launcher — 1 500 credits each (100 pcs = 150 000); PLT-2026 — 500 credits.
+- The processors AROL-X and RLLB-X: the game shows them in the item category `cpus` (beside others: pa-x, rg-sl…); switching on through
+  `MenuActionRequest` was sent on 26.11 14:26 — **whether they really switch on is not checked yet** (there is no server reply in the log).
 
-## Что узнали на стартерах (2026-11-28)
+## What was learned on starters (2026-11-28)
 
-- Аккаунты, перенесённые на другую машину вместе с файлами `local/` (в том числе `<server>/buy-no-effect.json`):
-  отметка «куплено, но не пришло» переезжает вместе с файлом и действует там же.
-- EIC: сутки без LCB-10 из-за ложной отметки «куплено, но не пришло» (22 шт. посреди боя) — лазеры молчали в 50–70% боёв
-  («не теряет HP», «наш урон 0»), квесты на убийства стояли; исправлено (`BuyWatch.firedWithin`, раздел «Изоляция»), отметка
-  снята вручную. Признак такого голода в логе — «Нет патронов X (меньше 200 шт.)» при всех видах лазерных патронов.
-- MMO: все пятеро стояли на Ц3а (P.E.T.): вкладка магазина не находилась, потом сайт требовал имя — исправлено
-  (раздел «Формации и P.E.T.»); 28.11 11:45 P.E.T. 10 куплены у всех за 47 500 уридия (со скидкой), выпущены пассивными.
-- Оснащение пятёрки MMO на 14-м уровне: 15 лазеров — 3–6 LF-3, остальное SLL-02; этого мало для боссов.
-- **Квесты на боссов (Boss Kristallon, Boss Lordakium) не идут:** за ночь 30–46 боёв с боссами у каждого, ни одного убийства;
-  пример — за 2,5–3,5 мин босс 78%→61%, корабль 100%→42%, ремонт, босс к следующему бою снова 76–78%. Квест откладывается
-  «до конца сессии» после 30 мин без хода, но после переподключения берётся снова — по полчаса каждый раз. Предложение (не
-  сделано, решает пользователь): помнить отложенный квест на босса дольше переподключения (несколько часов или до лучших
-  лазеров). В акции NPC сильнее (наблюдение пользователя).
-- **2026-12-01, выбор пользователя: квесты на Boss Kristallon и Boss Lordakium пропускаются, пока стартеры не окрепнут.**
-  За 28.11–1.12 у пятёрки MMO по 121–229 боёв с Boss Kristallon (убито 11–29) и 72–232 с Boss Lordakium (убито 5–11), в 60–90%
-  боёв «прервал (ремонт, бегство)». В «Leveling MMO Quests» `skip` — все квесты с этими боссами из docs/quests (миссии
+- Accounts moved to another machine together with the `local/` files (including `<server>/buy-no-effect.json`):
+  the mark "bought but did not arrive" travels with the file and works there too.
+- EIC: a day without LCB-10 due to a false mark "bought but did not arrive" (22 pcs in the middle of a fight) — the lasers were silent in 50–70% of fights
+  ("does not lose HP", "our damage 0"), kill quests stood; fixed (`BuyWatch.firedWithin`, section "Isolation"), the mark
+  removed by hand. A sign of such starvation in the log — "No ammunition X (fewer than 200 pcs)" for all kinds of laser ammunition.
+- MMO: all five stood on G3a (P.E.T.): the shop tab was not found, then the site required a name — fixed
+  (section "Formations and P.E.T."); on 28.11 11:45 P.E.T. 10 were bought for all for 47 500 uridium (with a discount), released passive.
+- The equipment of the MMO five at level 14: 15 lasers — 3–6 LF-3, the rest SLL-02; this is too little for bosses.
+- **Quests for bosses (Boss Kristallon, Boss Lordakium) do not go:** over the night 30–46 fights with bosses each, no kills at all;
+  an example — in 2.5–3.5 min the boss 78%→61%, the ship 100%→42%, repair, the boss at the next fight again 76–78%. The quest is postponed
+  "to the end of the session" after 30 min without progress, but after a reconnect it is taken again — half an hour each time. A proposal (not
+  done, to be decided): remember a postponed boss quest longer than a reconnect (several hours or until better
+  lasers). At promotions NPCs are stronger (an observation).
+- **2026-12-01, chosen: quests for Boss Kristallon and Boss Lordakium are skipped until the starters get stronger.**
+  Over 28.11–1.12 the MMO five had 121–229 fights each with Boss Kristallon (11–29 killed) and 72–232 with Boss Lordakium (5–11 killed), in 60–90%
+  of fights "aborted (repair, flee)". In "Leveling MMO Quests" `skip` has all quests with these bosses from docs/quests (missions
   114007, 114009, 114013, 114014, 115008, 116001, 116024, 117004, 117005, 117012, 117023, 118003, 118007, 119014, 120013,
-  120025, цепочка «100 миссий» 122009…122091, ежедневные 311001, 311007, 317031, 318001, 500558, события 512301, 516021).
-  Уже взятые (114014, 318001) не отменяются и держат места миссий. Убрать из `skip`, когда у стартеров будут лучшие
-  лазеры (решает пользователь). Квесты на других боссов («Эхо дальнего космоса» и др.) идут как раньше. Тот же список — в
-  «Leveling EIC Quests» и «Leveling VRU Quests» (вторая пятёрка стартеров за те же дни: 40–65 боёв с Boss Kristallon, убито 2–8; 4–110 с Boss
-  Lordakium, убито 0–7).
-- **Щиты SG3N-B02 в дронах (П8), проверить:** у аккаунтов 2–5 щитов, а советчик пишет «есть 0 из 8» и ставит на аукционе
-  дальше; те же щиты переставляются в дроны каждый обход — раскладка Nostromo (щиты в дроны обоих конфигов) и раскладка
-  основного корабля (лазеры в дроны конфига 1) делят одни дроны (у одного стартера одни и те же два щита 01:50, 05:47, 08:10, 11:13).
-- В дроны конфига 1 лазеры не покупаются: туда идут только свои лазеры, не нужные кораблю; LF-3 с аукциона (Ц7) — сначала на корабль.
-- Механизм сбора 3-го уровня (Ц3б): покупка — когда магазин продаёт 3-й уровень (`maxLevel`, с P.E.T. 8); уровень P.E.T. из
-  игры (`PetLevelUpdateCommand`) для покупки не берётся.
-- Обрыв интернета 28.11 10:02–10:39…10:51: все десять вне игры; бот входил сам по мере появления сайта.
+  120025, the chain "100 missions" 122009…122091, dailies 311001, 311007, 317031, 318001, 500558, events 512301, 516021).
+  Already taken ones (114014, 318001) are not cancelled and hold mission places. Remove from `skip` when the starters have better
+  lasers (to be decided). Quests for other bosses ("Deep Space Echo" and others) go as before. The same list is in
+  "Leveling EIC Quests" and "Leveling VRU Quests" (the second group of starters over the same days: 40–65 fights with Boss Kristallon, 2–8 killed; 4–110 with Boss
+  Lordakium, 0–7 killed).
+- **SG3N-B02 shields in the drones (S8), to check:** accounts have 2–5 shields, and the advisor writes "have 0 of 8" and keeps bidding at the auction;
+  the same shields are moved into the drones every round — the Nostromo layout (shields into the drones of both configs) and the layout
+  of the main ship (lasers into the drones of config 1) share the same drones (a starter had the same two shields at 01:50, 05:47, 08:10, 11:13).
+- Lasers are not bought for the drones of config 1: only own lasers not needed by the ship go there; LF-3 from the auction (G7) — first onto the ship.
+- The level 3 collector mechanism (G3b): bought when the shop sells level 3 (`maxLevel`, with P.E.T. 8); the P.E.T. level from the
+  game (`PetLevelUpdateCommand`) is not used for the purchase.
+- An internet outage on 28.11 10:02–10:39…10:51: all ten out of the game; the bot entered itself as the site appeared.
 
-## Trinity у стартеров (выбор пользователя 2026-11-28)
+## Trinity for starters (chosen 2026-11-28)
 
-Стартер проходит Trinity Trials каждый день с того дня, когда у него **Goliath** (любой корабль цели Ц5: Goliath, его
-дизайны, Aegis) — активный корабль — и на нём **все лазеры за кредиты** (цель Ц1 выполнена: в каждом слоте лазеров конфигов 1 и 2
-SLL-02 или лучше), чтобы урона хватало (`Advisor.trinityReady`, цели — `TRINITY_SHIP`/`TRINITY_LASERS`). Раньше — нет.
-Советчик, увидев это, отмечает аккаунт (`TrinityDaily.markReady`), отметка хранится в `local/trinity-<account>.properties`
-(`ready=true`) и больше не снимается: пересадка на корабль с большим числом слотов проходы не останавливает.
+A starter passes Trinity Trials every day from the day it has a **Goliath** (any ship of goal G5: Goliath, its
+designs, Aegis) — the active ship — and on it **all lasers for credits** (goal G1 done: in each laser slot of configs 1 and 2
+SLL-02 or better), so that the damage suffices (`Advisor.trinityReady`, goals — `TRINITY_SHIP`/`TRINITY_LASERS`). Before — no.
+Seeing this, the advisor marks the account (`TrinityDaily.markReady`), the mark is kept in `local/trinity-<account>.properties`
+(`ready=true`) and is never removed: a switch to a ship with more slots does not stop the runs.
 
-Дальше — тот же `TrinityDaily`, что у галочки аккаунта (docs/GALAXY-GATES.md §14), но без галочки: если аккаунт отмечен и
-сейчас идёт конфиг папки «Leveling», раз в серверные сутки он переключается на **«Leveling Trinity»** и после прохода
-возвращается на прежний конфиг прокачки. «Leveling Trinity» — квестовый конфиг стартера (патроны LCB-10 и их докупка, формация,
-P.E.T., возрождение у портала) с модулем врат: одни Trinity, сложность — наивысшая открытая (растёт с модулем ОС; с 2026-12-05 сразу, без «сложность 1, пока меньше 20 Прометеев»), со II — MCB-50, без них — UCB-100, MCB-25, LCB-10, x-1 своей фракции, ключи не тратит. Он в папке
-«Leveling», поэтому советчик на нём работает дальше (докупка, раскладка); стратег во время прохода конфиг не меняет, этап
-«Палладий» начинается после прохода. Галочка аккаунта, если включена, главнее: её конфиг. Смерть на арене — как в квестах:
-бесплатный вход дня сгорает, бот возвращается на прежний конфиг (выбор пользователя).
-Во вратах (любая карта `GateCatalog`, арена Trinity тоже) и пока идёт проход Trinity советчик не перезаходит ради раскладки и не
-пересаживает на другой корабль (`LevelWatch.busy`): 2026-11-28 стартер так вылетел с арены посреди прохода. Перекладки ждут,
-следующий круг советчика после врат перезаходит.
+Then — the same `TrinityDaily` as the account's checkbox (docs/GALAXY-GATES.md §14), but without the checkbox: if the account is marked and
+a config of the "Leveling" folder is running now, once per server day it switches to **"Leveling Trinity"** and after the run
+returns to its former leveling config. "Leveling Trinity" is a starter quest config (LCB-10 ammunition and its top-up, formation,
+P.E.T., revive at the portal) with the gate module: Trinity only, the difficulty — the highest open one (grows with the OS module; since 2026-12-05 at once, without "difficulty 1 until fewer than 20 Prometheus"), with II — MCB-50, without them — UCB-100, MCB-25, LCB-10, the x-1 of its faction, does not spend keys. It is in the
+"Leveling" folder, so the advisor works on it further (top-up, layout); the strategist does not change the config during a run, the "Palladium"
+stage starts after the run. The account's checkbox, if on, is more important: its config. Death in the arena — as in quests:
+the free entry of the day is lost, the bot returns to its former config (chosen).
+In the gates (any `GateCatalog` map, the Trinity arena too) and while a Trinity run goes, the advisor does not re-enter for the layout and does not
+switch to another ship (`LevelWatch.busy`): on 2026-11-28 a starter was thrown out of the arena in the middle of a run that way. The moves wait,
+the advisor's next round after the gates re-enters.
 
-**Trinity на этапе «Палладий»** (выбор пользователя 2026-12-02; раньше этап проходы блокировал): в фазе RUN (сбор), если
-сейчас не воскресная Zeta, дневной проход идёт как обычно, но на основном корабле: `TrinityDaily` переключает на «Leveling
-Trinity» и просит смену ангара на основной корабль (`LevelWatch.mainHangar` — лучший корабль плана, по последнему кругу
-советчика; повтор раз в 2 мин, пока корабль Nostromo/Vengeance). После прохода возвращается «Leveling Palladium», и модуль
-палладия сам пересаживает на корабль сбора (третий корабль → Nostromo). Советчик, пока идёт проход, конфиг этапа не трогает.
-Живьём 2026-12-02 после перезапуска четыре стартера полетели к x-1 на Nostromo и пустом Vengeance (один — до 4-4): основной
-ангар узнавался только на первом круге советчика, а проход, начатый до перезапуска, продолжался сразу. Теперь: основной
-ангар — сразу из кораблей аккаунта (`local/accounts.json`, лучший по плану), пока корабль — Nostromo или Vengeance, бот стоит
-(пауза) и просит пересадку, на основном пауза снимается; во вратах пересадка не просится.
-Порядок при начале прохода: сперва пауза и просьба о пересадке, потом смена конфига на Trinity; `TrinityDaily` на этапе
-смотрит раз в секунду (иначе раз в 5 с). Проверка — `TrinityStageTest` (корабли этапа, неизвестный основной ангар, арена,
-основной ангар из кораблей аккаунта после перезапуска).
-Живьём 2026-12-02 12:02 (четыре стартера) просьба о пересадке шла каждые 2 мин, а корабль не менялся: на паузе
-`BotRunner` до просьбы не доходил (пауза выходит раньше), а сама просьба ждала обычной карты, а 5-2/5-3 — карты типа
-«pirate». Теперь на паузе просьба берётся сразу, на любой карте, кроме врат, и выход — на месте (корабль продажи с базы 5-2
-не улетает). Общий код: только при паузе и просьбе о корабле, а их вместе ставит лишь `TrinityDaily` на этапе. Проверка —
+**Trinity at the "Palladium" stage** (chosen 2026-12-02; before, the stage blocked runs): in the RUN phase (collecting), if it is
+not the Sunday Zeta now, the daily run goes as usual, but on the main ship: `TrinityDaily` switches to "Leveling
+Trinity" and asks for a hangar change to the main ship (`LevelWatch.mainHangar` — the plan's best ship, by the advisor's last
+round; repeated every 2 min while the ship is the Nostromo/Vengeance). After the run "Leveling Palladium" returns, and the palladium
+module itself switches to the collecting ship (the third ship → Nostromo). While a run goes, the advisor does not touch the stage config.
+Live 2026-12-02 after a restart four starters flew to x-1 on the Nostromo and an empty Vengeance (one — up to 4-4): the main
+hangar was learned only in the advisor's first round, while a run begun before the restart continued at once. Now: the main
+hangar — at once from the account's ships (`local/accounts.json`, the best by plan); while the ship is a Nostromo or Vengeance the bot stands
+(pause) and asks for a switch, on the main one the pause is lifted; in the gates a switch is not asked for.
+The order at the start of a run: first the pause and the request for a switch, then the config change to Trinity; `TrinityDaily` at the stage
+looks once a second (otherwise once in 5 s). Checked by `TrinityStageTest` (the stage ships, an unknown main hangar, the arena,
+the main hangar from the account's ships after a restart).
+Live 2026-12-02 12:02 (four starters) the switch request went every 2 min while the ship did not change: on pause
+`BotRunner` did not reach the request (the pause exits earlier), and the request itself waited for an ordinary map, while 5-2/5-3 are maps of the
+"pirate" type. Now on pause the request is taken at once, on any map except gates, and the exit — in place (the selling ship does not
+leave the base 5-2). The common code: only on a pause with a ship request, and they are set together only by `TrinityDaily` at the stage. Checked by
 `StartShipTest.aShipAskedForWhilePausedIsTakenAtOnce`.
 
-Пушки, выпавшие в Trinity (Nidhogg), их снаряды и что бот с ними делает — docs/CANNONS.md.
+Cannons dropped in Trinity (Nidhogg), their projectiles and what the bot does with them — docs/CANNONS.md.
 
-## Лазерные патроны по прокачке (решение пользователя 2026-11-26)
+## Laser ammunition in leveling (decision of 2026-11-26)
 
-LCB-10 по 3 000 при «меньше 1 000» кончались за минуты (11–15 лазеров, по 6 покупок в час и всё равно «нет патронов»). Теперь в
-конфигах «Leveling» — `modules.buyScale`: на каждый лазер корабля порог 700 и покупка 1 400 (15 лазеров — докупить 21 000, когда
-меньше 10 500); число лазеров — с сайта, раз в обход советчика (`Stats.lasers`); пока не известно — правило конфига: меньше
-10 000 — купить 20 000.
+LCB-10 at 3 000 when "below 1 000" ran out in minutes (11–15 lasers, 6 purchases an hour and still "no ammunition"). Now in the
+"Leveling" configs — `modules.buyScale`: per laser of the ship a threshold of 700 and a purchase of 1 400 (15 lasers — top up 21 000 when
+below 10 500); the number of lasers — from the site, once per advisor round (`Stats.lasers`); while unknown — the config's rule: below
+10 000 — buy 20 000.
 
-## Формации и P.E.T. (решение пользователя 2026-11-26)
+## Formations and P.E.T. (decision of 2026-11-26)
 
-- Цели плана (`plan.json`): Ц0 «Формация «Икс»» (`drone_formation_f-3d-x`, 300 000 кредитов) — первой за кредиты; за уридий по
-  порядку: Ц3 двигатели G3N-7900 → Ц3а P.E.T. 10 (`pet_pet10`, 50 000) → Ц3б механизм сбора ресурсов 3-го уровня (без покупки:
-  в продаже с P.E.T. 8; 1-й и 2-й уровни не покупать) → Ц3в «Мотылёк» (`drone_formation_f-09-mo`, 100 000 уридия), покупка только
-  при Ц3б (`buy.needs`). Ид механизма 3-го уровня `equipment_petgear_g-ar3` — догадка, проверить, когда P.E.T. дорастёт до 8.
-  P.E.T. продаётся на вкладке магазина PetGear вместе с механизмами (`Shop.tabOf`: `pet_…` → PetGear; до 2026-11-28 вкладка для
-  `pet_pet10` не находилась — «магазин: не знаю вкладку», и все пять MMO-стартеров стояли на Ц3а с 50 000+ уридия).
-  Сайт продаёт P.E.T. только с именем (поле страницы `itemName`, 1–16 знаков; без него «Имя P.E.T. должно содержать от 1 до
-  16 знаков!»): покупка шлёт `selectedName` «Pet», имя можно сменить в игре.
-- Формация «Икс» вписана в конфиги «Leveling» напрямую (атака, полёт, бегство — `general.offensive/roam/run.formation`), как в
-  обычных конфигах (решение пользователя 2026-11-26): пока не куплена, `ShipSetup` один раз пишет «формации нет на панели —
-  оставляю текущую». «Мотылёк» для атаки — когда дойдём (после механизма сбора 3-го уровня). `LevelGear` — только P.E.T.: есть —
-  всегда выпущен, пассивно, топливо докупается. Обход советчика пишет «формации: на корабле №N» (у двух стартеров 26.11 «Икс» не встала:
-  сервер не ответил на её нажатие — разбирается). Куплена она у всех пятерых (сайт: `drone_formation_f-3d-x=1`, игра: доступна);
-  чтобы понять, не в дронах ли дело, обход пишет «дроны на сайте: N: L=… LV=… HP=… repair=…» (все поля дрона, кроме id).
-- P.E.T. купленным считается по игре (на сайте среди предметов его нет); покупка P.E.T. — только когда игра сказала «нет».
-- Уровни механизмов P.E.T. (darkorbitwiki, «P.E.T.»): 2-й — с P.E.T. 4, 3-й — с P.E.T. 8; G-AR: 2 500 / 6 000 / 17 500 уридия,
-  G-AL: 7 500 / 17 500 / 37 500; 4-го уровня у них нет (есть «3X» — события, покупка). P.E.T. получает 5 % опыта пилота;
-  P.E.T. 8 — 4 096 000 опыта.
+- Plan goals (`plan.json`): G0 "Formation "X"" (`drone_formation_f-3d-x`, 300 000 credits) — first for credits; for uridium in
+  order: G3 G3N-7900 engines → G3a P.E.T. 10 (`pet_pet10`, 50 000) → G3b the level 3 resource collector mechanism (no purchase:
+  on sale with P.E.T. 8; do not buy levels 1 and 2) → G3c "Moth" (`drone_formation_f-09-mo`, 100 000 uridium), purchase only
+  with G3b (`buy.needs`). The id of the level 3 mechanism `equipment_petgear_g-ar3` is a guess, check when the P.E.T. grows to 8.
+  The P.E.T. is sold on the PetGear shop tab together with the mechanisms (`Shop.tabOf`: `pet_…` → PetGear; until 2026-11-28 the tab for
+  `pet_pet10` was not found — "shop: I do not know the tab", and all five MMO starters stood on G3a with 50 000+ uridium).
+  The site sells a P.E.T. only with a name (the page field `itemName`, 1–16 characters; without it "The P.E.T. name must contain from 1 to
+  16 characters!"): the purchase sends `selectedName` "Pet", the name can be changed in the game.
+- The "X" formation is written into the "Leveling" configs directly (attack, flight, flee — `general.offensive/roam/run.formation`), as in
+  the regular configs (decided 2026-11-26): until bought, `ShipSetup` writes once "no formation on the bar —
+  keeping the current". "Moth" for attack — when we get there (after the level 3 collector mechanism). `LevelGear` — the P.E.T. only: if there is one —
+  always released, passive, fuel is topped up. The advisor's round writes "formations: on ship №N" (for two starters on 26.11 "X" did not take:
+  the server did not reply to pressing it — being investigated). It is bought for all five (site: `drone_formation_f-3d-x=1`, game: available);
+  to understand whether the drones are the matter, the round writes "drones on the site: N: L=… LV=… HP=… repair=…" (all fields of the drone except id).
+- A P.E.T. counts as bought by the game (it is not among the items on the site); a P.E.T. is bought only when the game said "no".
+- Levels of P.E.T. mechanisms (darkorbitwiki, "P.E.T."): level 2 — from P.E.T. 4, level 3 — from P.E.T. 8; G-AR: 2 500 / 6 000 / 17 500 uridium,
+  G-AL: 7 500 / 17 500 / 37 500; they have no level 4 (there is "3X" — events, purchase). A P.E.T. gets 5 % of the pilot's experience;
+  P.E.T. 8 — 4 096 000 experience.
 
-## Стратег: квесты или заработок (`Strategy`, советчик)
+## The strategist: quests or earning (`Strategy`, the advisor)
 
-Особая часть режима прокачки: решает, когда идти по квестам, а когда заработать кредиты или уридий, чтобы быстрее купить нужное, и
-потом вернуться к квестам. **Переключает конфиг сам** (с согласия пользователя 2026-11-25) — тем же живым переключением, что кнопка
-в шапке (выбор сохраняется в настройках аккаунта): только между конфигами папки «Leveling», не чаще раза в 30 мин на аккаунт;
-каждое решение и смена — в лог прокачки («стратег: …», «стратег: переключаю «…» → «…» (причина)»).
+A special part of the leveling mode: it decides when to go by quests and when to earn credits or uridium, to buy what is needed faster, and
+then return to quests. **It switches the config itself** (approved 2026-11-25) — by the same live switch as the button
+in the header (the choice is kept in the account settings): only between configs of the "Leveling" folder, no more often than once in 30 min per account;
+every decision and change goes to the leveling log ("strategist: …", "strategist: switching "…" → "…" (reason)").
 
-- По умолчанию — квесты («Leveling <faction> Quests»): уровень, деньги и снаряжение.
-- Квестов, которые бот умеет, нет (модуль пишет «нечего делать») — фарм на x-1…x-3 своей фракции, куда последней привели квесты
-  (на чужой или дальней карте — своя x-1), до следующего похода к квестодателю.
-- Текущей подцели не хватает денег на покупку — фарм, если по замерам он даёт не меньше чем в 1,2 раза больше в час, чем квесты, и
-  разницу добирает за час или быстрее; потом обратно к квестам. Пока заработок не измерен (меньше 0,5 ч каждого вида) — квесты.
-- Заработок в час меряет советчик (`LevelWatch.Meter`): награды сессии без трат, отдельно за время на квестовом и на фарм-конфиге.
-- Решение — в каждом обходе советчика (раз в 30 мин), так что «квестов нет» замечается не позже чем через полчаса.
+- By default — quests ("Leveling <faction> Quests"): level, money and equipment.
+- There are no quests the bot can do (the module writes "nothing to do") — farming on x-1…x-3 of its faction, where the quests last led
+  (on a foreign or distant map — its own x-1), until the next trip to the quest giver.
+- The current subgoal lacks money for a purchase — farming, if by measurements it gives at least 1.2 times more an hour than quests, and
+  makes up the difference in an hour or faster; then back to quests. While earning is not measured (less than 0.5 h of each kind) — quests.
+- Earning per hour is measured by the advisor (`LevelWatch.Meter`): the session's rewards without spending, separately for the time on a quest and on a farming config.
+- The decision — in each advisor round (once in 30 min), so "no quests" is noticed in no more than half an hour.
 
-## Стабильная точка и правило изоляции (выбор пользователя 2026-11-25)
+## Stable point and the isolation rule (chosen 2026-11-25)
 
-- Метка `stable-2026-11-25` (коммит cfee6aa) — стабильная сборка до работы над режимом прокачки. Сборки после неё, пока идёт эта
-  работа, — **нестабильные**; к стабильной можно вернуться по метке.
-- Всё, что было до неё, должно работать как работало: изменения касаются только режима прокачки (конфиги папки «Leveling»,
-  `orbit.bot.level`, `LevelWatch`, `AuctionWatch`, настройки модулей, выключенные по умолчанию). Правка общего кода — только как
-  исправление ошибки, с причиной ниже.
+- The tag `stable-2026-11-25` (commit cfee6aa) — the stable build before the work on the leveling mode. The builds after it, while this
+  work goes on, are **unstable**; one can return to the stable one by the tag.
+- Everything before it must work as it worked: changes concern only the leveling mode (the configs of the "Leveling" folder,
+  `orbit.bot.level`, `LevelWatch`, `AuctionWatch`, module settings off by default). A change to shared code — only as
+  a bug fix, with the reason below.
 
-### Добить цель вместо ремонта, капсула ремонта (2026-11-29, с согласия пользователя)
+### Finish the target instead of repair, the repair pod (2026-11-29, approved)
 
-В конфигах прокачки (все, кроме «Leveling Palladium») включены две вещи:
-- `modules.finishFirst {floorHp 0.15, margin 2}`. Если HP ниже порога ремонта, бот всё равно добивает цель, когда по темпу
-  последних 20 с она умрёт хотя бы вдвое быстрее, чем HP упадёт до 15%. Ниже 15% ремонт идёт как всегда. В лог пишется
-  «сначала добиваю цель». Причина: 2026-11-29 стартер ушёл на ремонт при HP 29%, а Boss Lordakium оставалось 6%. Пока бот
-  чинился, босс восстановился до 92%.
-- `safety.heal.hpPodBelow 0.4`: капсула ремонта (у Aegis — `ability_aegis_repair-pod`) при HP ниже 40%.
+Two things are on in the leveling configs (all except "Leveling Palladium"):
+- `modules.finishFirst {floorHp 0.15, margin 2}`. If HP is below the repair threshold, the bot still finishes the target when by the pace
+  of the last 20 s it will die at least twice as fast as HP falls to 15%. Below 15% repair goes as always. The log says
+  "finishing the target first". The reason: on 2026-11-29 a starter went for repair at HP 29% when Boss Lordakium had 6% left.
+  While the bot was repairing, the boss recovered to 92%.
+- `safety.heal.hpPodBelow 0.4`: the repair pod (for Aegis — `ability_aegis_repair-pod`) at HP below 40%.
 
-## Изоляция от старой логики
+## Isolation
 
-Выбор «Стартер» (2026-12-05, выбор пользователя): общие окна выбора конфига (`ConfigBox`, шапка вида аккаунта, окно
-аккаунта, вкладка «Аккаунты» окна конфигов, наборы запуска, колонка «Конфиг» менеджера) не показывают конфиги папки
-«Leveling» — вместо них пункт «Стартер». Остальные конфиги выбираются как раньше; обычные аккаунты этого не замечают.
-`AccountRunner` запоминает фракцию любого аккаунта в `local/factions.properties` (только чтение из игры, на игру не влияет).
+Isolation from the old logic. The "Starter" choice (2026-12-05, chosen): the shared config choosers (`ConfigBox`, the account view header, the account
+window, the "Accounts" tab of the config windows, launch sets, the manager's "Config" column) do not show the configs of the
+"Leveling" folder — an item "Starter" instead. Other configs are chosen as before; regular accounts do not notice it.
+`AccountRunner` remembers the faction of any account in `local/factions.properties` (read from the game only, it does not affect the game).
 
-Новое — в `orbit.bot.level`, `orbit.app.LevelWatch`, `AuctionWatch`, `SiteRecon`, `bot/run/Refiner`, конфигах папки «Leveling» и
-`plan.json`. Общий код с меткой `stable-2026-11-25` (cfee6aa) затронут так:
+The new code is in `orbit.bot.level`, `orbit.app.LevelWatch`, `AuctionWatch`, `SiteRecon`, `bot/run/Refiner`, the configs of the "Leveling" folder and
+`plan.json`. The shared code with the tag `stable-2026-11-25` (cfee6aa) is touched as follows:
 
-**Только добавления и настройки, по умолчанию выключенные** (у аккаунтов не на прокачке поведение прежнее):
-`ConfigStore` (вторая закрытая папка), окно конфигов (замок на ней), `Hangars.listJson/hangarJson`, `Shop.byLoot/purchase/refused`
-(в тексте ошибки покупки с 2026-12-06 и ответ сайта — только строка журнала, `Shop.bodyTail`),
-`Hangars.moveDroneDesign` (новый запрос, вызывает только раскладка прокачки),
-строки запуска `LevelWatch` и пересадки в `OrbitMain`, логгер прокачки в `logback-app.xml`; модуль квестов — `types: STARTER`,
-`do: GIVER/VISITMAPS/SLOTBAR`, `starterFirst`, `avoidUber`, `typeOrder`, `easyFirst`, `oreAsLoot`, `ownMapsOnly`, `craft` (всё — только если
-указано в конфиге); `Safety.finishFirst` (только при `modules.finishFirst`); `BotRunner.requestShip` и вызов `Refiner` (без `modules.enrich.refine` ничего не делает); `CargoCare` и
-`BoxPicker` — правила с `refine`/`cargoWhenLow` (только в конфигах прокачки); `Enricher.low` (вынесенная проверка);
-`Actions.slotBarPut`, `WorldSnapshot.slotBars`, `Quests.VISIT_MAP_TYPE/PUT_ITEM_IN_SLOT_BAR` (новые данные, старые не меняются).
-`TrinityDaily` — отметка `ready` и конфиг «Leveling Trinity» только для конфигов папки «Leveling» (аккаунты с галочкой Trinity и
-все прочие — как раньше).
-Дроны (2026-11-29, у стартера 7 дронов пустые — план считал только число дронов, лазеров и щитов к ним не покупал): цели Ц4а/Ц4б,
-места дронов — слотсет `drones` в `AccountState` (только советчик прокачки); `FitPlanner.drones` берёт в дрон конфига N
-предметы, не стоящие на корабле в том же конфиге (раньше — ни в одном).
-Пушка Nidhogg (docs/CANNONS.md): `WorldFeed` хранит ответы ангара игры (`GameHangar`, только чтение), `Stats.cannon` (новое
-поле), `BuyWatch.neededOn` — новое значение `cannon:<name>` в `modules.buyNeeds`, `Attacker.slug` — только с `modules.cannon.slug`
-в конфиге: оба ключа есть лишь в конфигах папки «Leveling», у прочих конфигов поведение прежнее. `BotRunner` — новый
-`StationTrip` (полёт к штабу базы): работает только при `Stats.stationWanted`, которое ставит лишь `CannonCare` в круге
-советчика прокачки, остальные конфиги его не видят. `BotConfig.BoxRule.untilLevel` (2026-12-03) — ящик собирается, пока
-уровень пилота ниже числа; поле есть только у `BONUS_BOX` конфигов «Leveling» (квесты и x-1…x-7), у прочих конфигов его нет —
-собирают как раньше. С 2026-12-03 он выбирает ближайшую из своих x-1, x-8 и 5-2 (на 5-2 —
-к станции OreTrade: пушки двигаются и там, со слов пользователя; рядом с палладием 5-3) — по-прежнему только для пушек прокачки.
-`BuyWatch.fired` — снаряды пушки (`ammunition_slug_*`) как ракеты: тратятся на ходу, «куплено, не прибавилось» по ним не
-ставится (их покупают только конфиги прокачки); частоту держит `modules.buyLimit` COS-D01 `everyMin` 10.
+**Only additions and settings that are off by default** (accounts not on leveling behave as before):
+`ConfigStore` (a second closed folder), the config window (a lock on it), `Hangars.listJson/hangarJson`, `Shop.byLoot/purchase/refused`
+(in the text of a purchase error since 2026-12-06 also the site's reply — only a journal line, `Shop.bodyTail`),
+`Hangars.moveDroneDesign` (a new request, called only by the leveling layout),
+the startup lines of `LevelWatch` and the ship switches in `OrbitMain`, the leveling logger in `logback-app.xml`; the quest module — `types: STARTER`,
+`do: GIVER/VISITMAPS/SLOTBAR`, `starterFirst`, `avoidUber`, `typeOrder`, `easyFirst`, `oreAsLoot`, `ownMapsOnly`, `craft` (all — only if
+set in the config); `Safety.finishFirst` (only with `modules.finishFirst`); `BotRunner.requestShip` and the call of `Refiner` (does nothing without `modules.enrich.refine`); `CargoCare` and
+`BoxPicker` — rules with `refine`/`cargoWhenLow` (only in the leveling configs); `Enricher.low` (a factored-out check);
+`Actions.slotBarPut`, `WorldSnapshot.slotBars`, `Quests.VISIT_MAP_TYPE/PUT_ITEM_IN_SLOT_BAR` (new data, the old is unchanged).
+`TrinityDaily` — the `ready` mark and the config "Leveling Trinity" only for the configs of the "Leveling" folder (accounts with the Trinity checkbox and
+all the rest — as before).
+Drones (2026-11-29, a starter had 7 empty drones — the plan counted only the number of drones and bought no lasers or shields for them): goals G4a/G4b,
+the drone places — the slot set `drones` in `AccountState` (only the leveling advisor); `FitPlanner.drones` puts into the drone of config N
+items not standing on the ship in the same config (before — in none).
+The Nidhogg cannon (docs/CANNONS.md): `WorldFeed` keeps the game's hangar replies (`GameHangar`, read-only), `Stats.cannon` (a new
+field), `BuyWatch.neededOn` — a new value `cannon:<name>` in `modules.buyNeeds`, `Attacker.slug` — only with `modules.cannon.slug`
+in the config: both keys exist only in the configs of the "Leveling" folder, other configs behave as before. `BotRunner` — a new
+`StationTrip` (a flight to the base headquarters): works only with `Stats.stationWanted`, which only `CannonCare` sets in the round of the
+leveling advisor, other configs do not see it. `BotConfig.BoxRule.untilLevel` (2026-12-03) — a box is collected while the
+pilot's level is below the number; the field exists only on `BONUS_BOX` of the "Leveling" configs (quests and x-1…x-7), other configs do not have it —
+they collect as before. Since 2026-12-03 it chooses the nearest of its x-1, x-8 and 5-2 (on 5-2 —
+to the OreTrade station: cannons move there too; next to palladium 5-3) — still only for the leveling cannons.
+`BuyWatch.fired` — cannon projectiles (`ammunition_slug_*`) as rockets: spent on the move, "bought, did not grow" is not
+set for them (only leveling configs buy them); the frequency is held by `modules.buyLimit` COS-D01 `everyMin` 10.
 
-Trinity для всех (2026-11-30, выбор пользователя для всех аккаунтов, не только прокачки, docs/CANNONS.md §6): модуль ОС
-улучшается до входа в любом конфиге с Trinity (`GateModule.moduleCare`, выключается `trinityUpgrade`/`trinitySkip`); вход ждёт
-ответа вкладки модуля до ~15 с. `Attacker.forceLaser` и `trinityHardLaser`/`trinityEasyUntil` действуют только на арене Trinity и
-только в конфигах, где эти ключи есть (оба конфига Trinity программы); прочие врата и бои — как раньше. `Stats.prometheus` пишет
-лишь советчик прокачки.
+Trinity for all (2026-11-30, chosen for all accounts, not only leveling, docs/CANNONS.md §6): the OS module
+is upgraded before entry in any config with Trinity (`GateModule.moduleCare`, switched off by `trinityUpgrade`/`trinitySkip`); entry waits for
+the module tab's reply for up to ~15 s. `Attacker.forceLaser` and `trinityHardLaser`/`trinityEasyUntil` work only in the Trinity arena and
+only in configs where these keys exist (both Trinity configs of the program); other gates and fights — as before. `Stats.prometheus` is written
+only by the leveling advisor.
 
-**Исправления ошибок для всех** (найдены на прокачке, общая логика была неверной):
-`Traveler` — портал без прыжка: после 12 нажатий перелёт сдаётся, карта помнится закрытой для уровня — **только на конфигах
-папки «Leveling»** (`Traveler.setClosedMaps`, по имени текущего конфига; на любых других конфигах перелёт как на стабильной точке,
-при любом уровне пилота — решение пользователя 2026-11-26);
-`BotRunner` — закрытая для уровня карта квеста не останавливает бота на квестах; так же — карта, куда путь только через закрытую
-(стартер уровня 7 на 2-6: путь лишь через 4-x, портал на 4-2 не пустил, бот встал с «нет пути на 2-6», 2026-11-27): `Traveler` на
-конфигах «Leveling» прокладывает путь мимо закрытых карт, `Traveler.blocked` — квесты такую карту не берут;
-`QuestModule` — цель текущего квеста всегда первая (приоритет 0, приоритет из конфига ей не мешает), другие условия того же
-квеста — следом (1), NPC других квестов (`sideAllQuests`) — после (5): стартер на 1-7 по квесту «убить Boss Kristallon» бил обычных
-Kristallon других квестов — у них был тот же приоритет 0, а у босса из конфига 2 (2026-11-27);
-«не видно цели 10 мин — пробую другую карту» — только если другая карта с этой целью есть и пилоту доступна (своя
-компания при `ownMapsOnly`, открыта по уровню); иначе ищет дальше здесь (у стартера Boss Kristallon для MMO только на 1-7, квест
-откладывался каждые 10 мин, 2026-11-27); `QuestGiverVisit` — квест без ответа сервера
-спрашивается ещё раз, «не умею» пишется один раз (файл `local/quests-skipped-told.txt`), сырые условия непонятных квестов в
-лог; `QuestBook` — прогресс больших целей раз в процент; `QuestTexts` — понятные тексты условий; `CargoCare` — причина продажи в
-логе, одно и то же сообщение с другими количествами — не чаще раза в 10 мин; `Hud` — название формации вместо id;
-`Enricher` — каждое сообщение один раз (было: по кругу при двух предметах без руды).
-`BotRunner` — выход из игры, который сервер отменяет без стрельбы по кораблю, бросается после `BotRunner.LOGOUT_TRIES` (8) нажатий подряд: лог «Выход из игры не проходит (8 раз подряд) — закрываю соединение», сессия кончается закрытием соединения, как по кнопке «Стоп» через две минуты (живьём 2026-12-02: Trinity на основном корабле прошёл, снова прыгнул в портал Trinity, окно Trinity открылось, тут же пришла пересадка на Nostromo — выход нажимался 6 ч, сервер отменял каждый). Под огнём игрока счёт сбрасывается — там прежние правила. Под огнём NPC выход бросается так же, если корпус цел — не ниже 80 % и не ниже, чем при первом нажатии (живьём 2026-12-02 12:54, стартер на 1-1 после Trinity: 25 отменённых нажатий, защита молчала, потому что его бил NPC; `StartShipTest.aLogoutCancelledByAHarmlessNpcIsGivenUp`).
-`SafePlaces`, `Flee` — на ремонт и в бегство только обычные порталы: портал в Experiment Zone (карты 401–404) не считается безопасным
-местом (на 1-8 два стартера уходили к порталу в Experiment Zone 2-1, прыжок не шёл, корабль гибнул; правило пользователя 2026-11-27).
-`QuestModule` (2026-11-30): отложенные «до конца сессии» квесты (`stuckMinutes`, `killNoCount`) и отметки «переработка в трюме /
-руда со Скайлаба не засчитывается» хранятся в `Stats` сессии аккаунта (`questsAside`, `refineNoCount`, `skylabNoCount`), а не в
-модуле: перезаход ради снаряжения создавал новый модуль, и отложенный квест на босса брался снова (за ночь 20–57 раз на
-стартер, у одного «Космические бродяги» 36 раз по 30 мин). Отложенный квест берётся снова, только если других дел среди взятых нет
-(лог «Квесты: кроме отложенных делать нечего — снова беру …»), — бот не стоит с занятыми местами. Проверка «переработка не
-засчитывается» сравнивала руду только по номеру, у условия с рудой-предметом (`resource_ore_promerium`, стартер на 108011: часы на
-0/20) не шла вовсе, и шла лишь пока условие было текущей работой; теперь — по руде условия (`wantedOre`) и каждый тик. Настройки
-`stuckMinutes`/`killNoCount`/`oreAsLoot` есть только в конфигах «Leveling», на прочих конфигах поведение прежнее.
-`QuestModule` (2026-12-01, для всех, с согласия пользователя): отложенный квест берётся снова не раньше чем через час после
-того, как отложен (`Stats.questsAsideAt`, `ASIDE_AGAIN_NS`); до этого, если других дел нет, — «Квесты: остались только
-отложенные — снова возьму их через N мин» и квестодатель как обычно (стартер откладывал «Приди на зов эха» из‑за Boss Kristallon, которого
-нет на 1-7, и в ту же секунду брал снова: час 10–11 без опыта у четырёх стартеров). Проваленный квест (`QuestFailedCommand`,
-`Quests.failed`, `Stats.questsFailed`) у квестодателя до конца сессии не читается и не берётся
-(`QuestGiverVisit.withRefused`), лог «Квест … провален — до конца сессии его больше не беру» (стартер за полдня 34 раза провалил
-«Толпы Лордакий» — 30 Lordakia за 5 мин — и 25 раз «Современное искусство», у других стартеров по 20–32 провала). На прочих
-конфигах отложенные квесты бывают только по `killNoCount` и стартовым вратам — для них тот же час; квесты на время там
-обычно не берутся.
-`QuestModule` (2026-12-01, для всех, с согласия пользователя): квест по шагам — сервер помечает активным только текущий шаг,
-остальные не засчитываются; бот работает только над активными (если среди открытых есть хоть один активный; иначе как раньше).
-Активный шаг, который бот не умеет, — квест ждёт, неактивные не делаются. Было: стартер бил Saimon для 408001 «Операция
-«Алькатрас»», пока ждал шаг «долететь до 170/65 (LoW)»; на «Современном искусстве» 179 Saimon впустую. Условие «долететь до
-точки» (тип 11) — x, y, карта (в клиенте `CoordinatesCondition` она названа z), радиус; 200 = LoW: точки эпических миссий 4xxxxx
-там, а стартеры через портал LoW не ходят — такие квесты бот не берёт (было на время ошибочно прочитано как «карты нет»,
-исправлено в тот же день).
-`QuestModule`/`QuestGiverVisit` (2026-12-01, правило пользователя, только конфиги «Leveling … Quests»): `cancelUndoable` —
-взятый у квестодателя квест, который бот выполнить не может (`doable` = нет), видимый таким 2 мин подряд, отменяется: лог
-«Квест N отменяю — бот его выполнить не может, освобождаю место»; не трогаются цепочка стартовых квестов (`first`, STARTER),
-квесты из `skip` (пропуск по выбору пользователя, прогресс сохраняется) и квесты проходов (Season Pass и др.).
-Невыполнимым считается и квест по шагам, все активные открытые шаги которого бот сделать не может, даже если сервер
-пометил такой шаг необязательным (408001: «долететь до 170/65 (LoW)» необязателен, а следующий шаг не засчитывался).
-Отменённый так квест до конца сессии у квестодателя не берётся (`Stats.questsCancelled`, как проваленные): стартер отменил 408001,
-квестодатель предложил его снова, бот взял и отменил ещё раз.
-`idleFarm` (2026-12-01, правило пользователя, конфиги «Leveling … Quests»: `{"map": 7, "npcs": [Kristallon, Kristallin]}`): когда
-квестов, которые бот может делать, нет (ни новых у квестодателя, ни взятых; отложенные ждут свой час), стартер летит на x-7
-своей фракции и бьёт Kristallon и Kristallin с подбором ящиков, питомец выпущен как всегда (`LevelGear`) — опыт, уридий,
-кредиты; к квестодателю — раз в четверть `revisitMinutes` (15 мин), появился квест — снова квесты. Лог «Квесты: делать нечего
-— бью … на 1-7». Было: два стартера час стояли с 0 опыта. Без настройки — прежнее «нечего делать — жду».
-`bestRewardsFirst` — из прочитанных у квестодателя подходящих квестов места занимают сначала те, что дают больше опыта, при
-равном — уридия (отмеченные First впереди); лог «Квесты: беру сначала с лучшей наградой — …». На прочих конфигах обе
-настройки выключены — поведение прежнее.
-`BuyWatch` (2026-11-30, для всех): баланс 0 больше не «неизвестен» — лог «… кредитов нет (0) — не покупаю»; неизвестен он лишь до
-данных героя (стартер истратил последние кредиты на LCB-10, а лог писал «баланс кредитов неизвестен»). Покупки от этого не меняются.
-- навигатор: до `POIReadyCommand` маршрут по запомненным стенам карты, на новой карте ждёт стены сервера до 5 с
-  (корабль проходил сквозь стену после воскрешения — маршрут строился до прихода стен; `docs/PLAN.md`, «Навигатор»).
-- навигатор: точка в препятствии считается достигнутой у ближайшего свободного места, облёт не берёт точки в препятствиях
-  (корабль стоял у мины, кликая к точке в её круге; `docs/PLAN.md`, «Навигатор»).
+**Bug fixes for all** (found in leveling, the shared logic was wrong):
+`Traveler` — a portal without a jump: after 12 presses the flight gives up, the map is remembered as closed for the level — **only on the configs
+of the "Leveling" folder** (`Traveler.setClosedMaps`, by the current config's name; on any other configs the flight is as at the stable point,
+at any pilot level — decided 2026-11-26);
+`BotRunner` — a map of a quest closed for the level does not stop the bot on quests; likewise a map reachable only through a closed one
+(a level 7 starter to 2-6: the path only through 4-x, the portal to 4-2 did not let in, the bot stopped with "no path to 2-6", 2026-11-27): `Traveler` on the
+"Leveling" configs builds a path around closed maps, `Traveler.blocked` — quests do not take such a map;
+`QuestModule` — the target of the current quest is always first (priority 0, the config's priority does not interfere), other conditions of the same
+quest follow (1), NPCs of other quests (`sideAllQuests`) after (5): a starter on 1-7 for the quest "kill Boss Kristallon" hit regular
+Kristallon of other quests — they had the same priority 0, while the boss from the config had 2 (2026-11-27);
+"no target in view for 10 min — trying another map" — only if another map with this target exists and is available to the pilot (its own
+company with `ownMapsOnly`, open by level); otherwise it keeps looking here (a starter's Boss Kristallon for MMO is only on 1-7, the quest
+was postponed every 10 min, 2026-11-27); `QuestGiverVisit` — a quest without a server reply
+is asked again, "cannot do" is written once (the file `local/quests-skipped-told.txt`), the raw conditions of incomprehensible quests go to the
+log; `QuestBook` — the progress of big goals once per percent; `QuestTexts` — understandable condition texts; `CargoCare` — the reason of a sale in the
+log, the same message with different amounts — no more often than once in 10 min; `Hud` — the formation name instead of the id;
+`Enricher` — each message once (it was: in a loop with two items without ore).
+`BotRunner` — a logout that the server cancels without shooting at the ship is given up after `BotRunner.LOGOUT_TRIES` (8) presses in a row: the log "Logout does not go through (8 times in a row) — closing the connection", the session ends by closing the connection, as by the "Stop" button after two minutes (live 2026-12-02: Trinity on the main ship passed, jumped into the Trinity portal again, the Trinity window opened, a switch to the Nostromo came at once — logout was pressed for 6 h, the server cancelled each). Under a player's fire the count is reset — the old rules there. Under an NPC's fire the logout is given up the same way if the hull is intact — not below 80 % and not lower than at the first press (live 2026-12-02 12:54, a starter on 1-1 after Trinity: 25 cancelled presses, the defence was silent because an NPC was hitting it; `StartShipTest.aLogoutCancelledByAHarmlessNpcIsGivenUp`).
+`SafePlaces`, `Flee` — only regular portals for repair and fleeing: a portal into the Experiment Zone (maps 401–404) does not count as a safe
+place (on 1-8 two starters went to the portal into the Experiment Zone 2-1, the jump did not go, the ship died; a rule of 2026-11-27).
+`QuestModule` (2026-11-30): quests postponed "to the end of the session" (`stuckMinutes`, `killNoCount`) and the marks "processing in the hold /
+ore from Skylab does not count" are kept in the account session's `Stats` (`questsAside`, `refineNoCount`, `skylabNoCount`), not in the
+module: a re-entry for equipment created a new module, and a postponed boss quest was taken again (20–57 times over a night per
+starter, for one "Space Vagabonds" 36 times at 30 min each). A postponed quest is taken again only if there is nothing else among the taken ones
+(the log "Quests: nothing to do except postponed — taking … again"), — the bot does not stand with occupied places. The check "processing does not
+count" compared ore only by number, for a condition with an item ore (`resource_ore_promerium`, a starter on 108011: hours
+at 0/20) it did not work at all, and worked only while the condition was the current work; now — by the condition's ore (`wantedOre`) and on every tick. The settings
+`stuckMinutes`/`killNoCount`/`oreAsLoot` exist only in the "Leveling" configs, other configs behave as before.
+`QuestModule` (2026-12-01, for all, approved): a postponed quest is taken again no earlier than an hour after
+it was postponed (`Stats.questsAsideAt`, `ASIDE_AGAIN_NS`); until then, if there is nothing else, — "Quests: only
+postponed ones are left — will take them again in N min" and the quest giver as usual (a starter postponed "Come at the Echo's Call" because of Boss Kristallon, which
+is not on 1-7, and took it again the same second: an hour 10–11 without experience for four starters). A failed quest (`QuestFailedCommand`,
+`Quests.failed`, `Stats.questsFailed`) is not read or taken at the quest giver until the end of the session
+(`QuestGiverVisit.withRefused`), the log "Quest … failed — will not take it again until the end of the session" (a starter failed
+"Hordes of Lordakia" — 30 Lordakia in 5 min — 34 times in half a day and "Modern Art" 25 times, other starters had 20–32 failures each). On other
+configs postponed quests occur only by `killNoCount` and the starter gates — the same hour for them; timed quests are
+usually not taken there.
+`QuestModule` (2026-12-01, for all, approved): a quest by steps — the server marks active only the current step,
+the others do not count; the bot works only on the active ones (if among the open ones there is at least one active; otherwise as before).
+An active step the bot cannot do — the quest waits, inactive ones are not done. It was: a starter hit Saimon for 408001 "Operation
+Alcatraz" while waiting for the step "fly to 170/65 (LoW)"; on "Modern Art" 179 Saimon in vain. The condition "fly to a
+point" (type 11) — x, y, map (in the client `CoordinatesCondition` it is called z), radius; 200 = LoW: the points of the epic missions 4xxxxx
+are there, and starters do not go through the LoW portal — the bot does not take such quests (it was for a time wrongly read as "no map",
+fixed the same day).
+`QuestModule`/`QuestGiverVisit` (2026-12-01, a rule, only the "Leveling … Quests" configs): `cancelUndoable` —
+a quest taken at the quest giver that the bot cannot do (`doable` = no), seen as such for 2 min in a row, is cancelled: the log
+"Quest N cancelling — the bot cannot do it, freeing the place"; not touched are the chain of starter quests (`first`, STARTER),
+quests from `skip` (skipped by choice, progress is kept) and pass quests (Season Pass and others).
+A quest by steps whose all active open steps the bot cannot do is also counted as undoable, even if the server
+marked such a step optional (408001: "fly to 170/65 (LoW)" is optional, and the next step did not count).
+A quest cancelled this way is not taken at the quest giver until the end of the session (`Stats.questsCancelled`, like failed ones): a starter cancelled 408001,
+the quest giver offered it again, the bot took it and cancelled once more.
+`idleFarm` (2026-12-01, a rule, the "Leveling … Quests" configs: `{"map": 7, "npcs": [Kristallon, Kristallin]}`): when
+there are no quests the bot can do (no new at the quest giver, none taken; postponed ones wait their hour), the starter flies to the x-7
+of its faction and hits Kristallon and Kristallin with box pickup, the pet released as always (`LevelGear`) — experience, uridium,
+credits; to the quest giver — once per a quarter of `revisitMinutes` (15 min), a quest appeared — quests again. The log "Quests: nothing to do
+— hitting … on 1-7". It was: two starters stood for an hour with 0 experience. Without the setting — the former "nothing to do — waiting".
+`bestRewardsFirst` — of the fitting quests read at the quest giver the places are taken first by those giving more experience, with
+equal — uridium (marked First ahead); the log "Quests: taking first with the best reward — …". On other configs both
+settings are off — behaviour as before.
+`BuyWatch` (2026-11-30, for all): a balance of 0 is no longer "unknown" — the log "… no credits (0) — not buying"; it is unknown only until
+the hero data (a starter spent its last credits on LCB-10, while the log wrote "credit balance unknown"). Purchases do not change because of it.
+- the navigator: before `POIReadyCommand` the route goes by the remembered map walls, on a new map it waits for the server's walls up to 5 s
+  (a ship passed through a wall after a respawn — the route was built before the walls arrived; `docs/PLAN.md`, "Navigator").
+- the navigator: a point inside an obstacle counts as reached at the nearest free place, the detour does not take points inside obstacles
+  (a ship stood at a mine, clicking to a point inside its circle; `docs/PLAN.md`, "Navigator").
 
-**2026-11-26, общий код ради прокачки:** `ConfigWatch.current()` применяет подстановку программы к конфигу при каждом чтении
-(раньше — один раз при загрузке); подстановка LoW отдаёт тот же объект для того же конфига, `LevelGear` — только для конфигов
-«Leveling», так что на остальных конфигах конфиг тот же, что был. `BoxPicker`: груз NPC в праздничных ящиках (TURKEY_CARGO и
-др.) подчиняется `cargoWhenLow`, радиус груза `cargoRadius` и строка «Груз … не беру» — только при настройках конфигов «Leveling».
-`BuyWatch`: `modules.buyScale`, `modules.buyNeeds` и `modules.buyLimit` — только при этих настройках; для всех — покупка ракет
-(PLT, ракеты ракетомёта) не считается «куплено, но не пришло»: их стреляют сразу, счётчик не успевает вырасти (2026-11-26: 100 ECO-10
-куплены, через 4 с ракетомёт стрелял, ECO-10 сутки не покупались никем на сервере, PLT-2026 так же на другом), прежние такие отметки
-не читаются; так же лазерные патроны, купленные в количестве, которое лазеры корабля успевают выстрелить за 2 мин ожидания (залп в
-секунду): счётчик всё это время падает (2026-11-27: стартер купил 22 LCB-10 на последние 220 кредитов посреди боя, LCB-10
-сутки не покупались ни одним из пяти аккаунтов сервера, их лазеры молчали — «не теряет HP», квесты стояли); крупные покупки и
-лазеры не известны — как раньше; и отказ магазина (ответ с `isError`, он приходит в base64) — не покупка: в логе «магазин отказал»,
-отметки «не пришло» нет, повтор при следующей проверке (2026-11-28: стартер посреди боя купил 21 000 LCB-10, магазин ответил
-`{"isError":1,…"Error"}`, через 2 мин LCB-10 запретились на сутки всем пяти MMO-аккаунтам, они стреляли остатками). `World`: строка о состоянии процессоров из
-`CPUInfo…Command` — только лог.
+**2026-11-26, shared code for leveling:** `ConfigWatch.current()` applies the program's substitution to a config at every read
+(before — once at load); the LoW substitution returns the same object for the same config, `LevelGear` — only for the configs
+"Leveling", so on other configs the config is the same as it was. `BoxPicker`: NPC cargo in festive boxes (TURKEY_CARGO and
+others) obeys `cargoWhenLow`, the cargo radius `cargoRadius` and the line "Cargo … not taking" — only with the settings of the "Leveling" configs.
+`BuyWatch`: `modules.buyScale`, `modules.buyNeeds` and `modules.buyLimit` — only with these settings; for all — buying rockets
+(PLT, launcher rockets) does not count as "bought but did not arrive": they are fired at once, the counter has no time to grow (2026-11-26: 100 ECO-10
+bought, 4 s later the launcher fired, ECO-10 was not bought by anyone on the server for a day, PLT-2026 the same on another), earlier such marks
+are not read; likewise laser ammunition bought in an amount that the ship's lasers manage to fire during the 2 min wait (a volley per
+second): the counter falls all that time (2026-11-27: a starter bought 22 LCB-10 with the last 220 credits in the middle of a fight, LCB-10
+was not bought for a day by any of the five accounts of the server, their lasers were silent — "does not lose HP", quests stood); large purchases and
+lasers unknown — as before; and a shop refusal (a reply with `isError`, it comes in base64) is not a purchase: the log "shop refused",
+there is no "did not arrive" mark, a repeat at the next check (2026-11-28: a starter in the middle of a fight bought 21 000 LCB-10, the shop replied
+`{"isError":1,…"Error"}`, 2 min later LCB-10 was forbidden for a day for all five MMO accounts, they fired with leftovers). `World`: the line about the state of processors from
+`CPUInfo…Command` — only a log.
 
-**2026-11-26, баг всего бота (по просьбе пользователя):** обратный портал по месту появления больше не угадывается
-(`WorldFeed`), пары карт без пути — `noWay` в `portals.json` (5-1 → 4-5, `MapCatalog`); подробно — docs/PLAN.md, 5б.12.
+**2026-11-26, a whole-bot bug:** the reverse portal by the place of appearance is no longer guessed
+(`WorldFeed`), pairs of maps without a path — `noWay` in `portals.json` (5-1 → 4-5, `MapCatalog`); in detail — docs/PLAN.md, 5b.12.
 
-**2026-11-26, «Чужие цели» (решение пользователя, для всех конфигов):** выбор цели не берёт NPC под лучом чужого игрока и цель
-другого своего аккаунта (`Targets.shotByOther`, `TargetClaims`); docs/PLAN.md, «Чужие цели».
+**2026-11-26, "Foreign targets" (decided, for all configs):** the target choice does not take an NPC under another player's beam or the target
+of another own account (`Targets.shotByOther`, `TargetClaims`); docs/PLAN.md, "Foreign targets".
 
-**2026-11-26, x-8 — обычная карта для перезахода (баг):** `BotRunner.plainMap` считает 1-8/2-8/3-8 обычными (в maps-config у
-них нет типа): перезаход ради снаряжения и смена корабля прокачки (только они смотрят `plainMap`) не ждут, пока бот уйдёт
-с x-8 (стартер часами бил StreuneR на 1-8, вещи основного так и стояли на Nostromo).
+**2026-11-26, x-8 is a regular map for a re-entry (bug):** `BotRunner.plainMap` counts 1-8/2-8/3-8 as regular (in the maps-config they
+have no type): a re-entry for equipment and the leveling ship switch (only they look at `plainMap`) do not wait for the bot to leave
+x-8 (a starter hit StreuneR on 1-8 for hours, the main ship's things stayed on the Nostromo).
 
-**2026-11-26, этап «Палладий» (решение пользователя):** `SafePlaces.bases` стал публичным (этап ищет станцию 5-2); смена
-корабля в этапе — игровой ССД (варп), `BotRunner` не тронут.
+**2026-11-26, the "Palladium" stage (decided):** `SafePlaces.bases` became public (the stage looks for the station 5-2); the ship
+change in the stage is the game's SW (warp), `BotRunner` is not touched.
 
-**2026-11-26, окна «Пакеты» и «Играть руками» (по просьбе пользователя, для всех конфигов):** `WorldFeed` ведёт журнал пакетов;
-`GameConnection.hold/release` — новое удержание, без вызова ничего не меняет; снифер получил выход через прокси и свой приёмник
-пакетов (старые конструкторы те же). Подробно — docs/PLAN.md, кнопки «Пакеты» и «Играть руками».
-Смена корабля на сайте при отказе «только на станции» (2026-12-05, общий код `OrbitMain.switchHangar` и цикл сессий;
-причина — st5 и ste2 после Trinity: выход из игры завис, соединение закрыто, корабль остался в космосе, сайт 13 мин
-отвечал «Переключаться между залами ангара можно только на станции», аккаунты остановились): такой отказ больше не
-ждётся — бот входит в игру тем же кораблём (не больше двух раз на одну смену), модуль снова просит смену, и выход
-проходит обычным путём. Другие отказы сайта («можно ещё раз через …») ждутся, как раньше. Касается и палладия не на
-прокачке: там тот же отказ тоже останавливал аккаунт без пользы.
-Смена корабля палладия у прокачки — на базе (2026-12-05, выбор пользователя): новая настройка `modules.palladium.changeAtBase`
-(по умолчанию выключена, включена только в «Leveling Palladium»). Раньше бот выходил из игры там, где стоял (`goPortalChange:
-false`), — после Trinity это портал Trinity на x-1, и зависший выход оставлял корабль в космосе. Теперь, если на карте есть
-своя или общая база (x-1 после Trinity, 5-2), бот летит к ней и выходит там; на 5-3 (базы нет) — по-прежнему на месте.
-Палладий не на прокачке (Оракл, «PALLADIUM_GE1») не меняется.
+**2026-11-26, the "Packets" and "Play by hand" windows (for all configs):** `WorldFeed` keeps a packet journal;
+`GameConnection.hold/release` — a new hold, changes nothing without a call; the sniffer got an exit through a proxy and its own packet
+receiver (the old constructors are the same). In detail — docs/PLAN.md, the buttons "Packets" and "Play by hand".
+A ship change on the site at the refusal "only at a station" (2026-12-05, shared code `OrbitMain.switchHangar` and the session loop;
+the reason — two starters after Trinity: logout hung, the connection was closed, the ship stayed in space, the site for 13 min
+answered "Switching between hangar halls is possible only at a station", the accounts stopped): such a refusal is no longer
+waited out — the bot enters the game with the same ship (no more than twice per switch), the module asks for the switch again, and logout
+goes the usual way. Other refusals of the site ("once more in …") are waited out, as before. It concerns palladium not in
+leveling too: there the same refusal also stopped the account for nothing.
+A palladium ship change in leveling — at the base (2026-12-05, chosen): a new setting `modules.palladium.changeAtBase`
+(off by default, on only in "Leveling Palladium"). Before, the bot logged out where it stood (`goPortalChange:
+false`) — after Trinity this is the Trinity portal on x-1, and a hung logout left the ship in space. Now, if the map has
+its own or a common base (x-1 after Trinity, 5-2), the bot flies to it and logs out there; on 5-3 (no base) — still in place.
+Palladium outside leveling (a regular palladium config) does not change.
 
 
-## Двигатели: промерий из трюма, пока нет Скайлаба (выбор пользователя 2026-11-25)
+## Engines: promerium from the hold while there is no Skylab (chosen 2026-11-25)
 
-**2026-11-26, решение пользователя: обогащение в прокачке — только двигатели промерием.** Во всех конфигах «Leveling»: лазеры и
-щиты выключены, `order: [drive]`, переработка в трюме (`refine`) выключена, `keepAllBelowLevel` убран, `sellDuraniumAtBase`
-выключен. Груз NPC в квестовых конфигах берётся только пока двигатели ниже порога (`cargoWhenLow`, как было с самого начала).
-Полный трюм — на ближайшую базу и продать всё по `sellOres` (прометий, эндуриум, тербий, прометид, дураниум), промерий
-остаётся. Причина: за ночь 26.11 у четырёх стартеров двигатели так и не обогатились — груза NPC почти не было (4–7 за ночь на аккаунт),
-ксеномита ни разу. Причина нашлась тем же днём: груз NPC в дни событий приходит другим ящиком — сейчас (День благодарения) TURKEY_CARGO, бывают
-CANDY_CARGO, PROSPEROUS_CARGO; в конфигах прокачки был только FROM_SHIP, и праздничный груз не брался (TURKEY_CARGO поднимался
-лишь в 01:19–01:27, когда квест 20004 «подобрать грузовые ящики» открывал все виды). Теперь все четыре вида — в сборе конфигов
-«Leveling», правило `cargoWhenLow` — для всех. Груз падает там, где умер NPC — 450–1 200 от корабля, дальше радиуса сбора 400: для груза NPC свой радиус
-`modules.enrich.cargoRadius: 1200` и приоритет −1 (раньше бонус-бокса, у него 0) — выбор пользователя 2026-11-26. Для разбора — строка «Груз с корабля (тип) в N не беру: причина» (`BoxPicker`, только в квестовых конфигах
-прокачки, раз на ящик). Описание ниже (лазеры, щиты, переработка) — история.
+**2026-11-26, decided: enrichment in leveling — engines with promerium only.** In all "Leveling" configs: lasers and
+shields are off, `order: [drive]`, processing in the hold (`refine`) is off, `keepAllBelowLevel` removed, `sellDuraniumAtBase`
+off. NPC cargo in the quest configs is taken only while the engines are below the threshold (`cargoWhenLow`, as from the very start).
+A full hold — to the nearest base and sell everything by `sellOres` (prometium, endurium, terbium, promethid, duranium), promerium
+stays. The reason: over the night of 26.11 four starters' engines never got enriched — there was almost no NPC cargo (4–7 per night per account),
+xenomit never. The reason was found the same day: NPC cargo on event days comes in another box — now (Thanksgiving) TURKEY_CARGO, there can be
+CANDY_CARGO, PROSPEROUS_CARGO; the leveling configs had only FROM_SHIP, and festive cargo was not taken (TURKEY_CARGO was picked up
+only at 01:19–01:27, when the quest 20004 "pick up cargo boxes" opened all kinds). Now all four kinds are in the collection of the "Leveling"
+configs, the `cargoWhenLow` rule — for all. Cargo falls where the NPC died — 450–1 200 from the ship, beyond the collection radius 400: NPC cargo has its own radius
+`modules.enrich.cargoRadius: 1200` and priority −1 (before the bonus box, which has 0) — chosen 2026-11-26. For analysis — the line "Cargo from the ship (type) at N not taking: reason" (`BoxPicker`, only in the leveling quest
+configs, once per box). The description below (lasers, shields, processing) is history.
 
-- Все конфиги «Leveling»: обогащение (`modules.enrich`) — двигатели промерием, когда в лаборатории меньше 5 000 (выбор пользователя
-  2026-11-25; 1 единица промерия ≈ 10), до 500 за раз. Грузы с NPC (`FROM_SHIP`, руда): фарм-конфиги x-1…x-3 подбирают всегда (руда —
-  на кредиты); «Leveling … Quests» — только пока двигатели ниже порога (`modules.enrich.cargoWhenLow`, `BoxPicker.cargoWanted`),
-  квест на сбор груза подбирает его всегда (модуль квестов снимает это условие для своей работы). Продажа руды (`sellOres: [0, 1, 2, 4, 5]`, выбор пользователя 2026-11-25): пока двигатели
-  ниже порога (или лаборатория ещё не прочитана) — сырьё, прометид и дураниум не продаются, идут на промерий (`CargoCare.keepEnrichOres`
-  с `refine`); заряжены — продаются по списку; промерий и ксеномит не продаются никогда; продажа по квесту — своя.
-  Нет ксеномита в трюме — сырьё не держится (промерия из него не сделать), продаётся; прометид и дураниум остаются до ксеномита
-  (вживую 20:44: трюм забился 1 300 сырья без ксеномита, бот перестал брать груз).
-- До 17-го уровня (BL-карты) руда не продаётся совсем (`modules.enrich.keepAllBelowLevel: 17`, выбор пользователя 2026-11-25):
-  двигатели первыми — промерием (ниже 5 000), лазеры — всегда (порога нет, «на лазерах много не бывает»): промерий, если
-  двигателям он сейчас не нужен, иначе прометид (`items.laser.ores`, `promeriumAfterDrive`, `order: [drive, laser]`, до 60 раз в
-  час; выбор пользователя 2026-11-25). Руда в лаборатории не смешивается: когда на лазерах идёт прометид, а в трюме есть свободный
-  промерий, прометид не доливается и заканчивается сам, потом — промерий. С 17-го уровня — правило выше.
-  Исключение: сырьё, которое эндуриум не переработает (тербия или прометия больше, чем 4 × эндуриум + 100), продаётся —
-  2026-11-25: 1 442 тербия при 33 эндуриума забили трюм, переработать и продать было нечего, бот перестал брать груз.
-- Перекладки ждут станции базы больше 10 мин — перезаход: выход на месте, раскладка вне игры, вход (`BotRunner.requestRefit`,
-  та же ветка, что пересадка, на свой ангар; выбор пользователя 2026-11-25). Пока ждут — обход советчика раз в 10 мин.
-  В первом обходе после входа ждущие перекладки (купленное, выигранное, оставшееся с прошлого раза) — перезаход сразу: раскладывает
-  бот сам, вручную ничего делать не нужно.
-  Выход при перезаходе и пересадке — обычным путём бота (к порталу или на базу, бой сначала), не на месте: 2026-11-25 на 1-4 NPC били
-  стоящий корабль и прерывали выход 8 раз (закрыли программу вручную, корабль вошёл с HP 20 % и ушёл на ремонт).
-- Дураниум (выбор пользователя 2026-11-25): на карте с базой своей фирмы — продаётся, как только его 100 и больше, не дожидаясь
-  полного трюма (`modules.enrich.sellDuraniumAtBase`, `CargoCare.duraniumAtBase`); на других картах — в щиты
-  (`items.shield` дураниумом, `awayFromBase`). Порядок обогащения: двигатели, лазеры, щиты.
-- Переработка в трюме (`Refiner`, `modules.enrich.refine`, только эти конфиги): прометий 20 + эндуриум 10 → прометид, тербий 20 +
-  эндуриум 10 → дураниум (эндуриум делится, сначала то, чего меньше), прометид 10 + дураниум 10 + ксеномит 1 → промерий; по одной
-  переработке с паузой 6 с; лог «Переработка в трюме: …», «Обогащение: двигатели ← …».
-- Ксеномит приходит в грузах NPC: с 20:32 бот сам делал промерий и доливал двигатели (до бота там было 40, стало 86).
+- All "Leveling" configs: enrichment (`modules.enrich`) — engines with promerium when the lab has less than 5 000 (chosen
+  2026-11-25; 1 unit of promerium ≈ 10), up to 500 at a time. NPC cargo (`FROM_SHIP`, ore): the farming configs x-1…x-3 always pick it up (ore —
+  for credits); "Leveling … Quests" — only while the engines are below the threshold (`modules.enrich.cargoWhenLow`, `BoxPicker.cargoWanted`),
+  a quest to collect cargo picks it up always (the quest module lifts this condition for its work). Ore selling (`sellOres: [0, 1, 2, 4, 5]`, chosen 2026-11-25): while the engines are
+  below the threshold (or the lab is not read yet) — raw ore, promethid and duranium are not sold, they go to promerium (`CargoCare.keepEnrichOres`
+  with `refine`); charged — sold by the list; promerium and xenomit are never sold; the sale by a quest is its own.
+  No xenomit in the hold — raw ore is not kept (promerium cannot be made from it), it is sold; promethid and duranium stay until xenomit
+  (live 20:44: the hold got clogged with 1 300 raw ore without xenomit, the bot stopped taking cargo).
+- Before level 17 (BL maps) ore is not sold at all (`modules.enrich.keepAllBelowLevel: 17`, chosen 2026-11-25):
+  engines first — with promerium (below 5 000), lasers — always (no threshold, "you cannot have too much on lasers"): promerium, if
+  the engines do not need it now, otherwise promethid (`items.laser.ores`, `promeriumAfterDrive`, `order: [drive, laser]`, up to 60 times an
+  hour; chosen 2026-11-25). Ore is not mixed in the lab: when promethid goes to the lasers and the hold has free
+  promerium, promethid is not topped up and runs out by itself, then — promerium. From level 17 — the rule above.
+  An exception: raw ore that endurium will not process (terbium or prometium more than 4 × endurium + 100) is sold —
+  2026-11-25: 1 442 terbium with 33 endurium clogged the hold, there was nothing to process and sell, the bot stopped taking cargo.
+- Moves that wait for a base station for more than 10 min — a re-entry: logout in place, an offline layout, entry (`BotRunner.requestRefit`,
+  the same branch as the ship switch, to its own hangar; chosen 2026-11-25). While waiting — an advisor round every 10 min.
+  In the first round after entry the waiting moves (bought, won, left from last time) — a re-entry at once: the bot lays out
+  itself, nothing has to be done by hand.
+  Logout at a re-entry and a switch — the bot's usual way (to a portal or the base, the fight first), not in place: on 2026-11-25 on 1-4 NPCs hit
+  the standing ship and interrupted logout 8 times (the program was closed by hand, the ship entered with HP 20 % and went for repair).
+- Duranium (chosen 2026-11-25): on a map with its own company's base — sold as soon as there are 100 or more, without waiting for
+  a full hold (`modules.enrich.sellDuraniumAtBase`, `CargoCare.duraniumAtBase`); on other maps — into shields
+  (`items.shield` with duranium, `awayFromBase`). The enrichment order: engines, lasers, shields.
+- Processing in the hold (`Refiner`, `modules.enrich.refine`, only these configs): prometium 20 + endurium 10 → promethid, terbium 20 +
+  endurium 10 → duranium (endurium is split, first what there is less of), promethid 10 + duranium 10 + xenomit 1 → promerium; one
+  processing at a time with a 6 s pause; the log "Processing in the hold: …", "Enrichment: engines ← …".
+- Xenomit comes in NPC cargo: from 20:32 the bot made promerium itself and topped up the engines (it was 40 before the bot, became 86).
 
-## Ракеты ECO-10 (выбор пользователя 2026-11-25)
+## ECO-10 rockets (chosen 2026-11-25)
 
-Когда на корабле стоит ракетомёт (тяжёлое оружие), советчик в каждом обходе покупает ECO-10, если их меньше 10: 20 штук
-(1 500 кредитов за ракету — 30 000; до 2026-12-03 — 100 штук за 150 000, когда меньше 50: для стартеров слишком дорого, по
-просьбе пользователя) из кредитов сверх резерва плана; очередь снаряжения не ждёт — это расходник
-(`LevelWatch.launcherRockets`). Ракеты в ракетомёте выбирает бой (`loot.launcher` = ECO-10), залпы — процессор «Ракетомёт».
+When the ship has a rocket launcher (heavy weapon), in each round the advisor buys ECO-10 if there are fewer than 10: 20 pieces
+(1 500 credits per rocket — 30 000; until 2026-12-03 — 100 pieces for 150 000 when fewer than 50: too expensive for starters)
+from credits above the plan's reserve; it does not wait in the equipment queue — it is a consumable
+(`LevelWatch.launcherRockets`). The rockets in the launcher are chosen by the fight (`loot.launcher` = ECO-10), the volleys — by the "Rocket launcher" processor.
 
-## Итоги аукциона на 2026-11-25 22:05
+## Auction results as of 2026-11-25 22:05
 
-Выиграно по 10 000: Goliath Bastion (18:57), процессор авторемонта, Hellstorm-2, процессор «Ракетомёт» (20:57). Не выиграно:
-расширитель отсеков 2 (20 000), авторакетный процессор (20 000; в 21:58 ставку 53 000 сайт не принял — «моя 0»; теперь страница
-непринятой ставки сохраняется в `local/debug/auction-bid-*.html`).
+Won at 10 000 each: Goliath Bastion (18:57), the auto-repair processor, Hellstorm-2, the "Rocket launcher" processor (20:57). Not won:
+slot expander 2 (20 000), the auto-rocket processor (20 000; at 21:58 a bid of 53 000 was not accepted by the site — "mine 0"; now the page of
+an unaccepted bid is saved to `local/debug/auction-bid-*.html`).
 
-## Диспатч (выбор пользователя 2026-11-25)
+## Dispatch (chosen 2026-11-25)
 
-Конфиги «Leveling»: диспатч включён (`modules.dispatch`): 2 сборщика R-01 за кредиты (200 000 каждый), отправка — только если после
-оплаты останется 330 000 кредитов (`keepCredits`: резерв плана 30 000 + скальпель II 300 000 — сначала снаряжение). Готовые
-сборщики забираются, как обычно (`DispatchCare`). Сколько слотов у нового аккаунта и надо ли покупать второй — проверить вживую.
+"Leveling" configs: dispatch is on (`modules.dispatch`): 2 retrievers R-01 for credits (200 000 each), sending — only if after
+payment 330 000 credits remain (`keepCredits`: the plan's reserve 30 000 + Scalpel II 300 000 — equipment first). Ready
+retrievers are collected as usual (`DispatchCare`). How many slots a new account has and whether to buy a second — check live.
 
-## Аукцион (план, ещё не сделано)
+## Auction (plan, not done yet)
 
-Разведка только чтением: `scripts/site-recon.sh [аккаунт]` входит на сайт и сохраняет в
-`local/recon/<date>-<account>/` все вкладки магазина, страницу аукциона, список ангаров и активный ангар — секреты замаскированы,
-пауза 4–9 с между страницами, ничего не покупается и не ставится. Мастер-пароль спрашивается в терминале.
+Recon by reading only: `scripts/site-recon.sh [account]` logs into the site and saves into
+`local/recon/<date>-<account>/` all shop tabs, the auction page, the hangar list and the active hangar — secrets masked,
+a 4–9 s pause between pages, nothing is bought or bid. The master password is asked in the terminal.
 
-- Читать часовой аукцион (страница `internalAuction`, разбор как the reference bot `AuctionData`): лоты, лидер, текущая ставка, моя ставка.
-- За несколько минут до конца часа: нужные по плану лоты по приоритету (Goliath Bastion → Goliath и его дизайны → G3N-7900 → Iris → LF-3 →
-  B02; дневной — Aegis Elite → Aegis), бюджет — свободные
-  кредиты минус резерв на патроны, распределённые по лотам.
-- После ставки — смотреть лот до конца; перебили — новая оценка и ставка, если хватает.
-- После часа — что выиграли (по ангару/инвентарю), сразу на корабль или в дроны.
-- Iris: до ставки проверить место под дрона; нет — продать один Flax, потом ставить (Flax — не больше 6).
-- Не известно (сначала разведка чтением): шаг и минимум ставки, когда списываются кредиты, возвращаются ли при перебитой ставке.
+- Read the hourly auction (the page `internalAuction`, parsed as a reference bot's `AuctionData`): lots, leader, current bid, my bid.
+- A few minutes before the end of the hour: the lots needed by the plan by priority (Goliath Bastion → Goliath and its designs → G3N-7900 → Iris → LF-3 →
+  B02; daily — Aegis Elite → Aegis), the budget — free
+  credits minus the ammunition reserve, distributed among lots.
+- After a bid — watch the lot until the end; outbid — a new evaluation and a bid if the money suffices.
+- After the hour — what was won (by hangar/inventory), at once onto the ship or into the drones.
+- Iris: before bidding check for a place for the drone; none — sell one Flax, then bid (Flax — no more than 6).
+- Unknown (recon by reading first): the bid step and minimum, when credits are deducted, whether they are returned on an outbid.
 
-## Что нужно сделать в боте
+## What must be done in the bot
 
-| Часть | Что | Состояние |
+| Part | What | State |
 |---|---|---|
-| Скрытый лог | `logs/leveling-<a>.log`, логгер `orbit.level`, не в окне | есть |
-| Папка «Leveling» | встроенная закрытая папка конфигов, как «Default» | есть |
-| Снимок аккаунта | уровень, деньги, корабли, слоты, что стоит в конфигах 1 и 2, запас (боеприпасы по количеству), число дронов — с сайта (`getHangarList`, `getHangar`) и из игры | есть (оснащение дронов — поля в лог, когда появится дрон) |
-| План и советчик | подцели из `plan.json`, первая невыполненная, чего не хватает, что купил бы — в лог прокачки | есть |
-| Смена конфига | стратег: квесты ↔ фарм x-1…x-3 (`Strategy`, `LevelWatch.switchTo`) | есть, переключает сам |
-| Покупка в магазине | корабли, лазеры, генераторы, дроны (`ajax/shop.php`, как патроны; `Shop.byLoot`, `Shop.purchase`) | есть, покупает сам по подцели |
-| Оснащение | разложить по слотам корабля и дронов в конфигах 1 и 2 (`inventory.php move`) | расчёт для корабля (`FitPlanner`) — в лог; перекладки нет; дроны — позже |
-| Аукцион | чтение (`AuctionBoard`), расчёт (`BidPlanner`), ставки в последние минуты, слежка, перебили — снова (`AuctionWatch`) | есть, ставит сам |
-| Скайлаб | очередь улучшений модулей (план — `docs/SKYLAB-LEVELING.md`) | нет, черновик плана |
+| Hidden log | `logs/leveling-<a>.log`, logger `orbit.level`, not in the window | done |
+| The "Leveling" folder | a built-in closed config folder, like "Default" | done |
+| Account snapshot | level, money, ships, slots, what stands in configs 1 and 2, storage (ammunition by count), the number of drones — from the site (`getHangarList`, `getHangar`) and the game | done (drone equipment — fields to the log when a drone appears) |
+| Plan and advisor | subgoals from `plan.json`, the first unfinished, what is lacking, what it would buy — to the leveling log | done |
+| Config change | the strategist: quests ↔ farming x-1…x-3 (`Strategy`, `LevelWatch.switchTo`) | done, switches by itself |
+| Shop purchase | ships, lasers, generators, drones (`ajax/shop.php`, like ammunition; `Shop.byLoot`, `Shop.purchase`) | done, buys by itself by subgoal |
+| Equipment | lay out into the slots of the ship and drones in configs 1 and 2 (`inventory.php move`) | calculation for the ship (`FitPlanner`) — to the log; no moves; drones — later |
+| Auction | reading (`AuctionBoard`), calculation (`BidPlanner`), bids in the last minutes, watching, outbid — again (`AuctionWatch`) | done, bids by itself |
+| Skylab | a queue of module upgrades (plan — `docs/SKYLAB-LEVELING.md`) | no, a draft plan |
 
-## Ставки на деле (`AuctionWatch`, с согласия пользователя 2026-11-25 — на всё, что советует план)
+## Bids in practice (`AuctionWatch`, approved 2026-11-25 — for everything the plan advises)
 
-- Поток аукциона идёт рядом с советчиком, только на конфигах «Leveling». Читает часовой аукцион, засыпает до последних ~2,5–3 мин
-  часа; там: страница + дневной список → `BidPlanner` → ставки, у которых «сейчас»: форма страницы (`reloadToken`, `auctionType`,
-  `subAction=bid`, `lootId`, `itemId`, `credits`, кнопка) на `indexInternal.es?action=internalAuction&reloadToken=…`; из ответа —
-  новый токен и «моя ставка» по лоту, текст сайта, если есть. Снова смотрит каждые 45–60 с до 15 с до конца: перебили — новая
-  ставка, если хватает. Дневные лоты — в последний час дня (в окне 5 мин).
-- Деньги — из игры в момент ставки; корабли, дроны, снаряжение — из последнего снимка советчика.
-- Выбор пользователя 2026-11-26: последние 2 мин часа — смотрит каждые 10–15 с и ставит до 5 с до конца (было 45–60 с и 15 с:
-  в 22:59 перебили по всем трём лотам в последние секунды); потолок ставки — медиана цены лота в хронике часового аукциона
-  (`AuctionBoard.medians`, читается перед ставками), лот без продаж в хронике — до 50 000.
-- Свои аккаунты на одном сервере ставят на одни и те же лоты и могут перебивать друг друга — так и надо (выбор пользователя
-  2026-11-27; правка «не перебивать своих» отменена).
-- Всё — в лог прокачки («аукцион, до конца часа …», «аукцион: ставка N на … — HTTP …; лот теперь: ставка …, моя …»).
-- Узнать вживую: шаг ставки, списываются ли кредиты сразу и возвращаются ли при перебитой ставке, что пишет сайт.
-- Первая ставка 2026-11-25 18:57:40: 10 000 на Goliath Bastion — сайт принял (HTTP 200, в ответе лот «ставка 10 000, моя 10 000»),
-  до конца часа никто не перебил. Исправлено после неё: лот из скрытой таблицы «мои ставки» на странице считался вторым разом
-  (бюджет вычитал ставку дважды); после конца часа поток не засыпал до следующего, а смотрел каждую минуту; заглушка страницы
-  («this text will be replace on ajax call») писалась как ответ сайта.
+- The auction flow runs beside the advisor, only on "Leveling" configs. It reads the hourly auction, sleeps until the last ~2.5–3 min
+  of the hour; there: the page + the daily list → `BidPlanner` → bids that are "now": the page form (`reloadToken`, `auctionType`,
+  `subAction=bid`, `lootId`, `itemId`, `credits`, the button) at `indexInternal.es?action=internalAuction&reloadToken=…`; from the reply —
+  the new token and "my bid" for the lot, the site's text if any. It looks again every 45–60 s until 15 s before the end: outbid — a new
+  bid if the money suffices. Daily lots — in the last hour of the day (in a 5 min window).
+- Money — from the game at the moment of the bid; ships, drones, equipment — from the advisor's last snapshot.
+- Chosen 2026-11-26: the last 2 min of the hour — it looks every 10–15 s and bids until 5 s before the end (it was 45–60 s and 15 s:
+  at 22:59 all three lots were outbid in the last seconds); the bid ceiling — the median price of the lot in the hourly auction's chronicle
+  (`AuctionBoard.medians`, read before bidding), a lot without sales in the chronicle — up to 50 000.
+- Own accounts on one server bid on the same lots and may outbid each other — that is as it should be (chosen
+  2026-11-27; the fix "do not outbid your own" was cancelled).
+- Everything — to the leveling log ("auction, until the end of the hour …", "auction: bid N on … — HTTP …; the lot now: bid …, mine …").
+- To learn live: the bid step, whether credits are deducted at once and returned on an outbid, what the site writes.
+- The first bid 2026-11-25 18:57:40: 10 000 on Goliath Bastion — accepted by the site (HTTP 200, the reply has the lot "bid 10 000, mine 10 000"),
+  nobody outbid it until the end of the hour. Fixed after it: a lot from the hidden "my bids" table on the page was counted a second time
+  (the budget subtracted the bid twice); after the end of the hour the flow did not sleep until the next one but looked every minute; the page stub
+  ("this text will be replace on ajax call") was written as the site's reply.
 
-## Расчёт ставок (советчик, `BidPlanner`)
+## Bid calculation (the advisor, `BidPlanner`)
 
-- Нужные лоты — аукционные лоты каждой невыполненной цели: сначала цепочка по порядку, потом попутные. По цели — один лот (второй
-  дизайн Goliath не нужен; Ц2 и Ц5 делят лоты Goliath): первый из её списка, который я веду, иначе первый, что по карману
-  (Aegis Elite дорог — ставка на Aegis).
-- Бюджет: кредиты − резерв плана (30 000 на патроны) − мои ведущие ставки (считаю, что сайт их держит; проверить).
-- Ставка: 10 000 на лот без ставок, иначе текущая + 10 000 (шаг сайта ещё не известен). Лот, который веду, — не трогаю.
-- Время: часовой — в последние 3 мин, дневной — в последние 5 мин; раньше — пишу, когда поставил бы.
-- Iris при 8 дронах — сначала продать один Flax (пока число Flax и Iris по отдельности не читается — по общему числу дронов).
-- Лог: «аукцион: лотов …, до конца часа … с» и «ставки (режим советчика — не ставлю): …» в каждом обходе советчика.
+- The needed lots are the auction lots of each unfinished goal: first the chain in order, then the side ones. One lot per goal (a second
+  Goliath design is not needed; G2 and G5 share the Goliath lots): the first of its list that I lead, otherwise the first affordable
+  (Aegis Elite is expensive — a bid on Aegis).
+- Budget: credits − the plan's reserve (30 000 for ammunition) − my leading bids (I assume the site holds them; to check).
+- Bid: 10 000 on a lot without bids, otherwise current + 10 000 (the site's step is not known yet). A lot I lead — I do not touch.
+- Time: hourly — in the last 3 min, daily — in the last 5 min; earlier — I write when I would bid.
+- Iris with 8 drones — first sell one Flax (while the numbers of Flax and Iris separately cannot be read — by the total number of drones).
+- The log: "auction: lots …, until the end of the hour … s" and "bids (advisor mode — not bidding): …" in each advisor round.
 
-## Покупка в магазине (на деле с согласия пользователя 2026-11-25)
+## Shop purchase (in practice, approved 2026-11-25)
 
-2026-11-26: цена в магазине ниже плана — покупка идёт (раньше любое расхождение считалось «план устарел»: G3N-7900 стоил
-1 900 уридия при 2 000 в плане, и за ночь ни один аккаунт не купил двигатели за уридий). Дороже плана или в другой валюте — по-
-прежнему не покупается. Дроны (Flax): каждый следующий дороже (второй — 200 000 при 100 000 первого), в плане цена поднята
-до 200 000; дороже плана дрон всё равно покупается, если хватает кредитов сверх резерва (решение пользователя 2026-11-26) —
-по одному за обход (после каждого цена растёт: у стартера четвёртый Flax 800 000; раньше нужна была цена × всё число сразу, и при
-2,18 млн свободных он не купил ни одного).
-Потолок цены Flax — 800 000 (`buy.maxPrice` в `plan.json`, выбор пользователя 2026-11-26): дороже бот не покупает и пишет
-«выше потолка» (пятый Flax стоил 1 520 000, шестой — 1 600 000). Остальные дроны до 6 — Iris с аукциона.
+2026-11-26: a price in the shop lower than the plan — the purchase goes (before, any difference counted as "the plan is outdated": G3N-7900 cost
+1 900 uridium against 2 000 in the plan, and over the night no account bought engines for uridium). More expensive than the plan or in another currency —
+still not bought. Drones (Flax): each next is more expensive (the second — 200 000 against the first's 100 000), in the plan the price is raised
+to 200 000; a drone more expensive than the plan is still bought if the credits above the reserve suffice (decided 2026-11-26) —
+one per round (after each the price grows: a starter's fourth Flax 800 000; before, the price × the whole number was needed at once, and with
+2.18 million free it bought none).
+The Flax price ceiling — 800 000 (`buy.maxPrice` in `plan.json`, chosen 2026-11-26): the bot does not buy more expensive and writes
+"above the ceiling" (the fifth Flax cost 1 520 000, the sixth — 1 600 000). The remaining drones up to 6 — Iris from the auction.
 
-## Ящики акции SOLAR_CLASH (с согласия пользователя 2026-11-26)
+## SOLAR_CLASH promotion boxes (approved 2026-11-26)
 
-В конфигах «Leveling» `collect.boxes.SOLAR_CLASH` включён, как бонус-ящики (ожидание 0, приоритет 0). Пользователь собрал их руками
-на стартере (запись в `recordings/`, 2026-11-26): 42 ящика на 1-5 — патроны (LCB-10, MCB-25, SAB-50), ракеты PLD-8 и WIZ-X,
-ECO-10 и SAR-02 для ракетомёта, гарпуны, катушки GSP, фейерверки, уридий, ваучеры прыжка, ксеномит. В твоих конфигах он уже
-собирается (39 конфигов).
+In the "Leveling" configs `collect.boxes.SOLAR_CLASH` is on, like bonus boxes (wait 0, priority 0). They were collected by hand
+on a starter (a recording in `recordings/`, 2026-11-26): 42 boxes on 1-5 — ammunition (LCB-10, MCB-25, SAB-50), rockets PLD-8 and WIZ-X,
+ECO-10 and SAR-02 for the launcher, harpoons, GSP coils, fireworks, uridium, jump vouchers, xenomit. It is already
+collected in all configs (39 configs).
 
-## Дроны: Flax раньше P.E.T., Iris с аукциона, оснащение (выбор пользователя 2026-11-26)
+## Drones: Flax before the P.E.T., Iris from the auction, equipment (chosen 2026-11-26)
 
-- Flax за кредиты покупаются раньше P.E.T. — это покупка «в другой валюте» при цели P.E.T. за уридий (Ц4 после Ц3а в цепочке,
-  но кредиты P.E.T. не нужны). Iris ставится на аукционе с любого уровня (Ц6, как и было; ставок не было, пока кредиты держались
-  под «Икс»).
-- Оснащение дронов — та же раскладка (`FitPlanner.drones`, в игре — у станции базы, иначе перезаход): порядок в `plan.json`
-  `fit.drone1` (конфиг 1, боевой: лазеры, которых нет на корабле — у пятёрки LF-2 и LF-1) и `fit.drone2` (конфиг 2, беговой:
-  щиты, SG3N-B02 первым). Мест у дрона: Flax — 1, Iris и лучше — 2. Предмет не из порядка или не из лучших снимается первым.
-- Запрос (из `inventory.swf`, `DragComponent`): тот же `move`, `to {"configId":c,"target":"drone","slotset":"default",
-  "droneId":"<id>"}`, снять — `from` с `droneId`. Дроны и их предметы — `config.<c>.drones.<id>.EQ.default` в `getHangar`
-  (`SiteHangars.droneView`). Первый перенос на живом аккаунте — проверить по строкам «раскладка: поставить … в дрон …».
-- П8 «Щиты SG3N-B02 в дроны конфига 2» — попутная цель с аукционом, до 8 щитов (по щиту на дрона).
-- Дизайн дроида Havoc (награда Zeta; полный комплект — бонус к урону; с 2026-12-06, по желанию пользователя): каждый Havoc из
-  инвентаря ставится на дрона без дизайна, по одному на дрона; дрон с другим дизайном его сохраняет (`FitPlanner.designs`).
-  Только на основном корабле, не на Nostromo (правило пользователя; `LevelWatch.havoc` в раскладках основного корабля — у
-  станции базы, вне игры, перед входом этапа палладия). Поставленный дизайн бот запоминает (`LevelWatch.DESIGNED`): первая
-  выкладка ставила Havoc и сразу пыталась ещё раз в раскладке Nostromo, сайт отказывал. Дизайн у дрона свой, не у конфигурации: на сайте
-  `general.drones[].DE` (лут дизайна, пусто — нет). Запрос из `inventory.swf` (`DragComponent`): `action=moveDroneDesign`,
+- Flax for credits is bought before the P.E.T. — this is a purchase "in another currency" while the goal is a P.E.T. for uridium (G4 after G3a in the chain,
+  but the P.E.T. does not need credits). Iris is bid on at the auction from any level (G6, as it was; there were no bids while the credits were held
+  for "X").
+- Drone equipment — the same layout (`FitPlanner.drones`, in the game — at the base station, otherwise a re-entry): the order in `plan.json`
+  `fit.drone1` (config 1, combat: lasers not on the ship — for the five, LF-2 and LF-1) and `fit.drone2` (config 2, running:
+  shields, SG3N-B02 first). Places of a drone: Flax — 1, Iris and better — 2. An item not from the order or not among the best is taken off first.
+- The request (from `inventory.swf`, `DragComponent`): the same `move`, `to {"configId":c,"target":"drone","slotset":"default",
+  "droneId":"<id>"}`, taking off — `from` with `droneId`. The drones and their items — `config.<c>.drones.<id>.EQ.default` in `getHangar`
+  (`SiteHangars.droneView`). The first move on a live account — check by the lines "layout: put … into drone …".
+- S8 "SG3N-B02 shields into the drones of config 2" — a side goal with an auction, up to 8 shields (a shield per drone).
+- The Havoc droid design (a Zeta reward; a full set — a damage bonus; since 2026-12-06): each Havoc from the
+  inventory is put on a drone without a design, one per drone; a drone with another design keeps it (`FitPlanner.designs`).
+  Only on the main ship, not on the Nostromo (a rule; `LevelWatch.havoc` in the layouts of the main ship — at the
+  base station, offline, before the palladium stage starts). The design put is remembered by the bot (`LevelWatch.DESIGNED`): the first
+  layout put Havoc and at once tried again in the Nostromo layout, the site refused. A design belongs to the drone, not to the configuration: on the site
+  `general.drones[].DE` (the design's loot, empty — none). The request from `inventory.swf` (`DragComponent`): `action=moveDroneDesign`,
   `from {"configId":1,"target":"inventory","items":[id]}`, `to {"configId":1,"target":"drone","slotset":"design",
-  "droneId":"<id>"}`, ответ `ret.success`, `ret.newEffects` (`Hangars.moveDroneDesign`). Вживую ещё не проверено — первую
-  постановку смотреть по строке «layout: equip drone_designs_havoc … to drone …» или «layout: failed».
+  "droneId":"<id>"}`, the reply `ret.success`, `ret.newEffects` (`Hangars.moveDroneDesign`). Not checked live yet — watch the first
+  placement by the line "layout: equip drone_designs_havoc … to drone …" or "layout: failed".
 
-Покупка в другой валюте: пока текущая цель ждёт одной валюты (кредиты на скальпели — на 15 слотов Bastion около 4 млн), первая
-следующая цель цепочки за другую валюту (уридий — G3N-7900, 2 000 за штуку) покупается, когда хватает: уридий не лежит без дела
-(2026-11-25: 727 уридия при цели в кредитах). Лог: «покупаю в другой валюте: …».
+A purchase in another currency: while the current goal waits for one currency (credits for scalpels — for 15 Bastion slots about 4 million), the first
+next goal of the chain for another currency (uridium — G3N-7900, 2 000 each) is bought when it suffices: uridium does not lie idle
+(2026-11-25: 727 uridium with a goal in credits). The log: "buying in another currency: …".
 
-Когда совет — купить, советчик читает вкладку магазина этого товара (Ships, Laser, Generator, Drones), находит товар по id предмета
-(у дронов ключ магазина — номер), сверяет цену и валюту с планом и
-покупает — не больше лимита магазина за раз (`Shop.purchase` с вкладкой товара как referer), ответ сайта («result») — в лог
-прокачки: «магазин: куплено N × … — сайт: …» или «не куплено — сайт: …». Цена или валюта не совпали с планом — не покупает
-(«план устарел»). Резерв плана (30 000 кредитов) не тратится. Купленное — в запас; раскладка ставит у станции базы или при входе
+When the advice is to buy, the advisor reads the shop tab of this item (Ships, Laser, Generator, Drones), finds the item by item id
+(for drones the shop key is a number), checks the price and currency against the plan and
+buys — no more than the shop's limit at a time (`Shop.purchase` with the item's tab as referer), the site's reply ("result") — to the leveling
+log: "shop: bought N × … — site: …" or "not bought — site: …". Price or currency does not match the plan — it does not buy
+("the plan is outdated"). The plan's reserve (30 000 credits) is not spent. The purchase goes to the storage; the layout puts it at the base station or on entry
 (`inventory.php move`).
 
-## Пересадка на лучший корабль и раскладка на деле (с согласия пользователя 2026-11-25)
+## Switching to the best ship and the layout in practice (approved 2026-11-25)
 
-Выход для перезахода ради снаряжения и для пересадки (2026-11-26, решение пользователя): только на обычной карте (`normal` в
-maps-config: x-1…x-8), обычным путём — у обычного портала этой карты или на базе. Во вратах и других отдельных картах ждёт, пока
-корабль вернётся (стартер 26.11 02:44 прыгнул в стартовые врата, и выход начался там — сервер отменял его раз за разом).
+Logout for a re-entry for equipment and for a switch (2026-11-26, decided): only on a regular map (`normal` in the
+maps-config: x-1…x-8), the usual way — at a regular portal of this map or at the base. In gates and other separate maps it waits until the
+ship returns (a starter on 26.11 02:44 jumped into the starter gates, and logout began there — the server cancelled it again and again).
 
-- Порядок кораблей для полётов — `plan.json` → `ships`: Solace+, Solace, Aegis Elite, Aegis, Aegis Veteran, Goliath Bastion, Goliath и
-  его дизайны, Nostromo, Piranha, Liberator (Citadel — не для полётов, на будущее ради трюма).
-- Обход советчика: есть корабль выше текущего (выигран на аукционе, куплен) — просит бота пересесть (`BotRunner.requestShip`: когда модуль не
-  занят — выход на месте, смена ангара на сайте, вход — путь палладия). На новом корабле в следующем обходе — раскладка.
-- Раскладка (`FitPlanner`) теперь делается на деле: каждое «снять/поставить» — запрос сайта с паузой, в лог прокачки; после —
-  перезаход (`GameConnection.refresh`), чтобы игра прочла снаряжение. Дополнения (`fit.extras`): REP-4…REP-1, JP-02, JP-01.
-- Первый случай: Goliath Bastion, выигранный 2026-11-25 в 19:00 за 10 000 кредитов.
-- Вживую: в игре сайт меняет снаряжение только у станции базы («Оснащение невозможно… Станция с ангаром…» — когда корабль ушёл
-  от базы); Bastion после смены вошёл пустым и полетел в бой (остановлен вручную, без боя). Теперь снаряжение переносится и
-  раскладывается **вне игры**: при смене корабля (`OrbitMain`, после смены ангара на сайте, до входа — `LevelWatch.fitOffline`:
-  с других ангаров всё снимается, активный раскладывается по плану; проверено 19:17 — 23 перекладки без ошибок). В игре раскладка —
-  только у станции HQ своей фирмы (до 1 500), иначе ждёт. Вручную: `scripts/site-recon.sh 7 fit` (аккаунт не в игре).
+- The order of ships for flying — `plan.json` → `ships`: Solace+, Solace, Aegis Elite, Aegis, Aegis Veteran, Goliath Bastion, Goliath and
+  its designs, Nostromo, Piranha, Liberator (Citadel — not for flying, for the future for the hold).
+- The advisor's round: there is a ship above the current one (won at the auction, bought) — it asks the bot to switch (`BotRunner.requestShip`: when the module is not
+  busy — logout in place, a hangar change on the site, entry — the palladium path). On the new ship in the next round — the layout.
+- The layout (`FitPlanner`) is now done in practice: each "take off/put on" is a site request with a pause, to the leveling log; after —
+  a re-entry (`GameConnection.refresh`), so that the game reads the equipment. Extensions (`fit.extras`): REP-4…REP-1, JP-02, JP-01.
+- The first case: Goliath Bastion, won on 2026-11-25 at 19:00 for 10 000 credits.
+- Live: in the game the site changes equipment only at the base station ("Equipping is impossible… A station with a hangar…" — when the ship went
+  away from the base); the Bastion after the switch entered empty and flew into a fight (stopped by hand, without a fight). Now equipment is moved and
+  laid out **offline**: at a ship switch (`OrbitMain`, after the hangar change on the site, before entry — `LevelWatch.fitOffline`:
+  from other hangars everything is taken off, the active one is laid out by the plan; checked 19:17 — 23 moves without errors). In the game the layout is
+  only at the HQ station of its company (within 1 500), otherwise it waits. By hand: `scripts/site-recon.sh 7 fit` (the account is not in the game).
 
-## Раскладка по конфигам (советчик, `FitPlanner`)
+## Layout by configs (the advisor, `FitPlanner`)
 
-2026-11-26: места под дополнения — сайт даёт у корабля `extras` без расширителя; расширитель отсеков добавляет места по тексту
-игры: SLE-02 +4, SLE-03 +6, SLE-04 +10 (проверено вне игры: G-Bastion «extras 3» с SLE-02 принял пятый процессор). Процессоры
-AROL-X (автопуск ракет) и RLLB-X (автозарядка ракетомёта) по тексту игры включаются на карте («Процессоры»): бот прокачки после
-каждого входа шлёт `ActivationStatedRequest` (тип 0 и 1, «включено»), ответ сервера — в лог («Сервер: автопуск ракет …»).
-Так не включилось (ответа сервера нет, ракетомёт ракет не тратил) — теперь как раздел «Процессоры» клиента: предмет категории
-`cpus` (AROL-X, RLLB-X), если не выбран, — `MenuActionRequest` «активировать»; список процессоров игры и их состояние — в лог раз
-за сессию. Ракеты для AROL-X — PLT-2026 (решение пользователя): `loot.rocket` в конфигах «Leveling», автопокупка 300 шт., когда
-меньше 100 (500 кредитов за штуку). ECO-10 для ракетомёта — 20 шт. за 30 000, когда меньше 10 (до 2026-12-03 — 100 за 150 000, когда меньше 50); с 26.11 и в покупках конфигов
-«Leveling» (проверка раз в 10 с, а не раз в обход советчика — с включённым RLLB-X ракетомёт тратит 100 ракет быстрее получаса). Покупаются
-только пока RLLB-X в игре и включён (`modules.buyNeeds`; у стартера без RLLB-X — ECO-10 ему не покупаются).
-ECO-10 — дорогие (100 шт. = 150 000 кредитов; стартер 2026-11-26 купил 5 раз за 50 мин): `modules.buyLimit` во всех конфигах
-«Leveling» — только при кредитах от 500 000 и не чаще раза в 20 мин (с согласия пользователя 2026-11-27; 2026-12-01 по просьбе
-пользователя «чтобы ракеты покупались» — с 60 мин на 20: 100 ракет с RLLB-X уходят за 15–30 мин, ракетомёт стоял пустым,
-«Нет ракет для ракетомёта» 18–37 раз за день на каждом стартере; до 300 ракет в час = 450 000 кредитов, доход стартера ~1,1 млн/ч). Тот же лимит — и у покупки ECO-10 самой прокачкой (`LevelWatch.launcherRockets`, по 100 шт.,
-когда в игре меньше 50): она покупала их каждые полчаса на каждом аккаунте сверх списка покупок. Таймеры у двух покупок свои.
+2026-11-26: places for extensions — the site gives a ship `extras` without the expander; the slot expander adds places by the game's
+text: SLE-02 +4, SLE-03 +6, SLE-04 +10 (checked offline: G-Bastion "extras 3" with SLE-02 accepted a fifth processor). The processors
+AROL-X (auto rocket launch) and RLLB-X (rocket launcher autoloader) by the game's text are switched on on the map ("Processors"): the leveling bot after
+each entry sends `ActivationStatedRequest` (type 0 and 1, "on"), the server's reply — to the log ("Server: auto rocket launch …").
+It did not switch on that way (no server reply, the launcher spent no rockets) — now as the client's "Processors" section: an item of the category
+`cpus` (AROL-X, RLLB-X), if not selected, — `MenuActionRequest` "activate"; the list of the game's processors and their state — to the log once
+per session. Rockets for AROL-X — PLT-2026 (decided): `loot.rocket` in the "Leveling" configs, auto-purchase 300 pcs when
+fewer than 100 (500 credits each). ECO-10 for the launcher — 20 pcs for 30 000 when fewer than 10 (until 2026-12-03 — 100 for 150 000 when fewer than 50); since 26.11 also in the purchases of the
+"Leveling" configs (a check every 10 s, not once per advisor round — with RLLB-X on, the launcher spends 100 rockets in under half an hour). They are bought
+only while RLLB-X is in the game and on (`modules.buyNeeds`; for a starter without RLLB-X — ECO-10 are not bought).
+ECO-10 are expensive (100 pcs = 150 000 credits; a starter on 2026-11-26 bought 5 times in 50 min): `modules.buyLimit` in all
+"Leveling" configs — only with credits from 500 000 and no more often than once in 20 min (approved 2026-11-27; 2026-12-01 for the sake of "rockets getting bought" — from 60 min to 20: 100 rockets with RLLB-X go in 15–30 min, the launcher stood empty,
+"No rockets for the launcher" 18–37 times a day on each starter; up to 300 rockets an hour = 450 000 credits, a starter's income ~1.1 million/h). The same limit applies to the purchase of ECO-10 by leveling itself (`LevelWatch.launcherRockets`, 100 pcs at a time,
+when the game has fewer than 50): it bought them every half hour on each account on top of the purchase list. The two purchases have their own timers.
 
-- Порядок «лучше — хуже» — в `plan.json` → `fit` (данные, не код). Лазеры (урон по NPC из магазина): Прометей, LF-5, LF-4, LF-3 (175),
-  скальпель II (165), LF-2 (140), скальпель I (130), MP-1 (75), LF-1 (65). Генераторы корабля — только двигатели (выбор
-  пользователя: щиты — в дронах): G3N-7900 (+10), 6900 (+7), 3310, 3210, 2010, 1010; пока двигателей меньше, чем слотов, свободный
-  слот занимает щит (выбор пользователя 2026-11-25): B02, FS-02, FS-01, B01, A03, A02, A01 — пришёл двигатель, щит уступает.
-- Для каждого конфига (1 и 2) и набора слотов: лучшие предметы этого ангара (в запасе или стоящие здесь; один предмет может стоять в
-  обоих конфигах) занимают слоты. Если мест нет — сначала снимается худшее (предмет вне порядка, щит среди генераторов — худший),
-  потом ставится лучшее. Предметы, стоящие в другом ангаре, не трогаются.
-- Лог: «раскладка (режим советчика — не перекладываю): снять … / поставить … в конфиг N …» или «всё на местах».
-- Подсказка по фракции героя (1 MMO, 2 EIC, 3 VRU): «фракция N: конфиг другой фракции — нужен «Leveling … Quests», сейчас «…»» —
-  только когда конфиг аккаунта от чужой фракции.
+- The order "better — worse" — in `plan.json` → `fit` (data, not code). Lasers (damage to NPCs from the shop): Prometheus, LF-5, LF-4, LF-3 (175),
+  Scalpel II (165), LF-2 (140), Scalpel I (130), MP-1 (75), LF-1 (65). The ship's generators — engines only (chosen:
+  shields — in the drones): G3N-7900 (+10), 6900 (+7), 3310, 3210, 2010, 1010; while there are fewer engines than slots, a free
+  slot is taken by a shield (chosen 2026-11-25): B02, FS-02, FS-01, B01, A03, A02, A01 — an engine arrived, the shield yields.
+- For each config (1 and 2) and slot set: the best items of this hangar (in the storage or standing here; one item may stand in
+  both configs) take the slots. If there is no room — first the worse is taken off (an item outside the order, a shield among generators — the worst),
+  then the better is put on. Items standing in another hangar are not touched.
+- The log: "layout (advisor mode — not moving): take off … / put on … into config N …" or "everything in place".
+- A hint by the hero's faction (1 MMO, 2 EIC, 3 VRU): "faction N: the config is of another faction — "Leveling … Quests" is needed, now "…"" —
+  only when the account's config is of a foreign faction.
 
-## Проверить на живом аккаунте (позже)
+## To check on a live account (later)
 
-Выбор пользователя 2026-11-25: всё ниже проверяется, когда новый аккаунт запускается с нуля на этом режиме — на конфиге
-папки «Leveling»; до того покупки и ставки остаются советами в логе прокачки.
+Chosen 2026-11-25: everything below is checked when a new account is started from scratch on this mode — on a config of the
+"Leveling" folder; until then purchases and bids stay advice in the leveling log.
 
-1. Советчик в игре: лог `logs/leveling-<account>.log` пишется, в окне его строк нет; снимок, совет, «отправил бы» по магазину и ставки
-   похожи на правду (уровень, деньги, слоты, время до конца аукциона).
-2. Одна пробная покупка в магазине — самое дешёвое по плану, когда хватит кредитов: ответ `result`, новая цена (`updatedPrice`),
-   вещь появилась в ангаре (`getHangar`).
-3. Поставить купленное: `equipItems` или `inventory.php move` в конфиги 1 и 2, проверка по ангару.
-4. Одна пробная ставка на аукционе — минимальная (10 000) на дешёвый нужный лот: шаг ставки, когда списываются кредиты,
-   возвращаются ли при перебитой ставке, что показывает страница после конца часа и кто выиграл.
-5. Первый Flax: как дрон выглядит в `general.drones`, как оснащается по конфигам (урон в 1, щиты в 2), растёт ли цена следующего,
-   как сайт продаёт дрона (запрос, цена продажи).
-6. Стратег: переключения квесты ↔ фарм видны в логе прокачки и в шапке окна; «квестов нет» действительно ведёт на фарм x-N, а
-   через полчаса — обратно на квесты; заработок в час по видам меряется.
-7. После каждого шага — правки в план и в `docs/recon/SHOP-AUCTION.md`; покупки и ставки включаются по одному шагу, с согласия
-   пользователя.
+1. The advisor in the game: the log `logs/leveling-<account>.log` is written, its lines are not in the window; the snapshot, advice, "would send" for the shop and the bids
+   look true (level, money, slots, time to the end of the auction).
+2. One trial purchase in the shop — the cheapest by the plan, when the credits suffice: the reply `result`, the new price (`updatedPrice`),
+   the item appeared in the hangar (`getHangar`).
+3. Put the bought item on: `equipItems` or `inventory.php move` into configs 1 and 2, check by the hangar.
+4. One trial bid at the auction — the minimum (10 000) on a cheap needed lot: the bid step, when credits are deducted,
+   whether they are returned on an outbid, what the page shows after the end of the hour and who won.
+5. The first Flax: how a drone looks in `general.drones`, how it is equipped by configs (damage in 1, shields in 2), whether the next one's price grows,
+   how the site sells a drone (the request, the sale price).
+6. The strategist: the switches quests ↔ farming are seen in the leveling log and the window header; "no quests" really leads to farming x-N, and
+   half an hour later — back to quests; earning per hour is measured by kinds.
+7. After each step — corrections to the plan and to `docs/recon/SHOP-AUCTION.md`; purchases and bids are switched on one step at a time, with approval.
 
-## Советчик (как работает сейчас)
+## The advisor (how it works now)
 
-Включён, когда конфиг аккаунта — из папки «Leveling». Через минуту после входа и потом раз в 30 минут: читает с сайта список ангаров
-и активный ангар, из игры — уровень, кредиты, уридий; пишет в лог прокачки снимок, текущую подцель, чего не хватает и что купил бы
-(или сколько ещё копить), читает часовой аукцион и дневной список и пишет, какие ставки сделал бы. Ничего не покупает, не ставит, не переключает. Поля ответа `getHangar` по конфигам (где дроны) — один раз
-в лог, чтобы узнать их устройство.
+On when the account's config is from the "Leveling" folder. A minute after entry and then once per 30 minutes: it reads from the site the hangar list
+and the active hangar, from the game — level, credits, uridium; writes to the leveling log the snapshot, the current subgoal, what is lacking and what it would buy
+(or how much more to save), reads the hourly auction and the daily list and writes which bids it would make. It buys nothing, bids nothing, switches nothing. The `getHangar` reply fields by configs (where the drones are) — once
+to the log, to learn their structure.

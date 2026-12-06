@@ -14,7 +14,7 @@ import orbit.protocol.gen.PetGearTypeModule;
 import orbit.protocol.gen.PetHeroActivationCommand;
 import org.junit.jupiter.api.Test;
 
-/** The invokes' locator (live 2026-11-17 on the test machine, account 7). */
+/** The invokes' locator (live 2026-11-17). */
 class KillLocatorTest {
 
     static final String INVOKE = "\\\\ Invoke XVI //";
@@ -81,7 +81,7 @@ class KillLocatorTest {
             sim.npc(7, npc, 11_500, 6_000);
             orbit.protocol.gen.ShipCreateCommand p = new orbit.protocol.gen.ShipCreateCommand();
             p.userId = 50;
-            p.userName = "AstraBot";
+            p.userName = "Stranger";
             p.x = 11_800;
             p.y = 6_000;
             sim.world.apply(p, sim.now);
@@ -109,7 +109,7 @@ class KillLocatorTest {
 
     @Test
     void aNewInvokeNearTheEmptyPlaceOfTheLastIsFlownTo() throws Exception {
-        // live 2026-11-20 on gb2: the point of the invoke just killed was marked empty; a new one near it 29 s later was
+        // live 2026-11-20: the point of the invoke just killed was marked empty; a new one near it 29 s later was
         // left alone for the rest of the mark's 60 s and somebody else killed it
         Sim sim = new Sim(config(false), 307, 10_000, 6_000);
         petLocating(sim);

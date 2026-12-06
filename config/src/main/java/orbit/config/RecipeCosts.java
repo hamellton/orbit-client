@@ -11,7 +11,7 @@ import java.util.Map;
 /**
  * What a recipe of the assembly costs, as the client knows it (its {@code ItemDataProvider}: the recipe's first
  * {@code RecipeCosts}, bundled as {@code orbit/config/recipes.json}): the game's packets tell only whether a recipe is
- * free, not what it takes — a start without the resources is ignored in silence (live 2026-11-16 on gb2: the Eternal CPU
+ * free, not what it takes — a start without the resources is ignored in silence (live 2026-11-16: the Eternal CPU
  * started three times, nothing came).
  */
 public final class RecipeCosts {

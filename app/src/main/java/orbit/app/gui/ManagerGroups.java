@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * The account manager's groups and start sets (docs/PLAN.md «Менеджер: группы»): each account in one group at most (by
+ * The account manager's groups and start sets (docs/PLAN.md «Manager: groups»): each account in one group at most (by
  * name), a pinned account keeps a tab of its own, a start set — accounts with the config they start on (none: their own).
  * Kept in {@code local/manager-groups.json} ({@code -Dorbit.manager.groups=…} for another file).
  */

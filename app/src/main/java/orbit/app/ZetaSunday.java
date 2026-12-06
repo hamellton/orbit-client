@@ -8,8 +8,8 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 
 /**
- * Zeta on Sundays for the starters on the palladium stage (docs/LEVELING.md «Zeta по воскресеньям», the user's choice
- * 2026-12-02): on the server's Sunday (the gates' rewards are doubled then) the account leaves the Nostromo for its main
+ * Zeta on Sundays for the starters on the palladium stage (docs/LEVELING.md «Zeta on Sundays», the chosen
+ * setting): on the server's Sunday (the gates' rewards are doubled then) the account leaves the Nostromo for its main
  * ship with its full gear, builds Zeta with the extra energy the palladium brought and runs it ({@code Leveling <faction>
  * Zeta}); once the energy is spent (the gate module has nothing to spin) and the ship is out of the gate — back to the
  * Nostromo and the palladium, that Sunday done.

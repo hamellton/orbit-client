@@ -10,7 +10,7 @@ import java.util.function.BooleanSupplier;
 import javax.swing.JFrame;
 
 /**
- * The window's language changed without a restart (user's choice 2026-12-05, docs/I18N.md): the windows that show
+ * The window's language changed without a restart (docs/I18N.md): the windows that show
  * texts made when they were built are closed and opened again at the same place, the accounts go on as they were.
  * A window registers here when it opens: how to open it again and, if it has unsaved edits, whether it may close.
  */

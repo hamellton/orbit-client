@@ -1,0 +1,42 @@
+{
+ "_about": "Hand-kept notes for docs/QUESTS.md (tools/quest_doc.py): special cases of quests and NPCs: who appears only from another NPC, who lives only on special maps, what drops from whom. Only checked facts (live logs, project docs); the source is in the field source.",
+ "cases": [
+  {"title": "NPCs that appear only from another NPC",
+   "text": "Such an NPC is not in the map's normal spawn: to kill enough of them for a quest, the \"parent\" must be attacked. Protegit come out of the Cubikon while it is attacked (at the cube they fire all the time; the bot does not attack them while finishing the cube); in the gates Protegit come as separate waves. Cloned Mimesis: a Cloning Mimesis releases three, once per life. Kamikaze Mimesis: a Terror Mimesis releases up to 3×2 below 50 % HP and up to 3×3 below 25 %. So a quest for 500 Cloned means about 170 Cloning, and one for Kamikaze means fighting the Terror to the end without killing it fast.",
+   "source": "docs/MIMESIS.md; docs/FIGHT-MOVEMENT.md; docs/GALAXY-GATES.md"},
+  {"title": "NPCs only on special maps",
+   "text": "Raider, Assailant, Medic, Hardy, Piercing, Obscured, Hounding, Mirror, Sniper, Marker Mimesis and Mimesis Turret live only on the Mimesis Mutiny escort maps (entry once an hour, a key to enter, a run of up to 45 min). The quest \"damage to Hardy 70 million\" with 3 million HP per Hardy means about 23 Hardy, and a run has few of them: such a quest is not always doable within an event. Black Light NPCs (Impulse II, Attend IX, Invoke XVI, Mindfire Behemoth) are only on the BL maps. Uber NPCs are on 4-5 and in their own places (per the server's quest conditions).",
+   "source": "docs/MIMESIS.md; docs/BLACKLIGHT.md; local/quests-seen.json"},
+  {"title": "A resource from NPCs: how many NPCs are needed",
+   "text": "A quest \"collect N of a resource\" from NPCs means N divided by the drop of one NPC. Byte Remnant: Hexor 5, Raging 10, Cloning 25, Terror 35, Reflector 50 per kill; 40 000 Byte is ~4 000 Raging or ~800 Reflector. Cargo (ores and resources) drops in the ship's cargo box (FROM_SHIP): it must be picked up, otherwise it does not count; quest 700037 \"1 500 cargo boxes\" counts the picked FROM_SHIP boxes (in the bot logs +1 to the quest for each one picked). Palladium is collected only on 5-1 and 5-3.",
+   "source": "docs/MIMESIS.md; live bot logs 2026-11-25"},
+  {"title": "A quest for damage, not for kills",
+   "text": "Damage counts without a kill too, but only on the NPCs named (Raider or Assailant etc.). An NPC owned by someone else (another player hit it first) still gives damage, but the reward goes by damage; on the escort the bot attacks everyone (`IGNORE_OWNERSHIP`). Damage is fastest with EMAA-20 on Mimesis (×7).",
+   "source": "docs/MIMESIS.md"},
+  {"title": "\"In order\" and \"without dying\" conditions",
+   "text": "In some missions the tasks go in order: the next one does not count until the previous one is done. A \"do not die\" condition or a timer: a death or the end of time fails the whole quest and the progress is lost. Visits like \"enemy x-1 at 107/67\" are maps of other companies, where their stations and players attack you.",
+   "source": "docs/recon/MISSIONS-100.md; docs/PLAN.md"},
+  {"title": "What the bot does not do",
+   "text": "Killing players and damage to players (KILL_PLAYERS), completing gates for a quest where there is no module: the bot does not take such quests or cancels them. Battle Pass / Season Pass quests are not taken from the quest giver: they run by themselves, the reward is claimed with a button.",
+   "source": "docs/PLAN.md"}
+ ],
+ "npcs": {
+  "Protegit": {"spawn": "from the Cubikon while it is attacked; in the gates, waves 37–40", "source": "docs/FIGHT-MOVEMENT.md; docs/GALAXY-GATES.md"},
+  "Cubikon": {"spawn": "own spawn on the map; Protegit come out of it", "source": "docs/PLAN.md"},
+  "Cloned": {"spawn": "only from a Cloning Mimesis (3 of them, once)", "source": "docs/MIMESIS.md"},
+  "Kamikaze": {"spawn": "only from a Terror Mimesis (below 50 % and 25 % HP)", "source": "docs/MIMESIS.md"},
+  "Hexor": {"drops": "Byte Remnant 5 (during the Mimesis event)", "maps": "x-3, x-4, 4-1…4-4", "source": "docs/MIMESIS.md"},
+  "Raging": {"drops": "Byte Remnant 10", "maps": "x-3, x-4, 4-1…4-4", "source": "docs/MIMESIS.md"},
+  "Cloning": {"drops": "Byte Remnant 25", "maps": "x-3, x-4, 4-1…4-4", "source": "docs/MIMESIS.md"},
+  "Terror": {"drops": "Byte Remnant 35; a box to the top three by damage (escort key, Byte, EMAA-20, PLD-8)", "maps": "x-3, x-4, 4-1…4-4", "source": "docs/MIMESIS.md"},
+  "Reflector": {"drops": "Byte Remnant 50; a box to the top three by damage", "maps": "x-3, x-4, 4-1…4-4", "source": "docs/MIMESIS.md"},
+  "Raider": {"maps": "only the Mimesis escort maps", "source": "docs/MIMESIS.md"},
+  "Assailant": {"maps": "only the Mimesis escort maps", "source": "docs/MIMESIS.md"},
+  "Medic": {"maps": "only the Mimesis escort maps", "source": "docs/MIMESIS.md"},
+  "Hardy": {"maps": "only the Mimesis escort maps (3 million HP, 6 million shield, does not fire)", "source": "docs/MIMESIS.md"},
+  "Impulse": {"drops": "rinusk 15–25", "maps": "BL maps", "source": "docs/BLACKLIGHT.md"},
+  "Attend": {"drops": "rinusk 80–90, Black Light capsules 5–15", "maps": "BL maps", "source": "docs/BLACKLIGHT.md"},
+  "Invoke": {"drops": "rinusk, Black Light capsules, eternal fragments", "maps": "BL maps", "source": "docs/BLACKLIGHT.md"},
+  "Mindfire Behemoth": {"drops": "rinusk, capsules, eternal fragments, Mindfire cerebrum (top eight by damage)", "maps": "BL maps", "source": "docs/BLACKLIGHT.md"}
+ }
+}

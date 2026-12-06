@@ -7,8 +7,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Rockets and mines in a fight with a player (the reference bot's Follow module: ice rocket, DCR-250, PLD-8 by the target's hull,
- * SLM-01 / DDM-01 mines — what a follower in a Behemoth train uses beside the leader; user's wish 2026-12-06). Settings of
+ * Rockets and mines in a fight with a player (as a common follow routine: ice rocket, DCR-250, PLD-8 by the target's hull,
+ * SLM-01 / DDM-01 mines — what a follower in a Behemoth train uses beside the leader). Settings of
  * the Behemoth module, all off by default:
  * <ul>
  *   <li>{@code supportIce} + {@code supportIcePercent} — R-IC3 (cold wave) when the target's hull is at or below it;</li>

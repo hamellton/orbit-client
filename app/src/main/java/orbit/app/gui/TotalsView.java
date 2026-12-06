@@ -26,7 +26,7 @@ import orbit.app.WorldFeed;
 /**
  * The account's totals as the «Totals» window shows them — income and activity, picked up, loot, usage, NPC, gates, each
  * for the session, per hour and today — in a panel of its own, for the «Totals» tab of Deck's big card (docs/DECK.md).
- * The categories are tabs, or in the narrow iBot window one drop-down selector (user's wish 2026-12-05). Filled anew
+ * The categories are tabs, or in the narrow iBot window one drop-down selector. Filled anew
  * once a second while it lives; {@link #dispose} stops that.
  */
 final class TotalsView extends JPanel {
@@ -34,7 +34,7 @@ final class TotalsView extends JPanel {
     private final Timer timer;
 
     TotalsView(WorldFeed feed) {
-        this(feed, true); // the selector in every card (user's wish 2026-12-05); the «Totals» window keeps its tabs
+        this(feed, true); // the selector in every card; the «Totals» window keeps its tabs
     }
 
     TotalsView(WorldFeed feed, boolean selector) {

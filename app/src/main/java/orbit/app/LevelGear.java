@@ -6,7 +6,7 @@ import orbit.config.BotConfig;
 import orbit.world.WorldSnapshot;
 
 /**
- * The leveling configs' P.E.T. by what the account owns (docs/LEVELING.md «Формации и P.E.T.», a user's choice 2026-11-26): a
+ * The leveling configs' P.E.T. by what the account owns (docs/LEVELING.md «Formations and P.E.T.», the chosen setting): a
  * P.E.T. owned is always out, passive (it is there for its level: the resource collector gear needs P.E.T. 8+), its fuel
  * bought. The formation X is written in the leveling configs themselves, as in any config. The game is looked at no more
  * than every {@link #SEEN_NS} and the config rebuilt only when it or the pet changes (configs are read many times a tick).

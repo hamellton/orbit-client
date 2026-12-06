@@ -43,13 +43,13 @@ class LevelTest {
     }
 
     /**
-     * The bundled plan without its credit goal «X formation» (Ц0, added 2026-11-26) and the P.E.T./Moth goals: the chain
+     * The bundled plan without its credit goal «X formation» (G0, added 2026-11-26) and the P.E.T./Moth goals: the chain
      * tests below are about the lasers, the ship and the drones as they were.
      */
     static LevelPlan chainPlan() {
         LevelPlan p = LevelPlan.bundled();
         return new LevelPlan(p.version(), p.reserveCredits(), p.reserveUridium(), p.goals().stream()
-                .filter(g -> !java.util.Set.of("Ц0", "Ц3а", "Ц3б", "Ц3в", "Ц3г").contains(g.id())).toList(), p.fit(), p.ships());
+                .filter(g -> !java.util.Set.of("G0", "G3a", "G3b", "G3c", "G3d").contains(g.id())).toList(), p.fit(), p.ships());
     }
 
     static AccountState newAccount(long credits) throws Exception {
@@ -86,7 +86,7 @@ class LevelTest {
         LevelPlan plan = chainPlan();
         // 4 slots, one spare scalpel II owned: 3 to buy; 30 000 reserve, 300 000 each → 400 000 buys one
         Advisor.Advice a = Advisor.advise(newAccount(400_000), plan);
-        assertEquals("Ц1", a.goal().id());
+        assertEquals("G1", a.goal().id());
         assertEquals(3, a.missing());
         assertEquals(1, a.refit(), "the spare scalpel goes in");
         assertNotNull(a.purchase());
@@ -106,20 +106,20 @@ class LevelTest {
                 Map.of(1, Map.of("lasers", List.of(SLL2, SLL2), "generators", List.of(G79, G79)),
                         2, Map.of("lasers", List.of(SLL2, SLL2), "generators", List.of(G79, G79))), Map.of(), 0);
         Advisor.Advice a = Advisor.advise(lasersDone, plan);
-        assertEquals(List.of("Ц1", "Ц2", "Ц3"), a.done());
+        assertEquals(List.of("G1", "G2", "G3"), a.done());
         // the drones and LF-3 are parallel tracks now (plan v2): the chain goes on to the Goliath
-        assertEquals("Ц5", a.goal().id(), "Goliath next, the Flax beside the chain");
-        assertTrue(a.text().contains("Ц4") && a.text().contains("drones 0 of 6"), "the Flax track reported: " + a.text());
+        assertEquals("G5", a.goal().id(), "Goliath next, the Flax beside the chain");
+        assertTrue(a.text().contains("G4") && a.text().contains("drones 0 of 6"), "the Flax track reported: " + a.text());
         assertTrue(a.other() == null, "no credits: nothing bought beside");
         AccountState rich = new AccountState(s.level(), 1_000_000, 0, s.activeHangar(), "ship_nostromo",
                 Set.of("ship_nostromo"), lasersDone.slots(), lasersDone.fitted(), Map.of(), 0);
         Advisor.Advice flax = Advisor.advise(rich, plan);
-        assertEquals("drone_flax", flax.other().item(), "the Flax bought for credits beside the chain once Ц1 is done");
+        assertEquals("drone_flax", flax.other().item(), "the Flax bought for credits beside the chain once G1 is done");
         AccountState goliath = new AccountState(s.level(), 0, 0, s.activeHangar(), "ship_goliath", Set.of("ship_goliath"),
                 lasersDone.slots(), lasersDone.fitted(), Map.of("drone_flax", 6), 6);
         Advisor.Advice drones = Advisor.advise(goliath, plan);
-        assertEquals("Ц8", drones.goal().id(), "the eight Iris and LF-3 do not hold the chain");
-        assertTrue(drones.text().contains("Ц6"), "the Iris track reported: " + drones.text());
+        assertEquals("G8", drones.goal().id(), "the eight Iris and LF-3 do not hold the chain");
+        assertTrue(drones.text().contains("G6"), "the Iris track reported: " + drones.text());
         AccountState bastion = new AccountState(30, 0, 0, s.activeHangar(), "ship_g-bastion", Set.of("ship_g-bastion"),
                 Map.of("lasers", 2, "generators", 2),
                 Map.of(1, Map.of("lasers", List.of("equipment_weapon_laser_lf-3", "equipment_weapon_laser_lf-3"),
@@ -127,14 +127,14 @@ class LevelTest {
                         2, Map.of("lasers", List.of("equipment_weapon_laser_lf-3", "equipment_weapon_laser_lf-3"),
                                 "generators", List.of(G79, G79))), Map.of(), 8);
         Advisor.Advice aegis = Advisor.advise(bastion, plan);
-        assertTrue(aegis.done().contains("Ц5"), "a Goliath design is a Goliath");
-        assertEquals("Ц8", aegis.goal().id(), "Aegis after LF-3");
+        assertTrue(aegis.done().contains("G5"), "a Goliath design is a Goliath");
+        assertEquals("G8", aegis.goal().id(), "Aegis after LF-3");
         assertTrue(aegis.text().contains("ship_a-elite"), aegis.text());
-        assertTrue(aegis.text().contains("along the way: ") && aegis.text().contains("П1 «"), "side goals reported: " + aegis.text());
+        assertTrue(aegis.text().contains("along the way: ") && aegis.text().contains("S1 «"), "side goals reported: " + aegis.text());
         AccountState withAegis = new AccountState(30, 0, 0, s.activeHangar(), "ship_g-bastion",
                 Set.of("ship_g-bastion", "ship_aegis"), bastion.slots(), bastion.fitted(), Map.of(), 8);
         Advisor.Advice zeta = Advisor.advise(withAegis, plan);
-        assertEquals("Ц10", zeta.goal().id(), "level 30 passes the palladium goal");
+        assertEquals("G10", zeta.goal().id(), "level 30 passes the palladium goal");
         assertTrue(zeta.text().contains("cannot check"), "an unknown check stops: " + zeta.text());
     }
 
@@ -142,7 +142,7 @@ class LevelTest {
     void unknownEquipmentIsNotDone() throws Exception {
         var list = SiteHangars.list(json(LIST));
         Advisor.Advice a = Advisor.advise(SiteHangars.state(list, null, 1, 0, 0), chainPlan());
-        assertEquals("Ц1", a.goal().id());
+        assertEquals("G1", a.goal().id());
         assertFalse(a.text().contains("would buy"), a.text());
     }
 
@@ -150,7 +150,7 @@ class LevelTest {
     void theBundledPlanReads() {
         LevelPlan plan = LevelPlan.bundled();
         assertTrue(plan.goals().size() >= 10);
-        assertEquals("Ц0", plan.goals().getFirst().id(), "the formation X first (a user's choice 2026-11-26)");
+        assertEquals("G0", plan.goals().getFirst().id(), "the formation X first (the chosen setting)");
         LevelPlan.Goal last = plan.goals().stream().filter(g -> !g.side()).reduce((x, y) -> y).orElseThrow();
         assertTrue(last.accepted().contains("equipment_weapon_laser_pr-l"), "the chain ends with the Prometheus lasers");
         Set<String> ids = new java.util.HashSet<>();
@@ -162,13 +162,13 @@ class LevelTest {
         LevelPlan plan = chainPlan();
         var list = SiteHangars.list(json(LIST));
         var hangar = SiteHangars.hangar(json(HANGAR), list.activeHangar());
-        // 50 000 credits (no scalpel), 4 500 uridium: two G3N-7900 at 2 000 (Ц3: 6 slots, 2 fitted, 4 to get)
+        // 50 000 credits (no scalpel), 4 500 uridium: two G3N-7900 at 2 000 (G3: 6 slots, 2 fitted, 4 to get)
         AccountState s = SiteHangars.state(list, hangar, 3, 50_000, 4_500);
-        // Ц2 (Nostromo) would come before Ц3: give a Goliath so the chain's credit goal is Ц1 and Ц3 is the uridium one
+        // G2 (Nostromo) would come before G3: give a Goliath so the chain's credit goal is G1 and G3 is the uridium one
         AccountState withGoliath = new AccountState(s.level(), s.credits(), s.uridium(), s.activeHangar(), s.activeShip(),
                 Set.of("ship_liberator", "ship_g-bastion"), s.slots(), s.fitted(), s.spare(), 6);
         Advisor.Advice a = Advisor.advise(withGoliath, plan);
-        assertEquals("Ц1", a.goal().id());
+        assertEquals("G1", a.goal().id());
         assertNull(a.purchase(), "no scalpel for 50 000");
         assertNotNull(a.other(), a.text());
         assertEquals(G79, a.other().item());
@@ -203,7 +203,7 @@ class LevelTest {
 
     @Test
     void emptyDronesWantCreditLasersAndShields() {
-        // st1 2026-11-29: 4 Flax and 3 Iris (10 places), all empty, the 15 ship lasers in both configs, nothing spare
+        // live 2026-11-29: 4 Flax and 3 Iris (10 places), all empty, the 15 ship lasers in both configs, nothing spare
         LevelPlan plan = LevelPlan.bundled();
         String sll = "equipment_weapon_laser_sll-02";
         java.util.List<SiteHangars.Owned> items = new java.util.ArrayList<>();
@@ -226,18 +226,18 @@ class LevelTest {
                 Set.of("ship_g-bastion", "ship_nostromo"), java.util.Map.of("lasers", 15), lasers, java.util.Map.of(), 7), h, v);
         assertEquals(10, s.slots(SiteHangars.DRONES));
         var goals = plan.goals().stream().collect(java.util.stream.Collectors.toMap(LevelPlan.Goal::id, g -> g));
-        var c = Advisor.check(s, goals.get("Ц4а"));
+        var c = Advisor.check(s, goals.get("G4a"));
         assertFalse(c.done());
         assertEquals(9, c.missing(), "ten places, one SLL-02 in a drone already");
-        assertEquals(10, Advisor.check(s, goals.get("Ц4б")).missing(), "no shields in config 2's drones");
-        assertEquals(15, Advisor.check(s, goals.get("Ц1")).missing() + 15, "the ship's lasers untouched by the drones");
-        assertTrue(Advisor.check(s, goals.get("Ц1")).done());
+        assertEquals(10, Advisor.check(s, goals.get("G4b")).missing(), "no shields in config 2's drones");
+        assertEquals(15, Advisor.check(s, goals.get("G1")).missing() + 15, "the ship's lasers untouched by the drones");
+        assertTrue(Advisor.check(s, goals.get("G1")).done());
     }
 
     @Test
     void theCannonCpuWaitsForMoreThan300kUridium() {
         LevelPlan plan = LevelPlan.bundled();
-        var goal = plan.goals().stream().filter(g -> g.id().equals("П12")).findFirst().orElseThrow();
+        var goal = plan.goals().stream().filter(g -> g.id().equals("S12")).findFirst().orElseThrow();
         assertEquals("equipment_extra_cpu_rg-sl", goal.buy().item());
         assertEquals(300_000, goal.buy().minMoney());
         var lasers = java.util.Map.of(1, java.util.Map.of("lasers", java.util.Collections.nCopies(15, "equipment_weapon_laser_sll-02")),

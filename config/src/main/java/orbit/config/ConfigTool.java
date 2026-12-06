@@ -14,7 +14,7 @@ import orbit.world.maps.MapCatalog;
  * configs list
  * configs show &lt;name&gt;
  * configs check &lt;name&gt;
- * configs import-darkbot &lt;the reference bot folder | profile.json&gt; [--overwrite] [--prefix PFX]
+ * configs import-profile &lt;external bot folder | profile.json&gt; [--overwrite] [--prefix PFX]
  * configs copy|rename &lt;from&gt; &lt;to&gt;
  * configs delete &lt;name&gt;
  * configs assign &lt;account&gt; &lt;config&gt;
@@ -37,7 +37,7 @@ public final class ConfigTool {
                 case "list" -> list(store);
                 case "show" -> System.out.println(Json.MAPPER.writeValueAsString(store.load(arg(args, 1))));
                 case "check" -> check(store.load(arg(args, 1)));
-                case "import-darkbot" -> importDarkBot(store, args);
+                case "import-profile" -> importProfiles(store, args);
                 case "copy" -> store.copy(arg(args, 1), arg(args, 2));
                 case "rename" -> store.rename(arg(args, 1), arg(args, 2));
                 case "delete" -> store.delete(arg(args, 1));
@@ -72,7 +72,7 @@ public final class ConfigTool {
         return !ConfigCheck.hasErrors(problems);
     }
 
-    private static void importDarkBot(ConfigStore store, String[] args) throws IOException {
+    private static void importProfiles(ConfigStore store, String[] args) throws IOException {
         Path source = Path.of(arg(args, 1));
         boolean overwrite = List.of(args).contains("--overwrite");
         String prefix = "";
@@ -80,14 +80,14 @@ public final class ConfigTool {
         if (p > 0) {
             prefix = arg(args, p + 1);
         }
-        List<Path> files = Files.isDirectory(source) ? DarkBotImport.profiles(source) : List.of(source);
+        List<Path> files = Files.isDirectory(source) ? ProfileImport.profiles(source) : List.of(source);
         for (Path f : files) {
-            String name = prefix + DarkBotImport.nameOf(f);
+            String name = prefix + ProfileImport.nameOf(f);
             if (store.exists(name) && !overwrite) {
                 System.out.println(name + ": already exists, skipped (--overwrite to replace)");
                 continue;
             }
-            DarkBotImport.Result r = DarkBotImport.read(f);
+            ProfileImport.Result r = ProfileImport.read(f);
             store.save(name, r.config());
             System.out.println(name + ":");
             r.report().forEach(line -> System.out.println("  " + line));
@@ -131,8 +131,8 @@ public final class ConfigTool {
                 configs list                         — configs in local/configs
                 configs show <name>                  — the whole config (JSON)
                 configs check <name>                 — checks before a start
-                configs import-darkbot <folder|file> [--overwrite] [--prefix P]
-                                                     — import the reference bot profiles (credentials.json is not read)
+                configs import-profile <folder|file> [--overwrite] [--prefix P]
+                                                     — import external profiles (credentials.json is not read)
                 configs copy|rename <from> <to>
                 configs delete <name>
                 configs assign <account> <config>    — an account's config (local/accounts.json)

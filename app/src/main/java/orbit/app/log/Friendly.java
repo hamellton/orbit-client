@@ -219,7 +219,7 @@ public final class Friendly {
             // (an Invoke's box beside a just killed Impulse was written as the Impulse's reward, 2026-12-04)
             boolean rewards = body.matches(".*(uridium|credits|experience|honor).*");
             if (!rewards && body.contains("+")) {
-                return Out.once("Box: " + loot(body)); // each box its own row (user's choice 2026-11-20)
+                return Out.once("Box: " + loot(body)); // each box its own row (by design)
             }
             boolean cube = time - st.cubeKilledAt < 8_000;
             boolean npc = !cube && st.killed != null && time - st.killedAt < 8_000;
@@ -233,7 +233,7 @@ public final class Friendly {
                         spent), null);
             }
             if (!cube && !npc && !body.matches(".*(uridium|credits|experience|honor).*")) {
-                return Out.once("Box: " + loot(body)); // each box its own row (user's choice 2026-11-20)
+                return Out.once("Box: " + loot(body)); // each box its own row (by design)
             }
             return Out.once(head + loot(body));
         }
@@ -379,7 +379,7 @@ public final class Friendly {
         return null;
     }
 
-    /** Waves of a gate by its sign (docs/GALAXY-GATES.md; ζ by the reference bot's live run: the reward after wave 40). */
+    /** Waves of a gate by its sign (docs/GALAXY-GATES.md; ζ by a live run: the reward after wave 40). */
     private static final Map<String, String> GATE_WAVES = Map.of("α", " of 40", "β", " of 40", "γ", " of 40",
             "δ", " of 29", "ε", " of 30", "ζ", " of 40", "κ", " of 29", "λ", " of 21");
 
@@ -453,7 +453,7 @@ public final class Friendly {
 
     private static double parse(String digits) {
         String d = digits.replaceAll("[\\s\\u00a0]", "");
-        // 5,495,923 — commas between groups of three are thousands (Windows' report, live 2026-11-17 on the test machine:
+        // 5,495,923 — commas between groups of three are thousands (Windows' report, live 2026-11-17:
         // 5 credits shown); 1,6 is a decimal comma
         return Double.parseDouble(d.matches("\\d{1,3}(,\\d{3})+") ? d.replace(",", "") : d.replace(',', '.'));
     }

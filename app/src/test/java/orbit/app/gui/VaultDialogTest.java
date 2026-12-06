@@ -14,7 +14,7 @@ class VaultDialogTest {
 
     @Test
     void aStartFromTheBinFolderFindsTheProgramsOwnFolder(@TempDir Path dir) throws Exception {
-        // the test machine layout: orbit-0.1.0/{bin,lib,local/vault.bin}; the launcher clicked inside bin
+        // a test machine's layout: orbit-0.1.0/{bin,lib,local/vault.bin}; the launcher clicked inside bin
         Path home = dir.resolve("orbit-0.1.0");
         Files.createDirectories(home.resolve("bin"));
         Files.createDirectories(home.resolve("lib"));

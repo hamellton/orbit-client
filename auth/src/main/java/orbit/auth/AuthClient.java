@@ -275,7 +275,7 @@ public final class AuthClient {
         if (lower.contains("banned") || lower.contains("gesperrt") || lower.contains("заблокирован")) {
             return new AuthException(AuthException.Reason.ACCOUNT_BLOCKED, "Account banned");
         }
-        // live 2026-11-15 on gb2 through a new proxy: the site sent the login to tac.bpsecure.com — kept, to see what
+        // live 2026-11-15 through a new proxy: the site sent the login to tac.bpsecure.com — kept, to see what
         // it asks for
         Path kept = keepForDiagnosis(result);
         return new AuthException(AuthException.Reason.UNEXPECTED_PAGE,

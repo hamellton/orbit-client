@@ -19,7 +19,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Keeps the site window from logging the account out (docs/PLAN.md «Сайт аккаунта»): the official client opens HTTPS to
+ * Keeps the site window from logging the account out (docs/PLAN.md «Account website»): the official client opens HTTPS to
  * {@code *.darkorbit.com}, the relay answers it with its own certificate (the client always runs with
  * {@code ignore-certificate-errors}, {@code core.js}), reads each request line and turns {@code action=externalLogout} into a
  * redirect to the start page; every other request goes on to the real site over TLS (its certificate checked as usual), one

@@ -20,7 +20,7 @@ class SwitchHangarTest {
 
     @Test
     void aStaleSiteLoginIsRenewedAndTheShipIsSwitched() throws Exception {
-        // live 2026-11-12 on gb2: after a night the site sent its page instead of the hangar list, the account stopped
+        // live 2026-11-12: after a night the site sent its page instead of the hangar list, the account stopped
         AtomicInteger logins = new AtomicInteger();
         AtomicInteger lists = new AtomicInteger();
         String json = "{\"isError\":0,\"data\":{\"ret\":{\"hangars\":[{\"hangarID\":7,\"hangar_is_active\":true,"
@@ -62,7 +62,7 @@ class SwitchHangarTest {
 
     @Test
     void theSitesNotYetIsWaitedOutNotTheAccountStopped() throws Exception {
-        // live 2026-11-22 on int1: «Переключаться между кораблями можно ещё раз через …» three times, the account stopped
+        // live 2026-11-22 on int1: the site's «ships can be switched again in …» three times, the account stopped
         AtomicInteger switches = new AtomicInteger();
         String list = "{\"isError\":0,\"data\":{\"ret\":{\"hangars\":[{\"hangarID\":7,\"hangar_is_active\":false,"
                 + "\"general\":{\"ship\":{\"L\":0}}},{\"hangarID\":8,\"hangar_is_active\":true,\"general\":{\"ship\":{\"L\":0}}}]},"
@@ -124,7 +124,7 @@ class SwitchHangarTest {
 
     @Test
     void anUndockedShipIsToldAtOnceNotWaitedFor() throws Exception {
-        // live 2026-12-05, st5 and ste2: a logout that hung, the connection closed, the ship left in space — the site
+        // live 2026-12-05, two accounts: a logout that hung, the connection closed, the ship left in space — the site
         // answers «only at a station», and 13 min of waiting changed nothing
         String refused = "{\"isError\":1,\"error\":{\"message\":\"Переключаться между залами ангара можно только на станции.\"}}";
         String list = "{\"isError\":0,\"data\":{\"ret\":{\"hangars\":[{\"hangarID\":7,\"hangar_is_active\":false,"

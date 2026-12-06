@@ -253,7 +253,7 @@ class WorldTest {
 
     @Test
     void aNewLoginTakesThePetForInUntilTheServerSaysItIsOut() {
-        // live 2026-11-17 on gb2: the line dropped, no PetDeactivationCommand came, the pet was taken for out for 9 hours
+        // live 2026-11-17: the line dropped, no PetDeactivationCommand came, the pet was taken for out for 9 hours
         World w = withHero();
         PetHeroActivationCommand out = new PetHeroActivationCommand();
         out.petId = 55;
@@ -278,7 +278,7 @@ class WorldTest {
 
     @Test
     void aJumpOnTheSameConnectionLeavesThePetOutAndARevivePutsItIn() {
-        // live 2026-11-21 on gb2: α's next part, no login, the server kept the pet out and never answered a launch
+        // live 2026-11-21: α's next part, no login, the server kept the pet out and never answered a launch
         World w = withHero();
         PetHeroActivationCommand out = new PetHeroActivationCommand();
         out.petId = 55;

@@ -12,14 +12,23 @@ import sys
 
 # third-party bots, plugins, their authors and profile names (whole words, any case)
 NAMES = re.compile(r"\b(darkbot|astrabot|astra ?bot|pikabot|pika ?manager|carnage|shared ?plugin|kekka|blcycle|behesolo|"
-                   r"devskoo|orbit ?helper|leanon(00)?|optimoth|trainwreck|pvphelper|anygate|zetagate)\b", re.I)
+                   r"devskoo|orbit ?helper|leanon(00)?|optimoth|trainwreck|pvphelper|anygate|zetagate|dm ?plugin|donor ?plugin|"
+                   r"behe ?farm|pika ?pika|ggspinner|carnage ?plugin\w*|kekka ?reloaded|manolo8)\b", re.I)
+# the user quoted or named as the source of a decision
+QUOTE = re.compile(r"\b(the )?user'?s? (choice|choices|wish|wishes|rule|rules|consent|decision|request|words?)\b|"
+                   r"\b(выбор|желани[ея]|правило|согласи[ея]) пользователя|пользователь:|по желанию пользователя", re.I)
 # the user's accounts, machines and people
-PEOPLE = re.compile(r"\b(vps|friend'?s?|oracle|st[1-5]|ste[1-5]|sta1|gb2|drstrange|pitbull)\b", re.I)
+PEOPLE = re.compile(r"\b(vps|oracle|st[1-5]|ste[1-5]|sta1|gb2|drstrange|pitbull)\b|\b(the|a|my|our|his|her) friend\b|\bfriend's\b",
+                    re.I)
 CYR = re.compile(r"[Ѐ-ӿ]")
 # Cyrillic is allowed only in translations and in data the code parses (game/site texts kept as data files)
-CYR_OK = re.compile(r"^(world/src/main/resources/orbit/i18n/|reference/|docs/private/)")
-# the rules themselves list what is banned
-SKIP = re.compile(r"^(tools/check_neutral\.py|scripts/check-neutral\.sh|CLAUDE\.md)$")
+CYR_OK = re.compile(r"^(world/src/main/resources/orbit/i18n/|reference/|docs/private/|tools/check_neutral\.py)")
+# the rules themselves list what is banned; the game's own name lists (quest titles like «Cosmic Carnage», the «Friends»
+# contacts); .gitignore keeps the ignore patterns of local-only folders working
+SKIP = re.compile(r"^(tools/check_neutral\.py|scripts/check-neutral\.sh|CLAUDE\.md|\.gitignore|"
+                  r"reference/maps/(quest-titles|item-names)-[a-z]+\.json|docs/quests/[^/]+\.md)$")
+# a line that must keep a word (a key saved by older builds, the game's own term) says so with this marker and a reason
+MARK = "neutral-ok"
 CODE = (".java", ".kt", ".kts")
 # in code, a comment line or a trailing // comment
 COMMENT = re.compile(r"^\s*(\*|//|/\*)|//[^\"]*[Ѐ-ӿ]")
@@ -27,11 +36,15 @@ BINARY = (".png", ".jpg", ".jpeg", ".gif", ".bin", ".jar", ".zip", ".gz", ".swf"
 
 
 def check(path, n, text, out):
+    if MARK in text:
+        return
     if not SKIP.match(path):
         if NAMES.search(text):
             out.append(f"{path}:{n}: [name] {text.strip()[:200]}")
         if PEOPLE.search(text):
             out.append(f"{path}:{n}: [people] {text.strip()[:200]}")
+        if QUOTE.search(text):
+            out.append(f"{path}:{n}: [quote] {text.strip()[:200]}")
     if not CYR_OK.match(path) and CYR.search(text):
         if path.endswith(CODE):
             if COMMENT.search(text):

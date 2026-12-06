@@ -16,8 +16,8 @@ import javax.swing.UIManager;
 
 /**
  * One palette for every window (the bot window, the configs): surfaces a step apart, soft borders, one accent — dark
- * (deep blue-grey, the program's look) or light (the old iBot's silver and white, made modern), the user's choice
- * (2026-12-05, docs/DECK.md «Темы»), switched without a restart. Based on FlatLaf Dark or Light with its theme
+ * (deep blue-grey, the program's look) or light (the old iBot's silver and white, made modern), as chosen
+ * (docs/DECK.md «Themes»), switched without a restart. Based on FlatLaf Dark or Light with its theme
  * variables replaced.
  *
  * <p>The map and what is drawn on it keep their look in both themes ({@link Dark}): the game's pictures are dark and the
@@ -44,7 +44,7 @@ public final class Theme {
     public static Color SELECTION;
     /**
      * Borders of fields, buttons, lists and menus: in the dark theme a step brighter than {@link #BORDER} — Windows draws
-     * no shadow round menus and fields, and they ran into the ground there (seen live 2026-12-05 on the test machine).
+     * no shadow round menus and fields, and they ran into the ground there (seen live 2026-12-05 on a test machine).
      */
     public static Color CONTROL_BORDER;
     /** A menu's ground: in the dark theme a step lighter than the fields and tables it opens over. */

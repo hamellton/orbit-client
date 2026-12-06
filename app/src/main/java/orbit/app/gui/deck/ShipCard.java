@@ -29,7 +29,7 @@ import orbit.app.gui.Theme;
  */
 final class ShipCard extends JPanel {
 
-    /** The tabs' height: their rows and a dozen lines of a card (most cards whole), more scroll (user's wish 2026-12-05). */
+    /** The tabs' height: their rows and a dozen lines of a card (most cards whole), more scroll. */
     static final int TABS_HEIGHT = 380;
 
     private final JLabel[] configs = {new JLabel("1", SwingConstants.CENTER), new JLabel("2", SwingConstants.CENTER)};
@@ -95,14 +95,14 @@ final class ShipCard extends JPanel {
             top.add(b);
         }
         // the iBot window: no room for the ship's card on top — the tabs under it had a few lines left; there it is a
-        // tab again (user's wish 2026-12-05), nothing over the tabs (the map shows hull and shield)
+        // tab again, nothing over the tabs (the map shows hull and shield)
         boolean shipOnTop = host != null && ViewMode.current() != ViewMode.IBOT;
         if (host != null && !shipOnTop) {
             // nothing on top
         } else if (host != null) {
             // the ship's card itself on top, whole (hull, shield, the pilot's money, cargo, configuration, formation,
             // keys) in place of our three bars and the configuration line, and no «Ship» tab: they said the same twice
-            // (user's choice 2026-12-05)
+            //
             shipView = host.card(account, "SHIP");
             DeckStyle.keep(shipView); // the side panel's own card: drawn by its code, turned light in the light theme
             shipView.putClientProperty("deck.light", DeckPalette.p().light());
@@ -118,7 +118,7 @@ final class ShipCard extends JPanel {
         tabs.setTabLayoutPolicy(JTabbedPane.WRAP_TAB_LAYOUT); // many tabs: rows, as the old iBot
         tabs.setFont(tabs.getFont().deriveFont(12f));
         // the totals as the «Totals» window has them (income, picked up, loot, usage, NPC, gates — session, per hour,
-        // today), made by the same code (user's wish 2026-12-05); without the program's host the short table
+        // today), made by the same code; without the program's host the short table
         if (host != null) {
             lazy.put(tabs.getTabCount(), "TOTALS");
             tabs.addTab(orbit.app.I18n.t("Totals"), new JPanel());
@@ -221,7 +221,7 @@ final class ShipCard extends JPanel {
     }
 
     /**
-     * Every scrolled part under {@code root} shares the wheel with the page around it (user's wish 2026-12-05): a
+     * Every scrolled part under {@code root} shares the wheel with the page around it: a
      * scroll begun on the page keeps scrolling the page when the mouse comes over a tile's log, totals or tab (it stopped
      * there, seen live); with the mouse resting on such a part, the wheel scrolls it; at its end the scroll does not jump
      * to the page in the same move — a new one, after a short rest, does.

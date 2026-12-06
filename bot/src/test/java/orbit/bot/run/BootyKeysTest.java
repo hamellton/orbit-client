@@ -11,7 +11,7 @@ import orbit.protocol.gen.CollectBoxRequest;
 import orbit.protocol.gen.LegacyModule;
 import org.junit.jupiter.api.Test;
 
-/** the reference plugin's {@code BootyKeyCollectorManager}: a watched key turns its chest's collecting on and off. */
+/** A common booty key collector: a watched key turns its chest's collecting on and off. */
 class BootyKeysTest {
 
     private static BotConfig config(boolean rowCollects, List<String> keys) {
@@ -49,7 +49,7 @@ class BootyKeysTest {
 
     @Test
     void anUnwatchedKeyLeavesItToTheRow() {
-        // the reference bot itself never looks at keys: the row alone decides
+        // a common collector never looks at keys: the row alone decides
         assertTrue(collected(config(true, List.of()), 0));
         assertFalse(collected(config(false, List.of()), 3));
     }

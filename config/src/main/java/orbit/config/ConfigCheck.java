@@ -36,7 +36,7 @@ public final class ConfigCheck {
         }
         switch (c.module()) {
             case UNSUPPORTED -> out.add(error("module "
-                    + c.extra().getOrDefault("darkbot.module", Json.MAPPER.getNodeFactory().textNode("?")).asText() + " is not supported"));
+                    + c.extra().getOrDefault(ProfileImport.PREFIX + "module", Json.MAPPER.getNodeFactory().textNode("?")).asText() + " is not supported"));
             case KILL, KILL_COLLECT -> {
                 long targets = c.npcs().values().stream().filter(n -> n.kill() && n.appliesOn(map.id())).count();
                 if (targets == 0) {

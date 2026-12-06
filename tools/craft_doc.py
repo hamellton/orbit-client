@@ -2,7 +2,7 @@
 """The craft reference docs/CRAFT.md: every Assembly recipe the client knows (its ItemDataProvider.as, decompiled),
 what it gives, what one build costs, how long it takes and how often it may be built; then every ingredient with where
 it comes from. Names and short effects come from the game's texts (resource_items.xml on the CDN); where an ingredient
-comes from is kept by hand in reference/craft/sources-ru.json (the game's texts mostly do not say).
+comes from is kept by hand in reference/craft/sources-en.json (the game's texts mostly do not say).
 
     tools/craft_doc.py [ItemDataProvider.as] [lang] [resource_items.xml]
 """
@@ -14,39 +14,39 @@ import urllib.request
 from collections import defaultdict
 
 CDN = "https://darkorbit-22.bpsecure.com/spacemap/templates/%s/resource_items.xml"
-SOURCES = "reference/craft/sources-ru.json"
+SOURCES = "reference/craft/sources-en.json"
 OUT = "docs/CRAFT.md"
 
 USING = {
     "ALWAYS_USABLE": "",
-    "USABLE_ONCE": "один раз",
-    "USABLE_ONCE_PER_SCHEDULE": "раз за событие",
-    "USABLE_LIMIT_PER_SCHEDULE": "до {n} раз за событие",
+    "USABLE_ONCE": "once",
+    "USABLE_ONCE_PER_SCHEDULE": "once per event",
+    "USABLE_LIMIT_PER_SCHEDULE": "up to {n} times per event",
 }
 VISIBLE = {
-    "ALWAYS_VISIBLE": "всегда",
-    "ON_SCHEDULE": "в событие",
-    "ONLY_WHEN_OWNED": "когда есть чертёж",
+    "ALWAYS_VISIBLE": "always",
+    "ON_SCHEDULE": "during an event",
+    "ONLY_WHEN_OWNED": "when the blueprint is owned",
 }
 
 # sections by the first result's loot id, the first match wins
 SECTIONS = [
-    ("Корабли", lambda i: i.startswith("ship_") and "_design_" not in i),
-    ("Дизайны кораблей", lambda i: i.startswith("ship_")),
-    ("Дроны и их дизайны", lambda i: i.startswith("drone_")),
-    ("Лазеры", lambda i: i.startswith("equipment_weapon_laser")),
-    ("Ракетомёты", lambda i: i.startswith("equipment_weapon_rocketlauncher")),
-    ("Генераторы", lambda i: i.startswith("equipment_generator")),
-    ("Модули апгрейда корабля", lambda i: i.startswith("equipment_shipupgrade")),
-    ("Процессоры и экстры", lambda i: i.startswith("equipment_extra")),
-    ("Прочее оборудование", lambda i: i.startswith("equipment_")),
-    ("Лазерные боеприпасы", lambda i: i.startswith("ammunition_laser")),
-    ("Ракеты, мины и другие боеприпасы", lambda i: i.startswith("ammunition_")),
-    ("Улучшения предметов (уровни)", lambda i: i.startswith("upgrade_")),
-    ("Ресурсы и руды", lambda i: i.startswith("resource_")),
-    ("Питомец", lambda i: i.startswith("pet_") or "pet" in i.split("_")[0]),
-    ("Бустеры", lambda i: i.startswith("booster")),
-    ("Прочее", lambda i: True),
+    ("Ships", lambda i: i.startswith("ship_") and "_design_" not in i),
+    ("Ship designs", lambda i: i.startswith("ship_")),
+    ("Drones and their designs", lambda i: i.startswith("drone_")),
+    ("Lasers", lambda i: i.startswith("equipment_weapon_laser")),
+    ("Rocket launchers", lambda i: i.startswith("equipment_weapon_rocketlauncher")),
+    ("Generators", lambda i: i.startswith("equipment_generator")),
+    ("Ship upgrade modules", lambda i: i.startswith("equipment_shipupgrade")),
+    ("CPUs and extras", lambda i: i.startswith("equipment_extra")),
+    ("Other equipment", lambda i: i.startswith("equipment_")),
+    ("Laser ammunition", lambda i: i.startswith("ammunition_laser")),
+    ("Rockets, mines and other ammunition", lambda i: i.startswith("ammunition_")),
+    ("Item upgrades (levels)", lambda i: i.startswith("upgrade_")),
+    ("Resources and ores", lambda i: i.startswith("resource_")),
+    ("Pet", lambda i: i.startswith("pet_") or "pet" in i.split("_")[0]),
+    ("Boosters", lambda i: i.startswith("booster")),
+    ("Other", lambda i: True),
 ]
 
 
@@ -130,18 +130,18 @@ def num(x):
 
 def clock(sec):
     if sec < 60:
-        return f"{sec} с"
+        return f"{sec} s"
     if sec < 3600:
-        return f"{sec // 60} мин" + (f" {sec % 60} с" if sec % 60 else "")
+        return f"{sec // 60} min" + (f" {sec % 60} s" if sec % 60 else "")
     h, m = divmod(sec // 60, 60)
-    return f"{h} ч" + (f" {m} мин" if m else "")
+    return f"{h} h" + (f" {m} min" if m else "")
 
 
 def cell(s):
     return s.replace("|", "\\|").replace("\n", " ")
 
 
-def main(provider=None, lang="ru", local=None):
+def main(provider=None, lang="en", local=None):
     provider = provider or sorted(glob.glob("reference/decompiled/*/main/scripts/net/bigpoint/darkorbit/items/"
                                             "ItemDataProvider.as"))[-1]
     build = provider.split("/")[2]
@@ -157,9 +157,9 @@ def main(provider=None, lang="ru", local=None):
         if n and not n.startswith("{"):
             return n
         if i == "currency_credits":
-            return "кредиты"
+            return "credits"
         if i == "currency_uridium":
-            return "уридий"
+            return "uridium"
         return i
 
     def short(i):
@@ -194,7 +194,7 @@ def main(provider=None, lang="ru", local=None):
         g = gives(r)
         items = list(g)
         if r["targets"]:  # an upgrade of the listed items
-            return "Улучшение: " + ", ".join(name(x) for x in r["targets"][:4]) + (
+            return "Upgrade: " + ", ".join(name(x) for x in r["targets"][:4]) + (
                 " …" if len(r["targets"]) > 4 else "")
         if len(items) == 1:
             n = g[items[0]]
@@ -209,31 +209,32 @@ def main(provider=None, lang="ru", local=None):
 
     out = []
     w = out.append
-    w("# Сборка (крафт): все рецепты и где брать ресурсы")
+    w("# Assembly (crafting): every recipe and where to get the resources")
     w("")
-    w(f"Сгенерировано `tools/craft_doc.py` из клиента {build} (`ItemDataProvider.as`: рецепты, цены, время) и текстов игры")
-    w("(`resource_items.xml`: названия и краткие эффекты); где брать ресурсы — `reference/craft/sources-ru.json` (ведётся")
-    w("руками). Обновить: `scripts/update-craft-doc.sh` (после декомпиляции нового клиента). Правки — в генераторе и в")
-    w("файле источников, не здесь.")
+    w(f"Generated by `tools/craft_doc.py` from client {build} (`ItemDataProvider.as`: recipes, prices, times) and the game's texts")
+    w("(`resource_items.xml`: names and short effects); where to get resources: `reference/craft/sources-en.json` (kept")
+    w("by hand). Update: `scripts/update-craft-doc.sh` (after decompiling a new client). Make changes in the generator and")
+    w("in the sources file, not here.")
     w("")
-    w("Как читать:")
-    w("- **Цена** — за одну сборку. У рецептов с уровнями (улучшения предметов) — цена первого уровня и число уровней.")
-    w("- **Когда**: «всегда» — рецепт в Сборке постоянно; «в событие» — только пока идёт событие или его расписание;")
-    w("  «когда есть чертёж» — виден, если чертёж уже есть. «Один раз», «раз за событие», «до N раз» — сколько можно собрать.")
-    w("- Клиент знает и рецепты прошлых событий: «в событие» значит, что сейчас его может и не быть в Сборке.")
-    w("- Сколько чего есть у аккаунта и что сейчас доступно, игра присылает при входе (`AssemblyRecipeContentModule`).")
+    w("How to read:")
+    w("- **Price**: for one build. For recipes with levels (item upgrades): the first level's price and the number of levels.")
+    w("- **When**: \"always\": the recipe is always in the Assembly; \"during an event\": only while an event or its schedule runs;")
+    w("  \"when the blueprint is owned\": shown once the blueprint is owned. \"Once\", \"once per event\", \"up to N times\": how")
+    w("  often it may be built.")
+    w("- The client also knows past events' recipes: \"during an event\" means it may not be in the Assembly right now.")
+    w("- What an account owns and what is available now, the game sends at login (`AssemblyRecipeContentModule`).")
     w("")
-    w("## Разделы")
+    w("## Sections")
     w("")
     order = [s for s, _ in SECTIONS if by.get(s)]
     for s in order:
         w(f"- [{s}](#{anchor(s)}) — {len(by[s])}")
-    w(f"- [Ресурсы: где брать](#{anchor('Ресурсы: где брать')})")
+    w(f"- [Resources: where to get them](#{anchor('Resources: where to get them')})")
     w("")
     for s in order:
         w(f"## {s}")
         w("")
-        w("| Получаешь | Что даёт | Цена | Время | Когда |")
+        w("| You get | Effect | Price | Time | When |")
         w("|---|---|---|---|---|")
         rows = []
         for rid, r in by[s]:
@@ -245,45 +246,45 @@ def main(provider=None, lang="ru", local=None):
             c0 = costs[0]
             p = price(c0)
             if len(costs) > 1:
-                p = f"ур. {c0['level']}: {p}; … ур. {costs[-1]['level']}: {price(costs[-1])} (уровней {len(costs)})"
+                p = f"lvl {c0['level']}: {p}; … lvl {costs[-1]['level']}: {price(costs[-1])} ({len(costs)} levels)"
             rows.append((title(rid, r), eff, p, clock(c0["time"]) if c0["time"] else "—", rules(r), rid))
         for row in sorted(rows, key=lambda x: x[0].lower()):
             w("| " + " | ".join(cell(x) for x in (row[0] + f" <sub>`{row[5]}`</sub>",) + row[1:5]) + " |")
         w("")
 
-    w("## Ресурсы: где брать")
+    w("## Resources: where to get them")
     w("")
-    w("Каждый ресурс, который идёт в рецепты: где его взять, в скольких рецептах он нужен и собирается ли он сам.")
-    w("«Не подтверждено» — источник не найден в надёжных местах, указана лучшая зацепка.")
+    w("Every resource that goes into recipes: where to get it, how many recipes need it and whether it can be built itself.")
+    w("\"Not confirmed\": no reliable source was found; the best lead is given.")
     w("")
-    w("| Ресурс | Где брать | Нужен в рецептах | Собирается |")
+    w("| Resource | Where to get it | Used in recipes | Built by recipe |")
     w("|---|---|---|---|")
     for i in sorted(users, key=lambda i: (i.split("_")[0] != "resource", name(i).lower())):
         if not i.startswith(("resource_", "currency_")):
             continue
         src = sources.get(i, {})
-        where = src.get("where", "") or "не подтверждено"
+        where = src.get("where", "") or "not confirmed"
         if src.get("event"):
             where = f"**{src['event']}.** " + where
         if src.get("confidence") == "low":
-            where += " (не точно)"
+            where += " (uncertain)"
         url = next((u.strip() for u in src.get("source", "").split(";") if u.strip().startswith("http")), None)
         if url:
-            where += f" <sub>[источник]({url})</sub>"
+            where += f" <sub>[source]({url})</sub>"
         made = ", ".join(sorted({name(x) for x in makers.get(i, [])}))[:120]
         w("| " + " | ".join(cell(x) for x in (f"{name(i)} <sub>`{i}`</sub>", where, str(len(users[i])),
                                                made or "—")) + " |")
     w("")
-    w("### Предметы в цене, которые сами покупаются или собираются")
+    w("### Items in prices that are bought or built themselves")
     w("")
-    w("Корабли, оборудование и боеприпасы, которые тратятся в рецептах (улучшения, сборка более сильного).")
+    w("Ships, equipment and ammunition spent in recipes (upgrades, building something stronger).")
     w("")
-    w("| Предмет | Собирается рецептом | Нужен в рецептах |")
+    w("| Item | Built by recipe | Used in recipes |")
     w("|---|---|---|")
     for i in sorted(users, key=lambda i: name(i).lower()):
         if i.startswith(("resource_", "currency_")):
             continue
-        made = ", ".join(sorted({name(x) for x in makers.get(i, [])})) or "магазин, награды"
+        made = ", ".join(sorted({name(x) for x in makers.get(i, [])})) or "shop, rewards"
         w("| " + " | ".join(cell(x) for x in (f"{name(i)} <sub>`{i}`</sub>", made, str(len(users[i])))) + " |")
     w("")
     open(OUT, "w", encoding="utf-8").write("\n".join(out))

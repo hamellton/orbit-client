@@ -59,9 +59,9 @@ class FleeTest {
 
     @Test
     void enemiesInSightButNotFriendsOrTheOwnFaction() {
-        Sim sim = new Sim(config(BotConfig.FleeMode.ENEMIES_IN_SIGHT, null, Set.of("[FRIENDS]")), 26, 10_000, 6_000);
+        Sim sim = new Sim(config(BotConfig.FleeMode.ENEMIES_IN_SIGHT, null, Set.of("[ALLY]")), 26, 10_000, 6_000);
         player(sim, 501, "Same", "", 3, 10_500, 6_000);        // own faction
-        player(sim, 502, "Buddy", "FRIENDS", 1, 10_500, 6_000); // never run from
+        player(sim, 502, "Buddy", "ALLY", 1, 10_500, 6_000); // never run from
         Flee f = new Flee(sim.ctx);
         assertFalse(ran(sim, f, 2_000));
         player(sim, 503, "Stranger", "X", 2, 11_500, 6_000);
@@ -70,11 +70,11 @@ class FleeTest {
 
     @Test
     void listModeRunsOnlyFromTheListed() {
-        Sim sim = new Sim(config(BotConfig.FleeMode.LIST, Set.of("theKing", "[RS]"), null), 26, 10_000, 6_000);
+        Sim sim = new Sim(config(BotConfig.FleeMode.LIST, Set.of("theRival", "[RS]"), null), 26, 10_000, 6_000);
         player(sim, 504, "Other", "X", 1, 10_500, 6_000);
         Flee f = new Flee(sim.ctx);
         assertFalse(ran(sim, f, 2_000), "not on the list");
-        player(sim, 505, "THEKING", "", 1, 11_000, 6_000);
+        player(sim, 505, "THERIVAL", "", 1, 11_000, 6_000);
         assertTrue(ran(sim, f, 2_000), "the name, any case");
         Sim sim2 = new Sim(config(BotConfig.FleeMode.LIST, Set.of("[RS]"), null), 26, 10_000, 6_000);
         player(sim2, 506, "Anyone", "RS", 1, 11_000, 6_000);

@@ -26,7 +26,7 @@ public final class NpcCatalog {
         }
     }
 
-    /** Numbers of the Blacklight NPCs by the reference bot's list, the locator's targets on 1-, 2- and 3-BL. */
+    /** Numbers of the Blacklight NPCs by a reference NPC list, the locator's targets on 1-, 2- and 3-BL. */
     static final Map<Integer, String> BLACKLIGHT = Map.of(175, "Impulse II", 176, "Attend IX", 177, "Invoke XVI",
             178, "Mindfire Behemoth", 266, "Strokelight Barrage", 268, "Abide I", 159, "Barrage Seeker Rocket");
 
@@ -47,7 +47,7 @@ public final class NpcCatalog {
                         m.put(n.path("npcId").asInt(), new Npc(n.path("npcId").asInt(), n.path("name").asText()));
                     }
                 }
-                // the Blacklight NPCs the client's game.xml leaves out (the reference bot's NPC table, 2026-11-13): without them the
+                // the Blacklight NPCs the client's game.xml leaves out (a reference NPC table, 2026-11-13): without them the
                 // config's locator list had no invoke or behemoth
                 BLACKLIGHT.forEach((id, name) -> m.putIfAbsent(id, new Npc(id, name)));
                 c = new NpcCatalog(Map.copyOf(m));

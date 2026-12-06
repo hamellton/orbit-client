@@ -226,7 +226,7 @@ class QuestModuleTest {
 
     @Test
     void salvageOfNoNamedNpcKillsThePlainNpcsOfTheCompanysOwnMap() {
-        // 300011, the duranium collector quest (gb2 2026-11-17): cargo with duranium, no NPC named — a VRU ship on 3-1 kills the
+        // 300011, the duranium collector quest (live 2026-11-17): cargo with duranium, no NPC named — a VRU ship on 3-1 kills the
         // Streuner there, not the config's NPCs on its working map (1-1 was set: MMO's home map, ten deaths)
         int map = MapCatalog.bundled().byName("3-1").id();
         BotConfig c = BotConfig.empty().withGeneral(new BotConfig.General(MapCatalog.bundled().byName("1-1").id(), null, null, null,
@@ -244,7 +244,7 @@ class QuestModuleTest {
 
     @Test
     void cargoThatDoesNotCountSendsTheShipToTheNextOwnMap() {
-        // gb2 2026-11-17: Streuner's cargo on 3-1 left the duranium collector quest at 0/100 — after ten boxes another 3-x map
+        // live 2026-11-17: Streuner's cargo on 3-1 left the duranium collector quest at 0/100 — after ten boxes another 3-x map
         int map = MapCatalog.bundled().byName("3-1").id();
         Sim sim = new Sim(BotConfig.empty(), map, 10_000, 6_000);
         sim.lasers("ammunition_laser_lcb-10");
@@ -414,7 +414,7 @@ class QuestModuleTest {
 
     @Test
     void theUsersMarksFirstSkipAndCancel() {
-        // user's choice: Silent Sabotage (17 500 Saboteur, 122004) opens the 100-quest chain — first; 35 000
+        // the chosen setting: Silent Sabotage (17 500 Saboteur, 122004) opens the 100-quest chain — first; 35 000
         // Protegit (122001) not now; a quest marked «cancel» is cancelled
         com.fasterxml.jackson.databind.node.ObjectNode q = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
         q.putArray("first").add(122004);
@@ -591,7 +591,7 @@ class QuestModuleTest {
 
     @Test
     void theAlloyIsPickedFromItsOwnBox() {
-        // live 2026-11-17 on gb2: the Gygerthrall drop the alloy in HYBRID_ALLOY_BOX, not as plain cargo — none was picked
+        // live 2026-11-17: the Gygerthrall drop the alloy in HYBRID_ALLOY_BOX, not as plain cargo — none was picked
         Sim sim = new Sim(BotConfig.empty(), MapCatalog.bundled().byName("3-7").id(), 10_000, 6_000);
         sim.lasers("ammunition_laser_ucb-100");
         conversionTheory(sim, 152, 365);
@@ -657,7 +657,7 @@ class QuestModuleTest {
 
     @Test
     void refiningThatDoesNotCountForALootNamedOreIsDroppedAndStaysDroppedOverARelogin() {
-        // st2's 108011 «collect resource_ore_promerium 20» (2026-11-30): the server does not count refined promerium
+        // an account's 108011 «collect resource_ore_promerium 20» (2026-11-30): the server does not count refined promerium
         com.fasterxml.jackson.databind.node.ObjectNode q = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
         q.put("oreAsLoot", true);
         Sim sim = new Sim(BotConfig.empty().withModuleSettings("quests", q), MapCatalog.bundled().byName("1-2").id(),
@@ -688,7 +688,7 @@ class QuestModuleTest {
 
     @Test
     void aQuestSetAsideStaysAsideOverARelogin() {
-        // ste3's «Космические бродяги» (2026-11-30): set aside after 30 min, taken up again after every relogin
+        // an account's timed quest «Space Vagabonds» (2026-11-30): set aside after 30 min, taken up again after every relogin
         com.fasterxml.jackson.databind.node.ObjectNode q = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
         q.put("stuckMinutes", 1);
         int map = MapCatalog.bundled().byName("3-6").id();
@@ -709,7 +709,7 @@ class QuestModuleTest {
 
     @Test
     void aQuestSetAsideIsTakenUpAgainOnlyAnHourLater() {
-        // live 2026-12-01: st2 set «Приди на зов эха» aside (Boss Kristallon not coming) and took it up the same second
+        // live 2026-12-01: an account set the quest «Answer the Echo's Call» aside (Boss Kristallon not coming) and took it up the same second
         com.fasterxml.jackson.databind.node.ObjectNode q = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
         q.put("stuckMinutes", 1);
         int map = MapCatalog.bundled().byName("3-6").id();
@@ -761,7 +761,7 @@ class QuestModuleTest {
 
     @Test
     void aQuestDoneStepByStepWaitsOnAnActiveStepTheBotCannotDo() {
-        // live 2026-12-01: st3's 408001 waited on «fly to 170/65 in LoW» (starters do not go there) while the ship hit
+        // live 2026-12-01: an account's 408001 waited on «fly to 170/65 in LoW» (starters do not go there) while the ship hit
         // Saimon for the next, still inactive step — nothing counted
         int map = MapCatalog.bundled().byName("3-6").id();
         Sim sim = new Sim(BotConfig.empty(), map, 10_000, 6_000);
@@ -804,7 +804,7 @@ class QuestModuleTest {
 
     @Test
     void withCancelUndoableAQuestWaitingOnAnActiveStepInLowIsCancelled() {
-        // st3's 408001: the step «fly to 170/65 in LoW» is not mandatory, the next one (Saimon) not active yet
+        // an account's 408001: the step «fly to 170/65 in LoW» is not mandatory, the next one (Saimon) not active yet
         com.fasterxml.jackson.databind.node.ObjectNode q = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
         q.put("cancelUndoable", true);
         int map = MapCatalog.bundled().byName("3-6").id();
@@ -826,7 +826,7 @@ class QuestModuleTest {
 
     @Test
     void withNothingToDoTheStarterFightsKristallonAndKristallinOnItsX7() {
-        // live 2026-12-01: st1 and st5 stood an hour with no quest they could do; the user's rule: x-7, Kristallon and
+        // live 2026-12-01: two accounts stood an hour with no quest they could do; the required behaviour: x-7, Kristallon and
         // Kristallin, the pet out — the Sim's ship is VRU (3): 3-7
         com.fasterxml.jackson.databind.node.ObjectNode q = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
         q.putObject("idleFarm").put("map", 7).putArray("npcs").add("-=[ Kristallon ]=-").add("-=[ Kristallin ]=-");

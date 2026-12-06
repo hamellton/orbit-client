@@ -7,11 +7,11 @@ import orbit.bot.run.CargoPlan;
 import orbit.config.BotConfig;
 
 /**
- * PALLADIUM, as the owner's the reference bot runs it (profile PALLADIUM, 2026-11-11): collect palladium ({@code ore_8}) on
+ * PALLADIUM, as an imported profile runs it (profile PALLADIUM, 2026-11-11): collect palladium ({@code ore_8}) on
  * the working map (5-3) by the config's zones — roam in the preferred one (the field), fly round the avoided one —
  * kill what the NPC list says, and with a full hold sell the palladium at 5-2's trader (the open «Palladium
  * Module»: «Loot & collect, but when cargo is full travels to 5-2 to sell»).
- * <p>With two ships (the reference plugin «Palladium Hangar», the main way; settings as in the profile:
+ * <p>With two ships (the common «Palladium Hangar» way, the main one; settings as in the profile:
  * {@code collectHangar}, {@code sellHangar}, {@code goPortalChange}, {@code sellOnDie}, {@code aditionalWaitingTime}):
  * the collect ship works on 5-3 and stops taking palladium when full; then the bot logs out, the app makes the sell
  * ship active on the website and logs in — that ship waits parked at 5-2's trader — sells the palladium, and the
@@ -34,14 +34,14 @@ public final class PalladiumModule implements BotModule {
         this.work = new KillModule(ctx, true, true);
     }
 
-    /** The module's settings ({@code modules.palladium}, imported from the reference plugin's «Palladium Hangar»). */
+    /** The module's settings ({@code modules.palladium}, imported from a «Palladium Hangar» profile). */
     private com.fasterxml.jackson.databind.JsonNode settings() {
         com.fasterxml.jackson.databind.JsonNode s = ctx.config().get().modules().get(BotConfig.Module.PALLADIUM.key());
         return s == null ? com.fasterxml.jackson.databind.node.MissingNode.getInstance() : s;
     }
 
     /**
-     * The account's ships (account settings; hangar ids are an account's own — the reference bot's ids in the config are
+     * The account's ships (account settings; hangar ids are an account's own — imported ids in the config are
      * moved there at a login only when that account has both ships).
      */
     int collectHangar() {
@@ -74,7 +74,7 @@ public final class PalladiumModule implements BotModule {
     /**
      * Other ores sold at 5-2 with the palladium ({@code sellOres}, the leveling's palladium config only; off by default):
      * the hold is the pilot's, not the ship's — after the ship warp the Nostromo came with the main ship's ores and a
-     * full hold (live 2026-12-01 on st1: prometium 678, prometid 880, duranium 880, free −329) and took no palladium.
+     * full hold (live 2026-12-01: prometium 678, prometid 880, duranium 880, free −329) and took no palladium.
      */
     boolean sellsOthers() {
         return settings().path("sellOres").asBoolean(false);

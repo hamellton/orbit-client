@@ -18,24 +18,29 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * Converts the user's own the reference bot profiles ({@code configs/<name>.json} of a the reference bot install) into
+ * Converts profiles of an external bot's format ({@code configs/<name>.json} of such an install) into
  * {@link BotConfig}. Only data is read — the profile file and its {@code <name>_README.txt}; never
  * {@code credentials.json} or plugin code. What has no counterpart yet is kept in {@code extra} and
  * listed in the {@link Result#report}.
  *
- * <p>the reference bot facts used (its config format): NPC extras are class-qualified enum names
+ * <p>Facts of that profile format used: NPC extras are class-qualified enum names
  * ({@code …NpcExtraIGNORE_OWNERSHIP}); zones are {@code resolution × resolution} bit grids, row
  * major, bit {@code i} = bit {@code i % 8} of byte {@code i / 8} (Java {@code BitSet}); box wait
  * times are in milliseconds; ammunition and formations are slot bar keys — not carried over, since
  * the bot uses items by id and the profile does not say which item is on a key.
  */
-public final class DarkBotImport {
+public final class ProfileImport {
 
-    /** The radius the reference bot gives a new NPC: an imported NPC with it was never tuned by the user. */
-    static final double DARKBOT_DEFAULT_RADIUS = 560;
+    /** The key prefix of an imported profile's settings kept as they were (not used by the bot). */
+    static final String PREFIX = "imported.";
+    /** The prefix files written before used; renamed on reading ({@code Migrations}). */
+    static final String LEGACY_PREFIX = "darkbot."; // neutral-ok: a key saved by older builds, matched to rename it
+
+    /** The radius that format gives a new NPC: an imported NPC with it was never tuned by hand. */
+    static final double IMPORTED_DEFAULT_RADIUS = 560;
 
 
-    /** Spawn spots of Cubikons on the x-6 maps (the user's working GE5 Cubi Camp profile). */
+    /** Spawn spots of Cubikons on the x-6 maps (a working cube camp profile). */
     static final int[][] CUBIKON_SPOTS = {{7500, 3900}, {13400, 3900}, {13400, 7900}, {7500, 7900}};
 
     static final String SAB = "ammunition_laser_sab-50";
@@ -48,10 +53,10 @@ public final class DarkBotImport {
     private final Map<String, JsonNode> extra = new TreeMap<>();
     private final Map<String, JsonNode> modules = new TreeMap<>();
 
-    private DarkBotImport() {
+    private ProfileImport() {
     }
 
-    /** Profiles to import from a the reference bot folder (or its {@code configs} folder): backups are skipped. */
+    /** Profiles to import from such a bot's folder (or its {@code configs} folder): backups are skipped. */
     public static List<Path> profiles(Path dir) throws IOException {
         Path configs = Files.isDirectory(dir.resolve("configs")) ? dir.resolve("configs") : dir;
         List<Path> out = new ArrayList<>();
@@ -90,7 +95,7 @@ public final class DarkBotImport {
     }
 
     public static Result convert(JsonNode root, String description) {
-        DarkBotImport i = new DarkBotImport();
+        ProfileImport i = new ProfileImport();
         BotConfig c = i.run(root, description);
         return new Result(c, List.copyOf(i.report));
     }
@@ -102,11 +107,11 @@ public final class DarkBotImport {
         BotConfig.Module module = module(moduleClass);
         if (module == BotConfig.Module.GALAXY_GATE
                 && root.path("CUSTOM_CONFIGS").path(moduleClass).path("gateId").asInt(0) == -3) {
-            module = BotConfig.Module.MIMESIS; // the reference plugin's gate −3 «Mimesis Mutiny» (docs/MIMESIS.md)
+            module = BotConfig.Module.MIMESIS; // a gate module's gate −3 «Mimesis Mutiny» (docs/MIMESIS.md)
         }
         if (module == BotConfig.Module.UNSUPPORTED) {
             report.add("Module " + moduleClass + " is not supported — it will not start");
-            extra.put("darkbot.module", Json.MAPPER.getNodeFactory().textNode(moduleClass));
+            extra.put(PREFIX + "module", Json.MAPPER.getNodeFactory().textNode(moduleClass));
         }
         BotConfig.General g = general(general);
         Map<String, BotConfig.NpcRule> npcs = npcs(root.path("LOOT").path("NPC_INFOS"),
@@ -139,7 +144,7 @@ public final class DarkBotImport {
     }
 
     /**
-     * the reference bot's short pet mode names ({@code PET.MODULE_ID}: the palladium profile has {@code RESOURCE}) as the
+     * The format's short pet mode names ({@code PET.MODULE_ID}: the palladium profile has {@code RESOURCE}) as the
      * game's gear names the bot uses; the game's own names pass as they are.
      */
     static String petGear(String id) {
@@ -161,10 +166,10 @@ public final class DarkBotImport {
             return BotConfig.Module.CUBIKON;
         }
         if (c.endsWith("mimesisgatemodule") || c.contains("mimesis")) {
-            return BotConfig.Module.MIMESIS; // the reference plugin's MimesisGateModule (docs/MIMESIS.md)
+            return BotConfig.Module.MIMESIS; // a Mimesis escort module (docs/MIMESIS.md)
         }
         if (c.endsWith("lowmodule")) {
-            return BotConfig.Module.LOW; // the reference plugin's LoW module (docs/LOW.md)
+            return BotConfig.Module.LOW; // a LoW module (docs/LOW.md)
         }
         if (c.contains("galaxygate") || c.contains("genericgate") || c.contains("simple_galaxy_gate")) {
             return BotConfig.Module.GALAXY_GATE;
@@ -226,10 +231,10 @@ public final class DarkBotImport {
             }
             Set<Integer> maps = new LinkedHashSet<>();
             n.path("mapList").forEach(m -> maps.add(m.asInt()));
-            // the reference bot's SAB is one switch for all NPCs: carry it to every NPC that is killed
-            // 560 is the reference bot's own default, not the user's choice: left at 0 — the recommended radius (NpcRadius)
+            // the format's SAB is one switch for all NPCs: carry it to every NPC that is killed
+            // 560 is the format's own default, not a chosen value: left at 0 — the recommended radius (NpcRadius)
             double radius = n.path("radius").asDouble(0);
-            if (radius == DARKBOT_DEFAULT_RADIUS) {
+            if (radius == IMPORTED_DEFAULT_RADIUS) {
                 radius = 0;
             }
             out.put(e.getKey(), new BotConfig.NpcRule(radius, n.path("priority").asInt(0),
@@ -241,7 +246,7 @@ public final class DarkBotImport {
         return out;
     }
 
-    /** {@code com.github.manolo8.darkbot.config.NpcExtraPASSIVE} → {@code PASSIVE}. */
+    /** {@code a.b.config.NpcExtraPASSIVE} → {@code PASSIVE}. */
     static String flagName(String qualified) {
         for (String marker : new String[] {"NpcExtra", "GateNpcFlag", "NpcFlag", "GalaxyFlag"}) {
             int at = qualified.lastIndexOf(marker);
@@ -265,19 +270,19 @@ public final class DarkBotImport {
     private static BotConfig.Loot loot(JsonNode l) {
         JsonNode sab = l.path("SAB");
         JsonNode rsb = l.path("RSB");
-        // the reference bot names items by slot bar keys; which item sits on a key is not in the profile, so the
+        // the format names items by slot bar keys; which item sits on a key is not in the profile, so the
         // items are left to be chosen by name (the "use SAB" choice and its thresholds are kept)
         return new BotConfig.Loot(null,
                 sab.path("ENABLED").asBoolean(false) ? SAB : null,
                 sab.path("PERCENT").asDouble(0), sab.path("NPC_AMOUNT").asInt(0),
                 rsb.path("ENABLED").asBoolean(false) ? RSB : null,
                 l.path("GROUP_NPCS").asBoolean(true), l.path("NPC_DISTANCE_IGNORE").asInt(0), null, false,
-                true, null, null, false, null, // the reference bot circles round its target unless an NPC has NO_CIRCLE
+                true, null, null, false, null, // the source bot circles round its target unless an NPC has NO_CIRCLE
                 l.path("RUN_CONFIG_IN_CIRCLE").asBoolean(false) ? Boolean.TRUE : null, null,
                 l.has("MAX_CIRCLE_ITERATIONS") ? l.path("MAX_CIRCLE_ITERATIONS").asInt() : null);
     }
 
-    /** the reference plugin's behaviour that turns a chest's collecting on and off by the account's keys. */
+    /** The imported behaviour that turns a chest's collecting on and off by the account's keys. */
     static final String BOOTY_KEYS = "com.deeme.behaviours.bootykeymanager.BootyKeyCollectorManager";
 
     private static BotConfig.Collect collect(JsonNode c, JsonNode custom, Set<String> enabled) {
@@ -329,7 +334,7 @@ public final class DarkBotImport {
         return out;
     }
 
-    /** the reference bot zone bits → rows of {@code #}/{@code .}; {@code null} if missing or empty. */
+    /** The format's zone bits → rows of {@code #}/{@code .}; {@code null} if missing or empty. */
     static BotConfig.ZoneGrid grid(JsonNode z) {
         int res = z.path("resolution").asInt(0);
         String data = z.path("data").asText("");
@@ -403,7 +408,7 @@ public final class DarkBotImport {
                 }
             }
             case MIMESIS -> {
-                // the reference plugin's MimesisConfig: START_TRAVEL, PAUSE_AND_WAIT, AFTER {STAY_INSIDE, IGNORE_NPC, IGNORE_BOXES}
+                // the escort module's settings: START_TRAVEL, PAUSE_AND_WAIT, AFTER {STAY_INSIDE, IGNORE_NPC, IGNORE_BOXES}
                 JsonNode d = custom.path(moduleClass);
                 ObjectNode m = Json.MAPPER.createObjectNode();
                 m.put("startTravelSeconds", d.path("START_TRAVEL").asInt(180));
@@ -426,21 +431,21 @@ public final class DarkBotImport {
         }
     }
 
-    /** Everything else worth keeping: settings of enabled the reference bot features and the small global sections. */
+    /** Everything else worth keeping: settings of enabled features of the source bot and the small global sections. */
     private void keepRest(JsonNode root, Set<String> enabled, String moduleClass) {
         Set<String> handled = Set.of(moduleClass, "dev.shared.do_gamer.behaviour.SimpleHealing",
                 "ge5.cubi_camp", "eu.ge5.cubicamp.CubiCampModule", BOOTY_KEYS);
         List<String> kept = new ArrayList<>();
         root.path("CUSTOM_CONFIGS").properties().forEach(e -> {
             if (enabled.contains(e.getKey()) && !handled.contains(e.getKey())) {
-                extra.put("darkbot.feature." + e.getKey(), e.getValue().deepCopy());
+                extra.put(PREFIX + "feature." + e.getKey(), e.getValue().deepCopy());
                 kept.add(e.getKey().substring(e.getKey().lastIndexOf('.') + 1));
             }
         });
         for (String section : new String[] {"GROUP", "MISCELLANEOUS", "PLAYER_INFOS", "PLAYER_TAGS"}) {
             JsonNode n = root.path(section);
             if (!n.isMissingNode() && !n.isEmpty()) {
-                extra.put("darkbot." + section, n.deepCopy());
+                extra.put(PREFIX + section, n.deepCopy());
             }
         }
         if (!kept.isEmpty()) {

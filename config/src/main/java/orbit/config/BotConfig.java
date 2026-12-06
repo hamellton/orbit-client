@@ -14,8 +14,8 @@ import java.util.TreeMap;
  * apart (credentials in the vault, the chosen config in {@link AccountSettings}), so one config can
  * serve several accounts.
  *
- * <p>The sections follow the modules (as in the reference bot and the reference bot), so the user's the reference bot profiles
- * convert without losses ({@link DarkBotImport}). Settings of a single module (Cubikon, gates…) live
+ * <p>The sections follow the modules (as in common bot configs), so profiles of the imported external format
+ * convert without losses ({@link ProfileImport}). Settings of a single module (Cubikon, gates…) live
  * in {@link #modules} under the module's key until that module gets its own typed section.
  *
  * <p>Records are immutable; edit with the {@code with…} copies. Missing sections read as defaults.
@@ -82,7 +82,7 @@ public record BotConfig(
     }
 
     /**
-     * Group invitations and the group (the reference bot's INVITATION section).
+     * Group invitations and the group (the usual invitation section).
      *
      * @param accept       {@link Accept}: whose invitations to accept
      * @param rejectOthers reject the invitations not accepted (else let them time out)
@@ -134,7 +134,7 @@ public record BotConfig(
      *
      * @param mode        {@link FleeMode}
      * @param players     names (exact, any case) or clan tags in brackets ({@code [TAG]}) for {@code LIST}
-     * @param never       never run from these (friends, own clans), same notation
+     * @param never       never run from these (contact-list players, own clans), same notation
      * @param sight       {@code ENEMIES_IN_SIGHT}: an enemy this close counts
      * @param rememberSec stay away this long after the enemy is out of sight
      * @param jump        jump through the portal when the enemy follows or shoots there
@@ -177,7 +177,7 @@ public record BotConfig(
             stationRadius = stationRadius == null ? STATION_RADIUS : Math.max(0, stationRadius);
         }
 
-        /** From the older switches in {@link General} (and the reference bot's RUNNING section). */
+        /** From the older switches in {@link General} (and the imported format's RUNNING section). */
         static Flee from(General g) {
             if (g == null || !g.runFromEnemies()) {
                 return OFF;
@@ -212,7 +212,7 @@ public record BotConfig(
     }
 
     /**
-     * Sessions like a player's (the reference bot's break time): work {@code workMinutes}, then a break of
+     * Sessions like a player's (a common break-time setting): work {@code workMinutes}, then a break of
      * {@code breakMinutes}, both moved by up to {@code jitterMinutes}; {@code workMinutes} 0 = no limit.
      */
     public record Session(int workMinutes, int breakMinutes, int jitterMinutes) {
@@ -241,7 +241,7 @@ public record BotConfig(
 
     /**
      * Buying ammunition when it runs low: for each item, buy {@code amount} when fewer than {@code below}
-     * are left; never spend below {@code keepCredits} / {@code keepUridium}. Boosters too (the reference bot's
+     * are left; never spend below {@code keepCredits} / {@code keepUridium}. Boosters too (a common bot's
      * BOOSTERS): each listed shop code ({@code DMG-B01}) is bought again when less than
      * {@code boosterMinutes} of it is left (0 = when it has run out).
      */
@@ -379,13 +379,13 @@ public record BotConfig(
         GALAXY_GATE("gate"),
         PALLADIUM("palladium"),
         QUESTS("quests"),
-        /** Mindfire Behemoth on the BL maps, as the reference bot's module ({@code modules.behemoth}). */
+        /** Mindfire Behemoth on the BL maps, as a reference behemoth module plays it ({@code modules.behemoth}). */
         BEHEMOTH("behemoth"),
         /** The LoW group gate (docs/LOW.md): the group of own accounts, the relays, the Century Falcon ({@code modules.low}). */
         LOW("low"),
         /** The Mimesis Mutiny escort (docs/MIMESIS.md): the EM Freighter, the keys farmed between ({@code modules.mimesis}). */
         MIMESIS("mimesis"),
-        /** Imported from the reference bot, no counterpart yet; the source class is in {@code extra.darkbot.module}. */
+        /** Imported from an external profile, no counterpart yet; the source class is kept in {@code extra} under the import's module key. */
         UNSUPPORTED("unsupported");
 
         private final String key;
@@ -422,14 +422,14 @@ public record BotConfig(
      * @param runModeTravel  fly between maps and spots in the {@code run} mode (fast), not {@code roam}
      * @param runModeChase   catch up with a target that is far beyond its radius in the {@code run} mode
      * @param baseRadius     keep this far from enemy stations: other factions' battle stations, their modules,
-     *                       headquarters and station turrets ({@code 0} = fly anywhere); the reference bot's {@code radiusForBases}
+     *                       headquarters and station turrets ({@code 0} = fly anywhere); a common {@code radiusForBases} setting
      */
     public record General(int workingMap, ShipMode offensive, ShipMode roam, ShipMode run,
                           boolean runFromEnemies, boolean runFromEnemiesInSight, int rememberEnemiesSec,
                           boolean roamSequential, boolean onlyKillPreferred, boolean runModeTravel,
                           boolean runModeChase, boolean avoidMines, int baseRadius) {
 
-        /** Enemy bases kept off by default, like the reference bot. */
+        /** Enemy bases kept off by default, a common bot default. */
         public static final int DEFAULT_BASE_RADIUS = 500;
 
         public General(int workingMap, ShipMode offensive, ShipMode roam, ShipMode run, boolean runFromEnemies,
@@ -467,7 +467,7 @@ public record BotConfig(
      * How one NPC kind is treated.
      *
      * @param radius   distance to keep while attacking
-     * @param priority lower first (the reference bot convention: -100 before 0)
+     * @param priority lower first (the imported format's convention: -100 before 0)
      * @param kill     attack it at all
      * @param flags    {@link NpcFlag} names; unknown imported flags are kept as they were
      * @param maps     map ids where the rule applies; empty = everywhere
@@ -528,11 +528,11 @@ public record BotConfig(
     }
 
     /**
-     * What the NPC list's flags and the kill tab add to a fight (the reference bot's «Invoke XVI» profile, 2026-11-13).
+     * What the NPC list's flags and the kill tab add to a fight (a reference «Invoke XVI» profile, 2026-11-13).
      *
      * @param ishBelow     ISH-01 (flag {@code USE_ISH}) when the hull is below this share
      * @param avoidTrains  leave a target with a train by it: {@code trainPlayers} or more players not of the group
-     *                     within {@code trainRadius} (the reference bot «avoidTrain»)
+     *                     within {@code trainRadius} (a common «avoidTrain» setting)
      * @param emp          how much EMP-01 may be spent (flag {@code USE_EMP}); {@code null} = the usual
      * @param ish          how much ISH-01 may be spent (flag {@code USE_ISH}); {@code null} = the usual
      */
@@ -584,7 +584,7 @@ public record BotConfig(
         }
     }
 
-    /** Known NPC flags (the reference bot's NPC extras and gate flags under the same names). */
+    /** Known NPC flags (the imported format's NPC extras and gate flags under the same names). */
     /** How the ship moves while it fights an NPC (docs/FIGHT-MOVEMENT.md). */
     public enum FightMove {
         /** by the NPC's speed, seen by the bot: fast — circle, slow — hold the distance, still — stand */
@@ -619,9 +619,9 @@ public record BotConfig(
         IGNORE_ATTACKED,
         /** do not pick up its boxes */
         IGNORE_BOXES,
-        /** not taken until it shoots the ship (the reference bot «Passive»); a fight begun goes on */
+        /** not taken until it shoots the ship (the usual «Passive» flag); a fight begun goes on */
         PASSIVE,
-        /** the reference bot's: nearly dead (below 25 %) — fought at three quarters of its radius, so it does not get away */
+        /** As imported: nearly dead (below 25 %) — fought at three quarters of its radius, so it does not get away */
         AGGRESSIVE_FOLLOW,
         /** prefer it as the second target of a group */
         ATTACK_SECOND,
@@ -631,24 +631,24 @@ public record BotConfig(
         KAMIKAZE,
         /** do not fly round it */
         NO_CIRCLE,
-        /** EMP-01 once a fight with it, in range (the reference bot «Use EMP»: other players lose their lock on it) */
+        /** EMP-01 once a fight with it, in range (the usual «Use EMP»: other players lose their lock on it) */
         USE_EMP,
-        /** ISH-01 fighting it when the hull is below the config's threshold (the reference bot «Use ISH») */
+        /** ISH-01 fighting it when the hull is below the config's threshold (the usual «Use ISH») */
         USE_ISH,
-        /** the pet in HP Link while it is fought (the reference bot «HP Link») */
+        /** the pet in HP Link while it is fought (the usual «HP Link») */
         HP_LINK,
-        /** the Energy Leech tech ({@code tech_energy-leech}) fighting it, when ready (the reference bot «Use Energy Leech») */
+        /** the Energy Leech tech ({@code tech_energy-leech}) fighting it, when ready (the usual «Use Energy Leech») */
         USE_LEECH,
-        /** the ship's own fight ability fighting it, when ready (the reference bot «Use Ship Ability») */
+        /** the ship's own fight ability fighting it, when ready (the usual «Use Ship Ability») */
         USE_ABILITY,
         /**
-         * kept till it dies, not dropped for losing nothing a while (the reference bot Trinity «holdTargetUntilKill»; gates: a wave
-         * ends only with its NPCs dead — live 2026-11-15 on gb2, GG α: Protegits dropped one after another, their shields
+         * kept till it dies, not dropped for losing nothing a while (a common «holdTargetUntilKill» setting; gates: a wave
+         * ends only with its NPCs dead — live 2026-11-15, GG α: Protegits dropped one after another, their shields
          * back as fast as MCB-25 took them)
          */
         HOLD_TARGET,
         /**
-         * RSB fighting it (the reference bot «Use RSB»): once any NPC of the config has this flag, RSB only on those; a config
+         * RSB fighting it (the usual «Use RSB»): once any NPC of the config has this flag, RSB only on those; a config
          * with none flagged — on every NPC, as before
          */
         USE_RSB,
@@ -659,7 +659,7 @@ public record BotConfig(
          * fast loss of hull. All back as soon as it is dead.
          */
         RUSH,
-        /** the fast gates (the reference bot GalaxyModule «Custom Rail 1»): the ship's circle drawn to rail 1 of {@code modules.gate.fast} */
+        /** the fast gates (a reference gate module's «Custom Rail 1»): the ship's circle drawn to rail 1 of {@code modules.gate.fast} */
         CUSTOM_RAIL,
         /** the fast gates («Custom Rail 2»): the circle drawn to rail 2 */
         CUSTOM_RAIL_2,
@@ -669,13 +669,13 @@ public record BotConfig(
         PRIORITY_KILL,
         /**
          * gates: fought from the gate's follow radius ({@code modules.gate.follow.radius}) instead of its own — closer, the
-         * ship after it at once (the reference bot «Aggressive Follow» with its {@code afRadius}; the reference bot's AGGRESSIVE_FOLLOW is
+         * ship after it at once (the usual «Aggressive Follow» with its {@code afRadius}; the imported AGGRESSIVE_FOLLOW is
          * the other flag)
          */
         FOLLOW,
         /**
          * gates: near the map's edge ({@code modules.gate.noCorner.margin}) the ship keeps on its side towards the gate's
-         * centre, so following the ship it comes out of the corner (the reference bot «Don't let to corner»)
+         * centre, so following the ship it comes out of the corner (the usual «Don't let to corner»)
          */
         NO_CORNER
     }
@@ -708,10 +708,10 @@ public record BotConfig(
      * @param move        how to move in a fight ({@link FightMove}); {@code null} in an older file = {@code circle}
      *                    on → circle, off → stand
      * @param runCircle   the run configuration to catch a nearly dead target (below 25 %) that got farther than
-     *                    twice the radius (the reference bot's {@code RUN_CONFIG_IN_CIRCLE})
-     * @param skipCrowded not to take a target among other NPCs that attack on sight (off: taken like the reference bot does;
+     *                    twice the radius (the imported format's {@code RUN_CONFIG_IN_CIRCLE})
+     * @param skipCrowded not to take a target among other NPCs that attack on sight (off: taken as the common approach does;
      *                    skipping them left the ship flying about for nothing)
-     * @param smartCircle points looked at each way to turn the circle (the reference bot's {@code MAX_CIRCLE_ITERATIONS}, 0 =
+     * @param smartCircle points looked at each way to turn the circle (the imported format's {@code MAX_CIRCLE_ITERATIONS}, 0 =
      *                    never turn; {@code null} = {@link #SMART_CIRCLE})
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -720,7 +720,7 @@ public record BotConfig(
                        List<String> fallback, String launcher, boolean fireLauncher, String move, Boolean runCircle,
                        Boolean skipCrowded, Integer smartCircle, FightOptions options) {
 
-        /** the reference bot's usual «smart circling iterations». */
+        /** The usual «smart circling iterations». */
         public static final int SMART_CIRCLE = 5;
 
         public Loot(String ammo, String sab, double sabBelow, int sabNpcShieldMin, String rsb,
@@ -816,11 +816,11 @@ public record BotConfig(
      * @param cargoFullAt the hold counts as full at this much free space or less
      * @param sellOres the ores sold ({@code OreTypeModule} numbers: 0 prometium, 1 endurium, 2 terbium, 4 prometid,
      *                 5 duranium, 6 promerium, 7 seprom…)
-     * @param bootyKeys the reference plugin's {@code BootyKeyCollectorManager} ({@code bootyKeysToMonitor}): booty keys by the reference bot's
+     * @param bootyKeys as a common booty key manager ({@code bootyKeysToMonitor}): booty keys by the imported format's
      *                  names ({@code GREEN}, {@code BLUE}…, {@link BoxCatalog#bootyKeys()}) whose chest is collected
      *                  exactly while the account has such a key, whatever its row in {@code boxes} says
-     * @param keyLimits for a watched key (the reference bot's name): how many to keep and how many at most to spend in a session
-     *                  (our addition to the reference plugin's; none — all are spent)
+     * @param keyLimits for a watched key (the imported format's name): how many to keep and how many at most to spend in a session
+     *                  (our addition; none — all are spent)
      */
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     public record Collect(Map<String, BoxRule> boxes, int radius, boolean stayAwayFromEnemies,
@@ -865,7 +865,7 @@ public record BotConfig(
         }
 
         /**
-         * the reference plugin's {@code BootyKeyCollectorManager}: for a chest whose key is in {@link #bootyKeys}, whether to collect
+         * As a common booty key manager: for a chest whose key is in {@link #bootyKeys}, whether to collect
          * it — while the account has at least one such key ({@code keys}: the server's key code → count) beyond the
          * key's reserve and fewer than its limit are spent ({@code spent}: the key's spent this session, by code);
          * {@code null} for any other box (its row decides).
@@ -913,7 +913,7 @@ public record BotConfig(
     /**
      * @param waitMs     wait on the box this long before the pickup (some boxes need it)
      * @param untilLevel taken only while the pilot's level is below this ({@code null} or 0: at any level; the starters'
-     *                   bonus boxes till level 12, the user's choice 2026-12-03)
+     *                   bonus boxes till level 12, the chosen setting)
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record BoxRule(boolean collect, int waitMs, int priority, Integer untilLevel) {
@@ -931,7 +931,7 @@ public record BotConfig(
     /**
      * @param gear the pet's mode ({@code PetGearTypeModule} name without the prefix, e.g. {@code GUARD},
      *             {@code ENEMY_LOCATOR}, {@code KAMIKAZE})
-     * @param buyFuel buy fuel when the pet has run out (the game's own «buy fuel» key; the reference bot's {@code buyFuel});
+     * @param buyFuel buy fuel when the pet has run out (the game's own «buy fuel» key; a common {@code buyFuel} setting);
      *                {@code null} in an older file = no
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -939,7 +939,7 @@ public record BotConfig(
                       Kamikaze kamikaze, Boolean buyFuel, Double hpLinkBelow) {
 
         /**
-         * the reference bot's HP Link (a reference profile / OrbitHelper {@code petLinkHp}; the reference bot's BEHE SPEARHEAD 0.8): in a fight the
+         * The common HP Link setting ({@code petLinkHp}; 0.8 in a reference behemoth profile): in a fight the
          * pet's HP Link when the hull is below this share — 0 = this rule off (an NPC's {@code HP_LINK} flag still asks).
          */
         public static final double DEFAULT_HP_LINK_BELOW = 0.8;
@@ -1017,8 +1017,8 @@ public record BotConfig(
      * @param repairToShield also wait for this shield fraction
      * @param repairMode    ship mode while repairing / running to repair
      * @param heal          use heal items (repair robot, pod) without stopping
-     * @param maxDeaths     stop the bot after this many deaths; 0 or less = no limit (the reference bot: -1)
-     * @param revive        {@code BASE}, {@code PORTAL} or {@code SPOT} (the reference bot names)
+     * @param maxDeaths     stop the bot after this many deaths; 0 or less = no limit (the imported format: -1)
+     * @param revive        {@code BASE}, {@code PORTAL} or {@code SPOT} (the imported format's names)
      * @param paidRevives   a revive at the portal or on the spot this many times in a row at most, then one at the
      *                      base (free) and the count starts again; 0 = no limit
      * @param paidReviveMinutes «in a row»: killed again within this many minutes after a paid revive
@@ -1027,10 +1027,10 @@ public record BotConfig(
      * @param oneWayJumps   jump (escaping or fleeing) also through a portal with no portal back (5-2 → 5-3,
      *                      5-3 → 4-4): the way back is then the whole loop round the maps; {@code null} = no
      * @param maxDeathsPerPlayer stop the bot when one player has destroyed the ship this many times in the session
-     *                      (the reference bot's {@code maxDeathsPerPlayer}); 0 or {@code null} = no limit
+     *                      (a common {@code maxDeathsPerPlayer} setting); 0 or {@code null} = no limit
      * @param honorBreakMinutes honor lost for a kill (a minus in the game's reward log): out of the game for this many
-     *                      minutes, then on (the reference bot's honor check logs out and stops; here a
-     *                      15-minute break, user's choice);
+     *                      minutes, then on (a common honor check logs out and stops; here a
+     *                      15-minute break, the chosen setting);
      *                      {@code null} = {@link #DEFAULT_HONOR_BREAK_MINUTES}, 0 = off
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -1040,7 +1040,7 @@ public record BotConfig(
                          Double escapeHp, Boolean oneWayJumps, Integer maxDeathsPerPlayer, Integer honorBreakMinutes) {
 
         public static final int DEFAULT_HONOR_BREAK_MINUTES = 15;
-        /** Off by default (repairs' price does not matter, user's choice); kept to turn on for a weak account. */
+        /** Off by default (repairs' price does not matter, the chosen setting); kept to turn on for a weak account. */
         public static final int DEFAULT_PAID_REVIVES = 0;
         public static final int DEFAULT_PAID_REVIVE_MINUTES = 3;
         public static final double DEFAULT_ESCAPE_HP = 0.25;
@@ -1103,7 +1103,7 @@ public record BotConfig(
 
     /**
      * Preferred and avoided areas of one map as grids of {@code resolution × resolution} cells over
-     * the map (the way the reference bot stores them); a row is a string of {@code #} (in the zone) and {@code .}.
+     * the map (the way the imported format stores them); a row is a string of {@code #} (in the zone) and {@code .}.
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Zones(ZoneGrid preferred, ZoneGrid avoided) {
@@ -1133,7 +1133,7 @@ public record BotConfig(
 
     /**
      * A place to run to (a portal, a station): {@code run} when to run there, {@code jump} when to
-     * jump through it — {@code ALWAYS}, {@code ENEMY_IN_SIGHT}, {@code NEVER}… (the reference bot names).
+     * jump through it — {@code ALWAYS}, {@code ENEMY_IN_SIGHT}, {@code NEVER}… (the imported format's names).
      */
     public record SafetySpot(String type, int x, int y, String run, String jump) {
     }

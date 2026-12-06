@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Item reference from a site recon (scripts/site-recon.sh → local/recon/<date>-<account>/) and the game's item texts
-(reference/maps/item-names-ru.json): docs/ITEMS.md — every shop tab with price, currency, limit and stats, the hourly
-auction's lots, the new account's hangar — and docs/items/<group>.md, every item the game names, marked where it is sold.
+(reference/maps/item-names-en.json, the English descriptions from resource_items.xml on the CDN): docs/ITEMS.md — every shop tab with price, currency, limit and stats, the hourly
+auction's lots, the new account's hangar, and docs/items/<group>.md, every item the game names, marked where it is sold.
 
-    python3 -I tools/items_doc.py <recon dir> [<repo root>]
+The site pages are in the recon account's language; what goes into the docs is English: item names by their id,
+stats from the game's English descriptions, the site's labels through reference/maps/site-labels-ru.json.
+
+    python3 -I tools/items_doc.py <recon dir> [<repo root>] [resource_items.xml]
 """
 import collections
 import glob
@@ -12,27 +15,31 @@ import json
 import os
 import re
 import sys
+import urllib.request
+
+CDN = "https://darkorbit-22.bpsecure.com/spacemap/templates/en/resource_items.xml"
+CYR = re.compile(r"[\u0400-\u04FF]")
 
 TABS = [
-    ("Ships", "Корабли"), ("Laser", "Лазеры и наборы"), ("Generator", "Генераторы"), ("Drones", "Дроны"),
-    ("Ammo", "Боеприпасы"), ("Booster", "Бустеры"), ("PetGear", "Механизмы питомца"), ("PetProtocols", "Протоколы питомца"),
-    ("ShipModel", "Модели кораблей"), ("Customization", "Дизайны и украшения"), ("Specials", "Спецпредложения"),
+    ("Ships", "Ships"), ("Laser", "Lasers and bundles"), ("Generator", "Generators"), ("Drones", "Drones"),
+    ("Ammo", "Ammunition"), ("Booster", "Boosters"), ("PetGear", "Pet gear"), ("PetProtocols", "Pet protocols"),
+    ("ShipModel", "Ship models"), ("Customization", "Designs and decorations"), ("Specials", "Special offers"),
 ]
 # tabs whose descriptions are short stats worth keeping
 DESCRIBED = {"Laser", "Generator", "Drones", "Ammo", "Booster", "PetGear", "PetProtocols"}
 GROUPS = [
-    ("equipment", "Снаряжение: лазеры, генераторы, процессоры, ракетомёты, модули", ("equipment_",)),
-    ("ships", "Корабли и их дизайны", ("ship_",)),
-    ("drones", "Дроны, дизайны дронов, формации", ("drone_",)),
-    ("ammunition", "Боеприпасы: батареи, ракеты, мины", ("ammunition_",)),
-    ("resources", "Ресурсы", ("resource_",)),
-    ("boosters", "Бустеры", ("booster_",)),
-    ("pet", "Питомец: механизмы, протоколы, дизайны", ("pet_",)),
-    ("recipes", "Рецепты и чертежи", ("recipe_", "bpk_")),
-    ("packages", "Наборы и акции", ("package_", "deal_", "event")),
-    ("other", "Прочее", ()),
+    ("equipment", "Equipment: lasers, generators, CPUs, rocket launchers, modules", ("equipment_",)),
+    ("ships", "Ships and their designs", ("ship_",)),
+    ("drones", "Drones, drone designs, formations", ("drone_",)),
+    ("ammunition", "Ammunition: batteries, rockets, mines", ("ammunition_",)),
+    ("resources", "Resources", ("resource_",)),
+    ("boosters", "Boosters", ("booster_",)),
+    ("pet", "Pet: gear, protocols, designs", ("pet_",)),
+    ("recipes", "Recipes and blueprints", ("recipe_", "bpk_")),
+    ("packages", "Bundles and offers", ("package_", "deal_", "event")),
+    ("other", "Other", ()),
 ]
-CURRENCY = {"virtual": "кредиты", "real": "уридий"}
+CURRENCY = {"virtual": "credits", "real": "uridium"}
 
 
 def shop(recon):
@@ -60,21 +67,36 @@ def text(s):
 def stats(desc):
     """Only the figures of a shop text: the short clauses holding a number (damage, %, slots), at most four."""
     out = []
-    for clause in re.split(r"(?<!ед)\.\s+|[;!?,(]\s+|\)\s*", desc):
+    for clause in re.split(r"\.\s+|[;!?,(]\s+|\)\s*", desc):
         clause = clause.strip(" .")
-        if re.search(r"\d", clause) and len(clause) <= 70:
+        if re.search(r"\d", clause) and not re.search(r"%[A-Z]", clause) and len(clause) <= 70:
             out.append(clause)
         if len(out) == 4:
             break
     if not out:
-        m = re.search(r"(одним|двумя|тремя|\d+)\s+отсек\w*", desc)
+        m = re.search(r"\b(one|two|three|\d+)\s+slots?\b", desc)
         out = [m.group(0)] if m else []
     return "; ".join(out)
 
 
-def ship_stats(desc):
+def ship_stats(desc, labels):
     rows = re.findall(r'<td class="label">([^<]+)</td>\s*<td class="firstColumn">\s*([^<]*?)\s*</td>', desc or "")
-    return ", ".join("%s %s" % (k.strip(), v.strip()) for k, v in rows if v.strip())
+    return ", ".join("%s %s" % (labels.get(k.strip(), k.strip()), v.strip()) for k, v in rows if v.strip())
+
+
+def game_texts(local=None):
+    """items_<id>_<field> from the game's English resource_items.xml (a local copy, else the CDN)."""
+    try:
+        if local:
+            s = open(local, encoding="utf-8").read()
+        else:
+            req = urllib.request.Request(CDN, headers={"User-Agent": "Mozilla/5.0"})
+            s = urllib.request.urlopen(req, timeout=300).read().decode("utf-8")
+    except OSError as e:
+        print("no game texts (%s): stats left out" % e)
+        return {}
+    return {k: " ".join(v.split()) for k, v in
+            re.findall(r'<item name="items_([^"]+)"><!\[CDATA\[(.*?)\]\]></item>', s, re.S)}
 
 
 def loot_of(key, v):
@@ -90,7 +112,7 @@ def contents(key, v):
 
 def price(v):
     if v.get("isPaymentItem") or v.get("price") is None:
-        return "за деньги" if v.get("isPaymentItem") else "—"
+        return "real money" if v.get("isPaymentItem") else "—"
     p = "{:,}".format(int(v["price"])).replace(",", " ")
     return "%s %s" % (p, CURRENCY.get(v.get("currency"), v.get("currency") or ""))
 
@@ -109,7 +131,7 @@ def auction(recon):
         r'.*?auction_item_highest"[^>]*>\s*(.*?)\s*</td>.*?auction_item_current">\s*(.*?)\s*</td>'
         r'.*?auction_item_instant">\s*([^<]*?)\s*<.*?_lootId" value="([^"]*)".*?_instantBuy" value="([^"]*)"', s, re.S)
     left = re.search(r"var counterHour\s*=\s*\{\s*second:\s*(\d+),\s*minute:\s*(\d+)", s)
-    when = "до конца часа %s:%s" % (left.group(2), left.group(1).zfill(2)) if left else ""
+    when = "%s:%s left in the hour" % (left.group(2), left.group(1).zfill(2)) if left else ""
     return rows, when
 
 
@@ -121,72 +143,90 @@ def hangar(recon):
         ids = d.get("map", {}).get("lootIds", [])
         for i in d.get("ret", {}).get("items", []):
             loot = ids[i["L"]] if isinstance(i.get("L"), int) and i["L"] < len(ids) else "?"
-            where = "на корабле" if i.get("EQH") else "в запасе"
+            where = "on the ship" if i.get("EQH") else "in stock"
             out.append((loot, i.get("Q"), where))
     return out
 
 
-def main(recon, root="."):
-    names = json.load(open(os.path.join(root, "reference/maps/item-names-ru.json"), encoding="utf-8"))
+def main(recon, root=".", local=None):
+    names = json.load(open(os.path.join(root, "reference/maps/item-names-en.json"), encoding="utf-8"))
+    labels = json.load(open(os.path.join(root, "reference/maps/site-labels-ru.json"), encoding="utf-8"))
+    texts = game_texts(local)
+
+    def name(loot, site=""):
+        """The item's English name by its id; the site's own name only when it is not in Russian."""
+        n = names.get(loot) or texts.get(loot + "_fullname", "")
+        if n and not n.startswith("{"):
+            return n
+        return site if site and not CYR.search(site) else loot
+
+    def label(s):
+        return labels.get((s or "").strip(), s)
+
+    def described(loot):
+        d = texts.get(loot + "_description", "")
+        return "" if d.startswith("{") else stats(text(d))
     tabs = shop(recon)
     lots, when = auction(recon)
     sold = {}
     for tab, data in tabs.items():
         for key, v in data.items():
-            sold.setdefault(loot_of(key, v), "магазин: " + price(v))
-    for key, name, typ, lead, cur, inst, loot, can in lots:
-        sold.setdefault(loot, "аукцион")
-        if sold[loot].startswith("магазин"):
-            sold[loot] += "; аукцион"
+            sold.setdefault(loot_of(key, v), "shop: " + price(v))
+    for key, lot, typ, lead, cur, inst, loot, can in lots:
+        sold.setdefault(loot, "auction")
+        if sold[loot].startswith("shop"):
+            sold[loot] += "; auction"
     # the recon folder is <date>-<account>: only the date goes into the doc (docs name no account)
     date = os.path.basename(os.path.normpath(recon))[:10]
 
-    lines = ["# Предметы: магазин, аукцион, ангар", "",
-             "Сгенерировано `scripts/update-items-doc.sh` из разведки сайта `%s` (`scripts/site-recon.sh`, только чтение) и текстов игры"
-             " (`reference/maps/item-names-ru.json`). Цены — как показал магазин одного аккаунта; «за деньги» — товар"
-             " за реальные деньги. Полный каталог всех предметов игры — `docs/items/` (ниже)." % date, ""]
-    lines += ["## Оглавление", ""]
+    lines = ["# Items: shop, auction, hangar", "",
+             "Generated by `scripts/update-items-doc.sh` from the site recon of `%s` (`scripts/site-recon.sh`, read only) and the"
+             " game's texts (`reference/maps/item-names-en.json`, English descriptions from `resource_items.xml`). Prices are as"
+             " one account's shop showed them; \"real money\" means an item sold for real money. The full catalogue of every"
+             " game item is `docs/items/` (below)." % date, ""]
+    lines += ["## Contents", ""]
     for tab, title in TABS:
         if tab in tabs:
             lines.append("- [%s](#%s) — %d" % (title, title.lower().replace(" ", "-"), len(tabs[tab])))
-    lines += ["- [Аукцион, каждый час](#аукцион-каждый-час) — %d" % len(lots), "- [Ангар нового аккаунта](#ангар-нового-аккаунта)",
-              "- [Каталог всех предметов игры](#каталог-всех-предметов-игры)", ""]
+    lines += ["- [Auction, every hour](#auction-every-hour) — %d" % len(lots), "- [A new account's hangar](#a-new-accounts-hangar)",
+              "- [Catalogue of every game item](#catalogue-of-every-game-item)", ""]
     for tab, title in TABS:
         if tab not in tabs:
             continue
         lines += ["## " + title, ""]
         if tab == "Ships":
-            lines += ["| Корабль | Id | Цена | Характеристики |", "|---|---|---|---|"]
+            lines += ["| Ship | Id | Price | Stats |", "|---|---|---|---|"]
             for key, v in tabs[tab].items():
-                lines.append("| %s | `%s` | %s | %s |" % (cell(v.get("name")), loot_of(key, v), price(v),
-                                                         cell(ship_stats(v.get("description")))))
+                lines.append("| %s | `%s` | %s | %s |" % (cell(name(loot_of(key, v), v.get("name"))), loot_of(key, v), price(v),
+                                                         cell(ship_stats(v.get("description"), labels))))
         else:
-            head = "| Предмет | Id | Цена | Лимит |" + (" Характеристики |" if tab in DESCRIBED else "")
+            head = "| Item | Id | Price | Limit |" + (" Stats |" if tab in DESCRIBED else "")
             lines += [head, "|---|---|---|---|" + ("---|" if tab in DESCRIBED else "")]
             for key, v in tabs[tab].items():
                 limit = v.get("maxAmount") or ""
                 if v.get("dailyLimitMax"):
-                    limit = "%s в день" % v["dailyLimitMax"]
+                    limit = "%s a day" % v["dailyLimitMax"]
                 inside = contents(key, v)
-                ident = "`%s`" % loot_of(key, v) + (" (внутри `%s`)" % inside if inside else "")
-                row = "| %s | %s | %s | %s |" % (cell(v.get("name")), ident, price(v), limit)
+                ident = "`%s`" % loot_of(key, v) + (" (holds `%s`)" % inside if inside else "")
+                row = "| %s | %s | %s | %s |" % (cell(name(loot_of(key, v), v.get("name"))), ident, price(v), limit)
                 if tab in DESCRIBED:
-                    row += " %s |" % cell(stats(text(v.get("description"))))
+                    site = stats(text(v.get("description")))
+                    row += " %s |" % cell(described(loot_of(key, v)) or described(inside) or ("" if CYR.search(site) else site))
                 lines.append(row)
         lines.append("")
-    lines += ["## Аукцион, каждый час", "",
-              "Ставки — кредитами; «купить сразу» — уридием (цена магазина). Снимок страницы %s%s. Как устроен аукцион —"
+    lines += ["## Auction, every hour", "",
+              "Bids are in credits; \"buy now\" is in uridium (the shop price). Page snapshot %s%s. How the auction works:"
               " `docs/recon/SHOP-AUCTION.md`." % (date, ", " + when if when else ""), "",
-              "| Лот | Id | Раздел | Ставка сейчас | Купить сразу, ури |", "|---|---|---|---|---|"]
-    for key, name, typ, lead, cur, inst, loot, can in lots:
-        lines.append("| %s | `%s` | %s | %s | %s |" % (cell(name), loot, cell(typ), "нет" if cur.strip() in ("0", "") else cur,
-                                                     inst if can == "1" else "нельзя"))
-    lines += ["", "## Ангар нового аккаунта", "", "Что есть у аккаунта в день разведки (`getHangar`).", "",
-              "| Предмет | Id | Где | Количество |", "|---|---|---|---|"]
+              "| Lot | Id | Section | Current bid | Buy now, uri |", "|---|---|---|---|---|"]
+    for key, lot, typ, lead, cur, inst, loot, can in lots:
+        lines.append("| %s | `%s` | %s | %s | %s |" % (cell(name(loot, lot)), loot, cell(label(typ)),
+                                                     "none" if cur.strip() in ("0", "") else cur, inst if can == "1" else "no"))
+    lines += ["", "## A new account's hangar", "", "What the account had on the recon day (`getHangar`).", "",
+              "| Item | Id | Where | Amount |", "|---|---|---|---|"]
     for loot, q, where in hangar(recon):
         lines.append("| %s | `%s` | %s | %s |" % (cell(names.get(loot, "")), loot, where, q or 1))
-    lines += ["", "## Каталог всех предметов игры", "",
-              "Все предметы, которые называет игра (%d), по группам; у каждого — где он продаётся по этой разведке." % len(names), ""]
+    lines += ["", "## Catalogue of every game item", "",
+              "Every item the game names (%d), by group; each with where it is sold according to this recon." % len(names), ""]
     grouped = collections.OrderedDict((g, []) for g, _, _ in GROUPS)
     for loot in sorted(names):
         for g, _, prefixes in GROUPS:
@@ -196,15 +236,15 @@ def main(recon, root="."):
     os.makedirs(os.path.join(root, "docs/items"), exist_ok=True)
     for g, title, _ in GROUPS:
         lines.append("- [%s](items/%s.md) — %d" % (title, g, len(grouped[g])))
-        body = ["# " + title, "", "Из `docs/ITEMS.md` (сгенерировано `scripts/update-items-doc.sh`, разведка %s)." % date, "",
-                "| Название | Id | Где взять |", "|---|---|---|"]
+        body = ["# " + title, "", "From `docs/ITEMS.md` (generated by `scripts/update-items-doc.sh`, recon %s)." % date, "",
+                "| Name | Id | Where to get it |", "|---|---|---|"]
         for loot in grouped[g]:
             body.append("| %s | `%s` | %s |" % (cell(names[loot]), loot, sold.get(loot, "")))
         with open(os.path.join(root, "docs/items/%s.md" % g), "w", encoding="utf-8") as f:
             f.write("\n".join(body) + "\n")
     with open(os.path.join(root, "docs/ITEMS.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
-    print("docs/ITEMS.md: %d товаров магазина, %d лотов; docs/items: %d предметов" % (
+    print("docs/ITEMS.md: %d shop items, %d lots; docs/items: %d items" % (
         sum(len(d) for d in tabs.values()), len(lots), len(names)))
 
 

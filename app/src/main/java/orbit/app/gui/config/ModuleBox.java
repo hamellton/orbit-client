@@ -27,7 +27,7 @@ import orbit.config.BotConfig.Module;
 
 /**
  * The config's module chooser (the config window's header): a click opens a panel with a search field and the modules
- * by category in two columns (user's wish 2026-12-05, as other bots choose a module) instead of one long list. It stays
+ * by category in two columns (as other bots choose a module) instead of one long list. It stays
  * a combo box of the module names by {@link Module#ordinal()}, so the window reads and listens to it as before.
  */
 final class ModuleBox extends JComboBox<String> {

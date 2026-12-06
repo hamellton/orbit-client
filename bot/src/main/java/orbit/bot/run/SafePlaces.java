@@ -64,8 +64,8 @@ public final class SafePlaces {
 
     /**
      * A portal to an Experiment Zone (maps 401–404) is no way to safety: the jump there is refused or takes the ship to an
-     * event zone (live 2026-11-27 on int1, st4 on 1-8: under fire at the portal to Experiment Zone 2-1, the jump did not go,
-     * the ship died; st3 the same on 2026-11-26). Only ordinary portals count (the user's rule 2026-11-27).
+     * event zone (live 2026-11-27 on int1, an account on 1-8: under fire at the portal to Experiment Zone 2-1, the jump did not go,
+     * the ship died; another account the same on 2026-11-26). Only ordinary portals count (required behaviour).
      */
     static boolean ordinary(MapCatalog.Portal p) {
         return p.toId() < 401 || p.toId() > 404;
@@ -147,7 +147,7 @@ public final class SafePlaces {
      */
     /**
      * Out of a Blacklight map to log out: the nearest usable portal to a map that is not Blacklight (the x-8), else the
-     * nearest one (live 2026-11-13 on the test machine: the nearest portal led to the next BL map and the ship went 1-BL ↔ 2-BL
+     * nearest one (live 2026-11-13: the nearest portal led to the next BL map and the ship went 1-BL ↔ 2-BL
      * without end, never logging out).
      */
     public static Place outOfBlacklight(WorldSnapshot w, MapCatalog maps, Set<String> closed) {

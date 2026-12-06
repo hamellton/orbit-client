@@ -9,8 +9,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The Eternal Blacklight gate (EBG) as the reference bot's the reference plugin {@code EternalBlacklightGate} plays it (docs/EBG.md), with the
- * user's additions (2026-11-16): a number of runs, crafting the CPU, logging out when they are over, the lasers enriched
+ * The Eternal Blacklight gate (EBG) as a reference EBG routine plays it (docs/EBG.md), with
+ * additions: a number of runs, crafting the CPU, logging out when they are over, the lasers enriched
  * before a run, the abilities on the hardest NPCs. Settings {@code modules.gate.eternal}:
  * <ul>
  *   <li>{@code runs} (0 = no end), {@code map} («1-BL»: where the CPU is used and the portal entered);</li>
@@ -30,15 +30,15 @@ public final class EternalGate {
     /** Booster types as the server numbers them (EternalBlacklightBoosterCommand) and their names in the settings. */
     static final List<String> BOOSTERS = List.of("ABILITY_COOLDOWN_TIME", "DAMAGE", "DAMAGE_LASER", "DAMAGE_ROCKETS",
             "HITCHANCE_LASER", "HITPOINTS", "SHIELD", "SPEED");
-    /** the reference plugin's priorities by default (lower first). */
+    /** The reference priorities by default (lower first). */
     static final int[] DEFAULT_PRIORITY = {1, 0, 0, 1, 0, 1, 2, 2};
     static final String[] BOOSTER_RU = {"reload", "damage", "laser damage", "rocket damage", "laser accuracy", "hull",
         "shield", "speed"};
-    /** The CPU is pressed again no sooner than this (the reference plugin 250 ms between presses; the portal takes a moment). */
+    /** The CPU is pressed again no sooner than this (250 ms between presses; the portal takes a moment). */
     static final long CPU_EVERY_MS = 3_000;
-    /** A booster chosen: the next no sooner (the reference plugin: 500 ms and a 1 000 ms pause after the click). */
+    /** A booster chosen: the next no sooner (500 ms and a 1 000 ms pause after the click). */
     static final long BOOSTER_EVERY_MS = 1_500;
-    /** SUICIDE: within this of the target the ship stays still till it is destroyed (the reference plugin 1 000). */
+    /** SUICIDE: within this of the target the ship stays still till it is destroyed (1 000). */
     static final double SUICIDE_NEAR = 1_000;
 
     private final BotContext ctx;
@@ -52,7 +52,7 @@ public final class EternalGate {
     private boolean suiciding;
     private String stop;
     private String told = "";
-    /** The last centre and tolerance (the reference plugin keeps the Uber Kristallon centre till the next fight's tick). */
+    /** The last centre and tolerance (the reference keeps the Uber Kristallon centre till the next fight's tick). */
     private double[] centre = {10_000, 6_000};
     private double tolerance = 4_000;
 
@@ -71,7 +71,7 @@ public final class EternalGate {
 
     /**
      * The BL map the run starts from: {@code own} (the default) the company's — a VRU account has no way to 1-BL (live
-     * 2026-11-16 on gb2: no path from 3-6 to 1-BL), else the one named.
+     * 2026-11-16: no path from 3-6 to 1-BL), else the one named.
      */
     int blMap(JsonNode e) {
         String name = e.path("map").asText("own");
@@ -226,7 +226,7 @@ public final class EternalGate {
             return false; // nothing to craft with
         }
         // still only «available» long after the starts: the game takes no start without the resources (live
-        // 2026-11-16 on gb2: three starts in 4 min, no answer) — nothing to craft with
+        // 2026-11-16: three starts in 4 min, no answer) — nothing to craft with
         if (craftSince == 0) {
             craftSince = ctx.now();
         }
@@ -281,7 +281,7 @@ public final class EternalGate {
     }
 
     /**
-     * The centre and the tolerance (the reference plugin updateUberKristallonCenter, each fight's tick): on the Uber Kristallon wave
+     * The centre and the tolerance (updated each fight's tick): on the Uber Kristallon wave
      * (47 of each 51) with exactly two of them — (6 000, 4 000) while they are within 300 of each other, else
      * (14 000, 8 000), tolerance 1 500; otherwise (10 000, 6 000) and 4 000.
      */
@@ -308,7 +308,7 @@ public final class EternalGate {
         return tolerance;
     }
 
-    /** The brake reached (the reference plugin brakeOnWave, 0 = off). */
+    /** The brake reached (brake on wave, 0 = off). */
     boolean braking(JsonNode e, WorldSnapshot w) {
         int b = e.path("brakeOnWave").asInt(0);
         return b > 0 && wave(w) >= b;
@@ -319,7 +319,7 @@ public final class EternalGate {
     }
 
     /**
-     * SUICIDE (the reference plugin pauseForSuicideWave): the fire stopped, the pet passive, to the target; within 1 000 the ship
+     * SUICIDE (a pause for the suicide wave): the fire stopped, the pet passive, to the target; within 1 000 the ship
      * stays still till it is destroyed. True while it does.
      */
     boolean suicide(JsonNode e, WorldSnapshot w, WorldSnapshot.Ship target, Attacker attacker) {
@@ -342,7 +342,7 @@ public final class EternalGate {
         return true;
     }
 
-    /** EXIT (the reference plugin tryExit): between the waves, nothing to pick — the home portal. */
+    /** EXIT (the exit try): between the waves, nothing to pick — the home portal. */
     WorldSnapshot.Portal exit(JsonNode e, WorldSnapshot w) {
         if (!braking(e, w) || !exitBrake(e)) {
             return null;
@@ -358,7 +358,7 @@ public final class EternalGate {
     }
 
     /**
-     * Between the waves (the reference plugin selectBestBooster): the offered booster of the lowest priority, the higher per cent
+     * Between the waves (the best booster selected): the offered booster of the lowest priority, the higher per cent
      * on a tie; the window opened and the choice sent while there are points; none — the window closed.
      */
     void boosters(JsonNode e, WorldSnapshot w) {

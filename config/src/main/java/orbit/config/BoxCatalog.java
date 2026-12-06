@@ -5,9 +5,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The boxes and resources the game shows on the map, by the type the config names them with (the reference bot's names): the
- * Russian name, the group, the wait the reference bot users set for them, and whether they can be picked up at all (the user's
- * list, 2026-11-12). {@code mine_3} and {@code firework} show in the resource list but are not collectable.
+ * The boxes and resources the game shows on the map, by the type the config names them with (the common profile names): the
+ * Russian name, the group, the usual wait for them, and whether they can be picked up at all (the list as of
+ * 2026-11-12). {@code mine_3} and {@code firework} show in the resource list but are not collectable.
  */
 public final class BoxCatalog {
 
@@ -58,7 +58,7 @@ public final class BoxCatalog {
         add("SOLAR_CLASH", "box from Invokes and Behemoth", BL, 0);
         add("UNSTABLE_BLACKLIGHT_CACHE", "unstable Blacklight cache", BL, 0);
         add("ore_8", "Palladium", WAIT, 750);
-        // chests a key opens: the waits are the ones the reference bot profiles collect them with (5 500 the pirate ones,
+        // chests a key opens: the waits are the ones common profiles collect them with (5 500 the pirate ones,
         // 5 000 the rest)
         add("PIRATE_BOOTY", "pirate chest (green)", BOOTY, 5_500);
         add("PIRATE_BOOTY_GOLD", "pirate chest (yellow, gold)", BOOTY, 5_500);
@@ -112,15 +112,15 @@ public final class BoxCatalog {
 
     /**
      * The client draws several server types with one picture, its id listing them all
-     * ({@code box_SOLAR_CLASH,box_MINDFIRE_BEHEMOTH_BOX_2,…} in the client's collectables XML), and the reference bot names a box by
-     * the first of them ({@code Box.update}: the asset id up to the first comma, {@code box_} cut off). The server's
-     * type → the reference bot's name, for every such group of the client of 2026-11-18.
+     * ({@code box_SOLAR_CLASH,box_MINDFIRE_BEHEMOTH_BOX_2,…} in the client's collectables XML), and common profiles name a box by
+     * the first of them (the asset id up to the first comma, {@code box_} cut off). The server's
+     * type → that name, for every such group of the client of 2026-11-18.
      */
-    private static final Map<String, String> DARKBOT_NAMES = new LinkedHashMap<>();
+    private static final Map<String, String> PICTURE_NAMES = new LinkedHashMap<>();
 
     private static void group(String first, String... others) {
         for (String o : others) {
-            DARKBOT_NAMES.put(o, first);
+            PICTURE_NAMES.put(o, first);
         }
     }
 
@@ -143,15 +143,15 @@ public final class BoxCatalog {
     }
 
     /**
-     * the reference bot's name of a type the server sends, when it differs ({@link #DARKBOT_NAMES}): the reference bot profiles collect the
+     * The picture's name of a type the server sends, when it differs ({@link #PICTURE_NAMES}): common profiles collect the
      * invoke's and the behemoth's boxes as {@code SOLAR_CLASH}, the server sends {@code INVOKE_XVI_BOX_2} and
      * {@code MINDFIRE_BEHEMOTH_BOX_2} (seen live 2026-11-14). {@code null} when none.
      */
-    public static String darkBotName(String serverType) {
+    public static String pictureName(String serverType) {
         if (serverType == null) {
             return null;
         }
-        String name = DARKBOT_NAMES.get(serverType);
+        String name = PICTURE_NAMES.get(serverType);
         if (name == null && (serverType.startsWith("INVOKE_XVI_BOX") || serverType.startsWith("MINDFIRE_BEHEMOTH_BOX"))) {
             return "SOLAR_CLASH";
         }
@@ -159,8 +159,8 @@ public final class BoxCatalog {
     }
 
     /**
-     * A booty key as the reference bot names it ({@code Stats.BootyKey}), the server's code of its count ({@code 0|A|BK|12},
-     * {@code ServerCommands.BOOTY_KEYS_*}) and the chest it opens — the reference plugin's {@code BootyKeyResourceMapper}, whose
+     * A booty key by its common name, the server's code of its count ({@code 0|A|BK|12},
+     * {@code ServerCommands.BOOTY_KEYS_*}) and the chest it opens — as a common booty key manager maps them, whose
      * green key opens the yellow {@code PIRATE_BOOTY_GOLD}.
      */
     public record BootyKey(String name, String code, String box, String title) {
@@ -183,22 +183,22 @@ public final class BoxCatalog {
             new BootyKey("BLACK_LIGHT_CODE", "BKBLC", "UNSTABLE_BLACKLIGHT_CACHE", "Blacklight ciphers"),
             new BootyKey("BLACK_LIGHT_DECODER", "BKBLD", "BLACKLIGHT-CRYPT", "Blacklight decoders"));
 
-    /** the reference plugin's keys, in its order. */
+    /** The booty keys, in the usual order. */
     public static List<BootyKey> bootyKeys() {
         return KEYS;
     }
 
-    /** A key by the reference bot's name ({@code GREEN}), or {@code null}. */
+    /** A key by its name ({@code GREEN}), or {@code null}. */
     public static BootyKey bootyKey(String name) {
         return KEYS.stream().filter(k -> k.name().equals(name)).findFirst().orElse(null);
     }
 
-    /** The key that opens a chest of this type (the reference bot's name), or {@code null}. */
+    /** The key that opens a chest of this type (its name), or {@code null}. */
     public static BootyKey keyFor(String boxType) {
         return KEYS.stream().filter(k -> k.box().equals(boxType)).findFirst().orElse(null);
     }
 
-    /** The wait the reference bot users set for the type, 0 when none is needed or the type is unknown. */
+    /** The usual wait for the type, 0 when none is needed or the type is unknown. */
     public static int waitMs(String type) {
         Box b = of(type);
         return b == null ? 0 : b.waitMs();

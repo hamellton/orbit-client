@@ -13,8 +13,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The pet's kamikaze in a gate as the reference bot's the reference plugin does it ({@code KamikazeHandler}, read from its classes on the
- * test machine, 2026-11-15; the kamikaze and the ship's behaviour exactly as the reference bot):
+ * The pet's kamikaze in a gate as a reference gate routine does it (its kamikaze handler, studied on
+ * 2026-11-15; the kamikaze and the ship's behaviour exactly as there):
  * <ol>
  *   <li>the NPCs flagged {@code KAMIKAZE} (ABG: Kristallin, Saimon, Sibelonit) that aim at the ship now or did within
  *       1 s, and are near the kamikaze point {@code K} (the map's centre (10 000, 6 000) less (1 500, 1 000): within
@@ -26,10 +26,10 @@ import org.slf4j.LoggerFactory;
  *   <li>active: the hull at 60 % or less or the shield at 40 % or less — given up with the cooldown; the pet blown up —
  *       the cooldown (30 / 60 / 120 s by the gear's level) and the fight as usual; no blast in 10 s — gathering again.</li>
  * </ol>
- * The nearest of them is kept locked (selected, not shot at) while gathering and for the blast — the reference plugin locks
+ * The nearest of them is kept locked (selected, not shot at) while gathering and for the blast — the reference locks
  * the closest valid one before it turns the gear on; the pet flies at the locked one.
- * the reference plugin also shoots a rocket at its own pet to bring its HP under 20 % when solo; that is not done here (not
- * known to be allowed by the server): the pet goes in at its HP and is shot down by the bunch, as the reference plugin does.
+ * The reference also shoots a rocket at its own pet to bring its HP under 20 % when solo; that is not done here (not
+ * known to be allowed by the server): the pet goes in at its HP and is shot down by the bunch, as another reference does.
  */
 final class GateKamikaze {
 
@@ -37,7 +37,7 @@ final class GateKamikaze {
 
     enum Stage { INACTIVE, PRIMED, GATHERING, ACTIVE }
 
-    /** The kamikaze point off the map's centre (the reference plugin: centre (10 000, 6 000) + (−1 500, −1 000)). */
+    /** The kamikaze point off the map's centre (the reference: centre (10 000, 6 000) + (−1 500, −1 000)). */
     static final int K_X = 10_000 - 1_500;
     static final int K_Y = 6_000 - 1_000;
     static final double NEAR_K = 3_000;
@@ -60,14 +60,14 @@ final class GateKamikaze {
     private int gear = -1;
     private int lockedId;
     private long toldAt = Long.MIN_VALUE / 2;
-    /** The wave started with nothing about (between waves): kept till the blast, as the reference plugin's PRIMED. */
+    /** The wave started with nothing about (between waves): kept till the blast, as the reference's PRIMED. */
     private boolean primed;
-    /** the reference plugin's defaults: hpRange 0.10–0.25, shieldRange 0.40–0.95 (start at the max, abort at the min). */
+    /** The reference defaults: hpRange 0.10–0.25, shieldRange 0.40–0.95 (start at the max, abort at the min). */
     static final double HP_MIN = 0.25;
     static final double SHIELD_MIN = 0.95;
     static final double HP_ABORT = 0.10;
     static final double SHIELD_ABORT = 0.40;
-    /** The pet blows only below this share of its HP (the reference plugin's PET_LOW_HP). */
+    /** The pet blows only below this share of its HP (the reference PET_LOW_HP). */
     static final double PET_LOW = 0.19;
     private long rocketAt = Long.MIN_VALUE / 2;
     private long rocketToldAt = Long.MIN_VALUE / 2;
@@ -86,7 +86,7 @@ final class GateKamikaze {
         return stage;
     }
 
-    /** Between waves (nothing to fight or pick up): the next wave's start counts as primed (the reference plugin). */
+    /** Between waves (nothing to fight or pick up): the next wave's start counts as primed (as in the reference). */
     void waiting() {
         if (stage == Stage.INACTIVE) {
             stage = Stage.PRIMED;
@@ -102,7 +102,7 @@ final class GateKamikaze {
         JsonNode k = s.path("kamikaze");
         WorldSnapshot.Pet pet = w.pet();
         // the gear: listed among the pet's modes, or its button on the item bar — the game drops the mode from the list
-        // while it cools down (live 2026-11-15 on gb2: mode 10 reported missing 14 s after a blast)
+        // while it cools down (live 2026-11-15: mode 10 reported missing 14 s after a blast)
         boolean hasGear = pet.gears().isEmpty() || pet.gears().contains(PetGearTypeModule.PETGEARTYPE_KAMIKAZE)
                 || w.items().containsKey(KAMIKAZE_ITEM);
         if (!k.path("enabled").asBoolean(false) || !c.pet().enabled() || !pet.owned() || !hasGear) {
@@ -114,8 +114,8 @@ final class GateKamikaze {
         if (stage == Stage.ACTIVE) {
             return active(k, w, h, pet, now);
         }
-        // the reference plugin's KamikazeHandler.tick: the flagged NPCs aiming at the ship (at K or at a primed wave's start) —
-        // fewer than minNpcs: the usual fight; a part of a wave is no reason to wait for the rest (the reference bot neither)
+        // the kamikaze tick: the flagged NPCs aiming at the ship (at K or at a primed wave's start) —
+        // fewer than minNpcs: the usual fight; a part of a wave is no reason to wait for the rest (the reference neither)
         List<WorldSnapshot.Ship> flagged = flagged(c, w, h);
         List<WorldSnapshot.Ship> valid = valid(c, w, h, now);
         int min = Math.max(1, k.path("minNpcs").asInt(5));
@@ -133,7 +133,7 @@ final class GateKamikaze {
             orbitAngle = Double.NaN;
         }
         if (stage == Stage.PRIMED) {
-            primed = true; // the reference plugin keeps the wave's start till the blast
+            primed = true; // the reference keeps the wave's start till the blast
         }
         stage = Stage.GATHERING;
         // enterKamikazeState: the kamikaze's ship mode, no shots at the NPCs
@@ -147,7 +147,7 @@ final class GateKamikaze {
         WorldSnapshot.Item button = w.items().get(KAMIKAZE_ITEM);
         boolean gameReady = (pet.gears().isEmpty() || pet.gears().contains(PetGearTypeModule.PETGEARTYPE_KAMIKAZE))
                 && (button == null || button.remainingMs(now) == 0);
-        // the pet out and alive: a dead or docked one «blew up» 0.1 s after the gear (live 2026-11-15 on gb2)
+        // the pet out and alive: a dead or docked one «blew up» 0.1 s after the gear (live 2026-11-15)
         boolean petOut = pet.alive() && pet.active();
         boolean petLow = petLow(pet);
         boolean petReady = false;
@@ -184,11 +184,11 @@ final class GateKamikaze {
                     ctx.nav().stop();
                     gear = PetGearTypeModule.PETGEARTYPE_KAMIKAZE;
                 }
-                return true; // tight: no new circling step, as the reference plugin returns before moveAroundPoint
+                return true; // tight: no new circling step, as the reference returns before moving round the point
             }
         }
         if (ms(now - toldAt) >= 10_000) {
-            // why no blast yet, every 10 s (live 2026-11-15 on gb2: circling Kristallins with nothing said)
+            // why no blast yet, every 10 s (live 2026-11-15: circling Kristallins with nothing said)
             toldAt = now;
             log.info("Kamikaze: waiting — with flag {}, firing {}, towards {}, spread {} (need ≤ {}), nearest at {}, HP {}%, shield {}%,"
                             + " pet HP {}% (need < {}%), reload {}", flagged.size(), aiming(w, h, now), valid.size(),
@@ -205,13 +205,13 @@ final class GateKamikaze {
         return true;
     }
 
-    /** The pet's HP under {@link #PET_LOW} of its maximum (the reference plugin's isPetHpLow; no maximum known: not low). */
+    /** The pet's HP under {@link #PET_LOW} of its maximum (the reference pet-HP-low check; no maximum known: not low). */
     static boolean petLow(WorldSnapshot.Pet pet) {
         double p = pet.health().hpPercent();
         return p >= 0 && p < PET_LOW;
     }
 
-    /** Selects the own pet and fires the selected rocket at it, once a second (the reference plugin's launchRocket). */
+    /** Selects the own pet and fires the selected rocket at it, once a second (as the reference launches it). */
     private void rocketPet(WorldSnapshot w, WorldSnapshot.Hero h, WorldSnapshot.Pet pet, long now) {
         WorldSnapshot.Ship own = w.ships().get(pet.id());
         if (own == null) {
@@ -275,7 +275,7 @@ final class GateKamikaze {
         }
     }
 
-    /** The cooldown by the gear's level (the reference plugin LEVEL_1/2/3 = 120/60/30 s), the setting {@code level}. */
+    /** The cooldown by the gear's level (LEVEL_1/2/3 = 120/60/30 s), the setting {@code level}. */
     static long cooldownMs(JsonNode k) {
         return switch (k.path("level").asInt(3)) {
             case 1 -> 120_000;
@@ -327,8 +327,8 @@ final class GateKamikaze {
     private final Map<Integer, Double> heading = new HashMap<>();
 
     /**
-     * the reference bot's {@code Ship.isAiming}: the NPC faces the ship within {@link #AIM_ANGLE} — it comes at it or shoots it,
-     * not only shoots (2026-11-15: Sibelonits were fought by lasers, the reference bot gathers them from the start).
+     * The common aiming check: the NPC faces the ship within {@link #AIM_ANGLE} — it comes at it or shoots it,
+     * not only shoots (2026-11-15: Sibelonits were fought by lasers, the reference gathers them from the start).
      */
     private boolean aiming(WorldSnapshot.Ship s, WorldSnapshot.Hero h) {
         if (s.attackTargetId() == h.id()) {
@@ -345,7 +345,7 @@ final class GateKamikaze {
         return (phi > Math.PI ? 2 * Math.PI - phi : phi) < AIM_ANGLE;
     }
 
-    /** the reference bot's isAiming: within this of the way to the ship (rad). */
+    /** The aiming check: within this of the way to the ship (rad). */
     static final double AIM_ANGLE = 0.2;
 
     /** How many NPCs aimed at the ship within the last second. */
@@ -370,7 +370,7 @@ final class GateKamikaze {
     }
 
     /**
-     * Round K at {@link #ORBIT} (the reference plugin's moveAroundPoint(centerX, centerY, 1500)), the reference bot's circling: the distance
+     * Round K at {@link #ORBIT} (the reference moves round the point at 1500), the common circling: the distance
      * pulled toward the radius by at most 750 a step, the angle stepped by (0.625·speed + 125) / radius.
      */
     private void gather(WorldSnapshot w, WorldSnapshot.Hero h, double orbitRadius) {
@@ -379,7 +379,7 @@ final class GateKamikaze {
         double d = Math.hypot(h.x() - cx, h.y() - cy);
         double a = Math.atan2(h.y() - cy, h.x() - cx);
         if (Double.isNaN(orbitAngle)) {
-            orbitAngle = 1; // one way round, as the reference bot keeps its direction
+            orbitAngle = 1; // one way round, as the common circling keeps its direction
         }
         double dist = orbitRadius + Math.max(-750, Math.min(750, orbitRadius - d));
         double speed = Math.max(200, h.speed());

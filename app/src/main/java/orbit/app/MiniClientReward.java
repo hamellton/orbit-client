@@ -14,7 +14,7 @@ import org.slf4j.LoggerFactory;
  * The downloadable client's own login reward («Client reward», window {@code miniclient_reward}): the server sends
  * {@code MiniClientRewardInfoCommand{isClaimable, daysClaimed, rewardList}} on login; the window's button sends
  * {@code MiniClientRewardClaimRequest} (no fields) and the server answers {@code MiniClientRewardDayInfoCommand{daysClaimed+1,
- * isClaimable=false}} (the user's own claim, st2 2026-11-26). The bot claims like that button, as {@link DeluxeCalendar}.
+ * isClaimable=false}} (a claim by hand, live 2026-11-26). The bot claims like that button, as {@link DeluxeCalendar}.
  */
 public final class MiniClientReward {
 

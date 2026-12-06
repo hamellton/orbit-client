@@ -9,7 +9,7 @@ import orbit.secrets.SecretMask;
 
 /**
  * The website shop of the logged-in account (the in-game client buys nothing itself; the game's
- * AmmunitionBuyRequest is never sent by it). Facts from the open-source the reference bot the reference plugin Autobuy:
+ * AmmunitionBuyRequest is never sent by it). Facts from an open-source auto-buy reference:
  * <ul>
  *   <li>the ammunition page {@code indexInternal.es?action=internalDock&tpl=internalDockAmmo} carries
  *       {@code Shop.Parameters = {…, "itemData": {"<item id>": {category, code, price, currency, maxAmount…}}}};
@@ -174,7 +174,7 @@ public final class Shop {
             return "Drones";
         }
         if (loot.startsWith("equipment_petgear_") || loot.startsWith("pet_")) {
-            return "PetGear"; // the P.E.T. itself is sold among its gears (2026-11-28: no tab for pet_pet10, int1's five stood at it)
+            return "PetGear"; // the P.E.T. itself is sold among its gears (2026-11-28: no tab for pet_pet10, five accounts stood at it)
         }
         return null;
     }
@@ -231,7 +231,7 @@ public final class Shop {
         form.put("amount", String.valueOf(amount));
         form.put("level", level > 0 ? String.valueOf(level) : "");
         // the page's name field (itemName, 1–16 characters): the site refuses a P.E.T. without a name (2026-11-28 int1:
-        // «Имя P.E.T. должно содержать от 1 до 16 знаков!»)
+        // the site's «the P.E.T. name must have 1 to 16 characters!»)
         form.put("selectedName", "pet".equals(item.category()) ? PET_NAME : "");
         return form;
     }

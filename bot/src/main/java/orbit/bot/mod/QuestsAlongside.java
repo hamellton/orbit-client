@@ -9,8 +9,8 @@ import orbit.world.Quests;
 import orbit.world.WorldSnapshot;
 
 /**
- * Quests alongside another main module (quests on top of the main module, as in the reference plugin, so the season goes on by the
- * way; the reference plugin's {@code useAsBehavior}): {@code modules.quests.alongside} on, the module stays what it is —
+ * Quests alongside another main module (quests on top of the main module, as a behaviour beside it, so the season goes on by the
+ * way): {@code modules.quests.alongside} on, the module stays what it is —
  * no flights to the quest giver or to other maps. What goes on beside it:
  * <ul>
  *   <li>the passes' free buttons ({@link PassCare}: Season Pass levels, Battle Pass, Galaxy Trek) — no rerolls and no

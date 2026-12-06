@@ -1,202 +1,200 @@
-# Движение в бою: кружение, дистанция, угрозы вокруг
+# Movement in combat: circling, distance, threats around
 
-Запрос пользователя (2026-11-12):
-- на BL-карте и на обычных картах бот в бою держит радиус и меняет траекторию, чтобы его не били другие NPC и прочие угрозы;
-- для медленных и стоячих NPC (кубы, Attend IX, инвоки, бегемот) кружение не помогает — им нужно своё.
+Requirements (2026-11-12):
+- on a BL map and on ordinary maps the bot holds its radius in combat and changes its trajectory so that other NPCs and other threats do not hit it;
+- for slow and stationary NPCs (cubes, Attend IX, Invokes, Behemoth) circling does not help: they need their own handling.
 
-Сейчас только описание, код не меняем.
+This was first only a description, with no code change.
 
-## Как это сделано в the reference bot (факты из исходников, GPL — берём логику, не код)
+## How the common reference approach does it (facts from a reference bot's open sources: take the logic, not the code)
 
-Источники:
-- `DarkBotAPI/shared/.../modules/LootModule.java` — текущая версия;
-- `the reference bot/modules/LootModule.java`, `modules/utils/NpcAttacker.java`, `core/utils/Drive.java`, `core/utils/pathfinder/*` — старая.
+Sources: the current and the older versions of the reference bot's loot module, its NPC attacker, its drive and pathfinder utilities.
 
-the reference bot: публичных описаний поведения не нашлось, есть только `reference/astra-config.json` (что видит пользователь).
+No public description of the behaviour of a second, commercial bot was found; only its exported configuration is visible (`reference/astra-config.json`, what its user sees).
 
-1. **Куда целиться.** В место, где NPC будет через 250 мс (`destinationInTime`). Угол считается от этой точки к кораблю.
-2. **Радиус** — из таблицы NPC. Старая версия его меняет:
-   - NPC стоит или у него меньше 25% HP — не больше 600;
-   - ещё не взят в цель / не стреляем — не больше 550;
-   - флаг `AGGRESSIVE_FOLLOW` при малом HP NPC — радиус ×0,75.
-3. **Кружение:**
-   - **Шаг угла** = max(0, 0,625·скорость корабля + 0,625·скорость NPC − расстояние до точки на круге) / радиус. Чем быстрее оба, тем быстрее обход; корабль, отставший от круга, сначала догоняет.
-   - **Радиус** поправляется не больше чем на ±радиус/2 за шаг, круг плавный.
-   - **Направление** (`getBestDir`): по 5 точкам вперёд в каждую сторону. Направление меняется, если у одной стороны сумма ушла в минус, а у другой нет, или другая лучше на 300.
-   - **Оценка точки:** −1000, если туда нельзя (край карты, препятствие, запретная зона, мины). Минус «насколько точка внутри радиуса каждого другого NPC» (max(0, его радиус − расстояние)). **Так the reference bot обходит других NPC: мягко, по их радиусам из таблицы.** Цель из-за них не меняет.
-   - **Нельзя в точку** (`searchValidLocation`): спираль наружу (угол ±0,3, расстояние +2 за шаг). Не нашлось — точка в 500 от NPC.
-4. **Флаг `NO_CIRCLE`** («не кружить, просто быть в радиусе»):
-   - стоять, пока до NPC от min(радиус−200, радиус/2) до радиуса;
-   - вышли из полосы — случайная точка в полосе почти под тем же углом;
-   - при радиусе больше 750 флаг не действует.
-5. **Конфиги корабля:**
-   - «бег», если NPC меньше 25% HP и он дальше 2 радиусов;
-   - «роум», если дальше 3 радиусов;
-   - иначе «атака».
-6. **Бросить цель:**
-   - дальше 3000 (`NPC_DISTANCE_IGNORE`);
-   - глубоко в препятствии;
-   - Invoke с флагом PASSIVE — в чёрный список на 10 мин после захвата.
-7. **Выбор цели:** меньший приоритет → у текущей бонус до 20 (растёт, когда у неё падает HP) → меньше % HP → ближе.
-8. **Чего в the reference bot нет:**
-   - режима «держать дистанцию / отходить» (kite);
-   - особых правил для медленных и стоячих NPC (кроме ограничения радиуса);
-   - обхода станций кланов (класс есть, но выключен);
-   - особых правил для BL.
+1. **Where to aim.** At the place where the NPC will be in 250 ms (`destinationInTime`). The angle is computed from that point to the ship.
+2. **Radius** comes from the NPC table. The older version changes it:
+   - the NPC stands still or has less than 25% HP: at most 600;
+   - not yet targeted / not shooting: at most 550;
+   - flag `AGGRESSIVE_FOLLOW` with low NPC HP: radius x0.75.
+3. **Circling:**
+   - **Angle step** = max(0, 0.625 * ship speed + 0.625 * NPC speed - distance to the point on the circle) / radius. The faster both are, the faster the orbit; a ship that fell behind the circle first catches up.
+   - **Radius** is corrected by at most +-radius/2 per step, so the circle is smooth.
+   - **Direction** (`getBestDir`): 5 points ahead in each direction. The direction changes if one side's sum went negative and the other did not, or the other is better by 300.
+   - **Point score:** -1000 if the point is forbidden (map edge, obstacle, forbidden zone, mines). Minus "how deep the point is inside each other NPC's radius" (max(0, its radius - distance)). **This is how the reference approach avoids other NPCs: softly, by their radii from the table.** The target is not changed because of them.
+   - **Point not allowed** (`searchValidLocation`): a spiral outwards (angle +-0.3, distance +2 per step). If nothing is found, a point 500 from the NPC.
+4. **Flag `NO_CIRCLE`** ("do not circle, just stay within the radius"):
+   - stand while the distance to the NPC is between min(radius-200, radius/2) and the radius;
+   - when out of the band, a random point in the band at almost the same angle;
+   - with a radius over 750 the flag has no effect.
+5. **Ship configurations:**
+   - "run" if the NPC has less than 25% HP and is farther than 2 radii;
+   - "roam" if farther than 3 radii;
+   - otherwise "attack".
+6. **Giving up a target:**
+   - farther than 3000 (`NPC_DISTANCE_IGNORE`);
+   - deep inside an obstacle;
+   - an Invoke with flag PASSIVE: blacklisted for 10 min after being targeted.
+7. **Target choice:** lower priority first, then the current target gets a bonus of up to 20 (it grows as its HP drops), then lower HP %, then closer.
+8. **What the reference approach does not have:**
+   - a "keep distance / back off" mode (kite);
+   - special rules for slow and stationary NPCs (other than the radius limit);
+   - avoiding clan stations (a class exists but is switched off);
+   - special rules for BL.
 
-   Игроков обходит не кружение, а «безопасность»: бегство к порталу, базе или станции.
+   Players are avoided not by circling but by "safety": escape to a portal, a base or a station.
 
-## Что есть у нас сейчас
+## What we have now
 
-- **Кружение** (`Attacker.circle`):
-  - фиксированный шаг 35°, на предсказанное место NPC;
-  - направление случайное и не меняется;
-  - других NPC не учитывает.
-- **Держать дистанцию** (`Attacker.kite`, 2026-11-12):
-  - из 24 направлений выбирает то, где цель ближе всего к радиусу; когда цель слишком близко — уходит прямо от неё;
-  - учитывает предпочтительную и запретную зоны, круги опасности (обидчики, станции кланов);
-  - штраф за точку ближе 900 к любому другому NPC;
-  - плавный поворот.
-- **Стоять на радиусе.**
-- **Обход другого:** мины и препятствия — в навигаторе; обидчики и станции кланов — кругами опасности.
+- **Circling** (`Attacker.circle`):
+  - a fixed 35 degree step, towards the NPC's predicted place;
+  - the direction is random and does not change;
+  - other NPCs are not considered.
+- **Keeping distance** (`Attacker.kite`, 2026-11-12):
+  - out of 24 directions it picks the one where the target is closest to the radius; when the target is too close, it moves straight away from it;
+  - it takes the preferred and forbidden zones and danger circles (offenders, clan stations) into account;
+  - a penalty for a point closer than 900 to any other NPC;
+  - a smooth turn.
+- **Standing at the radius.**
+- **Avoiding others:** mines and obstacles in the navigator; offenders and clan stations as danger circles.
 
-## Как сделаем
+## What we will do
 
-### Д1. Кружение как у the reference bot, но с оценкой угроз
+### D1. Circling as in the reference approach, but with a threat score
 
-- **Шаг угла** — от скоростей корабля и NPC (формула выше), а не фиксированные 35°.
-- **Направление** — по 5 точкам вперёд в обе стороны, по их оценке, с правилом смены, как у the reference bot. Не случайно и навсегда.
-- **Нельзя в точку** — поиск по спирали.
-- **Радиус** — правила the reference bot для стоящих и раненых NPC.
+- **Angle step** from the ship's and the NPC's speeds (formula above), not a fixed 35 degrees.
+- **Direction** from 5 points ahead in both directions, by their score, with the same switching rule. Not random and not forever.
+- **Point not allowed**: a spiral search.
+- **Radius**: the reference rules for standing and wounded NPCs.
 
-### Д2. Оценка угроз для каждой точки (общая для кружения, дистанции и стояния)
+### D2. Threat score for every point (shared by circling, distance and standing)
 
-Точка получает штрафы:
-- **другие NPC:**
-  - внутри их радиуса атаки (наш радиус из таблицы, иначе рекомендованный, иначе 560) — штраф по глубине, как у the reference bot;
-  - сильнее, если NPC агрессивный (сам нападает) или уже бьёт нас;
-  - мирных, кого никто не трогает, можно учитывать слабее;
-- **вражеские игроки рядом** — по их досягаемости (~700) и сильнее, если они нас били (обидчики);
-- **станции чужих кланов** — нельзя (уже есть);
-- **мины, препятствия, запретная зона, край карты** — нельзя;
-- **предпочтительная зона** — бонус, если корабль в ней.
+A point gets penalties:
+- **other NPCs:**
+  - inside their attack radius (our radius from the table, else the recommended one, else 560): a penalty by depth, as in the reference approach;
+  - stronger if the NPC is aggressive (attacks on its own) or is already hitting us;
+  - peaceful ones that nobody touches may count less;
+- **enemy players nearby:** by their reach (~700) and stronger if they hit us (offenders);
+- **stations of other clans:** forbidden (already there);
+- **mines, obstacles, forbidden zone, map edge:** forbidden;
+- **preferred zone:** a bonus if the ship is in it.
 
-### Д3. Режим по типу NPC: «авто» и выбор вручную
+### D3. Mode by NPC type: "auto" and manual choice
 
-- **Колонка «Движение» в таблице NPC:** авто / кружить / держать дистанцию / стоять. Плюс общее «В бою» в конфиге по умолчанию.
-- **«Авто» решает по скорости NPC**, которую бот видит сам (у нас уже есть замер скорости цели):
-  - **быстрый догоняющий** (Impulse II, большинство обычных NPC) — **кружить** с оценкой угроз (Д1+Д2). Убежать от него нельзя: он быстрее или почти так же быстр. Кружение по безопасной стороне уводит от других NPC, траектория меняется по оценке;
-  - **медленный** (Attend IX — 150, кубы) — **держать дистанцию**: бить с радиуса, отходить, когда подходит. Отход — в сторону с лучшей оценкой угроз;
-  - **стоячий** (Invoke XVI, Mindfire Behemoth — скорость 0) — **стоять**: выбрать точку на радиусе вокруг него с лучшей оценкой угроз и стоять там. Перейти, только если угроза подошла (у бегемота ударная волна вблизи — радиус не меньше заданного).
+- **A "Movement" column in the NPC table:** auto / circle / keep distance / stand. Plus a general "In combat" in the default config.
+- **"Auto" decides by the NPC's speed**, which the bot sees itself (we already measure the target's speed):
+  - **fast chaser** (Impulse II, most ordinary NPCs): **circle** with the threat score (D1+D2). It cannot be outrun: it is faster or nearly as fast. Circling on the safe side leads away from other NPCs, and the trajectory changes by the score;
+  - **slow** (Attend IX: 150, cubes): **keep distance**: hit from the radius, back off when it comes close. The retreat goes to the side with the better threat score;
+  - **stationary** (Invoke XVI, Mindfire Behemoth: speed 0): **stand**: pick a point on the radius around it with the best threat score and stay there. Move only if a threat approaches (the Behemoth has a close-range shock wave, so the radius is not less than the set one).
 
-### Д4. Не брать цель в толпе
+### D4. Do not take a target in a crowd
 
-При выборе цели учитывать её окружение: «рядом ещё N агрессивных — сначала другая, или подлететь с той стороны, где их нет». Путь к цели — мимо радиусов других агрессивных NPC.
+When choosing a target, consider its surroundings: "N more aggressive ones nearby, take another first, or approach from the side where they are not". The path to the target goes around the radii of other aggressive NPCs.
 
-### Д5. Проверка
+### D5. Verification
 
-- **Тесты:** NPC-преследователь + второй NPC рядом — точки и траектория не заходят в его радиус; стоячий NPC — корабль стоит в безопасной точке; медленный — дистанция держится.
-- **Вживую:** BL_FARM на 2-BL (Impulse и Attend), CUBIKON (куб медленный — не кружить, стоять или держать дистанцию по выбору пользователя).
+- **Tests:** a chasing NPC plus a second NPC nearby: the points and the trajectory do not enter its radius; a stationary NPC: the ship stands at a safe point; a slow one: the distance is kept.
+- **Live:** BL_FARM on 2-BL (Impulse and Attend), CUBIKON (the cube is slow: do not circle, stand or keep distance, as chosen).
 
-## Решения пользователя (2026-11-13)
+## Decisions (2026-11-13)
 
-- **Кубы — как сейчас:** кружение, и в «авто» тоже.
-- **NPC стреляют, когда их задели.** Поэтому сильнее всего сторониться тех, кто бьёт нас сейчас (их досягаемость — радиус + 250); затем видов, что нападали сами (бот запоминает); тех, кого никто не трогает, — слабо.
+- **Cubes stay as now:** circling, in "auto" too.
+- **NPCs shoot when they are hit.** So the strongest avoidance goes to those hitting us now (their reach is radius + 250); then to the kinds that attacked on their own (the bot remembers); NPCs nobody touches count weakly.
 
-## Сделано (2026-11-13)
+## Done (2026-11-13)
 
-- `Threats` — оценка точки (Д2).
+- `Threats`: the point score (D2).
 - `Attacker`:
-  - режим по NPC: колонка «Движение» в таблице или «В бою» конфига, «Авто» по скорости вида NPC (Д3);
-  - кружение как у the reference bot с оценкой угроз: шаг от скоростей, сторона по 5 точкам, спираль (Д1);
-  - отход и стояние с оценкой угроз;
-  - подлёт с безопасной стороны (Д4).
-- `Targets` — из равных по приоритету сначала цель без толпы агрессивных рядом (Д4).
-- Тесты: кружение вдали от стреляющего NPC, стояние вне его досягаемости, «авто» у стоячей цели, отход от догоняющего.
-- **Осталось (Д5): проверка вживую — BL_FARM на 2-BL, CUBIKON.**
+  - a mode per NPC: the "Movement" column in the table or "In combat" of the config, "Auto" by the speed of the NPC kind (D3);
+  - circling as in the reference approach with a threat score: step from speeds, side by 5 points, spiral (D1);
+  - backing off and standing with a threat score;
+  - approach from the safe side (D4).
+- `Targets`: among equal priorities, a target without a crowd of aggressive NPCs nearby goes first (D4).
+- Tests: circling away from a shooting NPC, standing out of its reach, "auto" for a stationary target, backing off from a chaser.
+- **Left (D5): live check, BL_FARM on 2-BL, CUBIKON.**
 
-## Ночные тесты (2026-11-13, Solace, LCB-10, всё за кредиты)
+## Overnight tests (2026-11-13, Solace, LCB-10, everything on credits)
 
-Карты своей компании (EIC), 15–25 мин каждая. Записи боёв — в `local/fight-log.csv`.
+Maps of the own company (EIC), 15-25 min each. Combat records are in `local/fight-log.csv`.
 
-| Карта | Убито за цикл | В час | Ремонты / смерти | Что видно |
+| Map | Killed per cycle | Per hour | Repairs / deaths | What is seen |
 |---|---|---|---|---|
-| 2-1 | 9–10 | 30–35 | 0 / 0 | стартовая карта: новички добивают Streuner раньше, награды почти нет — для фарма не годится |
-| 2-2 | 24 | 70 | 0 / 0 | Lordakia «пропадали» на краю видимости — исправлено (3 с лететь к последнему месту) |
-| 2-3 | 61–83 | 179–276 | 0 / 0 | Mordon, Devolarium и все боссы убиваются; Lordakia и Saimon почти всегда уже чужие; погоня в конфигурации бега дала +50 % |
+| 2-1 | 9-10 | 30-35 | 0 / 0 | starter map: newcomers finish Streuners first, almost no rewards; not suitable for farming |
+| 2-2 | 24 | 70 | 0 / 0 | Lordakia "vanished" at the edge of view; fixed (fly to the last place for 3 s) |
+| 2-3 | 61-83 | 179-276 | 0 / 0 | Mordon, Devolarium and all bosses can be killed; Lordakia and Saimon are almost always someone else's already; chasing in the run configuration gave +50 % |
 | 2-6 | 67 | 195 | 0 / 0 | Kristallin, Plagued Kristallin, Boss Kristallin |
-| 2-7 | 71 за 25 мин | 167 | 0 / 0 | Kristallin, Kristallon; Boss Kristallon на LCB-10 — «не тяну» |
+| 2-7 | 71 in 25 min | 167 | 0 / 0 | Kristallin, Kristallon; Boss Kristallon on LCB-10: "cannot handle" |
 | 2-8 | 78 | 228 | 0 / 0 | StreuneR, Boss StreuneR |
-| 2-BL | 0 | 0 | частые / 4 смерти | толпа Abide I и Steadfast III, корабль без щитов в боевой конфигурации — не тянет |
+| 2-BL | 0 | 0 | frequent / 4 deaths | a crowd of Abide I and Steadfast III, a ship without shields in the combat configuration: cannot handle |
 
-**Подобранные радиусы** (`local/npc-radius-learned.json`; подбор убран 2026-11-20, радиусы как в the reference bot — `docs/PLAN.md`):
-- Kristallin — 605;
-- Kristallon — 680, предел: дальше лазеры не достают;
-- Plagued Kristallin — 740;
-- Boss Kristallon — 675;
-- Boss Mordon — 550.
+**Learned radii** (`local/npc-radius-learned.json`; the learning was removed on 2026-11-20, radii are as in the reference approach, see `docs/PLAN.md`):
+- Kristallin: 605;
+- Kristallon: 680, the limit: farther, the lasers do not reach;
+- Plagued Kristallin: 740;
+- Boss Kristallon: 675;
+- Boss Mordon: 550.
 
-**Что изменено за ночь:**
-- **Выбор цели:**
-  - «только в предпочтительной зоне» теперь работает;
-  - цель в толпе агрессивных NPC пропускается;
-  - цель, к которой ближе другой игрок, пропускается;
-  - раненый не нами NPC — чужой.
-- **Ход боя:**
-  - «не тяну» — бросить цель, которую не убить до ремонта, и пропускать её вид 10 → 20 → 40 мин;
-  - цель, ушедшая из вида, — 3 с лететь к последнему месту;
-  - кружение сжимается только вокруг убегающей цели;
-  - отход — на 85 % радиуса;
-  - «Авто» решает по скорости после 1,5 с.
-- **Подбор радиуса по виду NPC:** дальше, пока цель бьёт больше 25 % боя, ближе — если лазеры не достают.
-- **Пеленгатор питомца в модуле «убивать и собирать»** (флаг `PET_LOCATOR`).
-- **Конфигурация бега:** только догонять почти мёртвую цель, как `RUN_CONFIG_IN_CIRCLE` у the reference bot; в тестовых конфигах включена погоня в конфигурации бега (`runModeChase`).
-- **Выживание:**
-  - ремонт проверяется раньше отхода от NPC;
-  - ранний ремонт при быстрой потере HP;
-  - отход от толпы, а не от одного NPC к другому;
-  - почти мёртвую цель добивать перед отходом.
+**What changed overnight:**
+- **Target choice:**
+  - "only in the preferred zone" now works;
+  - a target in a crowd of aggressive NPCs is skipped;
+  - a target closer to another player is skipped;
+  - an NPC wounded not by us is someone else's.
+- **Course of the fight:**
+  - "cannot handle": give up a target that cannot be killed before a repair, and skip its kind for 10 -> 20 -> 40 min;
+  - a target that left the view: fly to the last place for 3 s;
+  - circling tightens only around a fleeing target;
+  - backing off at 85 % of the radius;
+  - "Auto" decides by speed after 1.5 s.
+- **Radius learning per NPC kind:** farther while the target deals more than 25 % of the fight, closer if the lasers do not reach.
+- **The pet locator in the "kill and collect" module** (flag `PET_LOCATOR`).
+- **Run configuration:** only to chase a nearly dead target, as `RUN_CONFIG_IN_CIRCLE` of the reference approach; chasing in the run configuration (`runModeChase`) is on in the test configs.
+- **Survival:**
+  - the repair is checked before backing off from an NPC;
+  - an early repair on fast HP loss;
+  - backing off from a crowd, not from one NPC to another;
+  - a nearly dead target is finished before backing off.
 
-## Утро 2026-11-13
+## Morning 2026-11-13
 
-| Карта | Итог | Что видно |
+| Map | Result | What is seen |
 |---|---|---|
-| 2-3, 63 мин | 210 NPC (200/ч), 0 ремонтов / 0 смертей | Lordakia умирает с первого залпа — бой писался «пропала из вида», убийство не засчитывалось |
-| 2-7, 60 мин | 62 NPC, ~32 млн кредитов/ч, 1 смерть | Boss Kristallon убивается (14 из 14, ~140 с, −11 % HP за бой); смерть — время вышло посреди боя с боссом |
+| 2-3, 63 min | 210 NPCs (200/h), 0 repairs / 0 deaths | Lordakia dies with the first volley: the fight was logged as "vanished from view", and the kill was not counted |
+| 2-7, 60 min | 62 NPCs, ~32 million credits/h, 1 death | Boss Kristallon can be killed (14 of 14, ~140 s, -11 % HP per fight); the death: time ran out in the middle of a boss fight |
 
-**Что изменено:**
-- цель, уничтоженная сервером рядом с кораблём, — наше убийство, даже если атаку сервер ещё не подтвердил;
-- перезапуск сервера («Server restarting...») — не признак беды: подождать 5–8 мин и войти снова;
-- у стоящей или почти мёртвой цели радиус не урезается до 600 (правило the reference bot), если для вида подобран больший;
-- «время вышло» — сначала закончить бой (не дольше 5 мин), потом выход; если у портала при выходе бьёт NPC — прыжок через портал, выход на другой стороне;
-- в сводке ресурсы трюма отдельно от подобранных ящиков.
+**What changed:**
+- a target destroyed by the server next to the ship is our kill, even if the server has not yet confirmed the attack;
+- a server restart ("Server restarting...") is not a sign of trouble: wait 5-8 min and log in again;
+- for a standing or nearly dead target the radius is not cut to 600 (the reference rule) if a larger one is learned for the kind;
+- "time ran out": finish the fight first (at most 5 min), then leave; if an NPC hits at the portal while leaving, jump through the portal and leave on the other side;
+- in the summary the cargo resources are separate from the picked-up boxes.
 
-## День 2026-11-13: 3-BL (Impulse II на MCB-25, Attend IX на UCB-100)
+## Day 2026-11-13: 3-BL (Impulse II on MCB-25, Attend IX on UCB-100)
 
-**Кружение — как в the reference bot** (проверено по исходникам the reference bot):
-- сторона выбирается каждый шаг: до N точек вперёд и назад (настройка «Смотреть вперёд при кружении» = the reference bot
-  `MAX_CIRCLE_ITERATIONS`, по умолчанию 5, переносится из профилей the reference bot); смена стороны, только если одна сторона
-  чистая, а другая нет, или разница больше 300;
-- оценка точки: −1000, куда нельзя (мины, запретные зоны, станции чужих кланов, обидчики), минус «насколько точка
-  внутри радиуса» каждого другого NPC — радиус из таблицы NPC, вес у всех 1, стая тоже считается.
-- Итог: стая Impulse бьёт ~3 с за бой вместо 10–23, сама цель ~3 с; ~120 Impulse/ч, ремонтов 3–4 за 40 мин.
+**Circling as in the reference approach** (checked against its sources):
+- the side is chosen every step: up to N points ahead and back (the setting "Look ahead when circling" = the reference
+  `MAX_CIRCLE_ITERATIONS`, default 5, carried over from imported profiles); the side changes only if one side
+  is clear and the other is not, or the difference is more than 300;
+- point score: -1000 where it is forbidden (mines, forbidden zones, stations of other clans, offenders), minus "how deep
+  the point is inside the radius" of every other NPC; the radius comes from the NPC table, the weight is 1 for all, and the pack counts too.
+- Result: an Impulse pack hits for ~3 s per fight instead of 10-23, the target itself ~3 s; ~120 Impulses/h, 3-4 repairs per 40 min.
 
-**Сверх the reference bot:**
-- медленный NPC другого вида у цели (Attend IX, Steadfast III) — цель уводится за собой («Увожу … от …»), а не
-  кружение мимо него; от стаи своего вида не уводит (бесполезно — она быстрая);
-- Attend IX — «Авто» выбирает «держать дистанцию» (радиус подобрался 670 → 700); в конфиг Attend добавлены Impulse с
-  тем же приоритетом — бот отбивается от стаи, ремонтов меньше, ~10 трейсов Blacklight за Attend.
+**Beyond the reference approach:**
+- a slow NPC of another kind next to the target (Attend IX, Steadfast III): the target is led away ("Leading ... away from ..."), instead of
+  circling past it; it does not lead away from a pack of its own kind (useless, the pack is fast);
+- Attend IX: "Auto" picks "keep distance" (the radius settled at 670 -> 700); Impulses with the
+  same priority were added to the Attend config: the bot fights off the pack, fewer repairs, ~10 Blacklight traces per Attend.
 
-**Не решено:** Steadfast III бьёт дальше, чем его радиус в таблице (до 29 с за бой). Варианты: больший радиус вручную
-или запоминать, с какой дистанции NPC достаёт. В чужих BL-профилях Steadfast и Abide обычно не бьют (`PASSIVE`).
+**Not solved:** Steadfast III hits from farther than its radius in the table (up to 29 s per fight). Options: a larger radius by hand
+or remembering from which distance an NPC reaches. In common BL profiles Steadfast and Abide usually do not hit (`PASSIVE`).
 
-## Убрано 2026-11-16: «Отходить от NPC, которых не бью, если они стреляют» (`flee.npcs`)
+## Removed 2026-11-16: "Back off from NPCs I do not hit if they shoot" (`flee.npcs`)
 
-Галочку добавили 2026-11-13 для 2-BL (Abide I бил корабль, пока тот фармил импульсы). Она ломала другие сценарии:
-у Кубикона его Протегиты стреляют всё время, и бот отходил вместо боя; на 5-3 палладий не собирался из-за Interceptor
-и Barracuda. По решению пользователя фича удалена целиком: из `Offenders` (учёт стреляющих NPC и их кругов), из
-`BotConfig.Flee`, из вкладок «Безопасность» и «Палладий». Ключ `"npcs"` в старых конфигах игнорируется. Обход
-стреляющих игроков и чужих станций остался, как и выбор точки отхода в разрешённой части карты.
+The checkbox was added on 2026-11-13 for 2-BL (Abide I hit the ship while it farmed Impulses). It broke other scenarios:
+at Cubikon its Protegits shoot all the time and the bot backed off instead of fighting; on 5-3 palladium was not collected because of Interceptor
+and Barracuda. By decision the feature was removed entirely: from `Offenders` (the account of shooting NPCs and their circles), from
+`BotConfig.Flee`, from the "Safety" and "Palladium" tabs. The key `"npcs"` in old configs is ignored. Avoiding
+shooting players and foreign stations stayed, as did the choice of a retreat point in the allowed part of the map.
 
-**2026-11-16:** «Увести цель от NPC, который нападает сам» (вместо круга) не включается в бою с Cubikon: его Протегиты
-летают вместе с ним, бот уводил куб и был в досягаемости лишь ~55 % боя. Куб бот кружит, как the reference bot.
+**2026-11-16:** "Lead the target away from an NPC that attacks on its own" (instead of a circle) is not enabled in the fight with Cubikon: its Protegits
+fly together with it, the bot led the cube away and was within reach only ~55 % of the fight. The bot circles the cube as the reference approach does.

@@ -15,7 +15,7 @@ import orbit.protocol.gen.EternalBlacklightWaveInfoCommand;
 import orbit.protocol.gen.MenuActionRequest;
 import org.junit.jupiter.api.Test;
 
-/** EBG exactly as the reference bot (the reference plugin EternalBlacklightGate) with the runs, the CPU's craft. */
+/** EBG exactly as the reference gate behaviour, with the runs, the CPU's craft. */
 class EternalGateTest {
 
     static void cpus(Sim sim, int n) {

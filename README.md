@@ -2,54 +2,54 @@
 
 ![iBot](app/src/main/resources/orbit/app/icon/icon-128.png)
 
-**iBot** (раньше — Orbit, репозиторий `orbit-client`) — собственный пакетный клиент-бот для DarkOrbit (Java 21). Личный
-проект, не для распространения. Команда запуска и пакеты в коде пока называются `orbit` — переименование по шагам,
-`docs/RENAME-IBOT.md`.
+**iBot** (formerly Orbit, repository `orbit-client`) is a custom packet client-bot for DarkOrbit (Java 21). A personal
+project, not for distribution. The launch command and the packages in code are still called `orbit` — the rename goes
+in steps, `docs/RENAME-IBOT.md`.
 
-Статус: готовы разведка протокола, сниффер и генератор кода протокола (этапы 0–2); этап 3 почти
-закончен: вход на сайт, игровое подключение как у клиента, хранилище секретов, модель мира, данные
-карт, окно с мини-картой.
-План работ — `docs/PLAN.md`, описание протокола — `docs/recon/`.
+Status: protocol recon, the sniffer and the protocol code generator are done (stages 0–2); stage 3 is almost
+finished: website login, a client-like game connection, the secret vault, the world model, map data, a window with a
+minimap.
+The work plan is `docs/PLAN.md`, the protocol description is in `docs/recon/`.
 
-## Что нужно для разработки
+## What is needed for development
 
-- JDK 21 (Temurin). На macOS: `brew install --cask temurin@21` или распаковать сборку в
+- JDK 21 (Temurin). On macOS: `brew install --cask temurin@21` or unpack a build into
   `~/Library/Java/JavaVirtualMachines`.
-- Для обновления протокола дополнительно: Python 3, git и JPEXS FFDec
-  (zip с https://github.com/jindrapetrik/jpexs-decompiler/releases, путь к `ffdec.jar` — в `FFDEC_JAR`,
-  по умолчанию `~/tools/ffdec-26.4.0/ffdec.jar`).
+- To update the protocol also: Python 3, git and JPEXS FFDec
+  (a zip from https://github.com/jindrapetrik/jpexs-decompiler/releases, the path to `ffdec.jar` in `FFDEC_JAR`,
+  by default `~/tools/ffdec-26.4.0/ffdec.jar`).
 
-## Сборка и тесты
+## Build and tests
 
 ```sh
 export JAVA_HOME=$(/usr/libexec/java_home -v 21)   # macOS
 ./gradlew build
 ```
 
-Классы пакетов (`orbit.protocol.gen`, ~1400 шт.) генерируются при сборке из
-`reference/protocol/packets-*.json` и в git не хранятся.
+The packet classes (`orbit.protocol.gen`, ~1400) are generated at build time from
+`reference/protocol/packets-*.json` and are not kept in git.
 
-Тесты протокола:
-- каждый пакет заполняется случайными данными → кодируется → раскодируется → кодируется снова,
-  байты должны совпасть;
-- все пакеты из записанных сессий (`recordings/*.dorec`) раскодируются и кодируются обратно
-  байт в байт. Записи лежат только локально (в них данные аккаунта); без них тест пропускается.
+Protocol tests:
+- every packet is filled with random data → encoded → decoded → encoded again,
+  the bytes must match;
+- all packets from recorded sessions (`recordings/*.dorec`) are decoded and encoded back
+  byte for byte. The recordings are kept only locally (they hold account data); without them the test is skipped.
 
-## Сниффер
+## Sniffer
 
-Показывает живой трафик официального клиента с названиями и полями пакетов и пишет сессию в файл.
+Shows the live traffic of the official client with packet names and fields and writes the session to a file.
 
 ```sh
-scripts/sniff-session.sh          # запускает сниффер и DarkOrbit Client.app через него
+scripts/sniff-session.sh          # starts the sniffer and DarkOrbit Client.app through it
 ```
 
-- Журнал: `logs/sniffer.log`, записи: `recordings/session-*.dorec` (`sessionID` замаскирован).
-- Отчёт по записям: `sniffer/build/install/sniffer/bin/session-report recordings`
-  (`--show MoveRequest,AddBoxCommand` — показать примеры пакетов с полями).
+- Log: `logs/sniffer.log`, recordings: `recordings/session-*.dorec` (`sessionID` is masked).
+- Report on recordings: `sniffer/build/install/sniffer/bin/session-report recordings`
+  (`--show MoveRequest,AddBoxCommand` — show examples of packets with fields).
 
-## Окно аккаунтов
+## Accounts window
 
-Обычный запуск бота: команда `orbit` без параметров.
+The usual start of the bot: the `orbit` command without parameters.
 
 ```sh
 export JAVA_HOME=$(/usr/libexec/java_home -v 21)
@@ -57,251 +57,252 @@ export JAVA_HOME=$(/usr/libexec/java_home -v 21)
 app/build/install/orbit/bin/orbit
 ```
 
-Сначала бот спрашивает мастер-пароль хранилища. При первом запуске он предлагает придумать пароль и
-создаёт новое хранилище. Забытый мастер-пароль восстановить нельзя: кнопка «Новое хранилище…» не
-удаляет старый файл, а переименовывает его (`local/vault.old-<дата>.bin`), и аккаунты добавляются заново.
+First the bot asks for the vault's master password. On the first start it offers to make up a password and
+creates a new vault. A forgotten master password cannot be recovered: the «New vault…» button does not
+delete the old file but renames it (`local/vault.old-<date>.bin`), and accounts are added again.
 
-Дальше открывается список аккаунтов. Для каждого видны логин, сервер, прокси, конфиг, расписание,
-состояние (в игре, в бою, очередь входа, перерыв, ошибка), время сессии, кредиты и уридий за сессию.
+Then the list of accounts opens. For each one the login, server, proxy, config, schedule, state (in game, in a fight,
+login queue, break, error), the session time, and credits and uridium per session are visible.
 
-- «Добавить…» и «Изменить…» — имя в боте, логин, пароль, сервер, прокси и конфиг. В том же окне есть
-  кнопка «Проверить прокси». Пароль, оставленный пустым при изменении, не меняется. Изменения логина,
-  пароля и прокси у запущенного аккаунта применяются со следующего запуска.
-- «Удалить» удаляет аккаунт из хранилища вместе с его конфигом и расписанием. Сначала аккаунт нужно
-  остановить.
-- «Проверить прокси» проверяет связь через прокси с сайтом игры и показывает внешний IP и его страну. В игру
-  бот при этом не входит.
-- В столбце «Прокси» видна страна IP, с которым аккаунт входил последний раз. Есть пометки «тот же прокси, что
-  у …», «тот же IP, что у …» и для аккаунтов без прокси — «напрямую — IP этого компьютера» («один IP с …», если
-  таких несколько). Игра может связать аккаунты с одним адресом. Если сохранить аккаунт с чужим прокси, окно
-  предупредит об этом.
-- «Запустить» и «Остановить» работают для выбранного аккаунта. «Запустить отмеченные» запускает аккаунты с
-  галочкой в первом столбце (отмечены все — запустятся все), остальные не трогает; щелчок по «✓» в заголовке
-  отмечает все или снимает все. Галочки запоминаются, новый аккаунт отмечен сразу. «Остановить все»
-  останавливает все запущенные. Программу перезапускать не нужно. Остановка — это полёт до портала и выход
-  из игры. При «Запустить отмеченные» входы разнесены на 15–45 с.
-- Запущенный аккаунт получает свою вкладку (карта, карточки, журнал, кнопка «Запустить» или
-  «Остановить»). Вкладка «Все» показывает все запущенные аккаунты рядом.
-- Если при закрытии окна есть запущенные аккаунты, бот сначала выводит их из игры.
+- «Add…» and «Edit…» — the name in the bot, login, password, server, proxy and config. The same window has a
+  «Check proxy» button. A password left empty on editing is not changed. Changes of the login,
+  password and proxy of a running account apply from the next start.
+- «Delete» removes the account from the vault together with its config and schedule. The account must be stopped first.
+- «Check proxy» checks the connection through the proxy to the game's site and shows the external IP and its country.
+  The bot does not enter the game for it.
+- The «Proxy» column shows the country of the IP the account last logged in with. There are the marks «same proxy as
+  …», «same IP as …» and for accounts without a proxy — «direct — this computer's IP» («one IP with …» if there are
+  several). The game may link accounts with one address. If an account is saved with someone else's proxy, the window
+  warns about it.
+- «Start» and «Stop» work for the selected account. «Start checked» starts the accounts with a check mark in the first
+  column (all checked — all start), leaves the others alone; a click on «✓» in the header checks all or unchecks all.
+  The check marks are remembered, a new account is checked at once. «Stop all» stops all running ones. The program need
+  not be restarted. A stop is a flight to a portal and an exit from the game. With «Start checked» the logins are spread
+  over 15–45 s.
+- A running account gets its own tab (map, cards, journal, a «Start» or «Stop» button). The «All» tab shows all
+  running accounts side by side.
+- If there are running accounts when the window is closed, the bot first takes them out of the game.
 
-## Аккаунты и хранилище секретов
+## Accounts and the secret vault
 
-Логины, пароли и сессии сайта (`dosid`) хранятся в зашифрованном файле `local/vault.bin`
-(AES-256-GCM, ключ из мастер-пароля). Окно аккаунтов спрашивает мастер-пароль в окне, команды
-`vault`, `orbit bot` и `game-check` — в терминале. Для запуска без консоли (test machine) пароль можно передать
-переменной `ORBIT_MASTER_PASSWORD`. Пароли, `dosid` и `sessionID` в журналах заменяются на `***`.
+Logins, passwords and site sessions (`dosid`) are kept in the encrypted file `local/vault.bin`
+(AES-256-GCM, a key from the master password). The accounts window asks for the master password in a window, the
+commands `vault`, `orbit bot` and `game-check` — in the terminal. For a start without a console (a headless server) the
+password can be passed in the variable `ORBIT_MASTER_PASSWORD`. Passwords, `dosid` and `sessionID` in logs are replaced
+by `***`.
 
-Аккаунты удобнее заводить в окне аккаунтов. Те же действия есть в командной строке:
+It is easier to create accounts in the accounts window. The same actions exist on the command line:
 
 ```sh
 ./gradlew :secrets:installDist :game:installDist
 V=secrets/build/install/vault/bin/vault
-$V add main                       # спросит логин, пароль и (необязательно) dosid
-$V import main creds.txt          # или взять логин и пароль из файла, затем удалить файл
-$V set-dosid main                 # если сайт просит капчу: dosid из браузера
-$V set-dosid main --server ru5    # dosid другого сервера того же логина
-$V set-server main ru1            # сервер по умолчанию (без @сервер в --account)
-$V set-proxy main                 # прокси аккаунта (ввод скрыт); Enter — без прокси
+$V add main                       # asks for the login, password and (optionally) dosid
+$V import main creds.txt          # or take the login and password from a file, then delete the file
+$V set-dosid main                 # if the site asks for a captcha: a dosid from the browser
+$V set-dosid main --server ru5    # a dosid of another server of the same login
+$V set-server main ru1            # the default server (without @server in --account)
+$V set-proxy main                 # the account's proxy (input hidden); Enter — no proxy
 $V list
 ```
 
-### Прокси
+### Proxy
 
-У каждого аккаунта может быть свой прокси (SOCKS5 или HTTP). Он задаётся в окне аккаунтов («Изменить…» →
-«Прокси») или командой `vault set-proxy <имя>` и хранится в зашифрованном хранилище. Подходят такие форматы:
+Every account may have its own proxy (SOCKS5 or HTTP). It is set in the accounts window («Edit…» →
+«Proxy») or by the command `vault set-proxy <name>` and kept in the encrypted vault. These formats fit:
 
 ```
-socks5://логин:пароль@адрес:порт     http://логин:пароль@адрес:порт     socks5://адрес:порт
-адрес:порт:логин:пароль              логин:пароль@адрес:порт            адрес:порт
+socks5://login:password@host:port     http://login:password@host:port     socks5://host:port
+host:port:login:password              login:password@host:port            host:port
 ```
 
-Если тип не указан (`socks5://` или `http://`), бот определит его при первом подключении. Если в
-логине или пароле в форме с `://` есть `@` или `:`, их пишут как `%40` и `%3A`. В форме
-`адрес:порт:логин:пароль` пароль берётся как есть.
+If the type is not given (`socks5://` or `http://`), the bot detects it on the first connection. If the
+login or password in the `://` form has `@` or `:`, they are written as `%40` and `%3A`. In the
+`host:port:login:password` form the password is taken as is.
 
-Через прокси аккаунта идёт всё: вход на сайт, `maps.php`, игровые соединения (и запрос policy перед
-ними), картинки мини-карты. Имена хостов разрешает сам прокси, поэтому DNS-запросы не уходят с
-вашего IP. Перед каждым входом на сайт бот проверяет прокси: если прокси недоступен, вход
-откладывается и повторяется позже. Если прокси отверг логин или указан не тот тип, аккаунт
-останавливается с понятной ошибкой. Напрямую, в обход прокси, бот не подключается никогда. В окне у
-аккаунта видны прокси и внешний IP со страной: их бот узнаёт у `ipinfo.io` через тот же прокси (если он не
-ответил — только IP у `api.ipify.org`). IP и страна каждого аккаунта запоминаются в `local/proxy-seen.json`. Если
-перед входом страна оказалась другой, в журнале и в окне будет предупреждение «страна IP сменилась». Вход при
-этом не отменяется.
+Everything goes through the account's proxy: the site login, `maps.php`, the game connections (and the policy request
+before them), the minimap pictures. Host names are resolved by the proxy itself, so DNS queries do not leave from your
+IP. Before every site login the bot checks the proxy: if the proxy is unavailable, the login
+is postponed and repeated later. If the proxy rejected the login or the type is wrong, the account
+stops with a clear error. The bot never connects directly, bypassing the proxy. In the window an
+account shows the proxy and the external IP with its country: the bot learns them from `ipinfo.io` through the same
+proxy (if it did not answer — only the IP from `api.ipify.org`). The IP and country of each account are remembered in
+`local/proxy-seen.json`. If before a login the country turned out different, the journal and the window show the
+warning «IP country changed». The login is not cancelled.
 
 ```sh
-app/build/install/orbit/bin/orbit proxy-check --account main --account alt   # проверка без входа в игру
+app/build/install/orbit/bin/orbit proxy-check --account main --account alt   # a check without entering the game
 ```
 
-Один логин играет на любых своих серверах: `--account main@ru5`, `--account main@int7` и т. д.
-(без `@` — сервер по умолчанию). У каждого сервера своя сессия сайта (`dosid`), бот хранит их все.
-Вход: сохранённая сессия нужного сервера; иначе сессия любого другого сервера логина и переход через
-список серверов сайта (как кнопка «Сервер» в браузере); пароль — только если сайт отверг все сессии.
-Частые входы по паролю заставляют сайт требовать капчу. На сервер, где у логина ещё нет пилота, бот
-не заходит (сайт создал бы нового) — зайдите туда один раз в браузере.
+One login plays on any of its servers: `--account main@ru5`, `--account main@int7`, etc.
+(without `@` — the default server). Every server has its own site session (`dosid`), the bot keeps them all.
+Login: the saved session of the needed server; otherwise the session of any other server of the login and a transition
+through the site's server list (like the «Server» button in the browser); the password only if the site rejected all
+sessions. Frequent password logins make the site demand a captcha. The bot does not enter a server where the login has
+no pilot yet (the site would create a new one) — visit it once in the browser.
 
-Проверка входа и игрового подключения (бот ничего не делает в игре, только держит связь):
+Checking the login and the game connection (the bot does nothing in the game, only holds the connection):
 
 ```sh
-game/build/install/game-check/bin/client-profile recordings   # один раз: состояние UI клиента из записей
+game/build/install/game-check/bin/client-profile recordings   # once: the client's UI state from recordings
 game/build/install/game-check/bin/game-check --account main --seconds 60
 ```
 
-После входа бот отправляет те же пакеты, что официальный клиент, в том же порядке и с теми же
-паузами (`docs/recon/STAGE3.md`). Раскладку окон, таблицу клавиш и строку `ReadyRequest` клиент
-берёт из своего локального состояния, поэтому бот повторяет их из записи сниффера этого аккаунта:
-`client-profile` сохраняет их в `local/client-profile.json`. Без профиля эти пакеты не отправляются.
+After the login the bot sends the same packets as the official client, in the same order and with the same
+pauses (`docs/recon/STAGE3.md`). The window layout, the key table and the `ReadyRequest` string are taken by the client
+from its local state, so the bot repeats them from the sniffer recording of this account:
+`client-profile` saves them to `local/client-profile.json`. Without a profile these packets are not sent.
 
-Исходящие пакеты официального клиента в начале сессии:
+The official client's outgoing packets at the start of a session:
 `sniffer/build/install/sniffer/bin/session-report --upstream 20 recordings`.
 
-## Конфиги
+## Configs
 
-Что делает бот, задаёт именованный конфиг `local/configs/<имя>.json`: модуль, рабочая карта,
-список NPC с приоритетами, ящики, питомец, пороги ремонта, зоны, настройки модуля (кубы, врата…).
-Аккаунт и конфиг хранятся отдельно: один конфиг подходит нескольким аккаунтам, у каждого аккаунта
-свой конфиг и расписание (`local/accounts.json`, без секретов).
+What the bot does is set by a named config `local/configs/<name>.json`: the module, the work map,
+the NPC list with priorities, boxes, the pet, repair thresholds, zones, the module's settings (cubes, gates…).
+The account and the config are stored separately: one config fits several accounts, every account has
+its own config and schedule (`local/accounts.json`, without secrets).
 
-Конфиги удобнее всего править в окне: `orbit configs` (или кнопка «Конфиги…» в окне бота). Слева
-список конфигов (новый, копия, переименовать, удалить, импорт из the reference bot), справа вкладки по
-модулям, как в the reference bot: «Общее», «Атака» (патроны и список NPC), «Сбор», «Питомец», «Безопасность»,
-«Зоны» (рисуются мышью на карте), «Кубы», «Врата». Внизу — проверка перед запуском. Вторая страница —
-«Аккаунты и расписание»: конфиг каждого аккаунта и окна расписания.
+It is easiest to edit configs in the window: `orbit configs` (or the «Configs…» button in the bot window). On the left
+a list of configs (new, copy, rename, delete, import of profiles from a common bot's format), on the right tabs by
+modules: «General», «Attack» (ammo and the NPC list), «Collect», «Pet», «Safety»,
+«Zones» (drawn with the mouse on the map), «Cubes», «Gates». At the bottom — the check before a start. The second page is
+«Accounts and schedule»: each account's config and schedule windows.
 
-Профили the reference bot переносятся импортом (читаются только `configs/*.json` и `*_README.txt`, копии
-`_old`/`_before_`/`autosave` пропускаются, `credentials.json` не открывается). То, что пока не
-поддерживается, сохраняется в конфиге и перечисляется в отчёте импорта.
+Profiles of that format are carried over by import (only `configs/*.json` and `*_README.txt` are read, copies
+`_old`/`_before_`/`autosave` are skipped, `credentials.json` is not opened). What is not yet
+supported is kept in the config and listed in the import report.
 
 ```sh
 ./gradlew :config:installDist
 C=config/build/install/configs/bin/configs
-$C import-darkbot ~/"Darkbot GE5"   # все профили; --overwrite заменить, --prefix DB_ к именам
+$C import-profile ~/"Profiles folder"   # all profiles; --overwrite to replace, --prefix DB_ for names
 $C list
-$C check CUBIKON                    # проверка перед запуском
-$C assign main CUBIKON              # конфиг аккаунта
-$C accounts                         # аккаунты, конфиги и что по расписанию сейчас
+$C check CUBIKON                    # the check before a start
+$C assign main CUBIKON              # an account's config
+$C accounts                         # accounts, configs and what the schedule says now
 ```
 
-Расписание аккаунта — окна «дни, с — по, конфиг» (окно без конфига — перерыв; окно может
-переходить через полночь), вне окон бот не в игре. `jitterMinutes` сдвигает начало и конец окон на
-несколько минут, каждый день по-разному.
+An account's schedule is windows «days, from — to, config» (a window without a config is a break; a window may
+cross midnight), outside the windows the bot is not in the game. `jitterMinutes` shifts the start and end of windows by
+a few minutes, differently every day.
 
-## Запуск бота из командной строки
+## Starting the bot from the command line
 
-Без окна аккаунтов, например на test machine:
+Without the accounts window, for example on a headless server:
 
 ```sh
 export JAVA_HOME=$(/usr/libexec/java_home -v 21)
-app/build/install/orbit/bin/orbit bot --account main                 # конфиг и расписание аккаунта
-app/build/install/orbit/bin/orbit bot --account main --config CUBIKON --minutes 15   # тест
-app/build/install/orbit/bin/orbit bot --account main --account second   # несколько аккаунтов
-app/build/install/orbit/bin/orbit bot --account main@ru1 --account main@int1   # один логин, два сервера
+app/build/install/orbit/bin/orbit bot --account main                 # the account's config and schedule
+app/build/install/orbit/bin/orbit bot --account main --config CUBIKON --minutes 15   # a test
+app/build/install/orbit/bin/orbit bot --account main --account second   # several accounts
+app/build/install/orbit/bin/orbit bot --account main@ru1 --account main@int1   # one login, two servers
 ```
 
-- Конфиг аккаунта: «Все конфиги…» → «Аккаунты» (для `main@ru5` можно завести свою запись, без неё
-  берётся запись `main`), или в окне бота — список «Конфиг» в шапке вкладки: выбор применяется сразу,
-  без перезахода, и запоминается.
+- An account's config: «All configs…» → «Accounts» (for `main@ru5` an own entry can be made, without it the entry
+  `main` is used), or in the bot window — the «Config» list in the tab header: the choice applies at once,
+  without a relogin, and is remembered.
 
-- Сессии и перерывы — «Общее» → «Сессии»; часы работы — расписание аккаунта. Бот сам входит,
-  в конце сессии летит к порталу и выходит, после перерыва входит снова.
-- Несколько аккаунтов — одна программа: у каждого своё окно, свой журнал `logs/orbit-<аккаунт>.log`
-  и своя команда остановки; входы разнесены на 15–45 с. Общие: хранилище и память спаунов кубов.
-- Остановить аккуратно (портал, выход): закрыть окно аккаунта или создать файл `local/stop-<аккаунт>`.
+- Sessions and breaks — «General» → «Sessions»; working hours — the account's schedule. The bot logs in itself,
+  at the end of a session flies to a portal and exits, after a break logs in again.
+- Several accounts — one program: each has its own window, its own journal `logs/orbit-<account>.log`
+  and its own stop command; logins are spread over 15–45 s. Shared: the vault and the memory of cube spawns.
+- To stop cleanly (portal, exit): close the account's window or create the file `local/stop-<account>`.
 
-## Окно бота
+## Bot window
 
 ```sh
 ./gradlew :app:installDist
 O=app/build/install/orbit/bin/orbit
-$O bot --account main                 # бот входит в игру сам; окно: мини-карта, состояние, журнал
-$O bot --account main --headless      # без окна (test machine): сводка мира в журнале раз в 30 с
-scripts/sniff-session.sh --observe    # играете вы, окно бота строит мини-карту по вашему трафику
-$O replay recordings/<запись>.dorec --speed 4     # проиграть запись сниффера
-$O render recordings/<запись>.dorec --at 40 --out minimap.png   # мини-карта на 40-й секунде записи
+$O bot --account main                 # the bot enters the game itself; the window: minimap, state, journal
+$O bot --account main --headless      # without a window (a server): a world summary in the journal every 30 s
+scripts/sniff-session.sh --observe    # you play, the bot window builds the minimap from your traffic
+$O replay recordings/<recording>.dorec --speed 4     # play back a sniffer recording
+$O render recordings/<recording>.dorec --at 40 --out minimap.png   # the minimap at the 40th second of a recording
 ```
 
-Журнал пишется в `logs/orbit.log`; пароли, `dosid` и `sessionID` в нём заменены на `***`.
-Пока бот в игре ничего не делает: входит, держит связь и строит модель мира.
+The journal is written to `logs/orbit.log`; passwords, `dosid` and `sessionID` in it are replaced by `***`.
+While the bot is in the game it does nothing: it logs in, holds the connection and builds the world model.
 
-Окно подстраивается под любой размер. У каждого аккаунта вкладка (точка — состояние: зелёная — в
-игре, красная — в бою, оранжевая — нет связи, серая — не в игре), у нескольких — ещё «Все»: карты
-выбранных аккаунтов сеткой, клик открывает аккаунт.
-- шапка — аккаунт, состояние, время сессии, конфиг (список — сменить на лету), «Изменить…»,
-  «Все конфиги…», «Остановить»;
-- карта — с фоном из игры (картинки миникарт с CDN игры, кэш `local/minimaps/`), сохраняет пропорции;
-- карточки — в широком окне колонкой справа, в узком — под картой в 2–3 колонки: действие, конфиг,
-  место и состояние героя, боеприпасы, трюм; герой (прочность, щит, конфигурация, уровень); цель;
-  кто атакует (одинаковые NPC одной строкой «×N»); P.E.T.; группа (★ лидер); итоги сессии;
-- журнал — внизу, сворачивается.
+The window fits any size. Every account has a tab (the dot is the state: green — in game, red — in a fight, orange — no
+connection, gray — not in game), with several — also «All»: the maps of the chosen accounts as a grid, a click opens the
+account.
+- header — account, state, session time, config (a list — switch on the fly), «Edit…»,
+  «All configs…», «Stop»;
+- map — with the game's background (minimap pictures from the game's CDN, cache `local/minimaps/`), keeps proportions;
+- cards — in a wide window as a column on the right, in a narrow one under the map in 2–3 columns: action, config,
+  the hero's place and state, ammo, hold; hero (hull, shield, configuration, level); target;
+  who attacks (equal NPCs in one line «×N»); P.E.T.; group (★ leader); session totals;
+- journal — at the bottom, collapsible.
 
-Отметки: голубая точка — герой (линия — куда летит), красные кружки — NPC (серые — их атакует другой
-игрок), ромбы с никнеймами — игроки (оранжевые — другая фракция, синие — своя, зелёные — клан и
-группа), серые точки — питомцы, белые кольца — порталы с подписью, куда ведут, жёлтые — ящики,
-бирюзовые — руда, квадраты — станции в цвете фракции. Красная линия — по кому стреляет герой,
-оранжевые — кто стреляет в героя. Наведите мышь на отметку — подсказка с именем, кораблём, HP, щитом и
-расстоянием. Прочность чужого корабля сервер сообщает только для выбранной цели и тех, по кому
-попадают; иначе — «HP неизвестно». Статистика в час — этап 5 (пункт 5.9).
+Marks: a light-blue dot is the hero (the line — where it flies), red circles are NPCs (gray — attacked by another
+player), diamonds with nicknames are players (orange — another faction, blue — own, green — clan and
+group), gray dots are pets, white rings are portals with a caption where they lead, yellow — boxes,
+turquoise — ore, squares — stations in the faction's color. A red line — whom the hero shoots, orange ones — who shoots
+the hero. Hover over a mark — a tooltip with the name, ship, HP, shield and distance. The server reports another ship's
+hull only for the selected target and those who are being hit; otherwise — «HP unknown». Statistics per hour — stage 5
+(item 5.9).
 
-Карта во вкладке аккаунта слушается мыши, пока бот в игре. Левый клик — корабль летит в эту точку, модуль
-ждёт 5 секунд после прилёта и продолжает. Правый клик у портала — «Прыгнуть на …»; там же «Лететь сюда» и
-«Пауза бота»: модуль ждёт, корабль летает только по кликам (иначе после прыжка бот вернётся на рабочую карту).
-Та же пауза — кнопка «Пауза» / «Продолжить» в шапке вкладки.
+The map in an account's tab obeys the mouse while the bot is in the game. A left click — the ship flies to that point,
+the module waits 5 seconds after arriving and goes on. A right click at a portal — «Jump to …»; there also «Fly here»
+and «Pause the bot»: the module waits, the ship flies only on clicks (otherwise after a jump the bot would return to the
+work map). The same pause is the «Pause» / «Resume» button in the tab header.
 
-### Клиент: смотреть, играть руками, сайт аккаунта
+### Client: watch, play by hand, the account's site
 
-Меню «Клиент ▾» во вкладке аккаунта открывает игру в отдельном клиенте той же сессией (без нового входа и
-через прокси аккаунта):
-- «Смотреть» — клиент показывает, как играет бот; нажатия в нём никуда не идут;
-- «Играть руками» — игра отдаётся клиенту, бот на паузе; закроете клиент — бот войдёт снова и продолжит;
-- «Сайт аккаунта» — ангар, Скайлаб, магазин; бот при этом работает дальше.
+The «Client ▾» menu in an account's tab opens the game in a separate client with the same session (without a new login
+and through the account's proxy):
+- «Watch» — the client shows how the bot plays; presses in it go nowhere;
+- «Play by hand» — the game is given to the client, the bot is paused; close the client — the bot logs in again and
+  continues;
+- «Account site» — hangar, Skylab, shop; the bot keeps working meanwhile.
 
-Для этого нужен клиент DarkOrbit Client 2.8.0 — открытый проект
-[kaiserdj/Darkorbit-client](https://github.com/kaiserdj/Darkorbit-client) (AGPL-3.0), не официальный лаунчер
-Bigpoint: с лаунчером с сайта игры это не работает. Программа клиент не содержит, а скачивает его из выпуска
-проекта на GitHub:
-- нет клиента — в меню «Клиент ▾» пункт «Установить клиент…»: скачать ~125 МБ, сверить контрольную сумму, поставить
-  для текущего пользователя (macOS — `~/Applications/DarkOrbit Client.app`, Windows —
-  `%LOCALAPPDATA%\Programs\darkorbit-client`, Linux — `~/.local/share/orbit-client/…AppImage`); не совпала сумма —
-  ничего не ставится;
-- клиент уже стоит в другом месте — «Указать клиент…» и выбрать его программу (`DarkOrbit Client.app`, `.exe` или
-  `.AppImage`); выбор хранится в `local/client.properties`;
-- программа находит клиент и сама: рядом с проектом (`../DO Client/`), в «Программах» macOS, в местах установки выше,
-  или по переменной `ORBIT_CLIENT_APP`.
+This needs the DarkOrbit Client 2.8.0 — an open project
+[kaiserdj/Darkorbit-client](https://github.com/kaiserdj/Darkorbit-client) (AGPL-3.0), not Bigpoint's official
+launcher: with the launcher from the game's site this does not work. The program does not contain the client but
+downloads it from the project's GitHub release:
+- no client — in the «Client ▾» menu the item «Install client…»: download ~125 MB, verify the checksum, install
+  for the current user (macOS — `~/Applications/DarkOrbit Client.app`, Windows —
+  `%LOCALAPPDATA%\Programs\darkorbit-client`, Linux — `~/.local/share/orbit-client/…AppImage`); if the checksum does not
+  match nothing is installed;
+- the client is already installed elsewhere — «Set client…» and choose its program (`DarkOrbit Client.app`, `.exe` or
+  `.AppImage`); the choice is stored in `local/client.properties`;
+- the program also finds the client itself: next to the project (`../DO Client/`), in macOS «Applications», in the
+  install places above, or by the variable `ORBIT_CLIENT_APP`.
 
-Клиент собран только для x86-64 (внутри Flash): на Mac с Apple silicon и на Windows для ARM он работает через
-встроенную эмуляцию системы, на Linux для ARM (например, сервер Oracle Ampere) — нет, там меню «Клиент ▾» не
-показывается. На Linux клиенту нужен рабочий стол (например, удалённый через xrdp).
+The client is built only for x86-64 (Flash inside): on a Mac with Apple silicon and on Windows for ARM it works
+through the system's built-in emulation, on Linux for ARM (for example an Ampere cloud server) it does not, there the
+«Client ▾» menu is not shown. On Linux the client needs a desktop (for example a remote one through xrdp).
 
-Игровые порты клиент берёт из своей сессии (десяток портов её кластера: GE1 — 6000–6009, int7 — 6070–6079 и т. д.);
-пока клиент открыт, эти порты на компьютере должны быть свободны (не запущен сниффер), и клиент открыт только для
-одного аккаунта за раз.
+The client takes the game ports from its session (about ten ports of its cluster: GE1 — 6000–6009, int7 — 6070–6079,
+etc.); while the client is open these ports on the computer must be free (no sniffer running), and the client is open
+for one account at a time.
 
-## Данные карт
+## Map data
 
-`reference/maps/maps.json` — размеры и типы карт из клиента, `reference/maps/portals.json` — куда ведут
-порталы (факты из the reference bot: сама игра этого не сообщает). После патча игры:
+`reference/maps/maps.json` — map sizes and types from the client, `reference/maps/portals.json` — where the
+portals lead (facts from a reference bot: the game itself does not report this). After a game patch:
 
 ```sh
 scripts/update-maps.sh            # macOS / Linux
 scripts\update-maps.ps1           # Windows (PowerShell)
 ```
 
-## Обновление протокола после патча игры
+## Updating the protocol after a game patch
 
-Когда игра обновилась, бот (и сниффер) сообщит: «Версия протокола устарела… запустите регенерацию».
+When the game was updated, the bot (and the sniffer) will say: «Protocol version is outdated… run the regeneration».
 
 ```sh
 scripts/update-protocol.sh        # macOS / Linux
 scripts\update-protocol.ps1       # Windows (PowerShell)
 ```
 
-Скрипт сам скачает новый `main.swf`, декомпилирует нужные пакеты, разберёт их, покажет, какие
-пакеты добавились/удалились/изменились, сгенерирует классы, соберёт проект и прогонит тесты.
-Обычно это занимает меньше минуты. Если `main.swf` не изменился, скрипт просто сообщит, что
-протокол актуален (`--force` — перегенерировать всё равно).
+The script downloads the new `main.swf` itself, decompiles the needed packets, parses them, shows which
+packets were added/removed/changed, generates the classes, builds the project and runs the tests.
+Usually it takes less than a minute. If `main.swf` did not change, the script just reports that the
+protocol is current (`--force` — regenerate anyway).
 
-Если после обновления падает тест на записанном трафике — старые записи сделаны на прошлой
-версии протокола: удалите `recordings/` и снимите новую сессию сниффером.
+If after an update a test on recorded traffic fails — the old recordings were made on an earlier
+protocol version: delete `recordings/` and record a new session with the sniffer.
 
-Если скрипт пишет, что структура клиента изменилась (не найдены пакеты или константы), значит,
-разработчики игры поменяли устройство клиента — нужен ручной разбор.
+If the script says the client's structure changed (packets or constants not found), the game's
+developers changed the client's design — a manual analysis is needed.

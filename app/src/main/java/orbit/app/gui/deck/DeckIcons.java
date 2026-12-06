@@ -12,7 +12,7 @@ import javax.swing.JButton;
 
 /**
  * Deck's button pictures, drawn as shapes (sharp at any screen scale), as the old iBot's buttons had pictures instead of
- * words (user's wish 2026-12-05): the word goes to the tooltip.
+ * words: the word goes to the tooltip.
  */
 final class DeckIcons {
 

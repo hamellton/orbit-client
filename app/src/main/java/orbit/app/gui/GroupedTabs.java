@@ -10,7 +10,7 @@ import java.util.Set;
 import javax.swing.JTabbedPane;
 
 /**
- * The accounts' tabs by groups (docs/PLAN.md «Менеджер: группы»), the same in the account manager and in the bot's window:
+ * The accounts' tabs by groups (docs/PLAN.md «Manager: groups»), the same in the account manager and in the bot's window:
  * after the window's own leading tabs — «All» (every account), a tab per group with accounts («Starters · 5»: their maps,
  * a click opens the account), then the accounts with a tab of their own: pinned, without a group, or opened from a card.
  * A tab is titled «account · server», its tooltip tells the pilot, group, config, goal or what it does, and the state.
@@ -76,7 +76,7 @@ final class GroupedTabs {
         return t.feed().account() != null ? t.feed().account() : t.feed().title();
     }
 
-    /** «st2 · int1»: the account and its server (the pilot's nick is in the tooltip and the header). */
+    /** «name · int1»: the account and its server (the pilot's nick is in the tooltip and the header). */
     static String title(MainWindow.Tab t) {
         String server = t.feed().server();
         String name = t.feed().account();
@@ -296,7 +296,7 @@ final class GroupedTabs {
     }
 
     /**
-     * A group's light (the user's wish 2026-11-27): yellow when one of its accounts has lost the link, else green when at
+     * A group's light: yellow when one of its accounts has lost the link, else green when at
      * least one is in the game, else grey.
      */
     static AccountStatus together(List<MainWindow.Tab> in) {

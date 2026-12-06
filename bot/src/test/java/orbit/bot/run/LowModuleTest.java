@@ -30,7 +30,7 @@ import orbit.world.maps.MapCatalog;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** LoW exactly as the reference bot, but 3 Vagrants are left; the leader runs it himself, the group leaves after the entry. */
+/** LoW exactly as the reference behaviour, but 3 Vagrants are left; the leader runs it himself, the group leaves after the entry. */
 class LowModuleTest {
 
     static final int X3 = MapCatalog.bundled().byName("3-3").id();
@@ -290,7 +290,7 @@ class LowModuleTest {
         gone.userId = 50;
         sim.world.apply(gone, sim.now);
         run(sim, m, 30_000);
-        assertEquals(GateCatalog.LOW_RELAY_BASE + 4, lastSelected(sim), "relay 4 before relay 1 (the reference plugin's order)");
+        assertEquals(GateCatalog.LOW_RELAY_BASE + 4, lastSelected(sim), "relay 4 before relay 1 (the reference order)");
         assertTrue(m.status().contains("relay 4"), m.status());
     }
 
@@ -325,7 +325,7 @@ class LowModuleTest {
         run(sim, m, 3_000);
         int first = sim.sent.stream().filter(p -> p instanceof ShipSelectRequest).mapToInt(p -> ((ShipSelectRequest) p).targetId)
                 .findFirst().orElse(0);
-        assertTrue(first >= 61 && first <= 64, "four Vagrants about: the nearest is thinned first (the reference plugin), got " + first);
+        assertTrue(first >= 61 && first <= 64, "four Vagrants about: the nearest is thinned first (the reference targeting), got " + first);
         ShipRemoveCommand gone = new ShipRemoveCommand();
         gone.userId = first;
         sim.world.apply(gone, sim.now);

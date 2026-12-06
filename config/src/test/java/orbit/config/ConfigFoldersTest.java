@@ -35,7 +35,7 @@ class ConfigFoldersTest {
 
     @Test
     void theDefaultsAreGroupedByCategoryOnlyForTheWindows(@TempDir Path dir) throws IOException {
-        // user's choice 2026-12-05: «Default» split into categories to find a config fast; names and loading stay as they were
+        // by design: «Default» split into categories to find a config fast; names and loading stay as they were
         ConfigStore store = new ConfigStore(dir);
         List<String> folders = List.copyOf(store.folders().keySet());
         assertEquals(List.of("Default · Farming", "Default · Galaxy Gates", "Default · Eternal Gate", "Default · Behemoth",
@@ -76,7 +76,7 @@ class ConfigFoldersTest {
         BotConfig zeta = store.load("Galaxy Gates Zeta");
         assertEquals("ammunition_laser_mcb-50", zeta.loot().ammo());
         assertEquals(java.util.List.of("ammunition_laser_ucb-100"), zeta.loot().fallback());
-        assertEquals(590, zeta.npc("-=[ StreuneR ]=- ζ31").radius(), 0.1, "SharedPlugin's ZetaGate, case kept");
+        assertEquals(590, zeta.npc("-=[ StreuneR ]=- ζ31").radius(), 0.1, "the reference Zeta radii, case kept");
         assertEquals(550, zeta.npc("-=[ Streuner ]=- ζ30").radius(), 0.1);
         assertEquals("kappa", store.load("Galaxy Gates Kappa").modules().get("gate").path("gates").get(0).path("gate").asText());
         assertEquals(BotConfig.Module.PALLADIUM, store.load("Palladium").module());
@@ -136,7 +136,7 @@ class ConfigFoldersTest {
 
     @Test
     void allStartersFollowTheSameQuestRules(@TempDir Path dir) throws IOException {
-        // the starters of the three companies are kept the same (user's rule 2026-12-01): a quest rule, such as the boss
+        // the starters of the three companies are kept the same (required behaviour): a quest rule, such as the boss
         // quests skipped, goes into every «Leveling … Quests» config
         ConfigStore store = new ConfigStore(dir);
         var mmo = store.load("Leveling MMO Quests").modules().get("quests");
@@ -161,7 +161,7 @@ class ConfigFoldersTest {
 
     @Test
     void theStartersTakeBonusBoxesOnlyTillLevelTwelve(@TempDir Path dir) throws IOException {
-        // the user's choice 2026-12-03: from level 12 no bonus boxes; every other box as it was
+        // the chosen setting: from level 12 no bonus boxes; every other box as it was
         ConfigStore store = new ConfigStore(dir);
         for (String f : List.of("EIC", "MMO", "VRU")) {
             for (String m : List.of("Quests", "x-1", "x-2", "x-3", "x-6", "x-7")) {
@@ -201,14 +201,14 @@ class ConfigFoldersTest {
                     : n.endsWith("Trinity") || n.endsWith("Zeta") ? BotConfig.Module.GALAXY_GATE : BotConfig.Module.KILL_COLLECT,
                     c.module(), n);
             if (n.endsWith("Zeta")) {
-                // the Sunday Zeta (a user's choice 2026-12-02): MCB-50, then MCB-25, then LCB-10; in a gate only the base revives
+                // the Sunday Zeta (the chosen setting): MCB-50, then MCB-25, then LCB-10; in a gate only the base revives
                 assertEquals("ammunition_laser_mcb-50", c.loot().ammo(), n);
                 assertEquals(List.of("ammunition_laser_mcb-25", "ammunition_laser_lcb-10"), c.loot().fallback(), n);
                 assertEquals("BASE", c.safety().revive(), n);
                 continue;
             }
             assertEquals("ammunition_laser_lcb-10", c.loot().ammo());
-            assertEquals("PORTAL", c.safety().revive()); // as the other configs (a user's choice, 2026-11-26)
+            assertEquals("PORTAL", c.safety().revive()); // as the other configs (the chosen setting)
             assertThrows(IOException.class, () -> store.save(n, c), "read-only");
         }
         assertNull(TrinityConfigs.problem(store.load("Leveling Trinity")), "the starters' daily Trinity: Trinity alone");

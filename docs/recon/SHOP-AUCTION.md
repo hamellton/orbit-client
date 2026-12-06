@@ -1,154 +1,154 @@
-# Магазин, аукцион, ангар нового аккаунта — факты (2026-11-16)
+# Shop, auction, hangar of a new account: facts (2026-11-16)
 
-Разведка только чтением: новый аккаунт (уровень 1, фирма MMO) вошёл на сайт и сохранил страницы.
-Ничего не куплено и не изменено. Страницы — локально, в git не идут.
+Read-only recon: a new account (level 1, company MMO) logged in to the website and saved the pages.
+Nothing was bought or changed. The pages are local and do not go to git.
 
-## Старт нового аккаунта
+## Start of a new account
 
-- Корабль **Liberator**: лазеров 4, генераторов 6, дополнений 2, тяжёлое орудие 1, модулей апгрейда 3, продажа 32 000 кредитов.
-- Стоит в обоих конфигах: 1 × LF-1, 2 × G3N-7900, REP-2, JP-01 (10 зарядов). В запасе: LCB-10 — 5 000 зарядов, R-310 — 20 ракет.
-- Ангар один. Уридий и кредиты — 0. Скайлаб: базовый, солнечный, складской модули и три коллектора — 1-й уровень;
-  ксено-модуль и очистители — 0. Склад: прометиум, эндуриум, тербиум по 200.
+- Ship **Liberator**: 4 lasers, 6 generators, 2 extras, 1 heavy weapon, 3 upgrade modules, sells for 32 000 credits.
+- Both configs hold: 1 × LF-1, 2 × G3N-7900, REP-2, JP-01 (10 charges). In stock: LCB-10 with 5 000 charges, R-310 with 20 rockets.
+- One hangar. Uridium and credits are 0. Skylab: the base, solar and storage modules and three collectors are level 1;
+  the xeno module and the refiners are 0. Storage: prometium, endurium, terbium 200 each.
 
-## Страницы
+## Pages
 
-- Магазин: `indexInternal.es?action=internalDock&tpl=internalDock<Tab>`, вкладки `Ships`, `Laser`, `Generator`, `Drones`,
-  `Ammo`, `Booster`, `PetGear`, `PetProtocols`, `ShipModel`, `Customization`, `Specials`. Товары — объект `Shop.Parameters.itemData`
-  (как у `orbit.auth.Shop`): `price`, `currency` (`virtual` = кредиты, `real` = уридий), `maxAmount`, `isBuyable`,
-  `requiresShipInActiveHangar`; характеристики корабля — в HTML поля `description` («Скорость | 340 | Груз | 700 | Лазеры | 7 …»).
-- Ангары: `flashAPI/inventory.php?action=getHangarList` → кроме ангаров `itemInfo` (слоты корабля: `slotsets.lasers.Q` и т. д.)
-  и `shipInfo` (все корабли игры: `owned`, `price.uridium/credits`, `hangarId`). `getHangar` — предметы и что где стоит
+- Shop: `indexInternal.es?action=internalDock&tpl=internalDock<Tab>`, tabs `Ships`, `Laser`, `Generator`, `Drones`,
+  `Ammo`, `Booster`, `PetGear`, `PetProtocols`, `ShipModel`, `Customization`, `Specials`. The goods are the object `Shop.Parameters.itemData`
+  (as in `orbit.auth.Shop`): `price`, `currency` (`virtual` = credits, `real` = uridium), `maxAmount`, `isBuyable`,
+  `requiresShipInActiveHangar`; the ship's stats are in the HTML of the `description` field ("Speed | 340 | Cargo | 700 | Lasers | 7 …").
+- Hangars: `flashAPI/inventory.php?action=getHangarList` → besides the hangars, `itemInfo` (the ship's slots: `slotsets.lasers.Q` etc.)
+  and `shipInfo` (all ships of the game: `owned`, `price.uridium/credits`, `hangarId`). `getHangar` returns the items and what sits where
   (`docs/recon/ASSEMBLY.md`).
-- Аукцион: `indexInternal.es?action=internalAuction`. Ставка (the reference bot `AuctionManager`): POST `indexInternal.es` с
+- Auction: `indexInternal.es?action=internalAuction`. A bid (as common auction tools do it): POST `indexInternal.es` with
   `action=internalAuction`, `reloadToken`, `auctionType`, `subAction=bid`, `lootId`, `itemId`, `credits`,
-  `auction_buy_button=BID`. Разбор строк — шаблон the reference bot `AuctionData` (`itemKey="item_<hour|day|week>_<id>"`, название, тип,
-  лидер, текущая ставка, моя ставка, `buyPrice`, `lootId`). На странице — часовой аукцион (61 лот), выбор прошлых аукционов
-  и вкладки «каждый час / ежедневно / еженедельно». У the reference bot страница аукциона бывает под капчей.
-- В протоколе игры тоже есть аукцион: `AuctionListRequest{auctionType}`, `AuctionBidRequest{price, type, lootId}`,
-  `AuctionQuickBuyRequest` — как им пользуется клиент, не записано.
+  `auction_buy_button=BID`. Rows are parsed by a template (`itemKey="item_<hour|day|week>_<id>"`, name, type,
+  leader, current bid, my bid, `buyPrice`, `lootId`). The page holds the hourly auction (61 lots), a choice of past auctions
+  and the tabs "every hour / daily / weekly". With other tools the auction page is sometimes behind a captcha.
+- The game protocol has an auction too: `AuctionListRequest{auctionType}`, `AuctionBidRequest{price, type, lootId}`,
+  `AuctionQuickBuyRequest`; how the client uses them is not recorded.
 
-## Цены магазина
+## Shop prices
 
-Кредитами:
+In credits:
 
-| Что | Цена |
+| What | Price |
 |---|---|
-| Лазер LF-1 / MP-1 | 10 000 / 40 000 |
-| Спектральный скальпель I / II | 50 000 / 300 000 |
-| Двигатель G3N-1010 / 2010 / 3210 / 3310 / 6900 | 2 000 / 4 000 / 8 000 / 16 000 / 50 000 |
-| Щит SG3N-A01 / A02 / A03 | 8 000 / 16 000 / 128 000 |
-| Синтезирующий щит I / II | 256 000 / 2 560 000 |
-| Ракетомёт Hellstorm-1 | 500 000 |
-| Дрон Flax | 100 000 (цена следующего — растёт ли, проверить) |
-| Формация «Икс» | 300 000 |
-| Формации «Черепаха», «Стрела» | 1 000 000 каждая |
-| Формация «Волна» | 4 950 000 |
-| Корабли: Piranha / Nostromo / Bigboy / Bigboy Solemn | 100 000 / 195 000 / 285 000 / 500 000 |
+| Laser LF-1 / MP-1 | 10 000 / 40 000 |
+| Spectral Scalpel I / II | 50 000 / 300 000 |
+| Engine G3N-1010 / 2010 / 3210 / 3310 / 6900 | 2 000 / 4 000 / 8 000 / 16 000 / 50 000 |
+| Shield SG3N-A01 / A02 / A03 | 8 000 / 16 000 / 128 000 |
+| Synthesizing shield I / II | 256 000 / 2 560 000 |
+| Rocket launcher Hellstorm-1 | 500 000 |
+| Drone Flax | 100 000 (the price of the next one: does it grow, to be checked) |
+| Formation "X" | 300 000 |
+| Formations "Turtle", "Arrow" | 1 000 000 each |
+| Formation "Wave" | 4 950 000 |
+| Ships: Piranha / Nostromo / Bigboy / Bigboy Solemn | 100 000 / 195 000 / 285 000 / 500 000 |
 
-Уридием:
+In uridium:
 
-| Что | Цена |
+| What | Price |
 |---|---|
-| Двигатель G3N-7900 | 2 000 |
-| Щит SG3N-B02 | 10 000 |
-| Лазер LF-2 / LF-3 | 5 000 / 10 000 |
-| Дрон Iris | 15 000 |
-| Ракетомёт Hellstorm-2 | 15 000 |
+| Engine G3N-7900 | 2 000 |
+| Shield SG3N-B02 | 10 000 |
+| Laser LF-2 / LF-3 | 5 000 / 10 000 |
+| Drone Iris | 15 000 |
+| Rocket launcher Hellstorm-2 | 15 000 |
 | P.E.T. 10 | 50 000 |
-| Механизмы питомца: сбор ресурсов, пеленгатор ресурсов, ремонт | 2 500 каждый |
-| Пеленгатор врагов, торговый механизм | 6 000 каждый |
-| Автосбор, «Камикадзе» | 7 500 каждый |
-| «Жертвенный огонь» / выпуск HEAT | 9 000 / 10 000 |
-| Комбо-механизмы ремонта, защиты | 20 000 каждый |
-| Формации «Звезда», «Двойная стрела», «Шеврон» | 75 000 каждая |
-| Формации «Клещи», «Бриллиант», «Мотылёк», «Сердце», «Краб», «Баррикада» | 100 000 каждая |
-| 3D-формации «Купол», «Сверло», «Кольцо», «Ветеран», «Колесо» | 150 000 каждая |
-| Корабли: Leonov / Vengeance / Spearhead / Goliath / Aegis, Citadel / Yamato, Defcom | 15 000 / 30 000 / 45 000 / 50 000 / 80 000 / 120 000 |
+| Pet gears: resource collection, resource locator, repair | 2 500 each |
+| Enemy locator, trade gear | 6 000 each |
+| Auto-collect, "Kamikaze" | 7 500 each |
+| "Sacrificial Flame" / HEAT release | 9 000 / 10 000 |
+| Combo gears: repair, protection | 20 000 each |
+| Formations "Star", "Double Arrow", "Chevron" | 75 000 each |
+| Formations "Pincers", "Diamond", "Moth", "Heart", "Crab", "Barricade" | 100 000 each |
+| 3D formations "Dome", "Drill", "Ring", "Veteran", "Wheel" | 150 000 each |
+| Ships: Leonov / Vengeance / Spearhead / Goliath / Aegis, Citadel / Yamato, Defcom | 15 000 / 30 000 / 45 000 / 50 000 / 80 000 / 120 000 |
 
-## Корабли (из описаний магазина)
+## Ships (from the shop descriptions)
 
-Прочность — как пишет магазин этого сервера: у всех кораблей на 100 000 больше привычных значений (Phoenix 104 000 вместо
-4 000, Goliath 356 000 вместо 256 000). Откуда прибавка — проверить в игре по кораблю аккаунта.
+Hull strength is as this server's shop states it: every ship has 100 000 more than the usual values (Phoenix 104 000 instead of
+4 000, Goliath 356 000 instead of 256 000). Where the addition comes from is to be checked in the game on an account's ship.
 
-| Корабль | Цена | Скорость | Груз | Лазеры | Генераторы | Прочность | Доп. |
+| Ship | Price | Speed | Cargo | Lasers | Generators | Hull | Extras |
 |---|---|---|---|---|---|---|---|
 | Phoenix | 0 | 320 | 100 | 1 | 1 | 104 000 | 1 |
-| Liberator (стартовый) | — | — | — | 4 | 6 | — | 2 |
-| Piranha | 100 000 кр | 360 | 600 | 6 | 8 | 164 000 | 2 |
-| Nostromo | 195 000 кр | 340 | 700 | 7 | 10 | 220 000 | 3 |
-| Bigboy | 285 000 кр | 260 | 800 | 8 | 15 | 260 000 | 3 |
-| Leonov | 15 000 ури | 360 | 500 | 6 | 6 | 164 000 | 1 |
-| Vengeance | 30 000 ури | 380 | 1 000 | 10 | 10 | 280 000 | 2 |
-| Goliath | 50 000 ури | 300 | 1 500 | 15 | 15 | 356 000 | 3 |
-| Aegis | 80 000 ури | 300 | 2 000 | 10 | 15 | 375 000 | 3 |
-| Citadel | 80 000 ури | 240 | 4 000 | 7 | 20 | 650 000 | 5 |
+| Liberator (starting) | — | — | — | 4 | 6 | — | 2 |
+| Piranha | 100 000 cr | 360 | 600 | 6 | 8 | 164 000 | 2 |
+| Nostromo | 195 000 cr | 340 | 700 | 7 | 10 | 220 000 | 3 |
+| Bigboy | 285 000 cr | 260 | 800 | 8 | 15 | 260 000 | 3 |
+| Leonov | 15 000 uri | 360 | 500 | 6 | 6 | 164 000 | 1 |
+| Vengeance | 30 000 uri | 380 | 1 000 | 10 | 10 | 280 000 | 2 |
+| Goliath | 50 000 uri | 300 | 1 500 | 15 | 15 | 356 000 | 3 |
+| Aegis | 80 000 uri | 300 | 2 000 | 10 | 15 | 375 000 | 3 |
+| Citadel | 80 000 uri | 240 | 4 000 | 7 | 20 | 650 000 | 5 |
 
-Leonov сильнее на родных картах (подсказка магазина: «родные — с 1-1 по 1-4» для MMO). Дизайны Goliath (Veteran, Exalted…)
-— 100 000–150 000 ури, Elite и т. п. — 200 000–250 000.
+Leonov is stronger on its home maps (the shop's hint: "home maps 1-1 to 1-4" for MMO). Goliath designs (Veteran, Exalted…)
+cost 100 000–150 000 uri, Elite and the like 200 000–250 000.
 
-## Часовой аукцион (снимок 2026-11-16 ~19:45)
+## Hourly auction (snapshot 2026-11-16 ~19:45)
 
-Ставки — кредиты; «купить» — мгновенная покупка за уридий (= цене магазина). У многих лотов **ставок нет вовсе** (0): их можно
-взять за кредиты. Лоты: корабли Leonov, Vengeance, Goliath и дизайны Goliath/Vengeance; Iris; G3N-7900; SG3N-B02; LF-3
-(ставка 12,5 млн кредитов); Hellstorm-2; процессоры (камуфляж, JP-02, ISH-01, автопокупка, расширители отсеков…); REP-3, REP-4;
-бустеры (урона — 704 млн кредитов, чести — 200 млн кредитов, остальные дёшево); патроны и ракеты; лог-диски; ксеномит; дизайны Goliath.
+Bids are in credits; "buy" is an instant purchase for uridium (= the shop price). Many lots have **no bids at all** (0): they can be
+taken for credits. Lots: ships Leonov, Vengeance, Goliath and the Goliath/Vengeance designs; Iris; G3N-7900; SG3N-B02; LF-3
+(bid 12.5 million credits); Hellstorm-2; processors (camouflage, JP-02, ISH-01, auto-buy, compartment expanders…); REP-3, REP-4;
+boosters (damage: 704 million credits, honor: 200 million credits, the others cheap); ammunition and rockets; log discs; xenomit; Goliath designs.
 
-Не известно: минимальная ставка и шаг, когда списываются кредиты (сразу или по итогу), что дневной и недельный аукцион.
+Not known: the minimum bid and step, when credits are charged (at once or at the end), what the daily and weekly auctions hold.
 
-## Разведка 2026-11-25 (новый аккаунт, `scripts/site-recon.sh`, только чтение)
+## Recon 2026-11-25 (a new account, `scripts/site-recon.sh`, read-only)
 
-Полный список товаров и лотов — `docs/ITEMS.md` (генерируется `scripts/update-items-doc.sh`), все предметы игры — `docs/items/`.
+The full list of goods and lots is `docs/ITEMS.md` (generated by `scripts/update-items-doc.sh`), all items of the game are in `docs/items/`.
 
-### Новый аккаунт
+### The new account
 
-- Liberator, в обоих конфигах: лазер LF-1, двигатели G3N-7900 × 2, дополнения REP-2 и JP-01 (10 зарядов). В запасе LCB-10 5 000,
-  R-310 20. Кредиты и уридий — 0 (`getHangar` → `data.money`).
-- Дроны — не в конфигах, а в `data.ret.hangars{…}.general.drones` (список; у нового аккаунта пуст). Оснащение дронов по конфигам —
-  когда появится первый дрон, его поля советчик запишет в лог прокачки.
-- Предметы `getHangar.items[]`: `I`, `L`, `LV` (уровень), `EQH` (ангар), `EQC` (конфиг), `EQT` (`SHIP`); у боеприпасов `Q` — количество.
+- Liberator, in both configs: laser LF-1, engines G3N-7900 × 2, extras REP-2 and JP-01 (10 charges). In stock LCB-10 5 000,
+  R-310 20. Credits and uridium are 0 (`getHangar` → `data.money`).
+- Drones are not in the configs but in `data.ret.hangars{…}.general.drones` (a list; empty for a new account). The drones' equipment by config:
+  when the first drone appears, the advisor writes its fields to the leveling log.
+- Items `getHangar.items[]`: `I`, `L`, `LV` (level), `EQH` (hangar), `EQC` (config), `EQT` (`SHIP`); ammunition has `Q`, the amount.
 
-### Магазин
+### Shop
 
-- Вкладки `internalDock<Tab>`: Ships 48, Laser 19 (9 лазеров и 10 наборов), Generator 12, Drones 20 (Flax, Iris, формации),
-  Ammo 40, Booster 21, PetGear 12, PetProtocols 12, ShipModel 50, Customization 56, Specials 166. Вкладки `Extras` нет (сайт отдаёт Ships).
-- Товар: `category`, `code`, `name`, `description`, `price`, `currency` (`virtual` кредиты / `real` уридий / `null` у товаров за
-  деньги, `isPaymentItem`), `maxAmount`, `amountsSelectable`, `dailyLimitMax`/`dailyLimitRemaining`, `isOwned`, `salePrice`,
-  `discountPercent`; у наборов `imageVars.loot_id` — предмет внутри.
-- Лазеры за кредиты: LF-1, MP-1, «Спектральный скальпель I» (50 000 кр, 130 урона по NPC), «Спектральный скальпель II» (300 000 кр,
-  165 по NPC, 90 по игрокам). За уридий: LF-2, LF-3 (10 000, до 175), рассеивающий лазер I.
-- Дроны: Flax 100 000 кр (один отсек), Iris 15 000 ури (два отсека), по одному за покупку.
+- Tabs `internalDock<Tab>`: Ships 48, Laser 19 (9 lasers and 10 sets), Generator 12, Drones 20 (Flax, Iris, formations),
+  Ammo 40, Booster 21, PetGear 12, PetProtocols 12, ShipModel 50, Customization 56, Specials 166. There is no tab `Extras` (the site returns Ships).
+- A product: `category`, `code`, `name`, `description`, `price`, `currency` (`virtual` credits / `real` uridium / `null` for goods bought for
+  real money, `isPaymentItem`), `maxAmount`, `amountsSelectable`, `dailyLimitMax`/`dailyLimitRemaining`, `isOwned`, `salePrice`,
+  `discountPercent`; sets have `imageVars.loot_id`, the item inside.
+- Lasers for credits: LF-1, MP-1, "Spectral Scalpel I" (50 000 cr, 130 damage to NPCs), "Spectral Scalpel II" (300 000 cr,
+  165 to NPCs, 90 to players). For uridium: LF-2, LF-3 (10 000, up to 175), scattering laser I.
+- Drones: Flax 100 000 cr (one slot), Iris 15 000 uri (two slots), one per purchase.
 
-### Аукцион
+### Auction
 
-- Страница `indexInternal.es?action=internalAuction` несёт только часовой аукцион: 61 лот, строки `tr.auctionItemRow` с `itemKey`
-  `item_hour_<n>`, колонки: название, раздел, лидер (`-` нет), текущая ставка, моя ставка, «купить сразу» (уридий); скрытые поля
+- The page `indexInternal.es?action=internalAuction` carries only the hourly auction: 61 lots, rows `tr.auctionItemRow` with `itemKey`
+  `item_hour_<n>`, columns: name, section, leader (`-` none), current bid, my bid, "buy now" (uridium); hidden fields
   `item_hour_<n>_{descr,bid,buyPrice,lootId,instantBuy}`.
-- Оставшееся время — в скрипте страницы: `counterHour`, `counterDay`, `counterWeek` `{second, minute, hour, day}`; мои ставки —
+- The remaining time is in the page's script: `counterHour`, `counterDay`, `counterWeek` `{second, minute, hour, day}`; my bids are
   `myBidCount {hour, day, week}`.
-- Дневной и недельный аукцион, «мои ставки», хроника — отдельным запросом страницы (`js/auction.js`): `POST ajax/auction.php`,
-  `command=getAuctionList`, `category=hour|day|week`, `list=current|mybids|history` → JSON `{code: <html>}`. Хроника — по
-  `history_<id>` в выпадающем списке.
-- Ставка — форма `placeBid`: `POST indexInternal.es?action=internalAuction&reloadToken=…` с `reloadToken`, `auctionType`, `subAction=bid`,
-  `lootId`, `itemId` (= `itemKey`), `credits`, `auction_buy_button`. Мгновенная покупка — `GET …&subAction=buy&lootId=…&reloadToken=…`
-  (уридий). После выигрыша корабля страница может спросить «поставить корабль» (`ajax/dock.php command=equipLastShip`/`dontEquip`),
-  предмета — `ajax/shop.php action=equipItems`.
-- Снимок 15:15 (44 мин до конца часа): ставок нет на Goliath, Vengeance, Leonov, дизайны Goliath/Vengeance, Iris, LF-3, G3N-7900,
-  SG3N-B02, REP-3/4, все процессоры, кроме CL04K-XL (10 000). Ставки: лог-диск 160 000, бустеры урона 222,7 млн, прочности 162,7 млн.
-- Ещё не известно: минимум и шаг ставки, когда списываются кредиты и возвращаются ли они при перебитой ставке, что показывает
-  страница сразу после конца часа, бывает ли капча (у the reference bot бывает).
+- The daily and weekly auctions, "my bids" and the chronicle come by a separate request (`js/auction.js`): `POST ajax/auction.php`,
+  `command=getAuctionList`, `category=hour|day|week`, `list=current|mybids|history` → JSON `{code: <html>}`. The chronicle is by
+  `history_<id>` in the drop-down list.
+- A bid is the form `placeBid`: `POST indexInternal.es?action=internalAuction&reloadToken=…` with `reloadToken`, `auctionType`, `subAction=bid`,
+  `lootId`, `itemId` (= `itemKey`), `credits`, `auction_buy_button`. An instant purchase is `GET …&subAction=buy&lootId=…&reloadToken=…`
+  (uridium). After a ship is won the page may ask "equip the ship" (`ajax/dock.php command=equipLastShip`/`dontEquip`),
+  for an item `ajax/shop.php action=equipItems`.
+- Snapshot at 15:15 (44 min before the end of the hour): no bids on Goliath, Vengeance, Leonov, the Goliath/Vengeance designs, Iris, LF-3, G3N-7900,
+  SG3N-B02, REP-3/4, all processors except CL04K-XL (10 000). Bids: log disc 160 000, damage boosters 222.7 million, hull boosters 162.7 million.
+- Still not known: the minimum and step of a bid, when credits are charged and whether they return when a bid is outbid, what the
+  page shows right after the hour ends, whether a captcha occurs (with other tools it does).
 
-### Хроника аукциона (снимок 2026-11-25 16:25, `scripts/site-recon.sh 7 auction`)
+### Auction chronicle (snapshot 2026-11-25 16:25, `scripts/site-recon.sh <account> auction`)
 
-- `getAuctionList list=history` отдаёт сразу 12 последних аукционов своей категории (`tbody#auction_history_<id>`, время — по
-  `history_<id>` на странице): часовые 03:00–14:00 (время сервера, на час раньше местного здесь), дневные 15.11–24.11, недельные
-  04.10–16.11. В строке: название, раздел, покупатель, ставка. **В хронике только проданные лоты**: лот без ставок не попадает.
-- `list=mybids` отвечает тем же, что `current` (обе таблицы в одном ответе).
-- **Минимальная ставка — 10 000 кредитов** (так уходят все лоты без соперников).
-- Часовой, 12 аукционов (продан / медиана / разброс, кредиты):
+- `getAuctionList list=history` returns the 12 latest auctions of its category at once (`tbody#auction_history_<id>`, the time is by
+  `history_<id>` on the page): hourly 03:00–14:00 (server time, an hour earlier than local time at the recon site), daily 15.11–24.11, weekly
+  04.10–16.11. A row holds: name, section, buyer, bid. **The chronicle has only sold lots**: a lot without bids does not get in.
+- `list=mybids` answers the same as `current` (both tables in one answer).
+- **The minimum bid is 10 000 credits** (this is how all lots without rivals go).
+- Hourly, 12 auctions (sold / median / range, credits):
 
-  | Лот | Продан | Медиана | Мин – макс |
+  | Lot | Sold | Median | Min – max |
   |---|---|---|---|
-  | Goliath (простой) | 0 из 12 | — | — |
+  | Goliath (plain) | 0 of 12 | — | — |
   | Goliath Veteran / Exalted / Bastion | 2 / 1 / 1 | 10 000 | 10 000 |
   | Vengeance | 2 | 10 000 | 10 000 |
   | Leonov | 1 | 10 000 | 10 000 |
@@ -157,41 +157,41 @@ Leonov сильнее на родных картах (подсказка маг�
   | SG3N-B02 | 12 | 645 000 | 90 000 – 3 010 000 |
   | LF-3 | 12 | 6 670 000 | 1 600 000 – 10 000 000 |
   | REP-4 | 7 | 10 000 | 10 000 – 20 000 |
-  | Бустеры урона / опыта / прочности | 12 | 199 млн / 150 млн / 75 млн | от 3 млн |
+  | Boosters damage / experience / hull | 12 | 199 million / 150 million / 75 million | from 3 million |
 
-- Дневной: корабли Aegis, Citadel, Spearhead (и Veteran/Elite) уходят 10 из 12 дней, медианы 4,5–315 млн; модули корабля — по
-  30 000–80 000. Недельный: Diminisher, Sentinel, Solace, Spectrum, Vengeance Lightning, Venom — 7 из 12, от 100 млн.
-- Дизайновые Goliath (Veteran, Exalted, Bastion, Enforcer) и Vengeance с дизайнами берут за минимальную ставку редко, но берут:
-  соперников почти нет. Простой Goliath в эти 12 часов не продан ни разу.
+- Daily: the ships Aegis, Citadel, Spearhead (and Veteran/Elite) go on 10 of 12 days, medians 4.5–315 million; ship modules go for
+  30 000–80 000. Weekly: Diminisher, Sentinel, Solace, Spectrum, Vengeance Lightning, Venom: 7 of 12, from 100 million.
+- Design Goliaths (Veteran, Exalted, Bastion, Enforcer) and Vengeance with designs are rarely taken for the minimum bid, but they are taken:
+  there are almost no rivals. The plain Goliath was not sold once in these 12 hours.
 
-### Покупка в магазине (скрипт страницы `resources/js/shop.js`, 2026-11-25)
+### Buying in the shop (the page script `resources/js/shop.js`, 2026-11-25)
 
-- Любой товар покупается одним запросом, как патроны: `POST ajax/shop.php` с `action=purchase`, `category` (товара: `ship`, `weapon`,
-  `generator`, `drone`…), `itemId` (ключ товара в `itemData`), `amount`, `level`, `selectedName` (пустые, кроме питомца и имён).
-- Ключ товара — не всегда id предмета: у дронов `"1"` Flax, `"2"` Iris (id предмета — `imageVars.loot_id`); у кораблей, лазеров,
-  генераторов ключ = id (`ship_nostromo`, `equipment_weapon_laser_sll-02`).
-- Ответ: `result` = `success` или `error` (с `message`); при успехе ещё `userShip`, `updatedPrice` (новая цена — так растёт цена
-  следующего), `updatedMaxAmount`, `dailyLimitRemaining`, `removeItem`, `removeBuyableDrones` (дронов больше не купить),
+- Any product is bought with one request, like ammunition: `POST ajax/shop.php` with `action=purchase`, `category` (of the product: `ship`, `weapon`,
+  `generator`, `drone`…), `itemId` (the product's key in `itemData`), `amount`, `level`, `selectedName` (empty except for the pet and names).
+- The product key is not always the item id: for drones `"1"` is Flax, `"2"` is Iris (the item id is `imageVars.loot_id`); for ships, lasers,
+  generators the key = the id (`ship_nostromo`, `equipment_weapon_laser_sll-02`).
+- The answer: `result` = `success` or `error` (with `message`); on success also `userShip`, `updatedPrice` (the new price, which is how the price of
+  the next one grows), `updatedMaxAmount`, `dailyLimitRemaining`, `removeItem`, `removeBuyableDrones` (no more drones can be bought),
   `removeHangarSlot`, `showEquipOption`, `isShipDumpEmpty`.
-- «Поставить сразу» после покупки: тот же запрос с `action=equipItems` (category, itemId, amount — сколько куплено, level,
-  selectedName). После покупки корабля страница предлагает перейти в ангар.
-- Страница перед запросом проверяет: пустой активный ангар у товара с `requiresShipInActiveHangar`, хватает ли денег, допустимое
-  количество (место для батарей и ракет), уровень питомца; дроны с `isTechFactoryDrone` — через Техфабрику.
-- У нового аккаунта корабли, лазеры и генераторы — `requiresShipInActiveHangar: false`, у кораблей `maxAmount` 1.
-- Снимок 17:02 (местное; через 2 мин после конца часа): новый часовой аукцион — те же 61 лот, все ставки снова 0 (Goliath, его
-  дизайны, Iris, LF-3 — без ставок). Хроника не обновилась: ответ тот же до байта, что в 16:25, последний аукцион в ней — 14:00 по
-  серверу. Выигрыш сразу после часа по хронике не узнать — только по ангару и инвентарю (`getHangarList`, `getHangar`).
+- "Equip at once" after a purchase: the same request with `action=equipItems` (category, itemId, amount = how many were bought, level,
+  selectedName). After a ship is bought the page offers to go to the hangar.
+- Before the request the page checks: an empty active hangar for a product with `requiresShipInActiveHangar`, enough money, the allowed
+  amount (room for batteries and rockets), the pet's level; drones with `isTechFactoryDrone` go through the Tech Factory.
+- For a new account ships, lasers and generators have `requiresShipInActiveHangar: false`, ships have `maxAmount` 1.
+- Snapshot at 17:02 (local; 2 min after the end of the hour): the new hourly auction has the same 61 lots, all bids 0 again (Goliath, its
+  designs, Iris, LF-3 without bids). The chronicle did not update: the answer is byte-identical to the one at 16:25, the last auction in it is 14:00 by
+  server time. A win right after the hour cannot be learned from the chronicle, only from the hangar and inventory (`getHangarList`, `getHangar`).
 
 
-## Скайлаб нового аккаунта (разведка 2026-11-25 21:18, `scripts/site-recon.sh 7 "indexInternal.es?action=internalSkylab"`)
+## Skylab of a new account (recon 2026-11-25 21:18, `scripts/site-recon.sh <account> "indexInternal.es?action=internalSkylab"`)
 
-- Улучшение — ссылка `indexInternal.es?action=internalSkylab&subaction=upgrade&construction=<module>&reloadToken=…` (обычно),
-  `subaction=instantUpgrade` (срочно, за уридий, с подтверждением). Цена следующего уровня — в разметке модуля
-  (`module_infobox_<module>_upgrade_large`: строки URI, кредитов, Время, Прометиум, Эндуриум, Тербиум; столбец «срочно» и
-  «стандартно»).
-- Уровни: базовый, солнечный, склад, транспорт, сборщики — 1; ксено, очистители — 0 (по разбору бота ксено — 1, проверить).
-- Цены (обычно; срочно — те же + уридий): базовый, солнечный, склад 1→2 — 16 352 кр, по 707 руды, 2:18 (срочно +1 487 ури);
-  сборщики 1→2 — 13 081 кр, по 566, 2:18 (+1 189); очистители прометида, дураниума 0→1 — 8 250 кр, по 75, 1:40 (+750);
-  ксено 0→1 — 8 250, по 75, 1:00 (+750); промерий 0→1 — 13 750, по 125, 3:00 (+1 250); сепром 0→1 — 27 500, по 250, 6:00 (+2 500).
-- Склад: прометий, эндуриум, тербий — по 105 600 из 105 600 (полный); прометид, дураниум — 0 из 5 280; ксеномит, промерий — 0 из
-  528; сепром — 0 из 48. Роботов на сборщиках — 0.
+- An upgrade is the link `indexInternal.es?action=internalSkylab&subaction=upgrade&construction=<module>&reloadToken=…` (normal),
+  `subaction=instantUpgrade` (urgent, for uridium, with a confirmation). The price of the next level is in the module's markup
+  (`module_infobox_<module>_upgrade_large`: rows URI, credits, Time, Prometium, Endurium, Terbium; columns "urgent" and
+  "standard").
+- Levels: base, solar, storage, transport, collectors 1; xeno, refiners 0 (by the bot's parsing xeno is 1, to be checked).
+- Prices (normal; urgent is the same + uridium): base, solar, storage 1→2: 16 352 cr, 707 ore each, 2:18 (urgent +1 487 uri);
+  collectors 1→2: 13 081 cr, 566 each, 2:18 (+1 189); prometid and duranium refiners 0→1: 8 250 cr, 75 each, 1:40 (+750);
+  xeno 0→1: 8 250, 75 each, 1:00 (+750); promerium 0→1: 13 750, 125 each, 3:00 (+1 250); seprom 0→1: 27 500, 250 each, 6:00 (+2 500).
+- Storage: prometium, endurium, terbium 105 600 of 105 600 each (full); prometid, duranium 0 of 5 280; xenomit, promerium 0 of
+  528; seprom 0 of 48. Robots on the collectors: 0.

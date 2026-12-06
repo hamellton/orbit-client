@@ -12,7 +12,7 @@ import orbit.world.WorldSnapshot;
 
 /**
  * "Collect N crafted" ({@link Quests#COLLECT_BUILT_RECIPE}, Season Pass 700030 "25", 700031 "50"; crafting by
- * recipes as the reference bot's season module's «Item craft»): while such a condition is
+ * recipes as a common season routine's «Item craft»): while such a condition is
  * open the assembly builds one batch after another of a cheap recipe, and {@code CraftWatch} collects each — a collect is
  * what counts. The recipe the condition names, else the first of {@code modules.quests.craftRecipes} (default
  * {@link #DEFAULTS}) that is free in the assembly and whose price the account has (uridium too: spending it is fine);
@@ -24,7 +24,7 @@ public final class QuestCrafts {
     /**
      * In this order (credits, Seprom or RSB preferred): recipe → the item it makes (for its
      * name). The Precision Targeter is the client's only recipe for credits alone (20 000); then RSB-75 and Seprom as
-     * the reference bot crafts them (the friend's test machine logs: {@code seprom-blacklight}, {@code rsb75-blacklight} — uridium, rinusk,
+     * a common routine crafts them (its live logs: {@code seprom-blacklight}, {@code rsb75-blacklight} — uridium, rinusk,
      * Blacklight trace).
      */
     static final Map<String, String> DEFAULTS = new java.util.LinkedHashMap<>();

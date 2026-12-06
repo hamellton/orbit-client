@@ -1,172 +1,172 @@
-# Этап 3: вход на сайт и старт игровой сессии
+# Stage 3: website login and start of a game session
 
-Наблюдения от 2026-11-09: официальный клиент (macOS, 2D), один аккаунт. Шесть записей сниффера:
-`session-…-2` — холодный запуск клиента, `-4 … -9` — смены карты внутри одного процесса клиента
-(каждая предыдущая сессия кончается `ReloginCommand`).
+Observations of 2026-11-09: the official client (macOS, 2D), one account. Six sniffer recordings:
+`session-…-2` is a cold start of the client, `-4 … -9` are map changes inside one client process
+(each previous session ends with `ReloginCommand`).
 
-## Вход на сайт
+## Website login
 
-- Форма `bgcdw_login_form` → `sas.bpsecure.com/Sas/Authentication/Bigpoint` → `www.darkorbit.com/ProjectApi/Authentication`
-  → `<server>.darkorbit.com/ProjectApi/Authentication` (ставит `lastLogin`) → `indexInternal.es`.
-- `dosid` сайт выдаёт любому посетителю, в том числе без входа. Вход подтверждает только страница
-  игры (`indexInternal.es?action=internalMapRevolution` с параметрами Flash). Отказ: переадресация
-  на `index.es?…&loginError=95`.
-- CDN (Alibaba) ставит cookie `acw_tc` с `Max-Age`. Из-за неё `java.net.CookieManager` переходит на
-  формат RFC 2965 (`$Version`, значения в кавычках), и сайт отклоняет `dosid` в кавычках
-  (`loginError=95`). `HttpSession` собирает заголовок `Cookie` сам.
-- Примерно 4 входа по паролю за несколько минут с одного IP включают hCaptcha в форме входа (видно
-  уже на обычном GET главной страницы). Поэтому бот хранит `dosid` и входит по нему.
+- The form `bgcdw_login_form` → `sas.bpsecure.com/Sas/Authentication/Bigpoint` → `www.darkorbit.com/ProjectApi/Authentication`
+  → `<server>.darkorbit.com/ProjectApi/Authentication` (sets `lastLogin`) → `indexInternal.es`.
+- The website gives a `dosid` to any visitor, including without a login. A login is confirmed only by the game
+  page (`indexInternal.es?action=internalMapRevolution` with the Flash parameters). A refusal is a redirect
+  to `index.es?…&loginError=95`.
+- The CDN (Alibaba) sets the cookie `acw_tc` with `Max-Age`. Because of it `java.net.CookieManager` switches to
+  the RFC 2965 format (`$Version`, quoted values), and the website rejects a quoted `dosid`
+  (`loginError=95`). `HttpSession` builds the `Cookie` header itself.
+- About 4 password logins within a few minutes from one IP turn on hCaptcha in the login form (visible
+  already on a plain GET of the main page). So the bot keeps the `dosid` and logs in with it.
 
-## Первые пакеты после входа
+## First packets after login
 
-Ответ сервера одинаков во всех записях: через ~0,4 с после `LoginRequest` пачкой приходят
+The server's answer is the same in all recordings: ~0.4 s after `LoginRequest` a batch arrives with
 `UserSettingsCommand`, `UserKeyBindingsUpdate`, `UILayoutCommand`, `ShipInitializationCommand`…,
-`LoginResponse` — ещё через ~0,4 с. Клиент начинает отвечать, когда загружены корабль и карта.
+and `LoginResponse` another ~0.4 s later. The client starts answering when the ship and the map are loaded.
 
-Паузы — от `LoginResponse` (первая строка) и от предыдущего пакета клиента (остальные).
+Pauses are counted from `LoginResponse` (the first row) and from the client's previous packet (the others).
 
-**Холодный запуск** (UI ещё нет):
+**Cold start** (no UI yet):
 
-| пакет | пауза, мс |
+| packet | pause, ms |
 |---|---|
-| `HangarListRequest` | ~9 200 (загрузка клиента) |
+| `HangarListRequest` | ~9 200 (client loading) |
 | `SpaceSearchRequest` action 0, 4, 2 | 25–45, 30–45, 0–10 |
 | `LabUpdateRequest` | 5–12 |
 | `ReadyRequest` 0 (`MAP_LOADED_2D`), 2 (`UI_READY`) | 1–5, 45–65 |
 | `LegacyModule "LF\|w"` | 150–220 |
-| `AudioSettingsRequest` (значения из `UserSettingsCommand`) | 35–60 |
+| `AudioSettingsRequest` (values from `UserSettingsCommand`) | 35–60 |
 | `CommandCenterGetDontShowRequest` | 8–20 |
-| `UserKeyBindingsUpdate` (полная таблица клиента) | 35–60 |
+| `UserKeyBindingsUpdate` (the client's full table) | 35–60 |
 | `GalaxyGateBuilderInfoRequest` | 20–35 |
 | `KeepAlive` | ~700 |
 
-**Смена карты / переподключение** (UI уже есть):
+**Map change / reconnect** (the UI already exists):
 
-| пакет | пауза, мс |
+| packet | pause, ms |
 |---|---|
 | `SpaceSearchRequest` action 0, 4, 2 | 700–1 800, 12–45, 1–45 |
-| `WindowSettingsRequest` (раскладка панелей клиента) | 15–65 |
-| `ReadyRequest` 0, 2 | 0–30 (редко до 280), 15–70 |
-| `LegacyModule "LF\|w"` | 5–40 (редко до 280) |
+| `WindowSettingsRequest` (the layout of the client's panels) | 15–65 |
+| `ReadyRequest` 0, 2 | 0–30 (rarely up to 280), 15–70 |
+| `LegacyModule "LF\|w"` | 5–40 (rarely up to 280) |
 | `AudioSettingsRequest` | 0–40 |
-| `UserKeyBindingsUpdate` | 10–60 (редко до 265) |
-| `KeepAlive` | 10–45 (редко до 475) |
-| `CommandCenterGetDontShowRequest` | 0–60 (редко до 480) |
+| `UserKeyBindingsUpdate` | 10–60 (rarely up to 265) |
+| `KeepAlive` | 10–45 (rarely up to 475) |
+| `CommandCenterGetDontShowRequest` | 0–60 (rarely up to 480) |
 
-«Редко» — подвисания клиента (отрисовка, GC); бот воспроизводит их с вероятностью 15 %.
+"Rarely" means client hangs (rendering, GC); the bot reproduces them with a probability of 15 %.
 
-Таблицы выше — первые записи. По 14 сессиям (3 холодных старта, 11 смен карты, 2 прыжка) порядок не
-фиксирован: запросы настроек шлют независимые части интерфейса по мере загрузки. Холодный старт:
-загрузка 1–9 с, затем строго ангар → `SpaceSearch` ×3 → лаборатория → `Ready` ×2 → `LF|w`, потом звук
-(не всегда) и `CommandCenter`/клавиши/`GalaxyGate` в любом порядке, затем `KeepAlive`. Смена карты: хвост
-«клавиши, KeepAlive, CommandCenter» или «KeepAlive, CommandCenter, клавиши»; первая пауза 0,07–2,2 с от
-`LoginResponse`. Прыжок: три `SpaceSearch` или один. Бот выбирает один из допустимых вариантов,
-паузы — по всем замерам; `StartupSequenceTest` проверяет, что каждая запись совпадает с одним из них.
+The tables above are from the first recordings. Over 14 sessions (3 cold starts, 11 map changes, 2 jumps) the order is not
+fixed: the settings requests are sent by independent parts of the interface as they load. Cold start:
+loading takes 1–9 s, then strictly hangar → `SpaceSearch` ×3 → lab → `Ready` ×2 → `LF|w`, then sound
+(not always) and `CommandCenter`/keys/`GalaxyGate` in any order, then `KeepAlive`. Map change: the tail
+"keys, KeepAlive, CommandCenter" or "KeepAlive, CommandCenter, keys"; the first pause is 0.07–2.2 s from
+`LoginResponse`. Jump: three `SpaceSearch` or one. The bot picks one of the allowed variants,
+the pauses from all measurements; `StartupSequenceTest` checks that each recording matches one of them.
 
-Откуда что берётся (код клиента 2026-11-04):
-- `ReadyRequest` ×2 и `LF|w` — `ConnectionManager`, когда `isHeroLoaded && isMapLoaded`.
-- `WindowSettingsRequest` — `SaveBarsSettingsCommand`, только когда панели UI уже созданы (поэтому
-  его нет при холодном запуске). Значения — локальное состояние UI клиента, не от сервера:
-  `slotmenuPosition` уходит раньше, чем сервер присылает его в `MenuInitializationCommand`.
-- `UserKeyBindingsUpdate` — полная таблица клавиш клиента (35 записей, свой порядок, действия 8 и 16
-  без клавиш), а не эхо серверных 25.
-- Эти два пакета и строку `ReadyRequest` бот берёт из записи клиента этого аккаунта
-  (`client-profile` → `local/client-profile.json`) и повторяет байт в байт.
+Where things come from (client code 2026-11-04):
+- `ReadyRequest` ×2 and `LF|w` come from `ConnectionManager`, when `isHeroLoaded && isMapLoaded`.
+- `WindowSettingsRequest` comes from `SaveBarsSettingsCommand`, only when the UI panels are already created (so
+  it is absent on a cold start). The values are the client UI's local state, not from the server:
+  `slotmenuPosition` goes out before the server sends it in `MenuInitializationCommand`.
+- `UserKeyBindingsUpdate` is the client's full key table (35 entries, its own order, actions 8 and 16
+  without keys), not an echo of the server's 25.
+- The bot takes these two packets and the `ReadyRequest` row from a recording of the client of this account
+  (`client-profile` → `local/client-profile.json`) and repeats them byte for byte.
 
-Не отправляем (пока):
-- `ChatAuthenticateUserRequest` — уходит, только когда клиент подключён к отдельному чат-серверу;
-  `endpointId` выдаёт чат-сервер (при обрыве чата клиент шлёт пустой). Бот к чату не подключается.
-- `CommandCenterNewsInfoRequest` (список новостей с сайта), `UIWindowUpdateRequest`,
-  `ReturneeLoginHideUIItemRequest`, `LegacyModule "i|<id>"` (наведение на объекты) — реакции UI и
-  действия пользователя.
+Not sent (yet):
+- `ChatAuthenticateUserRequest` goes out only when the client is connected to a separate chat server;
+  the `endpointId` is issued by the chat server (when the chat drops, the client sends an empty one). The bot does not connect to the chat.
+- `CommandCenterNewsInfoRequest` (the news list from the website), `UIWindowUpdateRequest`,
+  `ReturneeLoginHideUIItemRequest`, `LegacyModule "i|<id>"` (hovering over objects) are UI reactions and
+  player actions.
 
-## Реакции на сервер
+## Reactions to the server
 
-- `LegacyModule "0|7|HS"` (`CLIENT_SETTING`) приходит около `ReadyRequest`. Клиент отвечает
-  `"JCPU|GET"` всегда после своего `LF|w`: через 0,15–1,3 с, иногда до 3,6 с.
-- `ReloginCommand` → клиент через 4–9 мс шлёт `ChannelCloseRequest{close=true}` и переподключается
-  (иногда сервер закрывает соединение раньше).
-- Повторный `ShipInitializationCommand` посреди сессии — прыжок через портал на карту того же сервера
-  (см. ниже); бот отвечает тёплой последовательностью.
+- `LegacyModule "0|7|HS"` (`CLIENT_SETTING`) arrives around `ReadyRequest`. The client answers
+  `"JCPU|GET"` always after its `LF|w`: after 0.15–1.3 s, sometimes up to 3.6 s.
+- `ReloginCommand` → after 4–9 ms the client sends `ChannelCloseRequest{close=true}` and reconnects
+  (sometimes the server closes the connection earlier).
+- A repeated `ShipInitializationCommand` in the middle of a session is a jump through a portal to a map of the same server
+  (see below); the bot answers with the warm sequence.
 
-## Модель мира (`world`)
+## World model (`world`)
 
-- Корабли, NPC (`ShipCreateCommand.npc`), питомцы (`PetActivationCommand`, свой — `PetHeroActivationCommand`)
-  движутся по `MoveCommand`: прямая к точке за `timeToTarget` мс. Удаление — `ShipRemoveCommand`,
-  уничтожение — `ShipDestroyedCommand`.
-- Ящики и руда — `AddBoxCommand`/`AddOreCommand` по `hash`, сбор/исчезновение — `RemoveCollectableCommand`.
-  Порталы — `JumpgateCreateCommand`, станции и прочие объекты — `AssetCreateCommand`, зоны — `MapAddPOICommand`
-  (`shape`: 0 круг x,y,r; 1 многоугольник; 2 прямоугольник; `inverted` — зона снаружи фигуры).
-- Содержимое карты сервер присылает после `ReadyRequest` клиента; `ShipInitializationCommand` (вход,
-  возрождение) и `ReloginCommand` очищают карту.
-- Для героя сервер `MoveCommand` не шлёт: клиент ведёт корабль сам (скорость из
-  `ShipInitializationCommand`/`AttributeShipSpeedUpdateCommand`, единиц в секунду), а сервер раз в ~1 с
-  присылает `BeaconCommand` с `position`, `positionAhead` и флагами зон. Маяки приходят с неровной
-  задержкой. Сверка с положением, которое клиент сам сообщает в каждом `MoveRequest` (438 точек):
-  вести героя только по своим `MoveRequest` — медиана 7, p90 46, p99 157 единиц; поправлять по
-  `position` маяка — 12 / 86 / 368; по `positionAhead` — 12 / 226 / 329. Поэтому маяк учитывается только
-  при расхождении больше 1000 единиц (прыжок, телепорт, старое положение после смены карты).
-- Груз: `ShipInitializationCommand.cargoSpace` — **свободное** место (продали 108 руды — `cargoSpace`
-  вырос ровно на 108), `cargoSpaceMax` и `0|A|c|<max>` — вместимость. Руда в трюме —
-  `AttributeOreCountUpdateCommand` (полный список), ресурсы — `InventoryItemUpdatedCommand`.
-- Предметы (боеприпасы, ракеты, мины, CPU, технологии, способности): полный список с категориями — в
-  `MenuInitializationCommand` при входе, дальше изменения в `MenuItemStatusCommand` (`counterValue`,
-  `selected`, `available`…). Перезарядка: `MenuItemTimerCommand` для одного предмета и
-  `MenuItemCooldownGroupTimerCommand` для всех предметов с тем же `cooldownGroup`
-  (`UpdateMenuItemCooldownGroupTimerCommand`). `time` — миллисекунды: клиент передаёт его во флэшевый
-  `Timer` и сравнивает с `getTimer()` (`ItemTimerVO`, `CountDownTimer`). Вживую не проверено: в записях
-  только нулевые таймеры; `LiveFactsReplayTest` проверит, как только появится запись с перезарядкой.
-- Урон: `AttackHitCommand` несёт абсолютные HP, щит и нанокорпус цели (для героя тоже, `AttackHitHandler`),
-  `AttackHitNoLockCommand` — ещё и максимумы. `AttributeHitpointUpdateCommand` клиент не обрабатывает.
-  Максимум щита героя меняется `AttributeShieldUpdateCommand` (смена конфигурации: 263 900 ↔ 343 070);
-  попадание может прийти на доли миллисекунды раньше нового максимума. Сверено на записи `-8`: 39
-  попаданий по герою до его гибели.
-- `sessionID` клиент повторяет открытым текстом при смене конфигурации (`S|CFG|<n>|<userID>|<sessionID>`).
-  Сниффер маскирует его во всех исходящих пакетах соединения (до исправления — только в `LoginRequest`).
+- Ships, NPCs (`ShipCreateCommand.npc`), pets (`PetActivationCommand`, own `PetHeroActivationCommand`)
+  move by `MoveCommand`: a straight line to a point in `timeToTarget` ms. Removal is `ShipRemoveCommand`,
+  destruction `ShipDestroyedCommand`.
+- Boxes and ore are `AddBoxCommand`/`AddOreCommand` by `hash`, collecting/disappearing is `RemoveCollectableCommand`.
+  Portals are `JumpgateCreateCommand`, stations and other objects `AssetCreateCommand`, zones `MapAddPOICommand`
+  (`shape`: 0 circle x,y,r; 1 polygon; 2 rectangle; `inverted`: the zone is outside the shape).
+- The map's content is sent by the server after the client's `ReadyRequest`; `ShipInitializationCommand` (login,
+  respawn) and `ReloginCommand` clear the map.
+- For the hero the server does not send `MoveCommand`: the client moves the ship itself (speed from
+  `ShipInitializationCommand`/`AttributeShipSpeedUpdateCommand`, units per second), and about once a second the server
+  sends `BeaconCommand` with `position`, `positionAhead` and zone flags. Beacons arrive with an uneven
+  delay. Compared with the position the client reports itself in each `MoveRequest` (438 points):
+  moving the hero by its own `MoveRequest`s only gives median 7, p90 46, p99 157 units; correcting by the beacon's
+  `position` gives 12 / 86 / 368; by `positionAhead` 12 / 226 / 329. So a beacon is used only
+  when the difference is above 1000 units (a jump, a teleport, an old position after a map change).
+- Cargo: `ShipInitializationCommand.cargoSpace` is the **free** room (108 ore were sold and `cargoSpace`
+  grew by exactly 108), `cargoSpaceMax` and `0|A|c|<max>` are the capacity. Ore in the hold is
+  `AttributeOreCountUpdateCommand` (the full list), resources are `InventoryItemUpdatedCommand`.
+- Items (ammunition, rockets, mines, CPUs, technologies, abilities): the full list with categories is in
+  `MenuInitializationCommand` at login, later changes come in `MenuItemStatusCommand` (`counterValue`,
+  `selected`, `available`…). Cooldown: `MenuItemTimerCommand` for one item and
+  `MenuItemCooldownGroupTimerCommand` for all items with the same `cooldownGroup`
+  (`UpdateMenuItemCooldownGroupTimerCommand`). `time` is in milliseconds: the client passes it to a Flash
+  `Timer` and compares it with `getTimer()` (`ItemTimerVO`, `CountDownTimer`). Not checked live: the recordings hold
+  only zero timers; `LiveFactsReplayTest` will check it as soon as a recording with a cooldown appears.
+- Damage: `AttackHitCommand` carries the target's absolute HP, shield and nanohull (for the hero too, `AttackHitHandler`),
+  `AttackHitNoLockCommand` also the maxima. `AttributeHitpointUpdateCommand` is not handled by the client.
+  The hero's shield maximum is changed by `AttributeShieldUpdateCommand` (configuration change: 263 900 ↔ 343 070);
+  a hit may arrive a fraction of a millisecond before the new maximum. Checked on recording `-8`: 39
+  hits on the hero before its death.
+- The client repeats the `sessionID` in clear text when the configuration changes (`S|CFG|<n>|<userID>|<sessionID>`).
+  The sniffer masks it in all outgoing packets of the connection (before the fix, only in `LoginRequest`).
 
-### Сообщения `LegacyModule` в модели
+### `LegacyModule` messages in the model
 
-| сообщение | смысл (обработчик клиента) |
+| message | meaning (client handler) |
 |---|---|
-| `0\|A\|c\|N` | вместимость трюма (`CARGO_CHANGE`) |
-| `0\|A\|CC\|N`, `0\|S\|CFG\|N` | выбранная конфигурация (оба меняют `Settings.selectedConfiguration`) |
-| `0\|A\|v\|N` | скорость героя (`VELOCITY_UPDATE`) |
-| `0\|A\|BK…\|N` | ключи (`BOOTY_KEYS_*`) |
-| `0\|n\|w\|N` | число врагов для предупреждения (`ENEMY_WARNING`) |
-| `0\|n\|INV\|id\|0/1` | корабль невидим (`TARGET_INVISIBLE`) |
-| `0\|n\|LSH\|id\|attacker` | цель атакует другой игрок (не герой и не группа) — клиент делает её серой (`TARGET_FADE_TO_GRAY`) |
-| `0\|n\|USH\|id` | цель снова свободна |
+| `0\|A\|c\|N` | hold capacity (`CARGO_CHANGE`) |
+| `0\|A\|CC\|N`, `0\|S\|CFG\|N` | the selected configuration (both change `Settings.selectedConfiguration`) |
+| `0\|A\|v\|N` | the hero's speed (`VELOCITY_UPDATE`) |
+| `0\|A\|BK…\|N` | keys (`BOOTY_KEYS_*`) |
+| `0\|n\|w\|N` | number of enemies for the warning (`ENEMY_WARNING`) |
+| `0\|n\|INV\|id\|0/1` | the ship is invisible (`TARGET_INVISIBLE`) |
+| `0\|n\|LSH\|id\|attacker` | the target is attacked by another player (not the hero or the group); the client greys it out (`TARGET_FADE_TO_GRAY`) |
+| `0\|n\|USH\|id` | the target is free again |
 
-Не в модели (интерфейс): `0|n|t` титулы, `0|n|d` дроны, `0|n|MSG`, `0|LM` журнал наград, `0|UI|MM` метки
-мини-карты. `0|l` — сервер завершает сессию (клиент закрывается).
+Not in the model (interface): `0|n|t` titles, `0|n|d` drones, `0|n|MSG`, `0|LM` rewards log, `0|UI|MM` minimap
+marks. `0|l`: the server ends the session (the client closes).
 
-Внимание: клиент меняет конфигурацию командой `S|CFG|<n>|<userID>|<sessionID>` — в ней `sessionID`,
-такие пакеты нельзя писать в журнал как есть (бот регистрирует `sessionID` в `SecretMask`).
+Note: the client changes the configuration with the command `S|CFG|<n>|<userID>|<sessionID>`, which holds the `sessionID`;
+such packets must not be written to the log as they are (the bot registers the `sessionID` in `SecretMask`).
 
-### Прыжок через портал на том же сервере
+### A jump through a portal on the same server
 
-`JumpRequest` → `JumpInitiatedCommand{mapId}` → (~3 с) `JumpToServerCommand` и полная повторная
-инициализация в том же соединении (`UserSettingsCommand`, …, `ShipInitializationCommand`), без
-`LoginResponse`. Клиент через ~30 мс отправляет тёплую последовательность (без `KeepAlive` и
-`CommandCenterGetDontShowRequest`); `JCPU|GET` снова после своего `LF|w`. Если карта на другом сервере —
+`JumpRequest` → `JumpInitiatedCommand{mapId}` → (~3 s) `JumpToServerCommand` and a full repeated
+initialisation in the same connection (`UserSettingsCommand`, …, `ShipInitializationCommand`), without
+`LoginResponse`. After ~30 ms the client sends the warm sequence (without `KeepAlive` and
+`CommandCenterGetDontShowRequest`); `JCPU|GET` again after its `LF|w`. If the map is on another server,
 `ReloginCommand`.
 
-## Данные карт (3.7)
+## Map data (3.7)
 
-- **Размер** — в клиенте `Map.init`: `21000 × 13100 × scaleFactor`, `scaleFactor` из
-  `graphics/maps-config.xml` (по хэшу из `xml/resources.xml`; `<reference … children="true">` копирует
-  только дочерние элементы, не атрибуты). Обычные карты 21000×13100, 4-4/4-5/5-1/5-3 — 42000×26200,
-  экспериментальные зоны и JP — 10500×6550. `tools/update_maps.py` → `reference/maps/maps.json`
-  (243 карты). Сверено: 223 маяка героя в записях лежат внутри размеров своих карт (на 4-4 — y до 25 175).
-- **Порталы**: сервер присылает только положение (`JumpgateCreateCommand`), куда портал ведёт — нет ни в
-  пакетах, ни в клиенте. Граф обычных карт (108 карт, 124 портала: 1-x…5-x, BL, экспериментальные зоны) —
-  факты из the reference bot `StarManager` (`tools/import_darkbot_portals.py` → `reference/maps/portals.json`, коммит
-  the reference bot записан в файле). Сверено с записями: все 24 обычных портала (`designId = 1`) совпали до единицы,
-  все 9 переходов (`ReloginCommand`/`JumpInitiatedCommand`) ведут туда, куда указывает граф. Порталы с другим
-  `designId` (на 3-1: 54, 55, 300, 304, 307) — врата GG и события, в граф не входят.
-- **Препятствия** — POI-зоны сервера: клиент проверяет движение через `POIZoneManager.checkCollisions`.
-  Прямоугольник — рамка всех точек (`RectangleZone`). На картах из записей запретных зон и зон радиации
-  нет — только круги объектов (`ENTER_LEAVE`) и зона станции (`EQUIPPABLE_ZONE`).
-- **Радиация** — в модели «за пределами карты или в зоне `POITYPE_RADIATION`»; не проверено: в записях
-  маяки ни разу не сообщали `inRadiationZone`.
-- **Мирная зона** — флаг `BeaconCommand.inPeaceArea` (24 маяка у станции); зоной её сервер не присылает.
+- **Size** is in the client's `Map.init`: `21000 × 13100 × scaleFactor`, `scaleFactor` from
+  `graphics/maps-config.xml` (by the hash from `xml/resources.xml`; `<reference … children="true">` copies
+  only child elements, not attributes). Ordinary maps are 21000×13100, 4-4/4-5/5-1/5-3 are 42000×26200,
+  experimental zones and JP are 10500×6550. `tools/update_maps.py` → `reference/maps/maps.json`
+  (243 maps). Checked: 223 hero beacons in the recordings lie inside their maps' sizes (on 4-4, y up to 25 175).
+- **Portals**: the server sends only the position (`JumpgateCreateCommand`); where a portal leads is neither in the
+  packets nor in the client. The graph of ordinary maps (108 maps, 124 portals: 1-x…5-x, BL, experimental zones) is
+  facts from a common bot's star-map data (`tools/import_darkbot_portals.py` → `reference/maps/portals.json`, the source
+  commit is recorded in the file). Checked against recordings: all 24 ordinary portals (`designId = 1`) matched to the unit,
+  all 9 transitions (`ReloginCommand`/`JumpInitiatedCommand`) lead where the graph says. Portals with another
+  `designId` (on 3-1: 54, 55, 300, 304, 307) are GG gates and events, not in the graph.
+- **Obstacles** are the server's POI zones: the client checks movement through `POIZoneManager.checkCollisions`.
+  A rectangle is the frame of all points (`RectangleZone`). On the maps of the recordings there are no forbidden zones or radiation zones,
+  only the objects' circles (`ENTER_LEAVE`) and the station zone (`EQUIPPABLE_ZONE`).
+- **Radiation** in the model is "outside the map or in a `POITYPE_RADIATION` zone"; not checked: in the recordings
+  beacons never reported `inRadiationZone`.
+- **Peace zone** is the flag `BeaconCommand.inPeaceArea` (24 beacons near a station); the server does not send it as a zone.

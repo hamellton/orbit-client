@@ -81,7 +81,7 @@ public final class Navigator {
         preferred = zones;
     }
 
-    /** The config's avoided zone of a map (the reference bot's «avoided zones»), flown round; {@code null} = none. */
+    /** The config's avoided zone of a map (the usual "avoided zones" of bot configs), flown round; {@code null} = none. */
     public void setAvoidedZones(java.util.function.IntFunction<orbit.config.BotConfig.ZoneGrid> zones) {
         avoided = zones;
     }
@@ -148,7 +148,7 @@ public final class Navigator {
     /** The server's zones the current route was planned with. */
     private java.util.Set<String> plannedZones = java.util.Set.of();
     /**
-     * The map's walls before the server has sent them (live 2026-12-04 on gb2, 3-BL: a route made right after a revive,
+     * The map's walls before the server has sent them (live 2026-12-04, 3-BL: a route made right after a revive,
      * before the walls came, went straight through the long wall): {@code zonesReady} — the server's
      * {@code POIReadyCommand} came; {@code knownZones} — the walls remembered from earlier visits ({@code null}: never
      * on the map). Remembered — flown by at once; unknown — no click until the server's come, {@link #ZONES_WAIT_MS} at most.
@@ -176,7 +176,7 @@ public final class Navigator {
     /**
      * The destination lies in an obstacle (a mine's ring, a wall, the config's avoided zone; an enemy base not — a portal
      * by one is flown into) and the ship stands at the nearest free point to it: as near as it gets, so arrived. Else the
-     * ship stood at the edge and clicked on without end (live 2026-12-04 on gb2, 3-BL: a roam point 300 from a mine,
+     * ship stood at the edge and clicked on without end (live 2026-12-04, 3-BL: a roam point 300 from a mine,
      * 2.5 min at 198/11 with «the ship is not flying to the click»).
      */
     private boolean blockedGoalReached(WorldSnapshot w, WorldSnapshot.Hero h, Destination d) {
@@ -372,7 +372,7 @@ public final class Navigator {
 
     /** No destination left: reached or stopped. */
     /**
-     * Which points the ship can get to now: within 200 of the nearest free point (the reference bot's collector:
+     * Which points the ship can get to now: within 200 of the nearest free point (a common collector's rule:
      * {@code drive.getClosestDistance(box) < 200}). One path finder for many points.
      */
     public java.util.function.BiPredicate<Integer, Integer> reachability() {
@@ -433,12 +433,12 @@ public final class Navigator {
                 && Math.hypot(clickX - d.x(), clickY - d.y()) > CLICK_SPREAD * 2;
         // around a zone: click the next corner shortly before reaching this one, like a player steering
         // half a second of flight ahead, at least TURN_AHEAD: at 450–700 the ship reached the corner and stood ~0.8 s
-        // before the next one was clicked (live 2026-11-18 on the test machine, the navigator's own stop lines)
+        // before the next one was clicked (live 2026-11-18, the navigator's own stop lines)
         double ahead = Math.max(TURN_AHEAD, h.speed() * TURN_AHEAD_S);
         boolean turn = flyingToClick && viaWaypoint && Math.hypot(clickX - h.x(), clickY - h.y()) < ahead;
         boolean mineAhead = flyingToClick && (mineOnCourse(w, h, clickX, clickY) || baseOnCourse(w, h, clickX, clickY, d)
                 || playerOnCourse(h, clickX, clickY, d) || newZoneOnCourse(w, h));
-        // the speed changed since the click (a config switch in flight): click again — live 2026-11-16 on gb2 the
+        // the speed changed since the click (a config switch in flight): click again — live 2026-11-16 the
         // ship stood after the switch to config 2 while the bot reckoned it on its way, «arrived» 4 000 short of spawn
         boolean newSpeed = flyingToClick && clickSpeed != 0 && h.speed() != clickSpeed;
         if (flyingToClick && !refine && !turn && !mineAhead && !newSpeed) {
@@ -460,7 +460,7 @@ public final class Navigator {
         plannedZones = zoneKey(pw);
         List<double[]> route = paths.path(h.x(), h.y(), d.x(), d.y());
         if (route.isEmpty()) {
-            // the soft bars may close every way (live 2026-11-13 on the test machine, 2-BL: a train's circles, 17 stations' and
+            // the soft bars may close every way (live 2026-11-13, 2-BL: a train's circles, 17 stations' and
             // the config's avoided zone — the ship stood in a corner without end): without them, then also through the
             // server's danger zones; walls and closed zones stay
             PathFinder relaxed = PathFinder.of(pw, catalog, false, false, 0, null, preferred.apply(h.mapId()), List.of());
@@ -559,7 +559,7 @@ public final class Navigator {
         clicks++;
     }
 
-    // ---- diagnostics: the ship in a wall (2026-12-04, gb2 on 3-BL: twice through the long wall with the walls known) ----
+    // ---- diagnostics: the ship in a wall (live 2026-12-04, 3-BL: twice through the long wall with the walls known) ----
 
     /** The last clicks: when, from, to, why, the speed, whether the straight line crossed a wall. */
     private final java.util.ArrayDeque<String> clickLog = new java.util.ArrayDeque<>();

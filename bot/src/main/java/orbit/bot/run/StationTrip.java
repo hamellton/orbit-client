@@ -82,8 +82,8 @@ final class StationTrip {
             ctx.traveler().tick();
             return true;
         }
-        // on 5-2 the neutral station (OreTrade) stands for the HQ: the game moves a cannon by it too (the user's word,
-        // 2026-12-03); next door to the palladium of 5-3
+        // on 5-2 the neutral station (OreTrade) stands for the HQ: the game moves a cannon by it too
+        // (seen in live play); next door to the palladium of 5-3
         boolean upper = MIDDLE.equals(ctx.maps().info(h.mapId()).name());
         WorldSnapshot.Asset hq = w.assets().values().stream()
                 .filter(a -> (upper ? MIDDLE_STATION.equalsIgnoreCase(a.name())

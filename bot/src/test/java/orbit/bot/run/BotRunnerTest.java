@@ -176,7 +176,7 @@ class BotRunnerTest {
 
     @Test
     void givesUpALogoutTheServerKeepsCancelling() throws Exception {
-        // live 2026-12-02: ste1 pressed logout for 6 h after Trinity's window, nobody shooting, the server never ended it
+        // live 2026-12-02: an account pressed logout for 6 h after Trinity's window, nobody shooting, the server never ended it
         Sim sim = new Sim(CubikonModuleTest.config(90, false), 26, 10_000, 6_000);
         BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
         sim.run(r::tick, 2_000);
@@ -191,7 +191,7 @@ class BotRunnerTest {
 
     @Test
     void aPlayerShootingTheShipHoldsTheLogoutTillHeStops() throws Exception {
-        // on a battle map the server cancels the logout under a player's fire — the reference bot logs out
+        // on a battle map the server cancels the logout under a player's fire — a common approach logs out
         // only once the escape is over; it used to stand still at the portal pressing it
         Sim sim = new Sim(CubikonModuleTest.config(90, false), 26, 10_000, 6_000);
         BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
@@ -415,7 +415,7 @@ class BotRunnerTest {
 
     @Test
     void oneAndTheSamePlayerKillingTheShipTooOftenStopsTheBot() throws Exception {
-        // the reference bot's maxDeathsPerPlayer; NPCs and other players do not count towards it
+        // a common maxDeathsPerPlayer option; NPCs and other players do not count towards it
         BotConfig c = CubikonModuleTest.config(90, false)
                 .withSafety(new BotConfig.Safety(0.5, 0.9, 0.5, 0, null, null, 0, "BASE", 0, 0, 0, 3, null, null, 2));
         Sim sim = new Sim(c, 26, 10_000, 6_000);
@@ -434,7 +434,7 @@ class BotRunnerTest {
 
     @Test
     void aKillScreenComingAMomentAfterTheDeathStillCountsForItsPlayer() throws Exception {
-        // live 2026-11-13 on the test machine: the "ship destroyed (?)" log line, the ship was seen dead before the kill screen came
+        // live 2026-11-13: the "ship destroyed (?)" log line, the ship was seen dead before the kill screen came
         BotConfig c = CubikonModuleTest.config(90, false)
                 .withSafety(new BotConfig.Safety(0.5, 0.9, 0.5, 0, null, null, 0, "BASE", 0, 0, 0, 3, null, null, 1));
         Sim sim = new Sim(c, 26, 10_000, 6_000);
@@ -456,7 +456,7 @@ class BotRunnerTest {
 
     @Test
     void loggingOutOnABlMapGoesTowardsTheCompanysX8NotBackToTheBlItCameFrom() throws Exception {
-        // live 2026-11-13 on the test machine: 1-BL ↔ 2-BL through the nearest portal without end, never logged out — here: just
+        // live 2026-11-13: 1-BL ↔ 2-BL through the nearest portal without end, never logged out — here: just
         // come to 2-BL from 1-BL, by the portal back to it
         var cat = MapCatalog.bundled();
         var back = cat.portals(307).stream().filter(p -> p.toId() == 306).findFirst().orElseThrow();
@@ -531,7 +531,7 @@ class BotRunnerTest {
 
     @Test
     void aPortalRevivePressedAgainForOneDeathIsOnePaidRevive() throws Exception {
-        // live 2026-11-16 on gb2: the connection lagged, the portal revive went unanswered 15 s and was pressed again;
+        // live 2026-11-16: the connection lagged, the portal revive went unanswered 15 s and was pressed again;
         // the two presses made the «2 paid in a row» limit and the third press went to the base
         BotConfig c = CubikonModuleTest.config(90, false)
                 .withSafety(new BotConfig.Safety(0.5, 0.9, 0.5, 0, null, null, 10, "PORTAL", 5, 0, 2, 60));

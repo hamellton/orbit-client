@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
  *
  * @param secondsLeft per auction ({@code hour}, {@code day}, {@code week}) the seconds till it ends, {@code -1} unknown
  * @param token       the page's {@code reloadToken} the bid form sends ({@code ""} none: only the page has it)
- * @param button      the bid button's value the form sends ({@code ПОСТАВИТЬ} on a Russian page)
+ * @param button      the bid button's value the form sends (the Russian page's word for "place a bid")
  */
 public record AuctionBoard(List<Lot> lots, java.util.Map<String, Long> secondsLeft, String token, String button) {
 
@@ -131,7 +131,7 @@ public record AuctionBoard(List<Lot> lots, java.util.Map<String, Long> secondsLe
 
     /**
      * The median price each lot went for in the history list ({@code getAuctionList list=history}: the last auctions, only
-     * the lots sold), by lot name — the bids' ceiling (a user's choice, 2026-11-25).
+     * the lots sold), by lot name — the bids' ceiling (the chosen setting).
      */
     public static java.util.Map<String, Long> medians(String historyHtml) {
         java.util.Map<String, List<Long>> prices = new java.util.HashMap<>();

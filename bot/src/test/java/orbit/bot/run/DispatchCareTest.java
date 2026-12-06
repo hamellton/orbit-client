@@ -14,7 +14,7 @@ import orbit.protocol.gen.DispatchSendRetrieverRequest;
 import orbit.protocol.gen.DispatchSlotInfoCommand;
 import org.junit.jupiter.api.Test;
 
-/** The dispatch as the reference bot does it by packets, the reference plugin's limits; R-01 by default. */
+/** The dispatch by packets as a reference behaviour does it, with common limits; R-01 by default. */
 class DispatchCareTest {
 
     static BotConfig config(String json) throws Exception {
@@ -135,7 +135,7 @@ class DispatchCareTest {
 
     @Test
     void onlyTheListInProgressIsAskedAndNotMoreOftenThanAMinute() throws Exception {
-        // the official client asks statusType 1 only; no answer — no new ask for a minute (live 2026-11-19 on gb2: every 2 s)
+        // the official client asks statusType 1 only; no answer — no new ask for a minute (live 2026-11-19: every 2 s)
         Sim sim = sim("{\"enabled\":true}", 1_000_000, 0);
         DispatchCare d = new DispatchCare(sim.ctx);
         for (long t = 0; t < 30_000; t += 100) {

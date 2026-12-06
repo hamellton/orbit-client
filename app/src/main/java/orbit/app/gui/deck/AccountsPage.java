@@ -397,7 +397,7 @@ final class AccountsPage {
     }
 
     /**
-     * The columns that fit (user's wish 2026-12-05: the table readable at any width): the account, what it does and the
+     * The columns that fit (the table readable at any width): the account, what it does and the
      * buttons always; the others hidden one by one as the window narrows and back as it widens, each in its place.
      */
     void fitColumns() {
@@ -637,11 +637,11 @@ final class AccountsPage {
 
     /**
      * «Starter» first (in place of the leveling folder: one item, or one per faction while the account's faction is not
-     * known — docs/LEVELING.md «Выбор «Стартер»»), then the configs by folders (Default with its sub-folders), the
+     * known — docs/LEVELING.md «Choosing «Starter»»), then the configs by folders (Default with its sub-folders), the
      * account's own ticked.
      */
     private static void fillConfigs(DeckView.Host host, JMenu into, AccountRow r) {
-        // «Starter» last in the «Default» submenu (user's wish 2026-12-05: not the users' main choice), in place of the
+        // «Starter» last in the «Default» submenu (not the main choice), in place of the
         // leveling folder
         JMenu defaults = new JMenu(orbit.config.ConfigStore.DEFAULT_FOLDER);
         into.add(defaults);

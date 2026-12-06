@@ -1,11 +1,11 @@
-"""Extract the portal graph of regular maps from the reference bot's StarManager as plain facts.
+"""Extract the portal graph of regular maps from a public portal table (a GPL Java source) as plain facts.
 
-Usage: python3 -I tools/import_darkbot_portals.py <StarManager.java> <commit sha> <out.json>
+Usage: python3 -I tools/import_portals.py <portal table .java> <commit sha> <out.json>
 
-the reference bot (GPL, https://github.com/darkbot-reloaded/the reference bot) hard-codes where each portal of a
+The table hard-codes where each portal of a
 map is and which map it leads to; neither the game client nor the game traffic contains the
 destinations. Only these facts are taken (coordinates, map ids and names, faction-specific
-portals); no the reference bot code is used. Galaxy gates (addGG/accessBy) are left out.
+portals); none of its code is used. Galaxy gates (addGG/accessBy) are left out.
 """
 import json
 import re
@@ -34,7 +34,7 @@ def main() -> int:
             if not mm:
                 raise SystemExit(f"cannot parse addMap at {m.start()}")
             map_id = int(mm.group(1))
-            if map_id < 0:  # the reference bot's virtual maps ("Loading", "Home Map")
+            if map_id < 0:  # the table's virtual maps ("Loading", "Home Map")
                 current = None
                 continue
             current = {"id": map_id, "name": mm.group(2), "portals": []}
@@ -53,12 +53,11 @@ def main() -> int:
     by_name = {m["name"]: m["id"] for m in maps}
     for m in maps:
         for p in m["portals"]:
-            # "Home Map" is a the reference bot placeholder for the faction's home map
+            # "Home Map" is the table's placeholder for the faction's home map
             p["toId"] = by_name.get(p["to"], -1)
 
     doc = {
-        "source": "DarkBot StarManager (GPL), facts only",
-        "repository": "https://github.com/darkbot-reloaded/the reference bot",
+        "source": "a public portal table (GPL), facts only",
         "commit": sha,
         "maps": maps,
     }

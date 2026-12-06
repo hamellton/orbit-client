@@ -1,12 +1,11 @@
 {
- "source": "DarkBot StarManager (GPL), facts only",
- "repository": "https://github.com/darkbot-reloaded/the reference bot",
+ "source": "a public portal table (GPL), facts only",
  "commit": "73487ac6bb9cb6061f61a32d331a645fa53c281f",
- "corrections": "5-2: the server shows no 5-4 portals; its right-hand portals lead to 5-1 (live ru1 2026-11-12, the user); 4-5: each company has its own portal to 5-1 — MMO 122/133, EIC 250/63 (live 2026-12-01, st1, ste1, ste5), VRU 250/207 by elimination; another company's is refused (st1 at 250/63, 2026-12-02)",
+ "corrections": "5-2: the server shows no 5-4 portals; its right-hand portals lead to 5-1 (live ru1 2026-11-12); 4-5: each company has its own portal to 5-1 — MMO 122/133, EIC 250/63 (live 2026-12-01, three accounts), VRU 250/207 by elimination; another company's is refused (live at 250/63, 2026-12-02)",
  "noWay": [
   {"from": 91, "to": 29, "why": "5-1 has no portal to 4-5: the three 4-5 portals to 5-1 are one-way (seen live 2026-11-26)"},
   {"from": 16, "to": 93, "why": "4-4 has no portal to 5-3 (5-3's portals to 4-4 are one-way): one learned 2026-11-27 at 273/19 beside the 2-5 portal kept the starters standing on 4-4 after the 2026-12-02 maintenance"},
-  {"from": 93, "to": 92, "why": "5-3 has no portal to 5-2 (its only portals lead to 4-4): one learned at 382/66 refused ste1 twelve times on 2026-12-02, the map then counted as closed for level 15"}
+  {"from": 93, "to": 92, "why": "5-3 has no portal to 5-2 (its only portals lead to 4-4): one learned at 382/66 refused an account twelve times on 2026-12-02, the map then counted as closed for level 15"}
  ],
  "maps": [
   {

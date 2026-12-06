@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] LoW group gate (map 200): the NPC table, radii and repair 50–90 % as the reference bot's LoW profile, the reference plugin's rules (wait for all, leave 3 Vagrants while the Century Falcon lives). Copy it and choose the helpers («LoW group…» or the «LoW» tab): the account running it leads. Not yet checked live.",
+  "description": "[Default] LoW group gate (map 200): the NPC table, radii and repair 50–90 % as a proven LoW profile, the usual group rules (wait for all, leave 3 Vagrants while the Century Falcon lives). Copy it and choose the helpers («LoW group…» or the «LoW» tab): the account running it leads. Not yet checked live.",
   "module": "LOW",
   "general": {
     "workingMap": 200,
@@ -1739,45 +1739,6 @@
         "minNpcs": 4,
         "item": "ammunition_mine_ddm-01"
       }
-    }
-  },
-  "extra": {
-    "darkbot.GROUP": {
-      "ACCEPT_INVITES": false,
-      "OPEN_INVITES": false,
-      "BLOCK_INVITES": false,
-      "LEAVE_NO_WHITELISTED": false,
-      "KICK_NO_INVITED": false
-    },
-    "darkbot.MISCELLANEOUS": {
-      "REFRESH_AFTER_REVIVE": false,
-      "REFRESH_TIME": 0,
-      "PAUSE_FOR": 0,
-      "RESET_REFRESH": true,
-      "SOLVE_BACKPAGE_CAPTCHA": false,
-      "UPDATE_STATS_WHILE_PAUSED": true,
-      "DRONE_REPAIR_PERCENTAGE": 0.9,
-      "HONOR_LOST_EXACT": true,
-      "LOG_CHAT": false,
-      "LOG_DEATHS": false,
-      "AVOID_MINES": true,
-      "AVOID_CBS": true,
-      "AVOID_RADIATION": true,
-      "USERNAME_ON_TITLE": false,
-      "AUTO_REFINE": false
-    },
-    "darkbot.feature.dev.shared.do_gamer.behaviour.FixPetStuck": {
-      "enabled": true,
-      "stuckSeconds": 60
-    },
-    "darkbot.feature.eu.darkbot.popcorn.def.AntiPush": {
-      "DRAWFIRE_PAUSE_TIME": 0,
-      "MAX_DEATHS": 100,
-      "DEATH_PAUSE_TIME": -1
-    },
-    "darkbot.feature.eu.darkbot.popcorn.def.UserAgentUpdater": {
-      "USER_AGENT": "BigpointClient/1.6.9",
-      "NEXT_UPDATE": 1794062755255
     }
   },
   "buy": {

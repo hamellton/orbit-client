@@ -13,7 +13,7 @@ import javax.imageio.ImageIO;
 import javax.swing.ImageIcon;
 
 /**
- * The program's icon and logo (iBot, user's choice 2026-12-04, docs/RENAME-IBOT.md): the green alien head on every window,
+ * The program's icon and logo (iBot, docs/RENAME-IBOT.md): the green alien head on every window,
  * in the Dock and on the Windows taskbar; the head over «iBot» in the account manager. Drawn by {@code tools/logo/Alien.java}.
  */
 public final class AppIcon {

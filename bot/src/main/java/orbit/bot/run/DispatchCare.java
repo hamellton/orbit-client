@@ -10,15 +10,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The dispatch's retrievers (as in the reference bot and the reference bot), by packets as the reference bot does —
+ * The dispatch's retrievers (as other bots run them), by packets as a reference behaviour does —
  * no window: the list in progress asked every {@link #REFRESH_MS} ({@code DispatchGetRetrieverListRequest} 1 — the
  * official client asks only this one; the server answers it with {@code DispatchSlotInfoCommand}, and the retrievers one
- * may send are the client's own definitions, no list of them comes — live 2026-11-19 on gb2: waited for one, asked every
+ * may send are the client's own definitions, no list of them comes — live 2026-11-19: waited for one, asked every
  * 2 s, nothing done), a finished one collected ({@code DispatchCollectRetrieverRequest}), into a free slot the chosen retriever
- * sent ({@code DispatchSendRetrieverRequest}) — the reference plugin's DispatchNew's limits: no more of it in progress than
- * {@code count}, its price checked first, {@code freeSlots} left unused (the reference bot); at most one action every
+ * sent ({@code DispatchSendRetrieverRequest}) — the common dispatch limits: no more of it in progress than
+ * {@code count}, its price checked first, {@code freeSlots} left unused (a reference behaviour); at most one action every
  * {@link #ACTION_MS}, a human's pace. Optional: a running one finished at once for a quick coupon ({@code instant}).
- * Never in a gate or the Mimesis escort (the reference plugin {@code only_outside_gg}). The server's refusal (no resource, no
+ * Never in a gate or the Mimesis escort (a common "only outside gates" rule). The server's refusal (no resource, no
  * slot) — no new send for {@link #REFUSED_MS}.
  *
  * <p>Settings {@code modules.dispatch}: {@code enabled} (false), {@code retriever} («R-01», 200 000 credits),
@@ -113,7 +113,7 @@ public final class DispatchCare {
         WorldSnapshot w = ctx.world().get();
         WorldSnapshot.Hero h = w.hero();
         if (h.id() == 0 || w.death() != null || orbit.config.GateCatalog.instanced(h.mapId())) {
-            return; // not in a gate or the escort (no window there, the reference plugin's only_outside_gg)
+            return; // not in a gate or the escort (no window there, the common "only outside gates" rule)
         }
         long now = ctx.now();
         WorldSnapshot.Dispatch d = w.gates().dispatch();
@@ -175,7 +175,7 @@ public final class DispatchCare {
             return;
         }
         // keepCredits: credits left after the price (0 by default; the leveling configs keep their reserve and the next
-        // equipment purchase, a user's choice 2026-11-25)
+        // equipment purchase, the chosen setting)
         long keep = Math.max(0, s.path("keepCredits").asLong(0));
         if (k.credits() > 0 && h.credits() >= 0 && h.credits() < k.credits() + keep
                 || k.uridium() > 0 && h.uridium() >= 0 && h.uridium() < k.uridium()) {

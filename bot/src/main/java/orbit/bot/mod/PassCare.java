@@ -12,8 +12,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The passes' free buttons, as a player clicks them in their windows (plan 5b.9 step 4; user's choices
- * 2026-11-12): Season Pass Claim All when a reached level's reward is unclaimed on a track the account has; a free
+ * The passes' free buttons, as a player clicks them in their windows (plan 5b.9 step 4):
+ * Season Pass Claim All when a reached level's reward is unclaimed on a track the account has; a free
  * reroll of a season mission the bot cannot do; Battle Pass Claim with the bought pass; Galaxy Trek's sector rewards;
  * the diminishing window's Accept for a quest the bot can do. Never rerolled: a mission that counts other missions
  * or objectives ({@link QuestTargets#grows}) — it grows by itself. Never: uridium (level purchases, paid rerolls), Galaxy

@@ -1,55 +1,55 @@
-# Прокачка Скайлаба в режиме прокачки аккаунта
+# Upgrading the Skylab in the account leveling mode
 
-Черновик 2026-11-25: что известно о Скайлабе (сеть и наши разведки), какой порядок улучшений предлагается и как это сделать в боте.
-Пункты с [?] ждут решения пользователя. Связано: `docs/LEVELING.md` (режим прокачки), `docs/SKYLAB.md` (что бот уже умеет со
-Скайлабом).
+Draft 2026-11-25: what is known about the Skylab (the web and our recon), which order of upgrades is proposed and how to do it in the bot.
+Items marked [?] wait for a decision. Related: `docs/LEVELING.md` (the leveling mode), `docs/SKYLAB.md` (what the bot already does with the
+Skylab).
 
-## Зачем
+## Why
 
-Двигатели (и потом лазеры) обогащаются промерием. Пока Скайлаба нет, корабль делает промерий сам: подбирает грузы с NPC и
-перерабатывает руду в трюме (`Refiner`, `docs/LEVELING.md` «Двигатели»). Это медленно и зависит от ксеномита в грузах. Скайлаб
-даёт руду и промерий сам: сборщики добывают сырьё, очистители делают из него прометид, дураниум, промерий, сепром; транспорт
-привозит в трюм. Цель — чтобы бот на стартовом аккаунте сам качал Скайлаб по плану, не мешая покупкам снаряжения.
+Engines (and later lasers) are enriched with promerium. While there is no Skylab, the ship makes promerium itself: it picks up cargo drops from NPCs and
+refines the ore in the cargo (`Refiner`, `docs/LEVELING.md` "Engines"). This is slow and depends on the xenomit in the drops. The Skylab
+gives ore and promerium by itself: collectors mine raw material, refineries make prometid, duranium, promerium, seprom from it; a transport
+brings it to the cargo. The goal is for the bot on a starter account to upgrade the Skylab by a plan on its own, without getting in the way of buying equipment.
 
-## Что уже умеет бот
+## What the bot already does
 
-- Читать страницу Скайлаба: модули с уровнями и активностью, руда на складе, идёт ли транспорт, роботы (`auth/Skylab.read`,
-  в окне «Скайлаб»).
-- Транспорт руды в трюм (`Skylab.transport`, `SkylabCare`, `modules.skylab`) и обогащение из трюма (`Enricher`, `modules.enrich`).
-- Улучшать модули — **нет**: запроса начала улучшения мы ещё не видели (ниже, «Разведка»).
+- Reads the Skylab page: modules with levels and activity, ore in the storage, whether a transport is on the way, robots (`auth/Skylab.read`,
+  in the "Skylab" window).
+- Transports ore to the cargo (`Skylab.transport`, `SkylabCare`, `modules.skylab`) and enriches from the cargo (`Enricher`, `modules.enrich`).
+- Upgrading modules: **no**; we have not yet seen the request that starts an upgrade (below, "Recon").
 
-## Что известно (сеть и наши разведки)
+## What is known (the web and our recon)
 
-Источники: [Beginners Guide to Skylab](https://board-en.darkorbit.com/threads/beginners-guide-to-skylab.1210/) (форум, 2013 и
-2022), [darkorbitwiki.com/skylab](https://darkorbitwiki.com/skylab/) (фан-вики), [Skylab building
-guide](https://darkorbit.fandom.com/wiki/Skylab_building_guide) (фан-вики, страница не открылась — HTTP 402). Это фанатские
-источники разных лет: всё ниже — проверить на странице нашего аккаунта.
+Sources: [Beginners Guide to Skylab](https://board-en.darkorbit.com/threads/beginners-guide-to-skylab.1210/) (forum, 2013 and
+2022), [darkorbitwiki.com/skylab](https://darkorbitwiki.com/skylab/) (fan wiki), [Skylab building
+guide](https://darkorbit.fandom.com/wiki/Skylab_building_guide) (fan wiki, the page did not open: HTTP 402). These are fan
+sources of different years: everything below is to be checked on an account's page.
 
-Модули:
+Modules:
 
-| Модуль | Ключ на странице (`construction=`) | Что делает |
+| Module | Key on the page (`construction=`) | What it does |
 |---|---|---|
-| Базовый | `baseModule` | выше его уровня не поднять ни один модуль; от него зависят уровни сборщиков и очистителей |
-| Солнечный | `solarModule` | лимит энергии (форум: 170 на 1-м уровне); активные модули её расходуют, сверх лимита часть не работает |
-| Склад | `storageModule` | вместимость склада руды |
-| Транспорт | `transportModule` | доставка руды в трюм; по вики — только 1-й уровень |
-| Сборщики прометия, эндуриума, тербия | `prometiumCollector`, `enduriumCollector`, `terbiumCollector` | добыча сырья; роботы: +1 % за 250 кредитов или +4 % за 50 уридия, до 12, живут 48 ч |
-| Очистители прометида, дураниума, промерия, сепрома | `prometidRefinery`, `duraniumRefinery`, `promeriumRefinery`, `sepromRefinery` | переработка на складе |
-| Ксено-модуль | `xenoModule` | ксеномит для промерия и сепрома; ксеномит не хранится и не отправляется на корабль — тратится сразу |
+| Base | `baseModule` | no module can be raised above its level; the levels of collectors and refineries depend on it |
+| Solar | `solarModule` | the energy limit (forum: 170 at level 1); active modules spend it, above the limit part of them does not work |
+| Storage | `storageModule` | capacity of the ore storage |
+| Transport | `transportModule` | delivery of ore to the cargo; by the wiki only level 1 |
+| Collectors of prometium, endurium, terbium | `prometiumCollector`, `enduriumCollector`, `terbiumCollector` | mining raw material; robots: +1 % for 250 credits or +4 % for 50 uridium, up to 12, live 48 h |
+| Refineries of prometid, duranium, promerium, seprom | `prometidRefinery`, `duraniumRefinery`, `promeriumRefinery`, `sepromRefinery` | processing in the storage |
+| Xeno module | `xenoModule` | xenomit for promerium and seprom; xenomit is not stored and not sent to the ship: it is spent at once |
 
-Правила (по источникам, проверить):
+Rules (by the sources, to be checked):
 
-- Пока модуль улучшается, руда не добывается (вики).
-- Платят кредитами и рудой либо уридием вместо кредитов (форум). Мгновенно закончить — за уридий
-  (`subaction=instantFinishUpgrade`, скрипт страницы `js/skylab.js`), отменить — `subaction=abortUpgrade`.
-- Модули включаются и выключаются (`subaction=setActive` / `setInactive` — видно на странице, `construction=…&reloadToken=…`);
-  выключенный не тратит энергию.
-- Сколько улучшений сразу — не сказано.
-- Транспорт: мгновенная отправка — 1 250 уридия (форум), обычная — с задержкой; в боте уже есть оба (`fast`).
+- While a module is being upgraded, no ore is mined (wiki).
+- Payment is credits and ore, or uridium instead of credits (forum). Finishing instantly costs uridium
+  (`subaction=instantFinishUpgrade`, the page script `js/skylab.js`), cancelling is `subaction=abortUpgrade`.
+- Modules are switched on and off (`subaction=setActive` / `setInactive`, visible on the page, `construction=...&reloadToken=...`);
+  a switched-off one spends no energy.
+- How many upgrades at once is not stated.
+- Transport: instant dispatch costs 1 250 uridium (forum), ordinary is with a delay; the bot already has both (`fast`).
 
-Стоимость (вики, уровни 1–10; столбцы вики не подписаны, какой модуль какой — не проверено; время — часы:минуты):
+Cost (wiki, levels 1-10; the wiki's columns are not labelled, which module is which is not checked; time is hours:minutes):
 
-| Ур. | Время | группа A: ури / кр / руда | группа B | группа C |
+| Lvl | Time | group A: uri / cr / ore | group B | group C |
 |---|---|---|---|---|
 | 1 | 1:00 | 0 / 0 / 0 | 500 / 5 500 / 50 | 750 / 8 250 / 75 |
 | 2 | 2:18 | 1 487 / 16 352 / 707 | 1 189 / 13 081 / 566 | 1 784 / 19 622 / 849 |
@@ -58,74 +58,74 @@ guide](https://darkorbit.fandom.com/wiki/Skylab_building_guide) (фан-вики
 | 5 | 6:54 | 4 673 / 51 403 / 17 469 | 3 738 / 41 122 / 13 978 | 5 608 / 61 683 / 20 963 |
 | 10 | 15:15 | 11 114 / 122 257 / 197 642 | 8 891 / 97 805 / 158 114 | 13 337 / 146 708 / 237 171 |
 
-Очистители (вики): 1-й уровень — 1:40 / 750 ури / 8 250 кр / 75 руды, 3:00 / 1 250 / 13 750 / 125, 6:00 / 2 500 / 27 500 / 250
-(три очистителя по возрастанию, какой какой — не подписано); 10-й — до 95 ч и 790 000 руды.
+Refineries (wiki): level 1 is 1:40 / 750 uri / 8 250 cr / 75 ore, 3:00 / 1 250 / 13 750 / 125, 6:00 / 2 500 / 27 500 / 250
+(three refineries in ascending order, which is which is not labelled); level 10 is up to 95 h and 790 000 ore.
 
-Новый аккаунт (наша разведка 2026-11-16, `docs/recon/SHOP-AUCTION.md`): базовый, солнечный, склад и три сборщика — 1-й
-уровень; ксено-модуль и очистители — 0. На складе прометий, эндуриум, тербий по 200 (форум пишет «105 600 каждого в начале» —
-у нас не так).
+A new account (our recon of 2026-11-16, `docs/recon/SHOP-AUCTION.md`): base, solar, storage and the three collectors are at level 1; the
+xeno module and the refineries at 0. The storage holds 200 each of prometium, endurium and terbium (the forum says "105 600 of each at the start"; it is
+not so for us).
 
-## Порядок улучшений (этапы A–D — с согласия пользователя 2026-11-25)
+## Order of upgrades (stages A-D, approved 2026-11-25)
 
-Источники советуют: сначала базовый, потом солнечный, склад; сборщики — ровно с ними (форум: базовый, солнечный, склад на 2 уровня
-выше сборщиков). Путь с форума: базовый → солнечный → склад → тербий → эндуриум → прометий, по кругу до 10; затем прометид и
-дураниум до 5; всё основное до 15; прометид и дураниум до 10; затем промерий, ксено, сепром до 5; дальше всё до 20.
+The sources advise: base first, then solar, storage; collectors exactly with them (forum: base, solar, storage 2 levels
+above the collectors). The forum's path: base -> solar -> storage -> terbium -> endurium -> prometium, round and round up to 10; then prometid and
+duranium up to 5; all the main ones up to 15; prometid and duranium up to 10; then promerium, xeno, seprom up to 5; further everything up to 20.
 
-Для прокачки аккаунта цель — промерий раньше, поэтому предложение:
+For account leveling the goal is promerium sooner, so the proposal is:
 
-1. **Этап A (руда):** базовый, солнечный, склад, сборщики тербия, эндуриума, прометия — по кругу, по одному уровню, до 5.
-2. **Этап B (первый промерий):** очистители прометида и дураниума до 3, ксено-модуль до 3, очиститель промерия до 3; включить
-   транспорт промерия в трюм (`modules.skylab`), обогащение двигателей — уже есть.
-3. **Этап C:** основное и сборщики до 10, очистители прометида и дураниума до 5, промерий и ксено до 5.
-4. **Этап D:** как в пути с форума: до 15, затем сепром и до 20.
+1. **Stage A (ore):** base, solar, storage, collectors of terbium, endurium, prometium: round and round, one level at a time, up to 5.
+2. **Stage B (the first promerium):** refineries of prometid and duranium up to 3, the xeno module up to 3, the promerium refinery up to 3; switch on
+   the promerium transport to the cargo (`modules.skylab`); the engine enrichment already exists.
+3. **Stage C:** the main modules and collectors up to 10, refineries of prometid and duranium up to 5, promerium and xeno up to 5.
+4. **Stage D:** as the forum's path: up to 15, then seprom and up to 20.
 
-Правила бота при любом порядке: базовый — всегда не ниже остальных; энергия солнечного — с запасом под включённые модули (иначе
-следующий в очереди — солнечный); одно улучшение за раз [?]; на время улучшения сборщика его добыча стоит — учитывать.
+The bot's rules for any order: the base is always not lower than the others; the solar's energy has a reserve for the enabled modules (otherwise the
+next in the queue is the solar); one upgrade at a time [?]; while a collector is upgraded its mining stops: take that into account.
 
-## Деньги (решения пользователя 2026-11-25)
+## Money (decisions 2026-11-25)
 
-- Кредиты на Скайлаб — **после снаряжения**: улучшение, только если кредитов хватает сверх резерва плана (30 000) и сверх цены
-  текущей покупки снаряжения. Проверено 2026-11-25 21:41: при 223 320 кредитах и цели «скальпель II» (300 000) Скайлаб
-  и диспатч ждут — пользователь оставил так: сначала все скальпели.
-- Срочно за уридий — **только очистители промерия и сепрома**, и только если после оплаты на счету останется больше 800 000 уридия.
-- Роботы на сборщики за кредиты (250 за +1 %, до 12, живут 48 ч) — **да**.
-- Диспатч — 2 сборщика за кредиты, когда есть резерв кредитов (`docs/LEVELING.md` «Диспатч»).
+- Credits for the Skylab come **after equipment**: an upgrade only if the credits suffice above the plan's reserve (30 000) and above the price of the
+  current equipment purchase. Checked 2026-11-25 21:41: with 223 320 credits and the goal "scalpel II" (300 000) the Skylab
+  and the dispatch wait; this was left so: all the scalpels first.
+- Urgent for uridium: **only the refineries of promerium and seprom**, and only if more than 800 000 uridium stays on the account after payment.
+- Robots on the collectors for credits (250 per +1 %, up to 12, live 48 h): **yes**.
+- Dispatch: 2 collectors for credits when there is a credit reserve (`docs/LEVELING.md` "Dispatch").
 
-## Сделано (2026-11-25)
+## Done (2026-11-25)
 
-- `auth/SkylabUpgrades`: уровни модулей, цена следующего уровня (кредиты, руда, минуты, срочно — уридий), идущее улучшение
-  (`progress_timer_<module>`), роботы сборщиков, токен; улучшение — ссылкой страницы (`subaction=upgrade|instantUpgrade`), робот —
+- `auth/SkylabUpgrades`: module levels, the price of the next level (credits, ore, minutes, urgent in uridium), the upgrade in progress
+  (`progress_timer_<module>`), collector robots, the token; an upgrade is a page link (`subaction=upgrade|instantUpgrade`), a robot is
   `ajax/skylab.php command=buySkylabRobot type=1`.
-- `plan.json` → `skylab`: этапы A (основное и сборщики до 5), B (прометид, дураниум, ксено, промерий до 3), C (до 10; прометид,
-  дураниум, промерий, ксено до 5), D1 (до 15; прометид, дураниум до 10), D2 (промерий, ксено, сепром до 5), D3 (всё до 20).
-- `SkylabPlanner` (чистая функция): одно улучшение за раз; первый незаконченный этап, в нём — самый низкий модуль (по порядку
-  этапа); выше базового нельзя — сначала базовый; руда — со склада Скайлаба; кредиты — после резерва и текущей покупки снаряжения;
-  срочно — только промерий и сепром, если после оплаты останется больше 800 000 уридия.
-- В обходе советчика (`LevelWatch.skylab`): решение и улучшение — в лог прокачки («Скайлаб: …»), проверка по странице после
-  запроса; роботы на сборщики — по 250 кредитов, до 12 на каждый, из тех же свободных кредитов.
-- Не сделано: лимит энергии солнечного (на странице не найден — если улучшение не начнётся, смотреть лог), транспорт промерия в
-  трюм (`modules.skylab`) — когда появится промерий на складе.
+- `plan.json` -> `skylab`: stages A (the main modules and collectors up to 5), B (prometid, duranium, xeno, promerium up to 3), C (up to 10; prometid,
+  duranium, promerium, xeno up to 5), D1 (up to 15; prometid, duranium up to 10), D2 (promerium, xeno, seprom up to 5), D3 (everything up to 20).
+- `SkylabPlanner` (a pure function): one upgrade at a time; the first unfinished stage, in it the lowest module (in the
+  stage's order); not above the base: the base first; ore from the Skylab storage; credits after the reserve and the current equipment purchase;
+  urgent only for promerium and seprom, if more than 800 000 uridium stays after payment.
+- In the advisor's pass (`LevelWatch.skylab`): the decision and the upgrade go to the leveling log ("Skylab: ..."), checked by the page after
+  the request; robots on the collectors cost 250 credits each, up to 12 per collector, from the same free credits.
+- Not done: the solar's energy limit (not found on the page; if an upgrade does not start, look at the log), the promerium transport to the
+  cargo (`modules.skylab`) once there is promerium in the storage.
 
-## Как сделать в боте
+## How to do it in the bot
 
-1. **Разведка (только чтение).** Сохранить страницу Скайлаба аккаунта (`scripts/site-recon.sh <account>
-   "indexInternal.es?action=internalSkylab"`), когда аккаунт не в игре: кнопки улучшения у каждого модуля, цена следующего уровня
-   (кредиты, руда, уридий), время, энергия, лимит солнечного, запрос начала улучшения (ссылка или форма, `subaction=…`),
-   что видно во время улучшения (таймер). Записать в `docs/recon/` и сюда.
-2. **Разбор.** `auth/Skylab.Info`: у модуля — следующий уровень, цена (кредиты, руда по видам, уридий), время, идёт ли улучшение
-   и сколько осталось; энергия: лимит и расход. Тесты на сохранённой странице (секреты замаскированы) или на выдуманной копии.
-3. **План — данными.** `plan.json` → `skylab`: этапы как выше (модуль → целевой уровень), порядок внутри этапа, правила (базовый
-   не ниже остальных, запас энергии).
-4. **Планировщик — чистая функция** (`orbit.bot.level.SkylabPlanner`): из состояния Скайлаба, денег и плана — следующее улучшение
-   или «ждать» с причиной (идёт улучшение, мало кредитов/руды, базовый мешает, не хватает энергии → солнечный).
-5. **Исполнение** в обходе советчика (`LevelWatch`, раз в 30 мин и сразу после конца улучшения): запрос начала улучшения как у
-   страницы, перечитать страницу — улучшение идёт; всё — в лог прокачки. Сначала советом в лог, потом на деле — с согласия.
-6. **Транспорт и обогащение:** когда у Скайлаба есть промерий — включить `modules.skylab` (промерий в трюм) в конфигах прокачки,
-   сырьё для корабельной переработки тогда не держать.
-7. **Проверки вживую:** первое улучшение базового модуля — цена списана, таймер идёт, после конца — уровень вырос.
+1. **Recon (read only).** Save the account's Skylab page (`scripts/site-recon.sh <account>
+   "indexInternal.es?action=internalSkylab"`) while the account is out of the game: the upgrade buttons of every module, the price of the next level
+   (credits, ore, uridium), the time, the energy, the solar's limit, the request that starts an upgrade (link or form, `subaction=...`),
+   what is seen during an upgrade (the timer). Write it into `docs/recon/` and here.
+2. **Parsing.** `auth/Skylab.Info`: for a module, the next level, the price (credits, ore by kind, uridium), the time, whether an upgrade is on
+   and how much is left; energy: the limit and the consumption. Tests on a saved page (secrets masked) or on an invented copy.
+3. **The plan as data.** `plan.json` -> `skylab`: the stages as above (module -> target level), the order inside a stage, the rules (the base
+   not lower than the others, an energy reserve).
+4. **The planner as a pure function** (`orbit.bot.level.SkylabPlanner`): from the Skylab's state, the money and the plan, the next upgrade
+   or "wait" with a reason (an upgrade is on, few credits/ore, the base is in the way, not enough energy -> the solar).
+5. **Execution** in the advisor's pass (`LevelWatch`, every 30 min and at once after an upgrade ends): the request that starts an upgrade as
+   the page does it, re-read the page: the upgrade is on; everything goes to the leveling log. First as advice in the log, then in action, after approval.
+6. **Transport and enrichment:** when the Skylab has promerium, switch on `modules.skylab` (promerium to the cargo) in the leveling configs;
+   raw material for the ship's own refining is then not kept.
+7. **Live checks:** the first upgrade of the base module: the price is charged, the timer runs, after the end the level has grown.
 
-## Что нужно от пользователя
+## What is needed from the owner
 
-1. Порядок этапов A–D — согласован (2026-11-25).
-2. Доля кредитов на Скайлаб против снаряжения и аукциона; уридий на Скайлаб — да/нет; роботы за кредиты — да/нет.
-3. Разведка страницы Скайлаба — согласована (2026-11-25).
+1. The order of stages A-D: agreed (2026-11-25).
+2. The share of credits for the Skylab against equipment and the auction; uridium for the Skylab: yes/no; robots for credits: yes/no.
+3. The recon of the Skylab page: agreed (2026-11-25).

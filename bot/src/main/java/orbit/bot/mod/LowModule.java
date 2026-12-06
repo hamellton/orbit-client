@@ -18,14 +18,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The LoW group gate (docs/LOW.md) as the reference bot's the reference plugin {@code LowGate} plays it, with the reference plugin's waiting for
- * the group, the community's «leave 3 Vagrants» and a group of own accounts (exactly as the reference bot, plus leaving
+ * The LoW group gate (docs/LOW.md) as a reference LoW routine plays it, with another reference's waiting for
+ * the group, the community's «leave 3 Vagrants» and a group of own accounts (exactly as the reference, plus leaving
  * 3 Vagrants; three accounts invite each other, always the same leader; the leader runs the gate, the group leaves
  * after the entry; the gate done, the whole group goes to the LoW portal again).
  *
  * <p>Roles by the config's {@code leader} (the name in the game): the leader gathers the group on x-3 at the portal,
  * jumps first (the server queues him for an instance and beams the group in), fights the waves, charges the relays in
- * the reference plugin's order (only when no NPC is left; relay 1 not before everybody is in), kills the Century Falcon leaving
+ * the reference order (only when no NPC is left; relay 1 not before everybody is in), kills the Century Falcon leaving
  * {@code leaveVagrants} of its escort alive, and after «completed» (the server puts him on x-1) gathers again. The others
  * come to the portal when the leader gathers, accept his invitations, jump after him (the group packets tell the map of each member; the «raid gate stage» there is Hades', not LoW's); in the {@code solo} mode they leave
  * the group once the gate is on and get out (there is no way out but death: they stop shooting at an NPC till destroyed,
@@ -56,7 +56,7 @@ public final class LowModule implements BotModule {
     /** The group waits this near the portal; a member farther is «not there yet». */
     static final double AT_PORTAL = 1_200;
     static final double GATHER_RADIUS = 2_500;
-    /** The gate's middle (the map is 21 000 × 13 100): the circling's reference, the reference plugin's relay choice point is (12 000, 6 000). */
+    /** The gate's middle (the map is 21 000 × 13 100): the circling's reference, the reference relay choice point is (12 000, 6 000). */
     static final double[] CENTRE = {10_500, 6_550};
     static final double[] RELAY_POINT = {12_000, 6_000};
     /** «Online» or everybody in: the helpers wait this much more before leaving (the server's word may lag). */
@@ -327,7 +327,7 @@ public final class LowModule implements BotModule {
     }
 
     /**
-     * The way into the gate is the jump CPU straight onto its map ({@code entry: "cpu"}, as the friend's the reference bot,
+     * The way into the gate is the jump CPU straight onto its map ({@code entry: "cpu"}, as a reference configuration,
      * docs/LOW.md 4.3.1), not the portal on x-3; false without a jump CPU on the ship and for a while after a jump
      * failed: the portal meanwhile.
      */
@@ -415,7 +415,7 @@ public final class LowModule implements BotModule {
 
     private boolean repairedHere;
 
-    /** In the gate the repair is the module's: round the target at 2 000 shooting on (the reference plugin); a helper on the way out: none. */
+    /** In the gate the repair is the module's: round the target at 2 000 shooting on (the reference behaviour); a helper on the way out: none. */
     @Override
     public boolean repairTick() {
         WorldSnapshot w = ctx.world().get();
@@ -443,7 +443,7 @@ public final class LowModule implements BotModule {
 
     /**
      * The config as the module fights by: the gate's NPCs in sight the config does not list get the catalog's rules
-     * (the reference plugin's radii, the Falcon without circling, the relay at 400); the ability flags of the life saver on the
+     * (the reference radii, the Falcon without circling, the relay at 400); the ability flags of the life saver on the
      * Falcon; the group's rules — the leader invites the listed, everybody accepts them, the lead goes to the leader.
      */
     public BotConfig config() {
@@ -1269,18 +1269,18 @@ public final class LowModule implements BotModule {
 
     /**
      * The Falcon seen this run (till the gate is over): out of sight it is still there — the Vagrants left are not killed
-     * (a new swarm would come), the ship flies to where it was last seen. the reference plugin dropped its own «no Vagrant at
-     * the boss» on 2026-04-13 for a ship stuck at the gate (PR #128): this is the way out of that.
+     * (a new swarm would come), the ship flies to where it was last seen. A reference routine dropped its own «no Vagrant at
+     * the boss» on 2026-04-13 for a ship stuck at the gate: this is the way out of that.
      */
     private boolean falconSeen;
     private int falconX;
     private int falconY;
 
     /**
-     * The target (the reference plugin's LowGate with the reference plugin's and the community's rules): the NPCs by priority and distance, the
+     * The target (the reference LoW routine with the community's rules): the NPCs by priority and distance, the
      * current kept while shot at and within reach; the Vagrants let be once the Falcon is there and {@code leaveVagrants}
      * or fewer of them are left (else its escort comes again); no relay while an NPC lives; relay 1 not before everybody
-     * is in ({@code waitForAll}); the relays in the reference plugin's order (104, 102, 103, 101), unknown ids by the reference plugin's point;
+     * is in ({@code waitForAll}); the relays in the reference order (104, 102, 103, 101), unknown ids by the reference point;
      * a member shoots what the leader shoots ({@code followLeaderTarget}); a target run off farther than {@code chaseMax}
      * is let go for a nearer one.
      */
@@ -1329,7 +1329,7 @@ public final class LowModule implements BotModule {
         }
         final WorldSnapshot.Ship held = cur;
         if (falcon && "boss".equalsIgnoreCase(settings().path("falconTarget").asText("nearest"))) {
-            // the reference bot's priorities (the friend's LoW config, docs/LOW.md 4.3.1): the Century Falcon first whenever in
+            // reference priorities (a reference LoW config, docs/LOW.md 4.3.1): the Century Falcon first whenever in
             // sight, the rest by distance (the current 100 nearer), the Vagrants last; leaveVagrants still holds
             return npcs.stream().min(java.util.Comparator.<WorldSnapshot.Ship>comparingInt(s -> {
                 String n = BotConfig.bare(s.name());
@@ -1338,7 +1338,7 @@ public final class LowModule implements BotModule {
                     .orElse(null);
         }
         if (falcon) {
-            // the reference plugin's LoWModule with the boss about: the nearest (the current 100 nearer, the Falcon 400 nearer) — the
+            // a reference LoW routine with the boss about: the nearest (the current 100 nearer, the Falcon 400 nearer) — the
             // escort round the ship is thinned to {@code leaveVagrants}, the boss fought between
             final WorldSnapshot.Ship kept = cur;
             return npcs.stream().min(java.util.Comparator.comparingDouble(s -> s.distanceTo(h.x(), h.y())
@@ -1356,7 +1356,7 @@ public final class LowModule implements BotModule {
         double chaseMax = num(settings(), "chaseMax", 1_500);
         double curD = cur.distanceTo(h.x(), h.y());
         if (chaseMax > 0 && curD > chaseMax && best.distanceTo(h.x(), h.y()) < chaseMax) {
-            return best; // run off too far: a nearer one (the reference bot maxDistanceToChase)
+            return best; // run off too far: a nearer one (a reference max distance to chase)
         }
         boolean onIt = h.attackTargetId() == cur.id() || h.selectedId() == cur.id() || attacker.shooting()
                 || attacker.targetAgeMs() < LOCK_MS;
@@ -1434,7 +1434,7 @@ public final class LowModule implements BotModule {
     }
 
     /**
-     * The gate's NPCs the ship's ability is used on (the reference bot's «Use Ship Ability» per NPC: Convict and Century Falcon,
+     * The gate's NPCs the ship's ability is used on (the reference «Use Ship Ability» per NPC: Convict and Century Falcon,
      * docs/LOW.md 4.3.1), bare lower-case names; an older config without the list: Convict, and the Falcon unless
      * {@code lifeSaver.ability} is off.
      */
@@ -1445,7 +1445,7 @@ public final class LowModule implements BotModule {
         return on(s.path("lifeSaver"), "ability", true) ? Set.of("convict", "century falcon") : Set.of("convict");
     }
 
-    /** The gate's NPCs the Energy Leech is used on (the reference bot's «Use Energy Leech»: the Century Falcon), bare lower-case. */
+    /** The gate's NPCs the Energy Leech is used on (the reference «Use Energy Leech»: the Century Falcon), bare lower-case. */
     static Set<String> leechNpcs(JsonNode s) {
         return s.path("leechNpcs").isArray() ? names(s.path("leechNpcs")) : Set.of("century falcon");
     }
@@ -1475,7 +1475,7 @@ public final class LowModule implements BotModule {
         JsonNode s = c.modules().get(BotConfig.Module.LOW.key());
         JsonNode cp = s == null ? com.fasterxml.jackson.databind.node.MissingNode.getInstance() : s.path("craftPrecision");
         if (on(cp, "on", false)) {
-            // the reference bot «craftPrecision» (off in the friend's config): when fewer than 5, 1 at a time
+            // the reference «craftPrecision» (off in the reference config): when fewer than 5, 1 at a time
             out.add(new BotConfig.CraftRule("uridium".equalsIgnoreCase(cp.path("pay").asText("credits"))
                     ? PRECISION_URIDIUM : PRECISION_CREDITS, PRECISION, Math.max(1, cp.path("below").asInt(5)),
                     Math.max(1, cp.path("amount").asInt(1))));
@@ -1484,7 +1484,7 @@ public final class LowModule implements BotModule {
     }
 
     /**
-     * The Energy Leech crafted while the LoW config runs ({@code craftLeech {on, pay, below, amount}}, the reference bot's
+     * The Energy Leech crafted while the LoW config runs ({@code craftLeech {on, pay, below, amount}}, the reference
      * «craftLeechCredits / craftLeechUridium»: on, for credits, when fewer than 5, 1 at a time), else {@code null}.
      */
     public static BotConfig.CraftRule craftRule(BotConfig c) {
@@ -1498,7 +1498,7 @@ public final class LowModule implements BotModule {
                 Math.max(1, cr.path("amount").asInt(1)));
     }
 
-    /** The life saver on the Century Falcon (the reference plugin's FALCON_LIFE_SAVER, the reference bot's useEmp/useIsh): EMP and ISH by the hull. */
+    /** The life saver on the Century Falcon (a reference FALCON_LIFE_SAVER, useEmp/useIsh): EMP and ISH by the hull. */
     Attacker.AbilityPlan falconPlan() {
         JsonNode l = settings().path("lifeSaver");
         boolean emp = on(l, "emp", false);
@@ -1514,7 +1514,7 @@ public final class LowModule implements BotModule {
     private long precisionAskedAt = Long.MIN_VALUE / 2;
 
     /**
-     * The Precision Targeter ({@code precisionTargeter}, the reference bot «usePrecisionTargeter», on in the friend's config — his
+     * The Precision Targeter ({@code precisionTargeter}, the reference «usePrecisionTargeter», on in the reference config — that
      * bot pressed it whenever ready, every ~20 min): pressed when ready while an NPC (not a relay) is fought.
      */
     private void precision(WorldSnapshot w, WorldSnapshot.Ship t, long now) {

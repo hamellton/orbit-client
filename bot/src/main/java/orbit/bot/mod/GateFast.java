@@ -3,7 +3,7 @@ package orbit.bot.mod;
 import com.fasterxml.jackson.databind.JsonNode;
 
 /**
- * The fast way through the galaxy gates, the reference bot's GalaxyModule (CarnagePluginPlus, profile {@code ABG.json}), as an
+ * The fast way through the galaxy gates, after a common fast gate routine (its profile {@code ABG.json}), as an
  * addition to the gate module's own way ({@code modules.gate.fast}, off by default; docs/GALAXY-GATES.md §15). The
  * plugin's code is obfuscated: the behaviour is rebuilt from its options' own descriptions and the profile's values,
  * which are the defaults here.
@@ -53,7 +53,7 @@ public record GateFast(boolean enabled, double startX, double startY, double har
         }
     }
 
-    /** The settings of {@code modules.gate} → its {@code fast} part (the reference bot's profile values where unset). */
+    /** The settings of {@code modules.gate} → its {@code fast} part (the reference profile values where unset). */
     public static GateFast of(JsonNode gate) {
         JsonNode f = gate.path("fast");
         return new GateFast(f.path("enabled").asBoolean(false), f.path("startX").asDouble(0.33),

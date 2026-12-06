@@ -122,7 +122,7 @@ final class CargoCare {
      * As {@link #keepEnrichOres(BotConfig, CargoPlan)}; with the hold refined towards promerium ({@code modules.enrich.refine},
      * the leveling configs) also the ores it is made of — the raw ores, prometid, duranium, xenomit — while an enriched item
      * is below its threshold ({@code lab} {@code null} or not read yet: below); charged, they are sold by the config's list
-     * (a user's choice, 2026-11-25). Xenomit is never sold while refining is on. With no xenomit aboard ({@code xenomit} 0)
+     *. Xenomit is never sold while refining is on. With no xenomit aboard ({@code xenomit} 0)
      * the raw ores make no promerium: they are sold, prometid and duranium kept for when xenomit comes (live 2026-11-25:
      * the hold filled with 1 300 raw ore and the bot stopped picking cargo). {@code xenomit} {@code -1}: not known.
      */
@@ -153,8 +153,8 @@ final class CargoCare {
             keep.add(Refiner.XENOMIT);
             int below = e.path("keepAllBelowLevel").asInt(0);
             if (below > 0 && level > 0 && level < below) {
-                // till that level (17: the Blacklight maps) no ore is sold — it all goes to the enrichment (a user's choice,
-                // 2026-11-25: prometid for the lasers, promerium for the drives)
+                // till that level (17: the Blacklight maps) no ore is sold — it all goes to the enrichment
+                // (prometid for the lasers, promerium for the drives)
                 keep.addAll(java.util.List.of(Refiner.PROMETIUM, Refiner.ENDURIUM, Refiner.TERBIUM, Refiner.PROMETID,
                         Refiner.DURANIUM, Refiner.PROMERIUM));
             }
@@ -194,7 +194,7 @@ final class CargoCare {
     static final long DURANIUM_SALE_MIN = 100;
 
     /**
-     * {@code modules.enrich.sellDuraniumAtBase} (the leveling configs, a user's choice 2026-11-25): on a map with the own base
+     * {@code modules.enrich.sellDuraniumAtBase} (the leveling configs): on a map with the own base
      * the duranium aboard is sold without waiting for a full hold; on other maps it goes into the shields (the enrichment's
      * {@code awayFromBase}).
      */

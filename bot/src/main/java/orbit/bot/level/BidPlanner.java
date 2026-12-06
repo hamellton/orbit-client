@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The auction's bids the leveling plan would place now (docs/LEVELING.md «Аукцион»): a pure function over the account,
+ * The auction's bids the leveling plan would place now (docs/LEVELING.md "Auction"): a pure function over the account,
  * the plan and the board — it bids nothing.
  *
  * <ul>
@@ -103,7 +103,7 @@ public final class BidPlanner {
         Set<String> takenLoot = new HashSet<>();
         for (LevelPlan.Goal g : wanted.values()) {
             if (g.auction().stream().anyMatch(takenLoot::contains)) {
-                continue; // another goal already bids on the same kind (Ц2 and Ц5 share the Goliath lots)
+                continue; // another goal already bids on the same kind (G2 and G5 share the Goliath lots)
             }
             AuctionBoard.Lot pick = null;
             // the goal's lots in its order: one I lead ends the search, else the first one the budget allows

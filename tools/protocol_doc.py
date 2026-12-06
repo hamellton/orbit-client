@@ -6,7 +6,7 @@ Usage: python3 tools/protocol_doc.py [seen.tsv | session-report.txt]
 Inputs:
   reference/protocol/meta-*.json, packets-*.json   - the client's packets (newest build), older builds for old ids
   */src/main/java (not the generated classes)      - where the bot uses each packet
-  seen.tsv (optional)                              - packets seen live: «name<TAB>c2s<TAB>s2c» per type, every
+  seen.tsv (optional)                              - packets seen live: "name<TAB>c2s<TAB>s2c" per type, every
                                                      recording decoded by its own client build (see docs/api/protocol/README.md);
                                                      or the older `session-report` output (less exact: old ids)
 Outputs (overwritten):
@@ -32,13 +32,13 @@ OUT = os.path.join(ROOT, "docs", "api", "protocol")
 
 PRIM_WIDTH = {"int": 32, "short": 16, "byte": 8}
 WIRE = {
-    "int": "int32 BE (4 байта)",
-    "short": "int16 BE (2 байта)",
-    "byte": "int8 (1 байт)",
-    "boolean": "bool (1 байт: 0/1)",
-    "double": "float64 BE (8 байт)",
-    "float": "float32 BE (4 байта)",
-    "utf": "строка: u16 длина + UTF-8",
+    "int": "int32 BE (4 bytes)",
+    "short": "int16 BE (2 bytes)",
+    "byte": "int8 (1 byte)",
+    "boolean": "bool (1 byte: 0/1)",
+    "double": "float64 BE (8 bytes)",
+    "float": "float32 BE (4 bytes)",
+    "utf": "string: u16 length + UTF-8",
 }
 LEN = {"Byte": "u8", "Short": "int16", "Int": "int32"}
 
@@ -97,7 +97,7 @@ def observed_counts(report, id_to_name_old):
         return {}, None
     lines = open(report, encoding="utf-8", errors="replace").read().splitlines()
     if any("\t" in ln for ln in lines[1:3]):
-        # «name<TAB>client→server<TAB>server→client» — every recording decoded by its own build (exact)
+        # "name<TAB>client→server<TAB>server→client" — every recording decoded by its own build (exact)
         out, total = {}, (lines[0] if lines and lines[0].startswith("==") else None)
         for ln in lines:
             parts = ln.split("\t")
@@ -139,16 +139,16 @@ def observed_counts(report, id_to_name_old):
 def direction(name, kind, seen):
     s = seen.get(name)
     if s and s["c2s"] and s["s2c"]:
-        return "оба направления (наблюдалось)"
+        return "both directions (observed)"
     if s and s["c2s"]:
-        return "клиент → сервер (наблюдалось)"
+        return "client → server (observed)"
     if s and s["s2c"]:
-        return "сервер → клиент (наблюдалось)"
+        return "server → client (observed)"
     return {
-        "Request": "клиент → сервер (по имени)",
-        "Command": "сервер → клиент (по имени)",
-        "Module": "вложенный модуль (внутри других пакетов)",
-    }.get(kind, "не определено (нет в записях, имя не говорит)")
+        "Request": "client → server (by name)",
+        "Command": "server → client (by name)",
+        "Module": "nested module (inside other packets)",
+    }.get(kind, "unknown (not in recordings, the name does not tell)")
 
 
 def anchor(name):
@@ -214,7 +214,7 @@ def main():
             t = w.get("type") or w.get("type:")
             entry = {"order": i, "name": w["name"], "wire": t}
             if t == "super_call":
-                entry["note"] = "поля родителя " + p["base"]
+                entry["note"] = "parent fields " + p["base"]
             elif t == "submodule":
                 shown, n = ref_type(decl.get(w["name"]))
                 entry["module"] = n or shown
@@ -253,49 +253,49 @@ def main():
         L = detail[file_of(kind)]
         L.append('<a id="{0}"></a>\n### {1}\n'.format(anchor(name), name))
         L.append("| | |\n|---|---|")
-        L.append("| id | `{0}` (int16; сборка {1}) |".format(p["id"], meta["build"]))
-        L.append("| направление | {0} |".format(direc))
+        L.append("| id | `{0}` (int16; build {1}) |".format(p["id"], meta["build"]))
+        L.append("| direction | {0} |".format(direc))
         if rec["parent"]:
-            L.append("| родитель | {0} |".format(link(rec["parent"]) if rec["parent"] in by_name else rec["parent"]))
+            L.append("| parent | {0} |".format(link(rec["parent"]) if rec["parent"] in by_name else rec["parent"]))
         if rec["subtypes"]:
-            L.append("| наследники | {0} |".format(", ".join(link(c) for c in rec["subtypes"])))
+            L.append("| subtypes | {0} |".format(", ".join(link(c) for c in rec["subtypes"])))
         if rec["containedIn"]:
             shown = sorted(rec["containedIn"])
-            more = "" if len(shown) <= 25 else " … и ещё {0}".format(len(shown) - 25)
-            L.append("| встречается внутри | {0}{1} |".format(", ".join(link(c) for c in shown[:25]), more))
+            more = "" if len(shown) <= 25 else " … and {0} more".format(len(shown) - 25)
+            L.append("| contained in | {0}{1} |".format(", ".join(link(c) for c in shown[:25]), more))
         if s and (s["c2s"] or s["s2c"]):
-            L.append("| в записях сессий | клиент→сервер {0}, сервер→клиент {1} |".format(s["c2s"], s["s2c"]))
+            L.append("| in session recordings | client→server {0}, server→client {1} |".format(s["c2s"], s["s2c"]))
         else:
-            L.append("| в записях сессий | не встречался |")
+            L.append("| in session recordings | not seen |")
         if u:
             how = []
             if u["new"]:
-                how.append("создаёт")
+                how.append("creates")
             if u["handled"]:
-                how.append("разбирает")
-            L.append("| в коде бота | {0}{1} |".format(", ".join("`" + f + "`" for f in sorted(u["files"])[:12]),
+                how.append("handles")
+            L.append("| in the bot's code | {0}{1} |".format(", ".join("`" + f + "`" for f in sorted(u["files"])[:12]),
                                                     (" (" + ", ".join(how) + ")") if how else ""))
         else:
-            L.append("| в коде бота | не используется |")
+            L.append("| in the bot's code | not used |")
         L.append("")
         if wire:
-            L.append("Тело на проводе (по порядку, после `id:int16`):\n")
-            L.append("| # | поле | на проводе | тип в клиенте | вращение | примечание |")
+            L.append("Body on the wire (in order, after `id:int16`):\n")
+            L.append("| # | field | on the wire | client type | rotation | note |")
             L.append("|---|---|---|---|---|---|")
             for e in wire:
                 t = e["wire"]
                 note = ""
                 if t == "super_call":
-                    wire_txt = "id родителя int16 + его поля"
-                    note = "поля родителя " + (link(p["base"]) if p["base"] in by_name else p["base"])
+                    wire_txt = "parent id int16 + its fields"
+                    note = "parent fields " + (link(p["base"]) if p["base"] in by_name else p["base"])
                 elif t == "submodule":
-                    wire_txt = "модуль: int16 id + поля (0 — null)"
+                    wire_txt = "module: int16 id + fields (0 = null)"
                     note = link(e["module"]) if e["module"] in by_name else e["module"]
                 elif t == "arrayOfModules":
-                    wire_txt = "массив модулей: длина {0}, у каждого int16 id + поля".format(e.get("length"))
-                    note = "элементы — " + (link(e["module"]) if e["module"] in by_name else e["module"]) + " или наследники"
+                    wire_txt = "array of modules: length {0}, each int16 id + fields".format(e.get("length"))
+                    note = "elements: " + (link(e["module"]) if e["module"] in by_name else e["module"]) + " or subtypes"
                 elif t == "arrayOfPrimitives":
-                    wire_txt = "массив: длина {0}, элементы {1}".format(e.get("length"), WIRE.get(e.get("element"), e.get("element")))
+                    wire_txt = "array: length {0}, elements {1}".format(e.get("length"), WIRE.get(e.get("element"), e.get("element")))
                 else:
                     wire_txt = WIRE.get(t, t)
                 rot = "rotl {0}".format(e["rotateLeft"]) if e.get("rotateLeft") else ""
@@ -303,37 +303,37 @@ def main():
                     e["order"], e["name"], wire_txt, e.get("as3Type", ""), rot, note))
             L.append("")
         else:
-            L.append("Тело пустое: на проводе только `id:int16`.\n")
+            L.append("Empty body: only `id:int16` on the wire.\n")
         if unwritten:
-            L.append("Поля класса, которые не пишутся в пакет: " + ", ".join(
+            L.append("Class fields not written to the packet: " + ", ".join(
                 "`{0}` ({1})".format(f["name"], f["type"]) for f in unwritten) + "\n")
         if p["constants"]:
-            L.append("Константы:\n")
-            L.append("| имя | тип | значение |\n|---|---|---|")
+            L.append("Constants:\n")
+            L.append("| name | type | value |\n|---|---|---|")
             for c in p["constants"]:
                 L.append("| `{0}` | {1} | `{2}` |".format(c.get("name"), c.get("type"), c.get("value")))
             L.append("")
 
     os.makedirs(OUT, exist_ok=True)
-    head = ("<!-- Сгенерировано tools/protocol_doc.py из reference/protocol/{0} (сборка клиента {1}, {2}); "
-            "не править руками. -->\n\n").format(meta["packets"], meta["build"], meta.get("mainSwfLastModified", ""))
+    head = ("<!-- Generated by tools/protocol_doc.py from reference/protocol/{0} (client build {1}, {2}); "
+            "do not edit by hand. -->\n\n").format(meta["packets"], meta["build"], meta.get("mainSwfLastModified", ""))
     titles = {
-        "requests.md": "Запросы клиента (*Request)",
-        "commands.md": "Команды сервера (*Command)",
-        "modules.md": "Модули — вложенные данные (*Module)",
-        "other.md": "Прочие типы (имя без Request / Command / Module)",
+        "requests.md": "Client requests (*Request)",
+        "commands.md": "Server commands (*Command)",
+        "modules.md": "Modules: nested data (*Module)",
+        "other.md": "Other types (name without Request / Command / Module)",
     }
     for fname, title in titles.items():
         body = detail.get(fname, [])
         n = sum(1 for r in schema if file_of(r["kind"]) == fname)
         with open(os.path.join(OUT, fname), "w", encoding="utf-8") as f:
-            f.write(head + "# {0}\n\n{1} типов. Как читать: [README](README.md).\n\n".format(title, n) + "\n".join(body) + "\n")
+            f.write(head + "# {0}\n\n{1} types. How to read: [README](README.md).\n\n".format(title, n) + "\n".join(body) + "\n")
 
     # index
-    rows = ["| id | тип | вид | направление | родитель | полей | в боте | в записях (→ / ←) |", "|---|---|---|---|---|---|---|---|"]
+    rows = ["| id | type | kind | direction | parent | fields | in the bot | in recordings (→ / ←) |", "|---|---|---|---|---|---|---|---|"]
     for r in sorted(schema, key=lambda x: x["name"].lower()):
-        bot = ("создаёт" if r["botCreates"] else "") + (" разбирает" if r["botHandles"] else "")
-        bot = bot.strip() or ("упоминается" if r["usedByBot"] else "—")
+        bot = ("creates" if r["botCreates"] else "") + (" handles" if r["botHandles"] else "")
+        bot = bot.strip() or ("mentioned" if r["usedByBot"] else "—")
         seen_txt = "{0} / {1}".format(r["seen"]["c2s"], r["seen"]["s2c"]) if (r["seen"]["c2s"] or r["seen"]["s2c"]) else "—"
         rows.append("| `{0}` | {1} | {2} | {3} | {4} | {5} | {6} | {7} |".format(
             r["id"], link(r["name"]), r["kind"], r["direction"], r["parent"] or "", len(r["fields"]), bot, seen_txt))
@@ -341,23 +341,23 @@ def main():
     used = sum(1 for r in schema if r["usedByBot"])
     seen_n = sum(1 for r in schema if r["seen"]["c2s"] or r["seen"]["s2c"])
     with open(os.path.join(OUT, "index.md"), "w", encoding="utf-8") as f:
-        f.write(head + "# Все пакеты протокола игры\n\n")
-        f.write("Сборка клиента {0} (`versionHash` {1}, сжатие `{2}`). Всего типов: {3} — Request {4}, Command {5}, "
-                "Module {6}, прочих {7}. Бот использует в коде: {8}. Встречались в записях сессий: {9}{10}.\n\n".format(
+        f.write(head + "# All packets of the game protocol\n\n")
+        f.write("Client build {0} (`versionHash` {1}, compression `{2}`). Types in total: {3}: Request {4}, Command {5}, "
+                "Module {6}, other {7}. Used in the bot's code: {8}. Seen in session recordings: {9}{10}.\n\n".format(
                     meta["build"], meta["versionHash"], meta["compression"], len(schema), stats["Request"], stats["Command"],
                     stats["Module"], stats["other"], used, seen_n, (" (" + total.strip("= ") + ")") if total else ""))
-        f.write("Подробно: [запросы](requests.md), [команды](commands.md), [модули](modules.md), [прочие](other.md), "
-                "[константы](constants.md), машинно-читаемо — [schema.json](schema.json). Устройство протокола — "
+        f.write("Details: [requests](requests.md), [commands](commands.md), [modules](modules.md), [other](other.md), "
+                "[constants](constants.md), machine readable: [schema.json](schema.json). How the protocol works: "
                 "[README](README.md).\n\n")
         f.write("\n".join(rows) + "\n")
 
     with open(os.path.join(OUT, "constants.md"), "w", encoding="utf-8") as f:
-        f.write(head + "# Константы пакетов (значения перечислений)\n\n{0} констант в {1} типах.\n\n".format(
+        f.write(head + "# Packet constants (enum values)\n\n{0} constants in {1} types.\n\n".format(
             len(consts), len({c[0] for c in consts})))
         last = None
         for name, c in consts:
             if name != last:
-                f.write("\n## {0}\n\n| имя | тип | значение |\n|---|---|---|\n".format(link(name)))
+                f.write("\n## {0}\n\n| name | type | value |\n|---|---|---|\n".format(link(name)))
                 last = name
             f.write("| `{0}` | {1} | `{2}` |\n".format(c.get("name"), c.get("type"), c.get("value")))
 

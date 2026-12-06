@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The Skylab's next upgrade by the plan's stages (docs/SKYLAB-LEVELING.md, stages A–D with the user's consent 2026-11-25):
+ * The Skylab's next upgrade by the plan's stages (docs/SKYLAB-LEVELING.md, stages A–D):
  * a pure function — it starts nothing.
  *
  * <ul>

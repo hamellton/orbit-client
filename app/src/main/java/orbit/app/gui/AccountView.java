@@ -86,7 +86,7 @@ final class AccountView extends JPanel {
     /** The side column grows up to this. */
     static final int MAX_SIDE = 480;
     /**
-     * The side column beside the map is at least this wide (the user's wish 2026-11-27: at 270 the cards were too narrow
+     * The side column beside the map is at least this wide (at 270 the cards were too narrow
      * on a big window — the map took all but the minimum).
      */
     static final int MIN_SIDE = 340;
@@ -242,7 +242,7 @@ final class AccountView extends JPanel {
     private Runnable editConfig;
 
     /**
-     * The header's tools as one menu, for Deck's account screen (docs/DECK.md «Экран аккаунта»): the windows, the
+     * The header's tools as one menu, for Deck's account screen (docs/DECK.md «Account screen»): the windows, the
      * client, the rest, the enrichment and Skylab switches. Each item does what the header's own does (the header itself
      * is not shown there); made anew each time, so it shows the switches as they are.
      */
@@ -418,7 +418,7 @@ final class AccountView extends JPanel {
 
         String handAccount = tab.feed().account();
         // «Watch», «Play by hand», «Account website» open the client; where it is not found the menu offers to install it or to point
-        // to it (docs/PLAN.md «Клиент для всех»); none where it cannot run (Linux on ARM)
+        // to it (docs/PLAN.md «Client for everyone»); none where it cannot run (Linux on ARM)
         if (handAccount != null && (orbit.app.HandPlay.clientAvailable() || orbit.app.ClientSetup.supported())) {
             JButton client = new JButton(orbit.app.I18n.t("Client ▾"));
             client.setToolTipText(orbit.app.I18n.t("Official client: watch the bot play, or play by hand in the same session"));
@@ -481,11 +481,11 @@ final class AccountView extends JPanel {
                 Thread.ofVirtual().start(() -> orbit.app.HandPlay.site(handAccount, msg -> told.accept(orbit.app.I18n.t("Website"), msg)));
             });
             javax.swing.JMenuItem install = new javax.swing.JMenuItem(orbit.app.I18n.t("Install client…"));
-            install.setToolTipText(orbit.app.I18n.t("Download DarkOrbit Client ") + orbit.app.ClientSetup.VERSION + orbit.app.I18n.t(" (kaiserdj, GitHub) for this")
+            install.setToolTipText(orbit.app.I18n.t("Download DarkOrbit Client ") + orbit.app.ClientSetup.VERSION + orbit.app.I18n.t(" (GitHub) for this")
                     + orbit.app.I18n.t(" system, check the release checksum and install it for this user"));
             install.addActionListener(e -> {
                 int ok = javax.swing.JOptionPane.showConfirmDialog(client, orbit.app.I18n.t("Download DarkOrbit Client ")
-                        + orbit.app.ClientSetup.VERSION + orbit.app.I18n.t(" (~125 MB) from GitHub (project kaiserdj/Darkorbit-client, not Bigpoint)")
+                        + orbit.app.ClientSetup.VERSION + orbit.app.I18n.t(" (~125 MB) from GitHub (a community build, not Bigpoint)")
                         + orbit.app.I18n.t(" and install it for this user?\nNeeded for «Watch», «Play by hand» and «Account site»."),
                         orbit.app.I18n.t("Install client"), javax.swing.JOptionPane.OK_CANCEL_OPTION);
                 if (ok != javax.swing.JOptionPane.OK_OPTION) {

@@ -51,8 +51,8 @@ final class LevelWatch {
     static void start(AuthClient auth, GameConnection conn, WorldFeed feed, String account, Supplier<String> config,
                       BooleanSupplier alive, Supplier<String> status, java.util.function.IntConsumer requestShip0,
                       Runnable refresh, Runnable requestRefit0, java.util.function.Consumer<String> switchConfig) {
-        // no re-login for gear and no ship switch inside a gate or on the day's Trinity run: it would end the run (ste4
-        // 2026-11-28 left the arena so); the gear waits and the next round asks again
+        // no re-login for gear and no ship switch inside a gate or on the day's Trinity run: it would end the run (an
+        // account left the arena so, live 2026-11-28); the gear waits and the next round asks again
         Runnable requestRefit = () -> {
             if (busy(account, feed)) {
                 LOG.info("layout: relogin after gates/Trinity");
@@ -79,7 +79,7 @@ final class LevelWatch {
             Meter meter = new Meter();
             try {
                 // the first wait: the faction looked at every 10 s meanwhile — a starter config of another faction is
-                // put right at once (docs/LEVELING.md «Выбор «Стартер»»)
+                // put right at once (docs/LEVELING.md «Choosing «Starter»»)
                 long until = System.currentTimeMillis() + FIRST_MS + random.nextInt(60_000);
                 boolean factionSeen = false;
                 while (alive.getAsBoolean()) {
@@ -235,7 +235,7 @@ final class LevelWatch {
     /**
      * Out of the game while the palladium stage holds the account (every switch between the collect and the sell ship):
      * no fitting by the plan — it stripped the Nostromo and dressed the Vengeance at each sale, ~66 moves and ~5 min each
-     * way (live 2026-12-02 on st2: a sale took 11 min instead of one). The Vengeance stands empty (anything on it taken
+     * way (live 2026-12-02: a sale took 11 min instead of one). The Vengeance stands empty (anything on it taken
      * off), the Nostromo keeps or gets back its own kit; the main ship, when it is the one flown next (Trinity, Zeta), is
      * fitted by the plan, the other ships' gear (not the Nostromo's) taken off for it first.
      */
@@ -263,8 +263,8 @@ final class LevelWatch {
         }
         if (mh != 0 && mh == list.activeHangar() && mh != nh && mh != vh) {
             // the main ship flown off the stage (the daily Trinity, Sunday's Zeta) is fitted by the plan before it logs in:
-            // a ship won at the auction became the main one bare and would have entered the gate empty (ste3's Aegis Elite,
-            // 2026-12-03 — in the game it is fitted only after the gate). The Nostromo keeps its kit; what the other ships
+            // a ship won at the auction became the main one bare and would have entered the gate empty (an Aegis Elite,
+            // live 2026-12-03 — in the game it is fitted only after the gate). The Nostromo keeps its kit; what the other ships
             // hold (the old main Goliath's lasers, engines, extras) comes off first for the main ship to take, as off the
             // stage (fitOffline)
             for (int other : list.hangars().keySet()) {
@@ -369,7 +369,7 @@ final class LevelWatch {
     }
 
     /**
-     * Havoc onto the main ship's drones (FitPlanner.designs) — none in the Nostromo's hangar (user's rule 2026-12-06: the
+     * Havoc onto the main ship's drones (FitPlanner.designs) — none in the Nostromo's hangar (by design: the
      * designs belong to the main ship; the Nostromo's fitting planned them too).
      */
     static java.util.List<orbit.bot.level.FitPlanner.Move> havoc(SiteHangars.HangarInfo h, SiteHangars.DroneView v,
@@ -384,7 +384,7 @@ final class LevelWatch {
     /**
      * The drones a design was put on in this run (drone ids): the Nostromo's fitting right after the main
      * ship's read the drones before and planned the same Havoc again, the site refusing four moves each round (live
-     * 2026-12-06 on st1). A design stays on its drone, so once is enough.
+     * 2026-12-06). A design stays on its drone, so once is enough.
      */
     private static final java.util.Set<String> DESIGNED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
@@ -431,8 +431,8 @@ final class LevelWatch {
 
     /**
      * The main ship's moves; with an extender changed among them the hangar is read again and what is left fitted at once:
-     * the old extender taken off drops the places, and the site puts the extras over them in the inventory (live 2026-11-26
-     * on st2: SLE-03 off for the SLE-04 — AROL-X, RLLB-X, G3X-CRGO-X went to the inventory till the next round).
+     * the old extender taken off drops the places, and the site puts the extras over them in the inventory (live 2026-11-26:
+     * SLE-03 off for the SLE-04 — AROL-X, RLLB-X, G3X-CRGO-X went to the inventory till the next round).
      */
     private static int fitMain(orbit.auth.Hangars site, SiteHangars.ListInfo list, LevelPlan plan,
                                java.util.List<orbit.bot.level.FitPlanner.Move> moves, BooleanSupplier still)
@@ -467,7 +467,7 @@ final class LevelWatch {
     static final long REFIT_AFTER_MS = 10 * 60_000L;
     /**
      * An out-of-game fitting that placed nothing, per account: no new re-login for it before {@link #FUTILE_PAUSE_MS} (live
-     * 2026-11-29: ste4 and ste5 re-logged every 4 min for 15 hours, the site refusing every move each time).
+     * 2026-11-29: two accounts re-logged every 4 min for 15 hours, the site refusing every move each time).
      */
     private static final java.util.Map<String, Long> FUTILE_AT = new java.util.concurrent.ConcurrentHashMap<>();
     static final long FUTILE_PAUSE_MS = 3 * 3600_000L;
@@ -495,7 +495,7 @@ final class LevelWatch {
     private static final java.util.Map<String, Long> SWITCHED_AT = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
-     * The strategist's choice applied (with the user's consent, 2026-11-25): the header's live switch, only from a config of
+     * The strategist's choice applied (an approved behaviour): the header's live switch, only from a config of
      * the leveling folder to another one there that exists, not sooner than {@link #SWITCH_GAP_MS} after the last switch.
      */
     private static void switchTo(String account, orbit.bot.level.Strategy.Decision d, String cfg,
@@ -526,14 +526,14 @@ final class LevelWatch {
 
     static final String ECO = "ammunition_rocketlauncher_eco-10";
     /**
-     * ECO-10 bought when fewer than this are left, this many at a time (1 500 credits each; 10 / 20 since 2026-12-03 at the
-     * user's request — 100 at 150 000 were too dear for a starter).
+     * ECO-10 bought when fewer than this are left, this many at a time (1 500 credits each; 10 / 20 since 2026-12-03 by the
+     * chosen setting — 100 at 150 000 were too dear for a starter).
      */
     static final long ECO_BELOW = 10;
     static final int ECO_AMOUNT = 20;
 
     /**
-     * Rockets for a launcher on the ship (a user's choice, 2026-11-25): with a launcher fitted and fewer than {@link #ECO_BELOW}
+     * Rockets for a launcher on the ship (the chosen setting): with a launcher fitted and fewer than {@link #ECO_BELOW}
      * ECO-10 left, {@link #ECO_AMOUNT} are bought in the shop from the credits above the plan's reserve (ammunition, like the
      * lasers' — not held back for the equipment). The launcher CPU fires them; the config selects ECO-10.
      */
@@ -542,8 +542,8 @@ final class LevelWatch {
 
     /**
      * The rocket CPUs (AROL-X auto rockets, RLLB-X the launcher's auto load) are switched on as the client's «CPUs» item
-     * section does it: the item of category {@code cpus} activated ({@code MenuActionRequest}) when it is not selected — a
-     * user's choice 2026-11-26 (bought but never on; the item text: «activated on the map in the CPUs section»). The CPUs the
+     * section does it: the item of category {@code cpus} activated ({@code MenuActionRequest}) when it is not selected — the
+     * chosen behaviour (bought but never on; the item text: «activated on the map in the CPUs section»). The CPUs the
      * game lists are told once per game session.
      */
     static final String X = "drone_formation_f-3d-x";
@@ -682,7 +682,7 @@ final class LevelWatch {
     static final long ROBOT_PRICE = 250;
 
     /**
-     * The Skylab by the plan (docs/SKYLAB-LEVELING.md, the user's choices 2026-11-25): the next upgrade of the stages A–D from
+     * The Skylab by the plan (docs/SKYLAB-LEVELING.md, the chosen settings): the next upgrade of the stages A–D from
      * the credits left after the reserve and the current equipment purchase, urgent only for promerium and seprom with more
      * than 800 000 uridium left; then robots for the collectors (250 credits, up to 12 each). Everything to the leveling log.
      */
@@ -765,8 +765,8 @@ final class LevelWatch {
 
     /**
      * The account's faction once the game tells it: kept for choosing «Starter» before a login ({@link AccountFactions}),
-     * and a starter config of another faction switched to its own faction's (the protection added with «Starter», user's
-     * choice 2026-12-05; before, only a line in the log). {@code true} once the faction is known.
+     * and a starter config of another faction switched to its own faction's (the protection added with «Starter»;
+     * before, only a line in the log). {@code true} once the faction is known.
      */
     static boolean factionCheck(WorldFeed feed, String account, String cfg, java.util.function.Consumer<String> switchConfig) {
         var snap = feed.snapshot();
@@ -795,7 +795,7 @@ final class LevelWatch {
     }
 
     /**
-     * A purchase of the plan (with the user's consent, 2026-11-25): the shop tab read, the item found by loot id, its price
+     * A purchase of the plan (an approved behaviour): the shop tab read, the item found by loot id, its price
      * set against the plan's (a different one — no purchase: the plan is out of date), then bought — at most the shop's
      * limit at once — and the shop's answer logged. The item lands in the inventory; the fitting puts it on.
      */
@@ -832,7 +832,7 @@ final class LevelWatch {
     }
 
     /**
-     * The palladium stage's Nostromo (docs/LEVELING.md «План v2», ПД1–ПД3): its own kit — the second extra of each kind
+     * The palladium stage's Nostromo (docs/LEVELING.md «Plan v2», PD1–PD3): its own kit — the second extra of each kind
      * won on the auction, fitted into its hangar with shields in its drones' places, the engines bought and fitted after
      * the P.E.T. It stays out of the main ship's way: never the active ship here, never stripped for it.
      */
@@ -854,7 +854,7 @@ final class LevelWatch {
         java.util.List<String> missing = orbit.bot.level.PalladiumKit.missingExtras(kit, anyView, nh != 0);
         KIT_GOALS.put(account, orbit.bot.level.PalladiumKit.auctionGoals(missing));
         if (nh == 0 || nh == list.activeHangar()) {
-            return false; // not bought yet (ПД1), or flown now (the stage itself)
+            return false; // not bought yet (PD1), or flown now (the stage itself)
         }
         try {
             Thread.sleep(GAP_MS);
@@ -865,8 +865,8 @@ final class LevelWatch {
             LevelPlan.Goal after = plan.goals().stream().filter(g -> kit.enginesAfter().equals(g.id())).findFirst().orElse(null);
             boolean engines = after != null && orbit.bot.level.Advisor.done(state, after);
             var moves = orbit.bot.level.PalladiumKit.moves(kit, view, drones, nh, slots, engines, mainKinds(anyView));
-            // in the game the site changes a hangar only by the base station («Станция с ангаром…», live 2026-11-26 on
-            // st2): there at once, else — waited as the main ship's moves — a re-login and the moves out of the game
+            // in the game the site changes a hangar only by the base station (the site's «a station with a hangar…» text,
+            // live 2026-11-26): there at once, else — waited as the main ship's moves — a re-login and the moves out of the game
             // the collector: on the P.E.T. already, or fitted now by the base station; elsewhere the site refuses it in the
             // game — it waits as the other moves do (a re-login, fitted out of the game)
             boolean gearOn = collectorGear(site, json, nh, kit, false)
@@ -896,10 +896,10 @@ final class LevelWatch {
             LOG.info("Nostromo: hangar {}, slots {}; still needed from the auction {}; reshuffles {} (done {}); not enough engines {}{}",
                     nh, slots, missing.isEmpty() ? "nothing" : missing, moves.size(), done, lacking,
                     engines ? "" : " (engines — after P.E.T.)");
-            // ПД4–ПД6: everything ready — the stage begins (the travel to 5-2 and the two switches there)
+            // PD4–PD6: everything ready — the stage begins (the travel to 5-2 and the two switches there)
             int vh = kit.park().stream().mapToInt(list::hangarOf).filter(x -> x != 0).findFirst().orElse(0);
             String parkShip = vh == 0 ? "" : list.hangars().get(vh);
-            // both ships favourites on the site: the game's ship warp (ССД) offers only those
+            // both ships favourites on the site: the game's ship warp offers only those
             favourite(site, listJson, list, nh, kit.ship());
             if (vh != 0) {
                 favourite(site, listJson, list, vh, parkShip);
@@ -948,7 +948,7 @@ final class LevelWatch {
     }
 
     /**
-     * The resource collector on the Nostromo's P.E.T. (ПД5): a gear of the kit's level (the 3rd), spare or already there,
+     * The resource collector on the Nostromo's P.E.T. (PD5): a gear of the kit's level (the 3rd), spare or already there,
      * fitted into the P.E.T.'s gears of its hangar in both configs ({@code move} with target {@code pet}, slotset
      * {@code gears}, as the inventory page does). The P.E.T.'s mode and fuel are the palladium config's.
      */
@@ -978,7 +978,7 @@ final class LevelWatch {
             LOG.info("{}Nostromo (hangar {}): {} transfers", prefix, nh, moves.size());
             int done = moves.isEmpty() ? 0 : apply(site, nh, moves);
             // the resource collector on its P.E.T. too: in the game the site fits nothing away from the base station
-            // (live 2026-12-01 on ste2/ste3 farming on 2-6: «Станция с ангаром на…»)
+            // (live 2026-12-01 farming on 2-6: the site's «a station with a hangar on…» text)
             if (hasCollector(json, nh, kit) && !collectorGear(site, json, nh, kit, false)) {
                 Thread.sleep(GAP_MS);
                 collectorGear(site, site.hangarJson(nh), nh, kit, true);
@@ -991,7 +991,7 @@ final class LevelWatch {
         }
     }
 
-    /** Marks the ship a favourite on the site if it is not one yet (for the game's ship warp, ССД). */
+    /** Marks the ship a favourite on the site if it is not one yet (for the game's ship warp). */
     private static void favourite(orbit.auth.Hangars site, com.fasterxml.jackson.databind.JsonNode listJson,
                                   SiteHangars.ListInfo list, int hangarId, String ship) throws InterruptedException {
         if (SiteHangars.favourite(listJson, ship)) {
@@ -1023,7 +1023,7 @@ final class LevelWatch {
             LOG.info("collector: {}", all.stream().map(g -> g.id() + " level " + g.level()
                     + (g.hangar() == 0 ? " (in reserve)" : " (hangar " + g.hangar() + ")")).toList());
         }
-        // the best level there is (the 2nd at first, the 3rd once bought after the Moth — the user's choice 2026-12-01)
+        // the best level there is (the 2nd at first, the 3rd once bought after the Moth — the chosen setting)
         var gear = all.stream().filter(g -> g.level() >= kit.collectorLevel() && (g.hangar() == 0 || g.hangar() == nh))
                 .max(java.util.Comparator.comparingInt(SiteHangars.Gear::level)).orElse(null);
         if (gear == null) {
@@ -1068,7 +1068,7 @@ final class LevelWatch {
     static final int DRONE_PLACES = 8;
 
     /**
-     * Iris in place of Flax (docs/LEVELING.md «План v2», the user's choice 2026-11-26): with all {@link #DRONE_PLACES} taken
+     * Iris in place of Flax (docs/LEVELING.md «Plan v2», the chosen setting): with all {@link #DRONE_PLACES} taken
      * and a Flax among them, the weakest Flax (lowest level) is sold, so the Iris won on the auction has a place — one at a
      * time: seven drones then, the next one only once an Iris came.
      */
@@ -1117,7 +1117,7 @@ final class LevelWatch {
             }
             String cur = item.uridium() ? "uridium" : "credits";
             // a P.E.T. gear has levels; the plan names the one to buy (the resource collector: the 2nd at once, the 3rd
-            // after the Moth — the user's choice 2026-12-01): the shop sells it once the P.E.T. allows ({@code maxLevel})
+            // after the Moth — the chosen setting): the shop sells it once the P.E.T. allows ({@code maxLevel})
             int level = 0;
             if (!item.levelPrices().isEmpty()) {
                 level = wantLevel;
@@ -1144,7 +1144,7 @@ final class LevelWatch {
             // G3N-7900 was 1 900 uridium against the plan's 2 000 and none were bought all night)
             // a drone's price grows with each one owned (Flax 100 000, 190 000, … 800 000 for the fourth, live 2026-11-26):
             // dearer than the plan, one is bought while the free credits cover it — the next round sees the next price
-            // … up to the goal's ceiling (Flax: 800 000, a user's choice 2026-11-26 — the fifth was 1 520 000)
+            // … up to the goal's ceiling (Flax: 800 000, the chosen setting — the fifth was 1 520 000)
             long ceiling = LevelPlan.bundled().maxPrice(p.item());
             boolean dearerDrone = p.item().startsWith("drone_") && !item.uridium() && !p.uridium()
                     && (long) item.price() > p.price() && (long) item.price() <= freeCredits
@@ -1179,7 +1179,7 @@ final class LevelWatch {
     }
 
     /**
-     * The auction's bids the plan would place (docs/LEVELING.md «Аукцион»): the hourly page and the daily list read, the
+     * The auction's bids the plan would place (docs/LEVELING.md «Auction»): the hourly page and the daily list read, the
      * plan logged — nothing is bid.
      */
     private static void auction(AuthClient auth, String origin, AccountState state, LevelPlan plan, String account)
@@ -1253,7 +1253,7 @@ final class LevelWatch {
         AccountState state = SiteHangars.withDrones(SiteHangars.state(list, hangar, level, credits, uridium), hangar, drones);
         // the palladium stage's ships (the Nostromo collecting, the Vengeance selling) are not the plan's ship: the advice
         // looks at the main ship — on the Vengeance's empty slots it bought seven scalpels for 2 100 000 credits at each
-        // sale (live 2026-12-02 on st1–st5, ste1–ste3)
+        // sale (live 2026-12-02 on several accounts)
         orbit.bot.level.PalladiumKit.Kit stageKit = orbit.bot.level.PalladiumKit.bundled();
         boolean stageShip = stageKit != null && list.activeShip() != null
                 && (list.activeShip().equals(stageKit.ship()) || stageKit.park().contains(list.activeShip()));
@@ -1355,8 +1355,8 @@ final class LevelWatch {
         if (hangar != null && stageShip) {
             LOG.info("layout: ship of stage «Palladium» ({}) — not laying out by plan", list.activeShip());
         } else if (hangar != null) {
-            // a better ship owned (won on the auction, bought): its gear moved over and the bot sent there (user's consent
-            // 2026-11-25); the fitting is done there after the login
+            // a better ship owned (won on the auction, bought): its gear moved over and the bot sent there (an approved
+            // behaviour); the fitting is done there after the login
             String best = plan.bestShip(list.ownedShips());
             int bestHangar = best == null ? 0 : list.hangarOf(best);
             int nowRank = plan.ships().indexOf(list.activeShip());
@@ -1384,7 +1384,7 @@ final class LevelWatch {
                 LOG.info("layout: everything in place");
             } else if (!atHomeStation(feed)) {
                 // in the game the site changes gear only by the base station (live 2026-11-25): half done is worse; waiting
-                // longer than REFIT_AFTER_MS — a re-login, the gear fitted out of the game (user's choice, 2026-11-25)
+                // longer than REFIT_AFTER_MS — a re-login, the gear fitted out of the game (the chosen setting)
                 // the first look of a session: gear already waiting (bought, won, left from before) — the re-login at once
                 long since = PENDING_SINCE.computeIfAbsent(account,
                         k -> System.currentTimeMillis() - (first ? REFIT_AFTER_MS : 0));

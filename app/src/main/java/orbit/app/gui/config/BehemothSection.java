@@ -10,7 +10,7 @@ import orbit.config.BotConfig;
 import orbit.config.ItemCatalog;
 
 /**
- * Behemoth (BEHEMOTH): Mindfire Behemoth on the BL maps. Two levels (user's choice 2026-12-04): on top the few things
+ * Behemoth (BEHEMOTH): Mindfire Behemoth on the BL maps. Two levels (by design): on top the few things
  * everyone sets — maps, the style among other players («Careful» / «Bold», which sets the fine settings), the config
  * while waiting, boxes, the locator, the cloak; under «Fine settings» (closed at first) every setting, in plain words
  * and groups. The keys in the config file are as before. How the behemoth itself is fought — its row in the NPC list.
@@ -137,7 +137,7 @@ final class BehemothSection implements Section {
     private final JComponent view;
 
     /**
-     * What a style sets (user's choice 2026-12-04: one plain choice instead of «v1/v2»): the four settings by which the
+     * What a style sets (one plain choice instead of «v1/v2»): the four settings by which the
      * default configs «Behemoth Avoid Trains v1» (careful) and «v2» (bold) differ, and the boxes among other players.
      */
     private record Style(boolean straight, boolean inZone, int dodgeMax, int dodgeMargin, boolean crowd) {
@@ -175,7 +175,7 @@ final class BehemothSection implements Section {
     BehemothSection(java.util.function.Supplier<java.util.List<String>> configNames) {
         this.configNames = configNames;
         breakConfig.setEditable(true);
-        breakConfig.setPrototypeDisplayValue(orbit.app.I18n.t("Invoke 3-BL GB2 break (own)"));
+        breakConfig.setPrototypeDisplayValue(orbit.app.I18n.t("Invoke 3-BL break config (own)"));
         breakConfig.addPopupMenuListener(new javax.swing.event.PopupMenuListener() {
             @Override
             public void popupMenuWillBecomeVisible(javax.swing.event.PopupMenuEvent e) {
@@ -364,7 +364,7 @@ final class BehemothSection implements Section {
         }
     }
 
-    /** The style the fine settings match now, {@code null} — the user's own («custom»). */
+    /** The style the fine settings match now, {@code null} — set by hand («custom»). */
     Style style() {
         Style now = new Style(straight.isSelected(), waitInZone.isSelected(), Form.intOf(dodgeMax),
                 Form.intOf(dodgeMargin), fightBoxesCrowd.isSelected());
@@ -390,7 +390,7 @@ final class BehemothSection implements Section {
         }
     }
 
-    /** A style chosen: its settings into the fine ones (after a question when they were the user's own). */
+    /** A style chosen: its settings into the fine ones (after a question when they were set by hand). */
     private void chooseStyle(Style s) {
         if (style() == s) {
             return;

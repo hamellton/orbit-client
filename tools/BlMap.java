@@ -7,10 +7,10 @@ import java.util.List;
 import javax.imageio.ImageIO;
 
 /**
- * Draws the BL maps (1-, 2-, 3-BL) for docs/BLACKLIGHT.md «Точки у бегемота»: the walls the server sends
+ * Draws the BL maps (1-, 2-, 3-BL) for docs/BLACKLIGHT.md «Points at the behemoth»: the walls the server sends
  * (reference/maps/bl-walls.json), the behemoth's spawn, the trains' routes portal → spawn found round the walls (A* on a
  * 100 grid, walls kept 150 off, then straightened; none from
- * the x-8 portals, on 3-BL the one from 2BL by the base — the user, 2026-11-20), the wait point now and the side / retreat points the user chose
+ * the x-8 portals, on 3-BL the one from 2BL by the base — observed 2026-11-20), the wait point now and the chosen side / retreat points
  * (2026-11-20), with their distance from the routes printed.
  *
  * <p>Run from the repo root after {@code ./gradlew :app:installDist}, with the game's minimaps in {@code <dir>/img}
@@ -25,7 +25,7 @@ public class BlMap {
 
     public static void main(String[] a) throws Exception {
         String dir = a[0];
-        boolean v2 = a.length > 1 && a[1].equals("v2"); // the points near a route replaced (the user, 2026-11-20)
+        boolean v2 = a.length > 1 && a[1].equals("v2"); // the points near a route replaced (2026-11-20)
         boolean v3 = a.length > 1 && a[1].equals("v3"); // all points chosen anew by the corrected routes
         boolean v4 = a.length > 1 && a[1].equals("v4"); // the wait out of a train's circles (radius 1 200) at the spawn
         boolean v5 = a.length > 1 && a[1].equals("v5"); // avoided zones leading the ship along the radiation / walls
@@ -38,7 +38,7 @@ public class BlMap {
             {{1545, 12210}, {19400, 11854}, {14027, 3181}}};
         String[][] pnames = {{"1-8", "2BL", "3BL"}, {"1BL", "2-8", "3BL"}, {"1BL", "2BL", "3-8"}};
         String[] names = {"1-BL", "2-BL", "3-BL"};
-        // what the user sees in the game (2026-11-20): the trains go only between the BL maps — none from the x-8 portals
+        // observed in the game (2026-11-20): the trains go only between the BL maps — none from the x-8 portals
         // (1-8, 2-8, 3-8); on 3-BL the train from 2BL flies along the bottom by the base (118/120), not over the top wall
         boolean[][] noTrain = {{true, false, false}, {false, true, false}, {false, false, true}};
         // 3-BL from the base: under the long vertical wall's end (62..72 down to 110) and up to the spawn
@@ -139,18 +139,18 @@ public class BlMap {
             g.setColor(new Color(0x5aa0ff));
             g.fill(new Rectangle2D.Double(wc[0] * K - 7, oy + wc[1] * K - 7, 14, 14));
             label(g, wc[0], wc[1], oy, "N now", new Color(0x8cc0ff));
-            // the points the user approved (2026-11-20), fixed; their distance from the real routes
+            // the approved points (2026-11-20), fixed; their distance from the real routes
             double[][][] fixedPts = {
                 {{20200, 4300}, {20400, 7100}, {19300, 1900}, {20400, 4600}},
-                {{6000, 3500}, {5300, 5700}, {5400, 4700}, {6900, 600}}, // 2-BL B: by the pocket's left wall (the user, 2026-11-20)
+                {{6000, 3500}, {5300, 5700}, {5400, 4700}, {6900, 600}}, // 2-BL B: by the pocket's left wall (2026-11-20)
                 {{3100, 3100}, {5700, 2500}, {2300, 700}, {4700, 600}}};
             String[] fl = {"A1 side", "A2 side", "B at wall", "C edge (radiation)"};
             Color[] fc = {new Color(0x3ce07a), new Color(0x3ce07a), new Color(0xf0e040), new Color(0xb070ff)};
             Color[] lc = {new Color(0x7af0a8), new Color(0x7af0a8), new Color(0xf6ec80), new Color(0xc9a0ff)};
             if (v5) {
-                // the user (2026-11-20): on 1-BL along the radiation on the right, on 3-BL along it on the left — no
+                // chosen (2026-11-20): on 1-BL along the radiation on the right, on 3-BL along it on the left — no
                 // train goes there; the config's avoided zones (rectangles here) close the middle
-                // only the approach inside the pocket (the user, 2026-11-20): 1-BL and 3-BL — right by the radiation, at the
+                // only the approach inside the pocket (2026-11-20): 1-BL and 3-BL — right by the radiation, at the
                 // screen's very edge (a strip of ~250 left open: the navigator keeps 80 off a zone, none off the edge); 2-BL — the pocket closed but the strip under its top bar and
                 // the one along its left wall: to the bottom-left corner along the wall, not across
                 double[][][] zones = {

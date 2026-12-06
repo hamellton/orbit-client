@@ -49,7 +49,7 @@ class ClientSetupTest {
     @Test
     void theClientRunsWhereX86RunsOrIsEmulated() {
         assertEquals(true, ClientSetup.supported(ClientSetup.Os.LINUX, "amd64"));
-        assertEquals(false, ClientSetup.supported(ClientSetup.Os.LINUX, "aarch64"), "the Oracle server");
+        assertEquals(false, ClientSetup.supported(ClientSetup.Os.LINUX, "aarch64"), "an ARM Linux server");
         assertEquals(true, ClientSetup.supported(ClientSetup.Os.MAC, "aarch64"), "Apple silicon runs it by Rosetta");
         assertEquals(true, ClientSetup.supported(ClientSetup.Os.WINDOWS, "amd64"));
     }

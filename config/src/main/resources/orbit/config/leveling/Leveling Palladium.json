@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Leveling] «Palladium» stage of leveling (docs/LEVELING.md «План v2», ПД7): copy of the user's config PALLADIUM_GE1, read-only. Collects palladium on 5-3 with the collecting ship (Nostromo), sells at the trader on 5-2 with the selling ship (Vengeance, parked there); the bot takes the collecting and selling hangars itself (Nostromo kit, ship warp on 5-2). P.E.T. — resource collector gear, fuel is bought as needed.",
+  "description": "[Leveling] «Palladium» stage of leveling (docs/LEVELING.md «Plan v2», PD7): a copy of a proven palladium config, read-only. Collects palladium on 5-3 with the collecting ship (Nostromo), sells at the trader on 5-2 with the selling ship (Vengeance, parked there); the bot takes the collecting and selling hangars itself (Nostromo kit, ship warp on 5-2). P.E.T. — resource collector gear, fuel is bought as needed.",
   "module": "PALLADIUM",
   "general": {
     "workingMap": 93,
@@ -822,41 +822,6 @@
       "keepOnSkylab": 0,
       "fast": true,
       "fastMinFreePercent": 50
-    }
-  },
-  "extra": {
-    "darkbot.GROUP": {
-      "ACCEPT_INVITES": true,
-      "OPEN_INVITES": false,
-      "BLOCK_INVITES": false,
-      "LEAVE_NO_WHITELISTED": false,
-      "KICK_NO_INVITED": false
-    },
-    "darkbot.MISCELLANEOUS": {
-      "REFRESH_AFTER_REVIVE": false,
-      "REFRESH_TIME": 0,
-      "PAUSE_FOR": 0,
-      "RESET_REFRESH": true,
-      "SOLVE_BACKPAGE_CAPTCHA": false,
-      "UPDATE_STATS_WHILE_PAUSED": true,
-      "DRONE_REPAIR_PERCENTAGE": 0.9,
-      "HONOR_LOST_EXACT": true,
-      "LOG_CHAT": false,
-      "LOG_DEATHS": false,
-      "AVOID_MINES": true,
-      "AVOID_CBS": true,
-      "AVOID_RADIATION": true,
-      "USERNAME_ON_TITLE": false,
-      "AUTO_REFINE": false
-    },
-    "darkbot.feature.eu.darkbot.popcorn.def.AntiPush": {
-      "DRAWFIRE_PAUSE_TIME": 0,
-      "MAX_DEATHS": 100,
-      "DEATH_PAUSE_TIME": -1
-    },
-    "darkbot.feature.eu.darkbot.popcorn.def.UserAgentUpdater": {
-      "USER_AGENT": "BigpointClient/1.6.9",
-      "NEXT_UPDATE": 1794244146080
     }
   },
   "buy": {

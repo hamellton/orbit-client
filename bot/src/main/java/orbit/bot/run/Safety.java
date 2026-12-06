@@ -44,7 +44,7 @@ public final class Safety {
     private int deathsAtJump;
     static final long JUMP_CHECK_MS = 8_000;
     /**
-     * Failed jumps by portal: closed only at the second (live 2026-11-13 on the test machine: revived by the 2-BL portal to
+     * Failed jumps by portal: closed only at the second (live 2026-11-13: revived by the 2-BL portal to
      * 2-8, the first jump right after the revive did not go — 2-8, the way home, was marked closed for the run).
      */
     private final java.util.Map<String, Integer> failedJumps = new java.util.HashMap<>();
@@ -99,7 +99,7 @@ public final class Safety {
     private java.util.function.BooleanSupplier gateRepair;
     private java.util.function.DoubleSupplier gateTargetHp;
 
-    /** The gate's target's HP share ({@code -1} no target), for the reference plugin's repair start. */
+    /** The gate's target's HP share ({@code -1} no target), for the gate repair start rule. */
     public void gateTargetHp(java.util.function.DoubleSupplier hp) {
         this.gateTargetHp = hp;
     }
@@ -148,7 +148,7 @@ public final class Safety {
         }
         boolean gate = orbit.config.GateCatalog.instanced(h.mapId());
         if (!repairing && gate) {
-            // the reference plugin's needsRepairing: below the range's min, or below «no NPC» with no target or one above 90 %
+            // the gate repair rule: below the range's min, or below «no NPC» with no target or one above 90 %
             double t = gateTargetHp == null ? -1 : gateTargetHp.getAsDouble();
             if (hp >= s.repairHpMin() && (hp >= s.repairHpNoNpc() || t >= 0 && t <= 0.9)) {
                 return false;
@@ -167,7 +167,7 @@ public final class Safety {
             // losing hull fast: leave the more early, so as to reach the portal (live 2026-11-13: 25 % → 5 % on the
             // 7 s way to it, killed)
             // a repair at 0 % is «fight to the end» (the behemoth's train configs): nothing early either (live 2026-11-14
-            // on the test machine: alive at the behemoth's death, off to the portal at 26 % — killed, its box left)
+            // — alive at the behemoth's death, off to the portal at 26 % — killed, its box left)
             double early = attacked && !almostDead && limit > 0 && earlyRepair.getAsBoolean()
                     ? Math.min(EARLY_MAX, hpLossPerSecond(now) * EARLY_SECONDS) : 0;
             if (early > 0.02 && hp >= limit && hp < limit + early) {
@@ -219,10 +219,10 @@ public final class Safety {
         }
         if (orbit.config.GateCatalog.instanced(h.mapId())) {
             // in a galaxy gate no portal is a shelter: the one learned there leads home, out of the gate, and the NPCs
-            // follow to it (live 2026-11-15 on gb2, GG α: off to it at 59 %, shot there by the Protegits, jumped at
-            // 21 % and killed) — away from the NPCs inside the gate, the repair there (the reference bot repairs in the gate too)
+            // follow to it (live 2026-11-15, GG α: off to it at 59 %, shot there by the Protegits, jumped at
+            // 21 % and killed) — away from the NPCs inside the gate, the repair there (other bots repair in the gate too)
             if (gateRepair != null && gateRepair.getAsBoolean()) {
-                return true; // the reference plugin: round the target at 2 000, the module's
+                return true; // the reference behaviour: round the target at 2 000, the module's
             }
             awayInGate(w, h);
             return true;
@@ -240,10 +240,10 @@ public final class Safety {
             return true;
         }
         MapCatalog.Portal portal = place.portal();
-        // on a Blacklight map as the reference bot's SafetyFinder (repair at the portal; shot there — jump through and back):
+        // on a Blacklight map as a common safety finder (repair at the portal; shot there — jump through and back):
         // the repair at the portal; shot there — through it and straight back
-        // ({@link #blDance}), then the repair at that portal, no more jumps till repaired (live 2026-11-19 on the test machine,
-        // dr strange: jumps from BL map to BL map with no cover found for 3 hours, the repair never done)
+        // ({@link #blDance}), then the repair at that portal, no more jumps till repaired (live 2026-11-19,
+        // a ship jumped from BL map to BL map with no cover found for 3 hours, the repair never done)
         boolean bl = orbit.bot.nav.Router.blacklight(h.mapId());
         boolean backInto = portal != null && portal.toId() == escapedFrom && now - jumpedAt < BACK_INTO_NS;
         if (portal != null && attacked && (hp < s.escapeHp() || bl) && !(bl && blReturned) && w.jumpingTo() == 0
@@ -278,8 +278,8 @@ public final class Safety {
     }
 
     /**
-     * A repair whose hull and shield stop growing ends after this long out of fire (live 2026-11-19 on the test machine: daredevil
-     * an hour at the 4-2 portal at 59 % of a 60 % target, dr strange 40 min at the 2-BL portal waiting for the shield,
+     * A repair whose hull and shield stop growing ends after this long out of fire (live 2026-11-19: one ship
+     * an hour at the 4-2 portal at 59 % of a 60 % target, another 40 min at the 2-BL portal waiting for the shield,
      * killed there five times — both in the repair configuration 2).
      */
     static final long STALL_MS = 60_000;
@@ -326,12 +326,12 @@ public final class Safety {
         return b.append(", configuration ").append(h.config()).toString();
     }
 
-    /** The BL map a repair jump left (the reference bot's prevMap), 0 none; {@link #blReturned} — back on it already. */
+    /** The BL map a repair jump left (the previous map), 0 none; {@link #blReturned} — back on it already. */
     private int blOrigin;
     private boolean blReturned;
 
     /**
-     * the reference bot's JUMPED → RETURNING → RETURNED from a Blacklight map: on the other side straight back through the portal
+     * The common JUMPED → RETURNING → RETURNED from a Blacklight map: on the other side straight back through the portal
      * to it (whatever is there), then on it the repair at that portal — {@code true} while this steers the ship. A death
      * ends it (the revive puts the ship elsewhere).
      */
@@ -400,7 +400,7 @@ public final class Safety {
             ctx.nav().stop(); // none about: the repair where the ship is
             return;
         }
-        // out through the widest gap between them (live 2026-11-15 on gb2: inside a ring of Kristallins after the
+        // out through the widest gap between them (live 2026-11-15: inside a ring of Kristallins after the
         // kamikaze the «away from their middle» point jumped about and the ship tossed inside the ring)
         double[] to = gapAway(around, h.x(), h.y(), ctx.maps().info(h.mapId()));
         if (gateAwayTo == null || Math.hypot(gateAwayTo[0] - h.x(), gateAwayTo[1] - h.y()) < 300
@@ -516,8 +516,8 @@ public final class Safety {
     }
 
     /**
-     * Healing abilities of ships, in order of preference (facts from the open-source the reference bot the reference plugin
-     * SimpleHealing and the reference bot API ids): HP — Solace Plus, Solace, Aegis/Hammerclaw, Orcus; shield and the
+     * Healing abilities of ships, in order of preference (facts from open-source healing
+     * helpers and their ability ids): HP — Solace Plus, Solace, Aegis/Hammerclaw, Orcus; shield and the
      * repair pod — Aegis/Hammerclaw. They work in combat, unlike the repair robot.
      */
     static final java.util.List<String> HP_ABILITIES = java.util.List.of(
@@ -567,7 +567,7 @@ public final class Safety {
 
     private void heal(WorldSnapshot w, BotConfig.Safety s, long now, double hp, boolean attacked) {
         if (hp <= 0 || !w.hero().alive() || w.death() != null) {
-            // a live ship at 0 % is one whose hull the game has not told yet (live 2026-11-15 on gb2: right after a revive,
+            // a live ship at 0 % is one whose hull the game has not told yet (live 2026-11-15: right after a revive,
             // the Solace's heal pressed three times «at 0 %»)
             return;
         }
@@ -621,9 +621,9 @@ public final class Safety {
     }
 
     /**
-     * {@code modules.finishFirst} (the leveling configs alone, user's choice 2026-11-29): below the repair threshold the
+     * {@code modules.finishFirst} (the leveling configs alone, the chosen setting): below the repair threshold the
      * target is finished first while, at the pace of the last seconds, it dies {@code margin} times sooner than the hull
-     * reaches {@code floorHp}; below {@code floorHp} the repair as always (live 2026-11-29 on ste2: Boss Lordakium left at
+     * reaches {@code floorHp}; below {@code floorHp} the repair as always (live 2026-11-29: Boss Lordakium left at
      * 6 % for a repair at 29 %, healed back to 92 % by the return).
      */
     private boolean finishFirst(WorldSnapshot w, WorldSnapshot.Hero h, long now, double hp) {

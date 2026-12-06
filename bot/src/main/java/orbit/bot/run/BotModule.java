@@ -51,7 +51,7 @@ public interface BotModule {
 
     /**
      * Whether a fast loss of hull sends the ship to the repair before the config's threshold (ours, live 2026-11-13);
-     * false — the reference bot's way, only below the threshold (the Mimesis: a Reflector's cloud takes 4 % a second through the
+     * false — the common way, only below the threshold (the Mimesis: a Reflector's cloud takes 4 % a second through the
      * shield, the fights were broken off every 15–20 s).
      */
     default boolean earlyRepair() {
@@ -108,7 +108,7 @@ public interface BotModule {
     /**
      * The ship change logs out at the own base (its HQ station), never at a portal ({@code modules.palladium.changeAtBase},
      * the leveling mode's palladium config only): a logout by a portal that hung left the ship in space and the site would
-     * not switch an undocked ship (live 2026-12-05, st5 and ste2 after Trinity).
+     * not switch an undocked ship (live 2026-12-05, two accounts after Trinity).
      */
     default boolean hangarAtBase() {
         return false;
@@ -134,8 +134,8 @@ public interface BotModule {
     }
 
     /**
-     * True while the module's fight must not be left for players' circles (the behemoth among a train, the reference bot's
-     * the reference bot: their attacks are ignored); the runner's keeping off offenders waits.
+     * True while the module's fight must not be left for players' circles (the behemoth among a train, as a common
+     * behemoth cycle does: their attacks are ignored); the runner's keeping off offenders waits.
      */
     default boolean holdsGround() {
         return false;
@@ -150,7 +150,7 @@ public interface BotModule {
     }
 
     /**
-     * A quiet moment for a planned new login (the reference bot's refresh): nothing under way and nothing due within a few
+     * A quiet moment for a planned new login (a periodic refresh): nothing under way and nothing due within a few
      * minutes. By default when not {@link #busy()}.
      */
     default boolean calm() {
@@ -174,7 +174,7 @@ public interface BotModule {
         return null;
     }
 
-    /** A new login of the game connection, for modules that need one (the gates: the reference bot logs in again after one). */
+    /** A new login of the game connection, for modules that need one (the gates: a new login after each one). */
     default void useRefresh(Runnable refresh) {
     }
 

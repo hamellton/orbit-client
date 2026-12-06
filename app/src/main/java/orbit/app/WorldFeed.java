@@ -349,12 +349,12 @@ public final class WorldFeed {
                             }
                         });
             }
-            // a gate's or event map's portal by its type, as the reference bot knows them
+            // a gate's or event map's portal by its type, by the known portal types
             case orbit.protocol.gen.JumpgateCreateCommand jg when orbit.world.maps.PortalTypes.gate(jg.designId) != null
                     && world.snapshot(now()).hero().mapId() > 0 ->
                     log.debug("Portal at {} on {}: {}/{}", orbit.world.maps.PortalTypes.gate(jg.designId),
                             maps.info(world.snapshot(now()).hero().mapId()).name(), jg.x / 100, jg.y / 100);
-            // other types without a company: newer gates and events the reference bot does not list either (300, 304, 307, 55 on 3-1)
+            // other types without a company: newer gates and events the known portal list lacks (300, 304, 307, 55 on 3-1)
             case orbit.protocol.gen.JumpgateCreateCommand jg when jg.factionId == 0 && jg.designId != 1
                     && maps.portalNear(world.snapshot(now()).hero().mapId(), jg.x, jg.y, 400) == null
                     && world.snapshot(now()).hero().mapId() > 0 ->

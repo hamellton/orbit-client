@@ -1,45 +1,48 @@
-# Переименование Orbit → iBot
+# Renaming Orbit → iBot
 
-Решение пользователя (2026-12-04): программа называется **iBot** (так назывался бот очень давно), логотип — свой,
-нарисованный заново (не чужой из сети). Переименование идёт по шагам: сначала то, что видит пользователь, код — позже.
+The program is called **iBot** (the name the bot had long ago); the logo is original, drawn from scratch (not taken from
+the web). The rename goes in steps: first what a person sees, the code later.
 
-## Шаг 1. Что видит пользователь (делается сейчас)
+## Step 1. What a person sees (done now)
 
-- [x] Заголовки окон: менеджер аккаунтов, окно бота, окно конфигов, хранилище («Orbit — …» → «iBot — …»); имя в меню
-      macOS (`apple.awt.application.name`).
-- [x] Логотип (выбор пользователя, мотив старого iBot — зелёная голова пришельца, нарисован заново): голова — значок всех
-      окон и Dock / панели задач (`AppIcon`, ресурсы `orbit/app/icon/icon-16…512.png`, в том числе 20, 24, 40 для масштаба Windows 125–150 %; голова в менеджере — набор разрешений 24…96, при масштабе берётся чёткая), в менеджере аккаунтов — голова 24 px и «iBot» в одну строку, как кнопки (квадратный логотип был слишком большим); голова над «iBot» — в менеджере
-      аккаунтов (`logo.png`). Рисует `tools/logo/Alien.java` (`java Alien <out> <resources dir>`).
-- [ ] Имя запускаемой программы: `bin/orbit` → `bin/ibot`, архив сборки `ibot-….zip` (`applicationName` в
-      `app/build.gradle.kts`). Перенесено в шаг 2: меняется вместе со скриптами запуска на машинах, иначе следующая
-      установка их сломает.
-- [x] README: название iBot, значок.
+- [x] Window titles: account manager, bot window, config window, vault («Orbit — …» → «iBot — …»); the name in the macOS
+      menu (`apple.awt.application.name`).
+- [x] Logo (chosen setting, motif of the old iBot — a green alien head, drawn from scratch): the head is the icon of all
+      windows and of the Dock / taskbar (`AppIcon`, resources `orbit/app/icon/icon-16…512.png`, including 20, 24, 40 for
+      Windows scales of 125–150 %; the head in the manager is a set of sizes 24…96, the sharpest one is picked at the
+      current scale); in the account manager the head is 24 px with «iBot» on one line, like the buttons (a square logo
+      was too large); the head above «iBot» is in the account manager (`logo.png`). Drawn by `tools/logo/Alien.java`
+      (`java Alien <out> <resources dir>`).
+- [ ] Name of the launched program: `bin/orbit` → `bin/ibot`, build archive `ibot-….zip` (`applicationName` in
+      `app/build.gradle.kts`). Moved to step 2: it changes together with the launch scripts on the machines, otherwise
+      the next install breaks them.
+- [x] README: the name iBot, the icon.
 
-## Шаг 2. Машины (только по команде пользователя, при установке)
+## Step 2. Machines (only on request, at install time)
 
-- [ ] Оракл: `~/orbit/start-orbit.sh` запускает `app/bin/orbit` — заменить на `app/bin/ibot`.
-- [ ] Ноут Windows: `C:\orbit\start.bat`, `start-starters.bat`, `run-starters.bat` и задача OrbitStarters
-      (`bin\orbit.bat` → `bin\ibot.bat`); ярлык на рабочем столе — имя и значок.
-- [ ] ВПС друга: `start-orbit.bat` и задача `orbit-manager`.
-- [ ] Второй Мак: `start.command`.
-- [ ] Папки (`C:\orbit`, `~/orbit`, `Desktop\orbit`) — пока остаются; переименовать отдельным шагом, если пользователь
-      захочет (тогда же — пути в задачах, скриптах развёртывания и памяти).
+- [ ] Linux host: the start script runs `app/bin/orbit` — replace it with `app/bin/ibot`.
+- [ ] Windows machine: the start batch files and the scheduled task (`bin\orbit.bat` → `bin\ibot.bat`); the desktop
+      shortcut — name and icon.
+- [ ] Windows server: the start batch file and the scheduled task.
+- [ ] Second Mac: the start command file.
+- [ ] Folders (`C:\orbit`, `~/orbit`, `Desktop\orbit`) stay for now; rename them as a separate step if wanted (then also
+      the paths in tasks, deployment scripts and notes).
 
-## Шаг 3. Код (позже, отдельной большой правкой — пользователь сказал пока не трогать)
+## Step 3. Code (later, as one separate large change — deliberately left untouched for now)
 
-Везде, где в коде и сборке есть «orbit», заменить на «ibot»:
-- [ ] Пакеты Java `orbit.*` (`orbit.app`, `orbit.bot`, `orbit.config`, `orbit.world`, `orbit.net`, `orbit.protocol`,
-      `orbit.auth`, `orbit.secrets`, `orbit.game`, `orbit.sniffer`) и папки исходников.
-- [ ] Классы с именем программы: `OrbitMain` и др.; `mainClass` в `app/build.gradle.kts`.
-- [ ] Сгенерированные классы протокола `orbit.protocol.gen.*`, `orbit.protocol.old.*` — в генераторе `protocol-gen`.
-- [ ] Ресурсы: `orbit/app/logback-app.xml`, `orbit/config/defaults/`, `orbit/config/leveling/`, `orbit/world/…` и
-      все `getResource("/orbit/…")`.
-- [ ] Логгеры (`orbit.level` и др.) и правила журнала `LogRules` (имена логгеров, «OrbitMain»).
-- [ ] Настройки Java Preferences (`orbit/log`, узлы `Splits`, `ViewSettings`) — со старых узлов перенести значения, иначе
-      пользователь потеряет положение окон и разделителей.
-- [ ] Переменные окружения (`ORBIT_MASTER_PASSWORD`) — оставить старое имя рабочим как запасное.
-- [ ] Имя репозитория (`orbit-client`) и `CLAUDE.md`.
-- [ ] Тесты, которые называют пакеты и ресурсы.
+Everywhere the code and the build have «orbit», replace it with «ibot»:
+- [ ] Java packages `orbit.*` (`orbit.app`, `orbit.bot`, `orbit.config`, `orbit.world`, `orbit.net`, `orbit.protocol`,
+      `orbit.auth`, `orbit.secrets`, `orbit.game`, `orbit.sniffer`) and the source folders.
+- [ ] Classes named after the program: `OrbitMain` and others; `mainClass` in `app/build.gradle.kts`.
+- [ ] Generated protocol classes `orbit.protocol.gen.*`, `orbit.protocol.old.*` — in the `protocol-gen` generator.
+- [ ] Resources: `orbit/app/logback-app.xml`, `orbit/config/defaults/`, `orbit/config/leveling/`, `orbit/world/…` and
+      every `getResource("/orbit/…")`.
+- [ ] Loggers (`orbit.level` and others) and the journal rules `LogRules` (logger names, «OrbitMain»).
+- [ ] Java Preferences settings (`orbit/log`, nodes `Splits`, `ViewSettings`) — carry the values over from the old nodes,
+      otherwise window and divider positions are lost.
+- [ ] Environment variables (`ORBIT_MASTER_PASSWORD`) — keep the old name working as a fallback.
+- [ ] Repository name (`orbit-client`) and `CLAUDE.md`.
+- [ ] Tests that name packages and resources.
 
-Порядок для шага 3: одна ветка, переименование инструментом IDE, полная сборка и все тесты, затем проверка запуска на
-этом Маке и только потом установка на машины (вместе со шагом 2).
+Order for step 3: one branch, a rename with the IDE's refactoring tool, a full build and all tests, then a launch check
+on this Mac and only then the install on the machines (together with step 2).

@@ -337,7 +337,7 @@ class GameConnectionTest {
         assertEquals("The server kicked me out of the game (KIK)", GameConnection.troubleOf("0|KIK"));
         assertEquals("Someone logged into the account from elsewhere (ERR 3)", GameConnection.troubleOf("0|ERR|3"));
         assertEquals("The server said: «Please stop botting»", GameConnection.troubleOf("0|A|STD|Please stop botting"));
-        // a gate's countdown and notices (live 2026-11-15 on gb2: « -=- 15 -=- » stopped the account)
+        // a gate's countdown and notices (live 2026-11-15: « -=- 15 -=- » stopped the account)
         assertNull(GameConnection.troubleOf("0|A|STD| -=- 15 -=- "));
         assertNull(GameConnection.troubleOf("0|A|STD|-=- 0 -=-"));
         assertNull(GameConnection.troubleOf("0|A|STD|Eternal Blacklight Gate - Wave 1"), "EBG's wave line");

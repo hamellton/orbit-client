@@ -233,7 +233,7 @@ public final class MainWindow {
 
     /**
      * Shown and its window not minimized: {@code isShowing} stays true for a minimized window, so the maps went on being
-     * drawn ten times a second there (the load did not drop when the window was minimized, the user's note 2026-12-02).
+     * drawn ten times a second there (the load did not drop when the window was minimized, noticed 2026-12-02).
      */
     static boolean onScreen(java.awt.Component c) {
         if (!c.isShowing()) {
@@ -278,7 +278,7 @@ public final class MainWindow {
         if (extra != null) {
             choose.add(extra);
         }
-        // the light mode: no maps drawn here, a word instead (docs/PLAN.md «Нагрузка»)
+        // the light mode: no maps drawn here, a word instead (docs/PLAN.md «Program load»)
         java.awt.CardLayout ways = new java.awt.CardLayout();
         JPanel mapsOrWord = new JPanel(ways);
         mapsOrWord.add(grid, "maps");
@@ -306,7 +306,7 @@ public final class MainWindow {
         boxes.forEach(b -> b.addActionListener(e -> relayout.run()));
         relayout.run();
         // the small maps 4 times a second (an account's own map 10): the overview drew every map 10 times a second, most
-        // of the window's load (user's choice 2026-12-05, docs/PLAN.md «Нагрузка»); none in the light mode
+        // of the window's load (docs/PLAN.md «Program load»); none in the light mode
         timers.add(new Timer(ViewSettings.OVERVIEW_MS, e -> {
             if (!leanShown[0] && onScreen(grid)) {
                 grid.repaint();

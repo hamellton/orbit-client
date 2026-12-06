@@ -13,7 +13,7 @@ import javax.swing.JTextField;
 import orbit.config.BotConfig;
 
 /**
- * The Eternal Gate section (EBG, docs/EBG.md). Two levels (user's choice 2026-12-04): on top on or off, how many runs,
+ * The Eternal Gate section (EBG, docs/EBG.md). Two levels: on top on or off, how many runs,
  * the map, the wave to stop on, the CPU craft and what then; under «Fine settings» (closed at first) the CPU stock, the
  * lasers enriched before a run, the Uber Kristallons, the boosters and the abilities. Writes {@code modules.gate.eternal}
  * and the gate list, the keys as before.

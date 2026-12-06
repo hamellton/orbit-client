@@ -9,8 +9,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Another config while the behemoth is waited for ({@code modules.behemoth.breakConfig}, docs/BLACKLIGHT.md «Пока ждём
- * бегемота — другой конфиг»): with the next behemoth known and at least {@link #ENTER_MS} off, nothing under way, the
+ * Another config while the behemoth is waited for ({@code modules.behemoth.breakConfig}, docs/BLACKLIGHT.md "Another
+ * config while waiting for the behemoth"): with the next behemoth known and at least {@link #ENTER_MS} off, nothing under way, the
  * account runs that config (the invokes on the same map); back on the behemoth's config {@link #STOP_NEW_MS} before it
  * is due when that module fights nothing, and {@link #BACK_MS} before it in any case. The switch is the header's live
  * one without saving it as the account's config: a new login starts on the behemoth's config again. Neither module is

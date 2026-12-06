@@ -25,7 +25,7 @@ public final class KillModule implements BotModule {
     private String status = "";
 
     /**
-     * The target kept while it lives and can be fought, as the reference bot's LootModule: no switching to one of a higher
+     * The target kept while it lives and can be fought, as the common loot routine does: no switching to one of a higher
      * priority that comes in sight (the Mimesis' keys farm — live 2026-11-18 on 3-4: Hexor at 37 % left for a Reflector,
      * Raging at 93 % for a Hexor, the small passive ones dropped all the time).
      */
@@ -99,7 +99,7 @@ public final class KillModule implements BotModule {
                 && e.getValue().appliesOn(map) && npcNumber(e.getKey()) == npc);
     }
 
-    /** HP Link while an NPC flagged so is fought (the reference bot «HP Link»). */
+    /** HP Link while an NPC flagged so is fought (the NPC flag «HP Link»). */
     @Override
     public int petGear() {
         return attacker.fighting(BotConfig.NpcFlag.HP_LINK) ? orbit.protocol.gen.PetGearTypeModule.PETGEARTYPE_HP_LINK : -1;
@@ -155,9 +155,9 @@ public final class KillModule implements BotModule {
             busy(w, "fight with " + attacker.targetName());
             return;
         }
-        // IGNORE_BOXES counts in the fight only, as the reference bot's: once it is dead its boxes are taken like any (exactly
-        // as the reference bot)
-        // no fight: any box in sight (the reference bot's collector); its radius only counts next to a target
+        // IGNORE_BOXES counts in the fight only, as is common: once it is dead its boxes are taken like any (exactly
+        // as the common approach)
+        // no fight: any box in sight (the common collector); its radius only counts next to a target
         if (collect && boxes.tickAnywhere()) {
             status = "Collecting " + boxes.currentName();
             busy(w, "collecting " + boxes.currentName());
@@ -188,8 +188,8 @@ public final class KillModule implements BotModule {
 
     /**
      * The best NPC of the list flagged {@code PET_LOCATOR} for this map (e.g. the locator on Boss
-     * Kristallon): the pet's enemy locator looks for it — also while one is in sight and fought (live 2026-11-17 on the
-     * test machine: dropped then, the pet took the config's mode and searched for Cubikon, blind to the next invoke for the
+     * Kristallon): the pet's enemy locator looks for it — also while one is in sight and fought (live 2026-11-17:
+     * dropped then, the pet took the config's mode and searched for Cubikon, blind to the next invoke for the
      * fight and some 5 s after it).
      */
     @Override
@@ -238,10 +238,10 @@ public final class KillModule implements BotModule {
     }
 
     /**
-     * The Blacklight NPCs the client's game.xml leaves out, by the reference bot's lists (`npcId` in its NPC table, 2026-11-13):
+     * The Blacklight NPCs the client's game.xml leaves out, by a reference NPC table (`npcId`, 2026-11-13):
      * the pet's locator needs their numbers.
      */
-    /** An NPC's name by the game's number: the client's table, else the Blacklight ones by the reference bot's list. */
+    /** An NPC's name by the game's number: the client's table, else the Blacklight ones by the reference list. */
     public static String npcName(int id) {
         String n = orbit.world.maps.NpcCatalog.bundled().name(id);
         if (n != null) {
@@ -319,7 +319,7 @@ public final class KillModule implements BotModule {
 
     /**
      * The locator's NPC back in the game's list of those on the map: a new one came, so the place found empty after
-     * the last one died says nothing of it (2026-11-20 on gb2: a new invoke near the old one's place was left alone for
+     * the last one died says nothing of it (2026-11-20: a new invoke near the old one's place was left alone for
      * the 60 s of the empty mark and somebody else killed it).
      */
     private void newSpawn(WorldSnapshot w) {
@@ -363,11 +363,11 @@ public final class KillModule implements BotModule {
         log.info("Locator: {} on {}/{} — {}", npcName(target), lead[0] / 100, lead[1] / 100, why);
     }
 
-    /** the reference bot's Kill &amp; Collect leaves the boxes to a target this weak: it is finished first. */
+    /** The common Kill &amp; Collect leaves the boxes to a target this weak: it is finished first. */
     static final double FINISH_BELOW = 0.25;
 
     /**
-     * the reference bot's Kill &amp; Collect in a fight ({@code LootNCollectorModule.tick}): a box within the collect radius of
+     * The common Kill &amp; Collect in a fight: a box within the collect radius of
      * the ship is taken while the target is shot, unless the target is under a quarter of its HP; for a target
      * flagged {@code IGNORE_BOXES} only boxes within twice its radius (at most 800) of it.
      */
@@ -384,7 +384,7 @@ public final class KillModule implements BotModule {
         if (!boxes.tickFight(t.x(), t.y(), nearNpc)) {
             return false;
         }
-        // the reference bot's setConfig(box): the roam mode for a box over three of the target's radii away, else the fight's
+        // the common setConfig(box): the roam mode for a box over three of the target's radii away, else the fight's
         WorldSnapshot.Collectable b = boxes.currentBox(w);
         WorldSnapshot.Hero h = w.hero();
         if (b != null && Math.hypot(b.x() - h.x(), b.y() - h.y()) > Targets.radius(c, t, map) * 3) {
@@ -398,7 +398,7 @@ public final class KillModule implements BotModule {
     private WorldSnapshot.Ship pick(BotConfig c, WorldSnapshot w) {
         double range = c.loot().ignoreFartherThan() > 0 ? c.loot().ignoreFartherThan() : Double.MAX_VALUE;
         MapCatalog.MapInfo here = ctx.maps().info(w.hero().mapId());
-        // «only in the preferred zone» (the reference bot's ONLY_KILL_PREFERRED; the BL_RINUSK profile keeps to a zone)
+        // «only in the preferred zone» (a common ONLY_KILL_PREFERRED; a reference BL profile keeps to a zone)
         boolean onlyZone = c.general().onlyKillPreferred();
         int map = w.hero().mapId();
         return Targets.best(c, w, range, s -> attacker.gaveUp(s.id())
@@ -407,15 +407,15 @@ public final class KillModule implements BotModule {
                     || onlyZone && !Zones.inPreferred(c, here, s.x(), s.y())
                     // not one in a crowd of NPCs that attack on sight (live 2026-11-13 on 2-BL: Abide I packs took
                     // 5–9 % of the hull a second while Impulse II was fought)
-                    // (a setting: off it is taken, like the reference bot does)
+                    // (a setting: off it is taken, as is common)
                     || c.loot().skipsCrowded() && Targets.crowd(w, s) >= CROWD_MAX
                     || attacker.tooStrong(s.name())
                     // another player is by it and nearer: he gets there first (live 2026-11-13 on 2-1: 155 of 165
                     // targets gone before the ship came)
                     // (not for an NPC whose rule ignores who hit first: the invoke's reward goes by the damage, the
-                    // rule kept the ship off it until it was itself within 700 — live 2026-11-17 on the test machine)
+                    // rule kept the ship off it until it was itself within 700 — live 2026-11-17)
                     || !Targets.ownerIgnored(c, w, s) && Targets.someoneNearer(w, s)
-                    // a train by it: the config's avoid-other-trains option (the reference bot avoidTrain)
+                    // a train by it: the config's avoid-other-trains option (a common avoidTrain)
                     || !rushed(c, s, map) && c.loot().fight().avoidTrains() && Targets.train(w, s,
                             c.loot().fight().trainPlayers(), c.loot().fight().trainRadius()));
     }
@@ -435,9 +435,9 @@ public final class KillModule implements BotModule {
         if (roamTo == null || ctx.nav().idle() || now > roamUntil) {
             MapCatalog.MapInfo map = ctx.maps().info(w.hero().mapId());
             double margin = Math.min(map.width(), map.height()) * 0.1;
-            // the reference bot's preferred zone: roam inside it (the palladium field); none — the whole map; away from a
+            // the preferred zone: roam inside it (the palladium field); none — the whole map; away from a
             // player who attacked the ship and out of obstacles — a mine's ring, a wall (a few tries, then anywhere;
-            // live 2026-12-04 on gb2, 3-BL: one of the four preferred points lay 300 from a mine, the ship stood by it)
+            // live 2026-12-04, 3-BL: one of the four preferred points lay 300 from a mine, the ship stood by it)
             for (int i = 0; i < 12 && (i == 0 || ctx.nav().inDanger(roamTo[0], roamTo[1])
                     || ctx.nav().blocked(roamTo[0], roamTo[1])); i++) {
                 double[] inZone = Zones.randomPreferred(ctx.config().get(), map, ctx.random());

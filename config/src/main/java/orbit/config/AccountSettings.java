@@ -55,7 +55,7 @@ public record AccountSettings(Map<String, Entry> accounts) {
                         Integer clickHoldMs, Integer serviceShipId, Integer startShipId, Boolean calendar,
                         Trinity trinity) {
 
-        /** One second by default (user's choice). */
+        /** One second by default. */
         public static final int DEFAULT_CLICK_HOLD_MS = 1_000;
 
         public Entry {
@@ -117,7 +117,7 @@ public record AccountSettings(Map<String, Entry> accounts) {
         }
 
         /**
-         * The ship for the Skylab and the enrichment (Skylab transports are best sent to the Citadel, user's choice);
+         * The ship for the Skylab and the enrichment (Skylab transports are best sent to the Citadel);
          * {@code 0} = none.
          */
         public Entry withServiceShip(int hangar) {
@@ -127,7 +127,7 @@ public record AccountSettings(Map<String, Entry> accounts) {
         /**
          * The ship the account starts on: at the first login of a run the bot makes it the site's active ship (a logout,
          * the switch on the site, a login) — in every mode but the two-ship palladium, whose collect ship rules there
-         * (user's choice); {@code 0} = the ship active on the site.
+         *; {@code 0} = the ship active on the site.
          */
         public Entry withStartShip(int hangar) {
             return new Entry(config, schedule, hangars, palladium, clickHoldMs, serviceShipId, hangar, calendar, trinity);

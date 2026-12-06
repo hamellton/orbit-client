@@ -32,7 +32,7 @@ final class BuyWatch {
     private final Map<String, Long> triedAt = new HashMap<>();
     /**
      * Bought, waiting for the game's count to rise: item → {count before, when}. No rise within {@link #EFFECT_MS} —
-     * the item is not bought again this run (the reference bot's log: 19 cloak purchases of 21 took the uridium and gave nothing).
+     * the item is not bought again this run (a reference log: 19 cloak purchases of 21 took the uridium and gave nothing).
      */
     private final Map<String, double[]> bought = new java.util.concurrent.ConcurrentHashMap<>();
     private final Set<String> noEffect = new HashSet<>();
@@ -66,7 +66,7 @@ final class BuyWatch {
     }
 
     /**
-     * «Bought, nothing came» outlives a restart for {@link #NO_EFFECT_KEEP_MS} (live 2026-11-13 on the test machine: the cloak went
+     * «Bought, nothing came» outlives a restart for {@link #NO_EFFECT_KEEP_MS} (live 2026-11-13: the cloak went
      * to the inventory, the restart bought another 15 750 uridium's worth).
      */
     static final long NO_EFFECT_KEEP_MS = 24 * 3_600_000L;
@@ -116,8 +116,8 @@ final class BuyWatch {
      * same on int7).
      */
     static boolean fired(String item) {
-        // the cannon's slugs too: bought while firing, the count only fell (st1 2026-11-28 23:43) and the slugs were banned
-        // for a day — bought in a fight as well (user's choice), held back by modules.buyLimit instead
+        // the cannon's slugs too: bought while firing, the count only fell (live 2026-11-28 23:43) and the slugs were banned
+        // for a day — bought in a fight as well (the chosen setting), held back by modules.buyLimit instead
         return item.startsWith("ammunition_rocket_") || item.startsWith("ammunition_rocketlauncher_")
                 || item.startsWith("ammunition_slug_");
     }
@@ -136,9 +136,9 @@ final class BuyWatch {
     private final Map<String, Long> boughtAt = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
-     * {@code modules.buyLimit} (the leveling configs, a user's choice 2026-11-27): {item: {keepCredits, everyMin}} — the item
+     * {@code modules.buyLimit} (the leveling configs, the chosen setting): {item: {keepCredits, everyMin}} — the item
      * is bought only while the credits are at least {@code keepCredits} and not again within {@code everyMin} minutes (100
-     * ECO-10 cost 150 000 credits: on 2026-11-26 st1 bought them 5 times in 50 minutes). {@code null}: may be bought.
+     * ECO-10 cost 150 000 credits: on 2026-11-26 an account bought them 5 times in 50 minutes). {@code null}: may be bought.
      */
     private String limited(WorldSnapshot w, String item) {
         com.fasterxml.jackson.databind.JsonNode n = ctx.config().get().modules().get("buyLimit");
@@ -171,12 +171,12 @@ final class BuyWatch {
     private BotConfig.Buy lastBuy;
 
     /**
-     * {@code modules.buyScale} (the leveling configs, a user's choice 2026-11-26): {item: {below, amount}} per laser on the
+     * {@code modules.buyScale} (the leveling configs, the chosen setting): {item: {below, amount}} per laser on the
      * ship — the laser ammunition bought by the ship's growth (3 000 at a time ran out within minutes with 15 lasers); the
      * config's own numbers while the lasers are not known.
      */
     /**
-     * {@code modules.buyNeeds} (the leveling configs, a user's choice 2026-11-26): {item: CPU item} — the item is bought only
+     * {@code modules.buyNeeds} (the leveling configs, the chosen setting): {item: CPU item} — the item is bought only
      * while that CPU is in the game and switched on (the launcher's ECO-10 only with the launcher CPU RLLB-X on); or
      * {@code cannon:<name>} — only while that particle cannon is fitted ({@code Stats.cannon}).
      */
@@ -548,7 +548,7 @@ final class BuyWatch {
                 return;
             }
             if (balance == 0) {
-                // a known zero is not «unknown» (live 2026-11-30, ste3 spent its last credits on LCB-10)
+                // a known zero is not «unknown» (live 2026-11-30, an account spent its last credits on LCB-10)
                 log.warn("{}: {} none (0) — not buying", name, currency);
                 return;
             }

@@ -1,6 +1,6 @@
 import re,sys,json
 lit=re.compile(r'(?<![\w.])"((?:[^"\\]|\\.)*)"')
-cyr=re.compile('[А-Яа-яЁё]')
+cyr=re.compile('[\u0410-\u042f\u0430-\u044f\u0401\u0451]')
 SKIP=re.compile(r'log\.(info|warn|error|debug|trace)|\.store\(|\.equals\(|case "|\.startsWith\(|\.contains\(|\.endsWith\(|\.matches\(|Pattern\.compile|@|I18n\.')
 found=[]
 for p in sys.argv[1:]:

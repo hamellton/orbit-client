@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import java.util.Properties;
 
 /**
- * Which look the account manager shows (user's choice 2026-12-05, docs/DECK.md): Radar — the look it always had, the
+ * Which look the account manager shows (docs/DECK.md): Radar — the look it always had, the
  * map first and the cards beside it — or Deck, built beside it: the accounts as a table, tiles and cards. Only the look: the accounts, their runners and the manager's own work (alerts, schedules) are
  * the same under both; the choice switches at once, without a restart, and is kept on this machine in
  * {@code local/ui-view.properties} (another file with {@code -Dorbit.view.file=…}).
@@ -16,7 +16,7 @@ import java.util.Properties;
 public enum ViewMode {
     RADAR("radar"),
     DECK("deck"),
-    /** Deck in the old iBot's narrow window of a fixed size (user's choice 2026-12-05, docs/DECK.md «iBot»). */
+    /** Deck in the old iBot's narrow window of a fixed size (docs/DECK.md «iBot»). */
     IBOT("ibot");
 
     public final String code;
@@ -26,7 +26,7 @@ public enum ViewMode {
     }
 
     /**
-     * The name shown in the switch, the same in every language (user's choice 2026-12-05: Radar is shown as «Board»,
+     * The name shown in the switch, the same in every language (Radar is shown as «Board»,
      * Deck as «Classic»; the codes in the file and the code's names stay radar / deck).
      */
     public String label() {
@@ -37,7 +37,7 @@ public enum ViewMode {
         };
     }
 
-    /** The look of a machine where none was chosen yet: Classic (Deck), user's choice 2026-12-05. */
+    /** The look of a machine where none was chosen yet: Classic (Deck). */
     static final ViewMode DEFAULT = DECK;
 
     @Override

@@ -1,13 +1,13 @@
-# Plus-корабли: диаметрион и ускорители
+# Plus ships: diametrion and accelerators
 
-Разбор 2026-11-30: откуда берутся материалы для Plus-кораблей, сколько их дают наши боты (по их логам),
-что пишут официальные FAQ и вики, что видно в клиенте. В бот пока ничего не сделано — только знания.
+Analysis of 2026-11-30: where the materials for Plus ships come from, how many the bots get (by their logs), what the
+official FAQs and the wiki say, what the client shows. Nothing is built into the bot yet — knowledge only.
 
-## Рецепты (официальные FAQ, `docs/CRAFT.md`)
+## Recipes (official FAQs, `docs/CRAFT.md`)
 
-Крафт в Сборке, один раз на аккаунт, 12 ч; старый корабль уходит в рецепт и больше не используется.
+Crafting in the Assembly, once per account, 12 h; the old ship goes into the recipe and is no longer used.
 
-| Корабль | Уридий | Ускорители (IAC) | Диаметрион |
+| Ship | Uridium | Accelerators (IAC) | Diametrion |
 |---|---|---|---|
 | Liberator Plus | 1 000 000 | — | 2 000 |
 | Citadel Plus | 1 000 000 | — | 2 500 |
@@ -15,75 +15,75 @@
 | Hammerclaw, Pusat, Retiarus, Solaris, Spearhead, Spectrum, Tartarus Plus | 1 000 000 | 500 | 3 000 |
 | Hecate Plus, Solace Plus | 1 000 000 | 500 | 3 250 |
 
-## Откуда диаметрион
+## Where diametrion comes from
 
-### Награда за галактические врата
-- FAQ врат: у α, β, γ, δ, ε, ζ, κ, λ, Kronos (и Kuiper — FAQ пиратских карт его награду переписал без диаметриона,
-  FAQ врат — с ним) в наградах «шанс: 70–80 диаметриона», в День двойных наград врат (воскресенье) — 140–160.
-  Процент официально не назван; игроки пишут 1–5 %.
-- Администратор форума (2021-11-26): диаметрион дают только врата, которые можно пройти через диспетчер. Hades и
-  групповые врата — нет.
-- Наши логи (до 2026-11-30): из 28 пройденных врат награда с диаметрионом 3 раза — γ 144 (один аккаунт, 29.11), ζ 141
-  и 154 (другой аккаунт); α 0 из 7, β 0 из 6, γ 1 из 4, ζ 2 из 11. Выборка мала. В логах the reference bot — 116 наград из 6 799
-  строк «Gate completed» (около 1,7 %), обычно 76–154 за раз.
-- Ожидание при шансе 1–5 %: около 1–4 диаметриона за одни врата, то есть сотни прохождений на один Plus.
+### Galaxy gate rewards
+- The gates FAQ: α, β, γ, δ, ε, ζ, κ, λ, Kronos (and Kuiper — the pirate maps FAQ rewrote its reward without diametrion,
+  the gates FAQ has it) list "chance: 70–80 diametrion" among rewards, on the Gates Double Reward Day (Sunday) — 140–160.
+  The percentage is not named officially; players write 1–5 %.
+- A forum administrator (2021-11-26): only gates that can be passed through the dispatch give diametrion. Hades and
+  group gates do not.
+- Our logs (up to 2026-11-30): of 28 gates passed, a reward with diametrion 3 times — γ 144 (one account, 29.11), ζ 141
+  and 154 (another account); α 0 of 7, β 0 of 6, γ 1 of 4, ζ 2 of 11. The sample is small. In the logs of a reference
+  packet bot — 116 rewards in 6 799 "Gate completed" lines (about 1.7 %), usually 76–154 at a time.
+- Expectation at a 1–5 % chance: about 1–4 diametrion per gate run, that is hundreds of runs for one Plus.
 
-### Врата через диспетчер (Gate Dispatch)
-- Клиент (`DispatchGateDefinition`, сборка 2026-11-04): α, β, γ, δ, ε, κ, λ, ζ и Streuner — 1 800 с (30 мин), Kronos —
-  3 600 с; цена отправки — 1 `resource_collectable_ggeu` (Экспедиционный модуль галактических врат).
-- ЭМГВ крафтится из 500 Solidus и 6 000 уридия (`recipe_blueprint-ggeu`); на событиях — из 2 000 агатовых осколков
-  или 120/240 осколков Атласа (×2/×4), `docs/CRAFT.md`.
-- FAQ «Retriever & Gate Dispatch»: награда та же, что за ручное прохождение (с шансом на диаметрион, бонусом врат и Днём
-  двойных наград), без наград особых событий; бустеры не действуют; в миссиях не засчитывается; врата должны быть
-  полностью построены и стоять на 1-й волне; одни врата за раз, войти в них, пока идёт отправка, нельзя; врата событий и
-  групповые — нельзя.
-- Части врат всё равно собираются спинами генератора: диспетчер экономит только время и патроны на бой.
-- Пакеты: `DispatchSendGateRequest`, `DispatchGetGateListCommand` (`DispatchGateModule`). У нас не сделано
-  (`docs/DISPATCH.md`, «Не сделано»).
+### Gates through the dispatch (Gate Dispatch)
+- The client (`DispatchGateDefinition`, build 2026-11-04): α, β, γ, δ, ε, κ, λ, ζ and Streuner — 1 800 s (30 min), Kronos —
+  3 600 s; the price of a send — 1 `resource_collectable_ggeu` (Galaxy Gate Expedition Module, GGEM).
+- A GGEM is crafted from 500 Solidus and 6 000 uridium (`recipe_blueprint-ggeu`); at events — from 2 000 Agatus shards
+  or 120/240 Atlas shards (×2/×4), `docs/CRAFT.md`.
+- The FAQ "Retriever & Gate Dispatch": the reward is the same as for a manual run (with the chance of diametrion, the gate
+  bonus and the Double Reward Day), without special event rewards; boosters do not work; it does not count in missions;
+  the gate must be fully built and stand on wave 1; one gate at a time, one cannot enter it while it is being sent; event
+  gates and group gates are not allowed.
+- Gate parts are still collected by generator spins: the dispatch saves only the time and the ammunition for the fight.
+- Packets: `DispatchSendGateRequest`, `DispatchGetGateListCommand` (`DispatchGateModule`). Not done here
+  (`docs/DISPATCH.md`, "Not done").
 
-### Сборщики диспетчера
-- FAQ: диаметрион в списке наград R-01…R-05 (у A- и B-серий нет). R-01 — 200 000 кредитов, 3 ч; R-02 — 2 000 уридия;
-  R-03 — пропуск + 2 000; R-04 — пропуск + 5 000; R-05 — пропуск + 10 000, 12 ч; у R-03…R-05 «шансы лучше и количества
-  больше». Официальных количеств нет. Готовый сборщик забирается сразу за 1 Prime Coupon.
-- Форум (игрок, 2022): за пачку из 5 R-04 — 35 диаметриона, за 5 R-05 — 56; у H-03…H-05 диаметриона нет.
-- Наши логи: R-01 — 537 возвратов, диаметрион в 113 (по 2–5), в среднем около 0,7 за возврат, около 6 в день на слот.
+### Dispatch retrievers
+- The FAQ: diametrion is in the reward list of R-01…R-05 (the A- and B-series have none). R-01 — 200 000 credits, 3 h; R-02 — 2 000 uridium;
+  R-03 — a pass + 2 000; R-04 — a pass + 5 000; R-05 — a pass + 10 000, 12 h; R-03…R-05 have "better chances and larger
+  amounts". There are no official amounts. A finished retriever is collected at once for 1 Prime Coupon.
+- Forum (a player, 2022): for a batch of 5 R-04 — 35 diametrion, for 5 R-05 — 56; H-03…H-05 have no diametrion.
+- Our logs: R-01 — 537 returns, diametrion in 113 (2–5 each), on average about 0.7 per return, about 6 a day per slot.
 
-### BL-карты (ящики боссов)
-Один аккаунт, 27–30.11:
+### BL maps (boss boxes)
+One account, 27–30.11:
 
-| Ящик | Режим | Подобрано | С диаметрионом | Всего | На ящик |
+| Box | Mode | Picked | With diametrion | Total | Per box |
 |---|---|---|---|---|---|
-| `MINDFIRE_BEHEMOTH_BOX_2` | Behemoth Avoid Trains | 70 | 22 | 63 (по 2–5) | ~0,9 |
-| `INVOKE_XVI_BOX_2` | Blacklight Invoke 3-BL | 534 | 12 | 39 (по 2–4) | ~0,07 |
+| `MINDFIRE_BEHEMOTH_BOX_2` | Behemoth Avoid Trains | 70 | 22 | 63 (2–5 each) | ~0.9 |
+| `INVOKE_XVI_BOX_2` | Blacklight Invoke 3-BL | 534 | 12 | 39 (2–4 each) | ~0.07 |
 
-Приходит вместе с Solidus, сплавами и 10 000 опыта. Инвоки: около 36 ящиков в час, около 40–60 диаметриона в сутки
-круглосуточной работы (оценка по 12 выпадениям). Бегемоты ограничены таймерами появления.
+It comes together with Solidus, alloys and 10 000 experience. Invokes: about 36 boxes an hour, about 40–60 diametrion a
+day of round-the-clock work (an estimate from 12 drops). Behemoths are limited by spawn timers.
 
-### Прочее
-- +20 в начале игрового дня (три аккаунта, 28.11 и 29.11 около 23:05–23:10 по времени машины с ботами) — источник
-  в логе не назван, похоже на ежедневную награду.
-- Эмпирианский чертёж (только на событии, раз за событие): 750 / 1 500 / 2 250 люминиума → 5 / 10 / 15.
-- Vortex of Greed / Vanguard Market — только darkorbitwiki, без количеств.
-- Наборы диаметриона продаются только на акциях (`package_deal-shipupgrade`, наборы ко Дню Прометея, Киберпонедельнику,
-  `docs/items/packages.md`); в обычном магазине и на аукционе по разведке 26.11 их нет.
-- Пиратская карта 5-4: в FAQ пиратских карт диаметриона нет (хотя анонс Plus-кораблей её называл); в серебряных
-  сундуках он, по словам игроков, был и убран. Предложения игроков о диаметрионе в заданиях не приняты.
+### Other
+- +20 at the start of the game day (three accounts, 28.11 and 29.11 around 23:05–23:10 by the time of the bot machine) —
+  the log names no source, it looks like a daily reward.
+- The Empyrean blueprint (event only, once per event): 750 / 1 500 / 2 250 luminium → 5 / 10 / 15.
+- Vortex of Greed / Vanguard Market — only darkorbitwiki, no amounts.
+- Diametrion packs are sold only in promotions (`package_deal-shipupgrade`, the packs for Prometheus Day, Cyber Monday,
+  `docs/items/packages.md`); they are not in the regular shop or the auction by the recon of 26.11.
+- Pirate map 5-4: the pirate maps FAQ has no diametrion (although the announcement of Plus ships named it); in silver
+  chests it was, by players' words, and was removed. Players' proposals for diametrion in quests were not accepted.
 
-## Ускорители (Indoctrine Accelerator)
-- darkorbitwiki: ежедневная награда за вход, события, боевой пропуск; вики — также Eternal Blacklight Gate.
-- FAQ пиратских карт: Stinger на 5-4 — 8 лучшим по урону 15–30 ускорителей с шансом 20 %.
-- В логах наших ботов ускорителей не было ни разу (`docs/PLAN.md`, «Склад: ускорители и диаметрион»).
+## Accelerators (Indoctrine Accelerator)
+- darkorbitwiki: the daily login reward, events, the battle pass; the wiki also lists the Eternal Blacklight Gate.
+- The pirate maps FAQ: Stinger on 5-4 — 15–30 accelerators with a 20 % chance for the 8 best by damage.
+- Accelerators never appeared in the logs of our bots (`docs/PLAN.md`, "Storage: accelerators and diametrion").
 
-## Выводы
-- «Легко» Plus делают двумя путями: много построенных врат, отправляемых через диспетчер по 30 мин (лучше в воскресенье),
-  или наборы на акциях. Без вложений — только медленно: BL-ящики (бегемоты лучше инвоков на ящик), сборщики, врата.
-- Аккаунт с двумя наградами ζ к 29.11 накопил 1 589 диаметриона, в основном с них.
+## Conclusions
+- Plus ships are made "easily" in two ways: many built gates sent through the dispatch for 30 min (better on Sunday),
+  or promotion packs. Without investment — only slowly: BL boxes (behemoths are better than invokes per box), retrievers, gates.
+- An account with two ζ rewards had accumulated 1 589 diametrion by 29.11, mostly from them.
 
-## Можно сделать (не начато, ждёт решения пользователя)
-- Отправка врат через диспетчер (`DispatchSendGateRequest`) для аккаунтов с построенными вратами (те, что на ABG).
-- Замер R-04/R-05 на одном аккаунте несколько дней.
+## Possible work (not started, awaiting a decision)
+- Sending gates through the dispatch (`DispatchSendGateRequest`) for accounts with built gates (those on ABG).
+- Measuring R-04/R-05 on one account for several days.
 
-## Источники
+## Sources
 - [FAQ: Ship Plus Update: Upgrade your ships](https://board-en.darkorbit.com/threads/faq-ship-plus-update-upgrade-your-ships.127618/)
 - [Ship Plus Update](https://board-en.darkorbit.com/threads/ship-plus-update.127621/)
 - [FAQ: Retiarus Plus](https://board-en.darkorbit.com/threads/faq-ship-plus-update-retiarus-plus.130082/),
@@ -94,4 +94,4 @@
 - [[GI] Dispatch](https://board-en.darkorbit.com/threads/gi-dispatch.127770/),
   [[GI] Diametrion, when is it coming back?](https://board-en.darkorbit.com/threads/gi-diametrion-when-is-it-coming-back.127761/)
 - [RESOURCES — DarkOrbitWiki](https://darkorbitwiki.com/resources/)
-- Клиент: `reference/decompiled/2026-11-04/main/.../dispatch/retriever/model/DispatchGateDefinition.as`
+- Client: `reference/decompiled/2026-11-04/main/.../dispatch/retriever/model/DispatchGateDefinition.as`

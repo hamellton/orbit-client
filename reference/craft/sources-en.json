@@ -1,0 +1,494 @@
+{
+ "currency_credits": {
+  "where": "NPC rewards, selling ore, missions.",
+  "event": "",
+  "confidence": "high",
+  "source": ""
+ },
+ "currency_uridium": {
+  "where": "NPC rewards (aliens, pirates, BL), gates, events, purchase.",
+  "event": "",
+  "confidence": "high",
+  "source": ""
+ },
+ "resource_beacon-crystal": {
+  "where": "Gravitron chronolens fragment: the Voyagers Ascent event gates and their VIP pass, shop offers.",
+  "event": "Voyagers Ascent",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_blueprint_apis-part": {
+  "where": "Green and gold pirate booty boxes on x-2…x-8, 4-x, 5-x (green key); a part can be bought in the Assembly for 24 000 uridium; 45 parts per drone.",
+  "event": "",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/drones/"
+ },
+ "resource_blueprint_zeus-part": {
+  "where": "Gold pirate booty boxes on x-2…x-8, 4-x, 5-x (green key); a part can be bought in the Assembly for 33 000 uridium; 45 parts per drone.",
+  "event": "",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/drones/"
+ },
+ "resource_booty-key": {
+  "where": "Shop (1 500 uridium), daily missions, gate rewards (Hades 4, Epsilon/Kappa/Lambda 5, Kronos 10, Zeta 25). Opens green and gold booty boxes on x-2…x-8, 4-x, 5-x.",
+  "event": "",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/boxes/green-box/"
+ },
+ "resource_booty-key-astral": {
+  "where": "Built in the Assembly from 500 astralite (Astral Ascension Gate). Opens astral booty boxes on x-2…x-8 and 4-x.",
+  "event": "",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/boxes/astral-box/"
+ },
+ "resource_booty-key-blue": {
+  "where": "Built in the Assembly from scrapium (20), Aurus (10) and schism crystals (5); shop offers. Opens blue booty boxes on x-2…x-8, 4-x, 5-x.",
+  "event": "",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/boxes/blue-box/"
+ },
+ "resource_booty-key-red": {
+  "where": "Built in the Assembly from scrapium (10), Aurus (5) and schism crystals (3); shop offers. Opens red booty boxes on x-2…x-8, 4-x, 5-x.",
+  "event": "",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/boxes/red-box/"
+ },
+ "resource_booty-key-silver": {
+  "where": "Built in the Assembly from 25 Darksilver coins; shop offers. Silver booty boxes are on 5-4 only.",
+  "event": "",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/boxes/silver-box/"
+ },
+ "resource_collectable_agate-splinter": {
+  "where": "Agatus Breach event: from Spinel on x-3…x-8; after Spinel comes Agatus, whose box goes to the top three by damage. Splinters are kept until the next time.",
+  "event": "Agatus Breach (recurring)",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/events/agatus-breach/"
+ },
+ "resource_collectable_astralite": {
+  "where": "Astral Ascension Gate only (spatial rifts); 500 make an astral key.",
+  "event": "",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_atlas-shard": {
+  "where": "Reward in the Astral Ascension Gate.",
+  "event": "",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_aurus": {
+  "where": "Pirates Interceptor, Saboteur, Barracuda, Annihilator, Battleray (seen on 5-1…5-3, Battleray also on 4-4, 4-5).",
+  "event": "",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/resources/; reference/maps/npc-maps.json"
+ },
+ "resource_collectable_axion-beam-regulator": {
+  "where": "Quarantine Zone, galaxy gates, login calendar, the Vortex of Greed shop and Vanguard Market, events, red and blue booty boxes.",
+  "event": "",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_bifenon": {
+  "where": "Pirates Interceptor, Barracuda, Saboteur, Annihilator, Battleray, Cubikon, Uber Kristallin/Kristallon; login calendar, collectors, events.",
+  "event": "",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_blacklight-shard": {
+  "where": "Eternal Black Light Gate (EBG), login calendar; for unstable modules.",
+  "event": "",
+  "confidence": "high",
+  "source": "docs/EBG.md; https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_blacklight-trace": {
+  "where": "Attend IX (5–15 per kill), Invoke XVI and Mindfire Behemoth on the BL maps; login calendar.",
+  "event": "",
+  "confidence": "high",
+  "source": "docs/BLACKLIGHT.md; https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_boltrum": {
+  "where": "Plasmid: Devolarium and Sibelon (and their Boss/Uber).",
+  "event": "",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_byte-remnant": {
+  "where": "Mimesis on x-3, x-4, 4-1…4-4 (Hexor 5, Raging 10, Cloning 25, Terror 35, Reflector 50), their boxes, escort rewards. Removed a day after the event ends.",
+  "event": "Mimesis Mutiny",
+  "confidence": "high",
+  "source": "docs/MIMESIS.md"
+ },
+ "resource_collectable_candy-corn": {
+  "where": "Halloween, Trial of Terrors: Curcubitor on x-2…x-8 (2–162 per kill), Boss Curcubitor (62–4 482, box to the top five by damage).",
+  "event": "Trial of Terrors (Halloween)",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/events/trial-of-terrors/"
+ },
+ "resource_collectable_champion-token": {
+  "where": "Monthly ranking: 1st place 100, 2–5: 80, 6–10: 60, 11–25: 40, 26–50: 20. For ship, pet and drone designs.",
+  "event": "",
+  "confidence": "medium",
+  "source": "https://board-en.darkorbit.com/threads/monthly-ranking-faq.125867/"
+ },
+ "resource_collectable_chaos-fragment": {
+  "where": "Protegit Pandemonium event: Chaos Protegit on x-2…x-8 (1–30 per kill); in the Chaos Omen prologue, collectors. Removed after the event.",
+  "event": "Protegit Pandemonium",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/events/protegit-pandemonium/"
+ },
+ "resource_collectable_charopos-shard": {
+  "where": "February event Immortal Union: Lanatum on x-2…x-8, their kills bring the bosses Charopos and Styxus; shards from Charopos (box to the top five), sometimes from Lanatum.",
+  "event": "Immortal Union (February)",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/events/immortal-union/"
+ },
+ "resource_collectable_chromin": {
+  "where": "Chromin Rush: NPCs in the Delta, Epsilon, Kappa, Zeta, Kuiper, Kronos gates drop chromin boxes; limit 160 000, what is left after the event turns into honor. The bot farms it in ζ (docs/GALAXY-GATES.md).",
+  "event": "Chromin Rush (periodic)",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/events/chromin-rush/; docs/GALAXY-GATES.md"
+ },
+ "resource_collectable_cryo-nano-coolant": {
+  "where": "The Vortex of Greed gate shop.",
+  "event": "",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_darksilver-coin": {
+  "where": "Uber pirates (Uber Interceptor, Saboteur, Barracuda, Annihilator; seen on 5-2, 5-3) and the \"fish\" Spookfish, Lanternfish, Barb, Pike, Stinger; login calendar. 25 coins make a silver key.",
+  "event": "",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/resources/; reference/maps/npc-maps.json"
+ },
+ "resource_collectable_diametrion": {
+  "where": "Dispatch collectors, galaxy gates, Vanguard Market (Vortex of Greed).",
+  "event": "",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_duothrin": {
+  "where": "Built in the Assembly at the first stage of the Permafrost Fissure recipes, used at the second (per the 2017 FAQ).",
+  "event": "Permafrost Fissure",
+  "confidence": "low",
+  "source": "https://board-en.darkorbit.com/threads/permafrost-fissure-faq.117725/"
+ },
+ "resource_collectable_eternal-fragment": {
+  "where": "Invoke XVI and Mindfire Behemoth on the BL maps, login calendar; the EBG processor costs 500 fragments, 500 rinusk, 150 000 credits.",
+  "event": "",
+  "confidence": "high",
+  "source": "docs/EBG.md; https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_ether-shard": {
+  "where": "Season pass rewards, shop offers.",
+  "event": "",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_flower-token": {
+  "where": "Flower booty boxes (an offer for the app client in 2020–2021) and the login calendar; none on the maps now, not confirmed in 2025–2026.",
+  "event": "Flower booty boxes",
+  "confidence": "low",
+  "source": "https://board-en.darkorbit.com/threads/exclusive-halloween-calendar-and-flower-boxes-for-beta-client-users.126567/"
+ },
+ "resource_collectable_glacial-fragment": {
+  "where": "Permafrost Fissure: built in the Assembly (20 mucosum, 4 plasmid, 24 scrapium, 1 h) or bought for 5 000 uridium, from the mission \"Collect 200 Proxium\"; 4 fragments make the subglacial processor for entry.",
+  "event": "Permafrost Fissure",
+  "confidence": "medium",
+  "source": "https://board-en.darkorbit.com/threads/permafrost-fissure-faq.117725/"
+ },
+ "resource_collectable_golden-candy-corn": {
+  "where": "Halloween, Trial of Terrors: Frightful Curcubitor (boss of the gate's last map), event tasks (25 each).",
+  "event": "Trial of Terrors (Halloween)",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/events/trial-of-terrors/"
+ },
+ "resource_collectable_hybrid-alloy": {
+  "where": "Blighted Gygerthrall (seen on 1-7, 2-7, 3-7); for the \"Immunizer\" processor for the Quarantine Zone.",
+  "event": "",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/resources/; reference/maps/npc-maps.json"
+ },
+ "resource_collectable_hydra-alloy": {
+  "where": "Dispatch collectors, silver booty boxes on 5-4 (2–15), login calendar.",
+  "event": "",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/boxes/silver-box/"
+ },
+ "resource_collectable_indoctrine-accelerator": {
+  "where": "Eternal Black Light Gate (EBG, per the game's text), login calendar, events.",
+  "event": "",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_indoctrineoil": {
+  "where": "Quarantine Zone and Gygerim Overlord; login calendar, events, red and blue booty boxes, season quests.",
+  "event": "",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_infiltrator-fragment": {
+  "where": "Treacherous Domain event: boss fights on the event map (entry from x-1 and x-8): daily rewards, damage tiers, top-100 ranking (100–500).",
+  "event": "Treacherous Domain",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/events/treacherous-domain/"
+ },
+ "resource_collectable_kyhalon": {
+  "where": "Weekly missions, login calendar, galaxy gates, collectors, events, red and blue booty boxes.",
+  "event": "",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_luminium": {
+  "where": "Empyrian March event: from every NPC (more from strong ones), luminium boxes in the α, β, γ gates, on x-2…x-8, 4-1…4-5 and the BL maps; collectors do not bring it.",
+  "event": "Empyrian March",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/events/empyrian-march/"
+ },
+ "resource_collectable_mindfire-cerebrum": {
+  "where": "Mindfire Behemoth on the BL maps (top eight by damage), login calendar; for the Black Light cipher (Unstable Cache).",
+  "event": "",
+  "confidence": "high",
+  "source": "docs/BLACKLIGHT.md; https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_mucosum": {
+  "where": "Cargo from every Lordakia and Lordakium (normal, Boss, Uber) and from Sibelonit; also Astral Box, resource collectors, events.",
+  "event": "",
+  "confidence": "high",
+  "source": "docs/recon/MISSIONS-100.md; https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_neptune-alloy": {
+  "where": "Dispatch collectors, silver booty boxes (Silver Box), login calendar.",
+  "event": "",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_neu": {
+  "where": "Drops in the Delta, Epsilon, Lambda and Kuiper gates only on N.O.V.A. weekends (the gate collector does not bring it); 500 chips make a random N.O.V.A. \"Neo\" in the Assembly.",
+  "event": "N.O.V.A. weekend",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/guides/n-o-v-a/; https://board-en.darkorbit.com/threads/n-o-v-a-weekend.129634/"
+ },
+ "resource_collectable_neutron-shards": {
+  "where": "Tied to the LF-5 laser (per the game's text); probably Vortex of Greed like the other LF-5 parts, not confirmed.",
+  "event": "",
+  "confidence": "low",
+  "source": ""
+ },
+ "resource_collectable_opitite": {
+  "where": "From the reward boxes of the Plutus NPCs in the Plutus Experiments event, together with tarnom; only for that event's recipes.",
+  "event": "Plutus Experiments",
+  "confidence": "medium",
+  "source": "https://darkorbit.fandom.com/wiki/Tarnom_and_Opitite_Ore"
+ },
+ "resource_collectable_ouroboros-alloy": {
+  "where": "Dispatch collectors and event rewards.",
+  "event": "",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_plasmatic-equalization-plate": {
+  "where": "The Vortex of Greed event shop for Stellar Coins (100 each), season pass rewards; for crafting and upgrading LF-5.",
+  "event": "Vortex of Greed",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/galaxy-gates/vortex-of-greed/; https://board-en.darkorbit.com/threads/faq-vortex-of-greed.129870"
+ },
+ "resource_collectable_plasmatic-stabilizer": {
+  "where": "The Vortex of Greed event's Vanguard Market for 5 500 Stellar Coins, at most one; only for elite lasers.",
+  "event": "Vortex of Greed",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/galaxy-gates/vortex-of-greed/"
+ },
+ "resource_collectable_polychromium": {
+  "where": "Dispatch collectors and event rewards; which NPCs drop it is not confirmed.",
+  "event": "",
+  "confidence": "low",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_prismatium": {
+  "where": "Cargo from every Kristallin and Kristallon (normal, Boss, Uber); also events.",
+  "event": "",
+  "confidence": "high",
+  "source": "docs/recon/MISSIONS-100.md; https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_proxium": {
+  "where": "From special UFO and Ufonit boxes in the Permafrost Fissure gates; the base of the chain duothrin → trittothrin → quadrothrin.",
+  "event": "Permafrost Fissure",
+  "confidence": "medium",
+  "source": "https://board-en.darkorbit.com/threads/permafrost-fissure-faq.117725/"
+ },
+ "resource_collectable_pulse-core": {
+  "where": "From the summer event's Fiesta Gate (entry from x-1 for a Galaxy Coupon, 5 difficulties), from the event's activity levels, in paid bundles.",
+  "event": "Fiesta Gate (summer festival)",
+  "confidence": "high",
+  "source": "https://board-en.darkorbit.com/threads/faq-fiesta-gate.130034/"
+ },
+ "resource_collectable_quadrothrin": {
+  "where": "Built in the Assembly at the third stage of the Permafrost Fissure recipes (trittothrin + proxium + ammunition).",
+  "event": "Permafrost Fissure",
+  "confidence": "medium",
+  "source": "https://darkorbit.fandom.com/wiki/Permafrost_Fissure"
+ },
+ "resource_collectable_rinusk": {
+  "where": "Black Light aliens on the BL maps: Impulse II 15–25, Attend IX 80–90, also Invoke and Mindfire Behemoth; sometimes in the login calendar.",
+  "event": "",
+  "confidence": "high",
+  "source": "docs/BLACKLIGHT.md; https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_schism": {
+  "where": "For completing a gate: per the game's text Delta, Kuiper and Kronos, per the bot's log 12 for γ; also the login calendar and events.",
+  "event": "",
+  "confidence": "high",
+  "source": "docs/GALAXY-GATES.md; https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_scrapium": {
+  "where": "Cargo from every Saimon and Mordon (normal, Boss, Uber); also Astral Box, collectors, boxes, events.",
+  "event": "",
+  "confidence": "high",
+  "source": "docs/recon/MISSIONS-100.md; https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_solidus": {
+  "where": "Dispatch collectors only.",
+  "event": "",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_spvoucher": {
+  "where": "For season pass levels (mostly the gold track), does not expire after the season; for the pass's exclusive recipes.",
+  "event": "Season pass",
+  "confidence": "medium",
+  "source": "https://board-en.darkorbit.com/threads/faq-season-pass.130346/"
+ },
+ "resource_collectable_styxus-shard": {
+  "where": "February event Immortal Union: Lanatum on the maps, after a number of kills the bosses Styxus and Charopos; a shard from Styxus, sometimes from Lanatum.",
+  "event": "Immortal Union (February)",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/events/immortal-union/; https://darkorbitwiki.com/aliens/lanatum/"
+ },
+ "resource_collectable_tarnom": {
+  "where": "From the reward boxes of the Plutus NPCs in the Plutus Experiments event (in 2023 and for bonus waves); for the event's recipes.",
+  "event": "Plutus Experiments",
+  "confidence": "medium",
+  "source": "https://board-en.darkorbit.com/threads/plutus-experiments.123675/"
+ },
+ "resource_collectable_tetrathrin": {
+  "where": "From Uber Interceptor, Uber Barracuda, Uber Saboteur, Uber Annihilator; also daily tasks, the calendar, booty boxes, collectors, events.",
+  "event": "",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_triskelion-alloy": {
+  "where": "Dispatch collectors, silver booty boxes, login calendar.",
+  "event": "",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_collectable_trittothrin": {
+  "where": "Built in the Assembly at the second stage of the Permafrost Fissure recipes (duothrin + proxium + Extra Energy).",
+  "event": "Permafrost Fissure",
+  "confidence": "medium",
+  "source": "https://darkorbit.fandom.com/wiki/Permafrost_Fissure"
+ },
+ "resource_high-frequency-cable": {
+  "where": "Green and gold booty boxes (Green/Gold Booty), shop; built in the Assembly.",
+  "event": "",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_hybrid-processor": {
+  "where": "Green and gold booty boxes, shop; built in the Assembly.",
+  "event": "",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_ignishard-l01": {
+  "where": "Per the wiki (Singularity Drive Fragment): the Voyagers Ascent gates, their VIP pass, paid bundles; the gates themselves are not confirmed.",
+  "event": "Voyagers Ascent",
+  "confidence": "low",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_logfile": {
+  "where": "For completing gates (per the bot's log 10 for γ, about 100 for Zeta), collectors, daily tasks, shop, events.",
+  "event": "",
+  "confidence": "high",
+  "source": "docs/GALAXY-GATES.md; docs/LEVELING.md"
+ },
+ "resource_micro-transistors": {
+  "where": "Green and gold booty boxes, shop; built in the Assembly.",
+  "event": "",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_nano-case": {
+  "where": "Green and gold booty boxes, shop; built in the Assembly.",
+  "event": "",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_nano-condenser": {
+  "where": "Green and gold booty boxes, shop; built in the Assembly.",
+  "event": "",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/resources/"
+ },
+ "resource_ore_duranium": {
+  "where": "Refined on the ship or in the Skylab from endurium (10) and terbium (20); delivery from the Skylab.",
+  "event": "",
+  "confidence": "high",
+  "source": "game text; docs/SKYLAB.md"
+ },
+ "resource_ore_endurium": {
+  "where": "Base ore: resource boxes on the maps, NPC cargo, Skylab mining.",
+  "event": "",
+  "confidence": "medium",
+  "source": "game text"
+ },
+ "resource_ore_palladium": {
+  "where": "Collected on 5-1 and 5-3 (the bot takes the ore_8 boxes on 5-3); on 5-2 it is traded for gate energy.",
+  "event": "",
+  "confidence": "high",
+  "source": "game text; docs/PLAN.md"
+ },
+ "resource_ore_promerium": {
+  "where": "Refined from prometid (10) and duranium (10) with xenomit, on the ship or in the Skylab; also drops from some NPCs.",
+  "event": "",
+  "confidence": "high",
+  "source": "game text; https://darkorbitwiki.com/resources/"
+ },
+ "resource_ore_prometid": {
+  "where": "Refined on the ship or in the Skylab from prometium (20) and endurium (10).",
+  "event": "",
+  "confidence": "high",
+  "source": "game text"
+ },
+ "resource_ore_prometium": {
+  "where": "Base ore: resource boxes on the maps, NPC cargo, Skylab mining.",
+  "event": "",
+  "confidence": "medium",
+  "source": "game text"
+ },
+ "resource_ore_seprom": {
+  "where": "Skylab (promerium + xeno module); the Assembly recipe \"Seprom (BL)\": 5 000 for 10 000 uridium, 1 250 rinusk and 250 Black Light capsules; drops from some NPCs in gates, in rewards.",
+  "event": "",
+  "confidence": "high",
+  "source": "docs/recon/ASSEMBLY.md; docs/SKYLAB.md"
+ },
+ "resource_ore_terbium": {
+  "where": "Base ore: resource boxes on the maps, NPC cargo, Skylab mining.",
+  "event": "",
+  "confidence": "medium",
+  "source": "game text"
+ },
+ "resource_ore_xenomit": {
+  "where": "From Uber aliens and bosses, in Egg Box and Pumpkin Box; for gates (per the bot's log 600 for γ).",
+  "event": "",
+  "confidence": "high",
+  "source": "https://darkorbitwiki.com/resources/; docs/GALAXY-GATES.md"
+ },
+ "resource_prismatic-socket": {
+  "where": "Green and gold booty boxes, shop; built in the Assembly.",
+  "event": "",
+  "confidence": "medium",
+  "source": "https://darkorbitwiki.com/resources/"
+ }
+}

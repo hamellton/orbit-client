@@ -36,7 +36,7 @@ import orbit.app.PacketJournal;
 import orbit.app.WorldFeed;
 
 /**
- * The account's game packets live, both ways (docs/PLAN.md «Окно пакетов», a user's wish 2026-11-26): time, way, name and
+ * The account's game packets live, both ways (docs/PLAN.md «Packets window»): time, way, name and
  * fields; a filter, the frequent ones hidden, a pause, the selected packet in full below, the shown rows saved as text to
  * {@code recordings/}. Only reads: nothing is sent.
  */

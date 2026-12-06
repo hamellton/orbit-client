@@ -81,11 +81,11 @@ class OffendersTest {
     @Test
     void theKillerIsRememberedAfterTheRevive() {
         Sim sim = new Sim(config(true), 93, 20_000, 7_000);
-        player(sim, 78, "-TЄЯЯØЯ-", 23_000, 7_000);
+        player(sim, 78, "-ҜΞŁŁΞЯ-", 23_000, 7_000);
         BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
         r.tick();
         orbit.protocol.gen.KillScreenPostCommand k = new orbit.protocol.gen.KillScreenPostCommand();
-        k.killerName = "-TЄЯЯØЯ-";
+        k.killerName = "-ҜΞŁŁΞЯ-";
         sim.world.apply(k, sim.now);
         r.tick();
         // back in game, he shows up again with another id after a relog: known by name
@@ -99,12 +99,12 @@ class OffendersTest {
         si.hitPoints = 100_000;
         si.hitMax = 100_000;
         sim.world.apply(si, sim.now);
-        player(sim, 99, "-TЄЯЯØЯ-", 21_000, 7_000);
+        player(sim, 99, "-ҜΞŁŁΞЯ-", 21_000, 7_000);
         Offenders o = new Offenders(sim.ctx);
         o.observe(sim.world.snapshot(sim.now)); // a fresh memory does not know him…
         assertEquals(0, o.circles().size());
         sim.run(r::tick, 500); // …the runner's does
-        assertTrue(r.status().startsWith("Moving away from -TЄЯЯØЯ-") || sim.ctx.nav().inDanger(21_000, 7_000), r.status());
+        assertTrue(r.status().startsWith("Moving away from -ҜΞŁŁΞЯ-") || sim.ctx.nav().inDanger(21_000, 7_000), r.status());
     }
 
     @Test
@@ -168,7 +168,7 @@ class OffendersTest {
 
     @Test
     void onTheWayToAnotherMapAStationByThePortalIsPassed() {
-        // live 2026-11-13 on the test machine, 4-2: the portal to 4-4 by a station of another clan, the ship went in and out of
+        // live 2026-11-13, 4-2: the portal to 4-4 by a station of another clan, the ship went in and out of
         // its circle until a jump by hand
         var cat = orbit.world.maps.MapCatalog.bundled();
         var portal = orbit.bot.nav.Router.route(cat, 92, 10_000, 6_000, 93, 3, Integer.MAX_VALUE).getFirst();
@@ -204,7 +204,7 @@ class OffendersTest {
 
     @Test
     void anAlliedClansStationOfAnotherCompanyIsNoDanger() {
-        // live 2026-11-13 on 3-BL: «Detea Ay» of an EIC clan, shown friendly to the VRU ship, was kept off
+        // live 2026-11-13 on 3-BL: a player of an EIC clan, shown friendly to the VRU ship, was kept off
         Sim sim = new Sim(config(false), 93, 20_000, 7_000);
         station(sim, 900, 1, 21_000, 7_000, orbit.protocol.gen.ClanRelationModule.TYPE_ALLIED);
         ore(sim, "under", 20_600, 7_000);

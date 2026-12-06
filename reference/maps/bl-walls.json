@@ -1,5 +1,5 @@
 {
- "source": "the game server's NO_ACCESS zones (walls) of the BL maps as the bot learned them on the test machine (local/map-features.json), 2026-11-19",
+ "source": "the game server's NO_ACCESS zones (walls) of the BL maps as the bot learned them in live runs (local/map-features.json), 2026-11-19",
  "maps": {
   "306": [
    {

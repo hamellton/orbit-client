@@ -10,8 +10,8 @@ import orbit.app.AccountFactions;
 import orbit.config.ConfigStore;
 
 /**
- * «Starter» in place of the leveling folder's configs wherever an account's config is chosen (user's choice
- * 2026-12-05, docs/LEVELING.md «Выбор «Стартер»»): the user chooses the mode, never one of its configs — the program puts
+ * «Starter» in place of the leveling folder's configs wherever an account's config is chosen
+ * (docs/LEVELING.md «Choosing «Starter»»): the user chooses the mode, never one of its configs — the program puts
  * the faction's start config (its quests), the strategist switches among the folder's configs as before.
  *
  * <p>The items are not config names ({@code @} is in none): {@link #AUTO} — the starter of the account's own faction

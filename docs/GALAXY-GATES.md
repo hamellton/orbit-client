@@ -1,722 +1,720 @@
-# Врата галактики (GG): как устроены, как их проходят the reference bot и the reference bot, как делаем мы
+# Galaxy gates (GG): how they work, how reference bots pass them, how we do it
 
-Задача пользователя (2026-11-14): модуль врат по примеру the reference bot и the reference bot; сначала проверяем ABG (α, β, γ),
-Зету, Каппу и Trinity Trials, потом остальное; тест — только локально на одном аккаунте.
+Task (2026-11-14): a gate module modelled on two reference bots (a packet bot and a plugin-based memory bot); first ABG (α, β, γ),
+Zeta, Kappa and Trinity Trials are checked, then the rest; the test — only locally on one account.
 
-Источники: клиент (`reference/decompiled/2026-11-04`, `GalaxyGateBuilderModel.as`, окно `trinityTrials`), протокол
-(`reference/protocol/packets-2026-11-04.json`), запись `recordings/session-20261114-183923-2.dorec` (окно постройки:
-спины, части, «подготовить прыжок»), the reference bot (`StarManager`, `GalaxyBuilderProxy`), плагины the reference bot (the reference plugin
-`SimpleGalaxyGate` — читаемый; CarnagePluginPlus `GalaxyModule`, `TrinityModule`; the reference plugin), профили the reference bot
-(`ABG.json`, `TT.json`), the reference bot (`GALAXY_GATES`, `TRINITY`, логи заходов). Кода не копируем, только факты.
+Sources: the client (`reference/decompiled/2026-11-04`, `GalaxyGateBuilderModel.as`, the window `trinityTrials`), the protocol
+(`reference/protocol/packets-2026-11-04.json`), the recording `recordings/session-20261114-183923-2.dorec` (the build window:
+spins, parts, "prepare the jump"), the reference memory bot (star manager, galaxy builder proxy), its plugins (a readable
+simple gate plugin; a feature-rich gate and trinity plugin; another gate plugin), the profiles of a feature-rich plugin
+(`ABG.json`, `TT.json`), the reference packet bot (`GALAXY_GATES`, `TRINITY`, run logs). We do not copy code, only facts.
 
-## 1. Как устроены врата в игре
+## 1. How gates work in the game
 
-### Постройка (окно `ggBuilder`, всё по игровому сокету)
+### Building (the window `ggBuilder`, all over the game socket)
 
-| врата | номер (`gateId`) | частей | волн | карта | портал на x-1 (`designId`) |
+| gate | number (`gateId`) | parts | waves | map | portal on x-1 (`designId`) |
 |---|---|---|---|---|---|
 | α Alpha | 1 | 34 | 40 | 51 GG α | 2 |
 | β Beta | 2 | 48 | 40 | 52 GG β | 3 |
 | γ Gamma | 3 | 82 | 40 | 53 GG γ | 4 |
 | δ Delta | 4 | 128 | 29 | 55 | 5 |
 | ε Epsilon | 5 | 99 | 30 | 70 | 53 |
-| ζ Zeta | 6 | 111 | 40 (§12) | 71 → 72 → 73 (ζ1, ζ2, ζ3) | 54 (не в центре карты) |
+| ζ Zeta | 6 | 111 | 40 (§12) | 71 → 72 → 73 (ζ1, ζ2, ζ3) | 54 (not at the map centre) |
 | κ Kappa | 7 | 120 | 29 | 74 | 70 |
 | λ Lambda | 8 | 45 | 21 | 75 | 71 |
 | Kronos | 12 | 21 | 50 | 76 | 72 |
 | Hades | 13 | 45 | 12 | 203 | 74 |
 | Kuiper (ς) | 19 | 100 | 54 | 300–304 | 82 |
-| Trinity Trials | — (своё окно) | — | ~20 | Hellfire I–V 499–503, Genome I–V 504–508 (Fiesta 494–498) | 304 |
+| Trinity Trials | — (its own window) | — | ~20 | Hellfire I–V 499–503, Genome I–V 504–508 (Fiesta 494–498) | 304 |
 
-Номера, части и волны — из клиента; карты — `maps.json`; типы порталов — `StarManager` the reference bot (тип портала the reference bot =
-наш `JumpgateCreateCommand.designId`: на 3-1 в записях видны 54, 55, 300, 304, 307 — ζ, события и Trinity). Портал врат
-появляется на домашних x-1 (1-1, 2-1, 3-1), когда врата поставлены. Портал «эскорта» тоже 54, но ровно в центре
-(10 500 / 6 500) — вход в ζ — тот 54, что не в центре.
+The numbers, parts and waves are from the client; the maps — `maps.json`; the portal types — from the reference bot's star manager (its portal type =
+our `JumpgateCreateCommand.designId`: on 3-1 the recordings show 54, 55, 300, 304, 307 — ζ, events and Trinity). The gate portal
+appears on the home x-1 (1-1, 2-1, 3-1) when the gate is set up. The "escort" portal is also 54, but exactly at the centre
+(10 500 / 6 500) — the entry into ζ is the 54 that is not at the centre.
 
-Пакеты (клиент сначала открывает окно: `UIWindowUpdateRequest{itemId="ggBuilder", maximized=true}`):
-- `GalaxyGateBuilderInfoRequest` → `GalaxyGateBuilderInfoCommand`: `money` (уридий), `samples` (свободная энергия для
-  спинов), `energy_cost`, `spinAmounts` (1/5/10/100), `spinamount_selected`, `gates[]` — у каждых врат `id`, `mode`
-  ("alpha"…), `state` (0 идут, 1 пройдены), `currPart`, `currWave`, `livesLeft` и `lifePrice` (−1 — не поставлены),
-  `multiplier`. Мы шлём запрос в `StartupSequence`, ответ приходит (14.11: уридий 297 546, энергии 9 546, α 5 частей).
-- `GalaxyGateBuilderGetGatePartsRequest{gateId}` → `…GetGatePartsCommand{gatePartIds}` — какие части собраны (там же: α 5/34,
+Packets (the client first opens the window: `UIWindowUpdateRequest{itemId="ggBuilder", maximized=true}`):
+- `GalaxyGateBuilderInfoRequest` → `GalaxyGateBuilderInfoCommand`: `money` (uridium), `samples` (free energy for
+  spins), `energy_cost`, `spinAmounts` (1/5/10/100), `spinamount_selected`, `gates[]` — for each gate `id`, `mode`
+  ("alpha"…), `state` (0 running, 1 passed), `currPart`, `currWave`, `livesLeft` and `lifePrice` (−1 — not set up),
+  `multiplier`. We send the request in `StartupSequence`, the reply comes (14.11: uridium 297 546, energy 9 546, α 5 parts).
+- `GalaxyGateBuilderGetGatePartsRequest{gateId}` → `…GetGatePartsCommand{gatePartIds}` — which parts are collected (there too: α 5/34,
   β 45/48, γ 6/82, δ 0).
-- Спин: `GalaxyGateBuilderSaveSpinAmountRequest{spinAmount}` (выбор 1/5/10/100), затем
-  `GalaxyGateBuilderMultiEnergyRequest{gateId, spinAmount, useMultiplier}` → `…MultiEnergyCommand{errorCode (0, 1 — нет
-  денег), money, samples, multiplier, items[], gatePartIds}`. Каждый спин списал 1 энергию (`samples` 9546 → 9545…),
-  уридий не тронут; выпадают батареи, ракеты, мины, руда, части, множитель (`items[].type`). Клиент спинит раз в 0,3–0,8 с.
-- Поставить врата («подготовить прыжок»): `GalaxyGateBuilderSetupGateRequest{gateId}` →
-  `…SetupGateCommand{id, livesLeft, lifePrice, errorCode}` (14.11: Kuiper, 5 жизней, жизнь 5 000). После этого на x-1
-  появляется портал.
-- Купить жизнь: `GalaxyGateBuilderBuyLifeRequest{gateId}` → `…BuyLifeCommand{livesLeft, lifePrice, money, errorCode}`.
+- A spin: `GalaxyGateBuilderSaveSpinAmountRequest{spinAmount}` (the choice 1/5/10/100), then
+  `GalaxyGateBuilderMultiEnergyRequest{gateId, spinAmount, useMultiplier}` → `…MultiEnergyCommand{errorCode (0, 1 — no
+  money), money, samples, multiplier, items[], gatePartIds}`. Each spin took 1 energy (`samples` 9546 → 9545…),
+  uridium untouched; what drops: batteries, rockets, mines, ore, parts, the multiplier (`items[].type`). The client spins once in 0.3–0.8 s.
+- Set up a gate ("prepare the jump"): `GalaxyGateBuilderSetupGateRequest{gateId}` →
+  `…SetupGateCommand{id, livesLeft, lifePrice, errorCode}` (14.11: Kuiper, 5 lives, a life 5 000). After this the portal
+  appears on x-1.
+- Buy a life: `GalaxyGateBuilderBuyLifeRequest{gateId}` → `…BuyLifeCommand{livesLeft, lifePrice, money, errorCode}`.
 
-### Во вратах
+### In the gates
 
-Сервер шлёт: `GalaxyGateBuilderGateWaveUpdateCommand{gateId, currWave}`, `…GateLifeLostCommand{gateId, livesLeft}`,
-`…GateCompleteCommand{gateId, currPart}`. В игре видно (the reference bot ingameLogs): отсчёт `-=- 15 -=-` … `-=- 0 -=-`,
-`5 lives left`, `Wave 1` … и `Gate completed.` с наградой. Как это выглядит в пакетах — см. «Как приходит награда» ниже.
+The server sends: `GalaxyGateBuilderGateWaveUpdateCommand{gateId, currWave}`, `…GateLifeLostCommand{gateId, livesLeft}`,
+`…GateCompleteCommand{gateId, currPart}`. In the game one sees (the reference packet bot's in-game logs): the countdown `-=- 15 -=-` … `-=- 0 -=-`,
+`5 lives left`, `Wave 1` … and `Gate completed.` with the reward. How this looks in packets — see "How the reward arrives" below.
 
-- ABG: 40 волн = 10 этапов по 4 волны; после каждого этапа появляется портал, который ведёт на **ту же карту**
-  (`jump iniate 53 53`), там снова отсчёт 15 с. Одна волна ~11 с; γ целиком ~16 мин.
-- ζ: три карты, портал 54 внутри ведёт ζ1 → ζ2 → ζ3.
-- Смерть во вратах: −1 жизнь, возрождение только на базе (the reference bot: варианты [1]); вход снова через портал на x-1, волны
-  продолжаются (`Wave 33` после смерти). Прогресс хранит сервер — после перезахода врата продолжаются с той же волны.
-- Конец: `Gate completed.` + награда (γ: 60 000 UCB-100, 600 ксеномита, 10 лог-файлов, 12 Schism, 3 000 люминия,
-  60 000 уридия). the reference bot сразу перезаходит в игру («kapı bitti yeniden giriş yapılıyor») — попадает на x-1 и идёт
-  в следующие врата; the reference bot уходит порталом типа 1 (выход домой).
-- Trinity: вход без портала: окно `trinitytrials_difficultyselect` (`TrinityTrialsGateWindowCommand{attributeType,
-  openAttributes[] (param0 — карта, param1 "1" — бесплатно), openDifficulty, lootId, curLootAmount, isFree}`), вход —
-  `TrinityTrialsGateEnterRequest{attributeType, difficulty}`. the reference bot: «kapı bilgisi alınıyor» (раз в 5 с) → «Giriyor attr 1
-  difficulty 4» → через 1 с прыжок на 502 Hellfire IV. attr 1 = Hellfire, 2 = Genome; сложность N = номер карты I–V.
-  20 волн за 5–6 мин, жизней нет, в конце `Gate completed.`, назад на x-1, сразу снова.
+- ABG: 40 waves = 10 stages of 4 waves; after each stage a portal appears leading to **the same map**
+  (`jump iniate 53 53`), there is again a 15 s countdown. One wave is ~11 s; γ in full ~16 min.
+- ζ: three maps, the portal 54 inside leads ζ1 → ζ2 → ζ3.
+- Death in the gates: −1 life, revive only at the base (the reference packet bot: options [1]); enter again through the portal on x-1, the waves
+  continue (`Wave 33` after death). The server keeps the progress — after a re-entry the gate continues from the same wave.
+- The end: `Gate completed.` + the reward (γ: 60 000 UCB-100, 600 xenomit, 10 log files, 12 Schism, 3 000 luminium,
+  60 000 uridium). The reference packet bot re-enters the game at once ("kapı bitti yeniden giriş yapılıyor") — lands on x-1 and goes
+  into the next gate; the reference memory bot leaves by a portal of type 1 (exit home).
+- Trinity: entry without a portal: the window `trinitytrials_difficultyselect` (`TrinityTrialsGateWindowCommand{attributeType,
+  openAttributes[] (param0 — the map, param1 "1" — free), openDifficulty, lootId, curLootAmount, isFree}`), entry —
+  `TrinityTrialsGateEnterRequest{attributeType, difficulty}`. The reference packet bot: "kapı bilgisi alınıyor" (once in 5 s) → "Giriyor attr 1
+  difficulty 4" → 1 s later a jump to 502 Hellfire IV. attr 1 = Hellfire, 2 = Genome; difficulty N = the map number I–V.
+  20 waves in 5–6 min, no lives, at the end `Gate completed.`, back to x-1, at once again.
 
-## 2. Как это делает the reference bot (`GALAXY_GATES`, `TRINITY`)
+## 2. How a reference packet bot does it (`GALAXY_GATES`, `TRINITY`)
 
-- Модуль «Galaxy Gates»; врата `gateInfo.<name> {gateId, jump, priority, livesLeft, exit}` (в одном конфиге: α 3, β 2, γ 1, все
-  jump). В логах порядок смешанный — входит в те, что поставлены, приоритет при равенстве. `minLivesToJump` 1–2.
-- Постройка: `spin` да, `spinAmount` 1, `spinMultiplier` 2, `spinDelay` 150–500 мс, `maxSpinCost` 55–100,
-  `keepMinUriSpin` 1 000 000, `buyLife` нет (`maxLifeToBuy` 2). Спинит **и во время врат** (в игре «You received −140
-  uridium» ~раз в секунду).
-- Бой: NPC из `KILL.npcList` с именами вида `-=[ Streuner ]=- α1` (символ врат + номер волны): радиус 450–610,
-  патроны (MCB-50, LCB-10), формации, опции «Aggressive Follow», «Use RSB» и т. п.; `dragShipToCenter`,
-  `dontLetNpcToCorner` + `cornerAmmo`, `lockDiff`, `afRadius`; в конце врат — `endGateConfig` 2 + `endGateFormation`
-  Veteran; `collectResources`, `collectBoxRadius` 400–2 500; камикадзе питомца (`minNpcsToUseKamikaze` 8);
+- The "Galaxy Gates" module; gates `gateInfo.<name> {gateId, jump, priority, livesLeft, exit}` (in one config: α 3, β 2, γ 1, all
+  jump). In the logs the order is mixed — it enters those that are set up, priority on a tie. `minLivesToJump` 1–2.
+- Building: `spin` yes, `spinAmount` 1, `spinMultiplier` 2, `spinDelay` 150–500 ms, `maxSpinCost` 55–100,
+  `keepMinUriSpin` 1 000 000, `buyLife` no (`maxLifeToBuy` 2). It spins **also during the gate** (in the game "You received −140
+  uridium" about once a second).
+- Combat: NPCs from `KILL.npcList` with names of the form `-=[ Streuner ]=- α1` (the gate symbol + the wave number): radius 450–610,
+  ammunition (MCB-50, LCB-10), formations, options "Aggressive Follow", "Use RSB" and the like; `dragShipToCenter`,
+  `dontLetNpcToCorner` + `cornerAmmo`, `lockDiff`, `afRadius`; at the end of the gate — `endGateConfig` 2 + `endGateFormation`
+  Veteran; `collectResources`, `collectBoxRadius` 400–2 500; the pet's kamikaze (`minNpcsToUseKamikaze` 8);
   `suicideIfGateBugged`.
-- Цикл: вход с 2-1 через ~15 с после входа в игру → волны → «Gate completed» → перезаход → следующие врата; смерть →
-  база → снова во врата.
+- The cycle: entry from 2-1 ~15 s after entering the game → waves → "Gate completed" → re-entry → the next gate; death →
+  base → into the gates again.
 - Trinity: `TRINITY {jumpingMap X-1|X-8, attributeType Hellfire|Genome, difficulty Easy|Expert|Nightmare,
-  useSecondConfig/secondConfig}`; переключение конфигов по расписанию.
+  useSecondConfig/secondConfig}`; config switching by a schedule.
 
-## 3. Как это делает the reference bot (плагины)
+## 3. How a reference memory bot does it (plugins)
 
-the reference plugin `SimpleGalaxyGate` (логика читается), по тикам:
-1. Во вратах (карта не `x-y` и не `xBL`): есть NPC из списка → бой; нет — ящики; нет ящиков, но есть портал (кроме типов
-   1 и 302) — прыжок в него (ζ1→2→3, Kuiper); иначе ждать в центре (10 000 / 6 000). Застрял (`stuckInGateTimerMinutes` 1)
-   — перезаход, в центр.
-2. Вышел из врат (был «внутри») — врата засчитаны, можно сменить профиль.
-3. Не во вратах: на x-1 ищет видимый портал врат (ABG — γ, β, α по порядку) и летит в него.
-4. Постройка (`GateBuilder`): энергия есть, или (`useExtraEnergyOnly` нет) цена спина ≤ `maxSpinCost` и уридий ≥
-  `minUriBalance`; спины 5/10/100 по прогрессу; множитель при ≥ `useMultiAt`; все части собраны и врат нет на карте →
-  поставить; поставил, а портала нет — перезаход.
-5. NPC: подстрока имени → радиус; флаги KAMIKAZE, STICK_TO_TARGET, FINISH_OFF (у ζ — ящики, когда Devourer ниже 25 %).
-the reference bot `ABG.json`: α приоритет 3, β 2, γ −1; ремонт 0,3–0,8; конфиг 1 + Moth, конец врат — конфиг 2 + Veteran;
-`MAX_DEATHS` 10, возрождение на базе, ожидание 90 с; TT — `difficulty MAX`, `npcRadius` 580, держать цель до смерти.
+The simple gate plugin (its logic is readable), by ticks:
+1. In the gates (the map is not `x-y` and not `xBL`): there is an NPC from the list → fight; none — boxes; no boxes but there is a portal (except types
+   1 and 302) — a jump into it (ζ1→2→3, Kuiper); otherwise wait at the centre (10 000 / 6 000). Stuck (`stuckInGateTimerMinutes` 1)
+   — a re-entry, to the centre.
+2. Left the gates (was "inside") — the gate is counted, the profile can be changed.
+3. Not in the gates: on x-1 it looks for a visible gate portal (ABG — γ, β, α in order) and flies into it.
+4. Building (`GateBuilder`): there is energy, or (`useExtraEnergyOnly` no) the spin price ≤ `maxSpinCost` and uridium ≥
+  `minUriBalance`; spins 5/10/100 by progress; the multiplier at ≥ `useMultiAt`; all parts collected and no gate on the map →
+  set up; set up but no portal — a re-entry.
+5. NPCs: a name substring → radius; flags KAMIKAZE, STICK_TO_TARGET, FINISH_OFF (for ζ — boxes when the Devourer is below 25 %).
+A feature-rich plugin's `ABG.json`: α priority 3, β 2, γ −1; repair 0.3–0.8; config 1 + Moth, the gate end — config 2 + Veteran;
+`MAX_DEATHS` 10, revive at the base, a wait of 90 s; TT — `difficulty MAX`, `npcRadius` 580, hold the target until it dies.
 
-## 4. NPC по вратам (радиусы из профилей, бить всех)
+## 4. NPCs by gate (radii from profiles, hit everyone)
 
-- ABG (номера волн): Streuner 1–4 (450), Lordakia 5–8 (500), Mordon 9–12 (550), Saimon 13–16 (580), Devolarium 17–20 (560),
+- ABG (wave numbers): Streuner 1–4 (450), Lordakia 5–8 (500), Mordon 9–12 (550), Saimon 13–16 (580), Devolarium 17–20 (560),
   Kristallin 21–24 (605), Sibelon 25–28 (570), Sibelonit 29–32 (605), Kristallon 33–36 (610), Protegit 37–40 (630).
-  Камикадзе питомца — на Kristallin, Saimon, Sibelonit.
-  Патроны в ABG (Default «Galaxy Gates ABG», с 2026-11-21, выбор пользователя): MCB-25 у Streuner, Lordakia, Mordon, Saimon
-  во всех трёх вратах и у Devolarium в α и β. Остальные, Devolarium в γ тоже, бьются общим патроном конфига
-  (`loot.ammo`); раньше у всех был MCB-50.
-- ζ: Infernal 550, Scorcher 590, Melter 590, Devourer 590 (приоритет), Streuner/StreuneR/Boss/Uber 550–590, Lordakia,
+  The pet's kamikaze — on Kristallin, Saimon, Sibelonit.
+  Ammunition in ABG (Default "Galaxy Gates ABG", since 2026-11-21, chosen): MCB-25 on Streuner, Lordakia, Mordon, Saimon
+  in all three gates and on Devolarium in α and β. The rest, Devolarium in γ too, are hit with the config's common ammunition
+  (`loot.ammo`); before, all had MCB-50.
+- ζ: Infernal 550, Scorcher 590, Melter 590, Devourer 590 (priority), Streuner/StreuneR/Boss/Uber 550–590, Lordakia,
   Saimon, Sibelonit, Kristallin (Boss/Uber) 550–590.
 - κ: Streuner, Vagrant, Infernal, Marauder, Scorcher, Boss Mordon, Outcast, Devolarium, Icy, Boss Sibelonit, Corsair,
   Hooligan, Kristallin, Melter, Interceptor, Barracuda, Annihilator, Boss Lordakium, Boss Sibelon, Protegit, Kucurbium,
-  UberSaimon, Convict, Boss Kristallin, demaNeR, BossKucurbium, Century Falcon — радиус 560 (никто не настраивал).
-- Trinity (`⦓1…⦓24`): обычные пришельцы + Magma/Spore/Veil Stalker (580, RSB), Pyrospire/Vinespire (620), Chronospire,
+  UberSaimon, Convict, Boss Kristallin, demaNeR, BossKucurbium, Century Falcon — radius 560 (nobody tuned it).
+- Trinity (`⦓1…⦓24`): regular aliens + Magma/Spore/Veil Stalker (580, RSB), Pyrospire/Vinespire (620), Chronospire,
   P.E.T. Stalker — 560–620.
 
-## 5. Как делаем мы
+## 5. How we do it
 
-Модуль `GALAXY_GATE` (`orbit.bot.mod.GateModule`) + справочник врат (`GateCatalog`: номер, карты, тип портала, части,
-волны, NPC с радиусами по умолчанию). `World` уже читает пакеты постройки и врат (`WorldSnapshot.Gates`) и убирает
-исчезнувшие порталы (`JumpGateRemoveCommand`).
+The module `GALAXY_GATE` (`orbit.bot.mod.GateModule`) + the gate reference (`GateCatalog`: number, maps, portal type, parts,
+waves, NPCs with default radii). `World` already reads the building and gate packets (`WorldSnapshot.Gates`) and removes
+vanished portals (`JumpGateRemoveCommand`).
 
-Настройки (`modules.gate`):
-- `gates` — список по порядку: `{gate: "alpha"|"beta"|"gamma"|"zeta"|"kappa"|"trinity"…, on, minLives}`;
-- постройка (the reference bot the reference plugin `GateBuilder` + the reference bot): `build`; `extraEnergyOnly` (да) — только бесплатная энергия;
-  иначе за уридий, если цена спина (`energy_cost`) ≤ `maxSpinCost` (100) и уридия ≥ `minUridium` (1 000 000; the reference bot
-  `minUriBalance`, the reference bot `keepMinUriSpin`); сколько за раз — `spinAmount` 1/5/10/100 (the reference bot) или по прогрессу
-  `spins100`/`spins10`/`spins5` — доля собранных частей (для ABG — меньшая из трёх), ниже которой по 100/10/5 спинов с
-  паузой 500/250/200 мс (the reference bot); `spinDelay` (500 мс); множитель — `useMultiAt` N: включать, когда у врат xN и больше
-  (в окне множитель = серверный + 1; the reference bot `spinMultiplier`); `place` — ставить собранные;
-- жизни (решение пользователя 2026-11-14: осталось 2 — докупать за уридий по одной): `buyLives`, `keepLives` (3) —
-  пока у поставленных врат жизней меньше, покупать по одной, если после покупки уридия ≥ `lifeMinUridium` (0);
-  `maxLivesToBuy` на врата (0 — без лимита); и вне врат, и внутри (после потерянной жизни);
-- бой: NPC из таблицы конфига, а кого там нет — из справочника (радиус, бить); `boxRadius`; `toCenter` (ждать в центре);
-  `endGateConfig`/`endGateFormation` на последних волнах;
-- Trinity: `trinityAttribute` (Hellfire/Genome), `trinityDifficulty` 1–5 или 0 — наивысшая открытая.
+Settings (`modules.gate`):
+- `gates` — a list in order: `{gate: "alpha"|"beta"|"gamma"|"zeta"|"kappa"|"trinity"…, on, minLives}`;
+- building (the reference plugin's `GateBuilder` + the reference packet bot): `build`; `extraEnergyOnly` (yes) — only free energy;
+  otherwise for uridium if the spin price (`energy_cost`) ≤ `maxSpinCost` (100) and uridium ≥ `minUridium` (1 000 000; the reference
+  keys `minUriBalance`, `keepMinUriSpin`); how many at a time — `spinAmount` 1/5/10/100 (packet bot style) or by progress
+  `spins100`/`spins10`/`spins5` — the share of collected parts (for ABG — the smaller of the three) below which 100/10/5 spins go with
+  a pause of 500/250/200 ms (memory bot style); `spinDelay` (500 ms); the multiplier — `useMultiAt` N: switch on when the gate has xN and more
+  (in the window the multiplier = the server's + 1; the reference `spinMultiplier`); `place` — set up the collected;
+- lives (chosen 2026-11-14: 2 left — buy for uridium one at a time): `buyLives`, `keepLives` (3) —
+  while a set-up gate has fewer lives, buy one by one if after the purchase uridium ≥ `lifeMinUridium` (0);
+  `maxLivesToBuy` per gate (0 — no limit); both outside the gate and inside (after a lost life);
+- combat: NPCs from the config's table, and those not there — from the reference (radius, hit); `boxRadius`; `toCenter` (wait at the centre);
+  `endGateConfig`/`endGateFormation` on the last waves;
+- Trinity: `trinityAttribute` (Hellfire/Genome), `trinityDifficulty` 1–5 or 0 — the highest open one.
 
-Цикл модуля:
-1. **Подготовка**: окно постройки (как клиент), информация о вратах; выбрать первые по списку, у которых есть жизни
-   (поставлены) и жизней ≥ `minLives`. Не поставлены, а части собраны — поставить (засчитывается только ответ на эту
-   просьбу в течение 10 с, иначе просим снова: ответ на прошлую постановку тех же врат остаётся в мире, и с ним 21.11 два
-   аккаунта часами стояли на базе с собранными β и α). Частей не хватает и `build` — спины
-   (с паузой 0,3–0,8 с, пока есть энергия или уридий выше `keepUridium`); нечего делать — следующие врата или ждать.
-2. **Перелёт**: на свою x-1; там портал с `designId` врат (ζ — не в центре); подлететь и прыгнуть.
-3. **Во вратах**: бить NPC (обычный `Attacker`, цели — как в Kill), между волнами — ящики в `boxRadius`, иначе к центру.
-   Портал внутри (этап ABG, ζ1→2→3) — когда NPC и ящиков нет, прыгнуть.
-4. **Конец** (`GateCompleteCommand` этих врат): собрать ящики, перезайти (как the reference bot) — на x-1, следующие врата.
-5. **Смерть**: возрождение по конфигу (на базе), жизни есть — снова во врата; жизней нет — врата кончились.
-6. **Trinity**: на x-1 запросить окно (`TrinityTrialsUIRequest`), по ответу — `TrinityTrialsGateEnterRequest(атрибут,
-   сложность)`; внутри — как во вратах; в конце — назад на x-1 и снова.
+The module's cycle:
+1. **Preparation**: the build window (like the client), the gate information; choose the first in the list that have lives
+   (set up) and lives ≥ `minLives`. Not set up but the parts are collected — set up (only the reply to this
+   request within 10 s counts, otherwise we ask again: the reply to a past set-up of the same gate stays in the world, and with it on 21.11 two
+   accounts stood for hours at the base with β and α collected). Not enough parts and `build` — spins
+   (with a pause of 0.3–0.8 s, while there is energy or uridium above `keepUridium`); nothing to do — the next gate or wait.
+2. **Flight**: to its own x-1; there the portal with the gate's `designId` (ζ — not at the centre); approach and jump.
+3. **In the gates**: hit NPCs (the usual `Attacker`, targets — as in Kill), between waves — boxes within `boxRadius`, otherwise to the centre.
+   A portal inside (an ABG stage, ζ1→2→3) — when there are no NPCs or boxes, jump.
+4. **The end** (`GateCompleteCommand` of this gate): collect boxes, re-enter (as the reference packet bot) — on x-1, the next gate.
+5. **Death**: revive by the config (at the base), lives remain — into the gates again; no lives — the gate is over.
+6. **Trinity**: on x-1 request the window (`TrinityTrialsUIRequest`), by the reply — `TrinityTrialsGateEnterRequest(attribute,
+   difficulty)`; inside — as in the gates; at the end — back to x-1 and again.
 
-## 6. Что не известно — смотрим первым тестом (снифер, официальный клиент, один аккаунт)
+## 6. What is unknown — look at it in the first test (sniffer, official client, one account)
 
-1. Вход в поставленные врата: `designId` портала на x-1 (ждём α 2, β 3, γ 4, ζ 54, κ 70, Trinity 304).
-2. Пакеты внутри: отсчёт, волны, «lives left», портал этапа, «Gate completed» — в каком виде (пакеты или текст).
-3. Выход: портал типа 1 или перезаход; что шлёт клиент.
-4. Trinity: значения `attributeType` и `openAttributes`, ответ на вход.
+1. Entering a set-up gate: the `designId` of the portal on x-1 (we expect α 2, β 3, γ 4, ζ 54, κ 70, Trinity 304).
+2. Packets inside: the countdown, waves, "lives left", the stage portal, "Gate completed" — in what form (packets or text).
+3. Exit: a portal of type 1 or a re-entry; what the client sends.
+4. Trinity: the values of `attributeType` and `openAttributes`, the reply to entry.
 
-## 7. Тест на одном аккаунте (локально)
+## 7. A test on one account (locally)
 
-Сначала одна запись снифером с официальным клиентом: поставить α (у аккаунта 5/34 частей — сначала спины; β 45/48 почти
-собраны), войти, пройти 1–2 этапа, выйти. По записи сверить пп. 6.1–6.3 и доделать модуль. Потом бот: α → β → γ, затем
-ζ и κ (нужны части), затем Trinity (нужен пропуск/ключ — `curLootAmount`).
+First one recording with the sniffer and the official client: set up α (the account has 5/34 parts — spins first; β 45/48 is nearly
+collected), enter, pass 1–2 stages, exit. By the recording verify items 6.1–6.3 and finish the module. Then the bot: α → β → γ, then
+ζ and κ (parts needed), then Trinity (a pass/key needed — `curLootAmount`).
 
-## 8. ABG в the reference bot и the reference bot (2026-11-15)
+## 8. ABG in reference bots (2026-11-15)
 
-Живой the reference bot (`configs/Galaxy - Gate.json`, сохранён во время прохода γ) и the reference bot `ABG.json` (модуль
-CarnagePluginPlus) камикадзе питомца **не используют**: the reference bot `useKamikaze: false`, у NPC нет «Use Kamikaze»;
-CarnagePluginPlus кода камикадзе не имеет, питомец GUARD.
+A live reference packet bot (`configs/Galaxy - Gate.json`, saved during a γ run) and a feature-rich plugin's `ABG.json` do
+**not** use the pet's kamikaze: `useKamikaze: false`, the NPCs have no "Use Kamikaze"; that plugin has no kamikaze code at all,
+the pet is GUARD.
 
-Наш `ABG` сделан по the reference bot один в один (кроме правил пользователя: жизни держать ≥ 3 за уридий, спины только за
-бесплатную энергию; боевая — конфигурация 1, и в конце врат тоже):
-- бой — конфиг. 1 Moth (the reference bot `attackFormation 9`), полёт — конфиг. 1 Wheel (18), бегство и ремонт — конфиг. 2
-  Veteran (16) (номера формаций the reference bot = номера игры: Ring 14, Drill 15, Veteran 16, Wheel 18 — по порядку игры);
-- NPC α/β/γ — его список: радиусы 450–560, MCB-50 (запасные MCB-25, LCB-10), Wheel на Streuner/Lordakia/Saimon, Drill на
-  α-Kristallin, RSB только на Kristallin/Sibelonit/Kristallon/Protegit (флаг `USE_RSB`), HP Link на β/γ Kristallon,
-  Rabbit не бить; плюс наш «держать цель до смерти»;
-- питомец GUARD, HP Link при HP корабля < 75 % (`hpLinkBelow`); ремонт 35 → 84 %; возрождение на базе 5/5 с; смертей
-  50, от одного игрока 10; ракеты PLT-2021 и пусковая ECO-10; SAB нет; бустеры DMG-B01/B02, EP-B01/B02, HON-B01/B02,
-  DMG-H01; ящики во вратах 2 500; входить от 2 жизней; спины по 1, пауза 150 мс, множитель с x2, цена ≤ 75; конец врат —
-  конфиг. 1 Veteran.
-Не перенесено: «Aggressive Follow» (у нас он догоняет в конфигурации бегства), `dontLetNpcToCorner`/`cornerAmmo`,
-`dragShipToCenter`, `suicideIfGateBugged`, Nova, precision targeter, энергетическая пиявка.
+Our `ABG` is made after the reference packet bot one to one (except the chosen rules: keep lives ≥ 3 for uridium, spins only for
+free energy; the combat one is configuration 1, at the end of the gate too):
+- fight — config 1 Moth (the reference `attackFormation 9`), flight — config 1 Wheel (18), flee and repair — config 2
+  Veteran (16) (the reference formation numbers = the game's numbers: Ring 14, Drill 15, Veteran 16, Wheel 18 — by the game's order);
+- NPCs α/β/γ — its list: radii 450–560, MCB-50 (spare MCB-25, LCB-10), Wheel on Streuner/Lordakia/Saimon, Drill on
+  α-Kristallin, RSB only on Kristallin/Sibelonit/Kristallon/Protegit (flag `USE_RSB`), HP Link on β/γ Kristallon,
+  do not hit Rabbit; plus our "hold the target until it dies";
+- the pet GUARD, HP Link at the ship's HP < 75 % (`hpLinkBelow`); repair 35 → 84 %; revive at the base 5/5 s; deaths
+  50, from one player 10; rockets PLT-2021 and the launcher ECO-10; no SAB; boosters DMG-B01/B02, EP-B01/B02, HON-B01/B02,
+  DMG-H01; boxes in the gates 2 500; enter from 2 lives; spins by 1, a pause of 150 ms, the multiplier from x2, price ≤ 75; the gate end —
+  config 1 Veteran.
+Not ported: "Aggressive Follow" (here it chases in the flee configuration), `dontLetNpcToCorner`/`cornerAmmo`,
+`dragShipToCenter`, `suicideIfGateBugged`, Nova, precision targeter, energy leech.
 
-## 9. Камикадзе как в the reference bot (the reference plugin `KamikazeHandler`)
+## 9. Kamikaze as in the reference memory bot (the reference gate plugin's `KamikazeHandler`)
 
-По байткоду the reference plugin (`GateKamikaze`, настройка `kamikaze {enabled, minNpcs, level, mode, hpMin, shieldMin, hpAbort,
-shieldAbort}` модуля врат; флаг `KAMIKAZE` на Saimon, Kristallin, Sibelonit):
-1. В счёт — NPC с флагом, которые стреляли по нам за последнюю секунду и стоят ближе 3 000 к точке K = (10 000, 6 000) −
-   (1 500, 1 000) (или волна только началась — «primed»). Меньше `minNpcs` (5) — обычный бой. Догадки «волна с флагом» нет.
-2. Корабль в режиме камикадзе (`mode`: run — беговая конфигурация), по NPC не стреляет, питомец «Пассивный», корабль кружит
-   вокруг K на 1 500 шагом the reference bot.
-3. Готовность: нет перезарядки, режим есть в игре, питомец выпущен; HP питомца < 19 % — иначе (без группы) корабль выбирает
-   своего питомца и пускает в него ракеты раз в секунду; HP корабля ≥ `hpMin` (0,25), щит ≥ `shieldMin` (0,95).
-   Только тогда ближний NPC берётся в лок.
-4. Все попарно ближе 300 (в начале волны — 5 с подряд) — корабль стоит, питомец «Камикадзе». HP ≤ `hpAbort` (0,10) или щит
-   ≤ `shieldAbort` (0,40) — бросить с перезарядкой; питомец взорвался — перезарядка 30/60/120 с; 10 с без взрыва — снова.
-Режим питомца по умолчанию «Камикадзе» (как в the reference bot) не перенят — по словам пользователя, это баг the reference bot.
+By the plugin's bytecode (`GateKamikaze`, the gate module setting `kamikaze {enabled, minNpcs, level, mode, hpMin, shieldMin, hpAbort,
+shieldAbort}`; the flag `KAMIKAZE` on Saimon, Kristallin, Sibelonit):
+1. Counted are NPCs with the flag that fired at us during the last second and stand closer than 3 000 to the point K = (10 000, 6 000) −
+   (1 500, 1 000) (or the wave has just begun — "primed"). Fewer than `minNpcs` (5) — a regular fight. There is no guess "a wave with the flag".
+2. The ship in kamikaze mode (`mode`: run — the running configuration) does not shoot at NPCs, the pet is "Passive", the ship circles
+   around K at 1 500 with the reference bot's step.
+3. Readiness: no cooldown, the mode is in the game, the pet is released; the pet's HP < 19 % — otherwise (without a group) the ship chooses
+   its own pet and fires rockets at it once a second; the ship's HP ≥ `hpMin` (0.25), shield ≥ `shieldMin` (0.95).
+   Only then is the nearest NPC taken into the lock.
+4. All pairwise closer than 300 (at the start of a wave — 5 s in a row) — the ship stands, the pet "Kamikaze". HP ≤ `hpAbort` (0.10) or shield
+   ≤ `shieldAbort` (0.40) — abort with a cooldown; the pet exploded — a cooldown of 30/60/120 s; 10 s without an explosion — again.
+The pet's default mode "Kamikaze" (as in the reference bot) is not adopted — it is considered a bug there.
 
-## 10. Поведение корабля во вратах как в the reference plugin (`CustomLootModule`, `GateHandler`)
+## 10. The ship's behaviour in the gates as in the reference gate plugin (`CustomLootModule`, `GateHandler`)
 
-- Цель (`GateModule.pick`): лучшая по приоритету, расстоянию, HP; текущая остаётся, пока по ней стреляем и она не дальше
-  лучшей на 100 (`targetSwitchOffset`); далёкая почти мёртвая (> 4 000 от центра, ≤ 25 %) бросается, если ближе к центру
-  в той же четверти есть здоровая (`skipFarTarget`).
-- Движение (`Attacker.gateStyle`): всегда круг the reference bot (без отхода, стояния, уводов), с оценкой сторон по радиусам других
-  NPC (`MAX_CIRCLE_ITERATIONS` = «умное кружение»); `approachToCenter`: корабль и цель дальше 4 000 от центра (до < 3 200)
-  — направление круга закреплено. Режим: дальше 2 000 от цели — roam, иначе боевой.
-- Ремонт во вратах (`GateModule.repairTick` через `Safety.gateRepair`): круг вокруг цели на 2 000 в режиме ремонта, огонь
-  продолжается; камикадзе — первым. Без NPC — стоим.
-- Между волнами: ящики, портал этапа, иначе точка (9 500, 5 500), стоп в 250, беговая конфигурация. Минуту стоим без
-  волны — перевход; ещё минуту — к (10 000, 0) (`handleStuckInGate`).
-- Центр врат — (10 000, 6 000) из `GateHandler`, не середина карты (GG β 21 000 × 13 160).
-- **Свои движения врат** (2026-12-03, как в профилях the reference bot; в the reference bot такого нет — там только AGGRESSIVE_FOLLOW: почти
-  убитый, ниже 25 %, бьётся с радиуса × 0,75; у нас он остался как был). Все выключены, пока их нет в конфиге (`modules.gate`):
-  - `follow {on, radius, npcs}` — названным NPC флаг FOLLOW: бой с радиуса `radius` (the reference bot `afRadius`, в EBG 450), если он
-    меньше своего радиуса NPC; ближе, корабль сразу за целью. Флаг можно поставить и в таблице NPC.
-  - `noCorner {on, margin, npcs}` — флаг NO_CORNER: NPC ближе `margin` к краю карты — корабль обходит его к стороне, что
-    смотрит на центр врат, и держится там (шаг круга за раз); NPC, идя за кораблём, выходит из угла. Лог «Врата: не пускаю
-    … в угол».
-  - `dragToCentre` — направление круга всегда то, что ведёт корабль ближе к центру врат (цель дальше 1 500 от центра);
-    NPC тянутся за кораблём к центру. Лог «Врата: к центру врат». Без настройки — как раньше (`approachToCenter` дальше 4 000).
-  Имена в списках — «голые» имена врат (`uberkristallon`, `attend ix`, `boss sibelon`). Необязательный `gates` (ключи врат:
-  `alpha`, `beta`, `gamma`…) ограничивает список этими вратами; без него — во всех. Включено в Default «EBG Fast»
-  (docs/EBG.md) и «Galaxy Gates ABG Fast» (с согласия пользователя, как ABG-профиль the reference bot): `follow` радиус 100 только в γ
-  на Streuner, Lordakia, Mordon, Saimon, Devolarium, Kristallin, Sibelon, Protegit (Sibelonit и Kristallon — нет, как там);
-  `noCorner` отступ 1 500 на всех NPC α/β/γ; `dragToCentre` выключен. У the reference bot это общий раздел врат, не только EBG:
-  в его общем профиле врат Aggressive Follow на всех NPC α/β/γ и «тянуть к центру» включено. В окне конфига — вкладка «Врата», тонкая настройка, раздел «Как кружить»: галочки и радиус
-  преследования, отступ от края, «тянуть к центру»; списки NPC из файла окно сохраняет как есть, NPC отмечаются и флагами
-  FOLLOW / NO_CORNER во вкладке NPC.
+- The target (`GateModule.pick`): the best by priority, distance, HP; the current one stays while we fire at it and it is no farther than
+  the best by 100 (`targetSwitchOffset`); a far nearly dead one (> 4 000 from the centre, ≤ 25 %) is dropped if a healthy one is closer to the centre
+  in the same quarter (`skipFarTarget`).
+- Movement (`Attacker.gateStyle`): always the reference circle (without retreat, standing, diversions), with an estimate of the sides by the radii of other
+  NPCs (`MAX_CIRCLE_ITERATIONS` = "smart circling"); `approachToCenter`: the ship and the target farther than 4 000 from the centre (until < 3 200)
+  — the circle's direction is fixed. The mode: farther than 2 000 from the target — roam, otherwise combat.
+- Repair in the gates (`GateModule.repairTick` through `Safety.gateRepair`): a circle around the target at 2 000 in the repair mode, firing
+  continues; kamikaze — first. Without NPCs — we stand.
+- Between waves: boxes, the stage portal, otherwise the point (9 500, 5 500), stop at 250, the running configuration. A minute without
+  a wave — a re-entry; another minute — to (10 000, 0) (`handleStuckInGate`).
+- The gate centre is (10 000, 6 000) from `GateHandler`, not the map's middle (GG β 21 000 × 13 160).
+- **Gate movements of our own** (2026-12-03, as in the profiles of the reference packet bot; the memory bot has no such thing — only AGGRESSIVE_FOLLOW: a nearly
+  dead one, below 25 %, is hit from a radius × 0.75; here it stayed as it was). All are off while absent from the config (`modules.gate`):
+  - `follow {on, radius, npcs}` — the flag FOLLOW for the named NPCs: fight from the radius `radius` (the reference `afRadius`, in EBG 450) if it is
+    smaller than the NPC's own radius; closer, the ship goes right behind the target. The flag can also be set in the NPC table.
+  - `noCorner {on, margin, npcs}` — the flag NO_CORNER: an NPC closer than `margin` to the map edge — the ship goes around it to the side
+    facing the gate centre and stays there (one circle step at a time); the NPC, following the ship, leaves the corner. The log "Gate: not letting
+    … into the corner".
+  - `dragToCentre` — the circle's direction is always the one that leads the ship closer to the gate centre (the target farther than 1 500 from the centre);
+    NPCs follow the ship to the centre. The log "Gate: to the gate centre". Without the setting — as before (`approachToCenter` beyond 4 000).
+  The names in the lists are "bare" gate names (`uberkristallon`, `attend ix`, `boss sibelon`). An optional `gates` (gate keys:
+  `alpha`, `beta`, `gamma`…) limits the list to these gates; without it — in all. Enabled in the Default "EBG Fast"
+  (docs/EBG.md) and "Galaxy Gates ABG Fast" (approved, as the reference packet bot's ABG profile): `follow` radius 100 only in γ
+  on Streuner, Lordakia, Mordon, Saimon, Devolarium, Kristallin, Sibelon, Protegit (Sibelonit and Kristallon — no, as there);
+  `noCorner` with a margin of 1 500 on all α/β/γ NPCs; `dragToCentre` off. In the reference packet bot this is a common gate section, not only EBG:
+  in its common gate profile Aggressive Follow is on all α/β/γ NPCs and "drag to the centre" is on. In the config window — the "Gates" tab, fine tuning, the section "How to circle": checkboxes and the pursuit
+  radius, the margin from the edge, "drag to the centre"; the NPC lists from the file are saved by the window as they are, NPCs are also marked with the flags
+  FOLLOW / NO_CORNER in the NPC tab.
 
-## 11. Доведено вживую на ABG (2026-11-15)
+## 11. Brought to working order live on ABG (2026-11-15)
 
-- **Цель в захвате держится:** захват во вратах медленнее, бот менял цель каждые пару секунд — только что захваченная
-  остаётся (небольшая отсрочка), и цель в досягаемости лазеров не меняется на чуть более близкую.
-- **NPC у края и за краем карты** (Sibelonit в углу): круг ищется мелкими шагами the reference bot, корабль встаёт в ближайшую
-  к цели точку карты и стреляет оттуда; у края дистанция держится со стороны открытой части, к центру карты.
-  Обход радиации, который мы добавили сами, убран: у the reference bot его нет.
-- **Радиусы — из конфига, без подбора** (подбор радиуса убран везде 2026-11-20, `docs/PLAN.md`).
-- **Патроны:** «нет патронов X» решается только когда панель уже показывает лазеры (сразу после входа её ещё нет).
-- **Постройка — на базе:** спины и прыжок к вратам — от базы, как the reference plugin идёт сначала к рафинерии; рафинерия —
-  один раз после врат. Отказ спина — сразу заново спросить окно постройки, а не пропускать врата на 5 мин.
-- **Спины:** для врат, ближе всех к сборке, а не для первых в списке.
-- **Остановка во вратах:** этап доигрывается, пока не покажется домашний портал, выход — на x-1. Настройка
-  `holdBeforePortal` — ждать перед порталом этапа (безопасный момент для перезапуска).
-- **Последний этап** — по этапу, который шлёт сервер, и номерам волн NPC.
-- Камикадзе: питомец показывал старые 5 % HP (Kristallin) и взрывался зря — HP питомца забывается при его уничтожении
-  и ремонте.
-- Камикадзе (2026-11-21, α): после прыжка в следующую часть врат бот считал питомца убранным, хотя тот оставался
-  снаружи. Выпуск не давал ответа, камикадзе ждал питомца без конца, а бот только летал и собирал. Теперь «выпущен»
-  снимается только при новом подключении и при возрождении (`docs/BLACKLIGHT.md`, «Питомец „работает“…»).
+- **The target in lock is held:** the lock in the gates is slower, the bot changed the target every couple of seconds — the just locked one
+  stays (a small delay), and a target within laser reach is not changed to a slightly closer one.
+- **NPCs at the edge and beyond the map's edge** (Sibelonit in a corner): the circle is searched in small steps of the reference bot, the ship stands at the point
+  of the map nearest to the target and fires from there; at the edge the distance is kept from the open part's side, towards the map centre.
+  The radiation detour that we added ourselves is removed: the reference bot does not have it.
+- **Radii — from the config, without selection** (radius selection was removed everywhere 2026-11-20, `docs/PLAN.md`).
+- **Ammunition:** "no ammunition X" is decided only when the bar already shows lasers (right after entry it is not there yet).
+- **Building — at the base:** spins and the jump to the gates — from the base, as the reference plugin first goes to the refinery; the refinery —
+  once after the gates. A refused spin — ask for the build window again at once, not skip the gate for 5 min.
+- **Spins:** for the gate nearest to completion, not the first in the list.
+- **Stopping in the gates:** the stage is finished until the home portal shows, the exit — on x-1. The setting
+  `holdBeforePortal` — wait before the stage portal (a safe moment for a restart).
+- **The last stage** — by the stage the server sends, and the NPC wave numbers.
+- Kamikaze: the pet showed the old 5 % HP (Kristallin) and exploded for nothing — the pet's HP is forgotten when it is destroyed
+  and repaired.
+- Kamikaze (2026-11-21, α): after a jump into the next part of the gate the bot counted the pet as put away, though it stayed
+  outside. The release gave no reply, the kamikaze waited for the pet endlessly, and the bot only flew and collected. Now "released"
+  is cleared only on a new connection and on revive (`docs/BLACKLIGHT.md`, "The pet "works"…").
 
-## 12. ζ и κ как в the reference bot; фарм хромина как в the reference bot (2026-11-20)
+## 12. ζ and κ as in the reference memory bot; chromin farming as in the reference packet bot (2026-11-20)
 
-Источники: the reference plugin 2026-10-16 (`ZetaGate`, `AnyGate`, `SimpleGalaxyGate`), профили the reference bot
-`GG_ZETA` и `GG_KAPPA` (по нескольку копий), живой прогон Зеты the reference bot (лог 2026-10-19), строки
-the reference bot.exe (`ZetaChrominFarmerModule`).
+Sources: the reference gate plugin of 2026-10-16 (its zeta handler, generic gate handler, simple gate plugin), the memory bot's profiles
+`GG_ZETA` and `GG_KAPPA` (several copies each), a live Zeta run of the memory bot (log 2026-10-19), strings
+of the packet bot's binary (a Zeta chromin farmer module).
 
-**ζ по живому прогону the reference bot.** ζ1 — этапы по три волны (1–3, 4–6, 7–9). ζ2 — волны 10–18. ζ3 — 19–24, 25–26
-(Devourer ζ25, Infernal ζ26), затем 27–40: Devourer ζ27 стоит всё время, вокруг идут волны охраны. Перед каждым этапом
-идёт отсчёт 15 с и «Кол-во оставшихся жизней: {N}», каждая волна — «Map Zeta - Волна N». Сразу после волны 40 пришло
-«Пройден телепорт «Зета»» и награда: UCB-100 25 000, лог-диски, ключи, дизайн Havoc. Поэтому у ζ в каталоге 40 волн,
-хотя в профилях the reference bot есть имена до ζ46.
+**ζ by the live run of the memory bot.** ζ1 — stages of three waves (1–3, 4–6, 7–9). ζ2 — waves 10–18. ζ3 — 19–24, 25–26
+(Devourer ζ25, Infernal ζ26), then 27–40: Devourer ζ27 stands all the time, guard waves go around it. Before each stage
+a 15 s countdown and "Lives left: {N}", each wave — "Map Zeta - Wave N". Right after wave 40 came
+"Teleport "Zeta" passed" and the reward: UCB-100 25 000, log disks, keys, the Havoc design. So ζ has 40 waves in the catalog,
+although the memory bot's profiles have names up to ζ46.
 
-**ζ (the reference plugin ZetaGate).** Как ABG: ждать в центре, прыгать в портал следующей карты, круг с поворотом к центру,
-пропуск дальних почти мёртвых целей. Радиусы — таблица ZetaGate. Имена, которые отличаются только регистром, бот теперь
-различает: `StreuneR` 590 / `Streuner` 550, `UberStreuneR` 590 / `UberStreuner` 560. Своё правило ZetaGate: цель —
-Devourer ниже 25 % HP без флага IGNORE_BOXES — собирать ящики карты по списку конфига, не прекращая атаку. Это и есть
-хромин-часть the reference bot: в его профилях `CHROMIN_BOX_3` включён с приоритетом −100.
+**ζ (the reference zeta handler).** Like ABG: wait at the centre, jump into the portal of the next map, a circle with a turn to the centre,
+skipping far nearly dead targets. The radii — the handler's table. Names that differ only in case the bot now
+distinguishes: `StreuneR` 590 / `Streuner` 550, `UberStreuneR` 590 / `UberStreuner` 560. The handler's own rule: the target is
+Devourer below 25 % HP without the flag IGNORE_BOXES — collect the map's boxes by the config's list without stopping the attack. This is the
+chromin part of the memory bot: in its profiles `CHROMIN_BOX_3` is on with priority −100.
 
-**κ, λ, Kronos (the reference plugin AnyGate)** — своего обработчика у них нет. Настройки `modules.gate.anyGate`:
-`npcRadius` (560, один радиус всем NPC), `killAllNpcs` (вкл; выкл — бьются только NPC из таблицы), `jumpToNextMap`
-(the reference plugin по умолчанию выкл, в профилях the reference bot — вкл; выкл — порталы не берутся, домой отправит сервер),
-`moveToCenter` (выкл — волну ждём там, где корабль). Поворота к центру и пропуска дальних целей нет. Выход как в
-`findNextPortal`: портал один — в него, поэтому из κ бот уходит через портал выхода любого типа. Защита от «застревания»
-во вратах (1 мин без волны — перезаход) общая.
+**κ, λ, Kronos (the reference generic gate handler)** — they have no handler of their own. The settings `modules.gate.anyGate`: <!-- neutral-ok: the saved config key -->
+`npcRadius` (560, one radius for all NPCs), `killAllNpcs` (on; off — only NPCs from the table are hit), `jumpToNextMap`
+(off by default in the plugin, on in the memory bot's profiles; off — portals are not taken, the server will send home),
+`moveToCenter` (off — we wait for the wave where the ship is). No turn to the centre and no skipping of far targets. The exit as in
+`findNextPortal`: if there is one portal — into it, so from κ the bot leaves through an exit portal of any type. The protection against "getting stuck"
+in the gates (1 min without a wave — a re-entry) is common.
 
-**Фарм хромина (the reference bot «Zeta chromin farmer»).** Код the reference bot закрыт. Поведение восстановлено по его строке статуса
-(«Chromin Farmer | Lives | Status: Killing / Collect box / Suiciding | Chromins | Bought lives»), по правилу Devourer
-из ZetaGate и по событию Chromin Rush (NPC врат роняют «Chromin Boxes», предел события — `ChrominUpdateCommand`
-`currentAmt`/`maxAmt`, в прошлых событиях 160 000). Настройки: `modules.gate.zetaChrominFarmer` (выкл) и
-`modules.gate.chromin.holdHp` (0,1), `waitSec` (10); в окне «Врата» опция доступна, когда в списке включена ζ.
-Работает только в ζ и только пока событие идёт и предел не набран (`World`: «Хромин: X из Y»). Как устроено:
-- Devourer сбивается до `holdHp` и дальше не добивается; остальные NPC этапа убиваются, хроминовые ящики собираются.
-- Стрелять не в кого и ящиков нет `waitSec` секунд — корабль летит к Devourer и ждёт гибели: огонь выключен, питомец
-  пассивный, ремонта нет. Жизнь теряется, бот возвращается, и этап играется снова. Жизни докупаются по настройкам
-  «Жизни».
-- Последнюю жизнь фармер не тратит. Если две гибели подряд не дали хромина или за 3 мин корабль не уничтожен — фарм до
-  конца этих врат выключается, Devourer добивается, врата проходятся до конца.
-- В статусе: «хромин-фарм — бой / подбираю ящик / Devourer держу, жду ящики / жду гибели», волна, жизни, хромин, число
-  гибелей, куплено жизней.
+**Chromin farming (a reference packet bot's "Zeta chromin farmer").** That bot's code is closed. The behaviour is reconstructed from its status line
+("Chromin Farmer | Lives | Status: Killing / Collect box / Suiciding | Chromins | Bought lives"), from the Devourer rule
+of the reference zeta handler and from the Chromin Rush event (gate NPCs drop "Chromin Boxes", the event's cap — `ChrominUpdateCommand`
+`currentAmt`/`maxAmt`, in past events 160 000). Settings: `modules.gate.zetaChrominFarmer` (off) and
+`modules.gate.chromin.holdHp` (0.1), `waitSec` (10); in the "Gates" window the option is available when ζ is on in the list.
+It works only in ζ and only while the event runs and the cap is not reached (`World`: "Chromin: X of Y"). How it works:
+- Devourer is brought down to `holdHp` and not finished further; the other NPCs of the stage are killed, the chromin boxes are collected.
+- No one to shoot at and no boxes for `waitSec` seconds — the ship flies to Devourer and waits to die: fire is off, the pet
+  passive, no repair. A life is lost, the bot returns, and the stage is played again. Lives are bought by the "Lives"
+  settings.
+- The farmer does not spend the last life. If two deaths in a row gave no chromin or in 3 min the ship was not destroyed — farming
+  is off until the end of these gates, Devourer is finished, the gate is passed to the end.
+- In the status: "chromin farm — fight / picking up a box / holding Devourer, waiting for boxes / waiting for death", the wave, lives, chromin, the number of
+  deaths, lives bought.
 
-Проверить вживую во время Chromin Rush: действительно ли после гибели этап с Devourer начинается заново; кто
-роняет хромин (Devourer ниже 25 % или NPC при гибели); приходит ли `ChrominUpdateCommand` вне события.
+To check live during Chromin Rush: whether after death the stage with Devourer really starts anew; who
+drops chromin (Devourer below 25 % or NPCs at death); whether `ChrominUpdateCommand` comes outside the event.
 
-**Дефолтные конфиги** «Galaxy Gates Zeta» и «Galaxy Gates Kappa». Основа — наш «Galaxy Gates ABG» (спины только за
-бесплатную энергию, жизни держать ≥ 3, вход от 2 жизней). Из the reference bot `GG_ZETA`/`GG_KAPPA`: бой и полёт —
-конфигурация 1 и Moth, бегство и ремонт — конфигурация 2 и Wheel. Лечение способностью: ζ — при HP ниже 75 %, банка —
-ниже 50 %; κ — ниже 60 %. Патроны: у ζ MCB-50, запасные UCB-100 (с 2026-11-22); у κ UCB-100, запасные MCB-50 (выбор
-пользователя). Хроминовые ящики 1–3 собираются
-(приоритет −100). В ζ — таблица NPC ζ1–ζ46 из `GG_ZETA` с радиусами ZetaGate; формации и патроны по NPC из ABG
-убраны. В κ — `anyGate` как в `GG_KAPPA` (560, бить всех, прыгать, без центра). Фарм хромина в конфиге выключен, его
-включают в окне «Врата».
+**Default configs** "Galaxy Gates Zeta" and "Galaxy Gates Kappa". The base is our "Galaxy Gates ABG" (spins only for
+free energy, keep lives ≥ 3, enter from 2 lives). From the memory bot's `GG_ZETA`/`GG_KAPPA`: fight and flight —
+configuration 1 and Moth, flee and repair — configuration 2 and Wheel. Healing by an ability: ζ — at HP below 75 %, the can —
+below 50 %; κ — below 60 %. Ammunition: for ζ MCB-50, spare UCB-100 (since 2026-11-22); for κ UCB-100, spare MCB-50 (chosen). Chromin boxes 1–3 are collected
+(priority −100). In ζ — the NPC table ζ1–ζ46 from `GG_ZETA` with the reference zeta handler's radii; the formations and ammunition by NPC from
+ABG are removed. In κ — `anyGate` as in `GG_KAPPA` (560, hit all, jump, no centre). Chromin farming is off in the config, it is <!-- neutral-ok: the saved config key -->
+switched on in the "Gates" window.
 
-**Сверка ζ с the reference plugin (2026-11-22).** По байткоду the reference plugin 08-08 (`ZetaGate`, `GateHandler`,
-`SimpleGalaxyGate`, `CustomLootModule`, `CustomCollectorModule`) и `CollectorModule` the reference bot; версии 2026-10-16 здесь нет.
-- Совпадает: радиусы всех 21 имени ZetaGate (с регистром `StreuneR`/`Streuner`, `UberStreuneR`/`UberStreuner`) и таблица
-  ζ1–ζ46 конфига; флагов камикадзе в ζ нет ни там, ни у нас; правило Devourer (< 25 %, без IGNORE_BOXES) — ящики по
-  приоритету, потом ближайший, по всей карте (`boxRadius` 10 000 = без радиуса, как `findBox` the reference bot); центр
-  (10 000, 6 000), ожидание в (9 500, 5 500) до 250; поворот к центру, пропуск дальних, `targetSwitchOffset` 100; порталы
-  ζ1 → ζ2 → ζ3, выход — единственный портал; застревание 1 мин → перевход → (10 000, 0) до 50 → время ×2; вход — тот же
-  портал на x-1 (the reference bot по карте назначения 71, мы по типу 54 не в центре).
-- Исправлено: в ζ портал берётся сразу, как the reference plugin `canJump`, — на карте нет ни одного NPC (не только тех, кого
-  бьём) и ящиков нет; прежние 3 с тишины (`QUIET_MS`) остались у остальных врат.
-- Исправлено (во всех вратах, как `CustomLootModule.shouldKill`): NPC за щитом неуязвимости не бьётся, пока на карте есть
-  NPC без щита; когда щит у всех — бьётся как раньше. Щит — эффект 16 клиента (`NPC_ISH` у the reference bot): сервер шлёт его
-  пакетом `VisualModifierCommand` 33 INVINCIBILITY (`activated`), и он же в `ShipCreateCommand.modifier`, если NPC уже под
-  щитом; старой текстовой командой `0|n|fx|start|INVINCIBILITY|<id>` (и `RESPAWN_PROTECTION`) до `fx|end` — так же. Плюс
-  вспышка ISH-01 `0|n|ISH|<id>` (~3 с, `ISH` у the reference bot). Мир хранит его в `Ship.invincible`, в лог — «Щит неуязвимости у
-  …: включён / снят». Сначала был разобран только текстовый вариант, и Devourer под щитом всё равно били: сервер
-  шлёт бинарный. По цели за щитом «не теряет HP» не считается (у the reference bot
-  `AttackAPI` такую цель не считает зависшей). Найдено 2026-11-22: Devourer ζ25 под щитом били больше двух часов
-  без урона, хотя рядом был Infernal ζ26.
-- Исправлено (во всех вратах, как the reference plugin `canRefresh`: false, пока `isMapGG`): плановый перевход раз в ~40 мин
-  не делается на карте врат и пока нет связи. Раньше он шёл посреди ζ («момент спокойный» между целями) и даже во время
-  переподключения (2026-11-22, 19:57).
-- Исправлено: врата поставлены, а портала на x-1 нет — перевход через 30 с, каждый следующий для тех же врат вдвое позже
-  (до 5 мин), перед ним снова спрашивается окно постройки. Найдено 2026-11-22: после смерти на последнем этапе ζ
-  окно постройки 11 минут показывало «жизней 3» без портала, а бот перевходил каждые 30 с (22 раза), пока врата не
-  пропали.
-- Не баг бота (2026-11-22): «сервер молчит 30 с» каждые 6–8 минут в ζ на `gameserver-22-01` у одного аккаунта, в 32
-  случаях за день, причём следующий вход часто тоже 30 с без ответа. В те же минуты аккаунты других серверов с той же
-  машины и на тот же IP 170.33.12.50 связи не теряли, а у одного из них с тем же кодом и конфигом обрывов в ζ нет. Значит,
-  подвисает игровой сервер. Пока бот переподключается, корабль остаётся во вратах: 5 из 8 смертей аккаунта за вечер — во
-  время обрыва.
-- Оставлено как есть (выбор пользователя): между волнами — беговая конфигурация. У the reference plugin `useRunConfig` по умолчанию
-  выкл (конфигурация не меняется); что стояло в профилях `GG_ZETA`, не проверено — их копий здесь нет.
-- Не меняем, на поведение не влияет: the reference plugin смотрит правило Devourer по текущей цели до выбора новой и в этот тик
-  пропускает атаку целиком (без кружения); мы — после выбора цели, с `attacker.tick(false)` (огонь без движения вокруг
-  цели). Итог тот же.
-- Другое, известное: NPC, которых нет ни в таблице конфига, ни в ZetaGate, the reference bot не бьёт (`defaultNpcParam` нет), мы —
-  с радиусом 560; NPC из ZetaGate the reference bot бьёт, даже если в профиле «не бить», у нас главнее конфиг. На дефолт не влияет
-  (ζ1–ζ46 в таблице, все бьются). Своё, чего нет у the reference bot: HOLD_TARGET на NPC ζ (только «нет урона — не бросать»),
-  последние волны (`useEndGateConfig`: конфигурация 1, формация пустая — ничего не меняет), докупка жизней, фарм хромина
-  (выкл), перевход, если портала домой нет 20 с после конца.
-- Копии дефолта «Galaxy Gates Zeta» лежат в папках конфигов аккаунтов («Galaxy Gates Zeta <folder>»).
+**Checking ζ against the reference plugin (2026-11-22).** By the bytecode of a plugin build (the zeta handler, gate handler,
+simple gate plugin, custom loot module, custom collector module) and the memory bot's collector module; the version of 2026-10-16 is not here.
+- It matches: the radii of all 21 names of the zeta handler (with case `StreuneR`/`Streuner`, `UberStreuneR`/`UberStreuner`) and the table
+  ζ1–ζ46 of the config; there are no kamikaze flags in ζ either there or here; the Devourer rule (< 25 %, without IGNORE_BOXES) — boxes by
+  priority, then the nearest, over the whole map (`boxRadius` 10 000 = no radius, like the memory bot's `findBox`); the centre
+  (10 000, 6 000), waiting at (9 500, 5 500) until 250; a turn to the centre, skipping far ones, `targetSwitchOffset` 100; the portals
+  ζ1 → ζ2 → ζ3, the exit — the only portal; getting stuck 1 min → re-entry → (10 000, 0) until 50 → the time ×2; entry — the same
+  portal on x-1 (the memory bot by the destination map 71, we by type 54 not at the centre).
+- Fixed: in ζ the portal is taken at once, like the plugin's `canJump`, — no NPC on the map at all (not only those we
+  hit) and no boxes; the former 3 s of silence (`QUIET_MS`) stayed for the other gates.
+- Fixed (in all gates, like `CustomLootModule.shouldKill`): an NPC behind an invincibility shield is not hit while there are
+  NPCs without a shield on the map; when all have the shield — hit as before. The shield is the client's effect 16 (`NPC_ISH` in the memory bot): the server sends it
+  with the packet `VisualModifierCommand` 33 INVINCIBILITY (`activated`), and it is also in `ShipCreateCommand.modifier` if the NPC is already under
+  the shield; with the old text command `0|n|fx|start|INVINCIBILITY|<id>` (and `RESPAWN_PROTECTION`) until `fx|end` — the same. Plus
+  the ISH-01 flash `0|n|ISH|<id>` (~3 s, `ISH` in the memory bot). The world keeps it in `Ship.invincible`, to the log — "Invincibility shield on
+  …: on / off". At first only the text variant was parsed, and Devourer under the shield was hit all the same: the server
+  sends the binary one. For a target behind the shield "does not lose HP" does not count (in the memory bot's
+  `AttackAPI` such a target is not counted as hung). Found 2026-11-22: Devourer ζ25 under the shield was hit for over two hours
+  without damage, although Infernal ζ26 was nearby.
+- Fixed (in all gates, like the plugin's `canRefresh`: false while `isMapGG`): the planned re-entry once in ~40 min
+  is not done on a gate map and while there is no connection. Before, it went in the middle of ζ ("a calm moment" between targets) and even during
+  a reconnect (2026-11-22, 19:57).
+- Fixed: the gate is set up and there is no portal on x-1 — a re-entry after 30 s, each next one for the same gate twice as late
+  (up to 5 min), before it the build window is asked again. Found 2026-11-22: after death on the last stage of ζ
+  the build window for 11 minutes showed "lives 3" without a portal, and the bot re-entered every 30 s (22 times) until the gate
+  disappeared.
+- Not a bot bug (2026-11-22): "the server is silent for 30 s" every 6–8 minutes in ζ on one game server for one account, in 32
+  cases in a day, and the next entry often also 30 s without an answer. In the same minutes accounts of other servers from the same
+  machine and to the same IP 170.33.12.50 did not lose the connection, and one of them with the same code and config has no drops in ζ. So
+  the game server hangs. While the bot reconnects, the ship stays in the gates: 5 of 8 deaths of the account in an evening were during
+  a drop.
+- Left as is (chosen): between waves — the running configuration. In the plugin `useRunConfig` is off by default (the configuration does not change); what stood in the `GG_ZETA` profiles
+  is not checked — their copies are not here.
+- Not changed, does not affect behaviour: the plugin looks at the Devourer rule by the current target before choosing a new one and in that tick
+  skips the attack altogether (without circling); we — after choosing the target, with `attacker.tick(false)` (fire without movement around
+  the target). The result is the same.
+- Other, known: NPCs that are neither in the config's table nor in the reference zeta handler are not hit by the memory bot (no `defaultNpcParam`), we hit them
+  with radius 560; an NPC from the handler's table the memory bot hits even if the profile says "do not hit", here the config wins. This does not affect the default
+  (ζ1–ζ46 are in the table, all are hit). Ours, not in the memory bot: HOLD_TARGET on ζ NPCs (only "no damage — do not drop"),
+  the last waves (`useEndGateConfig`: configuration 1, the formation is empty — changes nothing), buying lives, chromin farming
+  (off), a re-entry if there is no home portal 20 s after the end.
+- Copies of the default "Galaxy Gates Zeta" lie in the account config folders ("Galaxy Gates Zeta <folder>").
 
 
-## 13. Trinity Trials: конфиг по умолчанию и первый тест (2026-11-28)
+## 13. Trinity Trials: the default config and the first test (2026-11-28)
 
-Default «Galaxy Gates Trinity» (по просьбе пользователя): только `trinity` в списке врат, без спинов, постановки и покупки
-жизней (у Trinity их нет); сложность `trinityDifficulty` 0 — наивысшая открытая (с 2026-11-28, выбор пользователя; было 1);
-копия для теста — в папке аккаунта, «Galaxy Gates Trinity <folder>».
-Бустеров в нём нет (2026-12-01, выбор пользователя): было DMG-B01/B02, EP-B01/B02, HON-B01/B02, DMG-H01 — в полночь
-1.12 при переключении на него каждый аккаунт на нём купил 6–9 бустеров по 10 000 уридия, а Trinity не было. С того же дня
-ежедневная Trinity выключена в настройках этих аккаунтов до возвращения события: включить — галочка
-«каждый день проходить Trinity» в окне аккаунта (`accounts.json` → `trinity.on`).
+The Default "Galaxy Gates Trinity": only `trinity` in the gate list, no spins, set-up or buying lives
+(Trinity has none); the difficulty `trinityDifficulty` 0 — the highest open one (since 2026-11-28, chosen; before 1);
+a copy for the test — in the account's folder, "Galaxy Gates Trinity <folder>".
+No boosters in it (2026-12-01, chosen): there were DMG-B01/B02, EP-B01/B02, HON-B01/B02, DMG-H01 — at midnight
+1.12 when switching to it each account on it bought 6–9 boosters at 10 000 uridium, while there was no Trinity. From the same day
+the daily Trinity is off in these accounts' settings until the event returns: to switch it on — the checkbox
+"pass Trinity every day" in the account window (`accounts.json` → `trinity.on`).
 
-Как входит клиент (запись `recordings/hand-1-20261128-170001`, руками): на 2-1 портал Trinity — тип **304** в
-10 700/3 000 (рядом тип 55 в 10 000/2 000); клиент подлетает, сервер даёт `MapAssetActionAvailableCommand` портала 304, клиент
-шлёт `JumpRequest` — через 80 мс `TrinityTrialsGateWindowCommand{openAttributes [{"2","1"}], isFree false, curLootAmount 0,
-openDifficulty 1}`; клиент — `TrinityTrialsGateEnterRequest{2, 1}`, прыжок на 504 Genome I (10 500/6 700). Свой запрос окна
-(`TrinityTrialsUIRequest` 0) и прыжок вне этого портала (у базы — так бот пробовал 2026-11-28 по неверному первому
-разбору: `session-report --show` печатал только 4 пакета каждого типа, портал 304 был пятым; теперь есть `--all`) сервер не
-отвечает. Поэтому модуль:
-- на x-1 ищет портал 304 (порталы карты должны прийти; нет его 10 с — события на сервере нет, Trinity пропускается), летит к нему
-  (без захода на базу: строитель врат не нужен) и прыгает, когда сервер его предлагает; окна нет 30 с у портала — пропуск на 5 мин;
-- арена — `trinityAttribute`, если окно её предлагает, иначе первая предложенная (арены по дням: Hellfire пн/ср/пт, Genome
-  вт/чт/сб, обе в воскресенье — FAQ форума);
-- бесплатно — `openAttributes` {арена, "1"} (общий `isFree` был false при бесплатном входе) или `isFree`; иначе нужны ключи
-  (`curLootAmount`), нет — врата пропускаются на 5 мин;
-- карта — `trinityMap` 1 (x-1, по умолчанию) или 8 (the reference bot `jumpingMap` X-8; врата есть на обеих), только Trinity в списке.
-- раз в день: бесплатный вход — один на арену в сутки, сброс в 00:00 по серверу (FAQ); если ни у одной открытой арены
-  бесплатного входа нет и ключей нет — Trinity ждёт до 00:00 Europe/Berlin (+1 мин) и до того окно не просит; в воскресенье
-  (открыты обе) сначала арена с ещё бесплатным входом;
-- проход руками (запись `session-20261128-170210-4`, 7 мин): после него клиент снова на 2-1 у базы (новая сессия).
+How the client enters (the recording `recordings/hand-1-20261128-170001`, by hand): on 2-1 the Trinity portal is type **304** at
+10 700/3 000 (next to it type 55 at 10 000/2 000); the client approaches, the server gives `MapAssetActionAvailableCommand` of the portal 304, the client
+sends `JumpRequest` — 80 ms later `TrinityTrialsGateWindowCommand{openAttributes [{"2","1"}], isFree false, curLootAmount 0,
+openDifficulty 1}`; the client — `TrinityTrialsGateEnterRequest{2, 1}`, a jump to 504 Genome I (10 500/6 700). Its own window request
+(`TrinityTrialsUIRequest` 0) and a jump outside this portal (at the base — the bot tried so on 2026-11-28 by the wrong first
+analysis: `session-report --show` printed only 4 packets of each type, portal 304 was the fifth; now there is `--all`) the server does not
+answer. So the module:
+- on x-1 looks for the portal 304 (the map's portals must arrive; if it is absent for 10 s — there is no event on the server, Trinity is skipped), flies to it
+  (without visiting the base: the gate builder is not needed) and jumps when the server offers it; no window for 30 s at the portal — skip for 5 min;
+- the arena — `trinityAttribute`, if the window offers it, otherwise the first offered (arenas by day: Hellfire Mon/Wed/Fri, Genome
+  Tue/Thu/Sat, both on Sunday — the forum FAQ);
+- free — `openAttributes` {arena, "1"} (the common `isFree` was false for a free entry) or `isFree`; otherwise keys are needed
+  (`curLootAmount`), none — the gate is skipped for 5 min;
+- the map — `trinityMap` 1 (x-1, default) or 8 (the reference packet bot's `jumpingMap` X-8; the gate exists on both), only Trinity in the list.
+- once a day: a free entry is one per arena per day, the reset at 00:00 by the server (FAQ); if no open arena
+  has a free entry and there are no keys — Trinity waits until 00:00 Europe/Berlin (+1 min) and does not ask for the window before; on Sunday
+  (both open) first the arena with a still free entry;
+- a run by hand (the recording `session-20261128-170210-4`, 7 min): after it the client is again on 2-1 at the base (a new session).
 
-## 14. Trinity Trials каждый день, поверх любого конфига (2026-11-28, выбор пользователя)
+## 14. Trinity Trials every day, on top of any config (2026-11-28, chosen)
 
-Настройка аккаунта (окно аккаунта, `local/accounts.json` → `trinity {on, config}`): «каждый день проходить Trinity Trials» и
-«Конфиг для Trinity» — по умолчанию «Galaxy Gates Trinity» программы, можно свой. Свой — только конфиг модуля «Врата», где в
-списке включены одни Trinity Trials (`TrinityConfigs`): в окне в списке только такие, при сохранении — проверка с причиной;
-перед переключением снова (конфиг могли изменить) — не подходит, берётся Default, с предупреждением раз в день.
+An account setting (the account window, `local/accounts.json` → `trinity {on, config}`): "pass Trinity Trials every day" and
+"Config for Trinity" — by default the program's "Galaxy Gates Trinity", or one's own. Its own — only a config of the "Gates" module where
+only Trinity Trials are on in the list (`TrinityConfigs`): in the window only such ones are in the list, on saving — a check with the reason;
+before switching, again (the config could have been changed) — not suitable, the Default is taken, with a warning once a day.
 
-Trinity Trials — событие на срок, не постоянные врата: игра включает его обычно на месяц (2026: 28.01–27.02, март,
-сентябрь — анонсы форума board-en/de/ro; ноябрь — по логам ботов, портал стоял до 30.11). Пока событие идёт — портал (304)
-на x-1 каждый день и бесплатный вход раз в сутки; вне события портала нет совсем. 1.12.2026 в 00:00 на четырёх аккаунтах
-(разные серверы) сервер прислал порталы x-1 без 304: «на карте нет портала Trinity (304)» → «окно не пришло
-за 3 мин», возврат прежнего конфига, до следующих 00:00 не пробует. Это ожидаемо: когда событие вернётся, проход
-начнётся сам; выключать галочку не обязательно (теряется ~5–7 мин каждую полночь на перелёт к x-1).
+Trinity Trials is an event for a period, not a permanent gate: the game usually turns it on for a month (2026: 28.01–27.02, March,
+September — announcements of the forum board-en/de/ro; November — by the logs of bots, the portal stood until 30.11). While the event runs — the portal (304)
+on x-1 every day and a free entry once a day; outside the event there is no portal at all. On 1.12.2026 at 00:00 on four accounts
+(different servers) the server sent the x-1 portals without 304: "no Trinity portal (304) on the map" → "the window did not come
+in 3 min", the former config returned, it does not try until the next 00:00. This is expected: when the event returns, the run
+starts by itself; it is not necessary to switch off the checkbox (about 5–7 min are lost every midnight on the flight to x-1).
 
-`TrinityDaily` (поток `trinity-<account>`, кроме помощников LoW):
-- раз в серверные сутки (Europe/Berlin, после 00:00; при запуске — если сегодня ещё не было): аккаунт в игре и **не во вратах**
-  (Galaxy Gates, LoW, EBG — любые карты `GateCatalog`: их дожидается; всё остальное — бехемот, квесты, палладий-фарм — прерывает;
-  этап палладия (`PalladiumStage.holds`) дожидается) — переключает на конфиг Trinity живым переключателем;
-- запоминает, к чему вернуться: конфиг, что шёл, выбранный руками (нет — план/расписание) и конфиг в настройках аккаунта, в
-  `local/trinity-<account>.properties` — перезапуск программы доводит день так же;
-- проходит модуль врат (§13): бесплатные входы дня, ключи **не тратит** (`trinityKeys` false по умолчанию); в воскресенье обе арены;
-- возвращает прежнее, когда: окно после переключения пришло и бесплатных входов ни у одной арены нет; окно не пришло за 3 мин
-  на x-1/x-8 вне врат (перелёт туда не считается) (Trinity на сервере нет); 45 мин в игре на конфиге Trinity (не во вратах); конфиг сменили руками во время
-  прохода — назад не переключает. День отмечен — до следующих 00:00 ничего;
-- пока идёт проход, стратег прокачки конфиг не меняет (`TrinityDaily.holds`), расписание не действует (как при выборе руками);
-  после возврата — снова. Аккаунты независимы: в полночь могут переключиться все сразу.
-- сложность: уровни открываются модулем ОС постепенно — I при уровне 1, II при 6, III при 11, IV при 21, V при 31 (FAQ форума
-  board-en «FAQ - Trinity Trials», вики darkorbitwiki.com; V есть только на вики). Сервер в окне шлёт `openDifficulty` —
-  наивысшую открытую; `trinityDifficulty` 0 (в обоих конфигах программы) берёт её, 1–5 — не выше её (`GateModule.trinityDifficulty`);
-  в окне конфига — «наивысшая открытая».
-- модуль ОС, сложность и патроны (2026-11-30, docs/CANNONS.md §6 «Сделано»): до входа — улучшение модуля призмами и
-  ускорение за Xyralith (`trinityUpgrade`, `trinitySkip`, по умолчанию включены); `trinityHardLaser` с `trinityHardFrom` — одни
-  патроны на арене от этой сложности; `trinityEasyUntil {prometheus, laser}` — сложность 1 и одни эти патроны, пока Прометеев
-  меньше (с 2026-12-05 ни в одном конфиге программы).
-  В окне конфига — раздел «Trinity Trials»: «Патроны на арене», «…со сложности», обе галочки модуля.
-- стартеры прокачки — без галочки, с Goliath и всеми лазерами за кредиты, на конфиге «Leveling Trinity» (docs/LEVELING.md
-  «Trinity у стартеров»).
+`TrinityDaily` (the thread `trinity-<account>`, except LoW helpers):
+- once per server day (Europe/Berlin, after 00:00; at start — if it has not been today yet): the account is in the game and **not in the gates**
+  (Galaxy Gates, LoW, EBG — any `GateCatalog` maps: it waits for them; everything else — behemoth, quests, palladium farming — it interrupts;
+  the palladium stage (`PalladiumStage.holds`) it waits for) — switches to the Trinity config with the live switch;
+- remembers what to return to: the config that was running, one chosen by hand (none — the plan/schedule) and the config in the account settings, in
+  `local/trinity-<account>.properties` — a program restart finishes the day the same way;
+- the gate module passes (§13): the day's free entries, it **does not spend** keys (`trinityKeys` false by default); on Sunday both arenas;
+- returns the former when: the window came after the switch and no arena has free entries; the window did not come in 3 min
+  on x-1/x-8 outside the gates (the flight there does not count) (there is no Trinity on the server); 45 min in the game on the Trinity config (not in the gates); the config was changed by hand during
+  the run — it does not switch back. The day is marked — nothing until the next 00:00;
+- while a run goes, the leveling strategist does not change the config (`TrinityDaily.holds`), the schedule does not act (as with a choice by hand);
+  after the return — again. Accounts are independent: at midnight all may switch at once.
+- difficulty: levels are opened by the OS module gradually — I at level 1, II at 6, III at 11, IV at 21, V at 31 (the forum FAQ
+  board-en "FAQ - Trinity Trials", the wiki darkorbitwiki.com; V is only on the wiki). The server in the window sends `openDifficulty` —
+  the highest open one; `trinityDifficulty` 0 (in both of the program's configs) takes it, 1–5 — no higher than it (`GateModule.trinityDifficulty`);
+  in the config window — "the highest open one".
+- the OS module, difficulty and ammunition (2026-11-30, docs/CANNONS.md §6 "Done"): before entry — upgrading the module with prisms and
+  acceleration for Xyralith (`trinityUpgrade`, `trinitySkip`, on by default); `trinityHardLaser` with `trinityHardFrom` — one
+  ammunition on the arena from this difficulty; `trinityEasyUntil {prometheus, laser}` — difficulty 1 and only this ammunition while there are fewer Prometheus
+  (since 2026-12-05 in no config of the program).
+  In the config window — the section "Trinity Trials": "Ammunition on the arena", "…from difficulty", both module checkboxes.
+- leveling starters — without the checkbox, with a Goliath and all lasers for credits, on the config "Leveling Trinity" (docs/LEVELING.md
+  "Trinity for starters").
 
-## 15. Быстрое прохождение как the reference bot (`modules.gate.fast`, 2026-11-29)
+## 15. Fast passing as in a reference plugin (`modules.gate.fast`, 2026-11-29)
 
-Задача пользователя: дополнительная логика быстрого прохождения ABG по примеру the reference bot, по галочке в конфиге, и свой
-дефолтный конфиг. Обычный путь модуля врат (§5, §10, §11) остаётся как был: без галочки ни одна строка его поведения не
-меняется (с согласия пользователя: текущая логика рабочая, новая — только дополнение).
+The task: extra logic for fast ABG passing modelled on a feature-rich paid gate plugin, behind a config checkbox, and its own
+default config. The usual path of the gate module (§5, §10, §11) stays as it was: without the checkbox not one line of its behaviour
+changes (approved: the current logic works, the new one is only an addition).
 
-### Что в the reference bot
+### What the reference plugin has
 
-Профиль `the reference bot/configs/ABG.json` играет не the reference plugin, а `eu.darkbot.carnagegalaxy.modules.galaxy.GalaxyModule` из
-платного `CarnagePluginPlus.jar`. Код зашифрован ZKM (имена классов `a`…`j`, строки зашифрованы), декомпилятора здесь нет —
-логика восстановлена по названиям и описаниям настроек (`eu/darkbot/carnageplus/lang/strings_en.properties` внутри jar),
-числовым константам классов и значениям профиля. Байт-в-байт повторить её нельзя; где формула не известна — сказано ниже.
+The profile `ABG.json` of that plugin is played not by the generic gate plugin but by the paid plugin's own galaxy module.
+The code is obfuscated (class names `a`…`j`, strings encrypted), there is no decompiler here —
+the logic is reconstructed from the names and descriptions of the settings (the language strings inside the jar),
+the numeric constants of the classes and the profile values. It cannot be repeated byte for byte; where a formula is unknown — it is said below.
 
-Настройки модуля (значения профиля ABG):
+The module's settings (the values of the ABG profile):
 
-| Раздел | Настройка | Значение | Смысл (из описания) |
+| Section | Setting | Value | Meaning (from the description) |
 |---|---|---|---|
-| General | `REPAIR_BETWEEN` | 0,3–0,8 | ремонт от 30 % до 80 % |
-| | `ATTACK_MODE` / `ROAM_MODE` / `REPAIR_MODE` | конф. 1 + Moth | бой, полёт и ремонт в одном режиме |
-| | `END_GATE_MODE` | конф. 2 + Veteran | конец врат |
-| | `START_POSITION_X/Y` | 0,33 / 0,28 | куда встать до начала волны (доля карты: 0 — лево/верх) |
-| Collecting | `KILLING_COLLECT_RADIUS` | 150 | ящики в бою только так близко |
-| | `NPC_AWAY_COLLECT_RADIUS` | 3 000 | ящики, пока NPC дальше этого |
-| | `COLLECT_ODD_BOXES_WITH_PET` | нет | ящики «странного» приоритета питомцем |
-| Offensive | `HARD_LOCK_PERCENT` | 0,2 | цель с HP ≤ 20 % не меняется до гибели; ниже 25 % ещё и «commit chase»; 0 — выкл. |
-| | `COMMIT_RADIUS_REDUCTION` | 0,05 | при HP цели < 25 % круг уже на столько (не больше 50 %) |
-| | `TARGET_SWITCH_COOLDOWN` | 0 с | минимум между сменами цели |
-| | `CORNER_ABORT_DISTANCE` | 1 500 | NPC так близко к левому верхнему или правому нижнему углу — брать другого вне угла (ломает hard lock) |
-| | `USE_FACTUAL_DISTANCE_FLOOR`, `FACTUAL_DISTANCE_TOLERANCE` | да, 10 | точка движения не глубже радиуса круга минус допуск |
-| Other | `RAIL_PULL` | 3,0 | сила притяжения к кольцу |
-| | `CUSTOM_RAIL`, `CUSTOM_RAIL_X/Y/RADIUS`, `APPROACH_RAIL_1` | да, 0,5/0,5, 3 000, да | кольцо 1 для NPC с флагом R1; «approach» — направление круга к его центру |
-| | `CUSTOM_RAIL_2`… | нет | кольцо 2 для NPC с флагом R2 |
-| Gates | `JUMP_IN` / `PRIORITY` / `MINIMUM_LIVES` / `JUMP_OUT_WAVE` | α да/3, β да/2, γ да/−1; 0; 0 | вход, приоритет, жизни, выход на волне |
-| Dev Test | `prediction time`, `fixed NPC prediction speed` | — | упреждение по таблице максимальных скоростей NPC врат (класс `h`: 100–500) |
+| General | `REPAIR_BETWEEN` | 0.3–0.8 | repair from 30 % to 80 % |
+| | `ATTACK_MODE` / `ROAM_MODE` / `REPAIR_MODE` | config 1 + Moth | fight, flight and repair in one mode |
+| | `END_GATE_MODE` | config 2 + Veteran | the gate end |
+| | `START_POSITION_X/Y` | 0.33 / 0.28 | where to stand before a wave begins (a share of the map: 0 — left/top) |
+| Collecting | `KILLING_COLLECT_RADIUS` | 150 | boxes in a fight only this close |
+| | `NPC_AWAY_COLLECT_RADIUS` | 3 000 | boxes while the NPCs are farther than this |
+| | `COLLECT_ODD_BOXES_WITH_PET` | no | boxes of "odd" priority by the pet |
+| Offensive | `HARD_LOCK_PERCENT` | 0.2 | a target with HP ≤ 20 % is not changed until it dies; below 25 % also a "commit chase"; 0 — off |
+| | `COMMIT_RADIUS_REDUCTION` | 0.05 | at target HP < 25 % the circle is tighter by this much (no more than 50 %) |
+| | `TARGET_SWITCH_COOLDOWN` | 0 s | the minimum between target changes |
+| | `CORNER_ABORT_DISTANCE` | 1 500 | an NPC this close to the top-left or bottom-right corner — take another outside the corner (breaks the hard lock) |
+| | `USE_FACTUAL_DISTANCE_FLOOR`, `FACTUAL_DISTANCE_TOLERANCE` | yes, 10 | the movement point is not deeper than the circle's radius minus the tolerance |
+| Other | `RAIL_PULL` | 3.0 | the strength of attraction to the ring |
+| | `CUSTOM_RAIL`, `CUSTOM_RAIL_X/Y/RADIUS`, `APPROACH_RAIL_1` | yes, 0.5/0.5, 3 000, yes | ring 1 for NPCs with the flag R1; "approach" — the circle's direction towards its centre |
+| | `CUSTOM_RAIL_2`… | no | ring 2 for NPCs with the flag R2 |
+| Gates | `JUMP_IN` / `PRIORITY` / `MINIMUM_LIVES` / `JUMP_OUT_WAVE` | α yes/3, β yes/2, γ yes/−1; 0; 0 | entry, priority, lives, exit at a wave |
+| Dev Test | `prediction time`, `fixed NPC prediction speed` | — | lead by a table of the gate NPCs' maximum speeds (class `h`: 100–500) |
 
-Флаги NPC модуля: `CUSTOM_RAIL` (R1), `CUSTOM_RAIL_2` (R2), `NO_RUSH` (не добивать: ближний NPC, без погони за почти
-убитым), `PRIORITY_KILL` (hard lock, как только NPC потерял хоть сколько HP; не на ремонте; NO_RUSH и угол сильнее).
-Этапы модуля: `TRAVELING`, `WAITING`, `WAITING_IN_GATE`, `ATTACKING`, `ATTACKING_IN_CORNER`, `COLLECTING`,
-`COLLECTING_WITHOUT_NPC`, `REPAIRING`, `JUMPING`. Статистика `carnage-data/carnage_galaxy_gate_stats.properties` (число,
-провалы, быстрейший, медленнейший по вратам) в изученной копии пуста — доказательств скорости нет.
+The module's NPC flags: `CUSTOM_RAIL` (R1), `CUSTOM_RAIL_2` (R2), `NO_RUSH` (do not finish off: the nearest NPC, without chasing a nearly
+killed one), `PRIORITY_KILL` (hard lock as soon as the NPC lost any HP; not while repairing; NO_RUSH and the corner are stronger).
+The module's stages: `TRAVELING`, `WAITING`, `WAITING_IN_GATE`, `ATTACKING`, `ATTACKING_IN_CORNER`, `COLLECTING`,
+`COLLECTING_WITHOUT_NPC`, `REPAIRING`, `JUMPING`. The statistics file (count,
+failures, fastest, slowest per gate) in the studied copy is empty — there is no proof of speed.
 
-Прочее в профиле: в таблице NPC ни у кого нет флагов GalaxyModule — кольца не работают; флаги `USE_KAMIKAZE` и
-`WAIT_CENTER` — плагина the reference plugin, а он в профиле выключен целиком (`PLUGIN_INFOS`: все функции the reference plugin в `DISABLED_FEATURES`), так
-что камикадзе в the reference bot ABG нет (как и сказано в §8). У NPC α стоит `kill: false` при включённом входе в α — вероятно, α там не
-проходят; радиусы β/γ совпадают с нашим каталогом. `attackKey 3` (RSB) — на Protegit β/γ и Kristallin, Sibelonit, Kristallon γ.
+Other in the profile: in the NPC table nobody has the module's flags — the rings do not work; the flags `USE_KAMIKAZE` and
+`WAIT_CENTER` belong to another plugin, which is switched off entirely in the profile (all its features are in `DISABLED_FEATURES`), so
+there is no kamikaze in that ABG (as said in §8). The α NPCs have `kill: false` with the entry into α on — probably α is not
+passed there; the β/γ radii match our catalog. `attackKey 3` (RSB) — on Protegit β/γ and Kristallin, Sibelonit, Kristallon γ.
 
-### Как сделано у нас
+### How we do it
 
-`GateFast` (`orbit.bot.mod`) — настройки `modules.gate.fast`, по умолчанию `enabled: false`; работает во всех вратах модуля,
-кроме EBG и Trinity (у них свои пути). Во вкладке «Врата» — раздел «Быстрые врата (как the reference bot)».
+`GateFast` (`orbit.bot.mod`) — the settings `modules.gate.fast`, `enabled: false` by default; works in all gates of the module,
+except EBG and Trinity (they have their own paths). In the "Gates" tab — the section "Fast gates".
 
-| Настройка | По умолчанию | Что делает |
+| Setting | Default | What it does |
 |---|---|---|
-| `enabled` | нет | галочка; выключено — модуль как раньше |
-| `startX`, `startY` | 0,33, 0,28 | между волнами ждать здесь (доля карты; ABG 21 000 × 13 100 → 6 930 / 3 668), а не у (9 500, 5 500) |
-| `hardLock` | 0,2 | цель с HP ≤ 20 % держится до гибели: ни смена на ближнюю, ни `skipFar` её не снимают |
-| `commitReduction` | 0,05 | ниже 25 % HP цели радиус круга × 0,95 (не больше −50 %); у NO_RUSH и при `hardLock` 0 — нет |
-| `switchCooldownSec` | 0 | не менять цель чаще (0 — как обычно) |
-| `cornerAbort` | 1 500 | NPC в 1 500 от угла (0,0) или (ширина, высота) не берутся, пока есть другие вне угла; добивание такой цели снимается |
-| `factualFloor`, `floorTolerance` | да, 10 | круг the reference bot издалека целит в половину радиуса внутрь — здесь не глубже радиуса − 10 |
-| `fightBoxRadius` | 150 | в бою ящики только в 150 от корабля (обычно 400) |
-| `awayBoxRadius` | 3 000 | ни одного NPC для боя в 3 000 от корабля — сначала ящики в 3 000, огонь не прекращается |
-| `railPull` | 3 | притяжение к кольцу: точка круга сдвигается к ближней точке кольца на `pull / (pull + 1)` пути (формула наша: у the reference bot она не известна) |
-| `rail1`, `rail2` | {вкл., к центру, 0,5, 0,5, 3 000}; кольцо 2 выкл. | кольца для NPC с флагами `CUSTOM_RAIL` / `CUSTOM_RAIL_2`; «к центру» — из двух сторон круга та, что ближе к центру кольца |
+| `enabled` | no | the checkbox; off — the module as before |
+| `startX`, `startY` | 0.33, 0.28 | between waves wait here (a share of the map; ABG 21 000 × 13 100 → 6 930 / 3 668), not at (9 500, 5 500) |
+| `hardLock` | 0.2 | a target with HP ≤ 20 % is held until it dies: neither a switch to a nearer one nor `skipFar` removes it |
+| `commitReduction` | 0.05 | below 25 % of the target's HP the circle radius × 0.95 (no more than −50 %); with NO_RUSH and with `hardLock` 0 — none |
+| `switchCooldownSec` | 0 | do not change the target more often (0 — as usual) |
+| `cornerAbort` | 1 500 | an NPC within 1 500 of the corner (0,0) or (width, height) is not taken while there are others outside the corner; finishing off such a target is cancelled |
+| `factualFloor`, `floorTolerance` | yes, 10 | the reference circle from afar aims half a radius inside — here not deeper than the radius − 10 |
+| `fightBoxRadius` | 150 | in a fight boxes only within 150 of the ship (usually 400) |
+| `awayBoxRadius` | 3 000 | no NPC for the fight within 3 000 of the ship — boxes within 3 000 first, fire does not stop |
+| `railPull` | 3 | attraction to the ring: the circle's point is shifted towards the nearest point of the ring by `pull / (pull + 1)` of the way (our own formula: the reference one is unknown) |
+| `rail1`, `rail2` | {on, to the centre, 0.5, 0.5, 3 000}; ring 2 off | rings for NPCs with the flags `CUSTOM_RAIL` / `CUSTOM_RAIL_2`; "to the centre" — of the two sides of the circle the one nearer to the ring's centre |
 
-Флаги NPC `CUSTOM_RAIL`, `CUSTOM_RAIL_2`, `NO_RUSH`, `PRIORITY_KILL` добавлены в `BotConfig.NpcFlag` (окно флагов
-во вкладке NPC; импорт the reference bot узнаёт и `…GalaxyFlag<name>`); действуют только при включённых быстрых вратах.
+The NPC flags `CUSTOM_RAIL`, `CUSTOM_RAIL_2`, `NO_RUSH`, `PRIORITY_KILL` are added to `BotConfig.NpcFlag` (the flags window
+in the NPC tab; the import of reference-bot profiles also recognises `…GalaxyFlag<name>`); they act only with fast gates on.
 
-Чего нет (не переносится настройкой модуля или не известно):
-- упреждение по таблице скоростей NPC: имена в таблице зашифрованы; у нас упреждение the reference bot 0,4 с по наблюдаемой скорости;
-- «commit chase» сверх сужения круга (что именно он делает ещё — не сказано); у нас есть `RUN_CONFIG_IN_CIRCLE` конфига;
-- `JUMP_OUT_WAVE` (выход на волне) и `COLLECT_ODD_BOXES_WITH_PET` — в профиле выключены;
-- `REPAIR_BETWEEN` и режимы `ATTACK/ROAM/REPAIR_MODE` — у нас это вкладки «Безопасность» и «Общее», они заданы в дефолтном
-  конфиге, галочкой не меняются.
+What is missing (not carried over by a module setting or unknown):
+- the lead by a table of NPC speeds: the names in the table are encrypted; we have the reference lead of 0.4 s by the observed speed;
+- the "commit chase" beyond the circle narrowing (what else exactly it does is not said); we have the config's `RUN_CONFIG_IN_CIRCLE`;
+- `JUMP_OUT_WAVE` (exit at a wave) and `COLLECT_ODD_BOXES_WITH_PET` — off in the profile;
+- `REPAIR_BETWEEN` and the modes `ATTACK/ROAM/REPAIR_MODE` — here these are the "Safety" and "General" tabs, they are set in the default
+  config, not changed by the checkbox.
 
-### Default «Galaxy Gates ABG Fast»
+### Default "Galaxy Gates ABG Fast"
 
-Копия «Galaxy Gates ABG» с отличиями из профиля the reference bot: `fast.enabled` да (значения профиля); бой и полёт — конфиг. 1 Moth;
-ремонт 30 → 80 % в конфиг. 1 Moth; камикадзе выключен, флаги KAMIKAZE с NPC врат сняты; формации по NPC не заданы (все — Moth
-боя). Оставлено как в нашем ABG (правила пользователя): порядок α → β → γ, спины только за бесплатную энергию, жизни ≥ 3 за
-уридий, конец врат — конфиг. 1 Veteran (the reference bot: конфиг. 2 Veteran), HOLD_TARGET у NPC врат, патроны MCB-25 по NPC.
+A copy of "Galaxy Gates ABG" with differences from that plugin's profile: `fast.enabled` yes (the profile's values); fight and flight — config 1 Moth;
+repair 30 → 80 % in config 1 Moth; kamikaze off, the KAMIKAZE flags removed from the gate NPCs; formations by NPC not set (all — the Moth
+of combat). Left as in our ABG (rules): the order α → β → γ, spins only for free energy, lives ≥ 3 for
+uridium, the gate end — config 1 Veteran (the plugin: config 2 Veteran), HOLD_TARGET on gate NPCs, ammunition MCB-25 by NPC.
 
-Скорость сравнивать по «Итоги» → «Врата» → «Проход, ср.» (`Stats.gate` `seconds` / `done`, от входа до «пройдены»):
-несколько проходов на «Galaxy Gates ABG», затем столько же на «Galaxy Gates ABG Fast», на одном аккаунте.
+Compare speed by "Totals" → "Gates" → "Run, avg." (`Stats.gate` `seconds` / `done`, from entry to "passed"):
+several runs on "Galaxy Gates ABG", then as many on "Galaxy Gates ABG Fast", on one account.
 
-## 16. Конец врат держится до выхода (2026-11-29)
+## 16. The gate end is held until exit (2026-11-29)
 
-Баг: с «Последний этап врат — своя конфигурация и формация» бот ставил Veteran и тут же менял назад. Конец врат подменял
-только режимы боя и полёта, а между волнами модуль ждёт в режиме бегства (Ring), ремонт идёт в режиме ремонта, камикадзе — в
-своём, прыжок в портал — в `travel`; каждый из них сбрасывал формацию конца.
+A bug: with "The last gate stage — its own configuration and formation" the bot set Veteran and at once changed it back. The gate end replaced
+only the combat and flight modes, while between waves the module waits in the flee mode (Ring), repair goes in the repair mode, kamikaze — in
+its own, the jump into the portal — in `travel`; each of them reset the end formation.
 
-Теперь (`GateModule.endHeld` + `ShipSetup.hold`): как только начался последний этап (волна сервера или номер волны NPC, как
-раньше), это запоминается до выхода из врат, и режим конца (`endGateConfig` + `endGateFormation`) держится на карте врат при
-любом запросе режима — ожидание волны, ремонт, камикадзе, ящики, полёт к порталу домой — пока сервер не выкинет корабль из
-врат (смена карты снимает удержание сама; гибель — тоже выход, после возвращения на последний этап конец снова держится).
-В логе один раз: «Врата …: держу … до выхода из врат». Без галочки конца врат ничего не меняется.
+Now (`GateModule.endHeld` + `ShipSetup.hold`): as soon as the last stage has begun (the server's wave or the NPC's wave number, as
+before), this is remembered until the exit from the gates, and the end mode (`endGateConfig` + `endGateFormation`) is held on the gate map under
+any mode request — waiting for a wave, repair, kamikaze, boxes, flying to the home portal — until the server throws the ship out of the
+gates (a map change removes the hold itself; death is also an exit, after returning to the last stage the end is held again).
+In the log once: "Gate …: holding … until exit from the gates". Without the gate-end checkbox nothing changes.
 
-## 17. Экономика ABG и кубов: уридий и патроны (два аккаунта, 29–30.11)
+## 17. The economics of ABG and cubes: uridium and ammunition (two runs, 29–30.11)
 
-Аккаунт А: вечер 29.11 на копии «Galaxy Gates ABG», ночь и утро 30.11 на кубах. Цифры из часовых сводок и
-`local/today-<account>.json`, округлены (к = тысяча, м = миллион). Вопрос: окупает ли уридий за кубы патроны,
-которые даёт ABG (покупать UCB-100 под кубы не собираемся).
+Run A: the evening of 29.11 on a copy of "Galaxy Gates ABG", the night and morning of 30.11 on cubes. The figures are from the hourly summaries and
+`local/today-<account>.json`, rounded (k = thousand, m = million). The question: does the uridium for cubes pay back the ammunition
+that ABG gives (we do not intend to buy UCB-100 for cubes).
 
-**ABG, 29.11 16:19–22:52, около 6,5 ч, 8 врат (α ×3, β ×3, γ ×2).** Воскресенье (День двойных наград врат), без премиума.
-Цена спина была 85 уридия: выходная скидка −15 % (суббота и воскресенье; в логе за 29.11 «цена спина 85»),
-других скидок не было. День двойных наград не удваивает уридий и патроны (удваивается остальное: опыт, честь, ресурсы),
-так что по уридию и UCB-100 воскресенье — как любой выходной. Другие цены спина — в «Шпаргалке» ниже.
+**ABG, 29.11 16:19–22:52, about 6.5 h, 8 gates (α ×3, β ×3, γ ×2).** Sunday (the Gates Double Reward Day), no premium.
+The spin price was 85 uridium: a weekend discount of −15 % (Saturday and Sunday; the log for 29.11 says "spin price 85"),
+there were no other discounts. The double reward day does not double uridium and ammunition (the rest is doubled: experience, honor, resources),
+so for uridium and UCB-100 Sunday is like any weekend day. Other spin prices — in the "Cheat sheet" below.
 
-| Уридий | Всего | В час |
+| Uridium | Total | Per hour |
 |---|---|---|
-| потрачено на спины | 554к | ~85к |
-| потрачено на бустеры | 20к | |
-| заработано (награды врат, NPC) | 407к | ~63к |
-| **чистый расход на постройку** | **147к** | ~23к |
-| чистый расход с бустерами | 167к | |
+| spent on spins | 554k | ~85k |
+| spent on boosters | 20k | |
+| earned (gate rewards, NPCs) | 407k | ~63k |
+| **net spending on building** | **147k** | ~23k |
+| net spending with boosters | 167k | |
 
-| Патроны получено | Всего | В час |
+| Ammunition received | Total | Per hour |
 |---|---|---|
-| **UCB-100** | **323к** | ~50к |
-| MCB-25 | 420к | ~65к |
-| MCB-50 | 152к | ~23к |
-| SAB-50 | 122к | ~19к |
+| **UCB-100** | **323k** | ~50k |
+| MCB-25 | 420k | ~65k |
+| MCB-50 | 152k | ~23k |
+| SAB-50 | 122k | ~19k |
 
-Ещё диаметрион +144 (γ) и дизайн Goliath Plus. Сколько патронов сожгли сами врата, за этот день не записано (дневной
-счётчик хранит только текущий день), поэтому расход UCB-100 во вратах в счёт не вошёл.
+Also diametrion +144 (γ) and a Goliath Plus design. How much ammunition the gates burned themselves is not recorded for that day (the daily
+counter keeps only the current day), so the UCB-100 spending in the gates is not in the count.
 
-Не от ABG: 29.11 между 22:52 и 23:11, пока бот стоял, с баланса ушло ~645к уридия и ~1,2 млрд кредитов — бот ничего
-не покупал, в расчёт не входит.
+Not from ABG: on 29.11 between 22:52 and 23:11, while the bot stood, ~645k uridium and ~1.2 billion credits left the balance — the bot bought
+nothing, not included in the calculation.
 
-**ABG на аккаунте Б, тот же вечер 29.11, 16:19–23:22.** Те же условия: воскресенье, цена спина 85 (выходная
-скидка), без премиума. 9 врат: α ×4, β ×4, γ ×1; восемь с 17:19 до 22:16, девятые β закончились в 23:22 (после Trinity). Цифры
-ниже — за 16:00–23:00 (7 ч, первые 19 мин — инвоки, они UCB-100 не дают); награда девятых β в сводке 23:07–00:00
-смешана с Trinity и сюда не вошла (там UCB-100 +40к).
+**ABG in run B, the same evening of 29.11, 16:19–23:22.** The same conditions: Sunday, the spin price 85 (the weekend
+discount), no premium. 9 gates: α ×4, β ×4, γ ×1; eight from 17:19 to 22:16, the ninth β finished at 23:22 (after Trinity). The figures
+below are for 16:00–23:00 (7 h, the first 19 min — invokes, which give no UCB-100); the reward of the ninth β in the summary 23:07–00:00
+is mixed with Trinity and is not included here (there UCB-100 +40k).
 
-| Уридий | Всего | В час |
+| Uridium | Total | Per hour |
 |---|---|---|
-| потрачено на спины | 623к | ~89к |
-| потрачено на бустеры | 20к | |
-| заработано (награды врат, NPC) | 421к | ~60к |
-| **чистый расход на постройку** | **202к** | ~29к |
-| чистый расход с бустерами | 222к | |
+| spent on spins | 623k | ~89k |
+| spent on boosters | 20k | |
+| earned (gate rewards, NPCs) | 421k | ~60k |
+| **net spending on building** | **202k** | ~29k |
+| net spending with boosters | 222k | |
 
-| Патроны получено | Всего | В час |
+| Ammunition received | Total | Per hour |
 |---|---|---|
-| **UCB-100** | **347к** (с девятыми β ~387к) | ~50к |
-| MCB-25 | 507к | ~72к |
-| MCB-50 | 169к | ~24к |
-| SAB-50 | 138к | ~20к |
+| **UCB-100** | **347k** (with the ninth β ~387k) | ~50k |
+| MCB-25 | 507k | ~72k |
+| MCB-50 | 169k | ~24k |
+| SAB-50 | 138k | ~20k |
 
-Ещё диаметрион +14.
+Also diametrion +14.
 
-**А и Б: почему у Б на первый взгляд дороже.** В лоб: А ~0,45 уридия за UCB-100 (147к / 323к), Б ~0,58
-(202к / 347к). Разница почти вся от того, что считается за вечер, а не от цены:
-- **запас частей.** Спины покупают части; часть уридия уходит в части, которые ещё не стали вратами. А начал с
-  α 0/34, β 47/48, γ 73/82 (120 частей) и закончил с 135 — отложил +15. Б начал с α 14/34, β 38/48, γ 0/82 (52) и
-  закончил с α 27/34, β 0/48, γ 65/82 (92) — отложил +40. Часть обходится в ~1,3к уридия, так что Б вложил в запас
-  ~55к, А ~20к; это уридий на следующие врата, а не на эти патроны;
-- **девятые β.** Их части Б оплатил до 23:00, а их награда (~40к UCB-100) в расчёт не попала.
+**A and B: why B looks more expensive at first glance.** Head on: A ~0.45 uridium per UCB-100 (147k / 323k), B ~0.58
+(202k / 347k). The difference is almost all from what is counted for the evening, not from the price:
+- **the stock of parts.** Spins buy parts; part of the uridium goes into parts that have not yet become gates. A started with
+  α 0/34, β 47/48, γ 73/82 (120 parts) and finished with 135 — set aside +15. B started with α 14/34, β 38/48, γ 0/82 (52) and
+  finished with α 27/34, β 0/48, γ 65/82 (92) — set aside +40. A part costs ~1.3k uridium, so B invested in the stock
+  ~55k, A ~20k; this is uridium for the next gates, not for this ammunition;
+- **the ninth β.** B paid for its parts before 23:00, while its reward (~40k UCB-100) was not counted.
 
-С поправкой на запас частей и девятые β: А ~0,39 уридия за UCB-100 ((147к − 20к) / 323к), Б ~0,38
-((202к − 55к) / 387к) — **одинаково**. На час оба дают ~50к UCB-100. Набор врат разный (у А две γ, у Б одна), но
-на цену UCB-100 это почти не повлияло.
+Adjusted for the stock of parts and the ninth β: A ~0.39 uridium per UCB-100 ((147k − 20k) / 323k), B ~0.38
+((202k − 55k) / 387k) — **the same**. Per hour both give ~50k UCB-100. The set of gates is different (A has two γ, B one), but it
+hardly affected the UCB-100 price.
 
-**Кубы (аккаунт А), 30.11 00:00–13:24, около 13,4 ч, 410 кубов.**
+**Cubes (run A), 30.11 00:00–13:24, about 13.4 h, 410 cubes.**
 
-| | Всего | В час |
+| | Total | Per hour |
 |---|---|---|
-| уридий заработано | 334к | ~25к |
-| уридий потрачено (бустеры) | 35к | |
-| сожжено UCB-100 | 395к | ~29к |
-| сожжено SAB-50 | 149к | ~11к |
-| сожжено MCB-25 | 72к | ~5к |
+| uridium earned | 334k | ~25k |
+| uridium spent (boosters) | 35k | |
+| UCB-100 burned | 395k | ~29k |
+| SAB-50 burned | 149k | ~11k |
+| MCB-25 burned | 72k | ~5k |
 
-На один куб: ~960 UCB-100 и ~815 уридия.
+Per cube: ~960 UCB-100 and ~815 uridium.
 
-**В простых числах (чистые данные: без бустеров, за вычетом частей, отложенных в запас, с наградой девятых β у Б)**
+**In plain numbers (clean data: without boosters, net of parts set aside into the stock, with the reward of B's ninth β)**
 
-| | аккаунт А | аккаунт Б |
+| | run A | run B |
 |---|---|---|
-| время на ABG | 6,5 ч | 7 ч |
-| врат | 8 | 9 |
-| уридий на спины | 554к | 623к |
-| уридий заработано | 407к | 421к |
-| чистый расход на спины | 147к | 202к |
-| из него в запас частей | ~20к (+15 частей) | ~55к (+40 частей) |
-| **чистый расход на эти врата** | **~127к** | **~147к** |
-| **UCB-100 получено** | **323к** | **~387к** |
-| UCB-100 в час | ~50к | ~55к |
-| **уридий за 100к UCB-100** | **~39к** | **~38к** |
-| уридий за 1м UCB-100 | ~390к | ~380к |
+| time on ABG | 6.5 h | 7 h |
+| gates | 8 | 9 |
+| uridium for spins | 554k | 623k |
+| uridium earned | 407k | 421k |
+| net spending on spins | 147k | 202k |
+| of it into the stock of parts | ~20k (+15 parts) | ~55k (+40 parts) |
+| **net spending on these gates** | **~127k** | **~147k** |
+| **UCB-100 received** | **323k** | **~387k** |
+| UCB-100 per hour | ~50k | ~55k |
+| **uridium per 100k UCB-100** | **~39k** | **~38k** |
+| uridium per 1m UCB-100 | ~390k | ~380k |
 
-| Кубы (А) | Уридий |
+| Cubes (A) | Uridium |
 |---|---|
-| 100к UCB-100, сожжённые на кубах, приносят | ~85к |
-| 1м UCB-100 на кубах приносит | ~850к |
-| **разница с ABG на каждые 100к UCB-100** | **~+46к** |
-| разница на 1м UCB-100 | ~+460к |
+| 100k UCB-100 burned on cubes bring | ~85k |
+| 1m UCB-100 on cubes brings | ~850k |
+| **difference with ABG per each 100k UCB-100** | **~+46k** |
+| difference per 1m UCB-100 | ~+460k |
 
-**Награда за врата (лог «Добыча» сразу после «пройдены», 29.11, воскресенье — одинаково у А и Б)**
+**The gate reward (the log "Loot" right after "passed", 29.11, Sunday — the same for A and B)**
 
-| Врата | Частей | UCB-100 | Уридий |
+| Gate | Parts | UCB-100 | Uridium |
 |---|---|---|---|
-| α | 34 | 20к | 20к |
-| β | 48 | 40к | 40к |
-| γ | 82 | 60к | 60к |
+| α | 34 | 20k | 20k |
+| β | 48 | 40k | 40k |
+| γ | 82 | 60k | 60k |
 
-Уридий и патроны в День двойных наград не удваиваются (знание пользователя), поэтому в любой день награда та же.
+Uridium and ammunition are not doubled on the Double Reward Day (known), so on any day the reward is the same.
 
-Остальное UCB-100 и уридий дают спины и NPC во вратах: у Б за 7 ч около 87к UCB-100 (~12к/ч) и 161к уридия (~23к/ч).
-Часть стоит ~1,35к уридия на спинах (Б: 623к на ~450 частей). Сколько ни строй, на 1 часть — ~730 UCB-100 и ~730
-уридия награды (α 20к/34, β 40к/48, γ 60к/82 — у всех около 0,6–0,8к на часть).
+The rest of the UCB-100 and uridium come from spins and NPCs in the gates: for B over 7 h about 87k UCB-100 (~12k/h) and 161k uridium (~23k/h).
+A part costs ~1.35k uridium on spins (B: 623k for ~450 parts). However much one builds, per part there are ~730 UCB-100 and ~730
+uridium of reward (α 20k/34, β 40k/48, γ 60k/82 — all about 0.6–0.8k per part).
 
-**Прогноз: аккаунт Б на ABG двое суток, с субботы 00:00 до конца воскресенья (48 ч)** — темп вечера 29.11 (спины ~89к/ч,
-спины и NPC ~12к UCB-100 и ~23к уридия в час, набор врат как у Б: α 4, β 4, γ 1 на 410 частей), без бустеров, без
-премиума, цена спина 85 (выходная скидка действует и в субботу, и в воскресенье). Уридий и патроны в воскресенье не
-удваиваются, поэтому суббота и воскресенье по ним одинаковы.
+**Forecast: run B on ABG for two days, from Saturday 00:00 to the end of Sunday (48 h)** — the pace of the evening of 29.11 (spins ~89k/h,
+spins and NPCs ~12k UCB-100 and ~23k uridium an hour, the set of gates as B's: α 4, β 4, γ 1 per 410 parts), without boosters, without
+premium, the spin price 85 (the weekend discount works on both Saturday and Sunday). Uridium and ammunition are not
+doubled on Sunday, so Saturday and Sunday are the same for them.
 
-| | Сутки (24 ч) | Итого 48 ч |
+| | A day (24 h) | Total 48 h |
 |---|---|---|
-| уридий на спины | ~2,1м | **~4,3м** |
-| частей (врат) | ~1 550 (~34) | ~3 100 (~68) |
-| уридий: награда врат | ~1,13м | ~2,3м |
-| уридий: спины и NPC | ~0,55м | ~1,1м |
-| **чистый расход уридия** | **~0,46м** | **~0,9м** |
-| UCB-100: награда врат | ~1,13м | ~2,3м |
-| UCB-100: спины и NPC | ~0,29м | ~0,58м |
-| **UCB-100 всего** | **~1,4м** | **~2,8м** |
-| уридий за 100к UCB-100 | ~32к | ~32к |
+| uridium for spins | ~2.1m | **~4.3m** |
+| parts (gates) | ~1 550 (~34) | ~3 100 (~68) |
+| uridium: gate reward | ~1.13m | ~2.3m |
+| uridium: spins and NPCs | ~0.55m | ~1.1m |
+| **net uridium spending** | **~0.46m** | **~0.9m** |
+| UCB-100: gate reward | ~1.13m | ~2.3m |
+| UCB-100: spins and NPCs | ~0.29m | ~0.58m |
+| **UCB-100 total** | **~1.4m** | **~2.8m** |
+| uridium per 100k UCB-100 | ~32k | ~32k |
 
-Если сжечь эти 2,8м UCB-100 на кубах — ~2,4м уридия против ~0,9м расхода за двое суток, то есть около +1,5м. Любой день
-по уридию и патронам одинаков; воскресенье добавляет только удвоенное остальное (опыт, честь, ресурсы).
+If these 2.8m UCB-100 are burned on cubes — ~2.4m uridium against ~0.9m of spending over two days, that is about +1.5m. Any day is the same
+for uridium and ammunition; Sunday adds only the doubled rest (experience, honor, resources).
 
-**Вывод.** На выходных без премиума связка ABG → кубы в плюсе, около +46к уридия на каждые 100к UCB-100,
-пока врата сами жгут мало UCB-100. Точно покажет следующий заход на ABG: с 30.11 часовая сводка пишет «сожжено: …»
-(патроны, выпущенные за час, `HourlyReport.burnt`), так что расход во вратах будет виден.
+**Conclusion.** On weekends without premium the chain ABG → cubes is in the black, about +46k uridium per each 100k UCB-100,
+while the gates themselves burn little UCB-100. The next ABG run will show exactly: since 30.11 the hourly summary writes "burned: …"
+(ammunition fired in an hour, `HourlyReport.burnt`), so the spending in the gates will be visible.
 
-### Шпаргалка: ABG → UCB-100 при разных ценах спина и с бустерами
+### Cheat sheet: ABG → UCB-100 at different spin prices and with boosters
 
-Когда пользователь спрашивает, выгоден ли ABG ради UCB-100 или сколько он стоит, — отвечать этими таблицами (с
-согласия пользователя: ответ таблицей). Основа — аккаунт Б вечером 29.11: за сутки на ABG ~25 200 спинов (2,14м уридия по
-85), ~34 врат; награды и спины/NPC дают ~1,68м уридия и ~1,42м UCB-100 в сутки — от цены спина и дня недели это не
-зависит (двойные награды уридий и патроны не трогают). Меняется только расход на спины. Кубы возвращают ~85к уридия
-за 100к UCB-100 (аккаунт А, 30.11).
+When asked whether ABG is worth it for UCB-100 or what it costs — answer with these tables (the answer is a table). The basis — run B on the evening of 29.11: in a day on ABG ~25 200 spins (2.14m uridium at
+85), ~34 gates; the rewards and spins/NPCs give ~1.68m uridium and ~1.42m UCB-100 a day — this does not
+depend on the spin price or the day of the week (double rewards do not touch uridium and ammunition). Only the spending on spins changes. Cubes return ~85k uridium
+per 100k UCB-100 (run A, 30.11).
 
-Цена спина: 100 уридия. Скидки (со слов пользователя): премиум −5 %, акция на спины −25 %, выходные (сб и вс) −15 %;
-складываются (вики: премиум + выходные = 80), так что всё вместе — 55. Если бы перемножались, вместе вышло бы ~61. В
-записи цена видна в логе: «цена спина N».
+The spin price: 100 uridium. Discounts: premium −5 %, a spin promotion −25 %, weekends (Sat and Sun) −15 %;
+they add up (the wiki: premium + weekend = 80), so all together — 55. If they multiplied, the total would be ~61. In a
+recording the price is seen in the log: "spin price N".
 
-**Сутки на ABG (24 ч), без бустеров** (чистый расход со знаком «+» — урида пришло больше, чем ушло на спины)
+**A day on ABG (24 h), without boosters** (net spending with the sign "+" — more uridium came than went into spins)
 
-| Цена спина | Скидки | Уридий на спины | Чистый расход | UCB-100 | Уридий за 100к UCB-100 | Выгода на кубах за сутки |
+| Spin price | Discounts | Uridium for spins | Net spending | UCB-100 | Uridium per 100k UCB-100 | Gain on cubes per day |
 |---|---|---|---|---|---|---|
-| 100 | нет (будни) | ~2,52м | ~0,84м | ~1,42м | ~59к | ~+0,37м |
-| 95 | премиум | ~2,39м | ~0,71м | ~1,42м | ~50к | ~+0,50м |
-| **85** | **выходные (замер 29.11)** | **~2,14м** | **~0,46м** | **~1,42м** | **~32к** | **~+0,75м** |
-| 80 | выходные + премиум | ~2,02м | ~0,34м | ~1,42м | ~24к | ~+0,87м |
-| 75 | акция | ~1,89м | ~0,21м | ~1,42м | ~15к | ~+1,0м |
-| 70 | акция + премиум | ~1,76м | ~0,08м | ~1,42м | ~6к | ~+1,13м |
-| 60 | акция + выходные | ~1,51м | +0,17м | ~1,42м | даром | ~+1,38м |
-| **55** | **акция + выходные + премиум** | **~1,39м** | **+0,29м** | **~1,42м** | **даром** | **~+1,50м** |
+| 100 | none (weekdays) | ~2.52m | ~0.84m | ~1.42m | ~59k | ~+0.37m |
+| 95 | premium | ~2.39m | ~0.71m | ~1.42m | ~50k | ~+0.50m |
+| **85** | **weekend (measured 29.11)** | **~2.14m** | **~0.46m** | **~1.42m** | **~32k** | **~+0.75m** |
+| 80 | weekend + premium | ~2.02m | ~0.34m | ~1.42m | ~24k | ~+0.87m |
+| 75 | promotion | ~1.89m | ~0.21m | ~1.42m | ~15k | ~+1.0m |
+| 70 | promotion + premium | ~1.76m | ~0.08m | ~1.42m | ~6k | ~+1.13m |
+| 60 | promotion + weekend | ~1.51m | +0.17m | ~1.42m | free | ~+1.38m |
+| **55** | **promotion + weekend + premium** | **~1.39m** | **+0.29m** | **~1.42m** | **free** | **~+1.50m** |
 
-Выгода на кубах = уридий, который кубы дадут за эти UCB-100 (~1,21м), минус чистый расход (плюс, если он в плюсе). На
-двое суток — всё ×2. С акцией на выходных ABG окупается одним уридием наград, а UCB-100 — даром.
+The gain on cubes = the uridium that cubes give for these UCB-100 (~1.21m) minus the net spending (plus if it is in the black). For
+two days — everything ×2. With a promotion on weekends ABG pays back with the uridium of rewards alone, and UCB-100 is free.
 
-**С бустерами.** На ABG бот покупает бустеры урона DMG-B01 и DMG-B02 по 10к уридия, каждый на 10 ч — ~48к уридия в сутки
-(с бустерами опыта, чести и урона/точности, как на кубах у А, — 5 штук, ~120к в сутки). Уридий и патроны бустеры не
-увеличивают (FAQ врат и диспетчера: бустеры на награду врат не действуют); быстрее убивать — может, чуть больше врат в
-час, это не измерено.
+**With boosters.** On ABG the bot buys the damage boosters DMG-B01 and DMG-B02 at 10k uridium, each for 10 h — ~48k uridium a day
+(with the boosters of experience, honor and damage/accuracy, as on the cubes for A, — 5 pieces, ~120k a day). Boosters do not
+increase uridium and ammunition (the gates and dispatch FAQ: boosters do not act on the gate reward); killing faster — perhaps a few more gates an
+hour, this is not measured.
 
-| Цена спина | Чистый расход без бустеров | + DMG ×2 (~48к) | + 5 бустеров (~120к) | Уридий за 100к UCB-100 (DMG ×2 / 5 бустеров) |
+| Spin price | Net spending without boosters | + DMG ×2 (~48k) | + 5 boosters (~120k) | Uridium per 100k UCB-100 (DMG ×2 / 5 boosters) |
 |---|---|---|---|---|
-| 100 | ~0,84м | ~0,89м | ~0,96м | ~63к / ~68к |
-| 95 | ~0,71м | ~0,76м | ~0,83м | ~54к / ~58к |
-| **85** | **~0,46м** | **~0,51м** | **~0,58м** | **~36к / ~41к** |
-| 80 | ~0,34м | ~0,39м | ~0,46м | ~27к / ~32к |
-| 75 | ~0,21м | ~0,26м | ~0,33м | ~18к / ~23к |
-| 70 | ~0,08м | ~0,13м | ~0,20м | ~9к / ~14к |
-| 60 | +0,17м | +0,12м | +0,05м | даром |
-| 55 | +0,29м | +0,24м | +0,17м | даром |
+| 100 | ~0.84m | ~0.89m | ~0.96m | ~63k / ~68k |
+| 95 | ~0.71m | ~0.76m | ~0.83m | ~54k / ~58k |
+| **85** | **~0.46m** | **~0.51m** | **~0.58m** | **~36k / ~41k** |
+| 80 | ~0.34m | ~0.39m | ~0.46m | ~27k / ~32k |
+| 75 | ~0.21m | ~0.26m | ~0.33m | ~18k / ~23k |
+| 70 | ~0.08m | ~0.13m | ~0.20m | ~9k / ~14k |
+| 60 | +0.17m | +0.12m | +0.05m | free |
+| 55 | +0.29m | +0.24m | +0.17m | free |
 
-Не учтено во всех таблицах: UCB-100, которые сожгли сами врата (с 30.11 видно в строке «сожжено» часовой сводки), и
-урид, отложенный в запас частей (за сутки он почти не меняется).
+Not counted in any table: the UCB-100 that the gates themselves burned (since 30.11 visible in the "burned" line of the hourly summary), and
+the uridium set aside into the stock of parts (over a day it hardly changes).
 
 
-## 18. Диаметрион в ABG: статистика прохождений
+## 18. Diametrion in ABG: the statistics of runs
 
-Выборка: один аккаунт, 706 прохождений ABG за 14 дней (часы фарма в день разные — это не сутки без остановки).
-Проход — сообщение игры «Gate completed.» (в награде UCB-100, ксеномит, лог-файлы). Диаметрион «в награде» — пришедший
-в ту же секунду, что и награда за проход; «с NPC» — остальной, полученный на карте врат.
+The sample: one account, 706 ABG runs over 14 days (the hours of farming per day differ — these are not days without a break).
+A run is the game message "Gate completed." (the reward has UCB-100, xenomit, log files). Diametrion "in the reward" — arrived
+in the same second as the run's reward; "from NPCs" — the rest, received on the gate map.
 
-**По вратам**
+**By gate**
 
-| Врата | Проходов | Награда с Диаметрионом | Шанс | Диаметрион в награде (мин–макс, ср.) | Из наград | С NPC | Всего | На проход |
+| Gate | Runs | Rewards with Diametrion | Chance | Diametrion in the reward (min–max, avg.) | From rewards | From NPCs | Total | Per run |
 |---|---:|---:|---:|---|---:|---:|---:|---:|
-| α | 335 | 12 | 3,6 % | 70–141, ср. 79 | 953 | 199 | 1 152 | 3,4 |
-| β | 233 | 9 | 3,9 % | 70–158, ср. 93 | 838 | 230 | 1 068 | 4,6 |
-| γ | 138 | 12 | 8,7 % | 70–158, ср. 94 | 1 132 | 66 | 1 198 | 8,7 |
-| **ABG** | **706** | **33** | **4,7 %** | ср. 89 | **2 923** | **495** | **3 418** | **4,8** |
+| α | 335 | 12 | 3.6 % | 70–141, avg. 79 | 953 | 199 | 1 152 | 3.4 |
+| β | 233 | 9 | 3.9 % | 70–158, avg. 93 | 838 | 230 | 1 068 | 4.6 |
+| γ | 138 | 12 | 8.7 % | 70–158, avg. 94 | 1 132 | 66 | 1 198 | 8.7 |
+| **ABG** | **706** | **33** | **4.7 %** | avg. 89 | **2 923** | **495** | **3 418** | **4.8** |
 
-**По дням** (проходов α/β/γ; Диаметрион за день — награды и NPC вместе; дни — с 1-го по 14-й с ABG)
+**By day** (runs α/β/γ; Diametrion per day — rewards and NPCs together; days — from the 1st to the 14th with ABG)
 
-| День | α | β | γ | Проходов | Диаметрион |
+| Day | α | β | γ | Runs | Diametrion |
 |---|---:|---:|---:|---:|---:|
 | 1 | 21 | 16 | 8 | 45 | 262 |
 | 2 | 38 | 24 | 14 | 76 | **619** |
@@ -732,142 +730,142 @@ Trinity Trials — событие на срок, не постоянные вр�
 | 12 | 38 | 27 | 17 | 82 | 210 |
 | 13 | 35 | 28 | 16 | 79 | 279 |
 | 14 | 29 | 19 | 11 | 59 | 195 |
-| **Итого** | **335** | **233** | **138** | **706** | **3 418** |
+| **Total** | **335** | **233** | **138** | **706** | **3 418** |
 
-Выводы: Диаметрион в ABG — в основном редкая награда за проход (~1 из 20, 70–158 за раз), больше всего — в γ (шанс
-вдвое выше, 8,7 на проход против 3,4 в α); с NPC — по 2–10, ~0,7 на проход. При ~80 проходах в день — от 200 до 600
-в зависимости от удачи, в среднем ~300–400 (4,8 × 80 ≈ 385).
-Прикинуть для своего аккаунта: Диаметрион за день ≈ проходов α × 3,4 + β × 4,6 + γ × 8,7 (разброс от удачи — до ±50 % на
-день, на неделе выравнивается).
+Conclusions: Diametrion in ABG is mostly a rare reward for a run (~1 in 20, 70–158 at a time), most of all in γ (the chance is
+twice as high, 8.7 per run against 3.4 in α); from NPCs — 2–10 at a time, ~0.7 per run. At ~80 runs a day — from 200 to 600
+depending on luck, on average ~300–400 (4.8 × 80 ≈ 385).
+To estimate for one's own account: Diametrion per day ≈ runs of α × 3.4 + β × 4.6 + γ × 8.7 (the spread from luck — up to ±50 % per
+day, it evens out over a week).
 
-## 19. Постройка следующих врат во время прохода (2026-12-05, выбор пользователя; без живой проверки)
+## 19. Building the next gate during a run (2026-12-05, chosen; without a live check)
 
-Раньше спины шли только снаружи: после врат корабль летел на базу и крутил там, пока следующие не соберутся, — и стоял.
-the reference bot спинит и во вратах (в его игровом логе «You received −N uridium» идёт посреди волн), у the reference bot то же делает
-поведение the reference plugin (the reference plugin): оно работает каждый такт при любом модуле и крутит выбранные врата, где бы ни был
-корабль; the reference plugin `GateBuilder` крутит только в своём состоянии постройки, на базе.
+Before, spins went only outside: after the gate the ship flew to the base and spun there until the next ones were collected — and stood.
+A reference packet bot spins in the gates too (in its game log "You received −N uridium" goes in the middle of waves), in the reference memory bot the same is done by
+a spinner behaviour (of a reference plugin): it works every tick under any module and spins the chosen gates wherever the
+ship is; the generic gate plugin's `GateBuilder` spins only in its own build state, at the base.
 
-Галочка «Собирать следующие врата во время прохождения» (`modules.gate.buildInGate`, по умолчанию выключена; вкладка
-«Врата», под выбором постройки; доступна, когда постройка включена). Во вратах (`GateModule.buildInGate`, каждый такт до
-боя) бот крутит те же врата, что крутил бы на базе (`toSpin`: не поставлены, не собраны, ближе всех к сборке), теми же
-правилами — энергия или уридий по настройкам, цена спина, сколько за раз, пауза. Крутит, только если после этих врат
-входить больше не во что: никакие другие врата списка не поставлены и никакие врата списка — и те, в которых корабль,
-— не собраны целиком (иначе следующий проход и так
-готов — как снаружи, где при поставленных вратах спинов нет). Окно постройки во вратах открыто, пока идут спины, и
-закрывается через обычную паузу без них. Строка состояния остаётся боевой; спины пишутся в лог как на базе. На выходе
-корабль, как и раньше, летит на базу, но там врата уже собраны — только поставить и лететь в портал.
-Не для EBG и одного Trinity (у них нет постройки).
-Исправлено 2026-12-05: врата, в которых корабль, при проверке «следующий проход готов» пропускались целиком — и когда
-их же следующий набор был уже собран (на gb2 в α собралась вторая α, β и γ нет), спины шли дальше; у ABG генератор
-общий, и части, выпавшие на полную α, пропадали — уридий зря. Теперь у текущих врат не считаются только их жизни (это
-нынешний проход), а полный набор частей — готовый следующий проход: спинов нет. После постановки части врат
-обнуляются (в логе «α 0/34» во время α), так что сами текущие врата спины не останавливают.
-Включена в конфигах программы «Galaxy Gates ABG Fast» и «Galaxy Gates Zeta» (выбор пользователя). В «Zeta» в списке одни
-ζ: пока корабль в ζ, они поставлены, крутить нечего — галочка действует, только если в список добавить другие врата.
+The checkbox "Collect the next gates during a run" (`modules.gate.buildInGate`, off by default; the "Gates" tab,
+under the build choice; available when building is on). In the gates (`GateModule.buildInGate`, every tick before
+the fight) the bot spins the same gates it would spin at the base (`toSpin`: not set up, not collected, nearest to completion), by the same
+rules — energy or uridium by the settings, the spin price, how many at a time, the pause. It spins only if after this gate
+there is nothing else to enter: no other gate of the list is set up and no gate of the list — and the ones the ship is in —
+is fully collected (otherwise the next run is already
+ready — as outside, where with set-up gates there are no spins). The build window in the gates is open while spins go, and
+closes after the usual pause without them. The status line stays the combat one; spins are written to the log as at the base. At the exit the
+ship, as before, flies to the base, but there the gate is already collected — only set up and fly into the portal.
+Not for EBG and Trinity alone (they have no building).
+Fixed 2026-12-05: the gate the ship was in was skipped altogether in the check "the next run is ready" — and when
+its own next set was already collected (on a test account in α a second α was collected, β and γ not), spins went on; for ABG the generator
+is common, and the parts dropped onto a full α were lost — uridium for nothing. Now for the current gate only its lives are not counted (that is
+the present run), while a full set of parts is a ready next run: no spins. After set-up the gate's parts
+are zeroed (the log shows "α 0/34" during α), so the current gate itself does not stop spins.
+On in the program's configs "Galaxy Gates ABG Fast" and "Galaxy Gates Zeta" (chosen). In "Zeta" the list has only
+ζ: while the ship is in ζ, they are set up, there is nothing to spin — the checkbox works only if other gates are added to the list.
 
-## Вкладка «Врата» в окне конфига: просто и тонко (2026-12-04, выбор пользователя)
+## The "Gates" tab in the config window: simple and fine (2026-12-04, chosen)
 
-Сверху — то, что нужно всем: врата по порядку (вкл., жизни, ↑ ↓), «Как проходить: Обычно / Быстро» (`fast.enabled`),
-«Постройка: Не строить / За бесплатную энергию / И за уридий, оставлять не меньше N» (`build`, `extraEnergyOnly`,
-`minUridium`), «Ставить врата, когда все части собраны», «Докупать жизни, держать не меньше N». Остальное — под
-«▸ Тонкая настройка» (закрыта при открытии): спины и жизни подробно, во вратах, как кружить, камикадзе питомца, быстрое
-прохождение подробно, κ/λ/Kronos, ζ: хромин, Trinity, формации по NPC. Ничего не убрано, ключи в файле прежние. В текстах
-окна нет названий других программ; флаги NPC называются по их галочкам во вкладке NPC.
+At the top — what everyone needs: gates in order (on, lives, ↑ ↓), "How to pass: Normal / Fast" (`fast.enabled`),
+"Building: Do not build / For free energy / And for uridium, keep at least N" (`build`, `extraEnergyOnly`,
+`minUridium`), "Set up gates when all parts are collected", "Buy lives, keep at least N". The rest — under
+"▸ Fine tuning" (closed on opening): spins and lives in detail, in the gates, how to circle, the pet's kamikaze, fast
+passing in detail, κ/λ/Kronos, ζ: chromin, Trinity, formations by NPC. Nothing is removed, the keys in the file are as before. In the window's
+texts there are no names of other programs; the NPC flags are named by their checkboxes in the NPC tab.
 
-## Как приходит награда (2026-12-06)
+## How the reward arrives (2026-12-06)
 
-Что известно:
+What is known:
 
-- Конец врат — `GalaxyGateBuilderGateCompleteCommand{gateId, currPart}` (бот отмечает врата пройденными, `World`,
-  колонка «Пройдены» итогов). В 33 записях трафика его нет ни разу — ни одного конца врат не записано.
-- Сама награда, как и любая добыча, — строки старого протокола `LegacyModule`: `0|LM|ST|URI|<получено>|<итого>` (так
-  же `CRE` кредиты, `HON` честь, `EP` опыт `…|<итого>|<уровень>`), `0|LM|ST|BAT|<предмет>|<кол-во>` (патроны, UCB-100),
-  `LOT` (добыча, руда, Диаметрион), `ROK` (ракеты), `AMI`, `LOG` (лог-диски), `XEN` (доп. энергия). Бот складывает их в
-  итоги (`World.reward`), за врата их отличает только время — та же секунда, что конец врат (таблицы выше).
-- В протоколе есть типы наград, ни разу не встреченные у нас: `GalaxyGateBuilderBonusGGRewardModule`,
-  `RewardContentCommand`, `RankRewardCommand`, `DispatchCollectGateRewardRequest` и др. ([docs/api/protocol](api/protocol/index.md)).
-- Trinity и Zeta: награда (пушки, рефракторы) видна теми же строками `LM` с предметом; окно награды Trinity не записано.
+- The gate end is `GalaxyGateBuilderGateCompleteCommand{gateId, currPart}` (the bot marks the gate as passed, `World`,
+  the "Passed" column of the totals). In 33 traffic recordings it is not there once — not one gate end is recorded.
+- The reward itself, like any loot, is lines of the old protocol `LegacyModule`: `0|LM|ST|URI|<received>|<total>` (likewise
+  `CRE` credits, `HON` honor, `EP` experience `…|<total>|<level>`), `0|LM|ST|BAT|<item>|<amount>` (ammunition, UCB-100),
+  `LOT` (loot, ore, Diametrion), `ROK` (rockets), `AMI`, `LOG` (log disks), `XEN` (extra energy). The bot adds them into the
+  totals (`World.reward`), for a gate they are told apart only by time — the same second as the gate end (the tables above).
+- The protocol has reward types never met by us: `GalaxyGateBuilderBonusGGRewardModule`,
+  `RewardContentCommand`, `RankRewardCommand`, `DispatchCollectGateRewardRequest` and others ([docs/api/protocol](api/protocol/index.md)).
+- Trinity and Zeta: the reward (cannons, refractors) is seen in the same `LM` lines with an item; the Trinity reward window is not recorded.
 
-Запись наград (с 2026-12-06): когда приходит пакет, похожий на награду или конец врат (`GateComplete`, `Reward`,
-`Trinity`, `Prize`, `Completed` в имени типа; текст игры `…omplete…` в `LegacyModule`), бот пишет в
-`logs/gate-rewards-<аккаунт>.log` пакеты журнала за 5 с до него и все за 20 с после — расшифрованные, сессия и ключи
-скрыты (`PacketJournal.rewardTrace`). Между вратами ничего не пишется. По этим записям — дописать сюда точный вид наград
-каждых врат и сделать в итогах отдельную строку «награда за врата».
+Recording rewards (since 2026-12-06): when a packet arrives that looks like a reward or a gate end (`GateComplete`, `Reward`,
+`Trinity`, `Prize`, `Completed` in the type name; the game text `…omplete…` in `LegacyModule`), the bot writes to
+`logs/gate-rewards-<account>.log` the journal's packets for 5 s before it and all for 20 s after — decoded, the session and keys
+hidden (`PacketJournal.rewardTrace`). Between gates nothing is written. By these records — add here the exact form of the rewards
+of each gate and make a separate "gate reward" line in the totals.
 
-### По коду клиента и the reference bot (разбор 2026-12-06)
+### By the client's code and the reference memory bot (analysis of 2026-12-06)
 
-Источники: декомпилированный клиент 2026-11-04 (`reference/decompiled/2026-11-04/main/scripts`, пути ниже — от
-`net/bigpoint/darkorbit/`), поля сверены с `reference/protocol/packets-2026-11-18.json`; the reference bot и строки the reference plugin.
-**[код]** — прямо видно в коде, **[вывод]** — следует, но вживую не проверено, **[неизвестно]** — только запись.
+Sources: the decompiled client of 2026-11-04 (`reference/decompiled/2026-11-04/main/scripts`, the paths below are from
+`net/bigpoint/darkorbit/`), the fields checked against `reference/protocol/packets-2026-11-18.json`; the memory bot and the strings of the generic gate plugin.
+**[code]** — directly seen in the code, **[inference]** — follows, but not checked live, **[unknown]** — only a recording.
 
-**Пакеты сборщика в конце врат.** Обработчики `net/netty/handlers/galaxygatebuilder/*` только обновляют модель
-(`GalaxyGateBuilderModel`), окно не открывают, текстов и наград не показывают **[код]**.
+**The builder's packets at the gate end.** The handlers `net/netty/handlers/galaxygatebuilder/*` only update the model
+(`GalaxyGateBuilderModel`), do not open a window, and show no texts or rewards **[code]**.
 - `GalaxyGateBuilderGateCompleteCommand{gateId, currPart}` (`updateGateComplete`, `GalaxyGateBuilderModel.as:1840`):
-  `partsCount = currPart`, `livesLeft = -1`, `lifePrice = -1` — врата сняты; при `currPart == partsTotal` — следующие
-  такие врата уже собраны (детали со спинов во время прохода идут в них). Наград в пакете нет **[код]**. Приходит ли он
-  при провале (последняя жизнь) — **[неизвестно]**.
-- `…GateWaveUpdateCommand{gateId, currWave}` — только номер волны (у Hades — «этап»); `…GateLifeLostCommand` — только
-  жизни; `…SetupGateCommand` — врата поставлены (`partsCount = 0`, текст `msg_gate_active`) **[код]**.
-- `GalaxyGateBuilderInfoCommand` (ответ на открытие сборщика): у каждых врат `GalaxyGateBuilderGateModule{id, mode,
-  state (0 в процессе / 1 собраны), currPart, currWave, livesLeft, lifePrice, multiplier, probabilityModules, boosts,
-  multiGateProgressModules (условия Kronos), bonusGGRewardModules{lootId, amount, claimed, countdown}}` и флаги дня
-  `galaxyGateDay`, `bonusRewardsDay`. Бонусная награда врат (`bonusGGRewardModules`, в окне — заголовок, «кол-во +
-  предмет», таймер, «получено») обновляется **только** этим пакетом: «бонус получен» видно лишь новым запросом
-  `GalaxyGateBuilderInfoRequest` после врат **[код + вывод]**. Таблица наград в окне сборщика — из XML ресурсов, не с
-  сервера **[код]**.
+  `partsCount = currPart`, `livesLeft = -1`, `lifePrice = -1` — the gate is removed; at `currPart == partsTotal` — the next
+  such gate is already collected (parts from spins during a run go into it). There are no rewards in the packet **[code]**. Whether it comes
+  on a failure (the last life) — **[unknown]**.
+- `…GateWaveUpdateCommand{gateId, currWave}` — only the wave number (for Hades — "stage"); `…GateLifeLostCommand` — only
+  the lives; `…SetupGateCommand` — the gate is set up (`partsCount = 0`, the text `msg_gate_active`) **[code]**.
+- `GalaxyGateBuilderInfoCommand` (the reply to opening the builder): for each gate `GalaxyGateBuilderGateModule{id, mode,
+  state (0 in progress / 1 collected), currPart, currWave, livesLeft, lifePrice, multiplier, probabilityModules, boosts,
+  multiGateProgressModules (the Kronos conditions), bonusGGRewardModules{lootId, amount, claimed, countdown}}` and the day flags
+  `galaxyGateDay`, `bonusRewardsDay`. The gate's bonus reward (`bonusGGRewardModules`, in the window — a title, "amount +
+  item", a timer, "received") is updated **only** by this packet: "bonus received" is seen only by a new
+  `GalaxyGateBuilderInfoRequest` after the gate **[code + inference]**. The reward table in the builder window is from the resources' XML, not from the
+  server **[code]**.
 
-**Сама награда.** Отдельного окна или пакета «награда за врата» для ABG/ζ/κ/λ/Kronos/Hades/LoW в клиенте **нет**:
-`RewardContentCommand` — только события PvP-лета и Tiered Arena; `DispatchCollectGateRewardRequest` — ретриверы (окно
-отправки), не галактические врата; у `LMLootCollectedCommand` обработчика нет **[код]**. Награда — строки старого
-протокола плюс обновление счётчиков **[вывод, совпадает с логами the reference bot]**:
-- «Gate completed.» — `0|A|STD|<текст>` (`SetAttributeAssembly.assembleLogMessage`, выводится как есть, поэтому по-английски
-  на любом языке); рядом есть `0|A|STM|<ключ>|<метка>|<значение>…` (текст по ключу перевода) и `0|A|CSTM|<ключ>|<категория>`
-  — их сервер тоже может слать **[неизвестно]**; наш `World.legacy` разбирает только `STD`.
-- Награды — `0|LM|<профиль>|<ТИП>|…` (`ConnectionManager.as:642`, `BoxCollectResponseAssembly.as:546`); профиль `ST`
-  обычная строка, `HP` важная (на экране 7 с вместо 3), `LO` только журнал; старая форма `0|y|<ТИП>|…` = `0|LM|ST|…`. Типы
-  (`initDelegateDict`, `ServerCommands.as`): `CRE`/`URI`/`HON` (получено, итого), `EP` (получено, итого, уровень), `JPE`
-  джекпот, `EPP` очки события, `BAT` патроны / `ROK` ракеты / `RL` ракеты ПУ / `SLU` спецснаряды / `SPL` катушки /
-  `FW` фейерверки (lootId, кол-во), `LOT` любой предмет — руда, ресурс, модуль, пушка (lootId, кол-во), `AMI` мины, `LOG`
-  лог-диски, `XEN` доп. энергия (не ксеномит), `JV` ваучеры прыжка, `PFL` топливо питомца, `HTP`/`DHP` HP, `BMP` банковский
-  множитель, `NB` бустер награды (`QB`/`BB`), `DIS` урезанная награда, `QFC` ядро Quantum Fluid, `SLE`, служебные
-  `BTB`/`BAH`/`MIN`/`SLA`/`SLC`. Неизвестный тип клиент выводит как ключ перевода **[код]**.
-- Руда из ящиков — отдельно `LMCollectResourcesCommand`; инвентарь меняется молча `InventoryItemUpdatedCommand` (для пушек и
-  ядер — и окно варпа) **[код]**.
-- **Пробел нашего разбора:** `World.reward` читает только профиль `ST` и типы `CRE, URI, HON, EP, XEN, LOG, LOT, BAT, ROK,
-  AMI` — строки `HP`/`LO`, форма `0|y|…` и типы `RL, SLU, SPL, FW, JV, PFL, EPP, JPE` в итоги не попадают **[код]**.
+**The reward itself.** A separate window or packet "gate reward" for ABG/ζ/κ/λ/Kronos/Hades/LoW **does not exist** in the client:
+`RewardContentCommand` is only for the PvP summer events and the Tiered Arena; `DispatchCollectGateRewardRequest` — retrievers (the dispatch
+window), not galaxy gates; `LMLootCollectedCommand` has no handler **[code]**. The reward is lines of the old
+protocol plus an update of the counters **[inference, matches the logs of a reference packet bot]**:
+- "Gate completed." — `0|A|STD|<text>` (`SetAttributeAssembly.assembleLogMessage`, output as is, so in English
+  in any language); beside it there is `0|A|STM|<key>|<label>|<value>…` (text by a translation key) and `0|A|CSTM|<key>|<category>`
+  — the server may send them too **[unknown]**; our `World.legacy` parses only `STD`.
+- Rewards — `0|LM|<profile>|<TYPE>|…` (`ConnectionManager.as:642`, `BoxCollectResponseAssembly.as:546`); the profile `ST` is
+  a regular line, `HP` important (on screen 7 s instead of 3), `LO` journal only; the old form `0|y|<TYPE>|…` = `0|LM|ST|…`. The types
+  (`initDelegateDict`, `ServerCommands.as`): `CRE`/`URI`/`HON` (received, total), `EP` (received, total, level), `JPE`
+  jackpot, `EPP` event points, `BAT` ammunition / `ROK` rockets / `RL` launcher rockets / `SLU` special projectiles / `SPL` coils /
+  `FW` fireworks (lootId, amount), `LOT` any item — ore, resource, module, cannon (lootId, amount), `AMI` mines, `LOG`
+  log disks, `XEN` extra energy (not xenomit), `JV` jump vouchers, `PFL` pet fuel, `HTP`/`DHP` HP, `BMP` bank
+  multiplier, `NB` reward booster (`QB`/`BB`), `DIS` a reduced reward, `QFC` the Quantum Fluid core, `SLE`, service
+  `BTB`/`BAH`/`MIN`/`SLA`/`SLC`. An unknown type is output by the client as a translation key **[code]**.
+- Ore from boxes is separate `LMCollectResourcesCommand`; the inventory changes silently with `InventoryItemUpdatedCommand` (for cannons and
+  cores — also the warp window) **[code]**.
+- **A gap in our parsing:** `World.reward` reads only the profile `ST` and the types `CRE, URI, HON, EP, XEN, LOG, LOT, BAT, ROK,
+  AMI` — the lines `HP`/`LO`, the form `0|y|…` and the types `RL, SLU, SPL, FW, JV, PFL, EPP, JPE` do not get into the totals **[code]**.
 
-**События (EBG, GoP, Мимесис).** `EventRewardConfirmationCommand{rewardType, reward: RewardContentModule[], ranking}` —
-окно наград события с подтверждением; типы: 2 Plutus (GoP), 6 Мимесис, **7 Eternal Blacklight**, 8 Tiered Arena, 9 Astral
-Ascension, 10/11 World Boss и др. Для EBG это, судя по месту в рейтинге, награда за итог события, не за заход **[вывод]**.
-У ABG/ζ/κ/λ/Kronos/LoW/Trinity такого типа нет **[код]**. LoW — своих пакетов награды нет, тот же `STD` + `LM` **[вывод]**.
+**Events (EBG, GoP, Mimesis).** `EventRewardConfirmationCommand{rewardType, reward: RewardContentModule[], ranking}` —
+the event's reward window with a confirmation; the types: 2 Plutus (GoP), 6 Mimesis, **7 Eternal Blacklight**, 8 Tiered Arena, 9 Astral
+Ascension, 10/11 World Boss and others. For EBG this, judging by the place in the ranking, is the reward for the event's result, not for a run **[inference]**.
+ABG/ζ/κ/λ/Kronos/LoW/Trinity have no such type **[code]**. LoW has no reward packets of its own, the same `STD` + `LM` **[inference]**.
 
 **Trinity Trials.** `TrinityTrialsGateWindowCommand{attributeType, openAttributes[], openDifficulty, lootId,
-curLootAmount, isFree}` — окно выбора; вход `TrinityTrialsGateEnterRequest{attributeType, difficulty}`;
-`TrinityTrialsPassCommand` — пропуск Trinity (уровни за очки, награды забираются вручную `TrinityTrialsClaimPassRewardRequest`
-— вторая, отложенная награда); `TrinityTrialsDropLevelCommand` — модуль ОС (шансы качества); `TrinityTrialsRewardDescriptionCommand`
-— таблица «что падает на какой сложности» **[код]**. Пакета «арена пройдена» / «награда Trinity» нет: конец — текст
-«Gate completed.», пушка/рефрактор — `LM` `LOT` (lootId вида `c-nidhogg`) и `InventoryItemUpdatedCommand` **[вывод]**.
+curLootAmount, isFree}` — the choice window; entry `TrinityTrialsGateEnterRequest{attributeType, difficulty}`;
+`TrinityTrialsPassCommand` — the Trinity pass (levels for points, rewards are claimed by hand `TrinityTrialsClaimPassRewardRequest`
+— the second, deferred reward); `TrinityTrialsDropLevelCommand` — the OS module (quality chances); `TrinityTrialsRewardDescriptionCommand`
+— the table "what drops at which difficulty" **[code]**. There is no packet "arena passed" / "Trinity reward": the end is the text
+"Gate completed.", the cannon/refractor — `LM` `LOT` (a lootId like `c-nidhogg`) and `InventoryItemUpdatedCommand` **[inference]**.
 
-**Врата и ангар / корабль.** Ни в одном пакете врат нет корабля или ангара; в 58 файлах клиента о сборщике врат — ни
-одной ссылки на ангар **[код]**. Варп в игре — `ShipWarpRequest{shipId}`, отказ `ShipWarpNotAllowedCommand` без полей и без
-текста; активация корабля из ангара — `HangarShipActivateShipCommand{result, …, errorMessage}`, текст ошибки целиком серверный
-**[код]**. Выводы **[вывод]**: прогресс врат (волна, жизни, собранные детали) сервер хранит на аккаунт и тип врат, не на
-корабль — он переживает перезаход и смену ангара; деньги, опыт, честь — счётчики аккаунта, патроны и предметы — общий
-инвентарь; `GateComplete` в один момент выдаёт награду и снимает врата при любом активном корабле — **сменой ангара награду
-не взять с сохранением врат**: смена даёт только то же, что перезаход (незаконченные врата сохраняются). Варп внутри врат
-убран с 2015 (docs/LOW.md).
+**Gates and the hangar / ship.** No gate packet has a ship or hangar; in the 58 client files about the gate builder there is not
+one reference to the hangar **[code]**. The warp in the game is `ShipWarpRequest{shipId}`, the refusal `ShipWarpNotAllowedCommand` with no fields and no
+text; activating a ship from the hangar — `HangarShipActivateShipCommand{result, …, errorMessage}`, the error text is entirely the server's
+**[code]**. Conclusions **[inference]**: the gate progress (wave, lives, collected parts) is kept by the server per account and gate type, not per
+ship — it survives a re-entry and a hangar change; money, experience, honor — account counters, ammunition and items — the common
+inventory; `GateComplete` gives the reward and removes the gate at one moment with any active ship — **the reward cannot be taken
+by changing the hangar while keeping the gate**: a change gives only the same as a re-entry (unfinished gates are kept). A warp inside the gates
+was removed in 2015 (docs/LOW.md).
 
-**the reference bot.** Конец врат определяется не пакетом, а моделью клиента в памяти (`GalaxyBuilderProxy.GateInfoImpl`:
-`currentParts`, `totalParts`, `livesLeft`, `currentWave`, бонус `lootId/amount/claimed/countdown`; на карте — `livesLeft > 0`);
-the reference plugin `SimpleGalaxyGate` считает врата пройденными, когда бот вышел с их карты. Смена ангара — сайт
-`flashAPI/inventory.php action=activateShip` (не чаще раза в 12 с), ядро для врат её не вызывает. the reference plugin умеет
-`builder.switch_ship` (`ship_for_gate` — корабль для врат, `ship_for_build` — для постройки), переключаясь **вне** врат —
-перед входом и на время спинов; в профилях the reference bot выключено. `builder.build_until` — строить следующие врата, пока идут
-текущие (то же, что `currPart` в `GateComplete`). Зачем отдельный «корабль для постройки» — **[неизвестно]**.
+**The reference memory bot.** The gate end is determined not by a packet but by the client model in memory (`GalaxyBuilderProxy.GateInfoImpl`:
+`currentParts`, `totalParts`, `livesLeft`, `currentWave`, the bonus `lootId/amount/claimed/countdown`; on the map — `livesLeft > 0`);
+the generic gate plugin counts a gate as passed when the bot left its map. A hangar change — the site
+`flashAPI/inventory.php action=activateShip` (no more often than once in 12 s), the core does not call it for gates. The plugin can do
+`builder.switch_ship` (`ship_for_gate` — the ship for the gates, `ship_for_build` — for building), switching **outside** the gates —
+before entry and for the time of spins; in a feature-rich plugin's profiles it is off. `builder.build_until` — build the next gates while the
+current ones go (the same as `currPart` in `GateComplete`). Why a separate "ship for building" — **[unknown]**.
 
-**Без живой записи не узнать:** что и в каком порядке приходит в секунду конца врат (`STD` + `LM`, `STM`, `LogMessageCommand`,
-`GateComplete`, `InventoryItemUpdatedCommand`), приходит ли `GateComplete` вне карты врат и при провале; профиль строк награды
-(`ST`/`HP`/`LO`) и форма; как выдаётся бонус `bonusGGRewardModules`; есть ли у Trinity `GateComplete`; шлёт ли EBG окно
-события после захода; ответ сервера на смену ангара с поставленными вратами. Всё это покажет запись
-`logs/gate-rewards-<аккаунт>.log` (её фильтр с 2026-12-06 ловит и `0|A|STM|…`, `LogMessageCommand`,
+**Not knowable without a live recording:** what and in which order comes in the second of the gate end (`STD` + `LM`, `STM`, `LogMessageCommand`,
+`GateComplete`, `InventoryItemUpdatedCommand`), whether `GateComplete` comes outside the gate map and on a failure; the profile of the reward lines
+(`ST`/`HP`/`LO`) and the form; how the bonus `bonusGGRewardModules` is given; whether Trinity has a `GateComplete`; whether EBG sends the event window
+after a run; the server's reply to a hangar change with set-up gates. All this will be shown by the record
+`logs/gate-rewards-<account>.log` (its filter since 2026-12-06 also catches `0|A|STM|…`, `LogMessageCommand`,
 `EventRewardConfirmationCommand`).

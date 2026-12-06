@@ -221,7 +221,7 @@ final class KillSection implements Section {
         JPanel settings = new JPanel(new Columns());
         settings.add(ammoColumn);
         settings.add(otherColumn);
-        // two levels (user's choice 2026-12-04): what everyone sets on top, the rest under «Fine settings»
+        // two levels: what everyone sets on top, the rest under «Fine settings»
         JComponent simple = new Form()
                 .row(orbit.app.I18n.t("Ammo"), ammo)
                 .row(orbit.app.I18n.t("Rockets"), rocket)

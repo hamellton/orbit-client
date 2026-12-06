@@ -8,9 +8,9 @@ import java.util.Set;
 /**
  * The galaxy gates (docs/GALAXY-GATES.md): the builder's number, parts and waves (the client's
  * {@code GalaxyGateBuilderModel}), the gate's maps ({@code maps.json}), the type of its portal on the home x-1
- * ({@code JumpgateCreateCommand.designId}, the reference bot's {@code StarManager}), the symbol in its NPCs' names
- * ({@code -=[ Streuner ]=- α1}) and the NPCs with the radius the profiles on the test machine give them (the reference bot {@code ABG.json},
- * the reference plugin, the reference bot {@code Galaxy - Gate.json}).
+ * ({@code JumpgateCreateCommand.designId}, a public portal table), the symbol in its NPCs' names
+ * ({@code -=[ Streuner ]=- α1}) and the NPCs with the radius proven gate profiles give them (an ABG profile, a
+ * reference gate module, a reference gate config).
  */
 public final class GateCatalog {
 
@@ -23,7 +23,7 @@ public final class GateCatalog {
      * @param noCenter   the entry is the portal of that type not at the map's centre (ζ: the escort's 54 is central)
      * @param npcs       the NPCs' bare names (lower case, as {@link BotConfig#bare} of the name without the wave
      *                   number) → radius
-     * @param kamikaze   bare names the pet's kamikaze is used on (the reference plugin AbgGate)
+     * @param kamikaze   bare names the pet's kamikaze is used on (as a reference ABG module does)
      */
     public record Gate(String key, String name, int builderId, int parts, int waves, List<Integer> maps, int portal,
                        boolean noCenter, String symbol, Map<String, Integer> npcs, Set<String> kamikaze) {
@@ -74,20 +74,20 @@ public final class GateCatalog {
     }
 
     /**
-     * the reference plugin's ZetaGate tells some names apart by case alone: {@code -=[ StreuneR ]=-} (ζ31) 590 and
+     * A reference Zeta module tells some names apart by case alone: {@code -=[ StreuneR ]=-} (ζ31) 590 and
      * {@code -=[ Streuner ]=-} (ζ30) 550, {@code ( UberStreuneR )} (ζ34) 590 and {@code ( UberStreuner )} (ζ33) 560;
      * {@link BotConfig#bare} lowers the case, so these are looked up first by the name as it is (no wave number).
      */
     static final Map<String, Integer> ZETA_EXACT = Map.of("-=[ StreuneR ]=-", 590, "( UberStreuneR )", 590);
 
     /**
-     * The gates the reference plugin has no own handler for — its AnyGate (the reference bot's {@code anyGate} settings: one radius for all
+     * The gates a reference gate module has no own handler for — played generically (the generic gate settings: one radius for all
      * NPCs, all killed, the next map's portal, no wait at the centre; no turning toward the centre, no far target skipped).
      */
     public static final Set<String> ANY_GATE = Set.of("kappa", "lambda", "kronos");
 
-    /** A gate the reference plugin plays by its AnyGate. */
-    public static boolean anyGate(Gate g) {
+    /** A gate played generically (no handler of its own). */
+    public static boolean genericGate(Gate g) {
         return g != null && ANY_GATE.contains(g.key());
     }
 
@@ -103,7 +103,7 @@ public final class GateCatalog {
     }
 
     /**
-     * The Eternal Blacklight gate's NPCs: the reference plugin's {@code EternalBlacklightGate} npcMap (radius; the rest 560),
+     * The Eternal Blacklight gate's NPCs: a reference EBG module's NPC table (radius; the rest 560),
      * docs/EBG.md.
      */
     static Map<String, Integer> eternal() {
@@ -130,15 +130,15 @@ public final class GateCatalog {
         return m;
     }
 
-    /** EBG's NPCs never shot (the reference plugin: PASSIVE) — the boss wave's guards; the boss dies without them. */
+    /** EBG's NPCs never shot (a reference module: PASSIVE) — the boss wave's guards; the boss dies without them. */
     public static final Set<String> EBG_PASSIVE = Set.of("abide i", "steadfast iii");
-    /** EBG's first target of the boss wave (the reference plugin priority −90). */
+    /** EBG's first target of the boss wave (a reference module's priority −90). */
     public static final String EBG_FIRST = "barrage seeker rocket";
     /** The Eternal CPU that opens EBG's portal on a BL map. */
     public static final String EBG_CPU = "ammunition_ggportal_eternal-blacklight-cpu";
     /** Its recipe in the assembly. */
     public static final String EBG_CPU_RECIPE = "recipe_blueprint-eternal-cpu";
-    /** The cycle of EBG's waves (the reference plugin GATE_CYCLE_WAVES); Uber Kristallons on the 23rd and 47th of each. */
+    /** The cycle of EBG's waves (a reference module's GATE_CYCLE_WAVES); Uber Kristallons on the 23rd and 47th of each. */
     public static final int EBG_CYCLE = 51;
 
     static Map<String, Integer> trinity() {
@@ -155,7 +155,7 @@ public final class GateCatalog {
         return m;
     }
 
-    /** LoW's NPCs (docs/LOW.md): the test machine profiles' radii (the reference bot, the reference bot: all 540; the reference plugin: Century Falcon 580). */
+    /** LoW's NPCs (docs/LOW.md): proven profiles' radii (all 540; one reference module: Century Falcon 580). */
     static Map<String, Integer> low() {
         Map<String, Integer> m = new java.util.LinkedHashMap<>();
         for (String n : List.of("vagrant", "marauder", "outcast", "corsair", "hooligan", "ravager", "convict")) {
@@ -166,13 +166,13 @@ public final class GateCatalog {
         return m;
     }
 
-    /** the reference plugin's LowGate: the relay stations are shot from 400. */
+    /** As a reference LoW module: the relay stations are shot from 400. */
     public static final int LOW_RELAY_RADIUS = 400;
-    /** The map of the LoW gate and the type of its portal on x-3 (the reference bot's StarManager: {@code addGG(200, "LoW")}, 34). */
+    /** The map of the LoW gate and the type of its portal on x-3 (a public portal table: {@code addGG(200, "LoW")}, 34). */
     public static final int LOW_MAP = 200;
     public static final int LOW_PORTAL = 34;
     /**
-     * The relay stations' asset ids and the reference plugin's order of attack ({@code RELAY_IDS}: «in specific spawn order»);
+     * The relay stations' asset ids and a reference module's order of attack ({@code RELAY_IDS}: «in specific spawn order»);
      * the relay's number is the id less {@link #LOW_RELAY_BASE}.
      */
     public static final int LOW_RELAY_BASE = 100_000_100;
@@ -187,7 +187,7 @@ public final class GateCatalog {
                     Set.of("kristallin", "saimon", "sibelonit")),
             new Gate("delta", "δ Delta", 4, 128, 29, List.of(55), 5, false, "δ", Map.of(), Set.of()),
             new Gate("epsilon", "ε Epsilon", 5, 99, 30, List.of(70), 53, false, "ε", Map.of(), Set.of()),
-            // ζ: 40 waves — the reference bot's GG_ZETA on RU4 (2026-10-19) got the reward («Пройден телепорт «Зета»», Havoc)
+            // ζ: 40 waves — a live Zeta run (2026-10-19) got the reward (the «Zeta gate passed» notice, Havoc)
             // right after wave 40; the profiles list ζ41–ζ46 as well
             new Gate("zeta", "ζ Zeta", 6, 111, 40, List.of(71, 72, 73), 54, true, "ζ", zeta(), Set.of()),
             new Gate("kappa", "κ Kappa", 7, 120, 29, List.of(74), 70, false, "κ", kappa(), Set.of()),
@@ -196,7 +196,7 @@ public final class GateCatalog {
             new Gate("hades", "Hades", 13, 45, 12, List.of(203), 74, false, "", Map.of(), Set.of()),
             new Gate("kuiper", "Kuiper ς", 19, 100, 54, List.of(300, 301, 302, 303, 304), 82, false, "ς", Map.of(),
                     Set.of()),
-            // EBG (docs/EBG.md): no builder — the reference bot's virtual map −4, its portal 54 on 1/2/3-BL opened by an Eternal CPU;
+            // EBG (docs/EBG.md): no builder — the imported format's virtual map −4, its portal 54 on 1/2/3-BL opened by an Eternal CPU;
             // its maps are instances 460–465, its waves a cycle of 51 with no end (one life)
             new Gate("eternal", "∞ Eternal Blacklight", -4, 0, EBG_CYCLE, List.of(460, 461, 462, 463, 464, 465), 54,
                     false, "EBG", eternal(), Set.of()),
@@ -207,12 +207,12 @@ public final class GateCatalog {
                     trinity(), Set.of()));
 
     /**
-     * The Mimesis escort's maps (docs/MIMESIS.md; the reference bot's StarManager «Mimesis escort maps», maps.json group
+     * The Mimesis escort's maps (docs/MIMESIS.md; a public portal table's «Mimesis escort maps», maps.json group
      * PayloadEscort): VRU 430–432, 1439–1445; MMO 433–435, 1446–1452; EIC 436–438, 1453–1459. In December and January
-     * 430–445 are the Frozen Labyrinth's (the reference bot) — the escort runs in other months.
+     * 430–445 are the Frozen Labyrinth's (same table) — the escort runs in other months.
      */
     public static final List<Integer> ESCORT_MAPS = escortMaps();
-    /** The escort's entry on x-1 and x-8: portal type 54 at (10 500, 6 500) (the reference bot {@code accessOnlyBy(54, 10500, 6500)}). */
+    /** The escort's entry on x-1 and x-8: portal type 54 at (10 500, 6 500) (the portal table's {@code accessOnlyBy(54, 10500, 6500)}). */
     public static final int ESCORT_PORTAL = 54;
     public static final int ESCORT_PORTAL_X = 10_500;
     public static final int ESCORT_PORTAL_Y = 6_500;
@@ -231,7 +231,7 @@ public final class GateCatalog {
     }
 
     /**
-     * A map of an instance the bot treats as a gate (the reference bot's {@code addGG}): a galaxy gate or a Mimesis escort map —
+     * A map of an instance the bot treats as a gate (the portal table's {@code addGG}): a galaxy gate or a Mimesis escort map —
      * no shelter in it but its own portals, no logging out amid it, its portals not learned.
      */
     public static boolean instanced(int mapId) {
@@ -297,7 +297,7 @@ public final class GateCatalog {
 
     /**
      * The rule for a gate NPC the config does not list: the catalog's radius, to be killed, on that gate's maps;
-     * {@code null} when the name is no gate NPC of {@code gate}. Its pet's kamikaze flag as the reference plugin has it.
+     * {@code null} when the name is no gate NPC of {@code gate}. Its pet's kamikaze flag as a reference gate module has it.
      */
     public static BotConfig.NpcRule defaultRule(Gate gate, String name) {
         if (gate != null && "low".equals(gate.key())) {
@@ -312,12 +312,12 @@ public final class GateCatalog {
             radius = gate.npcs().get(bare);
         }
         if ("eternal".equals(gate.key())) {
-            // the reference plugin's EBG: every NPC killed but the boss wave's two guards, the seeker rockets first
+            // as a reference EBG module: every NPC killed but the boss wave's two guards, the seeker rockets first
             boolean passive = EBG_PASSIVE.contains(bare);
             return new BotConfig.NpcRule(radius != null ? radius : 560, EBG_FIRST.equals(bare) ? -90 : 0, !passive,
                     passive ? Set.of() : Set.of(BotConfig.NpcFlag.HOLD_TARGET.name()), Set.copyOf(gate.maps()), null);
         }
-        // held till dead: a wave ends only with its NPCs dead (the reference bot «holdTargetUntilKill»)
+        // held till dead: a wave ends only with its NPCs dead (a common «holdTargetUntilKill» setting)
         Set<String> flags = gate.kamikaze().contains(bare)
                 ? Set.of(BotConfig.NpcFlag.KAMIKAZE.name(), BotConfig.NpcFlag.HOLD_TARGET.name())
                 : Set.of(BotConfig.NpcFlag.HOLD_TARGET.name());
@@ -325,7 +325,7 @@ public final class GateCatalog {
     }
 
     /**
-     * LoW's NPCs carry no wave number ({@code -=[ Vagrant ]=-}): the rule by the bare name — the reference plugin's LowGate: all
+     * LoW's NPCs carry no wave number ({@code -=[ Vagrant ]=-}): the rule by the bare name — as a reference LoW module: all
      * followed aggressively at 540, the Century Falcon at 580 without circling (priority 50), the Vagrant last (100);
      * the relay at 400, after everything else; {@code null} for a name the gate does not know.
      */

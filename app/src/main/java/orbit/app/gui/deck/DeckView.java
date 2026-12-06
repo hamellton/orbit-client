@@ -146,7 +146,7 @@ public final class DeckView {
     /**
      * Deck's tabs: rows that never trade places (the chosen tab's row was moved next to the content, the order jumbled)
      * and, when asked ({@code deck.evenTabs}), every tab of one width with the rows not stretched to the edge (a lone
-     * tab filled a whole row) — user's wish 2026-12-05.
+     * tab filled a whole row).
      */
     static final class DeckTabsUI extends com.formdev.flatlaf.ui.FlatTabbedPaneUI {
         private boolean even() {
@@ -168,7 +168,7 @@ public final class DeckView {
             return even() ? EVEN_TAB : super.calculateTabWidth(placement, index, metrics);
         }
 
-        /** «Map only»: no tab rows, the picker above chooses the tab (user's wish 2026-12-05). */
+        /** «Map only»: no tab rows, the picker above chooses the tab. */
         private boolean hidden() {
             return Boolean.TRUE.equals(tabPane.getClientProperty("deck.noTabArea"));
         }
@@ -185,7 +185,7 @@ public final class DeckView {
     }
 
     /**
-     * The tabs as one drop-down in «Map only» (user's wish 2026-12-05): a box with the chosen tab's dot, its name, «N/M»
+     * The tabs as one drop-down in «Map only»: a box with the chosen tab's dot, its name, «N/M»
      * and a chevron; a click lists every tab (an account's one can be closed from there). The rows of tabs took a third
      * of a small window, the map the rest.
      */
@@ -258,7 +258,7 @@ public final class DeckView {
 
         /**
          * The box as wide as the longest tab's name needs (a chosen tab never changes its width), at least 240 px, never
-         * wider than the window — not the window's whole width (user's wish 2026-12-05).
+         * wider than the window — not the window's whole width.
          */
         int boxWidth() {
             java.awt.FontMetrics fb = getFontMetrics(getFont().deriveFont(java.awt.Font.BOLD, 13f));
@@ -338,7 +338,7 @@ public final class DeckView {
     /** The iBot look: Deck in the old iBot's narrow window of a fixed size. */
     private final boolean ibot;
 
-    /** The iBot look's window (user's choice 2026-12-05): narrow and of a fixed size, as the old iBot's. */
+    /** The iBot look's window: narrow and of a fixed size, as the old iBot's. */
     public static final int IBOT_WIDTH = 430;
     public static final int IBOT_HEIGHT = 860;
 
@@ -363,7 +363,7 @@ public final class DeckView {
                     }
                 });
         tabs.putClientProperty("JTabbedPane.tabType", "card");
-        // the tabs in rows when they do not fit (as the old iBot), not one row scrolled by arrows (user's wish 2026-12-05)
+        // the tabs in rows when they do not fit (as the old iBot), not one row scrolled by arrows
         tabs.setTabLayoutPolicy(javax.swing.JTabbedPane.WRAP_TAB_LAYOUT);
         tabs.putClientProperty("JTabbedPane.tabCloseCallback",
                 (java.util.function.BiConsumer<javax.swing.JTabbedPane, Integer>) (t, i) -> close(t.getComponentAt(i)));
@@ -402,8 +402,8 @@ public final class DeckView {
     }
 
     /**
-     * The window's way applied: in «Map only» and the iBot window the tabs all of one middle width (user's wish
-     * 2026-12-05); in the iBot window the pages compact and the window fixed at its size.
+     * The window's way applied: in «Map only» and the iBot window the tabs all of one middle width;
+     * in the iBot window the pages compact and the window fixed at its size.
      */
     void applyWindow() {
         if (disposed) {
@@ -425,8 +425,8 @@ public final class DeckView {
     static final int SMALL_WIDTH = 1000;
 
     /**
-     * One picker instead of the rows of tabs only in «Map only», on an account's own tab, in a small window (user's wish
-     * 2026-12-05): there the rows took a third of the map's room; everywhere else the tabs as always. By the width
+     * One picker instead of the rows of tabs only in «Map only», on an account's own tab, in a small window:
+     * there the rows took a third of the map's room; everywhere else the tabs as always. By the width
      * alone — the height is the map's fitting's, and following it the picker would come and go.
      */
     void updatePicker() {
@@ -527,7 +527,7 @@ public final class DeckView {
 
     /** A tab per group in use, after «All», in the groups' order; a group gone loses its tab. */
     private void refreshGroups(List<AccountRow> rows) {
-        // a group's tab appears as Board's does (user's wish 2026-12-06): once one of its accounts is started this run,
+        // a group's tab appears as Board's does: once one of its accounts is started this run,
         // and stays (stopped ones included) till closed
         java.util.TreeSet<String> now = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         rows.stream().filter(r -> r.running() || r.started()).map(AccountRow::group).filter(g -> !g.isEmpty())
@@ -624,7 +624,7 @@ public final class DeckView {
     }
 
     /**
-     * A group tab's ✕, as Board's (user's choice 2026-12-05): its started accounts stopped after the usual question,
+     * A group tab's ✕, as Board's: its started accounts stopped after the usual question,
      * then the tab goes — at once with none in game, else once all have left; it is back when one of them starts.
      */
     void closeGroup(String g) {
@@ -657,7 +657,7 @@ public final class DeckView {
 
     /**
      * An account's tab: the program's full account view (map, cards, log) when the window is wide, the big card of
-     * «All» (map, configuration, bars, tabs) when it is narrow (user's wish 2026-12-05); switched as the width changes.
+     * «All» (map, configuration, bars, tabs) when it is narrow; switched as the width changes.
      */
     final class AccountTab extends javax.swing.JPanel {
         private final java.awt.CardLayout cards = new java.awt.CardLayout();
@@ -683,9 +683,9 @@ public final class DeckView {
 
         void choose() {
             // the iBot window and show all: the account screen (the map and the card side by side or one over the
-            // other, as the window's shape allows — nothing of it scrolls but the card's tabs; user's wish 2026-12-05);
+            // other, as the window's shape allows — nothing of it scrolls but the card's tabs);
             // map only: the account view, its map alone, as before
-            // «Map only» in the iBot window too (user's wish 2026-12-05): the map alone, the window shrunk to its shape
+            // «Map only» in the iBot window too: the map alone, the window shrunk to its shape
             boolean n = !mapOnly();
             if (n != narrowShown) {
                 narrowShown = n;

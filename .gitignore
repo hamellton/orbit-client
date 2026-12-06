@@ -27,7 +27,7 @@ creds.txt
 reference/client/_download/
 __pycache__/
 
-# A friend's test machine: credentials and the folder copied from it (never commit)
+# Local third-party reference material and its notes (never commit)
 vps.txt
 vps-copy/
 

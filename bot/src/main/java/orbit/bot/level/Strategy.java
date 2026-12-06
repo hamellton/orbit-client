@@ -1,7 +1,7 @@
 package orbit.bot.level;
 
 /**
- * The leveling mode's choice between quests and earning (docs/LEVELING.md «Стратег»): quests by default — they bring the
+ * The leveling mode's choice between quests and earning (docs/LEVELING.md "Strategist"): quests by default — they bring the
  * level, the money and the first equipment; farming when there is no quest the bot can do, or when the current goal
  * lacks a little money that farming earns clearly faster, then back to quests. A pure function: it switches nothing.
  */
@@ -50,7 +50,7 @@ public final class Strategy {
             return new Decision(Mode.QUESTS, null, "faction unknown — not deciding");
         }
         if (Advisor.farmStageMissing(s, plan) == null) {
-            // the farm stage (the user's choice 2026-12-01): the quests take too long once the kit is there
+            // the farm stage (the chosen setting): the quests take too long once the kit is there
             int x = (nowMs / FARM_TURN_MS) % 2 == 0 ? 6 : 7;
             return new Decision(Mode.FARM, "Leveling " + tag + " x-" + x, "level " + s.level() + ", set complete"
                     + " (8 Iris, the best credit lasers in the ship and drones, G3N) — Kristallins and Kristallons on x-6/x-7"

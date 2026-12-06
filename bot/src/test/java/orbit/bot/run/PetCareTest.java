@@ -131,7 +131,7 @@ class PetCareTest {
 
     @Test
     void outOfFuelBuysItWithTheGamesKeyWhenTheConfigSaysSoAndGivesUpAfterSomeTries() {
-        // the reference bot's buyFuel
+        // a common buyFuel option
         BotConfig c = BotConfig.empty().withPet(new BotConfig.Pet(true, "GUARD", 13, false, 0, null, true));
         Sim sim = new Sim(c, 26, 10_000, 6_000);
         owned(sim);
@@ -148,7 +148,7 @@ class PetCareTest {
 
     @Test
     void aModuleKeepingThePetInRecallsItAndDoesNotLaunchIt() {
-        // the reference bot's petOnlyOnBehemoth
+        // a common "pet only on the behemoth" option
         Sim sim = new Sim(config("GUARD", 0), 26, 10_000, 6_000);
         owned(sim);
         launched(sim);
@@ -223,7 +223,7 @@ class PetCareTest {
 
     @Test
     void kamikazeOnAGatesKristallinTheConfigDoesNotList() {
-        // live 2026-11-15 on gb2, GG α: Kristallins fought by lasers, the pet never went off
+        // live 2026-11-15, GG α: Kristallins fought by lasers, the pet never went off
         BotConfig c = BotConfig.empty()
                 .withPet(new BotConfig.Pet(true, "GUARD", 13, false, 0, new BotConfig.Kamikaze(true, 0, true, 600, 0)));
         Sim sim = new Sim(c, 51, 10_000, 6_000);
@@ -341,7 +341,7 @@ class PetCareTest {
         assertEquals(1, launches(sim));
     }
 
-    // ---- HP Link as the reference bot (a reference profile / OrbitHelper PetStuff) ----
+    // ---- HP Link as common pet helpers use it ----
 
     /** Launched with HP Link (16) and the pet repair (9) among its modes, its hull full. */
     static void launchedWithLink(Sim sim) {

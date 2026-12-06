@@ -519,7 +519,7 @@ public final class OrbitMain {
                 items.putAll(ammo);
                 java.util.Map<String, Offer> out = new java.util.LinkedHashMap<>();
                 ammo.forEach((id, i) -> out.put(id, new Offer(id, i.price(), i.uridium(), i.maxAmount())));
-                // the cloaking CPU is not on the ammunition page: bought as the reference bot's the reference bot buys it (its log: category
+                // the cloaking CPU is not on the ammunition page: bought the way a reference setup buys it (category
                 // "special", one at a time, 15 750 uridium for CL04K-XL)
                 orbit.auth.Shop.Item cloak = new orbit.auth.Shop.Item("equipment_extra_cpu_cl04k-xl", "special", "CL04K-XL",
                         15_750, "uridium", 1);
@@ -798,8 +798,8 @@ public final class OrbitMain {
                         break;
                     }
                     int wantHangar = run.runner().hangarRequest();
-                    // a stop asked for while it logged out for the ship change wins over the change (live 2026-12-04 on
-                    // the Oracle: the stop file came 4 s after «ship change», was taken, and the account logged in again)
+                    // a stop asked for while it logged out for the ship change wins over the change (live
+                    // 2026-12-04: the stop file came 4 s after «ship change», was taken, and the account logged in again)
                     if (wantHangar != 0 && !closed.get() && !run.commanded().get() && lastHost.get() != null) {
                         // the module asked for another ship (two-ship palladium): switch it on the site, log in again
                         boolean switched;
@@ -811,7 +811,7 @@ public final class OrbitMain {
                             if (++notDockedTries <= NOT_DOCKED_TRIES) {
                                 // the logout hung and the connection was closed: the ship is still in space, the site
                                 // switches only a docked one — in again with this ship, the module asks for the change
-                                // again and this time the logout goes through (st1 the same minute: out in 5 s)
+                                // again and this time the logout goes through (another account the same minute: out in 5 s)
                                 log.warn("Ship change: the site says the ship is not at a station («{}») — logging in again to"
                                         + " log out properly (try {} of {})", e.getMessage(), notDockedTries, NOT_DOCKED_TRIES);
                                 continue;
@@ -956,7 +956,7 @@ public final class OrbitMain {
             try {
                 // as long as the login takes: a minute was the limit, and after the maintenance of 2026-12-02 the login
                 // came 9 min later — the hangars were never read, the two-ship palladium did not know its ship and flew
-                // the full hold to 5-2 itself (Oracle, account 4)
+                // the full hold to 5-2 itself (live run)
                 while (!conn.closed() && (conn.session() == null || conn.session().host() == null)) {
                     Thread.sleep(500);
                 }
@@ -967,7 +967,7 @@ public final class OrbitMain {
                 lastHost.set(host);
                 var list = new orbit.auth.Hangars(auth.http(), host).list();
                 rememberHangars(accountName, list, cfg);
-                var pair = accountShips(accountName); // the reference bot's pair may have just been moved to the account
+                var pair = accountShips(accountName); // an imported profile's pair may have just been moved to the account
                 ships.setPalladium(pair.palladiumCollect(), pair.palladiumSell());
                 if (!HANGAR_SHAPE_LOGGED.getAndSet(true)) {
                     log.info("Hangars: site response fields (no values) — {}", orbit.auth.Hangars.lastShape());
@@ -1024,7 +1024,7 @@ public final class OrbitMain {
     static final long CALENDAR_RETRY_MS = 30 * 60_000L;
 
     /**
-     * The daily login calendar (as the reference bot right after its login): once the game session is known, and again after
+     * The daily login calendar (a common approach: right after the login): once the game session is known, and again after
      * every server midnight while the game thread lives, the site books the day — unless the account's settings turn it
      * off. The day claimed is remembered in {@link #CALENDAR_FILE}, so relogins and restarts do not ask again.
      */
@@ -1181,7 +1181,7 @@ public final class OrbitMain {
         });
     }
 
-    /** The Skylab page is read this often (the reference bot's SkylabBuilder: 5 min, SkylabSender: 20), and up to this much later. */
+    /** The Skylab page is read this often (common automation reads it every 5 min to build, every 20 to send), and up to this much later. */
     static final long SKYLAB_EVERY_MS = 20 * 60_000L;
     static final long SKYLAB_SPREAD_MS = 5 * 60_000L;
 
@@ -1224,12 +1224,12 @@ public final class OrbitMain {
         });
     }
 
-    /** A planned new login this often (the reference bot's the reference bot: {@code REFRESH_TIME} 40 min), and up to this much later. */
+    /** A planned new login this often (a common refresh time: 40 min), and up to this much later. */
     static final long REFRESH_EVERY_MS = 40 * 60_000L;
     static final long REFRESH_SPREAD_MS = 5 * 60_000L;
 
     /**
-     * the reference bot's refresh (a planned relogin every 40 minutes, as the reference bot does, but only at a calm moment): about
+     * A planned refresh (a relogin every 40 minutes, a common approach, but only at a calm moment): about
      * every 40 min, as soon as the bot is calm (no fight, no box, the next behemoth more than 2.5 min
      * off), the game connection logs in again; while the game thread lives.
      */
@@ -1276,7 +1276,7 @@ public final class OrbitMain {
 
     /**
      * The account's ships for the bot: the palladium pair chosen in the account's settings ({@code 0} = none, the
-     * module then takes the config's, imported from the reference bot).
+     * module then takes the config's, imported from an external profile).
      */
     /** When the accounts' settings file was last written ({@code 0} = none). */
     private static long accountsStamp() {
@@ -1305,7 +1305,7 @@ public final class OrbitMain {
 
     /**
      * Keeps the site's list of ships in the account's settings (the account window picks from it); an account
-     * without a palladium pair takes the config's one (the reference bot's), if both of those ships are the account's.
+     * without a palladium pair takes the config's one (imported), if both of those ships are the account's.
      */
     private static synchronized void rememberHangars(String accountName, List<orbit.auth.Hangars.Hangar> list,
                                                      orbit.config.BotConfig cfg) {
@@ -1343,12 +1343,12 @@ public final class OrbitMain {
         return lootId == null || lootId.isBlank() ? "?" : lootId.replaceFirst("^ship_", "");
     }
 
-    /** Attempts at a failed switch, and the pause between them (the reference bot keeps 12 s between hangar actions). */
+    /** Attempts at a failed switch, and the pause between them (a common pause is 12 s between hangar actions). */
     static final int SWITCH_TRIES = 3;
     static final long SWITCH_GAP_MS = 15_000;
     /**
-     * A switch the site refuses with its own text («можно ещё раз через …» (can again in …)) is asked again this long at most — the reference bot
-     * asks again till it passes (live 2026-11-22 on int1: three tries within a minute, the account stopped).
+     * A switch the site refuses with its own text («can again in …») is asked again this long at most — a common
+     * approach asks again till it passes (live 2026-11-22 on int1: three tries within a minute, the account stopped).
      */
     static final long SWITCH_REFUSED_MAX_MS = 15 * 60_000;
     /** The pause after a refusal whose text names no wait: doubled each time, from 30 s up to 5 min. */
@@ -1356,9 +1356,9 @@ public final class OrbitMain {
     static final long SWITCH_REFUSED_CAP_MS = 5 * 60_000;
 
     /**
-     * Makes {@code want} the active ship on the site, then waits the module's extra pause (the reference plugin's 5 s); a ship
+     * Makes {@code want} the active ship on the site, then waits the module's extra pause (a common 5 s); a ship
      * the account does not have is never asked for. A failure is tried again after a pause, a few times; the site's
-     * own refusal ({@link orbit.auth.Hangars.Refused}, «можно ещё раз через …» (can again in …)) is asked again after the wait it names
+     * own refusal ({@link orbit.auth.Hangars.Refused}, «can again in …») is asked again after the wait it names
      * (else a growing pause) for up to {@link #SWITCH_REFUSED_MAX_MS}, the stop of the account ending it. A stale site login (a page instead of the list, after a long session) is
      * renewed once by a new site login, the same one a game login does.
      *
@@ -1416,10 +1416,10 @@ public final class OrbitMain {
             } catch (orbit.auth.Hangars.Refused e) {
                 if (notDocked(e.siteMessage())) {
                     // «only at a station»: the ship was left in space (a logout that hung, the connection closed) — no
-                    // wait helps; the caller logs in again and logs out properly (live 2026-12-05, st5 and ste2)
+                    // wait helps; the caller logs in again and logs out properly (live 2026-12-05, two accounts)
                     throw new NotDocked(e.siteMessage());
                 }
-                // the site's own «not yet»: its wait (or a growing pause), again and again, as the reference bot
+                // the site's own «not yet»: its wait (or a growing pause), again and again, a common approach
                 long now = System.currentTimeMillis();
                 refusedSince = refusedSince == 0 ? now : refusedSince;
                 long named = e.waitSeconds();
@@ -1693,7 +1693,7 @@ public final class OrbitMain {
                     if (runner.state() == orbit.bot.run.BotRunner.State.STOPPING && feed.linkLost()
                             && !orbit.config.GateCatalog.instanced(feed.snapshot().hero().mapId())) {
                         // the link lost while logging out: nothing to log out from — not a reconnect for an hour (live
-                        // 2026-11-15 on gb2: stopped at 16:01, the network gone at 16:11, retries till 17:01)
+                        // 2026-11-15: stopped at 16:01, the network gone at 16:11, retries till 17:01)
                         log.info("Connection dropped during logout — closing session without reconnect");
                         conn.close();
                         break;

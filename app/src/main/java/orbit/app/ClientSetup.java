@@ -20,8 +20,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The client for «Watch», «Play by hand» and «Account website» (docs/PLAN.md «Клиент для всех», a user's wish 2026-11-28): kaiserdj's
- * DarkOrbit Client {@link #VERSION} (AGPL — never bundled, fetched from its own release), installed for this user with the
+ * The client for «Watch», «Play by hand» and «Account website» (docs/PLAN.md «Client for everyone»): the open-source
+ * DarkOrbit Client {@link #VERSION} (AGPL — never bundled, fetched from the client's GitHub project's own release), installed for this user with the
  * release's own checksum checked first; or a client the user points to, kept in {@code local/client.properties}.
  */
 public final class ClientSetup {
@@ -37,7 +37,7 @@ public final class ClientSetup {
         /*
          * The release's own macOS checksums are stale (2026-11-28: neither the zip nor the dmg matches latest-mac.yml, the dmg
          * not even in size — rebuilt after the feed was written); this zip's checksum is pinned instead: its 100 files are
-         * byte for byte the client that has run on the user's Mac since 2026-11.
+         * byte for byte the client that has run on a test Mac since 2026-11.
          */
         MAC("latest-mac.yml", "DarkOrbit-Client-" + VERSION + "-mac.zip",
                 "tc5AfSU4+N0bv0I2EarfdkopgMK2hi1WXSIuwNxON4bZvm7AezVXc2FKBfLMTtW9RikmQ4kjmjASRP3Kt6w6JQ=="),
@@ -68,7 +68,7 @@ public final class ClientSetup {
 
     /**
      * The client runs here: its builds are x86-64 only, with x86 Flash inside (macOS on Apple silicon and Windows on ARM run
-     * them by their own emulation; Linux on ARM cannot — 2026-11-28 on the Oracle aarch64 server the AppImage would not start).
+     * them by their own emulation; Linux on ARM cannot — 2026-11-28 on an ARM Linux (aarch64) server the AppImage would not start).
      */
     public static boolean supported() {
         return supported(Os.current(), System.getProperty("os.arch", ""));

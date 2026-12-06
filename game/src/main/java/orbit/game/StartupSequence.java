@@ -139,7 +139,7 @@ public interface StartupSequence {
                     new Step("UserKeyBindingsUpdate", 0, 250, profile::keyBindingsPacket),
                     new Step("GalaxyGateBuilderInfoRequest", 0, 250, GalaxyGateBuilderInfoRequest::new));
             List<List<Step>> variants = new ArrayList<>();
-            // the client of 2026-11-14 (gb2, build 71960444) sends no space searches at a cold start and no audio
+            // the client of 2026-11-14 (build 71960444) sends no space searches at a cold start and no audio
             // settings: the hangar list, the lab, ready twice, LF|w, then the command centre, the gate builder and the
             // key table — first, so the bot starts as today's client; the older starts below stay accepted
             List<Step> today = new ArrayList<>(prefix(view, false));

@@ -13,7 +13,7 @@ class MinimapTrailTest {
 
     @Test
     void theShipsWayOfTheLastSecondsIsDrawnBehindIt() {
-        // the reference bot's TrailDrawer (the overlays as in the reference bot)
+        // the trail as in the common bot overlays
         WorldFeed feed = new WorldFeed("test");
         long[] now = {1_000_000_000L};
         feed.setClock(() -> now[0]);

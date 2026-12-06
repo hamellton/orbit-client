@@ -12,7 +12,7 @@ class HangarsTest {
 
     @Test
     void theHangarListNamesTheShipsAndTheActiveOne() throws Exception {
-        // the shape the reference bot reads (hangars as an object here; an array works the same)
+        // the shape a reference reader expects (hangars as an object here; an array works the same)
         String json = "{\"isError\":0,\"data\":{\"ret\":{\"hangars\":{\"0\":{\"hangarID\":500102,\"hangar_is_active\":false,"
                 + "\"general\":{\"ship\":{\"L\":1}}},\"1\":{\"hangarID\":500101,\"hangar_is_active\":true,"
                 + "\"general\":{\"ship\":{\"L\":0}}}}},\"map\":{\"lootIds\":[\"ship_goliath\",\"ship_citadel\"]}}}";
@@ -25,7 +25,7 @@ class HangarsTest {
     }
     @Test
     void theHangarViewTellsEachCloakCpuItsChargesAndWhereItIsFitted() throws Exception {
-        // the getHangar shape seen 2026-11-14 on gb2 (ids invented): spares have EQH null, a CPU fitted in another
+        // the getHangar shape seen 2026-11-14 (ids invented): spares have EQH null, a CPU fitted in another
         // hangar is listed too, the configs' lists say which config fits what
         String json = "{\"isError\":0,\"data\":{\"ret\":{\"hangars\":{\"19\":{\"hangarID\":700,\"hangar_is_active\":true,"
                 + "\"config\":{\"1\":{\"ship\":{\"EQ\":{\"lasers\":[\"5\"],\"extras\":[\"11\",\"12\"]}}},"
@@ -45,7 +45,7 @@ class HangarsTest {
 
     @Test
     void thePetsLasersArePerConfigAndOnlyTheActiveHangars() throws Exception {
-        // the getHangar shape seen 2026-11-14 on gb2 (ids invented): config.N.pet.EQ.lasers beside ship.EQ
+        // the getHangar shape seen 2026-11-14 (ids invented): config.N.pet.EQ.lasers beside ship.EQ
         String json = "{\"isError\":0,\"data\":{\"ret\":{\"hangars\":["
                 + "{\"hangarID\":700,\"config\":{\"1\":{\"ship\":{\"EQ\":{\"lasers\":[\"5\"]}},"
                 + "\"pet\":{\"EQ\":{\"lasers\":[\"21\",\"22\"],\"gears\":[\"31\"]}}},"

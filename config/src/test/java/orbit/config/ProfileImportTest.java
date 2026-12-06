@@ -17,8 +17,8 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Made-up the reference bot profiles in the reference bot's format (no user data). */
-class DarkBotImportTest {
+/** Made-up profiles in the imported external format (no real data). */
+class ProfileImportTest {
 
     static String zone(int res, int... cells) {
         BitSet b = new BitSet();
@@ -31,7 +31,7 @@ class DarkBotImportTest {
     static final String PROFILE = """
             {
               "GENERAL": {
-                "CURRENT_MODULE": "eu.darkbot.shared.modules.LootCollectorModule",
+                "CURRENT_MODULE": "org.example.modules.LootCollectorModule",
                 "WORKING_MAP": 26,
                 "OFFENSIVE": {"CONFIG": 1, "FORMATION": "6"},
                 "ROAM": {"CONFIG": 2, "FORMATION": "7"},
@@ -49,11 +49,11 @@ class DarkBotImportTest {
                 "GROUP_NPCS": false,
                 "NPC_INFOS": {
                   "-=[ Testnpc ]=-": {"radius": 560.0, "priority": -10, "kill": true,
-                    "extra": {"flags": ["com.github.manolo8.darkbot.config.NpcExtraIGNORE_OWNERSHIP",
+                    "extra": {"flags": ["org.example.config.NpcExtraIGNORE_OWNERSHIP",
                                         "dev.shared.do_gamer.module.simple_galaxy_gate.config.GateNpcFlagKAMIKAZE", "ODD"]},
                     "mapList": [26, 18]},
                   "-=[ Calm ]=-": {"radius": 500.0, "priority": 50, "kill": false,
-                    "extra": {"flags": ["com.github.manolo8.darkbot.config.NpcExtraPASSIVE"]}, "mapList": []}
+                    "extra": {"flags": ["org.example.config.NpcExtraPASSIVE"]}, "mapList": []}
                 }
               },
               "COLLECT": {"RADIUS": 600, "STAY_AWAY_FROM_ENEMIES": false, "IGNORE_CONTESTED_BOXES": true,
@@ -62,7 +62,7 @@ class DarkBotImportTest {
               "PREFERRED": {"26": %s},
               "AVOIDED": {"26": {"resolution": 30, "data": ""}},
               "SAFETY": {"26": [{"type": "PORTAL", "x": 1000, "y": 2000, "runMode": "ALWAYS", "jumpMode": "NEVER"}], "18": []},
-              "PLUGIN_INFOS": {"SharedPlugin": {"ENABLED_FEATURES": ["dev.shared.do_gamer.behaviour.SimpleHealing", "x.y.Enabled"],
+              "PLUGIN_INFOS": {"SomePlugin": {"ENABLED_FEATURES": ["dev.shared.do_gamer.behaviour.SimpleHealing", "x.y.Enabled"],
                                                 "DISABLED_FEATURES": ["x.y.Disabled"]}},
               "CUSTOM_CONFIGS": {
                 "dev.shared.do_gamer.behaviour.SimpleHealing": {"hp": {"enabled": true, "min": 0.65}, "shield": {"enabled": false, "min": 0.5}},
@@ -76,18 +76,18 @@ class DarkBotImportTest {
 
     @Test
     void convertsTheSections() throws IOException {
-        DarkBotImport.Result r = DarkBotImport.convert(Json.MAPPER.readTree(PROFILE), "заметки");
+        ProfileImport.Result r = ProfileImport.convert(Json.MAPPER.readTree(PROFILE), "notes");
         BotConfig c = r.config();
         assertEquals(BotConfig.Module.KILL_COLLECT, c.module());
-        assertEquals("заметки", c.description());
+        assertEquals("notes", c.description());
         assertEquals(26, c.general().workingMap());
         assertEquals(new BotConfig.ShipMode(2, null), c.general().roam(), "slot keys are not carried over");
         assertEquals(120, c.general().rememberEnemiesSec());
         assertTrue(c.general().roamSequential());
 
         BotConfig.NpcRule npc = c.npc("-=[ Testnpc ]=-");
-        assertEquals(0, npc.radius(), "DarkBot's own 560: the recommended radius (0)");
-        assertEquals(500, c.npc("-=[ Calm ]=-").radius(), "a radius the user set stays");
+        assertEquals(0, npc.radius(), "the format's own 560: the recommended radius (0)");
+        assertEquals(500, c.npc("-=[ Calm ]=-").radius(), "a radius set by hand stays");
         assertEquals(-10, npc.priority());
         assertTrue(npc.kill());
         assertEquals(Set.of("IGNORE_OWNERSHIP", "KAMIKAZE", "ODD"), npc.flags());
@@ -124,18 +124,18 @@ class DarkBotImportTest {
         assertEquals(List.of(new BotConfig.SafetySpot("PORTAL", 1000, 2000, "ALWAYS", "NEVER")), c.safetySpots().get(26));
         assertFalse(c.safetySpots().containsKey(18));
 
-        assertTrue(c.extra().containsKey("darkbot.feature.x.y.Enabled"));
-        assertFalse(c.extra().containsKey("darkbot.feature.x.y.Disabled"));
-        assertTrue(c.extra().containsKey("darkbot.GROUP"));
+        assertTrue(c.extra().containsKey("imported.feature.x.y.Enabled"));
+        assertFalse(c.extra().containsKey("imported.feature.x.y.Disabled"));
+        assertTrue(c.extra().containsKey("imported.GROUP"));
         assertFalse(c.extra().keySet().stream().anyMatch(k -> k.contains("BOT_SETTINGS")));
     }
 
     @Test
     void cubikonProfileGetsTheSpawnCamp() throws IOException {
         JsonNode root = Json.MAPPER.readTree("""
-                {"GENERAL": {"CURRENT_MODULE": "eu.darkbot.teyrox.CubiModule", "WORKING_MAP": 26},
-                 "CUSTOM_CONFIGS": {"eu.darkbot.teyrox.CubiModule": {"KRISTALLINS": true}}}""");
-        BotConfig c = DarkBotImport.convert(root, "").config();
+                {"GENERAL": {"CURRENT_MODULE": "org.example.cubes.CubiModule", "WORKING_MAP": 26},
+                 "CUSTOM_CONFIGS": {"org.example.cubes.CubiModule": {"KRISTALLINS": true}}}""");
+        BotConfig c = ProfileImport.convert(root, "").config();
         assertEquals(BotConfig.Module.CUBIKON, c.module());
         JsonNode cubi = c.modules().get("cubikon");
         assertEquals(4, cubi.get("spots").size());
@@ -152,7 +152,7 @@ class DarkBotImportTest {
                 {"GENERAL": {"CURRENT_MODULE": "dev.shared.do_gamer.module.simple_galaxy_gate.SimpleGalaxyGate", "WORKING_MAP": 9},
                  "CUSTOM_CONFIGS": {"dev.shared.do_gamer.module.simple_galaxy_gate.SimpleGalaxyGate":
                      {"gateId": 71, "kamikaze": {"enabled": true, "minNpcs": 5}, "builder": {"enabled": false}}}}""");
-        BotConfig c = DarkBotImport.convert(root, "").config();
+        BotConfig c = ProfileImport.convert(root, "").config();
         assertEquals(BotConfig.Module.GALAXY_GATE, c.module());
         assertEquals(71, c.modules().get("gate").get("gateId").asInt());
         assertEquals(5, c.modules().get("gate").get("kamikaze").get("minNpcs").asInt());
@@ -161,10 +161,10 @@ class DarkBotImportTest {
     @Test
     void mimesisProfilesBecomeTheMimesisModule() throws IOException {
         JsonNode donor = Json.MAPPER.readTree("""
-                {"GENERAL": {"CURRENT_MODULE": "eu.darkbot.popcorn.don.MimesisGateModule", "WORKING_MAP": 14},
-                 "CUSTOM_CONFIGS": {"eu.darkbot.popcorn.don.MimesisGateModule": {"START_TRAVEL": 240,
+                {"GENERAL": {"CURRENT_MODULE": "org.example.escort.MimesisGateModule", "WORKING_MAP": 14},
+                 "CUSTOM_CONFIGS": {"org.example.escort.MimesisGateModule": {"START_TRAVEL": 240,
                      "PAUSE_AND_WAIT": false, "AFTER": {"STAY_INSIDE": 0.2, "IGNORE_NPC": true, "IGNORE_BOXES": false}}}}""");
-        BotConfig c = DarkBotImport.convert(donor, "").config();
+        BotConfig c = ProfileImport.convert(donor, "").config();
         assertEquals(BotConfig.Module.MIMESIS, c.module());
         JsonNode m = c.modules().get("mimesis");
         assertEquals(240, m.path("startTravelSeconds").asInt());
@@ -174,15 +174,15 @@ class DarkBotImportTest {
         JsonNode shared = Json.MAPPER.readTree("""
                 {"GENERAL": {"CURRENT_MODULE": "dev.shared.do_gamer.module.simple_galaxy_gate.SimpleGalaxyGate"},
                  "CUSTOM_CONFIGS": {"dev.shared.do_gamer.module.simple_galaxy_gate.SimpleGalaxyGate": {"gateId": -3}}}""");
-        assertEquals(BotConfig.Module.MIMESIS, DarkBotImport.convert(shared, "").config().module());
+        assertEquals(BotConfig.Module.MIMESIS, ProfileImport.convert(shared, "").config().module());
     }
 
     @Test
     void unknownModuleIsMarked() throws IOException {
-        BotConfig c = DarkBotImport.convert(Json.MAPPER.readTree(
+        BotConfig c = ProfileImport.convert(Json.MAPPER.readTree(
                 "{\"GENERAL\": {\"CURRENT_MODULE\": \"some.Other\"}}"), "").config();
         assertEquals(BotConfig.Module.UNSUPPORTED, c.module());
-        assertEquals("some.Other", c.extra().get("darkbot.module").asText());
+        assertEquals("some.Other", c.extra().get("imported.module").asText());
     }
 
     @Test
@@ -192,25 +192,25 @@ class DarkBotImportTest {
             Files.writeString(configs.resolve(f), "{}");
         }
         Files.writeString(dir.resolve("credentials.json"), "{}");
-        Files.writeString(configs.resolve("CUBIKON_README.txt"), "  описание  ");
+        Files.writeString(configs.resolve("CUBIKON_README.txt"), "  description  ");
         Files.writeString(configs.resolve("CUBIKON.json"), "{}");
-        assertEquals(List.of("ABG", "CUBIKON"), DarkBotImport.profiles(dir).stream().map(DarkBotImport::nameOf).toList());
-        assertEquals("описание", DarkBotImport.read(configs.resolve("CUBIKON.json")).config().description());
-        assertThrows(IOException.class, () -> DarkBotImport.read(dir.resolve("credentials.json")));
+        assertEquals(List.of("ABG", "CUBIKON"), ProfileImport.profiles(dir).stream().map(ProfileImport::nameOf).toList());
+        assertEquals("description", ProfileImport.read(configs.resolve("CUBIKON.json")).config().description());
+        assertThrows(IOException.class, () -> ProfileImport.read(dir.resolve("credentials.json")));
     }
 
     @Test
     void flagNames() {
-        assertEquals("PASSIVE", DarkBotImport.flagName("com.github.manolo8.darkbot.config.NpcExtraPASSIVE"));
-        assertEquals("KAMIKAZE", DarkBotImport.flagName("a.b.GateNpcFlagKAMIKAZE"));
-        assertEquals("K", DarkBotImport.flagName("K"));
+        assertEquals("PASSIVE", ProfileImport.flagName("org.example.config.NpcExtraPASSIVE"));
+        assertEquals("KAMIKAZE", ProfileImport.flagName("a.b.GateNpcFlagKAMIKAZE"));
+        assertEquals("K", ProfileImport.flagName("K"));
     }
 
     @Test
-    void darkBotsShortPetModesBecomeTheGamesGears() {
-        // the user's PALLADIUM profile: PET.MODULE_ID = RESOURCE (the resource collector)
-        assertEquals("AUTO_RESOURCE_COLLECTION", DarkBotImport.petGear("RESOURCE"));
-        assertEquals("GUARD", DarkBotImport.petGear("GUARD"));
-        assertEquals("ENEMY_LOCATOR", DarkBotImport.petGear("ENEMY_LOCATOR"));
+    void importedShortPetModesBecomeTheGamesGears() {
+        // a PALLADIUM profile: PET.MODULE_ID = RESOURCE (the resource collector)
+        assertEquals("AUTO_RESOURCE_COLLECTION", ProfileImport.petGear("RESOURCE"));
+        assertEquals("GUARD", ProfileImport.petGear("GUARD"));
+        assertEquals("ENEMY_LOCATOR", ProfileImport.petGear("ENEMY_LOCATOR"));
     }
 }

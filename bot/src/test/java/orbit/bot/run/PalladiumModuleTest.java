@@ -32,12 +32,12 @@ class PalladiumModuleTest {
         BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
         sim.run(r::tick, 6_000);
         assertTrue(sim.sent.stream().anyMatch(p -> p instanceof orbit.protocol.gen.HarvestRequest h && "p1".equals(h.itemHash)),
-                "flew 1 500 to it and harvested it (radius 400 counts only next to a target, as in the reference bot)");
+                "flew 1 500 to it and harvested it (radius 400 counts only next to a target, as commonly done)");
     }
 
     @Test
     void palladiumIsClickedAtOnceAndTheWaitComesAfter() {
-        // the reference bot's collector: collect first, then stay the box's wait (ore_8: 800 ms in a real profile)
+        // a common collector: collect first, then stay the box's wait (ore_8: 800 ms in a real profile)
         Sim sim = new Sim(config(), 93, 20_000, 20_000);
         orbit.protocol.gen.AddOreCommand ore = new orbit.protocol.gen.AddOreCommand();
         ore.hash = "p1";
@@ -58,7 +58,7 @@ class PalladiumModuleTest {
 
     @Test
     void theGamesBoxCheckIsDoneByPickingTheAskedBoxesAndNothingElse() {
-        // live 2026-11-12 on gb2: the game's box check came, the bot kept flying at the circle's edge
+        // live 2026-11-12: the game's box check came, the bot kept flying at the circle's edge
         Sim sim = new Sim(config(), 93, 20_000, 20_000);
         orbit.protocol.gen.AddOreCommand ore = new orbit.protocol.gen.AddOreCommand();
         ore.hash = "p1";
@@ -309,7 +309,7 @@ class PalladiumModuleTest {
 
     @Test
     void theLevelingChangeLogsOutAtTheBaseWhenTheMapHasOne() throws Exception {
-        // live 2026-12-05, st5 and ste2: out by the Trinity portal, the logout hung, the ship left undocked — the leveling
+        // live 2026-12-05, two accounts: out by the Trinity portal, the logout hung, the ship left undocked — the leveling
         // palladium config (changeAtBase) flies to the own base first; on 5-3 (no base) still out where it stands
         BotConfig atBase = config().withModuleSettings("palladium", orbit.config.Json.MAPPER.readTree(
                 "{\"goPortalChange\": false, \"changeAtBase\": true, \"sellOnDie\": true, \"collectHangar\": 500101,"
@@ -347,7 +347,7 @@ class PalladiumModuleTest {
 
     @Test
     void aHoldFullOfOtherOresGoesToTheSellShipWhenTheConfigSellsThem() throws Exception {
-        // live 2026-12-01 on st1: after the ship warp the Nostromo held the main ship's ores, free −329, no palladium
+        // live 2026-12-01: after the ship warp the Nostromo held the main ship's ores, free −329, no palladium
         BotConfig sells = twoShips().withModuleSettings("palladium", orbit.config.Json.MAPPER.readTree(
                 "{\"goPortalChange\": false, \"sellOnDie\": true, \"aditionalWaitingTime\": 5, \"sellOres\": true}"));
         for (boolean on : new boolean[] {false, true}) {

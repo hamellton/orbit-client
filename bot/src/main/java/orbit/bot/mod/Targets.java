@@ -9,8 +9,8 @@ public final class Targets {
 
     /** Distance kept when an NPC has no rule. */
     /**
-     * An NPC with no radius of its own (0 in the config's table) and none the reference bot recommends
-     * ({@link orbit.world.maps.NpcRadius}): the owner's the reference bot profiles give such NPCs 560.
+     * An NPC with no radius of its own (0 in the config's table) and none recommended
+     * ({@link orbit.world.maps.NpcRadius}): imported profiles give such NPCs 560.
      */
     public static final double DEFAULT_RADIUS = 560;
 
@@ -51,9 +51,9 @@ public final class Targets {
     }
 
     /**
-     * As the reference bot's {@code NpcInfo.radius}: the config's own, else the recommended one; nothing learned. The fights once
+     * As the common NPC radius rule: the config's own, else the recommended one; nothing learned. The fights once
      * learned a radius per kind (farther while the target hit the ship) and took Invoke XVI to 740, beyond the lasers'
-     * reach (2026-11-20 on gb2: 6–12 s without a shot), as Protegit 630 → 720 in a gate before (2026-11-15).
+     * reach (2026-11-20: 6–12 s without a shot), as Protegit 630 → 720 in a gate before (2026-11-15).
      */
     public static double radius(BotConfig c, WorldSnapshot.Ship s, int mapId) {
         return baseRadius(c, s, mapId);
@@ -66,7 +66,7 @@ public final class Targets {
         return own > 0 ? own : recommended > 0 ? recommended : DEFAULT_RADIUS;
     }
 
-    /** The radius with nothing learned: the config's own, else the reference bot's recommended, else {@link #DEFAULT_RADIUS}. */
+    /** The radius with nothing learned: the config's own, else the recommended one, else {@link #DEFAULT_RADIUS}. */
     static double baseRadius(BotConfig c, WorldSnapshot.Ship s, int mapId) {
         BotConfig.NpcRule r = rule(c, s, mapId);
         if (r != null && r.radius() > 0) {
@@ -78,7 +78,7 @@ public final class Targets {
 
     /**
      * A train by the NPC: {@code players} or more players who are not of the ship's group within {@code radius} of it
-     * (the reference bot «avoidTrain»: a group farming it — it would be theirs, and they would turn on the ship).
+     * (the common «avoidTrain»: a group farming it — it would be theirs, and they would turn on the ship).
      */
     public static boolean train(WorldSnapshot w, WorldSnapshot.Ship s, int players, int radius) {
         java.util.Set<Integer> group = new java.util.HashSet<>();
@@ -101,7 +101,7 @@ public final class Targets {
         return w.ships().values().stream()
                 .filter(s -> attackable(c, s, h.mapId()))
                 .filter(s -> !taken(c, w, s))
-                // another player is shooting it (the reference bot's isAttacked), or another account of this program fights it:
+                // another player is shooting it (the common attacked check), or another account of this program fights it:
                 // not ours (the server greys it only after the first shots) — unless its rule fights it anyway
                 .filter(s -> ownerIgnored(c, w, s) || !shotByOther(w, s) && !TargetClaims.claimedByOther(h.mapId(), s.id()))
                 .filter(s -> !passiveIdle(c, w, s))
@@ -114,7 +114,7 @@ public final class Targets {
     }
 
     /**
-     * the reference bot's {@code PASSIVE} ({@code LootModule.shouldKill}): such an NPC is not taken while it leaves the ship
+     * The common {@code PASSIVE} flag: such an NPC is not taken while it leaves the ship
      * alone — only once it shoots it. A fight already begun goes on (the attacker keeps its target).
      */
     public static boolean passiveIdle(BotConfig c, WorldSnapshot w, WorldSnapshot.Ship s) {

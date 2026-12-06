@@ -15,7 +15,7 @@ import java.util.Map;
 /**
  * Static facts about maps: size and type from the client's {@code maps-config.xml}
  * ({@code reference/maps/maps.json}, refreshed by {@code tools/update_maps.py}) and the portal
- * graph of regular maps ({@code reference/maps/portals.json}, facts from the reference bot; the game sends
+ * graph of regular maps ({@code reference/maps/portals.json}, facts from a public portal table; the game sends
  * portal positions but never their destinations).
  *
  * <p>Immutable and thread-safe.

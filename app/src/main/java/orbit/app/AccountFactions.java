@@ -9,8 +9,8 @@ import java.util.Properties;
 
 /**
  * Each account's faction (1 MMO, 2 EIC, 3 VRU) as last seen in the game, kept in {@code local/factions.properties}: the
- * game tells it only after the login, and choosing «Starter» for an account needs it before (docs/LEVELING.md «Выбор
- * «Стартер»»). Another file with {@code -Dorbit.factions.file=…}.
+ * game tells it only after the login, and choosing «Starter» for an account needs it before (docs/LEVELING.md «Choosing
+ * «Starter»»). Another file with {@code -Dorbit.factions.file=…}.
  */
 public final class AccountFactions {
 

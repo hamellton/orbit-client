@@ -16,12 +16,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The Mimesis Mutiny escort (docs/MIMESIS.md; the behaviour from the reference bot, the automation from the reference bot). The run as
- * the reference bot's the reference plugin {@code MimesisGateModule} plays it — round the EM Freighter at 350–900,
+ * The Mimesis Mutiny escort (docs/MIMESIS.md; the run's behaviour and the automation round it as common escort routines do it). The run:
+ * round the EM Freighter at 350–900,
  * the leash 600 / 2 000 with enemies / 2 500 with a box by it, the targets within 2 000 of it (those shooting it first),
  * the boxes within 2 500, out by the portal once the freighter is gone and nothing is left (or the hull is below
- * {@code after.stayHp}); the reference plugin's {@code MimesisMutinyGate} table for the escort's NPCs the config does not list.
- * Around it the reference bot's {@code MimesisModule}: the keys farmed on the working map between the runs, to x-1 before the full
+ * {@code after.stayHp}); a reference escort NPC table for the escort's NPCs the config does not list.
+ * Around it the automation: the keys farmed on the working map between the runs, to x-1 before the full
  * hour, into the portal (type 54 at 10 500, 6 500) once the server opens the entry; EMP-01, ISH-01, the Energy Leech,
  * the fight ability (Solaris+ and the like) on a crowd, the Solace's heal, the pet's HP Link; EMAA-20 on the Mimesis and
  * crafted in the assembly. The time is the server's ({@code PayloadEscortTimeInfoCommand}), the computer's clock only
@@ -39,7 +39,7 @@ public final class MimesisModule implements BotModule {
 
     public static final String KEY = "mimesis";
 
-    // ---- the reference plugin MimesisGateModule ----
+    // ---- the escort run ----
     /** The leash to the freighter: a box within 2 500 of it, enemies about, nothing. */
     static final double LEASH_BOX = 2_500;
     static final double LEASH_ENEMIES = 2_000;
@@ -65,7 +65,7 @@ public final class MimesisModule implements BotModule {
     static final double JUMP_RANGE = 450;
     /** The escort's entry is the type-54 portal this near (10 500, 6 500) — ζ's portal of the same type stands elsewhere. */
     static final double ENTRY_NEAR = 1_500;
-    /** The fight ability: NPCs this near the ship are counted (the reference bot «Min npc to use ability»). */
+    /** The fight ability: NPCs this near the ship are counted (the setting «Min npc to use ability»). */
     static final double CROWD_NEAR = 800;
     /** An item asked for: not again this soon. */
     static final long ITEM_ASK_NS = 3_000_000_000L;
@@ -78,7 +78,7 @@ public final class MimesisModule implements BotModule {
     public static final String EMAA_RECIPE = "recipe_blueprint-emaa-20-10k-repeat";
     static final String LEECH = Attacker.LEECH;
     static final List<String> SOLACE = List.of("ability_solace-plus_nano-cluster-repairer-plus", "ability_solace");
-    /** Solaris first (the reference bot «Use Solaris+ ability»), then the ship's other fight abilities. */
+    /** Solaris first (the setting «Use Solaris+ ability»), then the ship's other fight abilities. */
     static final List<String> CROWD_ABILITIES = crowdAbilities();
 
     private static List<String> crowdAbilities() {
@@ -97,7 +97,7 @@ public final class MimesisModule implements BotModule {
     private final BotContext mctx;
     private final Attacker attacker;
     private final BoxPicker boxes;
-    /** the reference bot: Kill &amp; Collect on the working map between the runs (the keys drop there). */
+    /** Kill &amp; Collect on the working map between the runs (the keys drop there). */
     private final KillModule farm;
     /** The passes' free buttons (Season Pass Claim All, Battle Pass Claim): the event's Battle Pass is done here. */
     private final PassCare passes;
@@ -127,7 +127,7 @@ public final class MimesisModule implements BotModule {
                 ctx.random(), ctx.clock(), ctx.repair(), ctx.ship(), ctx.dataDir(), ctx.stats(), ctx.ships());
         this.attacker = new Attacker(mctx);
         this.boxes = new BoxPicker(mctx);
-        this.farm = new KillModule(mctx, true, true).keepTarget(true); // the reference bot keeps its target
+        this.farm = new KillModule(mctx, true, true).keepTarget(true); // the common approach keeps its target
         this.passes = new PassCare(ctx);
     }
 
@@ -166,7 +166,7 @@ public final class MimesisModule implements BotModule {
         return s.npc() && plain(s.name()).contains("freighter");
     }
 
-    /** One NPC of the tables: its radius (0 = the reference bot's recommended), priority, flags, kill. */
+    /** One NPC of the tables: its radius (0 = the recommended one), priority, flags, kill. */
     record Def(int radius, int priority, boolean kill, Set<String> flags) {
     }
 
@@ -179,12 +179,12 @@ public final class MimesisModule implements BotModule {
     }
 
     /**
-     * The escort maps' NPCs: the reference plugin's {@code MimesisMutinyGate} table ({@code NpcParam(radius, priority, flags)};
+     * The escort maps' NPCs: a reference escort table ({@code NpcParam(radius, priority, flags)};
      * «stick to target» = {@code HOLD_TARGET}); the freighter never shot.
      */
     static final Map<String, Def> ESCORT = escortTable();
     /**
-     * The Mimesis of the ordinary maps (the keys): the owner's the reference bot profile {@code MIMESIS.json} — Terror and
+     * The Mimesis of the ordinary maps (the keys): an imported profile {@code MIMESIS.json} — Terror and
      * Reflector first and whoever hit them (their boxes go to the three best by damage), Cloning, then the small ones.
      */
     static final Map<String, Def> FARM = farmTable();
@@ -224,9 +224,9 @@ public final class MimesisModule implements BotModule {
     }
 
     /**
-     * The Mimesis EMAA-20 goes on with {@code emaa.mode = heavy} (the default; the reference bot's {@code mimesis.json}: EMAA-20 on
+     * The Mimesis EMAA-20 goes on with {@code emaa.mode = heavy} (the default; a reference {@code mimesis.json}: EMAA-20 on
      * Terror, Reflector, Cloning, Medic, Inspirit, Hardy, UCB-100 on the small ones) — and the escort's heavy ones
-     * the reference bot does not fight (Obscured, Mirror, Marker, Piercing, Hounding, Sniper); {@code all} — on every Mimesis.
+     * a reference profile does not fight (Obscured, Mirror, Marker, Piercing, Hounding, Sniper); {@code all} — on every Mimesis.
      */
     static final Set<String> EMAA_HEAVY = Set.of("terror mimesis", "reflector mimesis", "cloning mimesis", "medic mimesis",
             "inspirit mimesis", "hardy mimesis", "obscured mimesis", "mirror mimesis", "marker mimesis", "piercing mimesis",
@@ -243,7 +243,7 @@ public final class MimesisModule implements BotModule {
         return EMAA_HEAVY.stream().anyMatch(p::contains);
     }
 
-    /** The table's entry of a name: the exact one, else one the name holds (the reference plugin matches by {@code contains}). */
+    /** The table's entry of a name: the exact one, else one the name holds (the reference table matches by {@code contains}). */
     static Def tableRule(String name, boolean escortMap) {
         String p = plain(name);
         Map<String, Def> t = escortMap ? ESCORT : FARM;
@@ -266,7 +266,7 @@ public final class MimesisModule implements BotModule {
     /**
      * The config the module fights by: the Mimesis in sight the config does not list get the tables' rule; EMAA-20 on
      * every Mimesis while the item bar has {@code emaa.min} of it; in an escort map the NPCs not shooting the ship at
-     * three quarters of their radius (the reference plugin). The config's own rules first.
+     * three quarters of their radius (the reference escort run). The config's own rules first.
      */
     public BotConfig config() {
         BotConfig base = ctx.config().get();
@@ -287,7 +287,7 @@ public final class MimesisModule implements BotModule {
                 names.merge(sh.name(), shoots, Boolean::logicalOr);
             }
         }
-        // the reference plugin's isStickToTarget: a Mirror under 3 000 000 of max HP is a clone — not held as the target
+        // the stick-to-target rule: a Mirror under 3 000 000 of max HP is a clone — not held as the target
         WorldSnapshot.Ship cur = w.ships().get(attacker.targetId());
         String clone = cur != null && clone(cur) ? cur.name() : "";
         String key = map + "|" + emaa + emaaAll + "|" + clone + "|" + names;
@@ -309,7 +309,7 @@ public final class MimesisModule implements BotModule {
                             escortMap ? Set.copyOf(GateCatalog.ESCORT_MAPS) : Set.of(), null);
                 }
                 if (escortMap && r.kill() && !r.has(BotConfig.NpcFlag.IGNORE_OWNERSHIP)) {
-                    // the reference plugin's shouldKill asks no owner: on the escort the reward goes by the damage, and the server
+                    // the escort's kill rule asks no owner: on the escort the reward goes by the damage, and the server
                     // greys an NPC for whoever hit it first (live 2026-11-19 on Escort VRU 1: dropped as another's
                     // every 0.1 s, a Hounding left at 7 %, an Inspirit at 13 %)
                     Set<String> f = new java.util.TreeSet<>(r.flags());
@@ -325,7 +325,7 @@ public final class MimesisModule implements BotModule {
                 }
                 if (mimesis(n) && r.kill() && (r.move() == null || r.move().isBlank())
                         && !r.has(BotConfig.NpcFlag.NO_CIRCLE)) {
-                    // the reference bot's LootModule: always round the target (no keeping the distance from a slow one)
+                    // the common loot routine: always round the target (no keeping the distance from a slow one)
                     r = new BotConfig.NpcRule(r.radius(), r.priority(), r.kill(), r.flags(), r.maps(), r.ammo(), r.sab(),
                             r.rocket(), r.launcher(), BotConfig.FightMove.CIRCLE.name(), r.formation());
                 }
@@ -349,7 +349,7 @@ public final class MimesisModule implements BotModule {
         }
     }
 
-    /** the reference plugin: the Mirror's clones look the same, their max HP is under 3 000 000 (the real one 3 000 000). */
+    /** The Mirror's clones look the same, their max HP is under 3 000 000 (the real one 3 000 000). */
     static final double MIRROR_REAL_HP = 3_000_000;
 
     static boolean clone(WorldSnapshot.Ship s) {
@@ -461,7 +461,7 @@ public final class MimesisModule implements BotModule {
         return t != null && t.health().known() ? t.health().hpPercent() : -1;
     }
 
-    /** the reference bot's SafetyFinder: the repair only below the config's threshold, never early for a fast loss. */
+    /** The common safety rule: the repair only below the config's threshold, never early for a fast loss. */
     @Override
     public boolean earlyRepair() {
         return false;
@@ -532,7 +532,7 @@ public final class MimesisModule implements BotModule {
     }
 
     /**
-     * the reference plugin's PET: HP Link while the ship is in a fight, its hull below {@code hpLink.heroBelow} and the pet's at
+     * The pet: HP Link while the ship is in a fight, its hull below {@code hpLink.heroBelow} and the pet's at
      * least {@code hpLink.petMin}; else the farm's (its NPC rules' HP Link).
      */
     @Override
@@ -551,7 +551,7 @@ public final class MimesisModule implements BotModule {
     }
 
     /**
-     * Out of the game till shortly before the next freighter ({@code between = logout}, the reference plugin's «pause and
+     * Out of the game till shortly before the next freighter ({@code between = logout}, the reference «pause and
      * wait»): woken {@code startTravelSeconds} and two minutes for the login before it.
      */
     @Override
@@ -582,7 +582,7 @@ public final class MimesisModule implements BotModule {
         return Math.max(0, settings().path("startTravelSeconds").asLong(180));
     }
 
-    /** The entry open now: the server's {@code timeToGateClose}, else the computer's clock (the reference plugin: HH:00–HH:05). */
+    /** The entry open now: the server's {@code timeToGateClose}, else the computer's clock (HH:00–HH:05). */
     boolean open(WorldSnapshot w) {
         WorldSnapshot.Escort e = w.gates().escort();
         if (e.timesKnown()) {
@@ -608,7 +608,7 @@ public final class MimesisModule implements BotModule {
         return keys < 0 || keys >= Math.max(1, settings().path("minKeys").asInt(1));
     }
 
-    /** the reference plugin's «not inactive»: keys, and the entry open (not made this hour) or the freighter within the travel. */
+    /** «Not inactive»: keys, and the entry open (not made this hour) or the freighter within the travel. */
     boolean active(WorldSnapshot w) {
         if (!keysEnough(w)) {
             return false;
@@ -743,7 +743,7 @@ public final class MimesisModule implements BotModule {
         guarding = false;
     }
 
-    /** In an escort map: the reference plugin's tick. */
+    /** In an escort map: the escort run's tick. */
     private void escort(WorldSnapshot w) {
         if (!inRun) {
             runStarted(w);
@@ -796,7 +796,7 @@ public final class MimesisModule implements BotModule {
         status = portals ? "Mimesis: run over, waiting" : "Mimesis: waiting for the freighter";
     }
 
-    /** the reference plugin's shouldLeave: the hull below {@code after.stayHp}, or no NPC (or ignored) and no box (or ignored). */
+    /** Leave when: the hull below {@code after.stayHp}, or no NPC (or ignored) and no box (or ignored). */
     private boolean shouldLeave(WorldSnapshot w, WorldSnapshot.Ship t, boolean box) {
         JsonNode after = settings().path("after");
         double hp = w.hero().health().hpPercent();
@@ -839,12 +839,12 @@ public final class MimesisModule implements BotModule {
     }
 
     /**
-     * the reference plugin's escort: the leash, the orbit round the freighter, back from far off before anything else; else the
+     * The escort: the leash, the orbit round the freighter, back from far off before anything else; else the
      * fight (within 2 000 of it) and the boxes (within 2 500).
      */
     private void guard(BotConfig c, WorldSnapshot w, WorldSnapshot.Ship fr, WorldSnapshot.Ship t, boolean box) {
         WorldSnapshot.Hero h = w.hero();
-        // the reference plugin: «npcs > 1» — some NPC besides the freighter in sight
+        // «npcs > 1» — some NPC besides the freighter in sight
         boolean enemies = w.ships().values().stream().anyMatch(s -> s.npc() && !freighter(s));
         double leash = box ? LEASH_BOX : enemies ? LEASH_ENEMIES : LEASH_IDLE;
         double dx;
@@ -905,7 +905,7 @@ public final class MimesisModule implements BotModule {
     private void fight(WorldSnapshot w, WorldSnapshot.Ship t) {
         WorldSnapshot.Hero h = w.hero();
         attacker.target(t);
-        // the reference bot's LootCollector in a fight: the list's boxes within the config's collect radius of the ship
+        // the common collector in a fight: the list's boxes within the config's collect radius of the ship
         double radius = ctx.config().get().collect().radius();
         if (boxes.busy() || boxes.available(h.x(), h.y(), radius)) {
             if (boxes.tickNearInFight(h.x(), h.y(), radius)) {
@@ -925,7 +925,7 @@ public final class MimesisModule implements BotModule {
     }
 
     /**
-     * A box of the config's list (MimesisCollectorModule: the reference bot's collector — its types, not one another player flies
+     * A box of the config's list (a common collector — its types, not one another player flies
      * to) within 2 500 of the living freighter, or anywhere in sight after it.
      */
     private boolean boxNear(WorldSnapshot w, WorldSnapshot.Ship fr) {
@@ -970,7 +970,7 @@ public final class MimesisModule implements BotModule {
     }
 
     /**
-     * The repair in the run (the reference plugin's way in a gate — no shelter but the exit): round the target at 2 000 in the
+     * The repair in the run (the reference way in a gate — no shelter but the exit): round the target at 2 000 in the
      * repair mode, shooting on; no target — the orbit round the freighter.
      */
     @Override
@@ -1006,9 +1006,9 @@ public final class MimesisModule implements BotModule {
 
     private boolean repairedHere;
 
-    // ---- the reference bot's automation in the run ----
+    // ---- the automation in the run ----
 
-    /** EMP-01 and ISH-01 by the hull (the reference bot useEmp / empPercent 50, useIsh / ishPercent 45). */
+    /** EMP-01 and ISH-01 by the hull (reference values: useEmp / empPercent 50, useIsh / ishPercent 45). */
     private void abilityPlan() {
         JsonNode s = settings();
         JsonNode emp = s.path("emp");
@@ -1018,8 +1018,8 @@ public final class MimesisModule implements BotModule {
     }
 
     /**
-     * In the fight: the Energy Leech below {@code leech.below} (the reference bot «Energy leech percent» 30), the ship's fight
-     * ability (Solaris+ first) with {@code ability.minNpc} NPCs about (the reference bot «Min npc to use ability» 5), the Solace's
+     * In the fight: the Energy Leech below {@code leech.below} (the setting «Energy leech percent» 30), the ship's fight
+     * ability (Solaris+ first) with {@code ability.minNpc} NPCs about (the setting «Min npc to use ability» 5), the Solace's
      * heal below {@code solace.below}. Each only when the game shows it ready.
      */
     private void abilities(WorldSnapshot w) {

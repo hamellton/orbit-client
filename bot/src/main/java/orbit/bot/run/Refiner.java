@@ -7,10 +7,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Raw ore in the hold refined towards promerium for the lab's drive enrichment (docs/LEVELING.md «Двигатели»: a new account
+ * Raw ore in the hold refined towards promerium for the lab's drive enrichment (docs/LEVELING.md "Engines": a new account
  * without the Skylab's ore): prometid from 20 prometium + 10 endurium, duranium from 20 terbium + 10 endurium (the
  * endurium shared — the scarcer of the two made first), promerium from 10 prometid + 10 duranium + 1 xenomit (the recipes
- * of {@code QuestModule.RECIPES}, the reference bot's AutoRefine). One refinement at a time ({@code LabRefinementRequest}, the
+ * of {@code QuestModule.RECIPES}, as a common auto-refine does). One refinement at a time ({@code LabRefinementRequest}, the
  * client's window), then a pause.
  *
  * <p>Settings: {@code modules.enrich.refine} ({@code false} by default — the leveling configs turn it on).

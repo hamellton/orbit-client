@@ -377,45 +377,6 @@
     "oneWayJumps": false
   },
   "zones": {},
-  "extra": {
-    "darkbot.GROUP": {
-      "ACCEPT_INVITES": false,
-      "OPEN_INVITES": false,
-      "BLOCK_INVITES": false,
-      "LEAVE_NO_WHITELISTED": false,
-      "KICK_NO_INVITED": false
-    },
-    "darkbot.MISCELLANEOUS": {
-      "REFRESH_AFTER_REVIVE": false,
-      "REFRESH_TIME": 0,
-      "PAUSE_FOR": 0,
-      "RESET_REFRESH": true,
-      "SOLVE_BACKPAGE_CAPTCHA": false,
-      "UPDATE_STATS_WHILE_PAUSED": true,
-      "DRONE_REPAIR_PERCENTAGE": 0.9,
-      "HONOR_LOST_EXACT": true,
-      "LOG_CHAT": false,
-      "LOG_DEATHS": false,
-      "AVOID_MINES": true,
-      "AVOID_CBS": true,
-      "AVOID_RADIATION": true,
-      "USERNAME_ON_TITLE": false,
-      "AUTO_REFINE": false
-    },
-    "darkbot.feature.dev.shared.do_gamer.behaviour.FixPetStuck": {
-      "enabled": true,
-      "stuckSeconds": 60
-    },
-    "darkbot.feature.eu.darkbot.popcorn.def.AntiPush": {
-      "DRAWFIRE_PAUSE_TIME": 0,
-      "MAX_DEATHS": 100,
-      "DEATH_PAUSE_TIME": -1
-    },
-    "darkbot.feature.eu.darkbot.popcorn.def.UserAgentUpdater": {
-      "USER_AGENT": "BigpointClient/1.6.9",
-      "NEXT_UPDATE": 1794062755255
-    }
-  },
   "buy": {
     "enabled": true,
     "items": [
@@ -531,7 +492,40 @@
         20014,
         101001
       ],
-      "skip" : [ 114007, 114009, 114013, 114014, 115008, 116001, 116024, 117004, 117005, 117012, 117023, 118003, 118007, 119014, 120013, 120025, 122009, 122033, 122038, 122040, 122041, 122046, 122071, 122072, 122091, 311001, 311007, 317031, 318001, 500558, 512301, 516021 ],
+      "skip": [
+        114007,
+        114009,
+        114013,
+        114014,
+        115008,
+        116001,
+        116024,
+        117004,
+        117005,
+        117012,
+        117023,
+        118003,
+        118007,
+        119014,
+        120013,
+        120025,
+        122009,
+        122033,
+        122038,
+        122040,
+        122041,
+        122046,
+        122071,
+        122072,
+        122091,
+        311001,
+        311007,
+        317031,
+        318001,
+        500558,
+        512301,
+        516021
+      ],
       "starterFirst": true,
       "avoidUber": true,
       "sellAtOnce": true,
@@ -558,7 +552,10 @@
       "bestRewardsFirst": true,
       "idleFarm": {
         "map": 7,
-        "npcs": [ "-=[ Kristallon ]=-", "-=[ Kristallin ]=-" ]
+        "npcs": [
+          "-=[ Kristallon ]=-",
+          "-=[ Kristallin ]=-"
+        ]
       }
     },
     "enrich": {

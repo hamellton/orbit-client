@@ -187,7 +187,7 @@ public final class SpawnMemory {
         } else {
             Spawn s = list.get(i);
             // a death dated back (the behemoth's timed from its coming) is after every sighting of it: seen at most then,
-            // or the timer would read «seen since it died» and be lost (live 2026-11-14 on the test machine)
+            // or the timer would read «seen since it died» and be lost (live 2026-11-14)
             list.set(i, new Spawn(s.x(), s.y(), s.seen(), Math.min(s.lastSeen(), nowMs), nowMs, s.respawnMs()));
         }
         save();

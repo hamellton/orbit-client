@@ -30,8 +30,8 @@ public final class ConfigStore {
     public static final String DEFAULT_FOLDER = "Default";
     /**
      * The bundled defaults: {@code index.txt} lists their names, one file each beside it; a line {@code [Category]} puts
-     * the names under it into the program folder «Default · Category» (only how the windows group them, user's choice
-     * 2026-12-05: a config keeps its name, the accounts name it alone).
+     * the names under it into the program folder «Default · Category» (only how the windows group them, by design:
+     * a config keeps its name, the accounts name it alone).
      */
     static final String DEFAULTS = "/orbit/config/defaults/";
     /**
@@ -186,7 +186,7 @@ public final class ConfigStore {
                 String n = f.getFileName().toString();
                 String name = n.substring(0, n.length() - ".json".length());
                 // only names a config may have: a macOS «._name.json» (its metadata, left by a copy from a Mac) is none, and
-                // opening it threw in the configs window (2026-11-28 on the Oracle server: the window would not open)
+                // opening it threw in the configs window (2026-11-28 on a test server: the window would not open)
                 if (!name.startsWith(".") && NAME.matcher(name).matches()) {
                     names.add(name);
                 }
@@ -216,7 +216,7 @@ public final class ConfigStore {
     }
 
     /**
-     * Defaults renamed (user's choice 2026-12-04: no «v1/v2» in names): an old name still opens the default under its new
+     * Defaults renamed (no «v1/v2» in names): an old name still opens the default under its new
      * one, so accounts and «while waiting» configs that name it keep working.
      */
     static final java.util.Map<String, String> RENAMED = java.util.Map.of(

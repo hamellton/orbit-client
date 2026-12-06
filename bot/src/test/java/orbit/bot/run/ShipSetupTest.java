@@ -108,7 +108,7 @@ class ShipSetupTest {
 
     @Test
     void anotherFormationsNumberIsNotLearnedForTheOneAsked() {
-        // live 2026-11-22 on gb2 (Moth there, Drill here): asked, the link reset, the login reported the old Ring (14);
+        // live 2026-11-22 (Moth there, Drill here): asked, the link reset, the login reported the old Ring (14);
         // Moth was then taken for 14 and never asked again while the ship flew Ring
         ShipSetup ship = setup();
         answers = false;
@@ -130,7 +130,7 @@ class ShipSetupTest {
         assertEquals(1, ShipSetup.formationId("drone_formation_f-01-tu"));
         assertEquals(14, ShipSetup.formationId(RING));
         assertEquals(15, ShipSetup.formationId(DRILL));
-        // the reference bot's order after Ring and Drill (the reference bot's roamFormation 18 / runFormation 16 in its ABG config)
+        // the common order after Ring and Drill (roamFormation 18 / runFormation 16 in a reference ABG config)
         assertEquals(16, ShipSetup.formationId("drone_formation_f-3d-vt"));
         assertEquals(18, ShipSetup.formationId("drone_formation_f-3d-wl"));
         assertEquals(null, ShipSetup.formationId("drone_formation_unknown"));

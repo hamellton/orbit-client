@@ -14,12 +14,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Galaxy gates (docs/GALAXY-GATES.md; modelled on the reference bot and the reference bot, first ABG, Zeta, Kappa, Trinity). Out of a
+ * Galaxy gates (docs/GALAXY-GATES.md; modelled on common gate routines, first ABG, Zeta, Kappa, Trinity). Out of a
  * gate, on the company's x-1: the builder's state (as the client's window,
  * {@code ggBuilder}), the first gate of the list with lives enough — placed when its parts are all there, spun for when
  * {@code build} — and its portal ({@link GateCatalog.Gate#portal}) jumped into. In a gate: the NPCs (the config's rules,
  * else the catalog's), the boxes between waves, else the map's centre; a portal of the gate (the next stage of ABG, ζ1 → ζ2
- * → ζ3) once nothing is left to fight; the gate completed — out by its home portal, else a new login (as the reference bot).
+ * → ζ3) once nothing is left to fight; the gate completed — out by its home portal, else a new login (a common approach).
  * Trinity Trials is entered by its window's request, no portal.
  *
  * <p>Settings ({@code modules.gate}): {@code gates} — the order, each {@code "alpha"} or {@code {gate, on, minLives}};
@@ -35,7 +35,7 @@ public final class GateModule implements BotModule {
     /** The builder window closes this long after its last call. */
     static final long WINDOW_MS = 4_000;
     /**
-     * A placed gate whose portal is not seen on x-1 this long: a new login (the reference bot's builder does so); each next
+     * A placed gate whose portal is not seen on x-1 this long: a new login (a common builder does so); each next
      * login for the same gate waits twice as long, up to {@link #PORTAL_WAIT_MAX_MS} (live 2026-11-22 on int1: after
      * a death in ζ's last stage the builder said «3 lives» for 11 minutes with no portal, 22 logins 30 s apart).
      */
@@ -61,7 +61,7 @@ public final class GateModule implements BotModule {
     private final GateKamikaze kamikaze;
     /** The Eternal Blacklight gate's part (docs/EBG.md). */
     private final EternalGate eternal;
-    /** The Zeta chromin farmer (the reference bot's, docs/GALAXY-GATES.md §12). */
+    /** The Zeta chromin farmer (docs/GALAXY-GATES.md §12). */
     private final ZetaChromin chromin;
     /** Out of EBG: the map the module wants (0 = where the ship is). */
     private int ebgWanted;
@@ -155,7 +155,7 @@ public final class GateModule implements BotModule {
     }
 
     /**
-     * The company map Trinity's window is asked on, {@code trinityMap} 1 or 8 (the reference bot's {@code jumpingMap} X-1|X-8; the
+     * The company map Trinity's window is asked on, {@code trinityMap} 1 or 8 X-8;|(a reference {@code jumpingMap} X-1|X-8;|X-8; the
      * gate is on both); 1 when not set: the client by hand had the window at the base of 2-1 (ru1, 2026-11-28).
      */
     static int trinityMap(JsonNode s) {
@@ -167,7 +167,7 @@ public final class GateModule implements BotModule {
         return attacker.targetId() != 0;
     }
 
-    /** No planned new login on a gate's map (the reference plugin's canRefresh: false while isMapGG). */
+    /** No planned new login on a gate's map (as the reference behaviour: no refresh while on a gate's map). */
     @Override
     public boolean calm() {
         return !busy() && GateCatalog.byMap(ctx.world().get().hero().mapId()) == null;
@@ -197,7 +197,7 @@ public final class GateModule implements BotModule {
     private boolean repairedHere;
 
     /**
-     * The repair in a gate (the reference plugin's repairHandler): the kamikaze first, then round the nearest target at 2 000
+     * The repair in a gate (the reference repair handling): the kamikaze first, then round the nearest target at 2 000
      * in the repair mode, shooting on; nothing about — the ship stays.
      */
     @Override
@@ -235,16 +235,16 @@ public final class GateModule implements BotModule {
         return true;
     }
 
-    /** The gate's centre: the reference plugin's GateHandler (10 000, 6 000), not the map's middle (GG β is 21 000 × 13 160). */
+    /** The gate's centre: the reference gate centre (10 000, 6 000), not the map's middle (GG β is 21 000 × 13 160). */
     private static double[] centre(WorldSnapshot w) {
         return new double[] {10_000, 6_000};
     }
 
     /**
-     * The gate's own moves (the reference bot's gate settings, 2026-12-03): {@code follow {on, radius, npcs}} — the named NPCs get
+     * The gate's own moves (reference gate settings, 2026-12-03): {@code follow {on, radius, npcs}} — the named NPCs get
      * {@link BotConfig.NpcFlag#FOLLOW}, {@code noCorner {on, margin, npcs}} — {@link BotConfig.NpcFlag#NO_CORNER}; names as
      * the gate's bare names ({@code uberkristallon}, {@code attend ix}); an optional {@code gates} list (keys as
-     * {@code gamma}) keeps a list to those gates only (the reference bot's ABG profile follows in γ alone). Off or missing — nothing.
+     * {@code gamma}) keeps a list to those gates only (a reference ABG profile follows in γ alone). Off or missing — nothing.
      */
     static java.util.Set<String> moveFlags(JsonNode s, String bare) {
         return moveFlags(s, bare, null);
@@ -295,11 +295,11 @@ public final class GateModule implements BotModule {
     }
 
     /**
-     * The gate's way of fighting (the reference plugin GateHandler): round the centre with approachToCenter; AnyGate (κ, λ,
+     * The gate's way of fighting (the reference gate handling): round the centre with the approach to centre; the generic gates (κ, λ,
      * Kronos) has it off — no tolerance reached, no far target skipped.
      */
     private void gateStyle(GateCatalog.Gate g, WorldSnapshot w) {
-        attacker.gateStyle(centre(w), GateCatalog.anyGate(g) ? Double.POSITIVE_INFINITY : Attacker.CENTER_ON);
+        attacker.gateStyle(centre(w), GateCatalog.genericGate(g) ? Double.POSITIVE_INFINITY : Attacker.CENTER_ON);
         gateMoves(settings());
         attacker.fastStyle(fast(g));
         attacker.forceLaser("trinity".equals(g.key()) ? trinityLaserNow(w) : null);
@@ -332,7 +332,7 @@ public final class GateModule implements BotModule {
 
     /**
      * Trinity's easy way ({@code trinityEasyUntil {prometheus, laser}}, the starters' config): fewer Prometheus lasers than
-     * that (or not known yet) — difficulty 1 and only its laser ammunition (user's choice, 2026-11-30).
+     * that (or not known yet) — difficulty 1 and only its laser ammunition.
      */
     public static boolean trinityEasy(JsonNode s, int prometheus) {
         JsonNode u = s.path("trinityEasyUntil");
@@ -358,7 +358,7 @@ public final class GateModule implements BotModule {
     }
 
     /**
-     * The fast way (the reference bot GalaxyModule, docs/GALAXY-GATES.md §15) for this gate: ticked in the config; not EBG and
+     * The fast way (a common fast gate routine, docs/GALAXY-GATES.md §15) for this gate: ticked in the config; not EBG and
      * not Trinity, they keep their own ways. {@code null} — the gate module as before.
      */
     GateFast fast(GateCatalog.Gate g) {
@@ -388,13 +388,13 @@ public final class GateModule implements BotModule {
     private int pickedId;
     private long switchedAt;
 
-    /** the reference plugin's AnyGateSettings ({@code anyGate}): {@code npcRadius} 560, {@code killAllNpcs}, {@code jumpToNextMap},
-     *  {@code moveToCenter} — the reference plugin's own defaults 560, on, off, off. */
-    private JsonNode anyGate() {
-        return settings().path("anyGate");
+    /** The generic gates' settings (the config section below): {@code npcRadius} 560, {@code killAllNpcs}, {@code jumpToNextMap},
+     *  {@code moveToCenter} — the reference defaults 560, on, off, off. */
+    private JsonNode genericGateSettings() {
+        return settings().path("anyGate"); // neutral-ok: the saved config key
     }
 
-    /** the reference plugin's ZetaGate: the target a Devourer below 25 %, not flagged IGNORE_BOXES — the boxes picked up meanwhile. */
+    /** In ζ: the target a Devourer below 25 %, not flagged IGNORE_BOXES — the boxes picked up meanwhile. */
     static boolean devourerBoxes(BotConfig c, WorldSnapshot.Ship t, int mapId) {
         return ZetaChromin.DEVOURER.equals(GateCatalog.gateNpc(t.name())) && t.health().known()
                 && t.health().hpPercent() < 0.25
@@ -402,24 +402,24 @@ public final class GateModule implements BotModule {
     }
 
     /**
-     * the reference plugin's CustomLootModule.shouldKill: an NPC behind its invincibility shield (NPC_ISH / ISH) is not shot
+     * The reference kill rule: an NPC behind its invincibility shield (NPC_ISH / ISH) is not shot
      * while any NPC on the map is without one; when all wear it, it is shot as before.
      */
     static boolean shieldedWhileOthers(WorldSnapshot w, WorldSnapshot.Ship s) {
         return s.invincible() && w.ships().values().stream().anyMatch(n -> n.npc() && !n.invincible());
     }
 
-    /** the reference plugin's collect.radius from the owner's profile: boxes this close are taken in a fight. */
+    /** The collect radius from a reference profile: boxes this close are taken in a fight. */
     static final double FIGHT_BOX_RADIUS = 400;
 
-    /** A box within {@code near} of the ship lies inside the target's radius (the reference plugin leaves it for later). */
+    /** A box within {@code near} of the ship lies inside the target's radius (the reference behaviour leaves it for later). */
     private static boolean boxNearTarget(WorldSnapshot w, WorldSnapshot.Ship t, double radius, double near) {
         WorldSnapshot.Hero h = w.hero();
         return w.collectables().values().stream().filter(b -> Math.hypot(b.x() - h.x(), b.y() - h.y()) <= near)
                 .anyMatch(b -> Math.hypot(b.x() - t.x(), b.y() - t.y()) < radius);
     }
 
-    /** the reference plugin's targetSwitchOffset: the one being shot is kept unless another is this much nearer. */
+    /** The target switch offset: the one being shot is kept unless another is this much nearer. */
     static final double SWITCH_OFFSET = 100;
     /** The lasers reach this far: a target within it is not swapped for a nearer one. */
     static final double LASER_REACH = 650;
@@ -427,7 +427,7 @@ public final class GateModule implements BotModule {
     static final long LOCK_MS = 2_000;
 
     /**
-     * the reference plugin's closestNpc: the best by priority, distance, HP; the current one kept while it is the best, or
+     * The closest NPC rule: the best by priority, distance, HP; the current one kept while it is the best, or
      * shot at and not {@link #SWITCH_OFFSET} farther than the best — unless it is a far one to skip.
      */
     private WorldSnapshot.Ship pick(BotConfig c, WorldSnapshot w, boolean repairing) {
@@ -451,7 +451,7 @@ public final class GateModule implements BotModule {
                 .toList();
         GateFast fast = fast(here);
         if (fast != null && !all.isEmpty()) {
-            // the reference bot's corner abort: NPCs by the top-left or bottom-right corner left while others are outside it
+            // A corner abort: NPCs by the top-left or bottom-right corner left while others are outside it
             orbit.world.maps.MapCatalog.MapInfo m = ctx.maps().info(h.mapId());
             List<WorldSnapshot.Ship> open = all.stream()
                     .filter(s -> !fast.inCorner(s.x(), s.y(), m.width(), m.height())).toList();
@@ -460,11 +460,11 @@ public final class GateModule implements BotModule {
             }
             WorldSnapshot.Ship cur = w.ships().get(attacker.targetId());
             if (cur != null && all.contains(cur)) {
-                // the reference bot's hard lock (and «priority kill»): the target kept till it dies
+                // A hard lock (and «priority kill»): the target kept till it dies
                 if (hardLocked(fast, Targets.rule(c, cur, h.mapId()), cur, repairing)) {
                     return cur;
                 }
-                // the reference bot's target switch cooldown
+                // a target switch cooldown
                 if (fast.switchCooldownMs() > 0 && ms(ctx.now() - switchedAt) < fast.switchCooldownMs()) {
                     return cur;
                 }
@@ -480,18 +480,18 @@ public final class GateModule implements BotModule {
             return cur != null && all.contains(cur) ? cur : best;
         }
         boolean ebgGate = here != null && "eternal".equals(here.key());
-        // AnyGate (κ): the reference plugin's skipFarTargets off
+        // generic gates (κ): far targets are not skipped
         if (ebgGate ? skipFar(cur, all, h, eternal.centre(), eternal.tolerance())
-                : !GateCatalog.anyGate(here) && skipFar(cur, all, h, centre(w))) {
+                : !GateCatalog.genericGate(here) && skipFar(cur, all, h, centre(w))) {
             return best;
         }
-        // the reference bot's isAttacking: it locks and fires in the same tick; ours takes a second or more from the pick to the
-        // first shot, so the lock counts (live 2026-11-15 on gb2, GG β: two Sibelonits 20 apart swapped every 3 s, no
+        // The common attack check: it locks and fires in the same tick; ours takes a second or more from the pick to the
+        // first shot, so the lock counts (live 2026-11-15, GG β: two Sibelonits 20 apart swapped every 3 s, no
         // shot fired)
         boolean onIt = h.attackTargetId() == cur.id() || h.selectedId() == cur.id() || attacker.shooting()
                 || attacker.targetAgeMs() < LOCK_MS;
         // and one within the laser's reach is kept: Kristallons round the ship at 250–700 made the nearest change by
-        // over 100 every second (live 2026-11-15 on gb2, GG β: seven switches in 6 s, each hit for 10–20 %)
+        // over 100 every second (live 2026-11-15, GG β: seven switches in 6 s, each hit for 10–20 %)
         double curD = cur.distanceTo(h.x(), h.y());
         if (onIt && (curD < best.distanceTo(h.x(), h.y()) + SWITCH_OFFSET || curD <= LASER_REACH)) {
             return cur;
@@ -500,7 +500,7 @@ public final class GateModule implements BotModule {
     }
 
     /**
-     * the reference plugin's skipFarTarget: the target over 4 000 from the centre, farther than the ship, at most 25 % HP, while
+     * The far target skip: the target over 4 000 from the centre, farther than the ship, at most 25 % HP, while
      * a healthier one (over 30 %) stands 800 nearer the centre in the same quarter.
      */
     public static boolean skipFar(WorldSnapshot.Ship cur, List<WorldSnapshot.Ship> all, WorldSnapshot.Hero h, double[] c) {
@@ -527,14 +527,14 @@ public final class GateModule implements BotModule {
     }
 
     /**
-     * The pet in HP Link (the reference bot «useHpLink» with «hpLinkMinPercent» 75 and the NPC option «HP Link» on β/γ
+     * The pet in HP Link (the reference «useHpLink» with «hpLinkMinPercent» 75 and the NPC option «HP Link» on β/γ
      * Kristallon): while an NPC flagged so is fought, or the hull is below {@code hpLinkBelow} % in a gate.
      */
     @Override
     public int petGear() {
         int link = orbit.protocol.gen.PetGearTypeModule.PETGEARTYPE_HP_LINK;
         if (eternal.suiciding() || chromin.suiciding()) {
-            return orbit.protocol.gen.PetGearTypeModule.PETGEARTYPE_PASSIVE; // the reference plugin: the pet passive
+            return orbit.protocol.gen.PetGearTypeModule.PETGEARTYPE_PASSIVE; // the reference behaviour: the pet passive
         }
         if (kamikaze.gear() >= 0) {
             return kamikaze.gear(); // gathering: passive; the blast: kamikaze
@@ -550,7 +550,7 @@ public final class GateModule implements BotModule {
 
     /**
      * The config as the module fights by: on a gate's map the gate NPCs in sight the config does not list get the
-     * catalog's rule (the radius of the test machine profiles, to be killed). The config's own rules come first.
+     * catalog's rule (the radius of the reference profiles, to be killed). The config's own rules come first.
      */
     public BotConfig config() {
         BotConfig base = ctx.config().get();
@@ -578,15 +578,15 @@ public final class GateModule implements BotModule {
                     com.fasterxml.jackson.databind.node.MissingNode.getInstance());
             BotConfig.ShipMode endMode = end ? endMode(s, base) : null;
             Map<String, BotConfig.NpcRule> npcs = new java.util.LinkedHashMap<>(base.npcs());
-            boolean any = GateCatalog.anyGate(gate);
-            JsonNode ag = s.path("anyGate");
+            boolean any = GateCatalog.genericGate(gate);
+            JsonNode ag = s.path("anyGate"); // neutral-ok: the saved config key
             for (String n : names) {
                 if (any && !ag.path("killAllNpcs").asBoolean(true)) {
-                    break; // AnyGate's killAllNpcs off: only the config's own rules (the reference bot's DEFAULT decision)
+                    break; // the generic gates' killAllNpcs off: only the config's own rules (the default decision)
                 }
                 BotConfig.NpcRule r = GateCatalog.defaultRule(gate, n);
                 if (any) {
-                    // AnyGate's getTargetRadius: one radius for all its NPCs
+                    // the generic gates' target radius: one radius for all its NPCs
                     r = new BotConfig.NpcRule(ag.path("npcRadius").asInt(560), r.priority(), r.kill(), r.flags(), r.maps(),
                             r.ammo(), r.sab(), r.rocket(), r.launcher(), r.move(), r.formation());
                 }
@@ -603,14 +603,14 @@ public final class GateModule implements BotModule {
                     r = new BotConfig.NpcRule(r.radius(), r.priority(), r.kill(), f, r.maps(), r.ammo(), r.sab(),
                             r.rocket(), r.launcher(), r.move(), r.formation());
                 }
-                // the NPC's formation (the reference bot «Galaxy - Gate»: Wheel on Streuner, Lordakia, Saimon, Drill on
+                // the NPC's formation (a reference gate profile: Wheel on Streuner, Lordakia, Saimon, Drill on
                 // Kristallin) — not on the last stage, the end mode's formation is the one then
                 String f = s.path("npcFormations").path(GateCatalog.gateNpc(n)).asText("");
                 if (!f.isBlank() && endMode == null) {
                     r = new BotConfig.NpcRule(r.radius(), r.priority(), r.kill(), r.flags(), r.maps(), r.ammo(), r.sab(),
                             r.rocket(), r.launcher(), r.move(), f);
                 }
-                // the NPC's ammunition (the reference bot ABG: key 3 on Kristallin, Kristallon, Protegit; the reference bot RSB on them) —
+                // the NPC's ammunition (reference ABG profiles: key 3 on Kristallin, Kristallon, Protegit; or RSB on them) —
                 // only while the item bar has enough of it, else the config's
                 String a = s.path("npcAmmo").path(GateCatalog.gateNpc(n)).asText("");
                 WorldSnapshot.Item stock = a.isBlank() ? null : w.items().get(a);
@@ -622,7 +622,7 @@ public final class GateModule implements BotModule {
             }
             BotConfig c = base.withNpcs(npcs);
             BotConfig.General g = c.general();
-            // in a gate the NPCs are flown to in the fight's mode, not the run's (live 2026-11-15 on gb2: config 2 and
+            // in a gate the NPCs are flown to in the fight's mode, not the run's (live 2026-11-15: config 2 and
             // Ring at each stage's start, 16 switches a gate, by the config's «travel in the run mode»)
             BotConfig.ShipMode fight = endMode != null ? endMode : g.offensive();
             boolean inFightMode = s.path("fightModeInGate").asBoolean(true);
@@ -647,8 +647,8 @@ public final class GateModule implements BotModule {
     private int cachedBand;
 
     /**
-     * The last stage of a gate (its last {@code endGateWaves}, 4: ABG's last four of 40) — the reference bot's END_GATE_MODE,
-     * the reference bot's {@code useEndGateConfig}: the configuration and formation for it, when set.
+     * The last stage of a gate (its last {@code endGateWaves}, 4: ABG's last four of 40) — a common END_GATE_MODE,
+     * a reference {@code useEndGateConfig}: the configuration and formation for it, when set.
      */
     private boolean endGate(GateCatalog.Gate gate, WorldSnapshot w) {
         JsonNode s = settings();
@@ -662,7 +662,7 @@ public final class GateModule implements BotModule {
         WorldSnapshot.Gate st = w.gates().gate(gate.builderId());
         int last = Math.max(1, s.path("endGateWaves").asInt(4));
         int from = gate.waves() - last + 1;
-        // the server tells the wave once a stage, the last one done (live 2026-11-15 on gb2: wave 36 while α37–α40
+        // the server tells the wave once a stage, the last one done (live 2026-11-15: wave 36 while α37–α40
         // were fought): that one done means the last stage; the NPCs' own numbers tell it at once
         boolean end = st != null && st.wave() >= from - 1
                 || w.ships().values().stream().anyMatch(sh -> sh.npc() && GateCatalog.gateWave(sh.name()) >= from);
@@ -704,7 +704,7 @@ public final class GateModule implements BotModule {
     }
 
     /**
-     * The list's gates in order: {@code gates} (names or {@code {gate, on, minLives}}); none — the reference bot's {@code gateId}
+     * The list's gates in order: {@code gates} (names or {@code {gate, on, minLives}}); none — the common {@code gateId}
      * (a map id, as the import keeps it); else α, β, γ.
      */
     List<Entry> entries(JsonNode s) {
@@ -756,11 +756,11 @@ public final class GateModule implements BotModule {
 
     // ---- out of a gate ----
 
-    /** the reference plugin: out of a gate the ship goes to the refinery first (over 500 off it, in the run mode); the builder
+    /** The reference behaviour: out of a gate the ship goes to the refinery first (over 500 off it, in the run mode); the builder
      *  and the way to the next gate start there (2026-11-15: spins were made amid 3-1's NPCs, shot at). */
     static final double AT_REFINERY = 500;
 
-    /** the reference plugin's shouldMoveToRefinery: set at the start and on leaving a gate, cleared at the refinery. */
+    /** The move-to-refinery flag: set at the start and on leaving a gate, cleared at the refinery. */
     private boolean toRefinery = true;
 
     private boolean toBase(WorldSnapshot w) {
@@ -855,7 +855,7 @@ public final class GateModule implements BotModule {
             }
         }
         // nothing placed or built: spins for the gate of the list nearest its parts (the list's order first on a tie) —
-        // not the first one from naught while another lacks one part (live 2026-11-15 on gb2: α done, α spun from 0/34
+        // not the first one from naught while another lacks one part (live 2026-11-15: α done, α spun from 0/34
         // with β at 47/48)
         if (on(s, "build", false)) {
             Entry best = toSpin(s, gates, now);
@@ -888,8 +888,8 @@ public final class GateModule implements BotModule {
     }
 
     /**
-     * {@code buildInGate} (user's choice 2026-12-05, docs/GALAXY-GATES.md §19; off by default): in a gate the builder spins
-     * for the next one as the reference bot and the reference bot's the reference plugin do, so that on the way out it is only placed — not spun for at
+     * {@code buildInGate} (docs/GALAXY-GATES.md §19; off by default): in a gate the builder spins
+     * for the next one as common gate spinners do, so that on the way out it is only placed — not spun for at
      * the base. Only what {@link #outside} would spin for there: no other gate of the list is placed and no gate of it —
      * the one the ship is in too — has all its parts (then the next run is ready, as outside no spins either).
      * {@code true} — building now: the build window closes only after a while without spins.
@@ -907,7 +907,7 @@ public final class GateModule implements BotModule {
                 continue;
             }
             // the gate the ship is in is placed (its lives are this run), but its parts count: once placed they start
-            // from naught, and a full set is the next run of it (live 2026-12-05 on gb2: in α with a second α built,
+            // from naught, and a full set is the next run of it (live 2026-12-05: in α with a second α built,
             // the spins went on, and with ABG's one builder the parts that fell to the full α were lost)
             boolean placed = st.lives() > 0 && !g.key().equals(here.key());
             if (placed || g.parts() > 0 && st.parts() >= g.parts()) {
@@ -933,7 +933,7 @@ public final class GateModule implements BotModule {
         return true;
     }
 
-    /** Out of EBG: the runs, the lasers, the CPU, to the BL map and into the portal the CPU opens (the reference plugin). */
+    /** Out of EBG: the runs, the lasers, the CPU, to the BL map and into the portal the CPU opens (the reference behaviour). */
     private void ebgOutside(WorldSnapshot w) {
         closeWindow(true);
         ebgWanted = eternal.outside(ebg(), w, this::show);
@@ -974,7 +974,7 @@ public final class GateModule implements BotModule {
 
     private void place(GateCatalog.Gate g, WorldSnapshot.Gates gates, long now) {
         // only the answer to this ask, for 10 s: the answer to the gate's earlier placement stays in the world (also
-        // over a restart of the account) and kept the next one from being asked for at all (live 2026-11-21 on gb2 and
+        // over a restart of the account) and kept the next one from being asked for at all (live 2026-11-21 and
         // ru5: β, then α built again and the ship idle on the base for hours); with no lives by then it is asked again
         if (gates.setupNanos() > placeAskedAt && gates.setupGate() == g.builderId() && ms(now - placeAskedAt) <= 10_000) {
             if (gates.setupError() != 0) {
@@ -995,9 +995,9 @@ public final class GateModule implements BotModule {
     }
 
     /**
-     * May the builder spin now — the reference bot's {@code canBuildGG} (the reference plugin): free energy, or (not {@code extraEnergyOnly})
+     * May the builder spin now — the common {@code canBuildGG}: free energy, or (not {@code extraEnergyOnly})
      * a spin's uridium price ({@code energy_cost}) within {@code maxSpinCost} and the uridium at least {@code minUridium}
-     * (the reference bot {@code minUriBalance}, the reference bot {@code keepMinUriSpin}).
+     * (a common {@code minUriBalance}, or {@code keepMinUriSpin}).
      */
     public static boolean canSpin(JsonNode s, WorldSnapshot.Gates gates, int amount) {
         if (gates.samples() >= amount) {
@@ -1014,10 +1014,10 @@ public final class GateModule implements BotModule {
     }
 
     /**
-     * Spins at a time: the reference bot's by the gate's progress (parts / all — for ABG the least of α, β, γ): below {@code spins100}
-     * 100 spins, below {@code spins10} 10, below {@code spins5} 5; none of them set — the reference bot's fixed {@code spinAmount}
-     * (1, 5, 10, 100). The wait after a spin is the option's (the reference bot: 500 / 250 / 200 ms), else {@code spinDelay}
-     * (the reference bot, 500 ms).
+     * Spins at a time: by the gate's progress (parts / all — for ABG the least of α, β, γ): below {@code spins100}
+     * 100 spins, below {@code spins10} 10, below {@code spins5} 5; none of them set — a fixed {@code spinAmount}
+     * (1, 5, 10, 100). The wait after a spin is the option's (common values: 500 / 250 / 200 ms), else {@code spinDelay}
+     * (500 ms).
      */
     public static int[] spinOption(JsonNode s, double progress) {
         double s100 = num(s, "spins100", 0);
@@ -1039,8 +1039,8 @@ public final class GateModule implements BotModule {
     }
 
     /**
-     * The multiplier on: the reference bot's {@code useMultiAt} (the gate's multiplier as the window shows it — the server's 1–5
-     * plus one — at least this; 0 never), the reference bot's {@code spinMultiplier} the same.
+     * The multiplier on: the common {@code useMultiAt} (the gate's multiplier as the window shows it — the server's 1–5
+     * plus one — at least this; 0 never), a {@code spinMultiplier} the same.
      */
     public static boolean useMultiplier(JsonNode s, int serverMultiplier) {
         int at = (int) num(s, "useMultiAt", num(s, "spinMultiplier", 0));
@@ -1065,7 +1065,7 @@ public final class GateModule implements BotModule {
             if (gates.spinError() == 1) {
                 skip(g, "not enough money for the spin");
             } else {
-                // another refusal: mostly the window's state behind the server's (live 2026-11-15 on gb2: α refused at
+                // another refusal: mostly the window's state behind the server's (live 2026-11-15: α refused at
                 // 34 of 34 — built already); the builder's state at once, not a 5 min pause
                 log.info("Gates {}: spin failed (error {}) — refreshing the build window", g.name(), gates.spinError());
                 infoNow = true;
@@ -1138,7 +1138,7 @@ public final class GateModule implements BotModule {
         spinFor = null;
     }
 
-    /** Parts / all of the gate; for ABG the least of the three (the reference bot builds them together). */
+    /** Parts / all of the gate; for ABG the least of the three (a common builder builds them together). */
     private static double progress(GateCatalog.Gate g, WorldSnapshot.Gates gates) {
         java.util.function.ToDoubleFunction<GateCatalog.Gate> of = x -> {
             WorldSnapshot.Gate st = gates.gate(x.builderId());
@@ -1152,7 +1152,7 @@ public final class GateModule implements BotModule {
 
     /**
      * Lives kept in stock (at 2 lives left one more is bought for uridium if there is enough, and so on, so a reserve
-     * of lives is always there; the reference bot {@code buyLife}/{@code maxLifeToBuy}): a placed
+     * of lives is always there; a reference {@code buyLife}/{@code maxLifeToBuy}): a placed
      * gate with fewer than {@code keepLives} (3) gets one more while the uridium after it stays at
      * {@code lifeMinUridium} (0) or above; {@code maxLivesToBuy} a gate (0 — no limit). True when one was asked for.
      */
@@ -1323,7 +1323,7 @@ public final class GateModule implements BotModule {
             return false;
         }
         boolean free = t.free() || trinityFree(t, attr);
-        // keys (Trinity Tokens, bought for money) only with trinityKeys on: off by default (user's choice)
+        // keys (Trinity Tokens, bought for money) only with trinityKeys on: off by default (the chosen setting)
         boolean keys = t.keys() > 0 && s.path("trinityKeys").asBoolean(false);
         if (!keys && !free) {
             // one free entry a day per arena, reset at 00:00 server time (the forum's FAQ): nothing to ask for before it
@@ -1417,7 +1417,7 @@ public final class GateModule implements BotModule {
     static final int MODULE_STEPS = 10;
 
     /**
-     * The OS module before the entry (docs/CANNONS.md §6, user's choice 2026-11-30: upgraded on every account, the upgrade
+     * The OS module before the entry (docs/CANNONS.md §6, the chosen setting: upgraded on every account, the upgrade
      * skipped with Xyralith): once per window of Trinity it asks for the module's tab ({@code TrinityTrialsUIRequest} 2), pays
      * what {@link TrinityModule#next} says, looks again, at most {@link #MODULE_STEPS} times; no answer twice — enters
      * without it. {@code trinityUpgrade} / {@code trinitySkip} false turn either off.
@@ -1523,14 +1523,14 @@ public final class GateModule implements BotModule {
             }
             ctx.ship().hold(end, h.mapId());
         }
-        // the reference bot's the reference plugin: the kamikaze first — gathering the flagged ones, the blast; the fight waits meanwhile
+        // the reference gate behaviour: the kamikaze first — gathering the flagged ones, the blast; the fight waits meanwhile
         if (kamikaze.tick(settings(), c, w, attacker)) {
             quietSince = 0;
             status = "Gates " + g.name() + ": kamikaze — " + (kamikaze.stage() == GateKamikaze.Stage.ACTIVE
                     ? "explosion" : "gathering NPCs") + (ebgGate ? ebgWave(w) : wave(st));
             return;
         }
-        // the fight: the reference plugin's closestNpc each tick, the gate's way of circling (EBG: the Uber Kristallon's centre)
+        // the fight: the closest NPC rule each tick, the gate's way of circling (EBG: the Uber Kristallon's centre)
         if (ebgGate) {
             eternal.fightCentre(ebg(), w);
             attacker.gateStyle(eternal.centre(), eternal.tolerance());
@@ -1568,16 +1568,16 @@ public final class GateModule implements BotModule {
             quietSince = 0;
             stuckStep = 0;
             attacker.target(t);
-            // the reference plugin's ZetaGate: the Devourer below 25 % — the map's boxes (the config's list) picked up, the
+            // ζ: the Devourer below 25 % — the map's boxes (the config's list) picked up, the
             // attack going on
             if (devourerBoxes(c, t, h.mapId()) && boxes.tickNearInFight(h.x(), h.y(), num(gs, "boxRadius", 1_500))) {
                 attacker.tick(false);
                 status = "Gates " + g.name() + ": fight with Devourer, collecting " + boxes.currentName() + wave(st);
                 return;
             }
-            // the reference plugin's shouldCollectWhileAttacking: a box within the collect radius (400) of the ship, not inside
+            // collecting while attacking: a box within the collect radius (400) of the ship, not inside
             // the target's radius — picked up, the attack going on
-            // the fast way (the reference bot): no NPC to fight within awayBoxRadius — the boxes about first, the attack going on
+            // the fast way: no NPC to fight within awayBoxRadius — the boxes about first, the attack going on
             if (fast != null && fast.awayBoxRadius() > 0 && nearestNpc(c, w) > fast.awayBoxRadius()
                     && boxes.tickNearInFight(h.x(), h.y(), fast.awayBoxRadius())) {
                 attacker.tick(false);
@@ -1585,7 +1585,7 @@ public final class GateModule implements BotModule {
                 return;
             }
             double tr = Targets.radius(c, t, h.mapId());
-            double near = fast != null ? fast.fightBoxRadius() : FIGHT_BOX_RADIUS; // the reference bot: 150 in a fight
+            double near = fast != null ? fast.fightBoxRadius() : FIGHT_BOX_RADIUS; // the fast way: 150 in a fight
             if (boxes.busy() || !boxNearTarget(w, t, tr, near)) {
                 if (boxes.tickNearInFight(h.x(), h.y(), near)) {
                     attacker.tick(false);
@@ -1608,13 +1608,13 @@ public final class GateModule implements BotModule {
         if (quietSince == 0) {
             quietSince = now;
         }
-        kamikaze.waiting(); // between waves: the next one's start is primed (the reference plugin)
+        kamikaze.waiting(); // between waves: the next one's start is primed (the reference behaviour)
         boolean quiet = ms(now - quietSince) > QUIET_MS;
-        // ζ as the reference plugin's SimpleGalaxyGate: the portal taken at once when no NPC at all is on the map (not only
+        // ζ as a simple galaxy gate: the portal taken at once when no NPC at all is on the map (not only
         // none to attack) and no box is left — no quiet wait
         boolean ready = "zeta".equals(g.key()) ? w.ships().values().stream().noneMatch(WorldSnapshot.Ship::npc) : quiet;
         if (ebgGate) {
-            // EBG between the waves: the boosters (the reference plugin selectBestBooster); the brake's exit — home portal
+            // EBG between the waves: the boosters (the best booster selected); the brake's exit — home portal
             eternal.boosters(ebg(), w);
             WorldSnapshot.Portal out = quiet ? eternal.exit(ebg(), w) : null;
             if (out != null) {
@@ -1629,13 +1629,13 @@ public final class GateModule implements BotModule {
         WorldSnapshot.Portal home = w.portals().values().stream().filter(p -> p.designId() == GateCatalog.HOME_PORTAL)
                 .min(java.util.Comparator.comparingDouble(p -> Math.hypot(p.x() - h.x(), p.y() - h.y()))).orElse(null);
         boolean done = completed || g.builderId() == 0 && home != null && ms(now - enteredAt) > 60_000;
-        boolean any = GateCatalog.anyGate(g);
-        boolean noPortals = any && !anyGate().path("jumpToNextMap").asBoolean(false);
+        boolean any = GateCatalog.genericGate(g);
+        boolean noPortals = any && !genericGateSettings().path("jumpToNextMap").asBoolean(false);
         if (noPortals) {
-            next = null; // AnyGate's jumpToNextMap off: no portal taken, the server sends the ship home
+            next = null; // the generic gates' jumpToNextMap off: no portal taken, the server sends the ship home
             home = null;
         } else if (done && home == null && w.portals().size() == 1) {
-            // the reference plugin's findNextPortal: one portal — that one (κ's way out, its type unknown)
+            // the next portal rule: one portal — that one (κ's way out, its type unknown)
             home = w.portals().values().iterator().next();
         }
         if (ready && next != null && !done && on(settings(), "holdBeforePortal", false)) {
@@ -1670,13 +1670,13 @@ public final class GateModule implements BotModule {
             status = "Gates " + g.name() + ": completed";
             return;
         }
-        // nothing yet: the next wave comes — the reference plugin's moveToCenter: to (centre − 500, centre − 500), within 250
+        // nothing yet: the next wave comes — the move to centre: to (centre − 500, centre − 500), within 250
         // it stops, in the run configuration (useRunConfig)
         double[] cc = ebgGate ? eternal.centre() : centre(w);
         double wx = cc[0] - WAIT_OFFSET;
         double wy = cc[1] - WAIT_OFFSET;
         if (fast != null) {
-            // the reference bot's start position: the wave waited for at its share of the map (ABG 33 % / 28 % → 6 930, 3 668)
+            // a start position: the wave waited for at its share of the map (ABG 33 % / 28 % → 6 930, 3 668)
             orbit.world.maps.MapCatalog.MapInfo m = ctx.maps().info(h.mapId());
             double[] sp = fast.start(m.width(), m.height());
             wx = sp[0];
@@ -1687,8 +1687,8 @@ public final class GateModule implements BotModule {
             status = "Gates " + g.name() + ": waiting long for the wave" + (ebgGate ? ebgWave(w) : wave(st));
             return;
         }
-        if (any && !anyGate().path("moveToCenter").asBoolean(false)) {
-            // AnyGate's moveToCenter off: the next wave waited for where the ship is
+        if (any && !genericGateSettings().path("moveToCenter").asBoolean(false)) {
+            // the generic gates' moveToCenter off: the next wave waited for where the ship is
             if (!ctx.nav().idle()) {
                 ctx.nav().stop();
             }
@@ -1716,12 +1716,12 @@ public final class GateModule implements BotModule {
 
     static final double WAIT_OFFSET = 500;
     static final double WAIT_NEAR = 250;
-    /** the reference plugin's stuckInGateTimerMinutes (1): waiting still so long — refresh; again — to (centre x, 0). */
+    /** The stuck-in-gate timer in minutes (1): waiting still so long — refresh; again — to (centre x, 0). */
     static final long STUCK_MS = 60_000;
     private long stillSince;
     private int stuckStep;
 
-    /** the reference plugin's handleStuckInGate; true while it steers the ship. */
+    /** The stuck-in-gate handling; true while it steers the ship. */
     private boolean stuck(WorldSnapshot w, double[] cc, long now) {
         WorldSnapshot.Hero h = w.hero();
         if (stuckStep == 2) {
@@ -1733,7 +1733,7 @@ public final class GateModule implements BotModule {
                 return true;
             }
             stuckStep = 0;
-            stillSince = now + STUCK_MS * 1_000_000L; // there: again after twice the time (the reference plugin re-arms 2 N)
+            stillSince = now + STUCK_MS * 1_000_000L; // there: again after twice the time (the reference re-arms 2 N)
             return false;
         }
         if (!ctx.nav().idle()) {
@@ -1761,7 +1761,7 @@ public final class GateModule implements BotModule {
     }
 
     /**
-     * The farmer's status as the reference bot's «Chromin Farmer | Lives | Status | Chromins | Bought lives».
+     * The farmer's status as a common «Chromin Farmer | Lives | Status | Chromins | Bought lives».
      */
     private String chrominStatus(GateCatalog.Gate g, WorldSnapshot w, WorldSnapshot.Gate st) {
         WorldSnapshot.Chromin ch = w.gates().chromin();

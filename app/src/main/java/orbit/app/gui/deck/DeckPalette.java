@@ -3,7 +3,7 @@ package orbit.app.gui.deck;
 import java.awt.Color;
 
 /**
- * Deck's colours in two themes (user's choice 2026-12-05, docs/DECK.md): light — the old iBot's (silver panels, white
+ * Deck's colours in two themes (docs/DECK.md): light — the old iBot's (silver panels, white
  * tables, strong green and blue bars) made modern — and dark — the program's own (Theme, the side cards). Radar keeps its
  * look; the map and the program's own account view keep theirs in both.
  */

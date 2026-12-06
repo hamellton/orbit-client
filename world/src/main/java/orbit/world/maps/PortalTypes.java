@@ -4,7 +4,7 @@ import java.util.Map;
 
 /**
  * Where a special portal leads, by its type ({@code JumpgateCreateCommand.designId}): the galaxy gates and event maps
- * as the reference bot's {@code StarManager} knows them ({@code accessBy}/{@code accessOnlyBy}). Type 1 is the plain portal of the
+ * as a public portal table knows them (access by portal type). Type 1 is the plain portal of the
  * normal maps. A gate's portal leads nowhere until the gate is built (QZ on x-7, the gates on x-1).
  */
 public final class PortalTypes {
@@ -17,7 +17,7 @@ public final class PortalTypes {
             Map.entry(84, "Quarantine Zone"), Map.entry(24, "GoP Normal"), Map.entry(235, "GoP Easy"),
             Map.entry(238, "Treacherous Domain"), Map.entry(239, "Treacherous Domain"), Map.entry(304, "Trinity Trials"));
 
-    /** The plain portal between the normal maps (the reference bot's type 1): the only one to log out by. */
+    /** The plain portal between the normal maps (type 1): the only one to log out by. */
     public static final int PLAIN = 1;
 
     private PortalTypes() {

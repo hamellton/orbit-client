@@ -26,7 +26,7 @@ servers:
     variables:
       server:
         default: int1
-        description: Server code `[a-z]+\d+` (int1 = GE1, ru1, gb2, …).
+        description: Server code `[a-z]+\d+` (int1 = GE1, ru1, de2, …).
   - url: https://www.darkorbit.com
     description: Landing page with the login form.
   - url: https://sas.bpsecure.com
@@ -329,7 +329,7 @@ paths:
         → <server>.darkorbit.com/indexInternal.es. Success = final host matches `^[a-z]+\d+\.darkorbit\.com$` and a dosid
         cookie exists for it; then the game page is read. Failure (AuthClient.classifyLoginFailure, line 254): login form
         again with captcha → CAPTCHA_REQUIRED, without → INVALID_CREDENTIALS; ≥500 → UNAVAILABLE; "banned"/"gesperrt"/
-        "заблокирован" → ACCOUNT_BLOCKED; otherwise UNEXPECTED_PAGE (page saved to local/debug/unexpected-page.html).
+        "заблокирован" → ACCOUNT_BLOCKED; otherwise UNEXPECTED_PAGE (page saved to local/debug/unexpected-page.html).  # neutral-ok: the site text matched literally
         Rejections redirect to `index.es?…&loginError=<code>` (95 = dosid not accepted).
       security: []
       parameters:
@@ -522,7 +522,7 @@ paths:
           slotset "default", "droneId". Success data.ret == 1.
         - setFavourite (Hangars.setFavourite:371): {"params":{"hi":<active>,"hangarId":<h>,"activate":true|false}}.
         - sellDrone (Hangars.sellDrone:384): {"action":"sellDrone","params":{"hi":<h>},"itemId":"<droneId>","quantity":1}.
-        Errors as getHangarList. The site refused a call right after another (bot pauses 3–6 s; the reference bot 12 s).
+        Errors as getHangarList. The site refused a call right after another (bot pauses 3–6 s; a common reference implementation uses 12 s).
       parameters:
         - $ref: '#/components/parameters/Referer'
       requestBody:

@@ -16,7 +16,7 @@ import java.util.Set;
  * @param reserveCredits credits never spent on the plan (ammunition, repairs)
  * @param reserveUridium uridium never spent on the plan
  * @param fit            per ship slotset ({@code lasers}, {@code generators}) the items it takes, best first; both configs
- *                       get the best (a user's choice: lasers and engines in configs 1 and 2, shields go in the drones)
+ *                       get the best (lasers and engines in configs 1 and 2, shields go in the drones)
  * @param ships          ships to fly, best first: the account flies the best one it owns (its gear moved over)
  */
 public record LevelPlan(int version, long reserveCredits, long reserveUridium, List<Goal> goals,

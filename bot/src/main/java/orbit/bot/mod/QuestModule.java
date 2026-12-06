@@ -39,7 +39,7 @@ import org.slf4j.LoggerFactory;
  * chain); quests the bot cannot do are not taken, and a taken one it cannot do waits.
  *
  * <p>Settings ({@code modules.quests}, the Quests tab): {@code types} — quest types to take (default DAILY, WEEKLY,
- * EVENT, MISSION — user's choice, 2026-11-12); {@code do} — condition kinds to do (KILL, DAMAGE, SALVAGE, BOX, ORE,
+ * EVENT, MISSION — the chosen default); {@code do} — condition kinds to do (KILL, DAMAGE, SALVAGE, BOX, ORE,
  * SELL, MAP; all by default); {@code revisitMinutes} — how often to look at the giver again (360).
  */
 public final class QuestModule implements BotModule {
@@ -84,7 +84,7 @@ public final class QuestModule implements BotModule {
             "byte", Set.of("hexorm1mesis", "ragingmimes1s", "cloningmim3sis", "terrormime5is", "reflectormimesi5"));
 
     /**
-     * Refined ore from raw ore in the hold ({@code OreTypeModule}: ore → {ingredient → per unit}), the reference bot's AutoRefine:
+     * Refined ore from raw ore in the hold ({@code OreTypeModule}: ore → {ingredient → per unit}), as a common auto-refine does it:
      * prometid = 20 prometium + 10 endurium, duranium = 20 terbium + 10 endurium, promerium = 10 prometid + 10 duranium +
      * 1 xenomit.
      */
@@ -96,8 +96,8 @@ public final class QuestModule implements BotModule {
     /** The cargo a killed NPC leaves ({@code FROM_SHIP}), what a «salvage» condition counts. */
     static final String CARGO = "FROM_SHIP";
     /**
-     * Every cargo box a «pick up cargo boxes» condition may count: the plain one and the events' (the reference bot's the reference plugin picks
-     * FROM_SHIP, CANDY_CARGO, TURKEY_CARGO; the reference bot's collector counts PROSPEROUS_CARGO as cargo; the client draws these
+     * Every cargo box a «pick up cargo boxes» condition may count: the plain one and the events' (common season routines pick
+     * FROM_SHIP, CANDY_CARGO, TURKEY_CARGO; a common collector counts PROSPEROUS_CARGO as cargo; the client draws these
      * four — and a Perseus cargo whose type name was never seen). {@code FROM_SHIP_BLOCKED} is another's: not to be picked.
      */
     static final Set<String> CARGO_BOXES = Set.of(CARGO, "CANDY_CARGO", "TURKEY_CARGO", "PROSPEROUS_CARGO");
@@ -291,7 +291,7 @@ public final class QuestModule implements BotModule {
         boolean due = !visitedOnce || finishedOne || now - visitedAt > revisit
                 || next == null && now - visitedAt > (farm != null ? revisit / 4 : revisit / 6);
         if (due && visitedOnce && next != null && settings().path("finishFirst").asBoolean(false) && blocking(w) > 0) {
-            // «finishFirst» (the leveling quests configs, a user's choice 2026-11-25): no new quests while a taken mission
+            // «finishFirst» (the leveling quests configs, a chosen setting): no new quests while a taken mission
             // or starter quest the bot can do is not finished — long ones and the passes' tasks aside
             due = false;
         }
@@ -515,7 +515,7 @@ public final class QuestModule implements BotModule {
 
     /**
      * A refining or Skylab ore a while ago and the counter where it was: that way does not count for the condition. Looked
-     * at every tick, whatever the work is now (live 2026-11-30, st2: after the refining the work went to collecting raw ore
+     * at every tick, whatever the work is now (live 2026-11-30, an account: after the refining the work went to collecting raw ore
      * elsewhere and the check, run only with the condition as the work, never came).
      */
     private void checkWay(Quests q, long now) {
@@ -622,8 +622,8 @@ public final class QuestModule implements BotModule {
     }
 
     /**
-     * Cargo picked up on the work's map and the condition not moving: its NPCs there carry other ore (live 2026-11-17 on
-     * gb2: Streuner's cargo on 3-1, the duranium collector quest 0/100 after dozens) — that map is left out, the next
+     * Cargo picked up on the work's map and the condition not moving: its NPCs there carry other ore (live 2026-11-17:
+     * Streuner's cargo on 3-1, the duranium collector quest 0/100 after dozens) — that map is left out, the next
      * one tried.
      */
     private boolean noCount(WorldSnapshot w, Quests.Condition c) {
@@ -664,8 +664,8 @@ public final class QuestModule implements BotModule {
             killFrom = -1;
             return false;
         }
-        // kills of the NPC the condition wants, not every kill (live 2026-11-26: st2 set 108004 aside after 15 kills of
-        // others while its rare Boss Mordon had not come; st4 finished the same quest)
+        // kills of the NPC the condition wants, not every kill (live 2026-11-26: an account set 108004 aside after 15 kills of
+        // others while its rare Boss Mordon had not come; another finished the same quest)
         int kills = wantedKills(work);
         // the server counts a kill for one quest only (live 2026-11-25: five Saimon went to 107005 while 107002 waited) —
         // another quest growing means the kills go there for now: no verdict on this one
@@ -713,7 +713,7 @@ public final class QuestModule implements BotModule {
             return false; // the quests marked First (the starter chain up to its premium) are never set aside
         }
         // another quest growing meanwhile is the same work counted there (the server credits a kill to one quest: live
-        // 2026-11-26 st2's Boss Saimon went to 101001, 106002 stayed 0/2) — no verdict, the time starts again
+        // 2026-11-26 an account's Boss Saimon went to 101001, 106002 stayed 0/2) — no verdict, the time starts again
         double others = othersProgress(work.quest());
         if (stuckQuest != work.quest() || stuckCondition != c.id() || stuckAt != c.current() || stuckOthers != others) {
             stuckQuest = work.quest();
@@ -764,7 +764,7 @@ public final class QuestModule implements BotModule {
         double sum = 0;
         for (Quests.Quest q : ctx.world().get().quests().active().values()) {
             // missions and starter quests only: the passes' long tasks (700037 «pick 1 500 cargo boxes») grow beside any
-            // work and kept the no-progress clock from ever running out (live 2026-11-26, st1 on 108002)
+            // work and kept the no-progress clock from ever running out (live 2026-11-26, on 108002)
             if (q.id() == quest || !(q.is(Quests.MISSION) || q.is(Quests.STARTER))) {
                 continue;
             }
@@ -833,7 +833,7 @@ public final class QuestModule implements BotModule {
             return false;
         }
         if (!otherMapFor(work, w)) {
-            // nowhere else to look (live 2026-11-27 on st1: Boss Kristallon lives on 1-7 only for an MMO pilot, the quest was
+            // nowhere else to look (live 2026-11-27: Boss Kristallon lives on 1-7 only for an MMO pilot, the quest was
             // set aside every 10 min «to try another map» there was none of) — it goes on searching here
             onMapSince = now;
             if (aloneTold.add(work.condition())) {
@@ -896,8 +896,8 @@ public final class QuestModule implements BotModule {
             why.put(id, "marked «Cancel»");
         }
         if (settings().path("cancelUndoable").asBoolean(false)) {
-            // «cancelUndoable» (the leveling quests configs, user's rule 2026-12-01): a giver's quest the bot cannot do is
-            // cancelled to free its slot for one it can (live: st3's 408001 «Операция «Алькатрас»» held a mission slot
+            // «cancelUndoable» (the leveling quests configs, a chosen rule): a giver's quest the bot cannot do is
+            // cancelled to free its slot for one it can (live: quest 408001 «Operation Alcatraz» held a mission slot
             // for a day on a step in LoW). Not the starter chain («first», STARTER), not the ones the user set to skip,
             // and only after the bot has seen it undoable for UNDOABLE_MS (data after a login comes in pieces)
             java.util.Set<Integer> seen = new java.util.HashSet<>();
@@ -921,7 +921,7 @@ public final class QuestModule implements BotModule {
             undoableSince.keySet().retainAll(seen);
         }
         if (avoidUber()) {
-            // taken before the rule (or by hand): Uber NPCs are not for the starters' ships (user's choice 2026-11-30)
+            // taken before the rule (or by hand): Uber NPCs are not for the starters' ships (a chosen rule)
             q.active().values().forEach(x -> {
                 String uber = uberOf(x);
                 if (uber != null) {
@@ -1006,7 +1006,7 @@ public final class QuestModule implements BotModule {
     }
 
     /**
-     * A quest done step by step whose active open steps the bot cannot do (live 2026-12-01: st3's 408001 waited on «fly to
+     * A quest done step by step whose active open steps the bot cannot do (live 2026-12-01: quest 408001 waited on «fly to
      * 170/65 in LoW», a step the server marks not mandatory, and counted nothing else meanwhile).
      */
     private boolean stuckOnActiveStep(Quests.Quest quest) {
@@ -1020,9 +1020,9 @@ public final class QuestModule implements BotModule {
     }
 
     /**
-     * «idleFarm» (the leveling quests configs, user's rule 2026-12-01): with no quest to work on, the company's x-N map
+     * «idleFarm» (the leveling quests configs, a chosen rule): with no quest to work on, the company's x-N map
      * ({@code map}, 7) and its NPCs ({@code npcs}: Kristallon, Kristallin) are fought for experience, uridium and credits,
-     * the pet out as always; the giver is looked at every quarter of the revisit time (live: st1 and st5 stood for an hour
+     * the pet out as always; the giver is looked at every quarter of the revisit time (live: two accounts stood for an hour
      * with nothing to do, 0 experience). {@code null} when off or the company unknown.
      */
     private Work idleFarm(WorldSnapshot w) {
@@ -1064,7 +1064,7 @@ public final class QuestModule implements BotModule {
 
     /**
      * Sets the quest aside for the session; taken up again only when nothing else is left and an hour has gone by (live
-     * 2026-12-01: st2 set «Приди на зов эха» aside for Boss Kristallon not coming and took it up again the same second).
+     * 2026-12-01: an account set the quest «Answer the echo's call» aside for Boss Kristallon not coming and took it up again the same second).
      */
     private void aside(int quest) {
         setAside.add(quest);
@@ -1117,8 +1117,8 @@ public final class QuestModule implements BotModule {
                         .thenComparingInt(Quests.Quest::id)).toList();
         for (Quests.Quest quest : quests) {
             // a quest done step by step: the server marks only the current step active, the others do not count yet (live
-            // 2026-12-01: st3 hit Saimon for 408001 while its step «fly to 170/65 in LoW» waited; 179 Saimon for nothing on
-            // «Современное искусство») — the inactive ones wait; with no active open step at all, as before
+            // 2026-12-01: an account hit Saimon for 408001 while its step «fly to 170/65 in LoW» waited; 179 Saimon for nothing on
+            // the quest «Modern art») — the inactive ones wait; with no active open step at all, as before
             boolean stepped = quest.leaves().stream().anyMatch(x -> !x.completed() && x.active());
             for (Quests.Condition c : quest.leaves()) {
                 if (c.completed() || QuestTargets.passive(c) || background(c)) {
@@ -1145,7 +1145,7 @@ public final class QuestModule implements BotModule {
         // stations and players shooting (live 2026-11-25 on int1: an MMO Liberator of level 1 sent to EIC's 2-2). The
         // companies' 1-x, 2-x, 3-x are alike: an NPC known only on another's x-N lives on the own x-N too (Aider Streuner,
         // seen on 2-2 by other accounts, was on 1-1 and 1-2 as well)
-        // the quest names its maps («Mordon on 2-4 or 3-4»): kills count only there, another company's too (st1 2026-11-29
+        // the quest names its maps («Mordon on 2-4 or 3-4»): kills count only there, another company's too (an account on 2026-11-29
         // was sent to 1-4 for it) — no twin, no own-maps rule; a portal closed to the level still holds
         boolean named = !c.onMaps().isEmpty();
         if (wk != null && ownMapsOnly() && !named && wk.map() > 0 && !ownMap(wk.map(), w.hero().factionId())) {
@@ -1249,8 +1249,8 @@ public final class QuestModule implements BotModule {
             Integer best = on.isEmpty() ? pirateMap(want, where.keySet(), h) : null;
             Integer home = on.isEmpty() ? preferredMap(want, h) : null;
             if (best == null && home != null) {
-                // «npcMaps» (the leveling quests configs): where an NPC is to be sought, the own company's x-N (a user's
-                // choice 2026-11-26: Boss Lordakia on x-2, not on 1-4 where it was once seen)
+                // «npcMaps» (the leveling quests configs): where an NPC is to be sought, the own company's x-N (a chosen
+                // setting: Boss Lordakia on x-2, not on 1-4 where it was once seen)
                 where.putIfAbsent(home, Set.of());
                 best = home;
             }
@@ -1263,8 +1263,8 @@ public final class QuestModule implements BotModule {
                     Double.NaN, -1, want, ids.isEmpty() ? 0 : ids.getFirst());
         }
         if ((c.type() == Quests.SALVAGE || c.type() == Quests.CARGO) && doing.contains("SALVAGE")) {
-            // «pick up cargo boxes» (Season Pass 700037, 1 500 of them) — the cargo of killed NPCs, as the reference bot's and
-            // the reference plugin's season modules do it
+            // «pick up cargo boxes» (Season Pass 700037, 1 500 of them) — the cargo of killed NPCs, as common season
+            // modules do it
             return salvageWork(quest, c, w);
         }
         if (c.type() == Quests.COLLECT_BONUS_BOX && doing.contains("BOX")) {
@@ -1614,7 +1614,7 @@ public final class QuestModule implements BotModule {
     private String gateSeen = "";
 
     /**
-     * The starter gate's portal: of type {@link #STARTER_GATE_PORTAL} (the reference bot's StarManager: «Devolarium Attack» is reached
+     * The starter gate's portal: of type {@link #STARTER_GATE_PORTAL} (the known map table: «Devolarium Attack» is reached
      * only by portal type 34 from the home maps; live 2026-11-26 on 1-1 at 12500/8500 among the galaxy gates' portals).
      */
     private WorldSnapshot.Portal starterGatePortal(WorldSnapshot w) {
@@ -1813,7 +1813,7 @@ public final class QuestModule implements BotModule {
 
     /**
      * The box a resource drops in, when not the plain cargo ({@link #CARGO}): the Gygerthrall's alloy comes in its own
-     * box (live 2026-11-17 on gb2: none picked while only the cargo was on; the reference bot's QUESTS profile collects it too).
+     * box (live 2026-11-17: none picked while only the cargo was on; a reference quests profile collects it too).
      */
     static final Map<String, String> LOOT_BOXES = Map.of("hybrid", "HYBRID_ALLOY_BOX");
 
@@ -1826,7 +1826,7 @@ public final class QuestModule implements BotModule {
     static final int CALLER_PRIORITY = 10;
     /**
      * The priorities beside the work's own NPCs (always 0, first): the same quest's other open conditions right after them,
-     * another quest's NPC ({@code sideAllQuests}) after those (live 2026-11-27 on st1, 1-7: «kill Boss Kristallon» was the
+     * another quest's NPC ({@code sideAllQuests}) after those (live 2026-11-27, 1-7: «kill Boss Kristallon» was the
      * work, the plain Kristallon of two other quests had the same priority 0 — and Boss Kristallon its config's 2 — so the
      * ship fought the plain ones and let the boss be).
      */
@@ -1861,7 +1861,7 @@ public final class QuestModule implements BotModule {
             }
         }
         if (settings().path("sideAllQuests").asBoolean(false)) {
-            // «sideAllQuests» (the leveling quests configs, a user's choice 2026-11-26): an NPC another taken mission or
+            // «sideAllQuests» (the leveling quests configs, a chosen setting): an NPC another taken mission or
             // starter quest wants is fought too when in sight (Boss Lordakia met while on other work)
             for (Quests.Quest other : w.quests().active().values()) {
                 if (other.id() == wk.quest() || setAside.contains(other.id()) || left(other.id())
@@ -2014,7 +2014,7 @@ public final class QuestModule implements BotModule {
         for (String t : strings("types", List.of("DAILY", "WEEKLY", "EVENT", "MISSION"))) {
             switch (t.toUpperCase(java.util.Locale.ROOT)) {
                 case "MISSION" -> out.add(Quests.MISSION);
-                case "STARTER" -> out.add(Quests.STARTER); // the tutorial (docs/LEVELING.md «Квесты»), off unless listed
+                case "STARTER" -> out.add(Quests.STARTER); // the tutorial (docs/LEVELING.md "Quests"), off unless listed
                 case "DAILY" -> out.add(Quests.DAILY);
                 case "WEEKLY" -> out.add(Quests.WEEKLY);
                 case "EVENT" -> out.add(Quests.EVENT);
@@ -2080,7 +2080,7 @@ public final class QuestModule implements BotModule {
 
     /** The ore a «collect loot» condition names ({@code resource_ore_prometium} → 0); {@code -1} not an ore. */
     /**
-     * The ore a collect condition counts: by number, or named as loot («resource_ore_promerium» — live 2026-11-30, st2's
+     * The ore a collect condition counts: by number, or named as loot («resource_ore_promerium» — live 2026-11-30, an account's
      * 108011: the refining check compared the number only, never ran, and the bot refined promerium for hours at 0/20).
      */
     static int wantedOre(Quests.Condition c) {
@@ -2128,7 +2128,7 @@ public final class QuestModule implements BotModule {
         return settings().path("starterFirst").asBoolean(false);
     }
 
-    /** {@code avoidUber} (the leveling configs, user's choice 2026-11-30): quests with Uber NPCs neither taken nor kept. */
+    /** {@code avoidUber} (the leveling configs, a chosen rule): quests with Uber NPCs neither taken nor kept. */
     boolean avoidUber() {
         return settings().path("avoidUber").asBoolean(false);
     }

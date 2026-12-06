@@ -23,11 +23,11 @@ import javax.swing.WindowConstants;
 import orbit.config.BotConfig;
 import orbit.config.ConfigCheck;
 import orbit.config.ConfigStore;
-import orbit.config.DarkBotImport;
+import orbit.config.ProfileImport;
 import orbit.world.maps.MapCatalog;
 
 /**
- * The config window (like the reference bot's settings): the list of configs on the left; the chosen config on the right — its
+ * The config window (a common settings layout): the list of configs on the left; the chosen config on the right — its
  * module and working map in a header above everything, under it a list of its parts in three groups (a huge list of
  * tabs was hard to follow): the chosen module's own part only (the other modules'
  * are hidden), the fight and flight every module uses, the extras that run beside any module with an on/off dot; the
@@ -140,7 +140,7 @@ public final class ConfigWindow {
         buttons.add(button(orbit.app.I18n.t("New folder"), this::createFolder));
         buttons.add(button(orbit.app.I18n.t("Rename"), this::rename));
         buttons.add(button(orbit.app.I18n.t("Delete"), this::delete));
-        // the import of a profile (importDarkBot) stays, its button not shown (user's choice 2026-12-04); the configs CLI imports too
+        // the import of profiles (importProfiles) stays, its button not shown (by design); the configs CLI imports too
         JPanel left = new JPanel(new BorderLayout(0, 8));
         left.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 0));
         left.add(new JLabel(orbit.app.I18n.t("Configs")), BorderLayout.NORTH);
@@ -501,7 +501,7 @@ public final class ConfigWindow {
             for (var e : store.folders().entrySet()) {
                 javax.swing.tree.DefaultMutableTreeNode f = new javax.swing.tree.DefaultMutableTreeNode(new Node(e.getKey(), null));
                 if (ConfigStore.categoryOf(e.getKey()) != null) {
-                    // one «Default» with its categories as sub-folders (user's choice 2026-12-05)
+                    // one «Default» with its categories as sub-folders
                     if (defaults == null) {
                         defaults = new javax.swing.tree.DefaultMutableTreeNode(new Node(ConfigStore.DEFAULT_FOLDER, null));
                         root.add(defaults);
@@ -948,8 +948,8 @@ public final class ConfigWindow {
         }
     }
 
-    /** Imports a the reference bot folder (all its profiles) or one profile file. */
-    private void importDarkBot() {
+    /** Imports a folder of an external bot's profiles (all of them) or one profile file. */
+    private void importProfiles() {
         if (!confirmLeave()) {
             return;
         }
@@ -963,14 +963,14 @@ public final class ConfigWindow {
         StringBuilder report = new StringBuilder();
         String last = null;
         try {
-            List<Path> files = java.nio.file.Files.isDirectory(source) ? DarkBotImport.profiles(source) : List.of(source);
+            List<Path> files = java.nio.file.Files.isDirectory(source) ? ProfileImport.profiles(source) : List.of(source);
             if (files.isEmpty()) {
                 JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("No profiles: choose a profiles folder or configs"));
                 return;
             }
             Boolean overwrite = null;
             for (Path f : files) {
-                String name = DarkBotImport.nameOf(f);
+                String name = ProfileImport.nameOf(f);
                 if (store.exists(name)) {
                     if (overwrite == null) {
                         overwrite = JOptionPane.showConfirmDialog(frame, orbit.app.I18n.t("Configs already exist (e.g. «") + name
@@ -981,7 +981,7 @@ public final class ConfigWindow {
                         continue;
                     }
                 }
-                DarkBotImport.Result r = DarkBotImport.read(f);
+                ProfileImport.Result r = ProfileImport.read(f);
                 store.save(name, r.config());
                 last = name;
                 report.append(name).append(":\n");

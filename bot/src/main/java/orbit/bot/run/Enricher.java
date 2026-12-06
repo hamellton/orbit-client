@@ -134,7 +134,7 @@ public final class Enricher {
             int ore = e != null && e.left() > 0 ? e.ore() : wanted != null ? wanted : 6;
             if (it.has("ores")) {
                 // a list of ores, best first (the leveling configs' lasers: promerium the drives do not need, else
-                // prometid — a user's choice, 2026-11-25)
+                // prometid)
                 int pick = choose(it, s, lab, w, keep, e);
                 if (pick == -2) {
                     continue; // the running ore is left to run out: a better one waits in the hold

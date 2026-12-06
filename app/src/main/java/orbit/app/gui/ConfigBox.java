@@ -128,7 +128,7 @@ public final class ConfigBox extends JComboBox<String> {
     }
 
     /**
-     * The list for choosing an account's config (docs/LEVELING.md «Выбор «Стартер»»): {@code first}, then «Starter» (one
+     * The list for choosing an account's config (docs/LEVELING.md «Choosing «Starter»»): {@code first}, then «Starter» (one
      * item when the account's faction is known, else one per faction) in place of the leveling folder, then the other
      * folders; a starter config of the account chosen shows as «Starter · …». The chosen item is turned into a config
      * by {@link StarterChoice#resolve}.
@@ -136,7 +136,7 @@ public final class ConfigBox extends JComboBox<String> {
     public void fillForAccount(List<String> first, Map<String, List<String>> folders, String current, String account) {
         List<String> starters = StarterChoice.items(account, current);
         starterNow = current;
-        inDefault = starters; // shown in the «Default» folder, last: not the users' main choice (user's wish 2026-12-05)
+        inDefault = starters; // shown in the «Default» folder, last: not the main choice
         try {
             fill(first, StarterChoice.withoutLeveling(folders), StarterChoice.leveling(current)
                     ? StarterChoice.shown(current, starters) : current);

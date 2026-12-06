@@ -9,9 +9,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The Zeta chromin farmer (docs/GALAXY-GATES.md §12), the reference bot's «Zeta chromin farmer» ({@code zetaChrominFarmer},
- * {@code ZetaChrominFarmerModule}). the reference bot's code is closed: rebuilt from its status line («Chromin Farmer | Lives: … |
- * Status: Killing / Collect box / Suiciding | Chromins: … | Bought lives: …»), the reference plugin's ZetaGate (the Devourer below
+ * The Zeta chromin farmer (docs/GALAXY-GATES.md §12), as a reference «Zeta chromin farmer» ({@code zetaChrominFarmer}).
+ * The reference's code is closed: rebuilt from its status line («Chromin Farmer | Lives: … |
+ * Status: Killing / Collect box / Suiciding | Chromins: … | Bought lives: …»), the common ζ routine (the Devourer below
  * 25 % — the boxes picked up amid the fight) and the game's Chromin Rush (the gates' NPCs drop «Chromin Boxes», the
  * event's cap told by {@code ChrominUpdateCommand}).
  *

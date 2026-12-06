@@ -146,7 +146,7 @@ final class NpcPicker {
 
     /**
      * Which NPCs live on which map (bare names): those the bot has met ({@link orbit.world.maps.NpcMaps}) and the
-     * maps in the config's NPC list (imported from the reference bot, which learns them the same way).
+     * maps in the config's NPC list (imported from a profile whose bot learns them the same way).
      */
     static java.util.Map<Integer, java.util.Set<String>> byMap(java.util.Map<String, orbit.config.BotConfig.NpcRule> config) {
         java.util.Map<Integer, java.util.Set<String>> out = new java.util.HashMap<>();

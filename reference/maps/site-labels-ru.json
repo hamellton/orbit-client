@@ -1,0 +1,20 @@
+{
+ "_about": "The site's Russian labels that tools/items_doc.py reads from a site recon (shop ship stats, auction sections), in English.",
+ "Скорость": "Speed",
+ "Груз": "Cargo",
+ "Лазеры": "Lasers",
+ "Генераторы": "Generators",
+ "Прочность": "HP",
+ "Дополнения": "Extras",
+ "Модули апгрейда корабля": "Ship upgrade modules",
+ "Корабли": "Ships",
+ "Бустеры": "Boosters",
+ "Дизайны": "Designs",
+ "Батареи": "Batteries",
+ "Ракеты и мины": "Rockets and mines",
+ "Спецтовар": "Special items",
+ "Оружие": "Weapons",
+ "Дроны": "Drones",
+ "Боеприпасы": "Ammunition",
+ "Питомец": "Pet"
+}

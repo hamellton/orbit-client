@@ -119,10 +119,10 @@ public final class Advisor {
         return check(s, g).done();
     }
 
-    /** The goal whose ships open the daily Trinity Trials to a starter: a Goliath or better (user's choice). */
-    static final String TRINITY_SHIP = "Ц5";
+    /** The goal whose ships open the daily Trinity Trials to a starter: a Goliath or better (the chosen setting). */
+    static final String TRINITY_SHIP = "G5";
     /** The goal that must be done on that ship too: every laser for credits, enough damage for the arena. */
-    static final String TRINITY_LASERS = "Ц1";
+    static final String TRINITY_LASERS = "G1";
 
     /**
      * The starter may run Trinity Trials every day (docs/LEVELING.md «Trinity»): the active ship is one of
@@ -142,13 +142,13 @@ public final class Advisor {
     /** The pilot's level from which the farm stage may begin (x-8 and the pirate maps open at 12). */
     public static final int FARM_LEVEL = 12;
     /**
-     * The kit the farm stage waits for (the user's choice 2026-12-01): every laser for credits on the ship (Ц1), the
-     * G3N-7900 in every generator (Ц3), a laser for credits in each drone (Ц4а) and 8 Iris (Ц6).
+     * The kit the farm stage waits for (the chosen setting): every laser for credits on the ship (G1), the
+     * G3N-7900 in every generator (G3), a laser for credits in each drone (G4a) and 8 Iris (G6).
      */
-    static final List<String> FARM_KIT = List.of("Ц1", "Ц3", "Ц4а", "Ц6");
+    static final List<String> FARM_KIT = List.of("G1", "G3", "G4a", "G6");
 
     /**
-     * What keeps the starter from the farm stage (docs/LEVELING.md «Этап фарма»): {@code null} once the pilot is
+     * What keeps the starter from the farm stage (docs/LEVELING.md "Farm stage"): {@code null} once the pilot is
      * {@link #FARM_LEVEL} or higher and every goal of {@link #FARM_KIT} is done — then no quests, Kristallin and Kristallon
      * on x-6/x-7.
      */
@@ -166,12 +166,12 @@ public final class Advisor {
         return lacking.isEmpty() ? null : String.join(", ", lacking);
     }
 
-    /** The goal the parallel purchases wait for: all lasers for credits (the user's choice 2026-11-26). */
-    static final String PARALLEL_AFTER = "Ц1";
+    /** The goal the parallel purchases wait for: all lasers for credits (the chosen setting). */
+    static final String PARALLEL_AFTER = "G1";
 
     /**
-     * A parallel track's purchase (docs/LEVELING.md «План v2»): once {@link #PARALLEL_AFTER} is done, the first side goal
-     * with a shop purchase for credits (the Flax, Ц4) not done is bought when the free credits allow — beside the chain.
+     * A parallel track's purchase (docs/LEVELING.md "Plan v2"): once {@link #PARALLEL_AFTER} is done, the first side goal
+     * with a shop purchase for credits (the Flax, G4) not done is bought when the free credits allow — beside the chain.
      */
     static Purchase sideBuy(AccountState s, LevelPlan plan) {
         LevelPlan.Goal after = plan.goals().stream().filter(g -> PARALLEL_AFTER.equals(g.id())).findFirst().orElse(null);
@@ -180,7 +180,7 @@ public final class Advisor {
         }
         for (LevelPlan.Goal g : plan.goals()) {
             // credits only: the uridium is the chain's (P.E.T., the gear, the Moth), LF-3 is won on the auction — but a goal
-            // with its own floor (minMoney: the Auto Particle Cannon CPU above 300 000 uridium, user's choice 2026-11-29)
+            // with its own floor (minMoney: the Auto Particle Cannon CPU above 300 000 uridium, the chosen setting)
             // takes the uridium above it
             if (!g.side() || g.buy() == null || g.buy().uridium() && g.buy().minMoney() <= 0) {
                 continue;

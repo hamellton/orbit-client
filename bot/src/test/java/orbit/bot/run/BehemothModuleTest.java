@@ -93,7 +93,7 @@ class BehemothModuleTest {
 
     @Test
     void thePetIsInUntilTheBehemothThenTheBeaconAndHpLinkWhenTheHullIsLow() throws Exception {
-        // the reference bot: petOnlyOnBehemoth, usePetCombatBeacon, PET hpLinkMinPercent 65
+        // common options: petOnlyOnBehemoth, usePetCombatBeacon, PET hpLinkMinPercent 65
         BotConfig c = config(300);
         var s = c.moduleSettings("behemoth");
         s.put("petOnlyOnBehemoth", true);
@@ -178,7 +178,7 @@ class BehemothModuleTest {
 
     @Test
     void aTrainByTheBehemothIsNotRunFromAndTheShipStandsOnTheFarSide() throws Exception {
-        // the reference bot's the reference bot: their attacks ignored, avoidEnemyOrbit
+        // a common behemoth cycle: their attacks ignored, avoidEnemyOrbit
         Sim sim = new Sim(with(config(300), "{\"trainMode\": true, \"avoidEnemyOrbit\": true}"), 308, 8_000, 5_700);
         sim.lasers("ammunition_laser_a-bl");
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
@@ -197,7 +197,7 @@ class BehemothModuleTest {
 
     @Test
     void inTheTrainModeTheBehemothsFightHoldsItsGroundAgainstTheOffendersCircles() throws Exception {
-        // live 2026-11-13 on the test machine: "DoWarBoy near, moving to the other side" in the behemoth's fight, the train
+        // live 2026-11-13: "<player> near, moving to the other side" in the behemoth's fight, the train
         // config says to stay — the runner leaves the offenders' circles alone while the module holds its ground
         Sim sim = new Sim(with(config(300), "{\"trainMode\": true}"), 308, 8_000, 5_600);
         sim.lasers("ammunition_laser_a-bl");
@@ -232,7 +232,7 @@ class BehemothModuleTest {
 
     @Test
     void aMapSkippedForItsCrowdIsLeftAtOnceNotFlownBackToByTheLocator() throws Exception {
-        // live 2026-11-14 on the test machine, 2-BL: 15 by the behemoth, skipped, then the locator's point took the ship into them
+        // live 2026-11-14, 2-BL: 15 by the behemoth, skipped, then the locator's point took the ship into them
         Sim sim = new Sim(with(config(30), "{\"useLocator\": true, \"arriveOnTime\": true, \"trainMode\": true, "
                 + "\"trainEnemyLimit\": 2}"), 308, 5_700, 2_600);
         SpawnMemory mem = SpawnMemory.inMemory();
@@ -260,7 +260,7 @@ class BehemothModuleTest {
 
     @Test
     void whenASkipEndsTheMapIsChosenAgain() throws Exception {
-        // live 2026-11-14 on the test machine: 2-BL skipped till 13:39, its behemoth due 13:42, the ship held for 3-BL's at 13:45
+        // live 2026-11-14: 2-BL skipped till 13:39, its behemoth due 13:42, the ship held for 3-BL's at 13:45
         Sim sim = new Sim(with(config(30), "{\"arriveOnTime\": true, \"trainMode\": true, \"trainEnemyLimit\": 2, "
                 + "\"respawnSeconds\": 915}"), 307, 6_000, 4_000);
         SpawnMemory mem = SpawnMemory.inMemory();
@@ -292,7 +292,7 @@ class BehemothModuleTest {
 
     @Test
     void aTrainComingWhenTheFightIsOnDoesNotSendTheShipAway() throws Exception {
-        // live 2026-11-14 on the test machine, 2-BL 01:45: 8 by it at first, then 14 — the ship lived on and was rewarded
+        // live 2026-11-14, 2-BL 01:45: 8 by it at first, then 14 — the ship lived on and was rewarded
         Sim sim = new Sim(with(config(300), "{\"trainMode\": true, \"trainEnemyLimit\": 2}"), 308, 8_000, 5_700);
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
         m.workingMap();
@@ -308,7 +308,7 @@ class BehemothModuleTest {
 
     @Test
     void aCrowdAtTheLocatorsPointSkipsTheMapUnseen() throws Exception {
-        // live 2026-11-14 on the test machine, 1-BL: at the locator's point, the behemoth gone, the train killed the ship there
+        // live 2026-11-14, 1-BL: at the locator's point, the behemoth gone, the train killed the ship there
         Sim sim = new Sim(with(config(300), "{\"trainMode\": true, \"trainEnemyLimit\": 2, \"useLocator\": true, "
                 + "\"locatorList\": true}"), 308, 5_700, 2_600);
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
@@ -341,7 +341,7 @@ class BehemothModuleTest {
 
     @Test
     void diesTooOftenByTheBehemothThenAnotherMap() throws Exception {
-        // the reference bot's DEATH_COUNT
+        // a common death count limit
         Sim sim = new Sim(with(config(300), "{\"trainMode\": true, \"deathsPerSpawn\": 2}"), 308, 8_000, 5_700);
         sim.lasers("ammunition_laser_a-bl");
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
@@ -359,7 +359,7 @@ class BehemothModuleTest {
 
     @Test
     void diedBeforeTheBehemothDatesItsDeathByOurs() throws Exception {
-        // live 2026-11-16 on the test machine, 1-BL 21:06: killed at it, left the map, its death unseen — the timer was lost
+        // live 2026-11-16, 1-BL 21:06: killed at it, left the map, its death unseen — the timer was lost
         Sim sim = new Sim(config(300), 308, 8_000, 5_700);
         sim.lasers("ammunition_laser_a-bl");
         SpawnMemory mem = SpawnMemory.inMemory();
@@ -435,7 +435,7 @@ class BehemothModuleTest {
 
     @Test
     void followsTheGroupLeaderToHisMapAndStaysCloseOnOurs() throws Exception {
-        // the reference bot's followLeader / leaderId
+        // common options followLeader / leaderId
         Sim sim = new Sim(with(config(300), "{\"followLeader\": true, \"leader\": \"\", \"followDistance\": 400}"), 308, 5_700, 2_600);
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
         groupWithLeader(sim, 307, 6_000, 6_000);
@@ -455,7 +455,7 @@ class BehemothModuleTest {
 
     @Test
     void theRoleDecidesWhoFollowsAndTheListNamesWhom() throws Exception {
-        // a Behemoth train (2026-12-06, as the reference bot's tagged players and the reference bot's Follow): role FOLLOWER follows the
+        // a Behemoth train (2026-12-06, as common tagged-player and follow options): role FOLLOWER follows the
         // first of «followPlayers» found; LEADER never follows, even with the older followLeader still set
         var json = new com.fasterxml.jackson.databind.ObjectMapper();
         assertTrue(BehemothModule.follower(json.readTree("{\"followLeader\": true}")), "configs before the role");
@@ -480,7 +480,7 @@ class BehemothModuleTest {
 
     @Test
     void aDeadLeaderIsNotFollowedForTheSecondsToFightOn() throws Exception {
-        // the reference bot's FIGHT_ON_AFTER_LEADER_DIES_SECONDS: the leader died (hull 0) on 2-BL — the follower stays on 3-BL a while
+        // a common "fight on after the leader dies" timer: the leader died (hull 0) on 2-BL — the follower stays on 3-BL a while
         Sim sim = new Sim(with(config(300), "{\"role\": \"FOLLOWER\", \"fightOnAfterLeaderSeconds\": 20}"), 308, 5_700, 2_600);
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
         groupWithLeader(sim, 307, 6_000, 6_000);
@@ -511,7 +511,7 @@ class BehemothModuleTest {
 
     @Test
     void arrivingOnTimeWaitsOnItsOwnMapUntilTheFlightLeavesJustEnough() throws Exception {
-        // the reference bot's the reference bot: «due in 129s, travel 130s, lead 0s»
+        // a reference behemoth cycle log: «due in 129s, travel 130s, lead 0s»
         Sim sim = new Sim(with(config(30), "{\"arriveOnTime\": true}"), 308, 5_700, 2_600);
         SpawnMemory mem = SpawnMemory.inMemory();
         long now = System.currentTimeMillis();
@@ -549,7 +549,7 @@ class BehemothModuleTest {
 
     @Test
     void theUridiumOfAKillCountsABehemothThatLeftTheViewAsDead() throws Exception {
-        // the reference bot's the reference bot «behemoth_uri_reward» > 5 000
+        // a reference behemoth cycle's «behemoth_uri_reward» > 5 000
         Sim sim = new Sim(config(300), 308, 5_700, 2_600);
         SpawnMemory mem = SpawnMemory.inMemory();
         BehemothModule m = new BehemothModule(sim.ctx, mem);
@@ -640,7 +640,7 @@ class BehemothModuleTest {
 
     @Test
     void fightsByTheWaitPointDoNotStartTheWaitAgain() throws Exception {
-        // live 2026-11-13 on the test machine, 2-BL: Impulse II by the wait point shot at the ship, each fight back started the
+        // live 2026-11-13, 2-BL: Impulse II by the wait point shot at the ship, each fight back started the
         // 30 s wait afresh — the bot would never have left the map
         Sim sim = new Sim(config(30), 308, 5_700, 2_600);
         sim.lasers("ammunition_laser_ucb-100");
@@ -675,7 +675,7 @@ class BehemothModuleTest {
 
     @Test
     void aMapNobodyLookedAtComesBeforeOneJustFoundEmpty() throws Exception {
-        // live 2026-11-13 on the test machine: 1-BL empty, 2-BL empty — back to 1-BL, 3-BL never looked at
+        // live 2026-11-13: 1-BL empty, 2-BL empty — back to 1-BL, 3-BL never looked at
         Sim sim = new Sim(config(30), 306, 19_100, 7_900);
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
         assertEquals(306, m.workingMap());
@@ -689,7 +689,7 @@ class BehemothModuleTest {
 
     @Test
     void fromTheBaseTheNearestBlMapFirst() throws Exception {
-        // live 2026-11-13 on the test machine: logged in on 2-8, the ship went to 1-BL through 2-BL
+        // live 2026-11-13: logged in on 2-8, the ship went to 1-BL through 2-BL
         Sim sim = new Sim(config(30), 28, 11_200, 11_100); // our company's x-8: 3-8
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
         assertEquals(308, m.workingMap(), "3-8 → 3-BL is one jump");
@@ -738,7 +738,7 @@ class BehemothModuleTest {
 
     @Test
     void npcsShootingOneAfterAnotherDoNotKeepTheShipPastTheWait() throws Exception {
-        // live 2026-11-13 on the test machine, 3-BL: Attend IX one after another, the ship stayed over two minutes
+        // live 2026-11-13, 3-BL: Attend IX one after another, the ship stayed over two minutes
         Sim sim = new Sim(config(30), 308, 5_700, 2_600);
         sim.lasers("ammunition_laser_ucb-100");
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
@@ -754,7 +754,7 @@ class BehemothModuleTest {
 
     @Test
     void theWaitCountsFromComingToTheMapEvenIfTheWaitPointIsNeverReached() throws Exception {
-        // live 2026-11-13 on the test machine, 2-BL: fights and players kept the ship off the point — the wait never began
+        // live 2026-11-13, 2-BL: fights and players kept the ship off the point — the wait never began
         Sim sim = new Sim(config(30), 308, 9_000, 6_000);
         sim.lasers("ammunition_laser_ucb-100");
         sim.holdShip = true; // it never gets to the point
@@ -783,7 +783,7 @@ class BehemothModuleTest {
         assertEquals(40, sim.hero().selected(), m.status());
         sim.run(m::tick, 6_000);
         var h = sim.hero();
-        // live 2026-11-13 on the test machine: an Attend kept off at its radius took the ship off the point — now shot back in place
+        // live 2026-11-13: an Attend kept off at its radius took the ship off the point — now shot back in place
         assertTrue(Math.hypot(h.x() - 5_700, h.y() - 2_600) <= 300, "still at the wait point: " + h);
     }
 
@@ -816,7 +816,7 @@ class BehemothModuleTest {
 
     @Test
     void whileWaitingTheWayToTheWaitPointKeepsOffTheSpawn() throws Exception {
-        // live 2026-11-13 on the test machine, 3-BL: from the portal 15/122 to the wait point 57/26 the way ran past the spawn 47/39,
+        // live 2026-11-13, 3-BL: from the portal 15/122 to the wait point 57/26 the way ran past the spawn 47/39,
         // where a train stood — killed twice
         Sim sim = new Sim(with(config(300), "{\"avoidSpawn\": true, \"avoidSpawnRadius\": 1500}"), 308, 1_500, 12_200);
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
@@ -842,7 +842,7 @@ class BehemothModuleTest {
 
     @Test
     void aLongerWayThanStraightStillGivesTheWholeWaitAtThePoint() throws Exception {
-        // live 2026-11-13 on the test machine, 2-BL: a detour round the server's zones ate the wait, the ship left the point in 0.5 s
+        // live 2026-11-13, 2-BL: a detour round the server's zones ate the wait, the ship left the point in 0.5 s
         Sim sim = new Sim(config(2), 308, 1_500, 12_200);
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
         // a big circle across the straight way: the detour takes far longer than the straight line
@@ -865,7 +865,7 @@ class BehemothModuleTest {
 
     @Test
     void enemiesFarAwayDoNotMoveTheShipOffTheWaitPoint() throws Exception {
-        // live 2026-11-13 on the test machine, 1-BL: "enemies by the wait point (12033 from the nearest), moving to the free side"
+        // live 2026-11-13, 1-BL: "enemies by the wait point (12033 from the nearest), moving to the free side"
         Sim sim = new Sim(with(config(300), "{\"freeSide\": true}"), 308, 5_700, 2_600);
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
         m.workingMap();
@@ -928,7 +928,7 @@ class BehemothModuleTest {
 
     @Test
     void byTheLocatorsPointTheShipStaysInsteadOfGoingBackToTheWaitPoint() throws Exception {
-        // live 2026-11-13 on the test machine, 2-BL: the locator showed the behemoth at its spawn, the wait took the ship back
+        // live 2026-11-13, 2-BL: the locator showed the behemoth at its spawn, the wait took the ship back
         Sim sim = new Sim(with(config(300), "{\"useLocator\": true}"), 308, 5_700, 2_600);
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
         locatorPet(sim);
@@ -1008,7 +1008,7 @@ class BehemothModuleTest {
 
     @Test
     void theSpawnIsKeptOffOnTheWayToTheNextMapToo() throws Exception {
-        // live 2026-11-13 on the test machine, 3-BL: from the wait point 36/21 to the 2-BL portal the way ran past the spawn
+        // live 2026-11-13, 3-BL: from the wait point 36/21 to the 2-BL portal the way ran past the spawn
         Sim sim = new Sim(with(config(2), "{\"avoidSpawn\": true, \"awayFromPortals\": true}"), 308, 3_600, 2_100);
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
         m.workingMap();
@@ -1020,7 +1020,7 @@ class BehemothModuleTest {
 
     @Test
     void enemiesInSightAreFlownRoundAndKeepTheShipAtItsPoint() throws Exception {
-        // live 2026-11-13 on the test machine, 2-BL: off to the portal straight at a train coming from it — killed in 2 s
+        // live 2026-11-13, 2-BL: off to the portal straight at a train coming from it — killed in 2 s
         Sim sim = new Sim(with(config(2), "{\"avoidEnemies\": true}"), 308, 5_700, 2_600);
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
         m.workingMap();
@@ -1050,7 +1050,7 @@ class BehemothModuleTest {
 
     @Test
     void theShipWaitsInTheConfigsPreferredZoneAsAstraBotDoes() throws Exception {
-        // the reference bot's «Moving to behe zone»: its behemoth profile waits in the preferred zone, far from the spawn
+        // a reference «Moving to behe zone»: a behemoth profile waits in the preferred zone, far from the spawn
         BotConfig c = with(config(300), "{\"waitInZone\": true}")
                 .withZones(Map.of(308, new BotConfig.Zones(cornerZone(), null)));
         Sim sim = new Sim(c, 308, 15_000, 6_000);
@@ -1079,7 +1079,7 @@ class BehemothModuleTest {
 
     @Test
     void inTheZoneModeAFreerPlaceIsLookedForInTheZoneNotByTheSpawn() throws Exception {
-        // live 2026-11-13 on the test machine, 2-BL: from the zone by the edge the free side took the ship to the spawn's ring
+        // live 2026-11-13, 2-BL: from the zone by the edge the free side took the ship to the spawn's ring
         BotConfig c = with(config(300), "{\"waitInZone\": true, \"freeSide\": true, \"dodgeEnemies\": false}")
                 .withZones(Map.of(308, new BotConfig.Zones(cornerZone(), null)));
         Sim sim = new Sim(c, 308, 15_000, 6_000);
@@ -1119,7 +1119,7 @@ class BehemothModuleTest {
 
     @Test
     void aFarSpawnBoxIsFlownToNotGivenUpOnTheWay() throws Exception {
-        // live 2026-11-14 on the test machine, 1-BL: boxes 6 000 from the portal, the 15 s ran out on the way three times
+        // live 2026-11-14, 1-BL: boxes 6 000 from the portal, the 15 s ran out on the way three times
         Sim sim = new Sim(with(config(300), "{\"trainMode\": true}"), 307, 1_000, 5_000);
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
         m.workingMap();
@@ -1136,7 +1136,7 @@ class BehemothModuleTest {
 
     @Test
     void aPirateBootyByTheSpawnIsLeft() throws Exception {
-        // live 2026-11-14 on the test machine, 1-BL: a PIRATE_BOOTY by the spawn, keys spent on it
+        // live 2026-11-14, 1-BL: a PIRATE_BOOTY by the spawn, keys spent on it
         Sim sim = new Sim(with(config(300), "{\"trainMode\": true}"), 307, 5_200, 5_000);
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
         m.workingMap();
@@ -1321,7 +1321,7 @@ class BehemothModuleTest {
 
     @Test
     void inV2AnEarlierBoxIsPickedUpInTheFightEvenWithATrainByTheBehemoth() throws Exception {
-        // live 2026-12-04 on gb2, 3-BL 11:55: «strangers 10 — standing on the other side», the box at 46/39 left till after the fight
+        // live 2026-12-04, 3-BL 11:55: «strangers 10 — standing on the other side», the box at 46/39 left till after the fight
         for (String style : new String[] {"v2", "v1", "v2 off"}) {
             Sim sim = new Sim(with(config(300), "{\"trainMode\": true, \"avoidEnemyOrbit\": true, \"trainStyle\": \""
                     + style.substring(0, 2) + "\", \"fightBoxesCrowd\": " + !style.endsWith("off") + "}"), 308, 8_000, 5_700);
@@ -1379,7 +1379,7 @@ class BehemothModuleTest {
 
     @Test
     void noSpawnBoxWhileEnemiesStandByIt() throws Exception {
-        // live 2026-11-14 on the test machine, 2-BL 16:09: the train by the spawn killed the ship that went for a box
+        // live 2026-11-14, 2-BL 16:09: the train by the spawn killed the ship that went for a box
         Sim sim = new Sim(with(config(300), "{\"trainMode\": true}"), 307, 5_200, 5_000);
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
         m.workingMap();
@@ -1415,7 +1415,7 @@ class BehemothModuleTest {
 
     @Test
     void outOfSightButStillListedIsNoDeath() throws Exception {
-        // live 2026-11-14 on the test machine, 2-BL 13:42: gone from view 1 300 away, taken for dead, the ship waited for a box and
+        // live 2026-11-14, 2-BL 13:42: gone from view 1 300 away, taken for dead, the ship waited for a box and
         // left while it lived 15 s more
         Sim sim = new Sim(with(config(30), "{\"useLocator\": true, \"trainMode\": true}"), 307, 5_200, 5_000);
         SpawnMemory mem = SpawnMemory.inMemory();
@@ -1467,7 +1467,7 @@ class BehemothModuleTest {
 
     @Test
     void aWaitPointAmongEnemiesIsLeftForAFreeOne() throws Exception {
-        // live 2026-11-13 on the test machine, 2-BL: "no path to 87/42, going straight" between two trains; then the ship stood
+        // live 2026-11-13, 2-BL: "no path to 87/42, going straight" between two trains; then the ship stood
         // still off the point; a free point away from them is flown to instead
         Sim sim = new Sim(with(config(300), "{\"avoidEnemies\": true, \"freeSide\": true}"), 308, 12_000, 8_000);
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
@@ -1500,7 +1500,7 @@ class BehemothModuleTest {
     @Test
     void timersThatFoundNothingForAWhileAreForgottenAndEachMapIsWaitedOnAgain() throws Exception {
         // timers learned, then something changed and no behemoth is found for a while: wait on each map until it comes,
-        // on all three maps; the test machine night before: 01:00–07:44 "no behemoth", on and on
+        // on all three maps; a night before: 01:00–07:44 "no behemoth", on and on
         Sim sim = new Sim(with(config(30), "{\"relearnTimers\": true, \"relearnMinutes\": 10}"), 308, 5_700, 2_600);
         SpawnMemory memory = SpawnMemory.inMemory();
         BehemothModule m = new BehemothModule(sim.ctx, memory);
@@ -1519,7 +1519,7 @@ class BehemothModuleTest {
 
     @Test
     void aTimerThatDidNotComeTrueWhileTheShipWaitedIsForgottenNotRolledOn() throws Exception {
-        // the reference bot's the reference bot «post_zero_unknown»; the test machine night of 2026-11-14/15: rolled on, early each time, 7 h of none
+        // a reference behemoth cycle's «post_zero_unknown»; a night of 2026-11-14/15: rolled on, early each time, 7 h of none
         Sim sim = new Sim(with(config(30), "{\"arriveOnTime\": true}"), 308, 5_700, 2_600);
         SpawnMemory mem = SpawnMemory.inMemory();
         BehemothModule m = new BehemothModule(sim.ctx, mem);
@@ -1531,7 +1531,7 @@ class BehemothModuleTest {
 
     @Test
     void comingAfterItWasDueKeepsTheTimerAsKilledByOthers() throws Exception {
-        // live 2026-11-16 on the test machine, 3-BL: 40 s late, a train had killed it — the right timer was forgotten
+        // live 2026-11-16, 3-BL: 40 s late, a train had killed it — the right timer was forgotten
         Sim sim = new Sim(config(30), 308, 5_700, 2_600);
         SpawnMemory mem = SpawnMemory.inMemory();
         BehemothModule m = new BehemothModule(sim.ctx, mem);
@@ -1559,7 +1559,7 @@ class BehemothModuleTest {
 
     @Test
     void moreThanThreeUnwatchedRespawnsLeaveTheTimerUnknown() throws Exception {
-        // the reference bot's the reference bot «stale_dropped … limit=3»
+        // a reference behemoth cycle's «stale_dropped … limit=3»
         Sim sim = new Sim(with(config(30), "{\"arriveOnTime\": true}"), 306, 5_700, 2_600);
         SpawnMemory mem = SpawnMemory.inMemory();
         BehemothModule m = new BehemothModule(sim.ctx, mem);
@@ -1583,7 +1583,7 @@ class BehemothModuleTest {
 
     @Test
     void theLocatorsFlickerDoesNotTurnTheShipBack() throws Exception {
-        // live 2026-11-13 on the test machine, 2-BL: a point, "nothing" 9 s later, the point again — the ship turned back each time
+        // live 2026-11-13, 2-BL: a point, "nothing" 9 s later, the point again — the ship turned back each time
         Sim sim = new Sim(with(config(300), "{\"useLocator\": true}"), 308, 5_700, 2_600);
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
         locatorPet(sim);
@@ -1601,7 +1601,7 @@ class BehemothModuleTest {
 
     @Test
     void theBehemothLeavingTheLocatorsListIsTakenAsItsDeath() throws Exception {
-        // the reference bot times the respawn from the locator losing it; live 2026-11-13: 178 listed 23:58:18, gone 23:59:15
+        // a reference behemoth cycle times the respawn from the locator losing it; live 2026-11-13: 178 listed 23:58:18, gone 23:59:15
         Sim sim = new Sim(with(config(300), "{\"useLocator\": true}"), 308, 5_700, 2_600);
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
         locatorPet(sim);
@@ -1634,7 +1634,7 @@ class BehemothModuleTest {
 
     @Test
     void aTrainWaitingAtTheSpawnIsNoKillWhileTheLocatorsListHasNotHadIt() throws Exception {
-        // live 2026-11-13 on the test machine, 2-BL: 13 by the spawn 20 s, 178 never in the list — a false kill
+        // live 2026-11-13, 2-BL: 13 by the spawn 20 s, 178 never in the list — a false kill
         Sim sim = new Sim(with(config(300), "{\"trainTimer\": true, \"useLocator\": true}"), 308, 5_700, 2_600);
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
         locatorPet(sim);
@@ -1673,7 +1673,7 @@ class BehemothModuleTest {
 
     @Test
     void whileTheBehemothIsListedTheShipKeepsGoingToItThroughTheTrain() throws Exception {
-        // live 2026-11-14 on the test machine, 2-BL: 4 600 away, the 10 s grace ran out, the ship turned back while it was alive
+        // live 2026-11-14, 2-BL: 4 600 away, the 10 s grace ran out, the ship turned back while it was alive
         Sim sim = new Sim(with(config(300), "{\"useLocator\": true, \"avoidEnemies\": true}"), 308, 5_700, 2_600);
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
         sim.ctx.nav().setAvoidedPlayers(m::avoidCircles);
@@ -1693,7 +1693,7 @@ class BehemothModuleTest {
 
     @Test
     void aBehemothComingHereWhileHoldingForAnotherMapIsGoneFor() throws Exception {
-        // live 2026-11-14 on the test machine, 3-BL: listed while holding for 1-BL, not gone for
+        // live 2026-11-14, 3-BL: listed while holding for 1-BL, not gone for
         Sim sim = new Sim(with(config(30), "{\"useLocator\": true, \"arriveOnTime\": true}"), 308, 5_700, 2_600);
         SpawnMemory mem = SpawnMemory.inMemory();
         mem.killed(306, 19_400, 5_800, System.currentTimeMillis() - 12 * 60_000); // 1-BL in 3 min
@@ -1712,7 +1712,7 @@ class BehemothModuleTest {
 
     @Test
     void aTrainIsNotFollowedToAMapWhoseBehemothIsFarByItsTimer() throws Exception {
-        // live 2026-11-14 on the test machine: off after a train to 3-BL, its behemoth dead 2 min before
+        // live 2026-11-14: off after a train to 3-BL, its behemoth dead 2 min before
         Sim sim = new Sim(with(config(300), "{\"followTrain\": true}"), 308, 5_700, 2_600);
         SpawnMemory mem = SpawnMemory.inMemory();
         mem.killed(307, 6_900, 5_000, System.currentTimeMillis()); // 2-BL in 15 min
@@ -1736,7 +1736,7 @@ class BehemothModuleTest {
 
     @Test
     void aDeathDatedBeforeItsLastSightingStillGivesTheTimer() throws Exception {
-        // live 2026-11-14 on the test machine: timed from its coming, the death was before the last sighting — no timer
+        // live 2026-11-14: timed from its coming, the death was before the last sighting — no timer
         SpawnMemory mem = SpawnMemory.inMemory();
         long now = System.currentTimeMillis();
         mem.seen(307, 6_900, 5_000, now - 60_000);
@@ -1747,7 +1747,7 @@ class BehemothModuleTest {
 
     @Test
     void onTheWayToTheBehemothTheGroundIsHeldAgainstTheTrain() throws Exception {
-        // live 2026-11-14 on the test machine, 2-BL: the escape from the train round it took the ship away, 3 400 → 5 400 in 5 s
+        // live 2026-11-14, 2-BL: the escape from the train round it took the ship away, 3 400 → 5 400 in 5 s
         Sim sim = new Sim(with(config(300), "{\"useLocator\": true, \"trainMode\": true}"), 308, 5_700, 2_600);
         BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
         locatorPet(sim);

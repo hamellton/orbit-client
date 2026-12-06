@@ -350,7 +350,7 @@ public final class ServiceVisit {
                 long n = Math.min(need, have);
                 if (orderStarted && have > holdAtOrder.getOrDefault(ore, 0L)) {
                     // the order's ore: once it is in the lab, the next trip — also while the order is still being sent
-                    // (live 2026-11-16 on gb2: the quick one landed and went into the lab before the site's page was
+                    // (live 2026-11-16: the quick one landed and went into the lab before the site's page was
                     // read again, the visit then waited 15 min for ore already spent)
                     landed = true;
                 }
@@ -399,7 +399,7 @@ public final class ServiceVisit {
             }
             if (!orderStarted) {
                 // the hold of this ship, not the last one's: its ores listed since the login, or a moment for them
-                // (live 2026-11-18 on gb2: ordered 7 s in, the quest ship's numbers — 14 192 into a hold of 8 000)
+                // (live 2026-11-18: ordered 7 s in, the quest ship's numbers — 14 192 into a hold of 8 000)
                 if (!w.inventory().oresSinceLogin() && ms(now - serviceSince) < HOLD_WAIT_MS) {
                     return busy(now, s, "waiting for hold data");
                 }
@@ -434,7 +434,7 @@ public final class ServiceVisit {
                             }
                             long n = Math.min(Math.min(e.getValue(), there), free);
                             if (n < Math.min(e.getValue(), there)) {
-                                // the hold, not the storage (live 2026-11-16 on gb2: 5 000 seprom in an 8 000 hold, 2 997
+                                // the hold, not the storage (live 2026-11-16: 5 000 seprom in an 8 000 hold, 2 997
                                 // of the 14 000 promerium came)
                                 log.warn("Service: cargo hold room for {} {} of the needed {} — carrying {}", e.getKey(),
                                         orbit.world.Num.group(free), orbit.world.Num.group(e.getValue()), orbit.world.Num.group(n));
@@ -497,7 +497,7 @@ public final class ServiceVisit {
     /**
      * A refused transport: the same again after this, growing by itself each time (60, 120, 180, 240 s), at most
      * {@link #TRANSPORT_TRIES} sends. Three sends 25 s apart were all refused on a bad visit while one a minute later went
-     * through (gb2 2026-12-01 11:05), and the next visit half an hour later always did — so a longer, patient wait
+     * through (live 2026-12-01 11:05), and the next visit half an hour later always did — so a longer, patient wait
      * inside the visit instead of two ship changes and half an hour.
      */
     static final long REFUSED_WAIT_MS = 60_000;

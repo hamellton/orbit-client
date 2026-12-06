@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 import orbit.protocol.Packet;
 
 /**
- * The account's last game packets, both ways, for the «Packets» window (docs/PLAN.md «Окно пакетов»): a ring of
+ * The account's last game packets, both ways, for the «Packets» window (docs/PLAN.md «Packets window»): a ring of
  * {@link #CAPACITY} entries kept always, so what just happened can be looked at after the fact. Packets are kept as they are
  * and printed only when shown; the printing hides the session id and the like ({@link #text}).
  */
@@ -79,7 +79,7 @@ public final class PacketJournal {
     }
 
     /**
-     * The file record (docs/PLAN.md «Окно пакетов»): while {@code local/record-<account>} exists every packet is also
+     * The file record (docs/PLAN.md «Packets window»): while {@code local/record-<account>} exists every packet is also
      * written to {@code logs/packets-<account>.log} as the window shows it (secrets hidden) — to study a fight after it
      * (2026-11-27: why one Boss Kristallon fight dealt three times the damage of another).
      */
@@ -142,7 +142,7 @@ public final class PacketJournal {
         rewardTrace(e);
     }
 
-    // ---- the reward record (docs/GALAXY-GATES.md «Как приходит награда», 2026-12-06) ----
+    // ---- the reward record (docs/GALAXY-GATES.md «How the reward arrives», 2026-12-06) ----
 
     /** Before a reward-like packet, this much of the journal is written too; after it, this much more. */
     static final long TRACE_BEFORE_MS = 5_000;

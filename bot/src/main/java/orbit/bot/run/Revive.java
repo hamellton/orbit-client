@@ -12,7 +12,7 @@ import org.slf4j.LoggerFactory;
  * The kill screen: waits like a player reading it, then takes the repair the config asks for
  * ({@code BASE}, {@code PORTAL}, {@code SPOT}) whatever it costs if affordable, otherwise the base; a
  * single option is taken as it is. Counts deaths for {@code maxDeaths}, and by the player who destroyed the ship for
- * {@code maxDeathsPerPlayer} (the reference bot's setting; only kills the server marks as a player's).
+ * {@code maxDeathsPerPlayer} (a common setting; only kills the server marks as a player's).
  * <p>Paid revives in a row are limited ({@code paidRevives}): killed again within {@code paidReviveMinutes} of a
  * revive at the portal or on the spot (live 2026-11-11: a player kept killing the ship at the portal) counts as
  * «in a row»; past the limit the ship revives at the base once and the count starts again. The count is kept
@@ -129,7 +129,7 @@ public final class Revive {
             }
         }
         if (death != null && !killerCounted) {
-            // the kill screen may come a moment after the ship is seen dead (live 2026-11-13 on the test machine: destroyed by
+            // the kill screen may come a moment after the ship is seen dead (live 2026-11-13: destroyed by
             // an unknown killer, the player's death not counted): counted when it comes
             killerCounted = true;
             if (death.cause() == DestructionTypeModule.DESTRUCTIONCAUSE_PLAYER && death.killer() != null
@@ -171,7 +171,7 @@ public final class Revive {
             streak = 0;
         } else {
             if (!paidThisDeath) {
-                // one death, one paid revive however often the button is pressed (live 2026-11-16 on gb2: the
+                // one death, one paid revive however often the button is pressed (live 2026-11-16: the
                 // connection lagged, the portal revive was pressed again 15 s later and the two made the limit)
                 paidThisDeath = true;
                 streak++;
@@ -214,7 +214,7 @@ public final class Revive {
     }
 
     /**
-     * The user's rule: the chosen place (base, portal, death spot) whatever it costs, if the game says
+     * The rule: the chosen place (base, portal, death spot) whatever it costs, if the game says
      * it is affordable; otherwise the base; a single option is taken as it is.
      */
     static WorldSnapshot.RepairOption choose(WorldSnapshot.Death death, String revive) {

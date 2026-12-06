@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
  * level ({@code module_infobox_<module>_footer … level_icon}), the next level's price in its upgrade box (rows URI, credits,
  * time, the three raw ores; the «urgent» column with uridium and the «standard» one), an upgrade running
  * ({@code progress_timer_<module>}, as the transport's), the page's token ({@code var rid}); the robots of the collectors
- * («актив. N /12»). An upgrade is the page's own link {@code subaction=upgrade|instantUpgrade&construction=<module>}; a robot
+ * («active N /12»). An upgrade is the page's own link {@code subaction=upgrade|instantUpgrade&construction=<module>}; a robot
  * — {@code POST ajax/skylab.php command=buySkylabRobot type=1} (250 credits; type 2 — 50 uridium).
  */
 public final class SkylabUpgrades {

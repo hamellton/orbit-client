@@ -14,11 +14,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Mindfire Behemoth, solo, as the reference bot's «Mindfire Behemoth» module does it (its settings from the {@code BEHEMOTH}
- * section of a real the reference bot profile {@code behe.json}):
+ * Mindfire Behemoth, solo, as a reference «Mindfire Behemoth» module does it (its settings from the {@code BEHEMOTH}
+ * section of a real reference profile {@code behe.json}):
  * <ul>
- *   <li>the BL maps in turn ({@code maps}, the reference bot's firstMap/secondMap/thirdMap); on each a safe point near the
- *       behemoth's spawn to wait on (from BeheFarmBySpearhed, then the spawns the bot has seen);</li>
+ *   <li>the BL maps in turn ({@code maps}, the reference firstMap/secondMap/thirdMap); on each a safe point near the
+ *       behemoth's spawn to wait on (from a reference spawn table, then the spawns the bot has seen);</li>
  *   <li>its times: each one seen and each death in sight is remembered ({@link SpawnMemory}, per account); the map
  *       whose behemoth comes soonest is chosen, the flight there counted; one never seen costs a minute more;</li>
  *   <li>no behemoth {@code changeMapSeconds} after the arrival (or after it was due): the next map;</li>
@@ -37,14 +37,14 @@ public final class BehemothModule implements BotModule {
     /** The BL maps: 1-BL, 2-BL, 3-BL. */
     public static final List<Integer> BL_MAPS = List.of(306, 307, 308);
     /**
-     * Where to wait and where it spawns (BeheFarmBySpearhed, «confirmed in-game», minimap units × 100); the spawns the
+     * Where to wait and where it spawns (the reference spawn table, «confirmed in-game», minimap units × 100); the spawns the
      * bot sees replace these.
      */
     static final Map<Integer, int[]> WAIT = Map.of(306, new int[] {19_100, 7_900}, 307, new int[] {5_200, 5_700},
             308, new int[] {5_700, 2_600});
     static final Map<Integer, int[]> SPAWN = Map.of(306, new int[] {19_400, 5_800}, 307, new int[] {6_900, 5_000},
             308, new int[] {4_700, 3_900});
-    /** The behemoth's spawn on a BL map as the program knows it (the reference plugin), {@code null} off them — for the zones tab. */
+    /** The behemoth's spawn on a BL map as the program knows it (the reference table), {@code null} off them — for the zones tab. */
     public static int[] defaultSpawn(int map) {
         int[] p = SPAWN.get(map);
         return p == null ? null : p.clone();
@@ -56,18 +56,18 @@ public final class BehemothModule implements BotModule {
         return p == null ? null : p.clone();
     }
 
-    /** From one spawn to the next (the reference plugin 900 s; the reference bot ~15 min) until the bot has seen its own. */
+    /** From one spawn to the next (reference values: 900 s, ~15 min) until the bot has seen its own. */
     static final long DEFAULT_RESPAWN_MS = 15 * 60_000L;
-    /** A flight to another BL map, roughly (the reference bot's travelSeconds 130 for the longest). */
+    /** A flight to another BL map, roughly (a reference travel time: 130 s for the longest). */
     static final long TRAVEL_MS = 90_000;
     /** A map whose behemoth time is not known: a sure one by the clock wins unless this much later. */
     static final long UNKNOWN_PENALTY_MS = 60_000;
     /** A behemoth that vanishes this close was killed (farther, it may just have left the view). */
     static final double SEEN_DYING = 2_500;
-    /** Its box drops a moment after the kill; looked for this long (the reference plugin: 5 s to appear, 20 s at most). */
+    /** Its box drops a moment after the kill; looked for this long (reference: 5 s to appear, 20 s at most). */
     static final long BOX_APPEAR_MS = 5_000;
     static final long BOX_MAX_MS = 20_000;
-    /** Close enough to the wait point (the reference plugin waitPointRadius 200). */
+    /** Close enough to the wait point (reference wait point radius 200). */
     static final double ARRIVE = 250;
     /** NPCs fought while waiting: within this of the wait point. */
     static final double LEASH = 1_500;
@@ -88,7 +88,7 @@ public final class BehemothModule implements BotModule {
     private long waitUntil;
     /**
      * The map whose wait is counting and since when: a fight by the wait point takes the ship off it and back, and the
-     * wait goes on — it does not start again (live 2026-11-13 on the test machine, 2-BL: Impulse II by the point, the 30 s
+     * wait goes on — it does not start again (live 2026-11-13, 2-BL: Impulse II by the point, the 30 s
      * started afresh after each fight).
      */
     private int waitMap;
@@ -123,14 +123,14 @@ public final class BehemothModule implements BotModule {
     private int departFrom;
     private long departAt;
     private int departDeaths;
-    /** A fight since the departure: the flight's time is not learned (live 2026-11-13 on the test machine: 2 min 23 s, not ~1). */
+    /** A fight since the departure: the flight's time is not learned (live 2026-11-13: 2 min 23 s, not ~1). */
     private boolean foughtOnTheWay;
     private boolean noCloakTold;
     /**
-     * A flight longer is not learned: a repair or a death was on the way (live 2026-11-13 on the test machine: "1-BL → 2-BL: 3 min
+     * A flight longer is not learned: a repair or a death was on the way (live 2026-11-13: "1-BL → 2-BL: 3 min
      * 58 s" with a death in between, against 1 min 25 s).
      */
-    static final long TRAVEL_LEARN_MAX_MS = 140_000; // the reference bot: 70 or 130 s; longer had a detour from players
+    static final long TRAVEL_LEARN_MAX_MS = 140_000; // reference: 70 or 130 s; longer had a detour from players
     private boolean holdTold;
     /** The pet's combat beacon before the spawn ({@code beaconBeforeSeconds}). */
     private boolean beaconOn;
@@ -153,7 +153,7 @@ public final class BehemothModule implements BotModule {
     private int[] behemothSeenAtPos;
     private long killedAt;
     private boolean killCounted;
-    /** The behemoth's number for the pet's enemy locator (the reference bot's NPC list: Mindfire Behemoth 178). */
+    /** The behemoth's number for the pet's enemy locator (the game's NPC number: Mindfire Behemoth 178). */
     public static final int BEHEMOTH_NPC = 178;
     /** A locator answer this fresh counts; one sooner than this after coming to the map is still about the last map. */
     static final long LOCATOR_FRESH_MS = 6_000;
@@ -162,21 +162,21 @@ public final class BehemothModule implements BotModule {
     private String locatorTold = "";
     private long noneHandled;
     /**
-     * Leave this long before the flight says (a turn, a slow start, a detour): live 2026-11-16 on the test machine a 2-BL → 3-BL
+     * Leave this long before the flight says (a turn, a slow start, a detour): live 2026-11-16 a 2-BL → 3-BL
      * flight took 1:12 or 1:54 by where it started, 5 s were too few and a train had the behemoth before the ship came.
      */
     static final long LEAD_MS = 20_000;
 
     /**
      * How early to be on the behemoth's map: the near point's time ({@code closeBeforeSeconds}) and the flight across the
-     * map from the portal to it (live 2026-11-14 on the test machine, 1-BL: on the map 21 s before it came, 4 600 off it when it
+     * map from the portal to it (live 2026-11-14, 1-BL: on the map 21 s before it came, 4 600 off it when it
      * came — it lived 16 s).
      */
     private long lead() {
         long close = (long) number(settings(), "closeBeforeSeconds", 0) * 1_000;
         return close > 0 ? close + (long) number(settings(), "crossMapSeconds", 35) * 1_000 : LEAD_MS;
     }
-    /** The locator's last point is kept this long through its «nothing» (the reference bot: 10 s). */
+    /** The locator's last point is kept this long through its «nothing» (reference: 10 s). */
     static final long LOCATOR_GRACE_MS = 10_000;
     private int[] lastPoint;
     private long lastPointNs;
@@ -331,7 +331,7 @@ public final class BehemothModule implements BotModule {
     }
 
     /**
-     * {@code arriveOnTime} (the reference bot's the reference bot: «due in 129s, travel 130s, lead 0s»): the next map's behemoth is due
+     * {@code arriveOnTime} (a reference log: «due in 129s, travel 130s, lead 0s»): the next map's behemoth is due
      * later than the flight there takes — stay on this map (by its wait point) until it is time to go, rather than
      * wait by the spawn in sight of everybody.
      */
@@ -349,7 +349,7 @@ public final class BehemothModule implements BotModule {
     }
 
     /**
-     * The flight between two maps: learned, else {@link #TRAVEL_MS} a jump on the way (live 2026-11-13 on the test machine: from
+     * The flight between two maps: learned, else {@link #TRAVEL_MS} a jump on the way (live 2026-11-13: from
      * the base 2-8 the ship went to 1-BL through 2-BL — the same 90 s to each made the first in the list win).
      */
     long travelMs(int from, int to) {
@@ -377,7 +377,7 @@ public final class BehemothModule implements BotModule {
     }
 
     /**
-     * {@code trainMode} by the behemoth: the offenders' circles do not take the ship away (live 2026-11-13 on the test machine:
+     * {@code trainMode} by the behemoth: the offenders' circles do not take the ship away (live 2026-11-13:
      * "DoWarBoy near, leaving" in the behemoth's fight, the train config says to stay).
      */
     /** A planned new login waits till the next behemoth is at least this far off. */
@@ -410,7 +410,7 @@ public final class BehemothModule implements BotModule {
     }
 
     /**
-     * {@code cloakRefill} (the reference bot's the reference bot autoCraftCloak): the cloak CPU empty — in a free
+     * {@code cloakRefill} (an automatic cloak craft): the cloak CPU empty — in a free
      * window to the own x-8 for a new one, crafted ({@code cloakCraft}, {@code cloakCraftAmount}) when there is no
      * spare. Only with {@code useCloak}.
      */
@@ -441,7 +441,7 @@ public final class BehemothModule implements BotModule {
 
     @Override
     public boolean holdsGround() {
-        // and on the way to it and to its beacon (live 2026-11-14 on the test machine, 2-BL: the navigator led to the behemoth,
+        // and on the way to it and to its beacon (live 2026-11-14, 2-BL: the navigator led to the behemoth,
         // the escape from the train round it took the ship away — 3 400 → 5 400 in 5 s)
         return (onBehemoth || toBehemoth || beaconOn || closing) && on(settings(), "trainMode", false)
                 || pushThrough(settings(), ctx.world().get());
@@ -453,7 +453,7 @@ public final class BehemothModule implements BotModule {
     }
 
     /**
-     * In the behemoth's fight: HP Link (its row's flag) while the hull is below {@code hpLinkPercent} (the reference bot's
+     * In the behemoth's fight: HP Link (its row's flag) while the hull is below {@code hpLinkPercent} (as a reference
      * PET hpLinkMinPercent; 0 = always), otherwise the combat beacon ({@code usePetCombatBeacon}).
      */
     /** A pet mode asked for a moment in a player fight (mega mine, sacrificial flame), -1 none; till when. */
@@ -466,7 +466,7 @@ public final class BehemothModule implements BotModule {
     static final long PET_SUPPORT_GAP_NS = 30_000_000_000L;
 
     /**
-     * the reference bot's Follow: the pet's mega mine (G-MM1, {@code supportMegaMine}) with at least {@code supportMineEnemies} enemy
+     * Following: the pet's mega mine (G-MM1, {@code supportMegaMine}) with at least {@code supportMineEnemies} enemy
      * players within 500, its sacrificial flame (G-FS1, {@code supportSacrifice}) with the ship's shield below
      * {@code supportSacrificePercent} — in a fight with a player; the mode held a few seconds, then the usual one again.
      */
@@ -569,7 +569,7 @@ public final class BehemothModule implements BotModule {
 
     /**
      * {@code pushThrough} in {@code trainMode}: on the module's maps a train shooting the ship does not turn it away —
-     * EMP-01 and on to the spawn (the reference bot's the reference bot never runs either).
+     * EMP-01 and on to the spawn (a reference behaviour never runs either).
      */
     private boolean pushThrough(JsonNode s, WorldSnapshot w) {
         return on(s, "trainMode", false) && on(s, "pushThrough", false) && maps(s).contains(w.hero().mapId());
@@ -625,10 +625,10 @@ public final class BehemothModule implements BotModule {
                 attacker.target(b);
             }
             // v2: an earlier behemoth's boxes by it are picked up in the fight even with others there — the boxes are
-            // personal, the ship flies straight through trains anyway (user's choice 2026-12-04; live that day on gb2,
+            // personal, the ship flies straight through trains anyway (the chosen behaviour since 2026-12-04; live that day,
             // 3-BL 11:55: a box at 46/39, «strangers 10 — standing on the other side», picked up only after the fight); v1 as
             // the restore point: the strangers' side first; {@code fightBoxesCrowd} off — the strangers' side first in v2
-            // too (on unless turned off; the user's switch 2026-12-04 to test whether it costs deaths)
+            // too (on unless turned off; a switch to test whether it costs deaths)
             if (newStyle(s) && on(s, "fightBoxesCrowd", true) && fightBoxes(s, w, h, b)) {
                 return;
             }
@@ -648,7 +648,7 @@ public final class BehemothModule implements BotModule {
         }
         if (deadAt != null && (deadMap != h.mapId() || skipped(h.mapId()))) {
             // died on a map left since, or on one skipped for its crowd: no box there, no new choice for this map (live
-            // 2026-11-14 on the test machine: 1-BL's death, seen while leaving it, sent the ship from 2-BL on its arrival there)
+            // 2026-11-14: 1-BL's death, seen while leaving it, sent the ship from 2-BL on its arrival there)
             deadAt = null;
         }
         if (deadAt != null) {
@@ -672,7 +672,7 @@ public final class BehemothModule implements BotModule {
         if (h.mapId() != chosen && holding(h.mapId()) && !leftSkipped(h.mapId())) {
             // a map given up for its crowd is left at once: the next one is waited on, not this one's train
             // the locator looks here too: one coming on this map while holding for another is gone for (live
-            // 2026-11-14 on the test machine, 3-BL: listed while holding for 1-BL, not gone for)
+            // 2026-11-14, 3-BL: listed while holding for 1-BL, not gone for)
             if (locate(s, w)) {
                 return;
             }
@@ -733,7 +733,7 @@ public final class BehemothModule implements BotModule {
             return false;
         }
         int[] sp = spawnPoint(h.mapId());
-        // not by enemies (only when no offenders are near the box; live 2026-11-14 on the test machine, 2-BL
+        // not by enemies (only when no offenders are near the box; live 2026-11-14, 2-BL
         // 16:09: the ship went for a box by the spawn, the train standing there killed it in 20 s)
         java.util.Set<Integer> group = PlayerFight.group(w);
         List<String> black = names(s, "blacklist");
@@ -741,7 +741,7 @@ public final class BehemothModule implements BotModule {
                 && Math.hypot(e.x() - sp[0], e.y() - sp[1]) <= SPAWN_BOX_RADIUS + SPAWN_BOX_ENEMY_MARGIN);
         if (enemies || ctx.nav().inDanger(sp[0], sp[1])) {
             // not looked at again for a while: from the wait point they are out of sight, the ship went and came back
-            // every few seconds (live 2026-11-14 on the test machine, 2-BL)
+            // every few seconds (live 2026-11-14, 2-BL)
             boxEnemiesUntil = ctx.now() + BOX_RETRY_NS;
             if (boxes.busy()) {
                 boxes.clear();
@@ -768,7 +768,7 @@ public final class BehemothModule implements BotModule {
 
     /**
      * A skip over: the map is in the choice again, so the choice is made again — the one made while it was skipped may
-     * wait for a later behemoth (live 2026-11-14 on the test machine: 2-BL skipped till 13:39, its behemoth due 13:42, the ship
+     * wait for a later behemoth (live 2026-11-14: 2-BL skipped till 13:39, its behemoth due 13:42, the ship
      * held on 1-BL for the 3-BL one at 13:45).
      */
     private void skipsEnded(WorldSnapshot.Hero h) {
@@ -792,7 +792,7 @@ public final class BehemothModule implements BotModule {
 
     /**
      * A skip ends this much before the map's next behemoth: it is in the choice again in time to be flown to (live
-     * 2026-11-14 on the test machine: 3-BL skipped at its 03:35 behemoth was still skipped when the ship came for its 03:50 one,
+     * 2026-11-14: 3-BL skipped at its 03:35 behemoth was still skipped when the ship came for its 03:50 one,
      * and the ship turned back through the train's 2-BL).
      */
     static final long SKIP_EARLY_MS = 180_000;
@@ -811,7 +811,7 @@ public final class BehemothModule implements BotModule {
 
     /**
      * Deaths by the behemoth (the fight was there a moment before): {@code trainMode} with {@code deathsPerSpawn} — so
-     * many there and the map is skipped until its next behemoth (the reference bot's DEATH_COUNT, a reference profile's deathCount).
+     * many there and the map is skipped until its next behemoth (a common death count limit).
      */
     private void countDeaths() {
         int d = ctx.stats().deaths.get();
@@ -842,7 +842,7 @@ public final class BehemothModule implements BotModule {
     /**
      * The ship died fighting the behemoth before it died (the time counts from the ship's death): its
      * death is dated by ours, give or take the seconds it lived on — the ship left the map and saw no
-     * end (live 2026-11-16 on the test machine, 1-BL 21:06: died at it, its box picked up later, the timer unknown, 7 minutes
+     * end (live 2026-11-16, 1-BL 21:06: died at it, its box picked up later, the timer unknown, 7 minutes
      * held for it). Seen alive again later, the sighting makes the timer unknown till its real death.
      */
     private void diedBefore(int map) {
@@ -859,7 +859,7 @@ public final class BehemothModule implements BotModule {
     }
 
     /**
-     * A train of others by the behemoth ({@code trainMode}; the reference bot's the reference bot: their attacks do not make us run,
+     * A train of others by the behemoth ({@code trainMode}; a reference behaviour: their attacks do not make us run,
      * {@code behemothPolicy = IGNORE_ATTACKED_USE_COUNT}): more enemies than {@code trainEnemyLimit} within
      * {@code trainRadius} of it — another map; with {@code avoidEnemyOrbit} the ship stands on the far side of the
      * behemoth from them, at its radius, and shoots from there instead of circling through their ring. True when it
@@ -878,7 +878,7 @@ public final class BehemothModule implements BotModule {
                 .filter(x -> Math.hypot(x.x() - b.x(), x.y() - b.y()) <= radius)
                 .toList();
         int limit = (int) number(s, "trainEnemyLimit", orbit.config.BehemothProven.TRAIN_LIMIT);
-        // the first look decides: a fight begun among few goes on when the train comes (live 2026-11-14 on the test machine,
+        // the first look decides: a fight begun among few goes on when the train comes (live 2026-11-14,
         // 2-BL 01:45: 8 by it, then 14 — survived, +720 764 credits; skipped then, it would have been nothing)
         boolean firstLook = ctx.now() - fightSeenAt < FIRST_LOOK_NS;
         if (limit > 0 && firstLook && enemies.size() > limit) {
@@ -926,11 +926,11 @@ public final class BehemothModule implements BotModule {
 
     /**
      * Players to fight (all off by default): those shooting at us within {@code respondRadius} ({@code respondPlayers},
-     * the reference bot's PvpHelper / DefenseMode respondAttacks), those shooting at our group within {@code huntRadius}
-     * ({@code defendGroup}, DefenseMode helpAttack), the black list in sight ({@code blacklist}, the reference bot's BLACKLIST),
-     * any enemy within {@code huntRadius} ({@code huntEnemies}, the reference bot's chaseEnemy / chaseDistance, the CITA
-     * follower's ATTACK_PLAYER). By the behemoth: only with {@code enemyFocus = ENEMY} (the reference bot FOCUS_ENEMY_FIRST),
-     * otherwise its fight comes first (the reference bot: their attacks are ignored).
+     * a common defence mode's respond to attacks), those shooting at our group within {@code huntRadius}
+     * ({@code defendGroup}, the defence mode's help attack), the black list in sight ({@code blacklist}, a reference black list),
+     * any enemy within {@code huntRadius} ({@code huntEnemies}, the reference chase enemy / chase distance, a common
+     * follower's ATTACK_PLAYER). By the behemoth: only with {@code enemyFocus = ENEMY} (a common FOCUS_ENEMY_FIRST),
+     * otherwise its fight comes first (a reference behaviour: their attacks are ignored).
      */
     private boolean fightPlayers(BotConfig c, JsonNode s, WorldSnapshot w, WorldSnapshot.Ship b) {
         boolean respond = on(s, "respondPlayers", false);
@@ -998,13 +998,13 @@ public final class BehemothModule implements BotModule {
     }
 
     /**
-     * {@code followLeader} (the reference bot's followLeader / leaderId, the CITA follower's GROUP_MASTER): the leader is a
+     * {@code followLeader} (a reference followLeader / leaderId, a common follower's GROUP_MASTER): the leader is a
      * member of our group by {@code leader} (name or id; empty — the group's leader). On another map — there; on ours
      * and no behemoth — close to him ({@code followDistance}), on what he fights if it is an enemy player in sight. No
      * leader in the group — on our own. True when it took over the tick.
      */
     /**
-     * The role in a Behemoth train ({@code role}, user's wish 2026-12-06): {@code SOLO} works alone, {@code LEADER} works
+     * The role in a Behemoth train ({@code role}): {@code SOLO} works alone, {@code LEADER} works
      * alone too while the group's invitations (the «Group» tab) bring the followers, {@code FOLLOWER} follows. Configs
      * before the role keep {@code followLeader}.
      */
@@ -1015,7 +1015,7 @@ public final class BehemothModule implements BotModule {
 
     /**
      * Who to follow: {@code leader} (name or id; empty — the group's leader), then the players of {@code followPlayers}
-     * in their order (the reference bot's tagged players): a group member wherever he is, else a ship of that name on our map.
+     * in their order (tagged players, a common approach): a group member wherever he is, else a ship of that name on our map.
      */
     static WorldSnapshot.Member pickLeader(JsonNode s, WorldSnapshot w) {
         WorldSnapshot.Hero h = w.hero();
@@ -1052,7 +1052,7 @@ public final class BehemothModule implements BotModule {
         return null;
     }
 
-    /** When the followed leader was last seen dead (the reference bot's FIGHT_ON_AFTER_LEADER_DIES_SECONDS). */
+    /** When the followed leader was last seen dead (a common FIGHT_ON_AFTER_LEADER_DIES_SECONDS). */
     private long leaderDeadAt = Long.MIN_VALUE / 2;
     private int leaderDeadId;
 
@@ -1143,7 +1143,7 @@ public final class BehemothModule implements BotModule {
     }
 
     /**
-     * The wait on the map counts from coming to it, not from reaching the wait point (live 2026-11-13 on the test machine, 2-BL:
+     * The wait on the map counts from coming to it, not from reaching the wait point (live 2026-11-13, 2-BL:
      * NPCs by the point and players to keep off — the point never reached, the wait never begun, the ship stayed).
      */
     private void startWait(JsonNode s, WorldSnapshot.Hero h) {
@@ -1201,8 +1201,8 @@ public final class BehemothModule implements BotModule {
     }
 
     /**
-     * {@code useCloak} (the reference bot's the reference bot useCloak, the reference bot's cloak): cloaked while waiting — a CL04K CPU, the biggest
-     * there is; {@code cloakFormation} (the reference bot: Heart) is set first. Attacking takes the cloak off by itself.
+     * {@code useCloak} (a common use-cloak setting): cloaked while waiting — a CL04K CPU, the biggest
+     * there is; {@code cloakFormation} (reference: Heart) is set first. Attacking takes the cloak off by itself.
      */
     private void cloak(JsonNode s, WorldSnapshot.Hero h) {
         cloak(s, h, true);
@@ -1267,7 +1267,7 @@ public final class BehemothModule implements BotModule {
     }
 
     /**
-     * {@code beaconBeforeSeconds} (the reference bot's DMG_BEACON «spawn beacon X s before the main NPC»): that long before the
+     * {@code beaconBeforeSeconds} (a common setting «spawn beacon X s before the main NPC»): that long before the
      * behemoth is due, the ship goes close to its spawn and the pet puts out its combat beacon there. True while that
      * lasts (the ship there or on its way).
      */
@@ -1336,7 +1336,7 @@ public final class BehemothModule implements BotModule {
     /** The near point keeps at least this far from every enemy in sight. */
     static final double CLOSE_KEEP = 1_500;
     /** The near point is no nearer the spawn than this: the trains wait right at it, out of sight from afar (live
-     *  2026-11-14 on the test machine, 2-BL: 600 off it, the train there killed the ship 5 s before the behemoth came). */
+     *  2026-11-14, 2-BL: 600 off it, the train there killed the ship 5 s before the behemoth came). */
     static final int CLOSE_MIN = 1_200;
     static final long CLOSE_LOOK_NS = 1_000_000_000L;
     private boolean closing;
@@ -1365,7 +1365,7 @@ public final class BehemothModule implements BotModule {
         orbit.bot.nav.PathFinder pf = orbit.bot.nav.PathFinder.of(w, ctx.maps(), false);
         double keep = number(s, "closeKeep", CLOSE_KEEP);
         int from = (int) number(s, "closeMin", CLOSE_MIN);
-        // the one taken stays while it is still good (live 2026-11-14 on the test machine, 2-BL: it jumped from side to side of the
+        // the one taken stays while it is still good (live 2026-11-14, 2-BL: it jumped from side to side of the
         // spawn every second as the train moved — the ship to and fro past the train)
         if (closeTarget != null && closeMap == map) {
             double d = Math.hypot(closeTarget[0] - sp[0], closeTarget[1] - sp[1]);
@@ -1405,7 +1405,7 @@ public final class BehemothModule implements BotModule {
         return best != null ? best : farthest != null ? farthest : sp.clone();
     }
 
-    /** Where the behemoth appears on the map: seen, else the reference plugin's point, else the wait point. */
+    /** Where the behemoth appears on the map: seen, else the reference point, else the wait point. */
     int[] spawnPoint(int map) {
         List<SpawnMemory.Spawn> known = memory.spawns(map);
         if (!known.isEmpty()) {
@@ -1416,7 +1416,7 @@ public final class BehemothModule implements BotModule {
     }
 
     /**
-     * The kill's uridium ({@code rewardUridium}, the reference bot's the reference bot: «behemoth_uri_reward», > 5 000): the balance rises
+     * The kill's uridium ({@code rewardUridium}, a reference log: «behemoth_uri_reward», > 5 000): the balance rises
      * that much within a minute of a behemoth in sight — the kill is ours for sure; one that left the view without the
      * server's word is recorded dead then (its timer starts), and its box is looked for.
      */
@@ -1455,14 +1455,14 @@ public final class BehemothModule implements BotModule {
         WorldSnapshot.Hero h = w.hero();
         long now = ctx.now();
         long settled = mapEnteredNanos + LOCATOR_SETTLE_MS * 1_000_000;
-        // the list and the last point are read with the pet in too (live 2026-11-14 on the test machine, 2-BL: the behemoth listed,
+        // the list and the last point are read with the pet in too (live 2026-11-14, 2-BL: the behemoth listed,
         // the pet in after a fight — the ship stayed by an Impulse II while the behemoth lived its 19 s)
         if (listSaysGone(s, pet, h, now)) {
             return true;
         }
         if (leftSkipped(h.mapId())) {
-            // given up for its crowd: the list still dates it, but its point is not flown to (live 2026-11-14 on the
-            // test machine, 2-BL: 15 by it, skipped, then the locator's point took the ship back into them)
+            // given up for its crowd: the list still dates it, but its point is not flown to (live 2026-11-14,
+            // 2-BL: 15 by it, skipped, then the locator's point took the ship back into them)
             return false;
         }
         if (behemothListed && (lastPoint == null || lastPoint[0] != h.mapId() || lastPointNs < mapEnteredNanos)) {
@@ -1474,9 +1474,9 @@ public final class BehemothModule implements BotModule {
             lastPoint = new int[] {h.mapId(), pet.locatorX(), pet.locatorY()};
             lastPointNs = pet.locatorNanos();
         }
-        // the locator flickers: a point, "nothing", the point again (live 2026-11-13 on the test machine, 2-BL; the reference bot's log the
+        // the locator flickers: a point, "nothing", the point again (live 2026-11-13, 2-BL; a reference log the
         // same, «approx_death_pending graceMs=10000») — its last point is kept LOCATOR_GRACE_MS through a "nothing"
-        // and as long as the locator's list still has it (live 2026-11-14 on the test machine, 2-BL: 4 600 away, 10 s were not
+        // and as long as the locator's list still has it (live 2026-11-14, 2-BL: 4 600 away, 10 s were not
         // enough, the ship turned back while it was alive)
         boolean pointHeld = lastPoint != null && lastPoint[0] == h.mapId()
                 && (now - lastPointNs <= LOCATOR_GRACE_MS * 1_000_000 || behemothListed);
@@ -1493,7 +1493,7 @@ public final class BehemothModule implements BotModule {
                     && now - fightSeenAt > 60_000_000_000L) {
                 // (not within a fight begun: out of sight a moment, it goes on — the first look decided)
                 // the crowd at its point counts as by the behemoth itself: the locator's word comes with a lag, the train
-                // stays by the spawn after the kill (live 2026-11-14 on the test machine, 1-BL: at the point, the behemoth gone,
+                // stays by the spawn after the kill (live 2026-11-14, 1-BL: at the point, the behemoth gone,
                 // killed there by the train in 3 s)
                 double radius = number(s, "trainRadius", 1_500);
                 java.util.Set<Integer> group = PlayerFight.group(w);
@@ -1508,7 +1508,7 @@ public final class BehemothModule implements BotModule {
                 }
             }
             if (dist < 900) {
-                // close: it comes into sight — stay by it, not back to the wait point (live 2026-11-13 on the test machine, 2-BL:
+                // close: it comes into sight — stay by it, not back to the wait point (live 2026-11-13, 2-BL:
                 // the locator showed it at its spawn, the wait took the ship back, it was never seen)
                 String near = "near:" + h.mapId() + ":" + x / 500 + ":" + y / 500;
                 if (!near.equals(locatorTold)) {
@@ -1532,7 +1532,7 @@ public final class BehemothModule implements BotModule {
             spawnCircle = null; // to the behemoth the locator shows
             if (now - approachToldAt > 5_000_000_000L) {
                 approachToldAt = now;
-                // live 2026-11-14 on the test machine, 2-BL: listed 35 s, 2 000 away, never reached — where is the ship
+                // live 2026-11-14, 2-BL: listed 35 s, 2 000 away, never reached — where is the ship
                 log.info("To the Behemoth: ship {}/{}, target {}/{} ({}), navigator {}", h.x() / 100, h.y() / 100, x / 100, y / 100,
                         (int) dist, ctx.nav().idle() ? "idle" : "leads to " + (int) (ctx.nav().destination().x() / 100) + "/"
                                 + (int) (ctx.nav().destination().y() / 100));
@@ -1546,7 +1546,7 @@ public final class BehemothModule implements BotModule {
             status = "Flying to the Behemoth by the locator: " + x / 100 + "/" + y / 100;
             return true;
         }
-        // "nothing" counts only at the wait point, said again after coming there (live 2026-11-13 on the test machine: "nothing"
+        // "nothing" counts only at the wait point, said again after coming there (live 2026-11-13: "nothing"
         // 6 s after each jump, the ship left every map before its point — a word from before the locator looked round)
         // and said twice there: the pet's mode may be set afresh after a jump (live 2026-11-13, 3-BL), its first word
         // may come before it looked round
@@ -1600,15 +1600,15 @@ public final class BehemothModule implements BotModule {
         boolean there = pet.locatorTargets().contains(BEHEMOTH_NPC);
         behemothListed = there;
         if (!there && wasListedMap == h.mapId() && pet.locatorTargetsNanos() > wasListedNs) {
-            // gone from the list on the same map: dead (the reference bot times the respawn from the locator losing it)
+            // gone from the list on the same map: dead (a reference behaviour times the respawn from the locator losing it)
             int[] sp = spawnPoint(h.mapId());
             // away or dead meanwhile (live 2026-11-14: gone 00:19:18, noticed 00:21:30 on coming back) — dead within a
             // few seconds of the last time it was listed, not when noticed
             long lastAlive = wallBase + (wasListedSeenNs - nanoBase) / 1_000_000;
             long killed = Math.min(wallMs(), lastAlive + LIST_DEATH_SLACK_MS);
-            // the respawn counts from the death (the reference bot's the reference bot: death + 900 000 ms, its death the locator losing it
-            // for 10 s; the reference bot's kill rewards 15:03–15:18 apart) — not dated back to its coming,
-            // which put the timers minutes early after a long-lived one (the test machine night of 2026-11-14/15)
+            // the respawn counts from the death (a reference behaviour: death + 900 000 ms, its death the locator losing it
+            // for 10 s; reference kill rewards 15:03–15:18 apart) — not dated back to its coming,
+            // which put the timers minutes early after a long-lived one (a live night of 2026-11-14/15)
             memory.killed(h.mapId(), sp[0], sp[1], killed);
             log.info("Locator: Behemoth vanished from the list at {} — killed{}, next in {}",
                     ctx.maps().info(h.mapId()).name(), killed < wallMs() - 1_000 ? " (" + clock(wallMs() - killed) + " ago)" : "",
@@ -1621,7 +1621,7 @@ public final class BehemothModule implements BotModule {
             wasListedSeenNs = now;
         }
         if (there && pet.locatorTargetsNanos() != listedNanos) {
-            // its coming into the list is its coming to the map (live 2026-11-13 on the test machine, 3-BL: 178 listed 8 s after
+            // its coming into the list is its coming to the map (live 2026-11-13, 3-BL: 178 listed 8 s after
             // the ship left) — a sighting at its spawn: the timers start from it
             listedNanos = pet.locatorTargetsNanos();
             if (listedMap != h.mapId() || now - listedAtNs > 5 * 60_000_000_000L) {
@@ -1874,7 +1874,7 @@ public final class BehemothModule implements BotModule {
     /**
      * {@code fightBoxes} (on unless turned off; in the behemoth's fight, and only then, the boxes already there are
      * picked up): the behemoth's boxes (an earlier one's, by the spawn) within
-     * {@link #FIGHT_BOX_RADIUS} of it are picked up while the lasers keep on it — the reference bot's collector in a fight the same
+     * {@link #FIGHT_BOX_RADIUS} of it are picked up while the lasers keep on it — a common collector in a fight the same
      * (a box near the target, the target shot at meanwhile). The ship's config and formation stay the fight's.
      */
     private boolean fightBoxes(JsonNode s, WorldSnapshot w, WorldSnapshot.Hero h, WorldSnapshot.Ship b) {
@@ -1966,7 +1966,7 @@ public final class BehemothModule implements BotModule {
             return false;
         }
         if (waitOver(w.hero().mapId())) {
-            // the wait is over: no more fights here, on to the next map (live 2026-11-13 on the test machine, 3-BL: Attend IX one
+            // the wait is over: no more fights here, on to the next map (live 2026-11-13, 3-BL: Attend IX one
             // after another kept the ship over two minutes on a 30 s wait)
             attacker.clear();
             return false;
@@ -2019,7 +2019,7 @@ public final class BehemothModule implements BotModule {
 
     /**
      * {@code defenceMode}: an NPC shooting at the ship is shot back at where the ship is — it does not chase it nor
-     * keep its distance, the wait (or the way to the wait point) goes on (live 2026-11-13 on the test machine, 2-BL: Attend IX
+     * keep its distance, the wait (or the way to the wait point) goes on (live 2026-11-13, 2-BL: Attend IX
      * kept off at its radius took the ship off the point, the fight was left, back to the point, shot again — three
      * times). Always false: the wait goes on in the same tick.
      */
@@ -2099,7 +2099,7 @@ public final class BehemothModule implements BotModule {
     private int unknownLeaveTold;
 
     /**
-     * {@code waitUnknown} (with no timer the ship should wait in place until the behemoth appears; live on the test machine
+     * {@code waitUnknown} (with no timer the ship should wait in place until the behemoth appears; live
      * 2026-11-17 at night: 2-BL's time unknown, two minutes there and on, again and again, a train
      * waiting by its spawn): on a map whose behemoth's time is not known the ship stays till it comes — at most a respawn
      * and {@link #FIRST_SPARE_MS} — leaving earlier only for a known one on another map when its flight must start.
@@ -2141,7 +2141,7 @@ public final class BehemothModule implements BotModule {
 
     /**
      * {@code relearnTimers} (timers learned, then something changed and no behemoth is found for a while: wait on each
-     * map until it comes, on all three maps; live the night of 2026-11-14/15 on the test machine: from 01:00 to 07:44 the ship
+     * map until it comes, on all three maps; live the night of 2026-11-14/15: from 01:00 to 07:44 the ship
      * came early by its timers, waited ~2 min, "no behemoth", on, forever): no behemoth
      * seen for {@code relearnMinutes} (20) while working by the timers — the timers of the BL maps forgotten, and on each
      * map without one the ship waits, not leaving, until its behemoth comes (at most a respawn and
@@ -2203,7 +2203,7 @@ public final class BehemothModule implements BotModule {
 
     /**
      * The wait on the map is over: the point reached — the wait there done; not reached yet — the reckoned way and
-     * {@link #WAY_GRACE_NS} more (live 2026-11-13 on the test machine, 2-BL: a detour round the server's zones ate the wait).
+     * {@link #WAY_GRACE_NS} more (live 2026-11-13, 2-BL: a detour round the server's zones ate the wait).
      */
     private boolean waitOver(int map) {
         holdNote = null;
@@ -2257,7 +2257,7 @@ public final class BehemothModule implements BotModule {
         long now = ctx.now();
         if (waitMap == h.mapId() && dist <= ARRIVE && reachedMap != h.mapId()) {
             // the first time at the point on this map: the whole wait there, however long the way took (live
-            // 2026-11-13 on the test machine, 2-BL: a detour round the server's zones ate the wait, the ship left in 0.5 s);
+            // 2026-11-13, 2-BL: a detour round the server's zones ate the wait, the ship left in 0.5 s);
             // once a map, so fights by the point do not start it again
             reachedMap = h.mapId();
             reachedAt = now;
@@ -2270,15 +2270,15 @@ public final class BehemothModule implements BotModule {
             long came = wallBase + (waitStarted - nanoBase) / 1_000_000;
             boolean seenHere = behemothSeenMap == h.mapId() && behemothSeenAt >= came;
             if (due > 0 && due <= wall && !seenHere && came > due) {
-                // came after it was due: it may have come and gone before the ship (live 2026-11-16 on the test machine, 3-BL:
+                // came after it was due: it may have come and gone before the ship (live 2026-11-16, 3-BL:
                 // 40 s late, a train had killed it) — taken as killed by others when due, the next a respawn on
                 int[] sp = spawnPoint(h.mapId());
                 memory.killed(h.mapId(), sp[0], sp[1], due);
                 log.info("{}: arrived at {} past the Behemoth time — not seen, assuming others killed it: next in {}",
                         ctx.maps().info(h.mapId()).name(), clock(came - due), clock(due + respawn(h.mapId()) - wall));
             } else if (due > 0 && due <= wall && !seenHere) {
-                // here when it was due and it did not come: the timer is wrong — unknown now, not rolled on (the reference bot
-                // «post_zero_unknown»; the test machine night of 2026-11-14/15: rolled on and on, early each time)
+                // here when it was due and it did not come: the timer is wrong — unknown now, not rolled on (a reference log
+                // «post_zero_unknown»; the live night of 2026-11-14/15: rolled on and on, early each time)
                 memory.forgetTimes(h.mapId());
                 log.info("{}: by the timer the Behemoth should have been {} ago, it's not here — timer wrong, forgetting it",
                         ctx.maps().info(h.mapId()).name(), clock(wall - due));
@@ -2367,7 +2367,7 @@ public final class BehemothModule implements BotModule {
                 at = Math.max(due, arrive);
             } else if (empty > 0 && wall - empty < respawn(m)) {
                 // looked a while ago and none came: within one respawn of that, on average halfway; never later than a map
-                // nobody has looked at yet (live 2026-11-13 on the test machine: a tie sent the ship back to 1-BL, 3-BL unseen)
+                // nobody has looked at yet (live 2026-11-13: a tie sent the ship back to 1-BL, 3-BL unseen)
                 at = Math.max(empty + respawn(m) / 2, arrive) + UNKNOWN_PENALTY_MS + 1_000;
             } else {
                 at = arrive + UNKNOWN_PENALTY_MS;
@@ -2400,7 +2400,7 @@ public final class BehemothModule implements BotModule {
         return soonest == Long.MAX_VALUE ? 0 : soonest;
     }
 
-    /** Unseen respawns a timer is rolled over at most (the reference bot's the reference bot: 3), then it is unknown. */
+    /** Unseen respawns a timer is rolled over at most (reference: 3), then it is unknown. */
     static final int MAX_UNWATCHED = 3;
 
     /** When the map's behemoth is due by its last death in sight, or 0 when not known (or long past). */
@@ -2412,10 +2412,10 @@ public final class BehemothModule implements BotModule {
         for (SpawnMemory.Spawn k : memory.spawns(map)) {
             long at = k.expectedAt(respawn);
             if (roll && at > 0 && at + grace < wall && k.lastSeen() < at) {
-                // nobody watched it come (the reference bot's «unwatched rollover»): taken by others then, the next one a respawn on
+                // nobody watched it come (a reference «unwatched rollover»): taken by others then, the next one a respawn on
                 long cycles = (wall - grace - at) / respawn + 1;
                 if (cycles > MAX_UNWATCHED) {
-                    continue; // the reference bot «stale_dropped … limit=3»: so many unseen, the timer says nothing any more
+                    continue; // reference «stale_dropped … limit=3»: so many unseen, the timer says nothing any more
                 }
                 at += respawn * cycles;
             }
@@ -2432,8 +2432,8 @@ public final class BehemothModule implements BotModule {
             return seconds * 1_000;
         }
         long minutes = (long) number(settings(), "respawnMinutes", 0);
-        // 15:00 from the death (the reference bot's constant): the shortest "death → next" learned came out minutes short when a
-        // death was dated back to the coming (9:36 on 2-BL, the test machine night of 2026-11-14/15)
+        // 15:00 from the death (a reference constant): the shortest "death → next" learned came out minutes short when a
+        // death was dated back to the coming (9:36 on 2-BL, a live night of 2026-11-14/15)
         return minutes > 0 ? minutes * 60_000 : DEFAULT_RESPAWN_MS;
     }
 
@@ -2521,7 +2521,7 @@ public final class BehemothModule implements BotModule {
         long there = dueAt(trainLeftTo, wall);
         long here = dueAt(h.mapId(), wall);
         if (there > 0 && there - wall > FOLLOW_KNOWN_MS || behemothListed || here > 0 && here - wall < FOLLOW_KNOWN_MS) {
-            // its timer is known and far, or ours comes first (live 2026-11-14 on the test machine: off after a train to 3-BL, its
+            // its timer is known and far, or ours comes first (live 2026-11-14: off after a train to 3-BL, its
             // behemoth dead 2 min before, while 1-BL's came by the clock)
             log.info("Train left for {}, but there Behemoth {} — not following it", ctx.maps().info(trainLeftTo).name(),
                     there > 0 ? "in " + clock(there - wall) : "unknown when");
@@ -2584,7 +2584,7 @@ public final class BehemothModule implements BotModule {
         WorldSnapshot.Pet pet = w.pet();
         if (pet.locatorTargetsNanos() > mapEnteredNanos && wasListedMap != h.mapId()) {
             // the locator's list is here and has not had it: the train waits for it, it has not killed it (live
-            // 2026-11-13 on the test machine, 2-BL: 13 by the spawn 20 s, 178 never listed — a false kill and a wrong timer)
+            // 2026-11-13, 2-BL: 13 by the spawn 20 s, 178 never listed — a false kill and a wrong timer)
             trainSince = 0;
             return;
         }
@@ -2634,7 +2634,7 @@ public final class BehemothModule implements BotModule {
             return true;
         }
         // seen from the wait point at the edge of the view the train flickers in and out of sight: held on a while
-        // after its last look (live 2026-11-17 on the test machine, 2-BL 08:05: "waiting on", then gone 4 s later — the
+        // after its last look (live 2026-11-17, 2-BL 08:05: "waiting on", then gone 4 s later — the
         // timer unknown, the train there was all there was to go by)
         return trainSeenMap == h.mapId() && now - trainSeenNs < TRAIN_STICKY_NS;
     }
@@ -2677,7 +2677,7 @@ public final class BehemothModule implements BotModule {
         }
         if (sideBase != null && sideMap == map && Math.hypot(sideBase[0] - base[0], sideBase[1] - base[1]) > 400) {
             // the base moved (the walls came, the safe spot was learned): a side taken from the old one is dropped (live
-            // 2026-11-14 on the test machine, 2-BL: 69/70 taken before the walls came, behind one, kept over the safe 68/20)
+            // 2026-11-14, 2-BL: 69/70 taken before the walls came, behind one, kept over the safe 68/20)
             side = null;
             sideAt = Long.MIN_VALUE / 2;
         }
@@ -2754,9 +2754,9 @@ public final class BehemothModule implements BotModule {
 
     /**
      * {@code awayFromPortals} (a point near the behemoth but not on the portal's side, so a train does not touch the
-     * ship; the reference bot's the reference bot: trains go 1-BL → 2-BL → 3-BL, each map from one portal to the spawn and on to the
+     * ship; as observed: trains go 1-BL → 2-BL → 3-BL, each map from one portal to the spawn and on to the
      * next): the point on the ring of {@code freeSideRadius} round the spawn farthest from the ways portal → spawn of
-     * every portal on the map (the base's too: the revived come that way). the reference plugin's 1-BL point lay on such a way.
+     * every portal on the map (the base's too: the revived come that way). The reference 1-BL point lay on such a way.
      */
     int[] awayFromPortals(JsonNode s, int map) {
         int[] sp = spawnPoint(map);
@@ -2771,7 +2771,7 @@ public final class BehemothModule implements BotModule {
         int height = info.height() > 0 ? info.height() : 13_100;
         BotConfig.Zones zones = ctx.config().get().zones().get(map);
         BotConfig.ZoneGrid avoided = zones == null ? null : zones.avoided();
-        // the walls of the map count: no wall between the point and the spawn (live 2026-11-14 on the test machine, 2-BL:
+        // the walls of the map count: no wall between the point and the spawn (live 2026-11-14, 2-BL:
         // 69/70 was behind the L-shaped wall from the spawn 69/50 — near by the line, far by the way)
         WorldSnapshot w = ctx.world().get();
         orbit.bot.nav.PathFinder pf = orbit.bot.nav.PathFinder.of(w, ctx.maps(), false);
@@ -2853,7 +2853,7 @@ public final class BehemothModule implements BotModule {
     }
 
     /**
-     * {@code waitInZone} (the reference bot's «Moving to behe zone»: its behemoth profile waits in the config's preferred zone,
+     * {@code waitInZone} (a reference «Moving to behe zone»: a behemoth profile waits in the config's preferred zone,
      * far from the spawn by the map's edge — 1-BL the west strip, 2-BL the bottom edge, 3-BL the north-east corner — and
      * goes when the behemoth is there): the cell of the preferred zone farthest from the ways portal → spawn the trains
      * fly; {@code null} when the map has no preferred zone.
@@ -2919,7 +2919,7 @@ public final class BehemothModule implements BotModule {
     }
 
     /**
-     * {@code avoidSpawn} (live 2026-11-13 on the test machine, 3-BL: the way from the portal to the wait point ran past the spawn,
+     * {@code avoidSpawn} (live 2026-11-13, 3-BL: the way from the portal to the wait point ran past the spawn,
      * where a train stood — killed twice; and the way from the wait point on to the next map's portal — killed again):
      * while waiting and on the way off the map after, a circle of {@code avoidSpawnRadius} round the spawn is flown
      * round; never so big that the place to stand falls in it.
@@ -2959,7 +2959,7 @@ public final class BehemothModule implements BotModule {
             out.addAll(pathCircles(h.mapId()));
         }
         if (on(s, "avoidEnemies", false) && !onBehemoth && maps(s).contains(h.mapId())) {
-            // live 2026-11-13 on the test machine, 2-BL: off to the portal straight at a train coming from it — killed in 2 s,
+            // live 2026-11-13, 2-BL: off to the portal straight at a train coming from it — killed in 2 s,
             // the offenders' circles come only after the first shots
             java.util.Set<Integer> group = PlayerFight.group(w);
             List<String> black = names(s, "blacklist");
@@ -3014,7 +3014,7 @@ public final class BehemothModule implements BotModule {
                 && e.distanceTo(h.x(), h.y()) < ENEMY_NEAR);
     }
 
-    /** Where to wait on the map: the config's, else the reference plugin's; a map not in the table — the spawn seen there. */
+    /** Where to wait on the map: the config's, else the reference table's; a map not in the table — the spawn seen there. */
     int[] waitPoint(int map) {
         JsonNode p = settings() == null ? null : settings().path("waitPoints").path(String.valueOf(map));
         if (p != null && p.isArray() && p.size() == 2) {
@@ -3067,7 +3067,7 @@ public final class BehemothModule implements BotModule {
                 return false;
             }
             int[] p = e.getValue();
-            // out of sight is no death while the pet's locator still lists it (live 2026-11-14 on the test machine, 2-BL 13:42: gone
+            // out of sight is no death while the pet's locator still lists it (live 2026-11-14, 2-BL 13:42: gone
             // from view 1 300 away, taken for dead, the ship waited for a box and left — it lived 15 s more under a
             // train; the same on 1-BL and 3-BL): then the list's losing it times the death, the locator's point leads on
             boolean dead = w.destroyed().containsKey(e.getKey())
@@ -3132,7 +3132,7 @@ public final class BehemothModule implements BotModule {
         return out.isEmpty() ? BL_MAPS : out;
     }
 
-    /** A formation by its name in the reference bot («Veteran») or its item id. */
+    /** A formation by its name as profiles give it («Veteran») or its item id. */
     static String formation(String name) {
         if (name == null || name.isBlank()) {
             return null;

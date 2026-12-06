@@ -1,196 +1,209 @@
-# Интерфейс программы: устройство, правила изменений, журнал
+# Program interface: structure, change rules, journal
 
-Главный документ по окнам программы. Подробности отдельных частей — `docs/DECK.md` (Classic и iBot), `docs/I18N.md`
-(языки), `docs/PLAN.md` «Нагрузка программы» (замеры), `docs/LEVELING.md` «Выбор «Стартер»».
+The main document on the program's windows. Details of separate parts — `docs/DECK.md` (Classic and iBot), `docs/I18N.md`
+(languages), `docs/PLAN.md` «Program load» (measurements), `docs/LEVELING.md` «Choice of "Starter"».
 
-## 1. Что есть в интерфейсе (оси, по которым проверяется каждое изменение)
+## 1. What the interface has (the axes every change is checked along)
 
-### Виды менеджера (переключатель вида в панели; `deck.ViewMode`, `local/ui-view.properties` ключ `view`)
+### Manager looks (the look switch in the panel; `deck.ViewMode`, `local/ui-view.properties` key `view`)
 
-| Вид в окне | Код / в файле | Что это | Где код |
+| Look in the window | Code / in the file | What it is | Where the code is |
 |---|---|---|---|
-| **Classic** (по умолчанию для нового пользователя) | `DECK` / `deck` | таблица «Аккаунты», плитки «Все» и групп, экран аккаунта | `deck.DeckView`, `AccountsPage`, `TilesPage`, `ShipCard` |
-| **Board** | `RADAR` / `radar` (старый код `classic` тоже значит Board) | прежний менеджер: таблица, вкладки, «Все» сеткой карт, полный вид аккаунта | `ManagerWindow`, `GroupedTabs`, `MainWindow.overview`, `AccountView` |
-| **iBot** | `IBOT` / `ibot` | Classic в узком окне 430 × 860 (не выше экрана) | `DeckView(host, true)`, `ManagerWindow.fixWindow` |
+| **Classic** (default for a new user) | `DECK` / `deck` | the «Accounts» table, the «All» and group tiles, the account screen | `deck.DeckView`, `AccountsPage`, `TilesPage`, `ShipCard` |
+| **Board** | `RADAR` / `radar` (the old code `classic` also means Board) | the former manager: table, tabs, «All» as a grid of maps, the full account view | `ManagerWindow`, `GroupedTabs`, `MainWindow.overview`, `AccountView` |
+| **iBot** | `IBOT` / `ibot` | Classic in a narrow 430 × 860 window (not taller than the screen) | `DeckView(host, true)`, `ManagerWindow.fixWindow` |
 
-Имена в коде (Radar, Deck, `DeckView`) остались прежними, пользователю показываются Classic / Board / iBot.
-`ManagerWindow` — контроллер всегда: виды только меняют содержимое окна, аккаунты, их запуск, расписания, тревоги —
-общие. Classic и iBot получают всё через `DeckView.Host` (реализация — `ManagerWindow.deckHost()`); вид Board в
-Classic — тем же `MainWindow.overview` через `Host.overview`.
+The names in code (Radar, Deck, `DeckView`) stayed as they were; the interface shows Classic / Board / iBot.
+`ManagerWindow` is always the controller: the looks only change the window's content, while accounts, their start,
+schedules and alarms are shared. Classic and iBot get everything through `DeckView.Host` (implemented by
+`ManagerWindow.deckHost()`); the Board look inside Classic is the same `MainWindow.overview` through `Host.overview`.
 
-### Темы (кнопка ☾/☀; `Theme`, ключ `theme`)
+### Themes (the ☾/☀ button; `Theme`, key `theme`)
 
-Тёмная и светлая для всех окон. Цвета: `Theme.*` (BACKGROUND, SURFACE, FIELD, BUTTON, BORDER, TEXT, DIM, ACCENT,
-SELECTION, **CONTROL_BORDER**, **MENU**), в Classic — `DeckPalette.p()` (следует теме). Карта и её надписи — всегда
-тёмные (`Theme.Dark`, карта заморожена). Карточки боковой панели в светлой теме рисуются инверсией яркости
-(`HudCardView.paintLight`). Смена темы и языка — без перезапуска: окно строится заново (`LanguageSwitch`, `rebuilt()`).
+Dark and light for all windows. Colors: `Theme.*` (BACKGROUND, SURFACE, FIELD, BUTTON, BORDER, TEXT, DIM, ACCENT,
+SELECTION, **CONTROL_BORDER**, **MENU**), in Classic `DeckPalette.p()` (follows the theme). The map and its labels are
+always dark (`Theme.Dark`, the map is frozen). The side-panel cards in the light theme are drawn by inverting the
+brightness (`HudCardView.paintLight`). A theme or language change needs no restart: the window is rebuilt
+(`LanguageSwitch`, `rebuilt()`).
 
-### Языки (`orbit.app.I18n.t("English key")`, `world/src/main/resources/orbit/i18n/ru.json`, `uk.json`)
+### Languages (`orbit.app.I18n.t("English key")`, `world/src/main/resources/orbit/i18n/ru.json`, `uk.json`)
 
-Каждый новый текст — английский ключ + перевод в **ru и uk** в том же коммите (JSON сортирован по ключу, дописывать
-скриптом без перезаписи чужих ключей). Названия видов (Classic, Board, iBot) не переводятся.
+Every new text is an English key plus a translation into **ru and uk** in the same commit (the JSON is sorted by key;
+append with a script that does not overwrite other keys). The names of the looks (Classic, Board, iBot) are not
+translated.
 
-### Режимы окна
+### Window ways
 
-- **Показать всё / Только карта** (`ViewSettings.mapOnly()/showAll()`, общий для видов, `local/ui.properties`).
-- **Classic, «Только карта»:** вкладка аккаунта = одна карта (`AccountView`), окно подгоняется под форму карты
-  (`DeckView.mapToFit` → `MainWindow.fitOnce`); в окне уже 1000 px на вкладке аккаунта вместо рядов вкладок —
-  селектор (`DeckView.TabPicker`, `SMALL_WIDTH`).
-- **iBot:** вкладки всегда селектором; «Только карта» — окно ужимается до карты, иначе 430 × 860.
-- **Лёгкий режим:** Board — галочка (`ViewSettings.lean`, обзоры без карт); Classic — размер плиток S.
-- **Маленькое / низкое окно:** экран аккаунта раскладывается сам (`TilesPage.ScreenLayout`: карточка сбоку или под
-  картой, журнал под картой при месте), правая колонка прокручивается целиком, если не помещается (`TilesPage.Column`).
-  Разделитель карта ↔ журнал (`TilesPage.MapGrip`, доля карты запоминается) — журнал можно вытянуть в любом окне.
+- **Show all / Map only** (`ViewSettings.mapOnly()/showAll()`, shared by the looks, `local/ui.properties`).
+- **Classic, «Map only»:** the account tab = one map (`AccountView`), the window fits the map's shape
+  (`DeckView.mapToFit` → `MainWindow.fitOnce`); in a window already narrower than 1000 px the account tab has a
+  selector instead of rows of tabs (`DeckView.TabPicker`, `SMALL_WIDTH`).
+- **iBot:** tabs are always a selector; «Map only» shrinks the window to the map, otherwise 430 × 860.
+- **Light mode:** Board — a checkbox (`ViewSettings.lean`, overviews without maps); Classic — tile size S.
+- **Small / low window:** the account screen lays itself out (`TilesPage.ScreenLayout`: the card beside or under the
+  map, the journal under the map when there is room), the right column scrolls as a whole if it does not fit
+  (`TilesPage.Column`). The map ↔ journal divider (`TilesPage.MapGrip`, the map's share is remembered) — the journal can
+  be pulled out in any window.
 
-### Платформы
+### Platforms
 
-macOS (здесь), Windows (ноутбук со стартерами, test machine друга), Linux ARM (Oracle, без клиента Flash). Windows не рисует
-тени вокруг меню и полей — контраст рамок и фона меню обязателен (`Theme.CONTROL_BORDER`, `Theme.MENU`). На Windows
-масштаб экрана и панель задач уменьшают место — размеры окон ограничивать экраном (`ManagerWindow.ibotHeight`).
+macOS (here), Windows (a laptop with starter accounts, a Windows server), Linux ARM (a cloud host, without a Flash
+client). Windows draws no shadows around menus and fields — the contrast of borders and the menu background is
+mandatory (`Theme.CONTROL_BORDER`, `Theme.MENU`). On Windows the screen scale and the taskbar reduce the space — limit
+window sizes to the screen (`ManagerWindow.ibotHeight`).
 
-## 2. Чек-лист любого изменения интерфейса (правило, см. `CLAUDE.md`)
+## 2. Checklist for any interface change (a rule, see `CLAUDE.md`)
 
-Перед коммитом пройти все пункты; что сознательно не делается — записать здесь в §4 «Открыто» с причиной.
+Go through every point before a commit; what is deliberately not done is recorded here in §4 «Open» with the reason.
 
-1. **Все виды:** Board, Classic, iBot. Новая функция аккаунта — и в Board (`AccountView`, таблица, меню), и в Classic
-   (`AccountsPage`, `TilesPage`, `ShipCard`, меню ⋯ / ☰), и в iBot (узкое окно, селектор вкладок). Если фича только
-   для одного вида — это решение пользователя, записать.
-2. **Обе темы:** цвета только из `Theme.*` / `DeckPalette.p()`, не константы; новые всплывающие меню — через
-   `DeckStyle.show` или с `Theme.MENU` + `Theme.CONTROL_BORDER`; проверить отрисовкой в тёмной и светлой.
-3. **Три языка:** ключ + ru + uk; длинные русские/украинские строки не должны ломать раскладку (узкое окно iBot).
-4. **Режимы окна и размеры:** Показать всё / Только карта, маленькое и низкое окно, большой экран, iBot 430 px.
-   Ничего не обрезается, прокручивается только то, что должно (колесо — по правилу «прокрутка держится за место, где
-   началась», `ShipCard.wheelToPage`).
-5. **Нагрузка:** ничего тяжёлого на кадр / строку / секунду; файлы и конфиги — читать раз и хранить; рисовать только
-   видимое и не чаще нужного (обзоры 4 раза/с, экран аккаунта 10, карточки читаются 2 раза/с). После изменения в
-   частом месте — замер (`ps` / снимок потоков / JFR), запись в `docs/PLAN.md` «Нагрузка».
-6. **Спокойные состояния:** красный и рамки — только для настоящих проблем (обрыв, ошибка, отказ входа); бой, выход,
-   остановка — обычные цвета (`AccountStatus`, `stateColor`, `WorldFeed.endedCleanly`).
-7. **Порядок и места:** плитки и строки не прыгают сами (порядок списка по умолчанию), выбранное запоминается там,
-   где пользователь этого ждёт (`local/ui-view.properties`: `deckWay.*`, `deckRunning.*`).
-8. **Без утечек:** таймеры и слушатели снимаются при закрытии вкладки / смене вида (`dispose`, `Host.dropView`,
-   слушатель — только пока компонент на экране).
-9. **Тесты:** headless-тест на поведение (`DeckViewTest`, `FakeHost`), тестовые файлы настроек — в `build/`
-   (`orbit.view.file`, `orbit.ui.file`, `orbit.factions.file` заданы в `app/build.gradle.kts`), не в `local/`.
-10. **Проверка глазами:** отрисовка вне окна (scratchpad-рендер через `printAll`) в нужных размерах и обеих темах;
-    живой просмотр — после пересборки, только когда ни один аккаунт не в игре (см. «Сборка и выкладка»).
-11. **Документация:** изменение — в `docs/DECK.md` или здесь, в том же коммите; решение пользователя — короткой
-    пометкой без цитат.
-12. **Ветки и выкладка:** работа в `dev` (с 2026-12-05 интерфейс в `dev`, `ui-v2` догоняется fast-forward); пуш и
-    выкладка — только по просьбе, перед пушем отдельный шаг проверки на секреты.
+1. **All looks:** Board, Classic, iBot. A new account function goes into Board (`AccountView`, table, menu), Classic
+   (`AccountsPage`, `TilesPage`, `ShipCard`, the ⋯ / ☰ menu) and iBot (narrow window, tab selector). If a feature is
+   for one look only, that is a decision, record it.
+2. **Both themes:** colors only from `Theme.*` / `DeckPalette.p()`, not constants; new popup menus through
+   `DeckStyle.show` or with `Theme.MENU` + `Theme.CONTROL_BORDER`; check by rendering in dark and light.
+3. **Three languages:** key + ru + uk; long Russian/Ukrainian strings must not break the layout (the narrow iBot
+   window).
+4. **Window ways and sizes:** Show all / Map only, small and low window, big screen, iBot 430 px. Nothing is cut off,
+   only what should scroll scrolls (the wheel follows the rule «scrolling stays with the place where it started»,
+   `ShipCard.wheelToPage`).
+5. **Load:** nothing heavy per frame / row / second; read files and configs once and keep them; draw only what is seen
+   and no more often than needed (overviews 4 times/s, the account screen 10, cards are read 2 times/s). After a change
+   in a frequently run place — a measurement (`ps` / thread snapshot / JFR), a note in `docs/PLAN.md` «Program load».
+6. **Calm states:** red and borders only for real problems (a disconnect, an error, a login refusal); fight, exit,
+   stop use ordinary colors (`AccountStatus`, `stateColor`, `WorldFeed.endedCleanly`).
+7. **Order and places:** tiles and rows do not jump on their own (the list order by default), the selection is
+   remembered where it is expected (`local/ui-view.properties`: `deckWay.*`, `deckRunning.*`).
+8. **No leaks:** timers and listeners are removed when a tab is closed / the look changes (`dispose`, `Host.dropView`,
+   a listener only while the component is on screen).
+9. **Tests:** a headless test of the behaviour (`DeckViewTest`, `FakeHost`), test settings files in `build/`
+   (`orbit.view.file`, `orbit.ui.file`, `orbit.factions.file` are set in `app/build.gradle.kts`), not in `local/`.
+10. **Check by eye:** rendering off-window (a scratchpad render through `printAll`) in the needed sizes and both themes;
+    a live look after a rebuild, only when no account is in the game (see «Build and deployment»).
+11. **Documentation:** the change goes into `docs/DECK.md` or here, in the same commit; a decision is noted in a
+    short phrase without quotes.
+12. **Branches and deployment:** work on `dev` (since 2026-12-05 the interface is on `dev`, `ui-v2` is caught up by
+    fast-forward); a push and a deployment only on request, before a push a separate secret-check step.
 
-### Сборка и выкладка (что встретили)
+### Build and deployment (what we met)
 
-- `installDist` под работающей программой ломает её — сначала остановить (в игре никого, «Sessions ended»).
-- Выкладка на машину со стартерами / аккаунтами: файлы остановки, ожидание «Sessions ended» у каждого, замена `app`
-  (старое — `app.prev-<время>`), запуск. Только программа; конфиги — по отдельной просьбе.
-- Хук коммитов блокирует команду, где в одной строке стоит имя файла с «claude» и `git commit` — добавлять файл и
-  коммитить отдельными вызовами.
+- `installDist` under a running program breaks it — stop it first (nobody in the game, «Sessions ended»).
+- Deployment to a machine with starter accounts / accounts: stop files, waiting for «Sessions ended» at each, replacing
+  `app` (the old one becomes `app.prev-<time>`), launch. The program only; configs on a separate request.
+- The commit hook blocks a command that has a file name with «claude» and `git commit` on one line — add the file and
+  commit in separate calls.
 
-## 3. Журнал 2026-12-05
+## 3. Journal 2026-12-05
 
-### Не интерфейс (до работы над видами)
+### Not interface (before the work on the looks)
 
-- Обход запретных зон без пересечения стен; язык окна меняется сразу без перезапуска; боковая панель забывает высоты
-  карточек при смене ширины; повторный вход, если сайт отказал в смене корабля (корабль не в доке); смена корабля
-  палладия у базы.
-- Стартеры: Trinity — самая высокая открытая сложность, запасные лазерные патроны до LCB-10.
-- Конфиги программы — по категориям, подпапки одной папки «Default»; конфиг LoW по таблице NPC профиля LoW.
-- Сборка врат во время прохождения (галочка в конфиге; в ABG Fast и Zeta включена); исправлено: кручение сборки, когда у
-  врат, где корабль, следующий набор частей уже есть.
+- Bypassing forbidden zones without crossing walls; the window language changes at once without a restart; the side
+  panel forgets card heights when the width changes; a repeated login when the site refused the ship change (the ship is
+  not in the dock); the palladium ship change at the base.
+- Starters: Trinity is the highest open difficulty, spare laser ammo up to LCB-10.
+- Program configs by category, subfolders of one «Default» folder; the LoW config by the LoW profile's NPC table.
+- Gate assembly during the run (a checkbox in the config; on in ABG Fast and Zeta); fixed: the assembly spinning when
+  the gate where the ship is already has the next set of parts.
 
-### Новый интерфейс (Classic / iBot, темы)
+### New interface (Classic / iBot, themes)
 
-- Вид Deck (теперь **Classic**) рядом со старым (теперь **Board**) поверх того же менеджера; таблица «Аккаунты»
-  (группы, действия над выбранными, колонки по ширине окна), плитки «Все» и вкладка на группу, вкладка аккаунта.
-- Большая карточка (как старый iBot) → **экран аккаунта**: карта и карточка рядом или одна под другой по форме окна
-  (`ScreenLayout`), журнал под картой при месте, меню ☰ с инструментами шапки (`AccountView.tools`), «Изменить…».
-- Вкладки карточки: все карточки боковой панели и журнал; «Итоги» — те же категории, что окно «Итоги», выбор
-  категории — выпадающий список во всех карточках (`TotalsView.Selector`); порядок вкладок и запоминание открытой.
-- Наверху карточки Classic — блок «Корабль» целиком вместо трёх полос (вкладки «Корабль» нет); в iBot — вкладкой.
-- Светлая и тёмная тема для всех окон; карта тёмная; карточки боковой панели в светлой — инверсией яркости.
-- Окно iBot — отдельный вид: 430 × 860, не выше экрана, вкладки селектором, «Только карта» ужимает окно до карты.
-- Вид Board во вкладках «Все» и групп Classic (переключатель «Плитки | Board»).
-- Фильтр-воронка: «Только в работе» (по умолчанию, запоминается на вкладку), «Только проблемы», «Показать всё»;
-  надпись, если фильтр скрыл всех. Порядок плиток по умолчанию — как в списке (плитки не прыгают).
-- ✕ у вкладок групп в Classic — как в Board (останавливает группу, вкладка возвращается при запуске).
-- Названия видов Classic / Board / iBot; новому пользователю — Classic.
-- «Стартер» вместо 23 конфигов левелинга в выборе конфига (последним в папке «Default»), фракция запоминается
-  (`AccountFactions`), конфиг чужой фракции бот меняет на свой.
-- Выбор модуля в окне конфигов — категории и поиск (`config.ModuleBox`).
-- Спокойные состояния: бой — цвета «В игре», выход серым, штатный конец сессии не «проблема», рамка — только вокруг
-  карты на вкладке аккаунта.
+- The Deck look (now **Classic**) next to the old one (now **Board**) over the same manager; the «Accounts» table
+  (groups, actions on the selected, columns by window width), the «All» tiles and a tab per group, the account tab.
+- A big card (like the old iBot) → the **account screen**: map and card side by side or one under the other by the
+  window's shape (`ScreenLayout`), the journal under the map when there is room, the ☰ menu with the header tools
+  (`AccountView.tools`), «Edit…».
+- Card tabs: all side-panel cards and the journal; «Totals» — the same categories as the «Totals» window, the category
+  choice is a drop-down list in all cards (`TotalsView.Selector`); tab order and remembering the open one.
+- At the top of the Classic card — the whole «Ship» block instead of three bars (there is no «Ship» tab); in iBot it is
+  a tab.
+- Light and dark theme for all windows; the map is dark; side-panel cards in the light theme by brightness inversion.
+- The iBot window is a separate look: 430 × 860, not taller than the screen, tabs as a selector, «Map only» shrinks
+  the window to the map.
+- The Board look in the «All» and group tabs of Classic (the «Tiles | Board» switch).
+- The funnel filter: «Only running» (default, remembered per tab), «Only problems», «Show all»; a caption if the filter
+  hid everyone. The default tile order is as in the list (tiles do not jump).
+- ✕ on group tabs in Classic — as in Board (stops the group, the tab returns on start).
+- The names of the looks Classic / Board / iBot; a new user gets Classic.
+- «Starter» instead of 23 leveling configs in the config choice (last in the «Default» folder), the faction is
+  remembered (`AccountFactions`), a config of another faction is replaced by the bot with its own.
+- The module choice in the config window — categories and search (`config.ModuleBox`).
+- Calm states: fight — the «In game» colors, exit gray, a normal end of session is not a «problem», a border only around
+  the map on the account tab.
 
-### Проблемы, найденные и устранённые
+### Problems found and fixed
 
-| Проблема | Причина | Исправление |
+| Problem | Cause | Fix |
 |---|---|---|
-| Ноутбук грелся, ~90 % ядра без аккаунтов | «Стартер» на каждую строку раз в секунду распаковывал все встроенные конфиги | имена конфигов стартера читаются один раз |
-| Окно iBot большое при запуске в iBot | стартовый размер ставился после размера iBot | сначала размер, потом вид |
-| Окно iBot не того размера после выбора | macOS возвращает развёрнутому окну прежний размер с задержкой; подгонка Board срабатывала под Classic | повтор размера через 0,35 с; подгонка только в своём виде |
-| Окно iBot не помещается на экран ноутбука | 2–3 ряда вкладок, фиксированные 860 px | селектор вкладок, высота не больше экрана |
-| Classic «Только карта»: окно не подгонялось под карту | подгонку выключили для всего Deck, чиня iBot | подгонка для вкладки аккаунта Classic и iBot |
-| Селектор вкладок на всю ширину и на всех вкладках | условие было только «Только карта» | только вкладка аккаунта + окно уже 1000 px (iBot — всегда), ширина по именам |
-| Прокрутка «Все» останавливалась на блоках плиток | внутренние прокрутки забирали колесо | колесо «держится за место, где началось» |
-| Блок у конца прокрутки дёргался | ручная прокрутка шагами по строкам таблиц | прокрутку делает собственный обработчик блока |
-| Таблица аккаунтов «обновилась» (узкая в большом окне) | вид iBot в большом окне | см. размер окна iBot |
-| Меню и поля сливались с фоном на Windows | нет теней, рамка и фон меню того же цвета | `Theme.CONTROL_BORDER`, `Theme.MENU` |
-| Ошибка FlatLaf «unknown style borderColor» | стиль рамки многострочным текстовым полям | рамка только `JTextField` |
-| Ошибка «unknown style selectionBackground» у списков | у FlatLaf-списка нет такого стиля | убран |
-| Тёмные пятна в светлой теме, нечитаемая кнопка по умолчанию | цвета не из темы, фокус кнопки | цвета из палитры, `Button.default.*` |
-| Плитки прыгали местами | порядок «проблемы первыми» по умолчанию | порядок списка по умолчанию |
-| Красный для обычного выхода и боя | любая остановка не кнопкой = «проблема», бой красный | `endedCleanly`, бой зелёный, выход серый |
-| Дублирование «Корабль» и полос | три полосы и вкладка «Корабль» повторяли друг друга | блок «Корабль» наверху (Classic), вкладкой (iBot) |
-| Низкое широкое окно: вкладкам и журналу нет места | блок «Корабль» + ряды вкладок | колонка прокручивается целиком |
-| Карта экрана аккаунта рывками на Oracle | таймер 10 раз/с перерисовывал всю страницу | перерисовываются только карты |
-| Тесты писали выбор вида в `local/` | путь к файлу по умолчанию | пути тестов в `build/tmp` |
-| Ряды вкладок переставлялись, вкладки разной ширины | FlatLaf rotateTabRuns, растяжение рядов | `DeckTabsUI` (без перестановки, ровная ширина) |
+| The laptop got hot, ~90 % of a core without accounts | «Starter» unpacked all embedded configs on every row once a second | the starter config names are read once |
+| The iBot window was big when started in iBot | the start size was set after the iBot size | size first, then the look |
+| The iBot window had the wrong size after choosing | macOS gives a maximized window its old size back with a delay; the Board fit fired under Classic | the size is repeated after 0.35 s; fitting only in its own look |
+| The iBot window did not fit a laptop screen | 2–3 rows of tabs, fixed 860 px | a tab selector, height not above the screen |
+| Classic «Map only»: the window was not fitted to the map | fitting was turned off for all of Deck while fixing iBot | fitting for the Classic account tab and iBot |
+| The tab selector was full width and on all tabs | the condition was only «Map only» | only the account tab + a window narrower than 1000 px (iBot — always), width by names |
+| Scrolling in «All» stopped on tile blocks | inner scroll panes took the wheel | the wheel «stays with the place where it started» |
+| A block at the end of scrolling jerked | manual scrolling in steps of table rows | the block's own handler scrolls |
+| The accounts table «refreshed» (narrow in a big window) | the iBot look in a big window | see the iBot window size |
+| Menus and fields merged with the background on Windows | no shadows, border and menu background of one color | `Theme.CONTROL_BORDER`, `Theme.MENU` |
+| FlatLaf error «unknown style borderColor» | a border style on multi-line text fields | the border only on `JTextField` |
+| Error «unknown style selectionBackground» on lists | a FlatLaf list has no such style | removed |
+| Dark patches in the light theme, an unreadable default button | colors not from the theme, button focus | colors from the palette, `Button.default.*` |
+| Tiles jumped around | the «problems first» order by default | the list order by default |
+| Red for an ordinary exit and a fight | any stop not by the button = «problem», a fight is red | `endedCleanly`, fight green, exit gray |
+| «Ship» and the bars duplicated | three bars and the «Ship» tab repeated each other | the «Ship» block on top (Classic), a tab (iBot) |
+| A low wide window: no room for tabs and the journal | the «Ship» block + rows of tabs | the column scrolls as a whole |
+| The account screen's map was jerky on a cloud host | a 10 times/s timer repainted the whole page | only the maps are repainted |
+| Tests wrote the look choice into `local/` | the default file path | test paths in `build/tmp` |
+| Rows of tabs got rearranged, tabs of different widths | FlatLaf rotateTabRuns, stretching of rows | `DeckTabsUI` (no rearranging, even width) |
 
-## 3а. Журнал 2026-12-06
+## 3a. Journal 2026-12-06
 
-- Classic и iBot: в ячейке аккаунта (таблица «Аккаунты») и в заголовке плитки рядом с именем — логин на сайте, если
-  он не совпадает с именем (как колонка «Логин» в Board): по одному имени было не понять, какой аккаунт запускать.
-  Поиск ищет и по логину (Board искал и раньше); подсказка поиска «имя, логин, сервер, конфиг, цель» во всех трёх
-  видах, en/ru/uk. Колонка аккаунта шире (230 px вместо 170). Отрисовано вне окна: обе темы, широкое окно и узкое
-  (iBot) — в узком логин виден, сервер обрезается, целиком в подсказке. Windows вживую не проверено.
-- Пустое хранилище (новое, после «забыл пароль»): менеджер каждую секунду падал в сортировщике таблицы («строки 0…0» у
-  пустой таблицы, `ManagerWindow.refresh`, ошибка с 2026-11-11, проявилась у друга на test machine) — окно не открывалось. Теперь без
-  аккаунтов обновление строк не шлётся; тест `anEmptyVaultShowsTheManagerAndRefreshesWithoutErrors`. Касается всех видов
-  (Classic, Board, iBot — общий менеджер).
-- Окно конфига, вкладка «Бегемот» (общая для всех видов): раздел «Группа» — выбор «Роль» (Один / Лидер / Ведомый) вместо
-  галочки «Идти за лидером группы», поле «Ещё идти за (имена, по порядку)», подсказка о вкладке «Группа»; новый раздел
-  «Поддержка в бою с игроками» (R-IC3, DCR-250, PLD-8 по % корпуса, мина SLM-01/DDM-01 по числу врагов, питомец
-  «Мега-мина» и «Жертвенное пламя»), в «Группе» — «Лидер погиб — драться здесь ещё, с». en + ru + uk.
-  Вид в обеих темах и на Windows не проверен — в §4.
-- Окно хранилища (`VaultDialog`, общее для всех видов): (1) запуск не из папки программы — из `bin` (у друга на test machine кликнули
-  `bin\orbit.bat`): хранилище ищется рядом с рабочей папкой, его там нет — и программа создавала новое пустое. Теперь, если
-  выше на одну-две папки лежит `local/vault.bin` или рабочая папка — `bin` рядом с `lib`, окно пишет «Запущено не из той
-  папки», путь правильной, и новое хранилище не создаёт (`VaultDialog.misplaced`, тест `VaultDialogTest`). (2) «Забыли
-  пароль…» → подтверждение крупно: новое хранилище ПУСТОЕ, аккаунты остаются в старом файле и вернутся только со старым
-  паролем; кнопка по умолчанию — «Отмена». en + ru + uk. Отрисовка окна в обеих темах не проверялась — в §4.
+- Classic and iBot: in the account cell (the «Accounts» table) and in a tile's header next to the name — the site login,
+  if it differs from the name (like the «Login» column in Board): the name alone did not show which account to start.
+  Search looks at the login too (Board did already); the search hint «name, login, server, config, goal» in all three
+  looks, en/ru/uk. The account column is wider (230 px instead of 170). Rendered off-window: both themes, a wide and a
+  narrow window (iBot) — in the narrow one the login is visible, the server is cut off, in full in the tooltip. Not
+  checked live on Windows.
+- An empty vault (a new one, after «forgot password»): the manager crashed every second in the table sorter («rows
+  0…0» on an empty table, `ManagerWindow.refresh`, an error since 2026-11-11, seen on a Windows server) — the window did
+  not open. Now with no accounts the row update is not sent; the test
+  `anEmptyVaultShowsTheManagerAndRefreshesWithoutErrors`. It concerns all looks (Classic, Board, iBot — one manager).
+- The config window, the «Behemoth» tab (shared by all looks): the «Group» section — the «Role» choice (Alone / Leader /
+  Follower) instead of the «Follow the group leader» checkbox, the field «Also follow (names, in order)», a hint about
+  the «Group» tab; a new section «Support in fights with players» (R-IC3, DCR-250, PLD-8 by hull %, mine SLM-01/DDM-01 by
+  the number of enemies, the pet's «Mega mine» and «Sacrificial flame»), in «Group» — «Leader died — keep fighting here,
+  with». en + ru + uk. The look in both themes and on Windows is not checked — in §4.
+- The vault window (`VaultDialog`, shared by all looks): (1) a start from outside the program's folder — from `bin` (a
+  click on `bin\orbit.bat` on a Windows server): the vault is looked for next to the working folder, it is not there —
+  and the program created a new empty one. Now, if `local/vault.bin` lies one or two folders up or the working folder
+  is `bin` next to `lib`, the window says «Started from the wrong folder», shows the correct path, and does not create a
+  new vault (`VaultDialog.misplaced`, test `VaultDialogTest`). (2) «Forgot password…» → a large confirmation: the new
+  vault is EMPTY, the accounts stay in the old file and return only with the old password; the default button is
+  «Cancel». en + ru + uk. The window's rendering in both themes was not checked — in §4.
 
-### §4. Открыто (не решено или не проверено вживую)
+### §4. Open (undecided or not checked live)
 
-- Размер окна iBot после выбора вида: причина не воспроизведена; сделаны две защиты (повтор размера, подгонка только в
-  своём виде) — ждём подтверждения вживую.
-- Замер нагрузки под аккаунтами с разными видами (лёгкий режим / S / без) — `docs/PLAN.md` «Нагрузка», отложено.
-- Проверено только отрисовкой вне окна, не вживую: блок «Корабль» наверху с настоящими данными, ужатие окна iBot до
-  карты, панель выбора модуля, контраст меню на Windows, прокрутка колонки в низком окне.
-- Локальная программа на маке один раз закрылась почти сразу после запуска, лог пустой — причина неизвестна
-  (возможно, закрыли вручную).
-- Закрытые крестиком вкладки групп (Classic и Board) после перезапуска программы снова видны — состояние не хранится.
-- Запомненная открытая вкладка карточки хранится номером на время работы программы; если набор вкладок меняется
-  (вид iBot ↔ Classic), может открыться соседняя.
-- `local/factions.properties` пуст, пока аккаунты не поиграют на новой сборке: до того «Стартер» обычному
-  аккаунту предлагает три фракции.
-- Лёгкий режим Board включается только в Board; в Classic его роль — размер S (вид «Board» во вкладках Classic
-  подчиняется той же галочке).
-- Настройки «на вкладку» (`deckWay.<группа>`, `deckRunning.<группа>`) привязаны к имени группы: переименование
-  группы их теряет.
-- Классификация «проблема или штатный конец»: конец по лимиту смертей и т. п. (бот сам закончил) считается штатным;
-  если такие концы нужно показывать отдельно — решить.
-- Карта заморожена: подгонка окна и частота кадров меняются только с согласия пользователя.
-- Вкладка «Бегемот» окна конфига: новые разделы «Поддержка в бою с игроками» и «Роль» в «Группе» — вид в обеих темах
-  и на Windows не проверен (строки с галочкой, числом и выбором мины в одну линию могут не влезть в узкое окно).
-- Окно хранилища (сообщение «Запущено не из той папки», новое подтверждение «Забыли пароль…»): вид в тёмной и светлой
-  теме, на Windows — не проверен (текст длинный, перенос по 440–480 px).
+- The iBot window size after choosing the look: the cause is not reproduced; two safeguards are in (the size is
+  repeated, fitting only in its own look) — waiting for a live confirmation.
+- Load measurement under accounts with different looks (light mode / S / none) — `docs/PLAN.md` «Program load»,
+  postponed.
+- Checked only by off-window rendering, not live: the «Ship» block on top with real data, shrinking the iBot window to
+  the map, the module choice panel, menu contrast on Windows, scrolling of the column in a low window.
+- The local program on the Mac once closed almost right after the start, the log is empty — the cause is unknown
+  (perhaps it was closed by hand).
+- Group tabs closed with the cross (Classic and Board) are visible again after a program restart — the state is not
+  stored.
+- The remembered open card tab is stored as a number for the program's run; if the set of tabs changes (iBot ↔
+  Classic), a neighbouring one may open.
+- `local/factions.properties` is empty until accounts have played on the new build: until then «Starter» offers an
+  ordinary account three factions.
+- Board's light mode is on only in Board; in Classic its role is size S (the «Board» look in Classic tabs obeys the same
+  checkbox).
+- The «per tab» settings (`deckWay.<group>`, `deckRunning.<group>`) are tied to the group's name: renaming the group
+  loses them.
+- Classification «problem or normal end»: an end by the death limit and the like (the bot itself finished) counts as
+  normal; if such ends must be shown separately — to be decided.
+- The map is frozen: window fitting and the frame rate change only with explicit consent.
+- The «Behemoth» tab of the config window: the new sections «Support in fights with players» and «Role» in «Group» —
+  the look in both themes and on Windows is not checked (rows with a checkbox, a number and a mine choice on one line may
+  not fit a narrow window).
+- The vault window (the message «Started from the wrong folder», the new «Forgot password…» confirmation): the look in
+  the dark and light theme and on Windows is not checked (the text is long, wrapping at 440–480 px).

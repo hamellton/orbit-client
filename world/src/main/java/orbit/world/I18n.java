@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.prefs.Preferences;
 
 /**
- * The window's languages (user's choice 2026-12-04): English by default, Ukrainian, Russian. The Russian text in the code is
+ * The window's languages (the chosen setting): English by default, Ukrainian, Russian. The Russian text in the code is
  * the key; {@code orbit/i18n/<code>.json} maps it to the language's text, a text with no entry shows in Russian (the
  * windows are translated one by one, docs/I18N.md). The choice is remembered on the machine (Preferences) and taken at the
  * next start; {@code -Dibot.lang=ru} overrides it (the tests run in Russian, as their texts are).
@@ -201,7 +201,7 @@ public final class I18n {
      * The line through the first format it fits, its values left as they are unless a value fits a format itself
      * («Config «X»: error: working map 5 unknown» = a format around a check's format), a few levels deep;
      * {@code null} when no format fits. The pieces then go over the whole line: a format's value may be cut at its first
-     * space («подобрать» | «грузовые ящики 0»), and the Russian words must stay together to be found.
+     * space (the Russian «collect» | «cargo boxes 0»), and the Russian words must stay together to be found.
      */
     private static String templated(String ru, int depth) {
         if (depth >= 4) {
@@ -215,7 +215,7 @@ public final class I18n {
                     String v = m.group(i);
                     String tv = v.length() < ru.length() ? templated(v, depth + 1) : null;
                     if (tv == null) {
-                        tv = ItemNames.shownFor(v); // «Склад: Диаметрион 10 → 13»: an item's Russian name as a value
+                        tv = ItemNames.shownFor(v); // «Storage: Diametrion 10 → 13» in Russian: an item's Russian name as a value
                     }
                     out.append(tv != null ? tv : v).append(tm.translated().get(i));
                 }
@@ -239,7 +239,7 @@ public final class I18n {
                 if (alt.length() > 0) {
                     alt.append('|');
                 }
-                // a piece that starts or ends with a letter matches whole words only («выход» not inside «выходит»)
+                // a piece that starts or ends with a letter matches whole words only (the Russian «exit» not inside «exits»)
                 String letter = "[А-Яа-яЁёA-Za-z]";
                 alt.append(Character.isLetter(k.charAt(0)) ? "(?<!" + letter + ")" : "")
                         .append(java.util.regex.Pattern.quote(k))

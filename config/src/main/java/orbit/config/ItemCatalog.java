@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Items a config picks by name (as the reference bot does): laser ammunition, rockets, rocket launcher
+ * Items a config picks by name (as common bots do): laser ammunition, rockets, rocket launcher
  * ammunition, drone formations, pet modes. Ids are the client's menu item ids (decompiled client
  * 2026-11-04, the same ids {@code MenuActionRequest} sends).
  */
@@ -57,7 +57,7 @@ public final class ItemCatalog {
 
     /**
      * The cloaking CPU in the game's item bar: one item for any size, its counter the fitted CPU's charges (recorded
-     * 2026-11-14 on gb2: {@code equipment_extra_cpu_cl04k} counter 15 = the site's "Charges: 15" of the fitted CL04K-XL).
+     * 2026-11-14, live: {@code equipment_extra_cpu_cl04k} counter 15 = the site's "Charges: 15" of the fitted CL04K-XL).
      * The sized ids are the shop's and the site's.
      */
     public static final String CLOAK_BAR = "equipment_extra_cpu_cl04k";

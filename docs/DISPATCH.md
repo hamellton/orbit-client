@@ -1,31 +1,32 @@
-# Диспетчер (сборщики, окно `dispatch`)
+# Dispatch (retrievers, the `dispatch` window)
 
-Разбор 2026-11-19 и как сделано у нас (`orbit.bot.run.DispatchCare`, вкладка «Диспетчер», `modules.dispatch`).
+Analysis of 2026-11-19 and how it is built here (`orbit.bot.run.DispatchCare`, the "Dispatch" tab, `modules.dispatch`).
 
-## Игра
-- Сборщики по данным клиента (`DispatchRetrieverDefinition`, сборка 2026-11-04): A-01…A-06 (1–6, патроны),
-  B-01…B-06 (7–12), R-01…R-06 (13–18, ресурсы), H-03…H-05 (19–21, Hitac). Цена по уровню: 1 — 200 000 кредитов,
-  2 — 2 000 уридия, 3 — 2 000 + Permit, 4 — 5 000 + Permit, 5 — 10 000 + Permit, 6 — 10 000 + Permit+ (H-03/04/05 —
-  5/10/15 тыс. + Permit). Время: 3, 6, 6, 9, 12, 12 ч (H: 5, 7, 9 ч). Мгновенно — 1 Quick Coupon. Слотов до 5.
-- Пакеты: `DispatchGetRetrieverListRequest{statusType}` (официальный клиент спрашивает только 1 — в работе; список
-  доступных сервер не шлёт, они из определений клиента; с ответом приходит `DispatchSlotInfoCommand`; у одного аккаунта — 2 слота,
-  записи 2026-11-12/14) → `DispatchGetRetrieverListCommand`
+## The game
+- Retrievers by the client's data (`DispatchRetrieverDefinition`, build 2026-11-04): A-01…A-06 (1–6, ammunition),
+  B-01…B-06 (7–12), R-01…R-06 (13–18, resources), H-03…H-05 (19–21, Hitac). Price by level: 1 — 200 000 credits,
+  2 — 2 000 uridium, 3 — 2 000 + Permit, 4 — 5 000 + Permit, 5 — 10 000 + Permit, 6 — 10 000 + Permit+ (H-03/04/05 —
+  5/10/15 thousand + Permit). Duration: 3, 6, 6, 9, 12, 12 h (H: 5, 7, 9 h). Instant completion — 1 Quick Coupon. Up to 5 slots.
+- Packets: `DispatchGetRetrieverListRequest{statusType}` (the official client asks only for 1 — in progress; the server does
+  not send the list of available ones, they come from the client's definitions; the reply comes with
+  `DispatchSlotInfoCommand`; one account had 2 slots, recordings 2026-11-12/14) → `DispatchGetRetrieverListCommand`
   (`DispatchModule{id, slotId, duration}`), `DispatchSlotInfoCommand{availableSlotCount, currentMaxSlotCount}`;
   `DispatchCollectRetrieverRequest{slotId}`, `DispatchSendRetrieverRequest{dispatchId}`, `DispatchInstantCompleteRequest`;
-  ответ `DispatchMessageCommand` (0 отправлен, 4 нет слота, 5 нет ресурсов, 8 ошибка отправки…).
+  the reply is `DispatchMessageCommand` (0 sent, 4 no slot, 5 no resources, 8 send error…).
 
-## Другие боты
-- the reference bot: в ядре только чтение окна из памяти и клики; автоматизация — the reference plugin `DispatchNew` (раз в 30 с: забрать
-  готовых, мгновенно по флагу, отправить отмеченных до `amount`, проверка цены; слоты не покупает). В изученных профилях —
-  R-02 ×5 в 35 профилях, мгновенного нет, врата нет.
-- the reference bot: пакетами, без окна, раз в ~5 с; `DISPATCH {enable, instant, freeSlots, dispatchName, alpha…kuiper}`;
-  основной конфиг R-04, профили R-02/R-01/R-04; по логам R-02 — 2 007 отправок, цикл ~6 ч.
+## Other approaches
+- A memory-reading bot: the core only reads the window from memory and clicks; automation is a plugin (every 30 s:
+  collect the finished ones, instant by flag, send the marked ones up to `amount`, price check; it does not buy slots).
+  In the profiles studied — R-02 ×5 in 35 profiles, no instant completion, no gates.
+- A packet bot: by packets, without the window, every ~5 s; a config block `{enable, instant, freeSlots, dispatchName, alpha…kuiper}`;
+  the main config is R-04, profiles R-02/R-01/R-04; by its logs R-02 — 2 007 sends, a cycle of ~6 h.
 
-## У нас
-- Пакетами, раз в минуту список «в работе» (не чаще, и без ответа тоже; первый живой запуск 2026-11-19 ждал список
-  доступных и спрашивал каждые 2 с — исправлено), состояние слотов в журнал при изменении, одно действие не чаще 4 с: готовый (время 0) — забрать; свободный слот сверх
-  `freeSlots` и таких в работе меньше `count` — отправить `retriever`, если хватает кредитов/уридия и Permit (если игра
-  их считает). Отказ сервера — пауза 30 мин. Во вратах и на эскорте — ничего.
-- По умолчанию выключен; сборщик R-01 (решение пользователя 2026-11-19), «Mimesis GB2» — R-04 как основной конфиг the reference bot.
-- Не сделано: отправка врат (`DispatchSendGateRequest`: построенные врата проходятся за 30 мин за 1 ЭМГВ, награда как за
-  ручное прохождение — `docs/PLUS-SHIPS.md`), покупка слотов.
+## Here
+- By packets, the "in progress" list once a minute (no more often, also when there is no answer; the first live run on
+  2026-11-19 waited for the list of available ones and asked every 2 s — fixed), the slot state goes to the journal on
+  change, one action no more often than every 4 s: a finished one (time 0) — collect; a free slot above `freeSlots`
+  while fewer than `count` of that kind are in progress — send `retriever`, if credits/uridium and a Permit (if the
+  game counts them) suffice. A server refusal — a 30 min pause. In gates and on an escort — nothing.
+- Off by default; retriever R-01 (the chosen default), the Mimesis default config — R-04, as the main config of a reference packet bot.
+- Not done: sending gates (`DispatchSendGateRequest`: a built gate is passed in 30 min for 1 GGEM, the reward as for a
+  manual run — `docs/PLUS-SHIPS.md`), buying slots.

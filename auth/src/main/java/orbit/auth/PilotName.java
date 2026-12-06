@@ -6,7 +6,7 @@ import java.util.Map;
 
 /**
  * The pilot's name in the game, changed on the website as the pilot sheet does it (recon 2026-12-02 on int1, the page
- * {@code indexInternal.es?action=internalPilotSheet}, «ИЗМ. ПРОФИЛЬ» → «Имя пилота» → «ИЗМЕНИТЬ»): the page's own script
+ * {@code indexInternal.es?action=internalPilotSheet}, «edit profile» → «pilot name» → «change»): the page's own script
  * posts {@code action=internalPilotSheet, subAction=changeUsername, userName=<name>} to {@code indexInternal.es} and shows
  * the answer {@code {"status": "OK" | …, "message": …}}. The field takes 20 characters at most. Free of charge; the site
  * allows a change every 48 hours or so (the game's forum) and refuses a name taken — its message says why.

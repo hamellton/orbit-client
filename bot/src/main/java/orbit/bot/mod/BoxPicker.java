@@ -25,7 +25,7 @@ public final class BoxPicker {
     /** One box is given up after this long by it, whatever holds the ship off it… */
     static final long MAX_BOX_NS = 15_000_000_000L;
     /**
-     * …counted from the ship coming this close (live 2026-11-14 on the test machine, 1-BL: boxes 6 000 from the portal, the
+     * …counted from the ship coming this close (live 2026-11-14, 1-BL: boxes 6 000 from the portal, the
      * flight round the server's zones ate the 15 s and the box was left for two minutes, three times)…
      */
     static final double NEAR_BOX = 400;
@@ -121,7 +121,7 @@ public final class BoxPicker {
     private double fightNearNpc;
 
     /**
-     * the reference bot's Kill &amp; Collect in a fight ({@code LootNCollectorModule}): the best box of the map (priority, then
+     * The common Kill &amp; Collect in a fight: the best box of the map (priority, then
      * the nearest) is taken only when it is within the collect radius of the ship — and, for an NPC flagged
      * {@code IGNORE_BOXES}, within {@code nearNpc} of the NPC ({@code nearNpc} &le; 0: no such limit). The ship's mode
      * stays the fight's; the caller keeps shooting.
@@ -146,7 +146,7 @@ public final class BoxPicker {
     }
 
     /**
-     * Any box in sight the ship can fly to, not only those in the collect radius — the reference bot's collector when there
+     * Any box in sight the ship can fly to, not only those in the collect radius — the common collector when there
      * is no fight (its radius counts only next to a target): the palladium module roams and takes all it sees.
      */
     public boolean tickAnywhere() {
@@ -181,7 +181,7 @@ public final class BoxPicker {
         if (hash != null && !w.collectables().containsKey(hash)) {
             if (tries == 0) {
                 // gone before the ship asked for it (another took it, or the game removed it): not ours (live
-                // 2026-11-17 on gb2: a cargo pickup logged thirty times, the cargo quest still 0/100)
+                // 2026-11-17: a cargo pickup logged thirty times, the cargo quest still 0/100)
                 log.info("{} vanished before I took it", orbit.config.LootNames.of(current));
             } else {
                 boxes++;
@@ -226,7 +226,7 @@ public final class BoxPicker {
         }
         ctx.nav().tick();
         if (box != null && ctx.nav().idle() && !h.moving()) {
-            // the reference bot's collector: click at once (a human moment), then stay the box's wait (collect.boxes waitMs,
+            // the common collector: click at once (a human moment), then stay the box's wait (collect.boxes waitMs,
             // ore_8 800 ms) plus 100 ms a retry while the game takes it; still there after that — click again
             if (collectAt == 0) {
                 collectAt = now + ctx.react(100, 300) + 1; // never 0: 0 is «not yet»
@@ -278,8 +278,8 @@ public final class BoxPicker {
                 .filter(b -> !ignored.containsKey(b.hash()))
                 .filter(b -> {
                     if (anyType) {
-                        // the behemoth's own boxes and the config's — not a pirate booty a key opens (live 2026-11-14
-                        // on the test machine, 1-BL: PIRATE_BOOTY by the spawn, five keys spent)
+                        // the behemoth's own boxes and the config's — not a pirate booty a key opens (live 2026-11-14,
+                        // 1-BL: PIRATE_BOOTY by the spawn, five keys spent)
                         return orbit.config.BoxCatalog.collectable(key(b))
                                 && (key(b).startsWith(BEHEMOTH_BOX) || collects(c, w, key(b)));
                     }
@@ -289,7 +289,7 @@ public final class BoxPicker {
                 // not where an NPC flagged IGNORE_BOXES died a moment ago
                 // not inside a no-access zone (the ship cannot get there)
                 .filter(b -> !orbit.world.maps.ZoneGeometry.blocked(w, b.x(), b.y()))
-                // not deep in the config's avoided zone: the reference bot's zones are obstacles and a box counts while the
+                // not deep in the config's avoided zone: the common zones are obstacles and a box counts while the
                 // nearest free point is closer than 200 (CollectorModule.canCollect)
                 .filter(b -> !avoidedDeep(c, w, b.x(), b.y()))
                 // a full hold (the config does something about it): no more boxes that fill it
@@ -304,7 +304,7 @@ public final class BoxPicker {
                 .filter(b -> !c.general().avoidMines() || !orbit.bot.nav.PathFinder.nearMine(w, b.x(), b.y()))
                 // not by a player who attacked the ship this session (the config's avoid-those-who-shot option)
                 .filter(b -> !ctx.nav().inDanger(b.x(), b.y()))
-                // the reference bot's collector: the box priority first (lower first), then the nearest
+                // the common collector: the box priority first (lower first), then the nearest
                 .min(Comparator.<WorldSnapshot.Collectable>comparingInt(b -> {
                     BotConfig.BoxRule r = rule(c, key(b));
                     return r == null ? 0 : r.priority();
@@ -327,7 +327,7 @@ public final class BoxPicker {
 
     /**
      * The collect radius of a box: the config's; NPC cargo farther, {@code modules.enrich.cargoRadius} (the leveling configs,
-     * a user's choice 2026-11-26: the cargo falls where the NPC died, 450–1 200 from the ship fighting it, beyond 400).
+     * a chosen setting: the cargo falls where the NPC died, 450–1 200 from the ship fighting it, beyond 400).
      */
     static double radius(BotConfig c, WorldSnapshot.Collectable b) {
         double r = c.collect().radius();
@@ -377,7 +377,7 @@ public final class BoxPicker {
         }
     }
 
-    /** The reach the reference bot gives a box by an obstacle: the nearest free point closer than this. */
+    /** The reach the common collector gives a box by an obstacle: the nearest free point closer than this. */
     static final double FREE_NEAR = 200;
 
     /** In the config's avoided zone with no free point within {@link #FREE_NEAR} (eight directions looked at). */
@@ -398,7 +398,7 @@ public final class BoxPicker {
 
     /**
      * Whether the config takes boxes of this type: its rule, or — for a chest whose key the config watches
-     * ({@code collect.bootyKeys}, the reference plugin's {@code BootyKeyCollectorManager}) — whether the account has such a key
+     * ({@code collect.bootyKeys}, as a common booty key collector does it) — whether the account has such a key
      * beyond the reserve and has not spent the session's limit ({@code collect.keyLimits}).
      */
     private boolean collects(BotConfig c, WorldSnapshot w, String type) {
@@ -412,8 +412,8 @@ public final class BoxPicker {
     }
 
     /**
-     * NPC cargo is wanted: always, unless {@code modules.enrich.cargoWhenLow} (the leveling quests config, a user's choice
-     * 2026-11-25) — then only while an enriched item is below its threshold ({@code Enricher.low}).
+     * NPC cargo is wanted: always, unless {@code modules.enrich.cargoWhenLow} (the leveling quests config, a chosen
+     * setting) — then only while an enriched item is below its threshold ({@code Enricher.low}).
      */
     static boolean cargoWanted(BotConfig c, WorldSnapshot w) {
         com.fasterxml.jackson.databind.JsonNode e = c.modules().get("enrich");
@@ -423,24 +423,24 @@ public final class BoxPicker {
         return orbit.bot.run.Enricher.low(e, w.inventory().lab());
     }
 
-    /** The wait on a box: its rule's, else (a chest taken by its keys with no row) the one the reference bot users set for it. */
+    /** The wait on a box: its rule's, else (a chest taken by its keys with no row) the one commonly set for it. */
     static int waitMs(BotConfig c, String type) {
         BotConfig.BoxRule r = rule(c, type);
         return r != null ? r.waitMs() : orbit.config.BoxCatalog.waitMs(type);
     }
 
-    /** The config's rule of a type: its own, else the one of the reference bot's name for it ({@code SOLAR_CLASH}). */
+    /** The config's rule of a type: its own, else the one of the common name for it ({@code SOLAR_CLASH}). */
     static BotConfig.BoxRule rule(BotConfig c, String type) {
         BotConfig.BoxRule r = c.collect().boxes().get(type);
         if (r == null) {
-            String alias = orbit.config.BoxCatalog.darkBotName(type);
+            String alias = orbit.config.BoxCatalog.pictureName(type);
             r = alias == null ? null : c.collect().boxes().get(alias);
         }
         return r;
     }
 
     /**
-     * The config's name of a collectable: the box's type, or {@code ore_<n>} for ore (the reference bot's names: the
+     * The config's name of a collectable: the box's type, or {@code ore_<n>} for ore (the common names: the
      * palladium of 5-3 is {@code ore_8}, sent as {@code AddOreCommand}).
      */
     static String key(WorldSnapshot.Collectable b) {
@@ -454,7 +454,7 @@ public final class BoxPicker {
     }
 
     /**
-     * the reference bot's {@code IGNORE_CONTESTED_BOXES} ({@code CollectorModule.isContested}): another player flies to this very
+     * The common {@code IGNORE_CONTESTED_BOXES} (a contested box check): another player flies to this very
      * box and gets there sooner than the ship would in twice its time (pessimistic: the ship's speed is unsteady).
      * Other ships' speed is not known here: taken as the ship's.
      */

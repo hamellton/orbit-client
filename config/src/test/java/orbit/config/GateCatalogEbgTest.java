@@ -12,7 +12,7 @@ class GateCatalogEbgTest {
     void ebgsNpcsAndMaps() {
         GateCatalog.Gate g = GateCatalog.byMap(462);
         assertEquals("eternal", g.key());
-        assertEquals(g, GateCatalog.byBuilderId(-4), "DarkBot's gateId −4");
+        assertEquals(g, GateCatalog.byBuilderId(-4), "the imported gateId −4");
         assertEquals("uberkristallon", GateCatalog.gateNpc("( UberKristallon ) EBG47"));
         assertEquals(47, GateCatalog.gateWave("( UberKristallon ) EBG47"));
         assertEquals("barrage seeker rocket", GateCatalog.gateNpc("<=< Barrage Seeker Rocket >=> EBG51"));

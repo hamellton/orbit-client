@@ -14,12 +14,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The starter's Nidhogg (docs/CANNONS.md §7, the user's choice 2026-11-28): the game's hangar is read as the client's «Warp
+ * The starter's Nidhogg (docs/CANNONS.md §7): the game's hangar is read as the client's «Warp
  * Controls» window reads it ({@code HangarListRequest} → ships and inventory, {@code HangarShipEquipmentRequest} → what each
  * config fits) and cannons are moved by {@code HangarShipMoveItemsRequest} (slot set {@code cannons}), as clicks in that
  * window. Only Nidhogg: other cannons and the refractors are left as they are. Leveling configs only (it runs in the
  * leveling watch's round).
- * <p>The best Nidhogg the account has always stands on the main ship, in configs 1 and 2 (the user's rule 2026-12-03 — a
+ * <p>The best Nidhogg the account has always stands on the main ship, in configs 1 and 2 (by design — a
  * Goliath while it is the main ship, the Aegis once that is): one on another ship (the palladium stage's Nostromo, the old
  * main Goliath) comes off to the inventory, a worse one on the main ship gives way, and the best goes in. A ship not flown
  * is reached as the window reaches a ship chosen in it ({@code hangarId} of that ship).
@@ -35,7 +35,7 @@ final class CannonCare {
     static final long ANSWER_MS = 10_000;
     /** A refused move is tried again no sooner than this. */
     static final long RETRY_MS = 10 * 60_000L;
-    /** Out of a fight this long at most before a move (st1 fitted it by the quest giver, ste2 was refused fighting). */
+    /** Out of a fight this long at most before a move (one account fitted it by the quest giver, another was refused while fighting). */
     static final long CALM_WAIT_MS = 90_000;
     /** The longest wait for the ship to reach the base station (the bot's trip gives up after 10 min). */
     static final long STATION_WAIT_MS = 12 * 60_000L;
@@ -62,7 +62,7 @@ final class CannonCare {
     }
 
     /**
-     * The best Nidhogg of the account wherever it is; of two alike the one on the main ship, then a free one (ste2 got a
+     * The best Nidhogg of the account wherever it is; of two alike the one on the main ship, then a free one (an account got a
      * second C-Nidhogg 2026-11-29: the free one was taken and fitted again each round). Null none.
      */
     static HangarShipEquipmentInventoryItem best(HangarShipsCommand ships, long mainHangar) {
@@ -304,7 +304,7 @@ final class CannonCare {
             }
             for (Step s : steps) {
                 // as the window does before each click: the list and the flown ship's equipment asked afresh — the game
-                // refused the move sent minutes after the first look (live 2026-12-03 on st4 at 1-8, «refused (0)»; the
+                // refused the move sent minutes after the first look (live 2026-12-03 at 1-8, «refused (0)»; the
                 // client's same move right after its asks went through)
                 long asked = feed.nowNanos();
                 conn.send(new HangarListRequest());
@@ -344,7 +344,7 @@ final class CannonCare {
     }
 
     /**
-     * The game moves a cannon only by the base station (ste2 refused far off, in a fight and calm, 2026-11-28; st1 fitted it
+     * The game moves a cannon only by the base station (refused far off, in a fight and calm, live 2026-11-28; fitted
      * by the HQ): the bot is called there (StationTrip). True once there; the caller clears {@code stationWanted}.
      */
     private static boolean toStation(String account, WorldFeed feed, String why) throws InterruptedException {
@@ -372,8 +372,8 @@ final class CannonCare {
     }
 
     /**
-     * By a station where the game moves a cannon: the own base's HQ on x-1 / x-8, or the station of 5-2 (the user's word,
-     * 2026-12-03 — next door to the palladium of 5-3, the trip there is short).
+     * By a station where the game moves a cannon: the own base's HQ on x-1 / x-8, or the station of 5-2 (the chosen
+     * setting — next door to the palladium of 5-3, the trip there is short).
      */
     static boolean atStation(WorldFeed feed) {
         if (LevelWatch.atHomeStation(feed)) {

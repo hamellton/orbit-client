@@ -114,7 +114,7 @@ public final class GameConnection implements AutoCloseable {
 
     /**
      * A KIK is logged in again, never given up, the waits growing with the kicks of the last {@link #KICK_WINDOW_NS}
-     * (and a little more, at random): the reference bot and the reference bot never stop after a disconnect either (kicks
+     * (and a little more, at random): common bots never stop after a disconnect either (kicks
      * live 2026-11-14 at 12:40, 14:25, 16:44 while the ship only waited and nobody was at the account).
      */
     static final java.util.List<Duration> KICK_WAITS = java.util.List.of(Duration.ofSeconds(20), Duration.ofMinutes(1),
@@ -132,7 +132,7 @@ public final class GameConnection implements AutoCloseable {
     private volatile boolean refreshAsked;
 
     /**
-     * A planned new login, as the reference bot's «refresh» (the reference bot: every 40 min): the game connection is dropped and made
+     * A planned new login, a common «refresh» (a usual period: every 40 min): the game connection is dropped and made
      * again after a site login by the saved session — the bot's memory goes on, it is the same program.
      */
     public void refresh() {
@@ -224,8 +224,8 @@ public final class GameConnection implements AutoCloseable {
     }
 
     /**
-     * A galaxy gate's own notices in plain text (live 2026-11-15 on gb2, GG α: {@code A|STD| -=- 15 -=- } five seconds in —
-     * the account was stopped as for a person's line; the reference bot's game logs: «-=- 0 -=-», «5 lives left», «Wave 4»,
+     * A galaxy gate's own notices in plain text (live 2026-11-15, GG α: {@code A|STD| -=- 15 -=- } five seconds in —
+     * the account was stopped as for a person's line; other game logs seen: «-=- 0 -=-», «5 lives left», «Wave 4»,
      * «Gate completed.»): no person writes them.
      */
     static boolean gateNotice(String message) {
@@ -242,7 +242,7 @@ public final class GameConnection implements AutoCloseable {
 
     private static final java.util.regex.Pattern GATE_NOTICE = java.util.regex.Pattern.compile(
             "(?i)-=-\\s*\\d+\\s*-=-|\\d+\\s+lives?\\s+left\\.?|wave\\s+\\d+\\.?|gate\\s+completed\\.?"
-                    // EBG (live 2026-11-16 on gb2: «Eternal Blacklight Gate - Wave 1» stopped the account as a person's line)
+                    // EBG (live 2026-11-16: «Eternal Blacklight Gate - Wave 1» stopped the account as a person's line)
                     + "|eternal\\s+blacklight\\s+gate\\s*-\\s*wave\\s*\\d+\\.?");
 
     /** After a restart notice the game is tried again this much later (and a little more, at random). */

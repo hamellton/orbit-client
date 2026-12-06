@@ -51,8 +51,8 @@ public final class Offenders {
     private long escapePlannedAt = Long.MIN_VALUE / 2;
     private String near = "";
     /**
-     * What was last told and when: on a circle's edge the ship goes in and out every half second (live 2026-11-13 on
-     * the test machine, 4-2: 37 pairs of lines in 45 s) — the same circle is told again after {@link #TELL_AGAIN_NS} only.
+     * What was last told and when: on a circle's edge the ship goes in and out every half second (live 2026-11-13,
+     * 4-2: 37 pairs of lines in 45 s) — the same circle is told again after {@link #TELL_AGAIN_NS} only.
      */
     private String told = "";
     private long toldAt = Long.MIN_VALUE / 2;
@@ -97,7 +97,7 @@ public final class Offenders {
         List<Circle> out = new ArrayList<>();
         for (WorldSnapshot.Asset a : w.assets().values()) {
             // an allied clan's or one with a pact is friendly though of another company (live 2026-11-13 on 3-BL:
-            // «Detea Ay» shown friendly in the client, the ship kept off it)
+            // a player shown friendly in the client, the ship kept off it)
             if (a.type() == BATTLESTATION && a.factionId() != 0 && a.factionId() != h.factionId()
                     && (h.clanId() == 0 || a.clanId() != h.clanId()) && !a.friendlyClan()) {
                 String tag = a.clanTag() == null || a.clanTag().isBlank() ? "" : " [" + a.clanTag() + "]";
@@ -128,7 +128,7 @@ public final class Offenders {
             deathTaken = false;
         } else if (!deathTaken) {
             deathTaken = true;
-            // killed while getting away: no «got away» after the revive (live 2026-11-12 on gb2 it said so)
+            // killed while getting away: no «got away» after the revive (live 2026-11-12 it said so)
             near = "";
             String killer = w.death().killer();
             // a player's kill: he is (or was) a player ship in sight; NPC kills are not remembered
@@ -239,7 +239,7 @@ public final class Offenders {
 
     /**
      * @param through the portal the ship flies to (another map), or {@code null}: a station whose circle holds it is no
-     *                bar on the way — its portal is the only way on (live 2026-11-13 on the test machine, 4-2: the portal to 4-4
+     *                bar on the way — its portal is the only way on (live 2026-11-13, 4-2: the portal to 4-4
      *                by a station of another clan, the ship went in and out of its circle until a jump by hand)
      */
     String inside(WorldSnapshot.Hero h, double[] through) {

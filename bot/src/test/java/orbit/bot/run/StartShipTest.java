@@ -70,7 +70,7 @@ class StartShipTest {
 
     @Test
     void aLogoutCancelledByAHarmlessNpcIsGivenUp() {
-        // st3 on 1-1 after Trinity (2026-12-02): an NPC kept shooting, the hull never fell, every logout cancelled
+        // an account on 1-1 after Trinity (2026-12-02): an NPC kept shooting, the hull never fell, every logout cancelled
         Sim sim = new Sim(collect(), 93, 10_000, 6_000);
         BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
         r.setActiveHangar(700001);

@@ -71,14 +71,14 @@ class SectionsTest {
                 .withDescription("Cubikons on 3-6");
         return new BotConfig(c.schema(), c.description(), c.module(), c.general(), c.npcs(), c.loot(), c.collect(), c.pet(),
                 c.safety(), c.zones(), Map.of(26, List.of(new BotConfig.SafetySpot("PORTAL", 1000, 2000, "ALWAYS", "NEVER"))),
-                c.modules(), Map.of("darkbot.GROUP", Json.MAPPER.readTree("{\"ACCEPT_INVITES\": false}")),
+                c.modules(), Map.of("imported.GROUP", Json.MAPPER.readTree("{\"ACCEPT_INVITES\": false}")),
                 new BotConfig.Buy(true, List.of(new BotConfig.BuyRule("ammunition_laser_lcb-10", 10_000, 50_000),
                         new BotConfig.BuyRule("ammunition_rocket_plt-2026", 200, 1_000)), 1_000_000, 5_000))
                 .withSession(new BotConfig.Session(120, 20, 10))
                 .withFlee(new BotConfig.Flee(BotConfig.FleeMode.LIST, Set.of("theKing", "[RS]"), Set.of("[FR]"), 1_500, 45,
                         false, 120))
-                .withGroup(new BotConfig.GroupRules(BotConfig.Accept.LIST, true, true, Set.of("Friend", "[TAG]"), true, false,
-                        "Friend", Boolean.TRUE));
+                .withGroup(new BotConfig.GroupRules(BotConfig.Accept.LIST, true, true, Set.of("Buddy", "[TAG]"), true, false,
+                        "Buddy", Boolean.TRUE));
     }
 
     @Test
@@ -88,8 +88,8 @@ class SectionsTest {
     }
 
     @Test
-    void palladiumKeepsTheDarkBotSettings() throws Exception {
-        // the reference plugin's Palladium Hangar settings, as imported (invented hangar numbers)
+    void palladiumKeepsTheImportedSettings() throws Exception {
+        // an imported profile's palladium hangar settings, as imported (invented hangar numbers)
         com.fasterxml.jackson.databind.node.ObjectNode m = Json.MAPPER.createObjectNode();
         m.put("goPortalChange", false).put("sellOnDie", true).put("ignoreSID", false)
                 .put("collectHangar", 123_456).put("sellHangar", 123_457).put("aditionalWaitingTime", 5);
@@ -129,7 +129,7 @@ class SectionsTest {
         com.fasterxml.jackson.databind.node.ObjectNode own = v2.moduleSettings("behemoth").deepCopy();
         own.put("fightBoxesCrowd", false);
         s.load(v2.withModuleSettings("behemoth", own));
-        assertEquals(null, s.style(), "a hand change is the user's own");
+        assertEquals(null, s.style(), "a hand change is set by hand");
         assertEquals(false, s.apply(v2.withModuleSettings("behemoth", own)).moduleSettings("behemoth")
                 .path("fightBoxesCrowd").asBoolean(true), "and kept");
     }

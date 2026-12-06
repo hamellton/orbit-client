@@ -62,7 +62,7 @@ public final class Traveler {
 
     /**
      * The map cannot be reached by this level: closed itself, or every way to it goes through a map a portal would not let
-     * this level in (live 2026-11-27 on int7: ste1 of level 7 sent to 2-6 for Protegit, the only way is through 4-x, 4-2's
+     * this level in (live 2026-11-27 on int7: an account of level 7 sent to 2-6 for Protegit, the only way is through 4-x, 4-2's
      * portal did not let it in, the bot stopped with «no route on 2-6»).
      */
     public static boolean blocked(MapCatalog catalog, int fromMap, int toMap, int faction, int level) {
@@ -195,7 +195,7 @@ public final class Traveler {
                 h.level() > 0 ? h.level() : Integer.MAX_VALUE, skip);
         if (route.isEmpty()) {
             // a Blacklight map the pilot's level does not open: say so, a bare "no path" was a riddle (2026-11-20:
-            // gb2 on «Blacklight Invoke 2-BL» simply would not go in)
+            // a ship on the config «Blacklight Invoke 2-BL» simply would not go in)
             String closed = h.level() > 0 && !Router.open(targetMap, h.factionId(), h.level())
                     ? " — it is closed to the pilot: level " + h.level() + ", the enemy Blacklight opens from "
                     + Router.BLACKLIGHT_LEVEL + "th, own — " + catalog.info(305 + h.factionId()).name()

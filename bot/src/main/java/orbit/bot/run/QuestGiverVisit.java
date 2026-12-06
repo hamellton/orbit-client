@@ -304,7 +304,7 @@ public final class QuestGiverVisit {
         missionSlots = q.maxQuests();
         eventSlots = q.maxEventQuests();
         int level = w.hero().level();
-        // «highLevelFirst» (the leveling quests configs, a user's choice 2026-11-25): the offers of the highest level the
+        // «highLevelFirst» (the leveling quests configs): the offers of the highest level the
         // pilot may take first — read and taken before the lower ones while the mission slots last
         java.util.List<Quests.Offer> offers = new java.util.ArrayList<>(q.offers());
         com.fasterxml.jackson.databind.JsonNode qs = ctx.config().get().modules().get("quests");
@@ -395,7 +395,7 @@ public final class QuestGiverVisit {
     }
 
     /**
-     * «bestRewardsFirst» (the leveling quests configs, user's rule 2026-12-01): of the quests read, the best rewards are taken
+     * «bestRewardsFirst» (the leveling quests configs): of the quests read, the best rewards are taken
      * first while the slots last — experience, then uridium; the quests marked First stay ahead.
      */
     private void bestRewardsFirst(WorldSnapshot w) {

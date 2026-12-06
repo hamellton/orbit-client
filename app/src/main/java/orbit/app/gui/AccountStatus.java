@@ -11,7 +11,7 @@ import orbit.world.WorldSnapshot;
 
 /** What an account is doing in one word and one colour: tab dots, header chips, overview cells. */
 enum AccountStatus {
-    /** In combat: ordinary work, as «In game» (user's wish 2026-12-05) — not an alarm's red. */
+    /** In combat: ordinary work, as «In game» — not an alarm's red. */
     FIGHT(orbit.app.I18n.t("In combat"), new Color(0x34d399)),
     ONLINE(orbit.app.I18n.t("In game"), new Color(0x34d399)),
     DEAD(orbit.app.I18n.t("Destroyed"), new Color(0xef4444)),

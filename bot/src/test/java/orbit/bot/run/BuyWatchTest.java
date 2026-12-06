@@ -272,7 +272,7 @@ class BuyWatchTest {
     @Test
     void aPurchaseThatBroughtNothingIsNotRepeatedAfterARestart(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
             throws Exception {
-        // live 2026-11-13 on the test machine: the cloak went to the inventory, the restart bought another one
+        // live 2026-11-13: the cloak went to the inventory, the restart bought another one
         BotConfig.Buy buy = new BotConfig.Buy(true, List.of(new BotConfig.BuyRule("equipment_extra_cpu_cl04k-xl", 1, 1)), 0, 0);
         Sim sim = sim(buy, 0, 50_000);
         BotContext c = sim.ctx;

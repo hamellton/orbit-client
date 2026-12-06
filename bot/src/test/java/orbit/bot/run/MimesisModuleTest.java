@@ -19,7 +19,7 @@ import orbit.world.maps.MapCatalog;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** The Mimesis escort — the behaviour the reference bot's (the reference plugin, the reference plugin), the automation the reference bot's. */
+/** The Mimesis escort — the behaviour and the automation round it as reference behaviours do. */
 class MimesisModuleTest {
 
     static final int ESCORT = 436;
@@ -121,7 +121,7 @@ class MimesisModuleTest {
 
     @Test
     void atTheEntryOnX1TheShipHoldsGroundWhoeverStandsThere() throws Exception {
-        // live 2026-11-19 (daredevil on int7): an offender at x-1's portal, "near, leaving" again and again before
+        // live 2026-11-19: an offender at x-1's portal, "near, leaving" again and again before
         // the entry — on x-1 with the entry due nobody is kept off; farming, the offenders are kept off as before
         Sim sim = new Sim(config("{\"startTravelSeconds\":180}"), home(), 9_000, 6_000);
         keys(sim, 3);
@@ -200,7 +200,7 @@ class MimesisModuleTest {
         assertEquals(20, m.fightTarget(), "the Cloned taken");
         sim.npc(21, "-=[ Hexor M1mesis ]=-", 10_600, 6_200); // priority 0, the Cloned 3
         run(sim, m, 3_000);
-        assertEquals(20, m.fightTarget(), "kept, as the reference bot");
+        assertEquals(20, m.fightTarget(), "kept, as commonly done");
     }
 
     @Test
@@ -208,9 +208,9 @@ class MimesisModuleTest {
         Sim sim = new Sim(config("{}"), FARM, 10_000, 6_000);
         sim.npc(30, "-=[ Reflector Mimesi5 ]=-", 10_500, 6_000);
         MimesisModule m = new MimesisModule(sim.ctx);
-        assertFalse(m.earlyRepair(), "DarkBot's SafetyFinder: only below the threshold");
+        assertFalse(m.earlyRepair(), "a common safety finder: only below the threshold");
         BotConfig.NpcRule r = m.config().npc("-=[ Reflector Mimesi5 ]=-");
-        assertEquals("CIRCLE", r.move(), "DarkBot's LootModule circles");
+        assertEquals("CIRCLE", r.move(), "a common loot module circles");
         assertEquals(-50, r.priority());
     }
 
@@ -223,7 +223,7 @@ class MimesisModuleTest {
         assertNull(m.config().npc("-=[ Terror Mime5is ]=-").ammo(), "no EMAA-20 on board: the config's ammunition");
         sim.lasers("ammunition_laser_ucb-100", MimesisModule.EMAA);
         assertEquals(MimesisModule.EMAA, m.config().npc("-=[ Terror Mime5is ]=-").ammo());
-        assertNull(m.config().npc("-=[ Hexor M1mesis ]=-").ammo(), "the small one: UCB-100 as the reference bot");
+        assertNull(m.config().npc("-=[ Hexor M1mesis ]=-").ammo(), "the small one: UCB-100 as the reference profile");
         sim.config = config("{\"emaa\":{\"mode\":\"all\"}}");
         assertEquals(MimesisModule.EMAA, m.config().npc("-=[ Hexor M1mesis ]=-").ammo());
     }

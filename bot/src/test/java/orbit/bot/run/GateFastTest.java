@@ -14,7 +14,7 @@ import orbit.world.WorldSnapshot;
 import orbit.config.Json;
 import org.junit.jupiter.api.Test;
 
-/** The fast way through the gates (the reference bot GalaxyModule as an addition, docs/GALAXY-GATES.md §15). */
+/** The fast way through the gates (a common fast gate module as an addition, docs/GALAXY-GATES.md §15). */
 class GateFastTest {
 
     static final int ALPHA = 51;

@@ -131,8 +131,8 @@ public final class PathFinder {
     }
 
     /**
-     * The same, flying round the config's avoided zone of the map ({@code null} = none) — the reference bot's «avoided
-     * zones»: its cells merged into rectangles; one that holds the goal is given up, like a base by a portal.
+     * The same, flying round the config's avoided zone of the map ({@code null} = none) — the usual "avoided
+     * zones": its cells merged into rectangles; one that holds the goal is given up, like a base by a portal.
      */
     public static PathFinder of(WorldSnapshot w, MapCatalog catalog, boolean throughDanger, boolean avoidMines,
                                 int baseRadius, orbit.config.BotConfig.ZoneGrid avoided) {
@@ -141,7 +141,7 @@ public final class PathFinder {
 
     /**
      * The same with the config's preferred zone: a server's danger zone chosen to work in is no obstacle
-     * (live 2026-11-11: 5-3's palladium field is a damage zone; the reference bot collects inside it, the bot stopped at
+     * (live 2026-11-11: 5-3's palladium field is a damage zone; other bots collect inside it, the bot stopped at
      * its edge).
      */
     public static PathFinder of(WorldSnapshot w, MapCatalog catalog, boolean throughDanger, boolean avoidMines,
@@ -199,7 +199,7 @@ public final class PathFinder {
         }
         for (WorldSnapshot.Zone z : w.zones().values()) {
             boolean blocking = z.type() == POITypeModule.POITYPE_NO_ACCESS || z.type() == POITypeModule.POITYPE_FACTION_NO_ACCESS;
-            // the reference bot (EntityFactory): only «NOA» zones are barriers; «DMG» ones (5-3's palladium field) are a mist
+            // a common entity model: only «NOA» zones are barriers; «DMG» ones (5-3's palladium field) are a mist
             // where the cloak does not hold, flown through like open space
             boolean danger = z.type() == POITypeModule.POITYPE_RADIATION;
             if (z.active() && (blocking || (danger && !throughDanger))) {
@@ -375,7 +375,7 @@ public final class PathFinder {
         // angle's cosine (a mitre, capped at sharp spikes). Pushing corners away from the centre, as before, only
         // works for convex zones: 3-BL's long bent wall has its centre far off, so both sides of the thin wall moved
         // the same way, the wall slid instead of growing, and a strip of it was left outside — the way was planned
-        // through it (live 2026-12-04 on gb2, the same spot several times)
+        // through it (live 2026-12-04, the same spot several times)
         double sign = area > 0 ? 1 : -1; // outward normal of edge (dx, dy): (dy, -dx) for a counter-clockwise ring
         double[] xs = new double[n];
         double[] ys = new double[n];
@@ -709,7 +709,7 @@ public final class PathFinder {
     /**
      * The nearest free point the ship can fly straight to from inside a soft zone (the config's avoided zone, a base's
      * circle): never across a wall. The plain nearest one went through 3-BL's long wall when the avoided zone was
-     * drawn over both its sides (live 2026-12-04 on gb2: «61/45 → 74/53, straight line through a wall», the same spot
+     * drawn over both its sides (live 2026-12-04: «61/45 → 74/53, straight line through a wall», the same spot
      * again and again).
      */
     double[] nearestExit(double x, double y) {

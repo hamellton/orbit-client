@@ -211,7 +211,7 @@ class QuestGiverVisitTest {
 
     @Test
     void aRefusedQuestIsNeitherReadNorTaken() {
-        // live 2026-12-01: ste1 took «Толпы Лордакий» (30 Lordakia in 5 min) 34 times, failing it each time
+        // live 2026-12-01: an account took the timed quest «Lordakia Crowds» (30 Lordakia in 5 min) 34 times, failing it each time
         int base = MapCatalog.bundled().byName("3-8").id();
         Sim sim = new Sim(BotConfig.empty(), base, 5_000, 5_000);
         Giver giver = new Giver(sim, 9_736, 3_400);

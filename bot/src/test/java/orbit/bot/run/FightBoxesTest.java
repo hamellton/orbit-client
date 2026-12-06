@@ -13,7 +13,7 @@ import orbit.protocol.gen.ShipCreateCommand;
 import orbit.protocol.gen.ShipSelectionCommand;
 import org.junit.jupiter.api.Test;
 
-/** the reference bot's Kill & Collect: boxes taken in a fight (LootNCollectorModule), contested ones left (CollectorModule). */
+/** Kill & Collect as commonly done: boxes taken in a fight, contested ones left. */
 class FightBoxesTest {
 
     static BotConfig config() {
@@ -89,12 +89,12 @@ class FightBoxesTest {
         mv.timeToTarget = 1_000;
         sim.world.apply(mv, sim.now);
         sim.run(m::tick, 600);
-        assertFalse(picked(sim, "theirs"), "200 away and flying to it: theirs (the reference bot IGNORE_CONTESTED_BOXES)");
+        assertFalse(picked(sim, "theirs"), "200 away and flying to it: theirs (the common «ignore contested boxes»)");
     }
 
     @Test
     void theInvokesBoxTheServerNamesOtherwiseIsTheProfilesSolarClash() {
-        // the reference bot's profile collects SOLAR_CLASH; the server sends INVOKE_XVI_BOX_2 (live 2026-11-16 on the test machine: none
+        // an imported profile collects SOLAR_CLASH; the server sends INVOKE_XVI_BOX_2 (live 2026-11-16: none
         // picked up after an invoke)
         Sim sim = new Sim(config(), 1, 10_500, 6_000);
         KillModule m = new KillModule(sim.ctx, false, true);

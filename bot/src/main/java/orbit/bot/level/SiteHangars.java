@@ -152,7 +152,7 @@ public final class SiteHangars {
 
     /**
      * The active hangar's drones as the site tells them, every field but the id ({@code L} as its loot id) — for the log:
-     * a formation stays unset on a ship whose drones do not work (2026-11-26: X bought, not set on st2–st5).
+     * a formation stays unset on a ship whose drones do not work (2026-11-26: X bought, not set on the other accounts).
      */
     public static String drones(JsonNode root, int hangarId) {
         JsonNode data = root.path("data");
@@ -179,8 +179,8 @@ public final class SiteHangars {
     }
 
     /**
-     * The ship is a favourite on the site ({@code shipInfo[].fav} of {@code getHangarList}, as the reference bot's {@code ShipInfo}
-     * reads it): only favourites are offered by the game's ship warp (ССД).
+     * The ship is a favourite on the site ({@code shipInfo[].fav} of {@code getHangarList}, as a common reader of
+     * that list does): only favourites are offered by the game's ship warp.
      */
     public static boolean favourite(JsonNode root, String shipLoot) {
         for (JsonNode s : root.path("data").path("ret").path("shipInfo")) {
@@ -265,7 +265,7 @@ public final class SiteHangars {
                 spare.merge(loot, Math.max(1, i.path("Q").asInt(1)), Integer::sum);
             }
             // a P.E.T. gear by its level wherever it stands («equipment_petgear_g-ar1@3»): the plan wants the 3rd level
-            // (Ц3б); the site's LV counts from 0 (laser LV 0 = level 1 — to check on the first gear bought)
+            // (G3b); the site's LV counts from 0 (laser LV 0 = level 1 — to check on the first gear bought)
             if (loot.startsWith(GEAR_PREFIX) && i.has("LV")) {
                 spare.merge(loot + "@" + (i.path("LV").asInt() + 1), 1, Integer::sum);
             }
@@ -281,7 +281,7 @@ public final class SiteHangars {
             JsonNode d = h.path("general").path("drones");
             drones = d.size();
             // the drones by kind among the spares (drone_flax, drone_iris…): the plan counts Iris apart from Flax
-            // (Ц6 «8 Iris», the Flax sold under them — the user's choice 2026-11-26)
+            // (G6 «8 Iris», the Flax sold under them — the chosen setting)
             for (JsonNode one : each(d)) {
                 JsonNode dl = one.path("L");
                 String loot = dl.isInt() && data.path("map").path("lootIds").has(dl.asInt())
@@ -330,12 +330,12 @@ public final class SiteHangars {
                 hangar == null ? Map.of() : hangar.spare(), hangar == null ? -1 : hangar.drones());
     }
 
-    /** The drones' places as a slotset of the state ({@code fill} goals Ц4а/Ц4б: lasers and shields for credits in them). */
+    /** The drones' places as a slotset of the state ({@code fill} goals G4a/G4b: lasers and shields for credits in them). */
     public static final String DRONES = "drones";
 
     /**
      * The state with the drones' places: {@link #DRONES} slots = the places of all drones, and per config the loot ids in
-     * them (st1 2026-11-29: seven drones, all empty — the plan only counted the drones, nothing bought for them).
+     * them (live 2026-11-29: seven drones, all empty — the plan only counted the drones, nothing bought for them).
      */
     public static AccountState withDrones(AccountState s, HangarInfo hangar, DroneView v) {
         if (hangar == null || v == null || v.drones().isEmpty()) {

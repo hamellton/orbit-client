@@ -313,7 +313,7 @@ class NavigatorTest {
     }
     @Test
     void aSpeedChangeInFlightClicksAgain() {
-        // live 2026-11-16 on gb2: a switch to configuration 2 in flight, the server stopped the ship, the bot reckoned it arrived
+        // live 2026-11-16: a switch to configuration 2 in flight, the server stopped the ship, the bot reckoned it arrived
         Navigator nav = navigator(9, 18800, 12500);
         nav.moveTo(2111, 2222, false);
         for (int i = 0; i < 20; i++) {

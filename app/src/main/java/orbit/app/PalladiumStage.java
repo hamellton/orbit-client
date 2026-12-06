@@ -15,9 +15,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The palladium stage of the leveling plan (docs/LEVELING.md «План v2», ПД6–ПД7, the user's choices 2026-11-26), per account:
+ * The palladium stage of the leveling plan (docs/LEVELING.md «Plan v2», PD6–PD7, the chosen settings), per account:
  * once everything is ready (the Nostromo kitted out, a Vengeance owned, the resource collector on the Nostromo's P.E.T.,
- * the uridium kept for its fuel) the main ship flies to 5-2's station, there the game's ship warp (ССД, free by a station;
+ * the uridium kept for its fuel) the main ship flies to 5-2's station, there the game's ship warp (free by a station;
  * the two ships favourites on the site) brings the Vengeance (it stays parked at the trader) and then the Nostromo, the pair is written to
  * the account's settings (collect — the Nostromo, sell — the Vengeance) and the read-only «Leveling Palladium» config runs
  * till the stage's extra energy is collected. The phase and the count are kept in {@code local/palladium-stage-<account>.json}.
@@ -233,7 +233,7 @@ public final class PalladiumStage {
     static final long WARP_WAIT_MS = 15_000;
 
     /**
-     * The game's ship warp (ССД; docs/LEVELING.md ПД6, the client's {@code WarpWindowMediator}): the window asked for as the
+     * The game's ship warp (docs/LEVELING.md PD6, the client's {@code WarpWindowMediator}): the window asked for as the
      * features menu does ({@code UIButtonTriggerRequest{itemId "ship_warp"}}), the server's {@code ShipWarpWindowCommand}
      * lists the favourite ships with their price (none by a space station), then {@code ShipWarpRequest{shipId}} — answered
      * by {@code ShipWarpCompletedCommand} or {@code ShipWarpNotAllowedCommand}. True when the server said done.

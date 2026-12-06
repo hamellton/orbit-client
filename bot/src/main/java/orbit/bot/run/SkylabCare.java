@@ -8,7 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Ore from the Skylab into the hold by its transport module (the reference bot's the reference plugin SkylabSender, sent by the bot itself):
+ * Ore from the Skylab into the hold by its transport module (as a common Skylab sender does, sent by the bot itself):
  * every {@code everyMinutes} — or as soon as the enrichment lacks an ore, with {@code forEnrich} —
  * the page is read; no new transport while one is on its way; the amounts are the config's, no more than the hold's room
  * and what the storage holds above {@code keepOnSkylab}.
