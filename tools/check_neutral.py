@@ -18,7 +18,7 @@ NAMES = re.compile(r"\b(darkbot|astrabot|astra ?bot|pikabot|pika ?manager|carnag
 QUOTE = re.compile(r"\b(the )?user'?s? (choice|choices|wish|wishes|rule|rules|consent|decision|request|words?)\b|"
                    r"\b(выбор|желани[ея]|правило|согласи[ея]) пользователя|пользователь:|по желанию пользователя", re.I)
 # the user's accounts, machines and people
-PEOPLE = re.compile(r"\b(vps|oracle|st[1-5]|ste[1-5]|sta1|gb2|drstrange|pitbull)\b|\b(the|a|my|our|his|her) friend\b|\bfriend's\b",
+PEOPLE = re.compile(r"\b(vps|oracle|st[1-5]|ste[1-5]|sta1|gb2|drstrange|pitbull)\b|\b(the|a|my|our|his|her) friend\b(?!s? list)|\bfriend's\b",
                     re.I)
 CYR = re.compile(r"[Ѐ-ӿ]")
 # Cyrillic is allowed only in translations and in data the code parses (game/site texts kept as data files)
