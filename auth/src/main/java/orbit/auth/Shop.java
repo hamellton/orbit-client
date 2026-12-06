@@ -262,7 +262,7 @@ public final class Shop {
     /** As above at a level of the offer ({@code 0}: none). */
     public String purchase(Item item, int amount, String tab, int level) throws IOException {
         Map<String, String> form = purchaseForm(item, amount, level);
-        HttpSession.Response r = http.postForm(origin + "/ajax/shop.php", form, origin + tabPage(tab));
+        HttpSession.Response r = http.postAjax(origin + "/ajax/shop.php", form, origin + tabPage(tab));
         String body = r.body() == null ? "" : r.body().strip();
         if (r.status() != 200) {
             String kept = keepTab(tab);
@@ -281,7 +281,7 @@ public final class Shop {
         form.put("amount", String.valueOf(amount));
         form.put("level", "");
         form.put("selectedName", "");
-        HttpSession.Response r = http.postForm(origin + "/ajax/shop.php", form, origin + AMMO_PAGE);
+        HttpSession.Response r = http.postAjax(origin + "/ajax/shop.php", form, origin + AMMO_PAGE);
         String body = r.body() == null ? "" : r.body().strip();
         if (r.status() != 200) {
             throw new IOException("purchase: answer " + r.status() + bodyTail(body));

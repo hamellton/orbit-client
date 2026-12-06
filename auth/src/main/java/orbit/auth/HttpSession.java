@@ -73,6 +73,23 @@ public final class HttpSession {
         return execute(URI.create(url), "POST", sb.toString().getBytes(StandardCharsets.UTF_8), referer);
     }
 
+    /**
+     * A form POST as the site's own pages send it by jQuery's {@code $.ajax}: {@code X-Requested-With: XMLHttpRequest},
+     * a JSON {@code Accept} and the form's charset. The shop's purchases go so (2026-12-06: every drone formation
+     * purchase answered 500 with an empty body while sent as a plain form, the same fields as the page's).
+     */
+    public Response postAjax(String url, Map<String, String> form, String referer) throws IOException {
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<String, String> e : form.entrySet()) {
+            if (!sb.isEmpty()) {
+                sb.append('&');
+            }
+            sb.append(URLEncoder.encode(e.getKey(), StandardCharsets.UTF_8)).append('=')
+                    .append(URLEncoder.encode(e.getValue(), StandardCharsets.UTF_8));
+        }
+        return execute(URI.create(url), "POST", sb.toString().getBytes(StandardCharsets.UTF_8), referer, true);
+    }
+
     /** Value of a cookie for the given URL, or {@code null}. */
     public String cookie(String url, String name) {
         for (HttpCookie c : cookies.getCookieStore().get(URI.create(url))) {
@@ -94,6 +111,10 @@ public final class HttpSession {
     }
 
     private Response execute(URI uri, String method, byte[] body, String referer) throws IOException {
+        return execute(uri, method, body, referer, false);
+    }
+
+    private Response execute(URI uri, String method, byte[] body, String referer, boolean ajax) throws IOException {
         for (int hop = 0; hop <= MAX_REDIRECTS; hop++) {
             HttpURLConnection conn = (HttpURLConnection) uri.toURL().openConnection(proxy);
             conn.setInstanceFollowRedirects(false);
@@ -101,7 +122,11 @@ public final class HttpSession {
             conn.setReadTimeout(TIMEOUT_MS);
             conn.setRequestMethod(method);
             conn.setRequestProperty("User-Agent", userAgent);
-            conn.setRequestProperty("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8");
+            conn.setRequestProperty("Accept", ajax ? "application/json, text/javascript, */*; q=0.01"
+                    : "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8");
+            if (ajax) {
+                conn.setRequestProperty("X-Requested-With", "XMLHttpRequest");
+            }
             conn.setRequestProperty("Accept-Language", "ru-RU,ru;q=0.9,en;q=0.8");
             conn.setRequestProperty("Accept-Encoding", "gzip, deflate");
             if (referer != null) {
@@ -113,7 +138,8 @@ public final class HttpSession {
             }
             if (body != null) {
                 conn.setDoOutput(true);
-                conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+                conn.setRequestProperty("Content-Type", ajax ? "application/x-www-form-urlencoded; charset=UTF-8"
+                        : "application/x-www-form-urlencoded");
                 try (OutputStream os = conn.getOutputStream()) {
                     os.write(body);
                 }

@@ -446,6 +446,11 @@ The class is `orbit.auth.Shop` (`auth/src/main/java/orbit/auth/Shop.java`). The 
   the product itself is taken (`Shop.parseByLoot`; before, the first one found); (2) after a response ≠ 200 the sent fields
   (without secrets) are written to the journal and the tab page is saved to `local/debug/shop-<tab>-<time>.html` (once an hour per tab),
   to compare the offer with the earlier one.
+  The saved page (2026-12-06) showed the Moth's offer unchanged against 2026-11-26 (same key, category, price, fields, the same
+  `shop.js`), and the page sends `level` and `selectedName` empty as well. The one difference left was the request itself: the
+  page posts through jQuery's `$.ajax` (`X-Requested-With: XMLHttpRequest`, `Accept: application/json, text/javascript, */*;
+  q=0.01`, `charset=UTF-8`), the bot posted a plain form. Since then both purchase paths post as the page does
+  (`HttpSession.postAjax`).
 - Special case: the cloaking CPU `CL04K-XL` is not on the `Ammo` page; the bot buys it as the product `equipment_extra_cpu_cl04k-xl`,
   category `special`, one at a time, 15 750 uridium (`OrbitMain.shopFor`, a fact seen in live play).
 - Before the request the shop page itself checks for an empty active hangar (`requiresShipInActiveHangar`), money, quantity and

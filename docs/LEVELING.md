@@ -655,7 +655,8 @@ The new code is in `orbit.bot.level`, `orbit.app.LevelWatch`, `AuctionWatch`, `S
 
 **Only additions and settings that are off by default** (accounts not on leveling behave as before):
 `ConfigStore` (a second closed folder), the config window (a lock on it), `Hangars.listJson/hangarJson`, `Shop.byLoot/purchase/refused`
-(in the text of a purchase error since 2026-12-06 also the site's reply — only a journal line, `Shop.bodyTail`),
+(in the text of a purchase error since 2026-12-06 also the site's reply — only a journal line, `Shop.bodyTail`; the purchases
+posted with the page's AJAX headers, `HttpSession.postAjax` — the formations kept failing as a plain form, docs/api/http.md 3.2),
 `Hangars.moveDroneDesign` (a new request, called only by the leveling layout),
 the startup lines of `LevelWatch` and the ship switches in `OrbitMain`, the leveling logger in `logback-app.xml`; the quest module — `types: STARTER`,
 `do: GIVER/VISITMAPS/SLOTBAR`, `starterFirst`, `avoidUber`, `typeOrder`, `easyFirst`, `oreAsLoot`, `ownMapsOnly`, `craft` (all — only if
