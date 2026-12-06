@@ -30,4 +30,13 @@ class TrekCareTest {
         assertNull(TrekCare.open(day, Quests.SPEND_ITEM, x -> x.matches().contains(TrekCare.PERMIT_PLUS)),
                 "Permit+ is done: nothing to send for it");
     }
+
+    @Test
+    void theKeysBuyTheLargestBatchTheWindowOffers() {
+        assertEquals(10, TrekCare.batch(23, 2), "20 of 23 keys");
+        assertEquals(5, TrekCare.batch(12, 2));
+        assertEquals(1, TrekCare.batch(3, 2));
+        assertEquals(0, TrekCare.batch(1, 2), "not enough for one");
+        assertEquals(0, TrekCare.batch(50, -1), "the cost not told yet");
+    }
 }

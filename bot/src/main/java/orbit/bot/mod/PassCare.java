@@ -16,8 +16,8 @@ import org.slf4j.LoggerFactory;
  * Season Pass Claim All when a reached level's reward is unclaimed on a track the account has; a free
  * reroll of a season mission the bot cannot do; Battle Pass Claim with the bought pass; Galaxy Trek's sector rewards;
  * the diminishing window's Accept for a quest the bot can do. Never rerolled: a mission that counts other missions
- * or objectives ({@link QuestTargets#grows}) — it grows by itself. Never: uridium (level purchases, paid rerolls), Galaxy
- * Trek searches (they spend FTL keys — never), the Battle Pass key exchange (left to the player).
+ * or objectives ({@link QuestTargets#grows}) — it grows by itself. Never: uridium (level purchases, paid rerolls),
+ * the Battle Pass key exchange (left to the player).
  * Settings ({@code modules.quests}): {@code season}, {@code seasonReroll}, {@code battlepass}, {@code trek},
  * {@code diminishing} — on by default.
  */

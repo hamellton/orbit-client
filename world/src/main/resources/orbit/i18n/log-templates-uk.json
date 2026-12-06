@@ -9144,5 +9144,31 @@
 " (вільних слотів ",
 ")"
 ]
+},
+{
+"p": [
+"Galaxy Trek: searching ×",
+" (",
+" keys of ",
+", ",
+" per search)"
+],
+"t": [
+"Galaxy Trek: пошук ×",
+" (",
+" ключів із ",
+", ",
+" за пошук)"
+]
+},
+{
+"p": [
+"Galaxy Trek: the search was not answered (keys still ",
+") — no searches for 10 min"
+],
+"t": [
+"Galaxy Trek: пошук без відповіді (ключів досі ",
+") — 10 хв без пошуку"
+]
 }
 ]

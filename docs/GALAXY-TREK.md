@@ -12,7 +12,7 @@ days), the structure of its classes (no code, names and constants only), and the
 | action | name in the client | what it does | here |
 |---|---|---|---|
 | 0 | `ssAtlas` | event state: keys, search price, planet and % (`SpaceSearchInfoCommand`) | not sent |
-| 1 | `ssSearch` | search for FTL keys | never (the chosen setting, 2026-11-12) |
+| 1 | `ssSearch` | a search, `count` 1/5/10 (spends `cost × count` keys) | `TrekCare` with `trekSearch` (since 2026-12-06) |
 | 2 | `ssSectorRewardsList` | list of sector rewards (`SpaceSearchSectorRewardsCommand`) | not sent |
 | 3 | `ssSectorRewardsGet` | take a sector reward (`count` = range) | `PassCare`, the checkbox `trek` |
 | 4 | `ssMissionList` | the day's mission list (`SpaceSearchMissionListCommand`) | at login (`StartupSequence`, as the client); again after a mission is turned in and after the day reset (`TrekCare`) |
@@ -150,5 +150,9 @@ config window's «Season and quests» (`modules.quests.trekDailies`, off by defa
   a cargo condition is open); **travel, NPC damage, rockets and lasers** count by themselves.
 - **The journal:** «Galaxy Trek: N missions, open M: <quest> current/target; …» when it changes (a mission turned in at
   once, the progress at most every 15 min).
-- **Not yet:** passing a galaxy gate (`FINISH_GALAXY_GATES`), the GGEU dispatch gates, damage on DSE and VoG maps, searching
-  with the FTL keys (never, as decided).
+- **The FTL keys** (`trekSearch`, on with the missions): the event's state (`SpaceSearchInfoCommand`: `quantity` keys,
+  `cost` per search; `UpdateSpaceSearchKeyCommand` the keys anew) is kept in `Quests.Passes`; a search goes as the window's
+  «Explore» (`SpaceSearchUIMediator`): action 1 with `count` the largest of 10, 5, 1 for which `cost × count ≤ keys`, one at
+  a time, at least 6 s apart; after the keys change the state is asked again (action 0, as the client's key handler). A
+  search the keys did not answer within 20 s — no searches for 10 min. The sector rewards it reaches are taken as before.
+- **Not yet:** passing a galaxy gate (`FINISH_GALAXY_GATES`), the GGEU dispatch gates, damage on DSE and VoG maps.

@@ -191,7 +191,7 @@
  " fly only when already flying to the Behemoth": " лететь только когда уже летит к бегемоту",
  " for ": " за ",
  " for ore": " за рудой",
- " for uridium, search in Galaxy Trek (spends FTL keys), Battle Pass key exchange. Missions «complete N": " за уридий, поиск в Galaxy Trek (тратит FTL-ключи), обмен ключей Battle Pass. Миссии «выполнить N",
+ " for uridium, Battle Pass key exchange. Missions «complete N": " за уридий, обмен ключей Battle Pass. Миссии «выполнить N",
  " formations and sessions — «General».</html>": " формации и сессии — «Общее».</html>",
  " free": " свободен",
  " free). Exit — between waves through the portal home": " бесплатный). Выход — между волнами в портал домой",
@@ -4656,5 +4656,6 @@
  "Pet «Sacrificial flame» (G-FS1) when the shield below, %": "Питомец «Жертвенное пламя» (G-FS1), когда щит ниже, %",
  "Leader destroyed — fight on here, s": "Лидер погиб — драться здесь ещё, с",
  "[Default] LoW group gate (map 200): the NPC table, radii and repair 50–90 % as a proven LoW profile, the usual group rules (wait for all, leave 3 Vagrants while the Century Falcon lives). Copy it and choose the helpers («LoW group…» or the «LoW» tab): the account running it leads. Not yet checked live.": "[Default] Групповые врата LoW (карта 200): таблица NPC, радиусы и ремонт 50–90 % как в проверенном профиле LoW, обычные правила группы (ждать всех, оставлять 3 Vagrant, пока жив Century Falcon). Скопируйте и выберите помощников («Группа LoW…» или вкладка «LoW»): аккаунт, который его запускает, — лидер. Вживую ещё не проверено.",
- "Galaxy Trek: do the daily missions (mines, Permits, cargo boxes) beside any module": "Galaxy Trek: выполнять ежедневные задания (мины, пропуска, грузы) при любом модуле"
+ "Galaxy Trek: do the daily missions (mines, Permits, cargo boxes) beside any module": "Galaxy Trek: выполнять ежедневные задания (мины, пропуска, грузы) при любом модуле",
+ "Galaxy Trek: spend the FTL keys on searches (with the daily missions on)": "Galaxy Trek: тратить FTL-ключи на поиск (при включённых заданиях)"
 }

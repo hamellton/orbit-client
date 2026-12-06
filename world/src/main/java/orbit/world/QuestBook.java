@@ -56,6 +56,8 @@ final class QuestBook {
     private boolean bpPurchased;
     private List<Integer> bpToCollect = List.of();
     private List<int[]> trekSectors = List.of();
+    private double trekKeys = -1;
+    private double trekCost = -1;
     private Quests.Quest diminishing;
     private int diminishingStatus = -1;
     private boolean dirty;
@@ -192,6 +194,11 @@ final class QuestBook {
                 }
                 trekSectors = List.copyOf(out);
             }
+            case orbit.protocol.gen.SpaceSearchInfoCommand si -> {
+                trekKeys = si.quantity;
+                trekCost = si.cost;
+            }
+            case orbit.protocol.gen.UpdateSpaceSearchKeyCommand uk -> trekKeys = uk.quantity;
             case orbit.protocol.gen.DiminishingQuestInitializationCommand di -> {
                 diminishing = di.quest == null ? null : quest(di.quest).from(Quests.DIMINISHING_SOURCE);
                 diminishingStatus = di.acceptabilityStatus == null ? Quests.NOT_ACCEPTABLE : di.acceptabilityStatus.type;
@@ -251,7 +258,8 @@ final class QuestBook {
                     maxQuests, maxEventQuests, onlyStarter, offersNanos, privileged,
                     new Quests.Passes(seasonGold, seasonExtGold, seasonPoints, pointsCost,
                             seasonRewards.values().stream().map(int[]::clone).toList(), dailyLeft, weeklyLeft, bpPurchased,
-                            bpToCollect, trekSectors, diminishing, diminishingStatus), Set.copyOf(failed));
+                            bpToCollect, trekSectors, diminishing, diminishingStatus, trekKeys, trekCost),
+                    Set.copyOf(failed));
         }
         return snapshot;
     }

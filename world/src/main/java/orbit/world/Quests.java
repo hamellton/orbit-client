@@ -43,13 +43,17 @@ public record Quests(Map<Integer, Quest> active, List<Offer> offers, Map<Integer
      * @param trekSectors    Galaxy Trek's sector rewards: {range, count, unlocked 1/0, received 1/0}
      * @param diminishing    the quest the diminishing window offers, {@code null} none; {@code diminishingStatus} its
      *                       acceptability ({@link #NOT_ACCEPTABLE} … {@link #COMPLETED})
+     * @param trekKeys       Galaxy Trek's FTL keys ({@code SpaceSearchInfoCommand.quantity}, then
+     *                       {@code UpdateSpaceSearchKeyCommand}), {@code -1} not told yet
+     * @param trekCost       the keys one search costs ({@code SpaceSearchInfoCommand.cost}), {@code -1} not told yet
      */
     public record Passes(boolean seasonGold, boolean seasonExtGold, int seasonPoints, List<Integer> pointsCost,
                          List<int[]> seasonRewards, int dailyLeft, int weeklyLeft, boolean bpPurchased,
-                         List<Integer> bpToCollect, List<int[]> trekSectors, Quest diminishing, int diminishingStatus) {
+                         List<Integer> bpToCollect, List<int[]> trekSectors, Quest diminishing, int diminishingStatus,
+                         double trekKeys, double trekCost) {
 
         public static final Passes NONE = new Passes(false, false, 0, List.of(), List.of(), 0, 0, false, List.of(),
-                List.of(), null, -1);
+                List.of(), null, -1, -1, -1);
 
         /**
          * The season level the client shows ({@code SeasonPassUIData}: points walked through {@code [0] + pointsCost} —

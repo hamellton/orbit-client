@@ -56,13 +56,14 @@ final class SeasonSection implements Section {
         passes.put("battlepass", new JCheckBox(orbit.app.I18n.t("Battle Pass: collect rewards (if the pass is bought)")));
         passes.put("trek", new JCheckBox(orbit.app.I18n.t("Galaxy Trek: collect sector rewards")));
         passes.put("trekDailies", new JCheckBox(orbit.app.I18n.t("Galaxy Trek: do the daily missions (mines, Permits, cargo boxes) beside any module")));
+        passes.put("trekSearch", new JCheckBox(orbit.app.I18n.t("Galaxy Trek: spend the FTL keys on searches (with the daily missions on)")));
         passes.put("diminishing", new JCheckBox(orbit.app.I18n.t("Accept time-limited quests the bot can do")));
         passes.put("craft", new JCheckBox(orbit.app.I18n.t("Craft for «collect crafted»: Precision Targeter (credits), RSB-75 BL,")
                 + " Seprom BL"));
         passes.values().forEach(b -> f.row("", b));
         f.note(orbit.app.I18n.t("Work in «Alongside» and «Main module» modes; in the «Mimesis» module rewards are always collected.")
                 + orbit.app.I18n.t(" Rerolls and decaying quests — only in «Main module». Never on its own: buying levels and rerolling")
-                + orbit.app.I18n.t(" for uridium, search in Galaxy Trek (spends FTL keys), Battle Pass key exchange. Missions «complete N")
+                + orbit.app.I18n.t(" for uridium, Battle Pass key exchange. Missions «complete N")
                 + orbit.app.I18n.t(" season missions» and «complete N tasks» are not rerolled — they grow by themselves. Crafting: the first recipe")
                 + orbit.app.I18n.t(" from the list that resources suffice for (uridium is spent too: RSB-75 BL — 4 000 per batch,")
                 + " Seprom BL — 10 000).");

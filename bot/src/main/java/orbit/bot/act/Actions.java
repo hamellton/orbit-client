@@ -625,12 +625,33 @@ public final class Actions {
         sender.accept(new orbit.protocol.gen.BattlePassCollectRequest());
     }
 
-    /** Galaxy Trek: a sector reward reached ({@code action 3}, its range) — free; searches (action 1) are never sent. */
+    /** Galaxy Trek: a sector reward reached ({@code action 3}, its range) — free. */
     public void trekSectorReward(int range) {
         orbit.protocol.gen.SpaceSearchRequest r = new orbit.protocol.gen.SpaceSearchRequest();
         r.action = 3;
         r.id = 0;
         r.count = range;
+        sender.accept(r);
+    }
+
+    /**
+     * Galaxy Trek: a search for {@code count} (1, 5 or 10 as the window's box offers) — spends the FTL keys the event's
+     * state names ({@code action 1}, the window's «Explore»).
+     */
+    public void trekSearch(int count) {
+        orbit.protocol.gen.SpaceSearchRequest r = new orbit.protocol.gen.SpaceSearchRequest();
+        r.action = 1;
+        r.id = 0;
+        r.count = count;
+        sender.accept(r);
+    }
+
+    /** Galaxy Trek: the event's state ({@code action 0}), as the client asks it when the keys change. */
+    public void trekState() {
+        orbit.protocol.gen.SpaceSearchRequest r = new orbit.protocol.gen.SpaceSearchRequest();
+        r.action = 0;
+        r.id = 0;
+        r.count = 0;
         sender.accept(r);
     }
 

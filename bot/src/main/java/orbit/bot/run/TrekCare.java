@@ -18,10 +18,12 @@ import org.slf4j.LoggerFactory;
  * turned in and after the server's day reset (the login asks it once), mines laid for a «fire mines» mission, the
  * retriever that spends Permits (Permit+) sent through the dispatch for a «spend Permit» mission, the progress told in
  * the journal. What the module does anyway counts by itself (travel, NPC damage, rockets and lasers fired, the cargo boxes
- * with the quests alongside on). Not here: passing a galaxy gate, the GGEU dispatch gates, damage on special maps.
+ * with the quests alongside on). The FTL keys are spent on searches as the window's «Explore» does (the largest batch of
+ * 10, 5 or 1 the keys pay for). Not here: passing a galaxy gate, the GGEU dispatch gates, damage on special maps.
  *
  * <p>Settings {@code modules.quests}: {@code trekDailies} (off), {@code trekMine} (the mine,
- * {@code ammunition_mine_acm-01}), {@code trekPermitRetriever} («R-03»), {@code trekPermitPlusRetriever} («R-06»).
+ * {@code ammunition_mine_acm-01}), {@code trekPermitRetriever} («R-03»), {@code trekPermitPlusRetriever} («R-06»),
+ * {@code trekSearch} (on: spend the keys on searches).
  */
 public final class TrekCare {
 
@@ -61,6 +63,18 @@ public final class TrekCare {
     private long toldAt = Long.MIN_VALUE / 2;
     private String told = "";
     private boolean noMineTold;
+    private long searchAt = Long.MIN_VALUE / 2;
+    private double keysSeen = -1;
+    private long stateDue = Long.MIN_VALUE / 2;
+    private double keysAtSearch = -1;
+    private long searchPausedUntil = Long.MIN_VALUE / 2;
+    /** A search the keys did not answer within this: no searches for {@link #SEARCH_PAUSE_MS}. */
+    static final long SEARCH_ANSWER_MS = 20_000;
+    static final long SEARCH_PAUSE_MS = 10 * 60_000L;
+    /** Between two searches (each answered by the keys' update and the result). */
+    static final long SEARCH_GAP_MS = 6_000;
+    /** The batches the window offers, largest first. */
+    static final int[] BATCHES = {10, 5, 1};
 
     public TrekCare(BotContext ctx, DispatchCare dispatch) {
         this.ctx = ctx;
@@ -109,6 +123,7 @@ public final class TrekCare {
         JsonNode s = c.modules().get(BotConfig.Module.QUESTS.key());
         List<Quests.Quest> missions = missions(w);
         list(missions, now);
+        search(s, w, now);
         if (missions.isEmpty()) {
             return;
         }
@@ -146,6 +161,58 @@ public final class TrekCare {
             listAt = now;
             ctx.actions().trekMissionList();
         }
+    }
+
+    /**
+     * The FTL keys spent on searches: the largest batch the keys pay for ({@code cost × count ≤ keys}, as the window
+     * checks), one request at a time; after the keys change the event's state is asked again, as the client does.
+     */
+    private void search(JsonNode s, WorldSnapshot w, long now) {
+        Quests.Passes p = w.quests().passes();
+        double keys = p.trekKeys();
+        if (keysSeen >= 0 && keys != keysSeen) {
+            stateDue = now + ctx.react(300, 1_200);
+        }
+        keysSeen = keys;
+        if (stateDue > 0 && now >= stateDue) {
+            stateDue = Long.MIN_VALUE / 2;
+            ctx.actions().trekState();
+            return;
+        }
+        if (keysAtSearch >= 0) {
+            if (keys != keysAtSearch) {
+                keysAtSearch = -1; // answered
+            } else if (ms(now - searchAt) > SEARCH_ANSWER_MS) {
+                keysAtSearch = -1;
+                searchPausedUntil = now + SEARCH_PAUSE_MS * 1_000_000;
+                log.info("Galaxy Trek: the search was not answered (keys still {}) — no searches for 10 min", fmt(keys));
+            }
+        }
+        if (!s.path("trekSearch").asBoolean(true) || keys < 0 || p.trekCost() <= 0 || ms(now - searchAt) < SEARCH_GAP_MS
+                || keysAtSearch >= 0 || now < searchPausedUntil) {
+            return;
+        }
+        int n = batch(keys, p.trekCost());
+        if (n > 0) {
+            searchAt = now + ctx.react(0, 3_000);
+            keysAtSearch = keys;
+            log.info("Galaxy Trek: searching ×{} ({} keys of {}, {} per search)", n, fmt(p.trekCost() * n), fmt(keys),
+                    fmt(p.trekCost()));
+            ctx.actions().trekSearch(n);
+        }
+    }
+
+    /** The largest batch of {@link #BATCHES} the keys pay for, {@code 0} none (or the cost not known). */
+    static int batch(double keys, double cost) {
+        if (keys < 0 || cost <= 0) {
+            return 0;
+        }
+        for (int n : BATCHES) {
+            if (cost * n <= keys) {
+                return n;
+            }
+        }
+        return 0;
     }
 
     /** «Spend Permit / Permit+»: the retriever that costs one sent through the dispatch until the mission is done. */
