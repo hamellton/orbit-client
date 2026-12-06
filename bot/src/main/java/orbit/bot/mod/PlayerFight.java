@@ -151,7 +151,7 @@ public final class PlayerFight {
      * our clan or an allied one.
      */
     /** Enemy players (another company, not of our group) within {@link PlayerSupport#MINE_RADIUS} of the ship. */
-    private static int enemiesNear(WorldSnapshot w, WorldSnapshot.Hero h) {
+    static int enemiesNear(WorldSnapshot w, WorldSnapshot.Hero h) {
         Set<Integer> group = group(w);
         return (int) w.ships().values().stream()
                 .filter(x -> !x.npc() && x.factionId() != h.factionId() && !group.contains(x.id())

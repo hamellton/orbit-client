@@ -456,8 +456,60 @@ public final class BehemothModule implements BotModule {
      * In the behemoth's fight: HP Link (its row's flag) while the hull is below {@code hpLinkPercent} (the reference bot's
      * PET hpLinkMinPercent; 0 = always), otherwise the combat beacon ({@code usePetCombatBeacon}).
      */
+    /** A pet mode asked for a moment in a player fight (mega mine, sacrificial flame), -1 none; till when. */
+    private volatile int heldGear = -1;
+    private volatile long heldUntil;
+    private long megaMineAt = Long.MIN_VALUE / 2;
+    private long sacrificeAt = Long.MIN_VALUE / 2;
+    /** How long a support pet mode is held once asked, and the least time between two of the same. */
+    static final long PET_SUPPORT_HOLD_NS = 5_000_000_000L;
+    static final long PET_SUPPORT_GAP_NS = 30_000_000_000L;
+
+    /**
+     * the reference bot's Follow: the pet's mega mine (G-MM1, {@code supportMegaMine}) with at least {@code supportMineEnemies} enemy
+     * players within 500, its sacrificial flame (G-FS1, {@code supportSacrifice}) with the ship's shield below
+     * {@code supportSacrificePercent} — in a fight with a player; the mode held a few seconds, then the usual one again.
+     */
+    private int supportPetGear(JsonNode s) {
+        long now = ctx.now();
+        if (heldGear >= 0 && now < heldUntil) {
+            return heldGear;
+        }
+        heldGear = -1;
+        if (players.targetId() == 0) {
+            return -1;
+        }
+        WorldSnapshot w = ctx.world().get();
+        WorldSnapshot.Hero h = w.hero();
+        double shield = h.health().shieldPercent();
+        if (on(s, "supportSacrifice", false) && shield >= 0 && shield * 100 < number(s, "supportSacrificePercent", 50)
+                && now - sacrificeAt > PET_SUPPORT_GAP_NS) {
+            sacrificeAt = now;
+            log.info("Support: pet «Sacrificial flame» — shield {}%", Math.round(shield * 100));
+            return hold(orbit.protocol.gen.PetGearTypeModule.PETGEARTYPE_FRIENDLY_SACRIFICE, now);
+        }
+        int near = PlayerFight.enemiesNear(w, h);
+        if (on(s, "supportMegaMine", false) && near >= Math.max(1, (int) number(s, "supportMineEnemies", 1))
+                && now - megaMineAt > PET_SUPPORT_GAP_NS) {
+            megaMineAt = now;
+            log.info("Support: pet «Mega mine» — enemies within 500: {}", near);
+            return hold(orbit.protocol.gen.PetGearTypeModule.PETGEARTYPE_MEGA_MINE, now);
+        }
+        return -1;
+    }
+
+    private int hold(int gear, long now) {
+        heldGear = gear;
+        heldUntil = now + PET_SUPPORT_HOLD_NS;
+        return gear;
+    }
+
     @Override
     public int petGear() {
+        int support = supportPetGear(settings());
+        if (support >= 0) {
+            return support;
+        }
         if (beaconOn && !onBehemoth) {
             return orbit.protocol.gen.PetGearTypeModule.PETGEARTYPE_COMBAT_BEACON;
         }
@@ -1000,6 +1052,10 @@ public final class BehemothModule implements BotModule {
         return null;
     }
 
+    /** When the followed leader was last seen dead (the reference bot's FIGHT_ON_AFTER_LEADER_DIES_SECONDS). */
+    private long leaderDeadAt = Long.MIN_VALUE / 2;
+    private int leaderDeadId;
+
     private boolean followLeader(JsonNode s, WorldSnapshot w) {
         if (!follower(s)) {
             return false;
@@ -1007,6 +1063,22 @@ public final class BehemothModule implements BotModule {
         WorldSnapshot.Hero h = w.hero();
         String who = text(s, "leader", "").strip();
         WorldSnapshot.Member leader = pickLeader(s, w);
+        if (leader != null && (w.destroyed().containsKey(leader.id())
+                || leader.health() != null && leader.health().known() && leader.health().hp() <= 0)) {
+            if (leaderDeadId != leader.id() || ctx.now() - leaderDeadAt > 120_000_000_000L) {
+                log.info("Leader {} is destroyed — fighting on here for {} s", leader.name(),
+                        (int) number(s, "fightOnAfterLeaderSeconds", 20));
+            }
+            leaderDeadId = leader.id();
+            leaderDeadAt = ctx.now();
+        }
+        // the leader died: the fight here goes on a while (not off to where he revives at once), then after him again
+        if (leader != null && leader.id() == leaderDeadId
+                && ctx.now() - leaderDeadAt < (long) (number(s, "fightOnAfterLeaderSeconds", 20) * 1_000_000_000L)) {
+            status = "Leader destroyed — fighting on here";
+            chosen = h.mapId(); // here, not off on the own round meanwhile
+            return false;
+        }
         if (leader == null) {
             String told = who.isEmpty() && names(s, "followPlayers").isEmpty() ? "the group has no leader"
                     : "nobody to follow in the group or on the map";

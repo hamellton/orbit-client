@@ -4451,7 +4451,11 @@
       "supportPldPercent": 90,
       "supportMine": false,
       "supportMineEnemies": 2,
-      "supportMineItem": "ammunition_mine_slm-01"
+      "supportMineItem": "ammunition_mine_slm-01",
+      "supportMegaMine": true,
+      "supportSacrifice": true,
+      "supportSacrificePercent": 50,
+      "fightOnAfterLeaderSeconds": 20
     }
   }
 }

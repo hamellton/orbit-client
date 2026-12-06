@@ -126,6 +126,10 @@ final class BehemothSection implements Section {
     private final JSpinner supportMineEnemies = Form.number(1, 20, 1);
     private final JComboBox<String> supportMineItem = new JComboBox<>(new String[] {"SLM-01", "DDM-01"});
     static final String[] MINES = {"ammunition_mine_slm-01", "ammunition_mine_ddm-01"};
+    private final JCheckBox supportMegaMine = new JCheckBox(orbit.app.I18n.t("Pet «Mega mine» (G-MM1) at the same number of enemies"));
+    private final JCheckBox supportSacrifice = new JCheckBox(orbit.app.I18n.t("Pet «Sacrificial flame» (G-FS1) when the shield below, %"));
+    private final JSpinner supportSacrificePercent = Form.percent();
+    private final JSpinner fightOnAfterLeader = Form.number(0, 300, 5);
     private final javax.swing.JTextField leader = new javax.swing.JTextField(18);
     private final JSpinner followDistance = Form.number(100, 2_000, 50);
     private final JComponent fine;
@@ -216,6 +220,8 @@ final class BehemothSection implements Section {
         supportDcr.addActionListener(e -> sync());
         supportPld.addActionListener(e -> sync());
         supportMine.addActionListener(e -> sync());
+        supportMegaMine.addActionListener(e -> sync());
+        supportSacrifice.addActionListener(e -> sync());
         straight.addActionListener(e -> sync());
         relearnTimers.addActionListener(e -> relearnMinutes.setEnabled(relearnTimers.isSelected()));
         tips();
@@ -317,12 +323,15 @@ final class BehemothSection implements Section {
                 .row("", Form.inline(supportDcr, supportDcrPercent))
                 .row("", Form.inline(supportPld, supportPldPercent))
                 .row("", Form.inline(supportMine, supportMineEnemies, supportMineItem))
+                .row("", supportMegaMine)
+                .row("", Form.inline(supportSacrifice, supportSacrificePercent))
                 .note(orbit.app.I18n.t("Used on the player being fought — our own, the leader's target or one shooting the group — when the game shows the item ready."))
                 .section(orbit.app.I18n.t("Group"))
                 .row(orbit.app.I18n.t("Role"), role)
                 .row(orbit.app.I18n.t("Leader"), leader)
                 .row(orbit.app.I18n.t("Also follow (names, in order)"), followPlayers)
                 .row(orbit.app.I18n.t("Stay from the leader no farther than"), followDistance)
+                .row(orbit.app.I18n.t("Leader destroyed — fight on here, s"), fightOnAfterLeader)
                 .note(orbit.app.I18n.t("Leader: works on its own; invite the followers in the «Group» tab (invite players from the list). Follower: accept the leader's invitation there; on the leader's map, beside him, hits his target; the Behemoth — itself; nobody to follow — works on its own."))
                 .build(false);
         fineToggle.setBorderPainted(false);
@@ -512,6 +521,9 @@ final class BehemothSection implements Section {
         supportPldPercent.setEnabled(supportPld.isSelected());
         supportMineEnemies.setEnabled(supportMine.isSelected());
         supportMineItem.setEnabled(supportMine.isSelected());
+        supportMineEnemies.setEnabled(supportMine.isSelected() || supportMegaMine.isSelected());
+        supportSacrificePercent.setEnabled(supportSacrifice.isSelected());
+        fightOnAfterLeader.setEnabled(follows);
         cloakFormation.setEnabled(useCloak.isSelected());
         cloakRefill.setEnabled(useCloak.isSelected());
         cloakCraft.setEnabled(useCloak.isSelected() && cloakRefill.isSelected());
@@ -655,6 +667,10 @@ final class BehemothSection implements Section {
         Form.set(supportMineEnemies, m.path("supportMineEnemies").asInt(1));
         supportMineItem.setSelectedIndex(Math.max(0, java.util.Arrays.asList(MINES).indexOf(
                 m.path("supportMineItem").asText(MINES[0]))));
+        supportMegaMine.setSelected(m.path("supportMegaMine").asBoolean(false));
+        supportSacrifice.setSelected(m.path("supportSacrifice").asBoolean(false));
+        Form.set(supportSacrificePercent, m.path("supportSacrificePercent").asInt(50));
+        Form.set(fightOnAfterLeader, m.path("fightOnAfterLeaderSeconds").asInt(20));
         leader.setText(m.path("leader").asText(""));
         Form.set(followDistance, m.path("followDistance").asInt(400));
         sync();
@@ -799,6 +815,10 @@ final class BehemothSection implements Section {
         m.put("supportMine", supportMine.isSelected());
         m.put("supportMineEnemies", Form.intOf(supportMineEnemies));
         m.put("supportMineItem", MINES[Math.max(0, supportMineItem.getSelectedIndex())]);
+        m.put("supportMegaMine", supportMegaMine.isSelected());
+        m.put("supportSacrifice", supportSacrifice.isSelected());
+        m.put("supportSacrificePercent", Form.intOf(supportSacrificePercent));
+        m.put("fightOnAfterLeaderSeconds", Form.intOf(fightOnAfterLeader));
         m.put("leader", leader.getText().strip());
         m.put("followDistance", Form.intOf(followDistance));
         return c.withModuleSettings(KEY, m);

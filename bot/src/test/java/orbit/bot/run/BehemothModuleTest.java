@@ -479,6 +479,37 @@ class BehemothModuleTest {
     }
 
     @Test
+    void aDeadLeaderIsNotFollowedForTheSecondsToFightOn() throws Exception {
+        // the reference bot's FIGHT_ON_AFTER_LEADER_DIES_SECONDS: the leader died (hull 0) on 2-BL — the follower stays on 3-BL a while
+        Sim sim = new Sim(with(config(300), "{\"role\": \"FOLLOWER\", \"fightOnAfterLeaderSeconds\": 20}"), 308, 5_700, 2_600);
+        BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
+        groupWithLeader(sim, 307, 6_000, 6_000);
+        orbit.protocol.gen.GroupInitializationCommand g = new orbit.protocol.gen.GroupInitializationCommand();
+        g.id = 9;
+        g.leaderId = 50;
+        for (int id : new int[] {1, 50}) {
+            orbit.protocol.gen.GroupMemberInitializationCommand mm = new orbit.protocol.gen.GroupMemberInitializationCommand();
+            mm.id = id;
+            mm.name = id == 1 ? "me" : "Boss";
+            mm.location = new orbit.protocol.gen.LocationModule();
+            mm.location.mapId = id == 1 ? 308 : 307;
+            mm.health = new orbit.protocol.gen.HealthModule();
+            mm.health.hp = id == 1 ? 1000 : 0;
+            mm.health.hpMax = 1000;
+            g.members.add(mm);
+        }
+        sim.world.apply(g, sim.now);
+        m.workingMap();
+        sim.run(m::tick, 2_000);
+        assertEquals(308, m.workingMap(), "the fight goes on here: " + m.status());
+        groupWithLeader(sim, 307, 6_000, 6_000); // revived (hull unknown again)
+        sim.run(m::tick, 5_000);
+        assertEquals(308, m.workingMap(), "still the seconds after his death");
+        sim.run(m::tick, 25_000);
+        assertEquals(307, m.workingMap(), "after the seconds — to the leader again");
+    }
+
+    @Test
     void arrivingOnTimeWaitsOnItsOwnMapUntilTheFlightLeavesJustEnough() throws Exception {
         // the reference bot's the reference bot: «due in 129s, travel 130s, lead 0s»
         Sim sim = new Sim(with(config(30), "{\"arriveOnTime\": true}"), 308, 5_700, 2_600);
