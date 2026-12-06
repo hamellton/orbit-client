@@ -1304,7 +1304,10 @@ public final class BotRunner {
         // out only at a plain portal or a base (user's rule, 2026-12-06): in place (a ship change, a module's own choice
         // as the palladium's on 5-3) only while no gate's, Trinity's or event's portal is near — account 5 logged out by
         // Trinity's portal on 3-1 and its logout never went through; and while paused (the user steers the ship)
-        boolean inPlace = logoutHere && (paused || !specialPortalNear(w));
+        // … and only on a map without a base (5-3): where there is a base, to it or a plain portal — account 4 logged in by
+        // the gate portals on 3-1 for a ship change, its logout never went through, it closed the connection and came
+        // back to the same spot again and again (live 2026-12-06)
+        boolean inPlace = logoutHere && (paused || SafePlaces.bases(w).isEmpty() && !specialPortalNear(w));
         int[] p = inPlace || inGate ? null : logoutPortal(w);
         if (p != null && Math.hypot(p[0] - h.x(), p[1] - h.y()) > Safety.AT_PORTAL) {
             if (ctx.nav().idle() || ctx.nav().destination().x() != p[0]) {
