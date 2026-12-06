@@ -30,7 +30,17 @@ public final class PlayerFight {
     private long pressedAt;
     private long seenAt;
 
+    /** Rockets and mines in the fight (the Behemoth module's support settings), {@code null} none. */
+    private final PlayerSupport support;
+    private com.fasterxml.jackson.databind.JsonNode supportSettings;
+
+    /** The settings the fight's rockets and mines follow ({@link PlayerSupport}); {@code null} — none used. */
+    public void support(com.fasterxml.jackson.databind.JsonNode s) {
+        supportSettings = s;
+    }
+
     public PlayerFight(BotContext ctx) {
+        this.support = new PlayerSupport(ctx);
         this.ctx = ctx;
     }
 
@@ -115,6 +125,9 @@ public final class PlayerFight {
             return true;
         }
         if (h.attackTargetId() == targetId) {
+            if (supportSettings != null) {
+                support.tick(supportSettings, w, t, enemiesNear(w, h));
+            }
             return true;
         }
         if (pressAt == 0) {
@@ -137,6 +150,15 @@ public final class PlayerFight {
      * An enemy player: another faction (or on the black list by name), not a member of our group, not cloaked, not of
      * our clan or an allied one.
      */
+    /** Enemy players (another company, not of our group) within {@link PlayerSupport#MINE_RADIUS} of the ship. */
+    private static int enemiesNear(WorldSnapshot w, WorldSnapshot.Hero h) {
+        Set<Integer> group = group(w);
+        return (int) w.ships().values().stream()
+                .filter(x -> !x.npc() && x.factionId() != h.factionId() && !group.contains(x.id())
+                        && x.distanceTo(h.x(), h.y()) <= PlayerSupport.MINE_RADIUS)
+                .count();
+    }
+
     public static boolean enemy(WorldSnapshot.Ship s, WorldSnapshot.Hero h, Set<Integer> group, Collection<String> blacklist) {
         if (s.kind() != WorldSnapshot.ShipKind.PLAYER || s.cloaked() || group.contains(s.id()) || s.id() == h.id()) {
             return false;

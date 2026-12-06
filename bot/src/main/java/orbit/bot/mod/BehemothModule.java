@@ -547,6 +547,7 @@ public final class BehemothModule implements BotModule {
                     (long) number(s, "empAfterIshSeconds", 3) * 1_000, on(s, "empOnlyPlayers", true),
                     on(s, "abilityAtStart", false), on(s, "empThenIsh", false)));
         }
+        players.support(s); // rockets and mines in a fight with a player, by the support settings (off by default)
         if (fightPlayers(c, s, w, b)) {
             return;
         }
@@ -950,25 +951,65 @@ public final class BehemothModule implements BotModule {
      * and no behemoth — close to him ({@code followDistance}), on what he fights if it is an enemy player in sight. No
      * leader in the group — on our own. True when it took over the tick.
      */
+    /**
+     * The role in a Behemoth train ({@code role}, user's wish 2026-12-06): {@code SOLO} works alone, {@code LEADER} works
+     * alone too while the group's invitations (the «Group» tab) bring the followers, {@code FOLLOWER} follows. Configs
+     * before the role keep {@code followLeader}.
+     */
+    public static boolean follower(JsonNode s) {
+        String role = text(s, "role", "").strip();
+        return role.isEmpty() ? on(s, "followLeader", false) : "FOLLOWER".equalsIgnoreCase(role);
+    }
+
+    /**
+     * Who to follow: {@code leader} (name or id; empty — the group's leader), then the players of {@code followPlayers}
+     * in their order (the reference bot's tagged players): a group member wherever he is, else a ship of that name on our map.
+     */
+    static WorldSnapshot.Member pickLeader(JsonNode s, WorldSnapshot w) {
+        WorldSnapshot.Hero h = w.hero();
+        String who = text(s, "leader", "").strip();
+        List<String> wanted = new ArrayList<>();
+        if (!who.isEmpty()) {
+            wanted.add(who);
+        }
+        wanted.addAll(names(s, "followPlayers"));
+        for (String name : wanted) {
+            for (WorldSnapshot.Member m : w.group().members()) {
+                if (m.id() != h.id() && !m.loggedOut()
+                        && (name.equalsIgnoreCase(m.name()) || name.equals(String.valueOf(m.id())))) {
+                    return m;
+                }
+            }
+        }
+        if (who.isEmpty()) {
+            for (WorldSnapshot.Member m : w.group().members()) {
+                if (m.id() != h.id() && !m.loggedOut() && m.id() == w.group().leaderId()) {
+                    return m;
+                }
+            }
+        }
+        for (String name : names(s, "followPlayers")) {
+            for (WorldSnapshot.Ship x : w.ships().values()) {
+                if (!x.npc() && x.id() != h.id() && (name.equalsIgnoreCase(x.name()) || name.equals(String.valueOf(x.id())))) {
+                    WorldSnapshot.Ship aim = w.ships().get(x.attackTargetId());
+                    return new WorldSnapshot.Member(x.id(), x.name(), 0, x.factionId(), h.mapId(), x.x(), x.y(), x.health(),
+                            false, x.cloaked(), aim == null ? null : aim.name(), aim == null ? null : aim.health(), false, 0);
+                }
+            }
+        }
+        return null;
+    }
+
     private boolean followLeader(JsonNode s, WorldSnapshot w) {
-        if (!on(s, "followLeader", false)) {
+        if (!follower(s)) {
             return false;
         }
         WorldSnapshot.Hero h = w.hero();
         String who = text(s, "leader", "").strip();
-        WorldSnapshot.Member leader = null;
-        for (WorldSnapshot.Member m : w.group().members()) {
-            if (m.id() == h.id()) {
-                continue;
-            }
-            boolean byName = !who.isEmpty() && (who.equalsIgnoreCase(m.name()) || who.equals(String.valueOf(m.id())));
-            boolean byGroup = who.isEmpty() && m.id() == w.group().leaderId();
-            if (byName || byGroup) {
-                leader = m;
-            }
-        }
-        if (leader == null || leader.loggedOut()) {
-            String told = who.isEmpty() ? "the group has no leader" : who + " is not in the group";
+        WorldSnapshot.Member leader = pickLeader(s, w);
+        if (leader == null) {
+            String told = who.isEmpty() && names(s, "followPlayers").isEmpty() ? "the group has no leader"
+                    : "nobody to follow in the group or on the map";
             if (!told.equals(leaderTold)) {
                 leaderTold = told;
                 log.info("Following the leader: {} — working myself", told);

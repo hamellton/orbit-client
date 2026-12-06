@@ -17,6 +17,8 @@ EBG Fast
 [Behemoth]
 Behemoth
 Behemoth Train
+Behemoth Follow
+Behemoth Leader
 Behemoth Careful
 Behemoth Bold
 [Blacklight]

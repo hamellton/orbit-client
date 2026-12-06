@@ -111,7 +111,21 @@ final class BehemothSection implements Section {
     private final JCheckBox straight = new JCheckBox(orbit.app.I18n.t("Also back away from those who shot at us, and go straight to the Behemoth once the locator finds it"));
     private final JComboBox<String> focus = new JComboBox<>(new String[] {orbit.app.I18n.t("Behemoth first"), orbit.app.I18n.t("Players first")});
     private final ItemBox pvpAmmo = new ItemBox(ItemCatalog.LASERS, true);
-    private final JCheckBox follow = new JCheckBox(orbit.app.I18n.t("Follow the group leader"));
+    /** {@code role}: SOLO, LEADER, FOLLOWER (configs before it: {@code followLeader}). */
+    private final JComboBox<String> role = new JComboBox<>(new String[] {orbit.app.I18n.t("Solo"),
+            orbit.app.I18n.t("Leader: others follow me"), orbit.app.I18n.t("Follower: I follow the leader")});
+    static final String[] ROLES = {"SOLO", "LEADER", "FOLLOWER"};
+    private final javax.swing.JTextField followPlayers = new javax.swing.JTextField(24);
+    private final JCheckBox supportIce = new JCheckBox(orbit.app.I18n.t("Cold wave rocket (R-IC3) when the player's hull below, %"));
+    private final JSpinner supportIcePercent = Form.percent();
+    private final JCheckBox supportDcr = new JCheckBox(orbit.app.I18n.t("Deceleration rocket (DCR-250) when the player's hull below, %"));
+    private final JSpinner supportDcrPercent = Form.percent();
+    private final JCheckBox supportPld = new JCheckBox(orbit.app.I18n.t("PLD-8 when the player's hull below, %"));
+    private final JSpinner supportPldPercent = Form.percent();
+    private final JCheckBox supportMine = new JCheckBox(orbit.app.I18n.t("Mine when enemy players within 500, at least"));
+    private final JSpinner supportMineEnemies = Form.number(1, 20, 1);
+    private final JComboBox<String> supportMineItem = new JComboBox<>(new String[] {"SLM-01", "DDM-01"});
+    static final String[] MINES = {"ammunition_mine_slm-01", "ammunition_mine_ddm-01"};
     private final javax.swing.JTextField leader = new javax.swing.JTextField(18);
     private final JSpinner followDistance = Form.number(100, 2_000, 50);
     private final JComponent fine;
@@ -197,7 +211,11 @@ final class BehemothSection implements Section {
         avoidSpawn.addActionListener(e -> sync());
         respond.addActionListener(e -> sync());
         hunt.addActionListener(e -> sync());
-        follow.addActionListener(e -> sync());
+        role.addActionListener(e -> sync());
+        supportIce.addActionListener(e -> sync());
+        supportDcr.addActionListener(e -> sync());
+        supportPld.addActionListener(e -> sync());
+        supportMine.addActionListener(e -> sync());
         straight.addActionListener(e -> sync());
         relearnTimers.addActionListener(e -> relearnMinutes.setEnabled(relearnTimers.isSelected()));
         tips();
@@ -294,10 +312,18 @@ final class BehemothSection implements Section {
                 .row(orbit.app.I18n.t("Whom to attack first"), focus)
                 .row(orbit.app.I18n.t("Ammo against players"), pvpAmmo)
                 .note(orbit.app.I18n.t("All off: the bot leaves players alone. Own clan, allies and group are not enemies."))
+                .section(orbit.app.I18n.t("Support in a fight with players"))
+                .row("", Form.inline(supportIce, supportIcePercent))
+                .row("", Form.inline(supportDcr, supportDcrPercent))
+                .row("", Form.inline(supportPld, supportPldPercent))
+                .row("", Form.inline(supportMine, supportMineEnemies, supportMineItem))
+                .note(orbit.app.I18n.t("Used on the player being fought — our own, the leader's target or one shooting the group — when the game shows the item ready."))
                 .section(orbit.app.I18n.t("Group"))
-                .row("", follow)
+                .row(orbit.app.I18n.t("Role"), role)
                 .row(orbit.app.I18n.t("Leader"), leader)
+                .row(orbit.app.I18n.t("Also follow (names, in order)"), followPlayers)
                 .row(orbit.app.I18n.t("Stay from the leader no farther than"), followDistance)
+                .note(orbit.app.I18n.t("Leader: works on its own; invite the followers in the «Group» tab (invite players from the list). Follower: accept the leader's invitation there; on the leader's map, beside him, hits his target; the Behemoth — itself; nobody to follow — works on its own."))
                 .build(false);
         fineToggle.setBorderPainted(false);
         fineToggle.setContentAreaFilled(false);
@@ -453,6 +479,7 @@ final class BehemothSection implements Section {
         focus.setToolTipText(orbit.app.I18n.t("Behemoth first — players only while it is absent; players first — even when the Behemoth is near"));
         pvpAmmo.setToolTipText(orbit.app.I18n.t("Ammo against players; if none chosen — whatever is set in the game"));
         leader.setToolTipText(orbit.app.I18n.t("Name or number of the leader in the group; empty — the group leader"));
+        followPlayers.setToolTipText(orbit.app.I18n.t("Player names or numbers, comma-separated, in order: the first one found in the group or on our map is followed"));
         followDistance.setToolTipText(orbit.app.I18n.t("Stay no farther than this from the leader"));
         linkBelow.setToolTipText(orbit.app.I18n.t("HP Link (checkbox in the Behemoth row) — while ship HP is below this; 0 % — always"));
         changeMap.setToolTipText(orbit.app.I18n.t("How long to wait on the map after arrival (or after the spawn time), then another map"));
@@ -477,7 +504,14 @@ final class BehemothSection implements Section {
         deathsPerSpawn.setEnabled(t);
         respondRadius.setEnabled(respond.isSelected());
         huntRadius.setEnabled(hunt.isSelected());
-        leader.setEnabled(follow.isSelected());
+        boolean follows = role.getSelectedIndex() == 2;
+        leader.setEnabled(follows);
+        followPlayers.setEnabled(follows);
+        supportIcePercent.setEnabled(supportIce.isSelected());
+        supportDcrPercent.setEnabled(supportDcr.isSelected());
+        supportPldPercent.setEnabled(supportPld.isSelected());
+        supportMineEnemies.setEnabled(supportMine.isSelected());
+        supportMineItem.setEnabled(supportMine.isSelected());
         cloakFormation.setEnabled(useCloak.isSelected());
         cloakRefill.setEnabled(useCloak.isSelected());
         cloakCraft.setEnabled(useCloak.isSelected() && cloakRefill.isSelected());
@@ -486,7 +520,7 @@ final class BehemothSection implements Section {
         empAfterIsh.setEnabled(powers.isSelected());
         freeSideRadius.setEnabled(freeSide.isSelected() || awayFromPortals.isSelected());
         avoidSpawnRadius.setEnabled(avoidSpawn.isSelected());
-        followDistance.setEnabled(follow.isSelected());
+        followDistance.setEnabled(follows);
         fightBoxesCrowd.setEnabled(straight.isSelected());
     }
 
@@ -605,7 +639,22 @@ final class BehemothSection implements Section {
         focus.setSelectedIndex("ENEMY".equals(m.path("enemyFocus").asText("BEHEMOTH")) ? 1 : 0);
         String pa = m.path("pvpAmmo").asText("");
         pvpAmmo.set(pa.isBlank() ? null : pa);
-        follow.setSelected(m.path("followLeader").asBoolean(false));
+        String r = m.path("role").asText("");
+        role.setSelectedIndex(r.isBlank() ? (m.path("followLeader").asBoolean(false) ? 2 : 0)
+                : Math.max(0, java.util.Arrays.asList(ROLES).indexOf(r.toUpperCase(java.util.Locale.ROOT))));
+        java.util.List<String> fp = new java.util.ArrayList<>();
+        m.path("followPlayers").forEach(n -> fp.add(n.asText()));
+        followPlayers.setText(String.join(", ", fp));
+        supportIce.setSelected(m.path("supportIce").asBoolean(false));
+        Form.set(supportIcePercent, m.path("supportIcePercent").asInt(100));
+        supportDcr.setSelected(m.path("supportDcr").asBoolean(false));
+        Form.set(supportDcrPercent, m.path("supportDcrPercent").asInt(88));
+        supportPld.setSelected(m.path("supportPld").asBoolean(false));
+        Form.set(supportPldPercent, m.path("supportPldPercent").asInt(90));
+        supportMine.setSelected(m.path("supportMine").asBoolean(false));
+        Form.set(supportMineEnemies, m.path("supportMineEnemies").asInt(1));
+        supportMineItem.setSelectedIndex(Math.max(0, java.util.Arrays.asList(MINES).indexOf(
+                m.path("supportMineItem").asText(MINES[0]))));
         leader.setText(m.path("leader").asText(""));
         Form.set(followDistance, m.path("followDistance").asInt(400));
         sync();
@@ -733,7 +782,23 @@ final class BehemothSection implements Section {
         }
         m.put("enemyFocus", focus.getSelectedIndex() == 1 ? "ENEMY" : "BEHEMOTH");
         m.put("pvpAmmo", pvpAmmo.get() != null ? pvpAmmo.get() : "");
-        m.put("followLeader", follow.isSelected());
+        m.put("role", ROLES[Math.max(0, role.getSelectedIndex())]);
+        m.put("followLeader", role.getSelectedIndex() == 2); // older builds read this
+        com.fasterxml.jackson.databind.node.ArrayNode fpl = m.putArray("followPlayers");
+        for (String n : followPlayers.getText().split(",")) {
+            if (!n.isBlank()) {
+                fpl.add(n.strip());
+            }
+        }
+        m.put("supportIce", supportIce.isSelected());
+        m.put("supportIcePercent", Form.intOf(supportIcePercent));
+        m.put("supportDcr", supportDcr.isSelected());
+        m.put("supportDcrPercent", Form.intOf(supportDcrPercent));
+        m.put("supportPld", supportPld.isSelected());
+        m.put("supportPldPercent", Form.intOf(supportPldPercent));
+        m.put("supportMine", supportMine.isSelected());
+        m.put("supportMineEnemies", Form.intOf(supportMineEnemies));
+        m.put("supportMineItem", MINES[Math.max(0, supportMineItem.getSelectedIndex())]);
         m.put("leader", leader.getText().strip());
         m.put("followDistance", Form.intOf(followDistance));
         return c.withModuleSettings(KEY, m);

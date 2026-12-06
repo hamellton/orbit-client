@@ -4636,5 +4636,20 @@
  ": close it and start it from that folder (its start file there), not from bin. No new vault is made here.": ": закрийте її і запустіть з тієї теки (її файлом запуску там), не з bin. Нове сховище тут не створюється.",
  "Create an empty vault": "Створити порожнє сховище",
  "A new vault is EMPTY: every account (logins, passwords, proxies) stays in the old file ": "Нове сховище ПОРОЖНЄ: усі акаунти (логіни, паролі, проксі) залишаться в старому файлі ",
- " and comes back only with the OLD master password. Without it the accounts must be added again by hand. If the password was only mistyped, press Cancel and type it again.": " і повернуться лише зі СТАРИМ майстер-паролем. Без нього акаунти доведеться додати заново вручну. Якщо пароль просто набрано з помилкою — натисніть «Скасувати» і введіть його ще раз."
+ " and comes back only with the OLD master password. Without it the accounts must be added again by hand. If the password was only mistyped, press Cancel and type it again.": " і повернуться лише зі СТАРИМ майстер-паролем. Без нього акаунти доведеться додати заново вручну. Якщо пароль просто набрано з помилкою — натисніть «Скасувати» і введіть його ще раз.",
+ "Solo": "Сам",
+ "Leader: others follow me": "Лідер: за мною йдуть",
+ "Follower: I follow the leader": "Ведений: іду за лідером",
+ "Cold wave rocket (R-IC3) when the player's hull below, %": "Крижана ракета (R-IC3), коли корпус гравця нижче, %",
+ "Deceleration rocket (DCR-250) when the player's hull below, %": "Гальмівна ракета (DCR-250), коли корпус гравця нижче, %",
+ "PLD-8 when the player's hull below, %": "PLD-8, коли корпус гравця нижче, %",
+ "Mine when enemy players within 500, at least": "Міна, коли ворогів ближче 500 не менше",
+ "Support in a fight with players": "Підтримка в бою з гравцями",
+ "Used on the player being fought — our own, the leader's target or one shooting the group — when the game shows the item ready.": "По гравцю, з яким іде бій — своєму, цілі лідера чи тому, хто б'є групу, — коли гра показує предмет готовим.",
+ "Role": "Роль",
+ "Also follow (names, in order)": "Ще йти за (імена, по черзі)",
+ "Leader: works on its own; invite the followers in the «Group» tab (invite players from the list). Follower: accept the leader's invitation there; on the leader's map, beside him, hits his target; the Behemoth — itself; nobody to follow — works on its own.": "Лідер: працює сам; ведених запросити на вкладці «Група» (запрошувати гравців зі списку). Ведений: там само приймати запрошення лідера; на карті лідера, поруч із ним, б'є його ціль; бегемота — сам; йти нема за ким — працює сам.",
+ "Player names or numbers, comma-separated, in order: the first one found in the group or on our map is followed": "Імена або номери гравців через кому, по черзі: іти за першим, хто знайдеться в групі чи на нашій карті",
+ "[Default] Behemoth in a train as a follower: on the leader's map beside him, hits his target and the Behemoth, defends the group, fights back; cold wave, DCR-250 and PLD-8 at the player being fought. The leader: put his name in «Leader» (empty — the group's leader) and in the «Group» tab's list (accept from the list).": "[Default] Бегемот у паротязі, ведений: на карті лідера поруч із ним, б'є його ціль і бегемота, захищає групу, відповідає тим, хто стріляє; крижана ракета, DCR-250 і PLD-8 по гравцю, з яким бій. Лідер: його ім'я — у полі «Лідер» (порожньо — лідер групи) і в список вкладки «Група» (приймати від списку).",
+ "[Default] Behemoth in a train as the leader: works as «Behemoth Train» (keeps hitting among other players), defends the group and fights back; the followers come after it. Put the followers' names in the «Group» tab's list (invite players from the list).": "[Default] Бегемот у паротязі, лідер: працює як «Behemoth Train» (б'є й серед чужих гравців), захищає групу, відповідає тим, хто стріляє; ведені йдуть за ним. Імена ведених — у список вкладки «Група» (запрошувати гравців зі списку)."
 }

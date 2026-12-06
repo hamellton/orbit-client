@@ -454,6 +454,31 @@ class BehemothModuleTest {
     }
 
     @Test
+    void theRoleDecidesWhoFollowsAndTheListNamesWhom() throws Exception {
+        // a Behemoth train (2026-12-06, as the reference bot's tagged players and the reference bot's Follow): role FOLLOWER follows the
+        // first of «followPlayers» found; LEADER never follows, even with the older followLeader still set
+        var json = new com.fasterxml.jackson.databind.ObjectMapper();
+        assertTrue(BehemothModule.follower(json.readTree("{\"followLeader\": true}")), "configs before the role");
+        assertFalse(BehemothModule.follower(json.readTree("{\"role\": \"LEADER\", \"followLeader\": true}")));
+        assertTrue(BehemothModule.follower(json.readTree("{\"role\": \"FOLLOWER\"}")));
+
+        Sim sim = new Sim(with(config(300), "{\"role\": \"FOLLOWER\", \"leader\": \"Nobody\", \"followPlayers\": [\"Someone\", \"boss\"]}"),
+                308, 5_700, 2_600);
+        BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
+        groupWithLeader(sim, 307, 6_000, 6_000);
+        m.workingMap();
+        sim.run(m::tick, 500);
+        assertEquals(307, m.workingMap(), "«boss» from the list (any case) is in the group, on 2-BL");
+
+        Sim lead = new Sim(with(config(300), "{\"role\": \"LEADER\", \"followLeader\": true}"), 308, 5_700, 2_600);
+        BehemothModule l = new BehemothModule(lead.ctx, SpawnMemory.inMemory());
+        groupWithLeader(lead, 307, 6_000, 6_000);
+        l.workingMap();
+        lead.run(l::tick, 500);
+        assertFalse(l.status().contains("leader"), "the leader works on its own: " + l.status());
+    }
+
+    @Test
     void arrivingOnTimeWaitsOnItsOwnMapUntilTheFlightLeavesJustEnough() throws Exception {
         // the reference bot's the reference bot: «due in 129s, travel 130s, lead 0s»
         Sim sim = new Sim(with(config(30), "{\"arriveOnTime\": true}"), 308, 5_700, 2_600);
