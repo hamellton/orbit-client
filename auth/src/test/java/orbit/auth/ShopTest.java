@@ -80,6 +80,20 @@ class ShopTest {
         assertEquals(null, Shop.tabOf("ammunition_laser_lcb-10"));
     }
 
+    @Test
+    void theOfferKeyedByTheItemWinsOverAnotherShowingIt() throws Exception {
+        // invented: an event's copy of the Moth listed before the shop's own offer
+        String tab = "<script>Shop.Parameters = { category : 'drones', itemData : {"
+                + "\"event_moth\":{\"category\":\"event\",\"price\":90000,\"currency\":\"real\",\"maxAmount\":1,"
+                + "\"imageVars\":{\"loot_id\":\"drone_formation_f-09-mo\"}},"
+                + "\"drone_formation_f-09-mo\":{\"category\":\"drone\",\"price\":100000,\"currency\":\"real\",\"maxAmount\":1,"
+                + "\"imageVars\":{\"loot_id\":\"drone_formation_f-09-mo\"}}"
+                + "} };</script>";
+        Shop.Item moth = Shop.parseByLoot(tab).get("drone_formation_f-09-mo");
+        assertEquals("drone_formation_f-09-mo", moth.id());
+        assertEquals("drone", moth.category());
+    }
+
     /** A P.E.T. gear with levels as the pet gear tab sends it (invented values): the level the P.E.T. allows, prices. */
     static final String GEAR_TAB = "<script>Shop.Parameters = { category : 'petgear', itemData : {"
             + "\"equipment_petgear_g-ar1\":{\"category\":\"petgear\",\"code\":\"G-AR1\",\"price\":2500,\"currency\":\"real\","

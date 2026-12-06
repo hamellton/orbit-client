@@ -99,6 +99,39 @@ public final class Shop {
         }
     }
 
+    /** When each tab's page was last kept after a refused purchase (not more often than once an hour per tab). */
+    private static final Map<String, Long> KEPT_AT = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * After a purchase the server answered with an error status, the tab's page as it is now, for a look at the offer
+     * (live 2026-12-06: the Moth formation answered 500 with an empty body on nine starters, though two had bought it
+     * the same way on 2026-12-01): {@code local/debug/shop-<tab>-<time>.html}, owner-only; once an hour per tab.
+     */
+    private String keepTab(String tab) {
+        long now = System.currentTimeMillis();
+        Long last = KEPT_AT.get(tab);
+        if (last != null && now - last < 3_600_000L) {
+            return null;
+        }
+        KEPT_AT.put(tab, now);
+        try {
+            HttpSession.Response p = http.get(origin + tabPage(tab), origin + START_PAGE);
+            java.nio.file.Path f = java.nio.file.Path.of("local", "debug", "shop-" + tab + "-"
+                    + java.time.LocalTime.now().withNano(0).toString().replace(":", "") + ".html");
+            java.nio.file.Files.createDirectories(f.getParent());
+            java.nio.file.Files.writeString(f, p.body() == null ? "" : p.body());
+            try {
+                java.nio.file.Files.setPosixFilePermissions(f,
+                        java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"));
+            } catch (UnsupportedOperationException ignored) {
+                // not a POSIX file system
+            }
+            return f.toString();
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
     /** Where a shop page that could not be read is kept for a look (local, owner-only). */
     static final java.nio.file.Path LAST_PAGE = java.nio.file.Path.of("local", "shop-last-page.html");
 
@@ -166,7 +199,14 @@ public final class Shop {
                 return;
             }
             String loot = o.path("imageVars").path("loot_id").asText(e.getKey());
-            out.putIfAbsent(loot, Item.of(e.getKey(), o));
+            // the offer keyed by the item itself wins over another one showing the same item (an event's or a sale's
+            // copy on the tab): the formations' purchases answered 500 from 2026-12-02 on, the first offer of the loot
+            // taken; the drones keep their own numbered keys («1» Flax, «2» Iris)
+            if (e.getKey().equals(loot)) {
+                out.put(loot, Item.of(e.getKey(), o));
+            } else {
+                out.putIfAbsent(loot, Item.of(e.getKey(), o));
+            }
         });
         return out;
     }
@@ -221,10 +261,13 @@ public final class Shop {
 
     /** As above at a level of the offer ({@code 0}: none). */
     public String purchase(Item item, int amount, String tab, int level) throws IOException {
-        HttpSession.Response r = http.postForm(origin + "/ajax/shop.php", purchaseForm(item, amount, level), origin + tabPage(tab));
+        Map<String, String> form = purchaseForm(item, amount, level);
+        HttpSession.Response r = http.postForm(origin + "/ajax/shop.php", form, origin + tabPage(tab));
         String body = r.body() == null ? "" : r.body().strip();
         if (r.status() != 200) {
-            throw new IOException("purchase: answer " + r.status() + bodyTail(body));
+            String kept = keepTab(tab);
+            throw new IOException("purchase: answer " + r.status() + bodyTail(body) + "; sent " + form
+                    + (kept == null ? "" : "; tab page saved in " + kept));
         }
         return SecretMask.mask(body.length() > 400 ? body.substring(0, 400) + "…" : body);
     }
