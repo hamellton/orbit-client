@@ -628,7 +628,7 @@ every decision and change goes to the leveling log ("strategist: …", "strategi
 
 ## Stable point and the isolation rule (chosen 2026-11-25)
 
-- The tag `stable-2026-11-25` (commit cfee6aa) — the stable build before the work on the leveling mode. The builds after it, while this
+- The tag `stable-2026-11-25` (commit 295d027) — the stable build before the work on the leveling mode. The builds after it, while this
   work goes on, are **unstable**; one can return to the stable one by the tag.
 - Everything before it must work as it worked: changes concern only the leveling mode (the configs of the "Leveling" folder,
   `orbit.bot.level`, `LevelWatch`, `AuctionWatch`, module settings off by default). A change to shared code — only as
@@ -651,7 +651,7 @@ window, the "Accounts" tab of the config windows, launch sets, the manager's "Co
 `AccountRunner` remembers the faction of any account in `local/factions.properties` (read from the game only, it does not affect the game).
 
 The new code is in `orbit.bot.level`, `orbit.app.LevelWatch`, `AuctionWatch`, `SiteRecon`, `bot/run/Refiner`, the configs of the "Leveling" folder and
-`plan.json`. The shared code with the tag `stable-2026-11-25` (cfee6aa) is touched as follows:
+`plan.json`. The shared code with the tag `stable-2026-11-25` (295d027) is touched as follows:
 
 **Only additions and settings that are off by default** (accounts not on leveling behave as before):
 `ConfigStore` (a second closed folder), the config window (a lock on it), `Hangars.listJson/hangarJson`, `Shop.byLoot/purchase/refused`

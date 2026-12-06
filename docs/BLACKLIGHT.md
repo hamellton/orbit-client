@@ -690,7 +690,7 @@ sources.
 
 ### Two behaviours at trains and their default configs (2026-11-20)
 
-Keep both the behaviour of the restore point (`best-2026-11-20`, edbb594) and the current one, switchable in the config as
+Keep both the behaviour of the restore point (`best-2026-11-20`, 0e211dc) and the current one, switchable in the config as
 simply as possible. The key `modules.behemoth.trainStyle`, in the window — «Behaviour at trains» at the start of the «Where to wait» section:
 
 | | `"v1"` or no key — as in the restore point | `"v2"` — current |

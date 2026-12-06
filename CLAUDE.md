@@ -51,7 +51,7 @@ Status: Stage 2 done; stage 3 in progress (login, game connection, vault, client
   for its CPU and memory cost: nothing heavy per frame, per row or per second (read files, configs, snapshots once and
   keep them; draw only what is seen, as rarely as it still looks right); after a change that runs often, measure the
   load. Notes and open checks: `docs/PLAN.md` "Program load".
-- Stable point: tag `stable-2026-11-25` (cfee6aa) — the build before the leveling mode work. The leveling work must not
+- Stable point: tag `stable-2026-11-25` (295d027) — the build before the leveling mode work. The leveling work must not
   touch what worked before it: everything it adds is for the leveling mode only (its configs, `orbit.bot.level`,
   `LevelWatch`/`AuctionWatch`, settings off by default); a fix to shared code only with a reason in docs/LEVELING.md
   "Isolation".
