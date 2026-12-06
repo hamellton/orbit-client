@@ -182,6 +182,49 @@ class BuyWatchTest {
     }
 
     @Test
+    void aBoosterTheGameListsWithoutATimeIsNotBoughtWhileListed() throws Exception {
+        // a booster the game lists with a count and no time (as a shared one)
+        BotConfig.Buy buy = new BotConfig.Buy(true, List.of(), 0, 5_000, List.of("DMG-B01"), 0);
+        Sim sim = sim(buy, 0, 500_000);
+        sharedBooster(sim, "booster_dmg-b01", false);
+        FakeShop shop = new FakeShop();
+        BuyWatch w = new BuyWatch(sim.ctx);
+        w.setShop(shop);
+        runFor(sim, w, 40_000);
+        sim.now += 11 * 3_600_000L * Sim.MS;
+        runFor(sim, w, 30_000);
+        assertTrue(shop.bought.isEmpty(), "on while listed: " + shop.bought);
+        sharedBooster(sim, "booster_dmg-b01", true); // the game dropped it
+        runFor(sim, w, 30_000);
+        assertEquals(1, shop.bought.size(), "gone: bought again");
+    }
+
+    @Test
+    void theHoldAfterAPurchaseOutlivesARestart(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        // live: a booster the game did not show was bought again at every restart and piled up some 90 hours
+        BotConfig.Buy buy = new BotConfig.Buy(true, List.of(), 0, 5_000, List.of("DMG-B01"), 0);
+        Sim sim = new Sim(BotConfig.empty().withBuy(buy), 26, 7_500, 3_900, dir);
+        ShipInitializationCommand si = new ShipInitializationCommand();
+        si.userId = 1;
+        si.mapId = 26;
+        si.x = 7_500;
+        si.y = 3_900;
+        si.uridium = 500_000;
+        sim.world.apply(si, sim.now);
+        sim.menu("ammunition_laser_lcb-10", "ammunition_rocket_plt-2026");
+        boosters(sim, null, 0);
+        FakeShop shop = new FakeShop();
+        BuyWatch w = new BuyWatch(sim.ctx);
+        w.setShop(shop);
+        runFor(sim, w, 40_000);
+        assertEquals(1, shop.bought.size());
+        BuyWatch again = new BuyWatch(sim.ctx); // a restart: a new session's watch
+        again.setShop(shop);
+        runFor(sim, again, 200_000);
+        assertEquals(1, shop.bought.size(), "not bought again after the restart: " + shop.bought);
+    }
+
+    @Test
     void aBoughtBoosterTheGameShowsRunsItsTimeAsBefore() throws Exception {
         BotConfig.Buy buy = new BotConfig.Buy(true, List.of(), 0, 5_000, List.of("DMG-B01"), 0);
         Sim sim = sim(buy, 0, 500_000);

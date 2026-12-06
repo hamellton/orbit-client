@@ -72,6 +72,57 @@ final class BuyWatch {
     static final long NO_EFFECT_KEEP_MS = 24 * 3_600_000L;
     private final java.nio.file.Path noEffectFile;
 
+    /**
+     * The boosters' purchase times outlive a restart: the hold of {@link #BOOSTER_HOLD_MS} after a purchase the game
+     * does not show was lost at every restart, and each restart bought the booster again.
+     */
+    private boolean holdsLoaded;
+
+    private java.nio.file.Path holdsFile() {
+        return ctx.dataDir() == null ? null : ctx.dataDir().resolve("buy-boosters.json");
+    }
+
+    private void loadBoosterHolds(int heroId, long now) {
+        java.nio.file.Path f = holdsFile();
+        if (f == null || heroId == 0 || !java.nio.file.Files.exists(f)) {
+            return;
+        }
+        try {
+            long wall = System.currentTimeMillis();
+            orbit.config.Json.MAPPER.readTree(f.toFile()).properties().forEach(e -> {
+                String key = e.getKey();
+                long ago = wall - e.getValue().asLong();
+                if (key.startsWith(heroId + ":") && ago >= 0 && ago < BOOSTER_HOLD_MS) {
+                    boosterBought.put(key.substring(key.indexOf(':') + 1), now - ago * 1_000_000);
+                }
+            });
+        } catch (java.io.IOException | RuntimeException e) {
+            log.warn("Did not read {}: {}", f.getFileName(), e.toString());
+        }
+    }
+
+    private void saveBoosterHold(int heroId, String code) {
+        java.nio.file.Path f = holdsFile();
+        if (f == null || heroId == 0) {
+            return;
+        }
+        synchronized (BuyWatch.class) { // accounts of one server share the file
+            try {
+                com.fasterxml.jackson.databind.node.ObjectNode n = java.nio.file.Files.exists(f)
+                        ? (com.fasterxml.jackson.databind.node.ObjectNode) orbit.config.Json.MAPPER.readTree(f.toFile())
+                        : orbit.config.Json.MAPPER.createObjectNode();
+                long wall = System.currentTimeMillis();
+                n.properties().removeIf(e -> wall - e.getValue().asLong() >= BOOSTER_HOLD_MS);
+                n.put(heroId + ":" + code, wall);
+                java.nio.file.Path tmp = f.resolveSibling(f.getFileName() + ".new");
+                orbit.config.Json.MAPPER.writeValue(tmp.toFile(), n);
+                java.nio.file.Files.move(tmp, f, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (java.io.IOException | RuntimeException e) {
+                log.warn("Did not write {}: {}", f.getFileName(), e.toString());
+            }
+        }
+    }
+
     private void loadNoEffect() {
         if (noEffectFile == null || !java.nio.file.Files.exists(noEffectFile)) {
             return;
@@ -327,8 +378,23 @@ final class BuyWatch {
             }
             return;
         }
+        if (!holdsLoaded) {
+            holdsLoaded = true;
+            loadBoosterHolds(w.hero().id(), now);
+        }
         for (String code : b.boosters()) {
             WorldSnapshot.Booster have = w.boosters().active().get(ItemCatalog.boosterLootId(code));
+            // a booster the game lists without a time (a shared one: DMG-B02 is sold as «Shared Damage Booster»)
+            // is on while it is listed — bought again only once the game drops it (live: one such booster bought
+            // at every restart piled up some 90 hours)
+            if (have != null && have.secondsLeft() < 0 && have.amount() > 0) {
+                if (told.add("on:" + code)) {
+                    log.info("Booster {} is on as «{}» (the game shows no time) — not buying while it is listed", code,
+                            have.kind());
+                }
+                continue;
+            }
+            told.remove("on:" + code);
             long left = have == null ? 0 : Math.max(0, have.secondsLeftAt(now));
             if (left > 0) {
                 boosterBought.remove(code);
@@ -369,12 +435,13 @@ final class BuyWatch {
                 triedAt.put("b:" + code, now);
                 double uridium = uridium(w);
                 ShopAccess s = shop;
+                int heroId = w.hero().id();
                 worker.execute(() -> {
                     if (logContext != null) {
                         org.slf4j.MDC.setContextMap(logContext);
                     }
                     try {
-                        buyBooster(s, code, left, uridium, b);
+                        buyBooster(s, code, left, uridium, b, heroId);
                     } finally {
                         busy.set(false);
                     }
@@ -384,7 +451,7 @@ final class BuyWatch {
         }
     }
 
-    private void buyBooster(ShopAccess s, String code, long left, double uridium, BotConfig.Buy b) {
+    private void buyBooster(ShopAccess s, String code, long left, double uridium, BotConfig.Buy b, int heroId) {
         try {
             ShopAccess.Offer o = s.boosterOffers().get(code);
             if (o == null || o.price() <= 0) {
@@ -408,6 +475,7 @@ final class BuyWatch {
                     clock(left), orbit.world.Num.group(uridium));
             String answer = s.buy(o.item(), 1);
             boosterBought.put(code, ctx.now());
+            saveBoosterHold(heroId, code);
             told(answer, -1, uridium);
         } catch (java.io.IOException | RuntimeException e) {
             log.warn("Booster {}: purchase failed — {}", code, e.getMessage());

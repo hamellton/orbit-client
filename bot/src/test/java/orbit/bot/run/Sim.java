@@ -35,6 +35,10 @@ final class Sim {
     final BotContext ctx;
 
     Sim(BotConfig config, int mapId, int x, int y) {
+        this(config, mapId, x, y, null);
+    }
+
+    Sim(BotConfig config, int mapId, int x, int y, java.nio.file.Path dataDir) {
         this.config = config;
         ShipInitializationCommand si = new ShipInitializationCommand();
         si.userId = 1;
@@ -55,7 +59,7 @@ final class Sim {
         Traveler traveler = new Traveler(() -> world.snapshot(now), this::receive, nav, MapCatalog.bundled(), random, () -> now);
         ShipSetup ship = new ShipSetup(() -> world.snapshot(now), actions, () -> now, random);
         ctx = new BotContext(() -> world.snapshot(now), () -> this.config, actions, nav, traveler, MapCatalog.bundled(),
-                random, () -> now, (type, faction) -> repairs.add(new int[] {type, faction}), ship, null, new Stats());
+                random, () -> now, (type, faction) -> repairs.add(new int[] {type, faction}), ship, dataDir, new Stats());
     }
 
     /** Lasers and rockets in one item menu (the client sends the whole menu at once). */

@@ -283,6 +283,12 @@ SAFETY to the extent cubes need → KILL for cubes → 5b.1 CUBIKON; the rest of
   time, on this account DMG-B02 ×1) overwrote its own DMG-B02 with a time; the bot saw «0:00:00» and bought again (on 1.12
   9 more times until 02:17, when the 10 h worked). Now boosters are stored by name and kind: a shared one neither
   overwrites nor removes the own one, and of several under one name the own one with a time is seen.
+  *2026-12-07:* one damage booster piled up some 90 hours on an account. Two holes: the 10 h hold after a purchase lived
+  only in memory, so every restart (many on a day of deploys) bought the booster again; and a booster the game lists
+  without a time (as shared, with a count) counted as «run out». Now the purchase times are kept in
+  `<data dir>/buy-boosters.json` (hero id and code, dropped after 10 h) and read at the session's start, and a booster the
+  game lists without a time is taken as on while it is listed — bought again only once the game drops it; the journal
+  says «Booster X is on as «shared» (the game shows no time) — not buying while it is listed» once.
 - [~] 5.8 `safety`: fleeing by HP/enemies, repair, death rules, pauses, schedule, a full hold.
       *Done 2026-11-11:* the limit of paid respawns in a row («Safety → Death»: at a portal/in place no
       more than N times in a row, «in a row» — killed within M min after a respawn; then once at the base, the count
