@@ -1048,3 +1048,35 @@ module than «Quests» also have the quests alongside on (`alongside`), so the N
 mission, with the alongside crafts and time-limited quests off (`craft`, `diminishing` false): the crafts spend credits
 and uridium the plan keeps for equipment. Only the leveling configs changed.
 
+## A reference starter-chain module: structure and what we lack (analysis 2026-12-06)
+
+A common leveling module for new accounts was read at the bytecode level (its texts and numbers are encrypted, so only
+the structure, the settings, the states, rules on booleans and the game requests it sends are known; no ids or timings).
+
+- **Settings:** a company for a new account; account level and quest status in the window; four stages each with its
+  own switch — levels 0–7 (a clan tag to apply to, stop at level 7), levels 7–17 (respect the NPC table; player-kill
+  quests: a tagged player list, NPCs of one family as an option, maps to visit, change map every N minutes, 5 by
+  default), Prometheus quests (respect the NPC table; a «safe mode») and «afterwards» (a working map, take any quest
+  that can be done there).
+- **Stage choice:** more than one stage on — a conflict, nothing runs; otherwise the one that is on (7–17, 0–7,
+  Prometheus, afterwards). Stages do not follow each other by themselves.
+- **Work:** fly to the quest giver, send «giver approached», read the list, ask the quest's info, accept (limited tries
+  and resends, a wider range after a while if the giver is not «in range»); the lowest starter quest first; for 7–17 and
+  Prometheus fixed **batches** — every quest of a batch accepted at one giver, then a **privilege request** (the tracked
+  quest), a wait for the condition trees, then steps on map slots per company (x-1 … x-8), finished missions latched.
+  Phases of a quest: slot bar, travel, field (kill/collect), ore sale at the refinery, a map asset, the starter gate
+  (asset activation), clan, Skylab, giver.
+- **Ore update quests** (`USE_ORE_UPDATE`): a lab update with the needed ore into the laser or rocket slot; ore it lacks
+  is gathered from ore boxes first.
+- **Player-kill quests:** a target from the tagged list on the chosen maps, players with PvP protection skipped;
+  otherwise NPCs.
+- **Safe mode:** an NPC is pulled step by step to a portal and fought there.
+- **A central plan:** each account's next step is a pure function of its state, published to the manager, which can
+  drive every account's step.
+
+**Already here** (`QuestModule` with `types: STARTER`, `LevelWatch`): the starter chain by giver, slot bar, ore sale, the
+starter gate, map assets, Skylab, lowest starter first, kill/collect with the NPC table, quest progress in the window,
+cargo. **Not here yet** (candidates, not decided): the privilege request after accepting several quests; joining a clan
+for the «be in a clan» condition (a clan tag setting); ore update quests by a lab update; player-kill quests with a
+player list, map rotation and the PvP-protection skip; pulling NPCs to a portal for dangerous quests.
+
