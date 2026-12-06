@@ -1421,6 +1421,14 @@ Keep watching the load, record findings and measurements in this section.
       could not keep up. Now the timer repaints only the maps (the account screen — 10 times/s, tiles — 4), the rest once a
       second with new data. Board: the account view's side panel is still repainted together with the map 10 times/s
       (`AccountView`) — can be reduced the same way if needed.
+- A slow window on a cloud host seen through a remote desktop (2026-12-06): the host itself was idle (70–80 % of the CPU
+  free, load 0.5 on 2 cores, no swap, garbage collection ≈ 20 ms every few seconds, all accounts working). The bottleneck
+  was the remote desktop channel: ≈ 42 GB passed through its tunnel in about a day (≈ 1 MB/s without a break), 2.7 MB of
+  screen pictures waited in the host's send queue, so every click waited behind them. The cause is the maps redrawn on
+  screen (an account's tab or «All»): the remote desktop sends every changed frame. What helps at once: leave the
+  accounts page (no maps) or minimize the window when not watching; 16-bit colour, no wallpaper and no font smoothing in
+  the remote desktop client. A lower map frame rate under a remote desktop (2–4 instead of 10) would unload the channel
+  but changes the frozen map — only with consent, not done.
 - [ ] **To check (postponed 2026-12-05):** a measurement with running accounts after lightening the overviews (maps 4 times a
       second, the light mode, size S in Deck): the process's CPU and memory, by threads (window, `bot-loop`, `game-*`), with
       the light mode and without; a JFR profile of 5–10 min — hot spots in the bots themselves.

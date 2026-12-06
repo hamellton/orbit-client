@@ -295,6 +295,26 @@ It works only in ζ and only while the event runs and the cap is not reached (`W
 To check live during Chromin Rush: whether after death the stage with Devourer really starts anew; who
 drops chromin (Devourer below 25 % or NPCs at death); whether `ChrominUpdateCommand` comes outside the event.
 
+**Chromin of ordinary Zeta runs, measured (2026-12-06, two accounts of a cloud host on two servers, 9 whole runs, sums
+of the loot journal from entering the gate to leaving it).** The farming mode has not run live yet; these figures are the
+base to compare it with.
+
+| | Value |
+|---|---|
+| One whole Zeta | ≈ 2 400 chromin on average (21 780 for 9 runs); usually 2 000–2 600, from 1 920 up to 4 200 (a run of 71 min instead of ≈ 30) |
+| Per account | ≈ 2 110 (5 runs: 2 220, 2 100, 2 100, 2 160, 1 980) and ≈ 2 800 (4 runs: 2 580, 4 200, 1 920, 2 520) |
+| A day | 12 120 and 11 220 in ≈ 9.5 h of gates (4–5 Zeta each; the extra energy ran out first, not the time); the day's chromin counter matched the loot journal exactly |
+| Per hour of gates | ≈ 4 800 for a whole run; waves 1–24 ≈ 3 400, the Devourer stage (wave 25 to the exit) ≈ 2 600 |
+| Where it drops | at the end of a stage (waves 3, 6, 9 …), most at stage 22–24 (≈ 470 a run); the Devourer stage ≈ 360 a run (3 600 over ≈ 10 runs, 8–9 min each); no drops from Devourer itself were seen |
+| What it buys | one SG3N-B03 shield takes 1 800 chromin (plus 5 000 rinusk, 2 micro-transistors, 2 hybrid processors, docs/CRAFT.md), so one Zeta ≈ 1.3 shields and a day of 12 000 ≈ 6 shields |
+
+An estimate of the farming mode from these figures (not checked): it repeats the Devourer stage, ≈ 360 chromin a circle,
+one life a circle, up to 4 circles on the gate's own 5 lives (the last is not spent) — ≈ 2 400 + 4 × 360 ≈ 3 800 per Zeta
+in ≈ 65–70 min instead of ≈ 30. Per hour this is less than ordinary runs, but while the day's Zeta are limited by extra
+energy rather than time it is a gain on top (for the day above ≈ 19 000 and ≈ 17 000 instead of 12 120 and 11 220,
+≈ 10 shields instead of 6). It pays off more only if a repeated stage or Devourer at low HP drops more than once — to see in
+one live run with the mode on.
+
 **Default configs** "Galaxy Gates Zeta" and "Galaxy Gates Kappa". The base is our "Galaxy Gates ABG" (spins only for
 free energy, keep lives ≥ 3, enter from 2 lives). From the memory bot's `GG_ZETA`/`GG_KAPPA`: fight and flight —
 configuration 1 and Moth, flee and repair — configuration 2 and Wheel. Healing by an ability: ζ — at HP below 75 %, the can —

@@ -284,9 +284,7 @@ mine, burns a leech and a precise aim.
   ISH 70 %, the pet's combat beacon and the pet only at the Behemoth, a map change after 15 s); «Behemoth Train Follow» —
   a fighting follower of the group's leader (defends him and itself, attacks enemies within 800 with UCB-100, NPCs too,
   the Behemoth's boxes during the fight, 20 s on after the leader dies, accepts group invitations).
-- **Standard configs** «Behemoth Follow» (a follower: group defence, answering shooters, support rockets on, mine
-  off; «Group» — accept from a list) and «Behemoth Leader» (a leader based on «Behemoth Train»; «Group» — invite a
-  list). The names of the leader and followers are entered by hand.
+  The names and ids of the leader and the followers are entered by hand.
 - **Leader died** (`fightOnAfterLeaderSeconds`, default 20 — as in the reference `FIGHT_ON_AFTER_LEADER_DIES_SECONDS`):
   the leader is destroyed (hull 0 in the group data or destroyed before our eyes) — the follower does not follow while he is dead and for this many
   seconds after, fights on the current map (`chosen` — this map), then follows again.
@@ -313,6 +311,20 @@ mine, burns a leech and a precise aim.
   program on the board; with `followContacts` (on) an online friend or clanmate with a known map; a ship of that name on
   our map. A leader on our map whose place is unknown (only the friend list's map) — the follower works on its own until
   he is in sight. Both switches in the «Group» part of the config window.
+- **A follower set up like an observed one (2026-12-06).** Two follower setups seen in live play, and the settings that give
+  the same behaviour here (a local config is a copy of the default; ids and names are entered by hand):
+
+  | Observed behaviour | Settings here |
+  |---|---|
+  | A supporting follower of one fixed leader (by player id): jumps through portals after him; supports with ice, DCR-250, PLD-8, SLM-01 mines, the pet's mega mine and sacrificial flame, JAM-X within 750; boxes in Moth; attacks the players of its blacklist and enemies near; invites a fixed list of players every minute; never repairs; revives at the portal; the pet in combo guard, HP Link | a copy of «Behemoth Follow»: `leader` = the id, `blacklist`, `huntEnemies` 1 500, `hpLinkPercent` 80, the pet gear `COMBO_GUARD`; «Group»: invite the list, open invitations, accept off; safety: `repairHpMax` 0, revive `PORTAL` |
+  | A fighting follower of the group's master or of players with a mark: goes to the group leader's map (checked every 5 s), defends him and itself, hits players and NPCs within 800–1 250 with UCB-100, takes the boss's boxes during the fight, fights on 20 s after the leader dies; repairs only with no NPC near and below 50 %; revives at the portal | a copy of «Behemoth Train Follow»: `role` `FOLLOWER`, `leader` empty (the group leader), `followPlayers` = the marked players' ids, `respondPlayers` (radius 1 250), `defendGroup`, `huntEnemies` 800, `pvpAmmo` UCB-100, `killOthers`, maps 1-, 2- and 3-BL; safety: `repairHpMax` 0, `repairHpNoNpc` 0.5, revive `PORTAL`, `waitAfterReviveSec` 3; «Group»: accept from anyone |
+
+  Neither setup leaves the crowd or repairs early, so the pre-start check warns «behemoth among trains: does not leave the
+  crowd» and «repair at HP below 0 %» — on purpose, both observed followers work this way. Observed besides: both died
+  often (dozens of times a day); the fighting one ran in a limited mode that did only NPCs and boxes, so here it behaves as
+  its settings say rather than as it was seen. One account runs in one program only: two programs on the same account
+  throw each other out of the game. The map from the friend list needs the leader in the follower's friend list or clan; otherwise
+  the follower finds him only in the group or on its own map.
 
 **Added more (2026-11-13), by ticks:**
 - `arriveOnTime` — arrival exactly at the spawn (a cycle module: «due 129 s, travel 130 s, lead 0 s»): while the next behemoth is

@@ -156,3 +156,13 @@ config window's «Season and quests» (`modules.quests.trekDailies`, off by defa
   a time, at least 6 s apart; after the keys change the state is asked again (action 0, as the client's key handler). A
   search the keys did not answer within 20 s — no searches for 10 min. The sector rewards it reaches are taken as before.
 - **Not yet:** passing a galaxy gate (`FINISH_GALAXY_GATES`), the GGEU dispatch gates, damage on DSE and VoG maps.
+
+**Live (2026-12-06, starters and a cloud host).** Half a minute after entering, a starter saw its 5 missions (a gate, DSE
+damage, Permits, one more and mines) and within a minute spent all 52 FTL keys (5 searches of 10, then 1 and 1; a search
+costs 1 key), then took the reward of the sector it reached. Another starter saw cargo, a gate, DSE, GGEU and Permit+.
+Starters keep no ACM-01, so the mine mission is skipped with one journal line — the mission gives 3 keys a day.
+
+- [ ] Mines for the mine mission: buy a few ACM-01 for credits while the mission is open (exactly what it needs). Not
+      decided.
+- [ ] The gate mission (7 keys, the most valuable): pass any galaxy gate the account can build or already has.
+- [ ] Permit retrievers: check in the journal that one goes out when a Permit is in stock.

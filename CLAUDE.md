@@ -24,7 +24,8 @@ Status: Stage 2 done; stage 3 in progress (login, game connection, vault, client
    Write "an account", "a live run", "a test machine", "in live play" instead.
 5. **Abstract, correct descriptions**: say what the code does and why in general terms; a live observation is described
    by what happened, not by whom or where.
-6. Before every commit, scan the staged diff for rules 1–4 (`scripts/check-neutral.sh`); a finding blocks the commit.
+6. Before every commit, scan the staged diff for rules 1–4 (`scripts/check-neutral.sh`); a finding blocks the commit. How the check works, the
+   `neutral-ok` marker and cleaning the history: `docs/NEUTRAL.md`.
 
 ## Rules
 - Third-party reference material lies in `vps-copy/` (not in git, with `vps.txt`) and notes in `docs/private/` (not in
