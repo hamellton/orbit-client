@@ -1048,35 +1048,183 @@ module than «Quests» also have the quests alongside on (`alongside`), so the N
 mission, with the alongside crafts and time-limited quests off (`craft`, `diminishing` false): the crafts spend credits
 and uridium the plan keeps for equipment. Only the leveling configs changed.
 
-## A reference starter-chain module: structure and what we lack (analysis 2026-12-06)
+## A reference starter-chain module: structure and an implementation plan (analysis 2026-12-06)
 
-A common leveling module for new accounts was read at the bytecode level (its texts and numbers are encrypted, so only
-the structure, the settings, the states, rules on booleans and the game requests it sends are known; no ids or timings).
+A common leveling module for new accounts («levels new accounts through the starter quest chain») was read at the
+bytecode level. Its texts and numbers are encrypted, so known are: the settings, the states, the rules on booleans and
+small literals, the record types, and the game requests it sends. Not known: quest ids, map ids, distances, timeouts and
+the contents of its batch tables. The ids we need come from the game's own data instead (`docs/QUESTS.md`,
+`docs/quests/*.md`, `local/quests-seen.json`).
 
-- **Settings:** a company for a new account; account level and quest status in the window; four stages each with its
-  own switch — levels 0–7 (a clan tag to apply to, stop at level 7), levels 7–17 (respect the NPC table; player-kill
-  quests: a tagged player list, NPCs of one family as an option, maps to visit, change map every N minutes, 5 by
-  default), Prometheus quests (respect the NPC table; a «safe mode») and «afterwards» (a working map, take any quest
-  that can be done there).
-- **Stage choice:** more than one stage on — a conflict, nothing runs; otherwise the one that is on (7–17, 0–7,
-  Prometheus, afterwards). Stages do not follow each other by themselves.
-- **Work:** fly to the quest giver, send «giver approached», read the list, ask the quest's info, accept (limited tries
-  and resends, a wider range after a while if the giver is not «in range»); the lowest starter quest first; for 7–17 and
-  Prometheus fixed **batches** — every quest of a batch accepted at one giver, then a **privilege request** (the tracked
-  quest), a wait for the condition trees, then steps on map slots per company (x-1 … x-8), finished missions latched.
-  Phases of a quest: slot bar, travel, field (kill/collect), ore sale at the refinery, a map asset, the starter gate
-  (asset activation), clan, Skylab, giver.
-- **Ore update quests** (`USE_ORE_UPDATE`): a lab update with the needed ore into the laser or rocket slot; ore it lacks
-  is gathered from ore boxes first.
-- **Player-kill quests:** a target from the tagged list on the chosen maps, players with PvP protection skipped;
-  otherwise NPCs.
-- **Safe mode:** an NPC is pulled step by step to a portal and fought there.
-- **A central plan:** each account's next step is a pure function of its state, published to the manager, which can
-  drive every account's step.
+### 1. Settings of the reference module
 
-**Already here** (`QuestModule` with `types: STARTER`, `LevelWatch`): the starter chain by giver, slot bar, ore sale, the
-starter gate, map assets, Skylab, lowest starter first, kill/collect with the NPC table, quest progress in the window,
-cargo. **Not here yet** (candidates, not decided): the privilege request after accepting several quests; joining a clan
-for the «be in a clan» condition (a clan tag setting); ore update quests by a lab update; player-kill quests with a
-player list, map rotation and the PvP-protection skip; pulling NPCs to a portal for dangerous quests.
+| Section | Setting | Default | Meaning |
+|---|---|---|---|
+| General | company (unset / MMO / EIC / VRU) | unset | the company chosen for a new account |
+| General | show the account level in the window | on | |
+| General | show quest status lines in the window | on | at most a fixed number of lines, «current/goal» per condition |
+| Levels 0–7 | on | off | the starter chain |
+| Levels 0–7 | clan tag | empty | the clan to apply to for «be in a clan»; a button applies at once |
+| Levels 0–7 | stop at level 7 | on | |
+| Levels 7–17 | on | off | |
+| Levels 7–17 | respect the NPC table | off | kill only what the general NPC table allows |
+| Levels 7–17 → player quests | players to kill (a tag of the player list) | — | targets for «kill players» |
+| Levels 7–17 → player quests | use one NPC family instead | off | |
+| Levels 7–17 → player quests | maps to visit | none | the maps where it looks for targets |
+| Levels 7–17 → player quests | change map after N minutes | 5 | |
+| Prometheus quests | on, respect the NPC table, safe mode | off | |
+| Afterwards | on, working map (0), respect the NPC table, player quests (as above) | off | after the chain: any quest that can be done on the map |
 
+### 2. Stage choice (read fully)
+
+The number of stages switched on is counted; more than one → «conflict», the module does nothing and says so. Otherwise
+the one that is on, checked in the order 7–17, 0–7, Prometheus, afterwards; none → off. A stage never switches to the
+next by itself: the person moves an account from stage to stage.
+
+### 3. States (51, in their order)
+
+off, conflict; **7–17 single quest**: travel → find the giver → approach → open the giver → wait for the list → accept →
+wait for the condition tree → farm → wait for completion; **7–17 batch**: travel → approach → open → accept →
+privilege → wait for the trees → farm → wait for completion → batch done; **7–17 player quests**: wait, farm players,
+farm NPCs; **7–17 ore**: ore boxes, ore update; 7–17 done, 7–17 unavailable; **afterwards**: travel, select, farm, idle;
+**0–7**: travel, quest travel, find the giver, approach, open the giver, accept, farm, slot bar, travel to sell, sell, map
+asset, enter the gate, gate, grind, return, wait, wait for the list, wait for an offer, stalled, done.
+
+### 4. How it works a quest
+
+- **Phase of a quest** (from its open conditions): slot bar, travel, field (kill/collect), sell, map asset, starter gate,
+  clan, Skylab, giver, unknown.
+- **Conditions it handles:** kill (any, NPC, NPCs, player, players), damage (NPCs, players, any), collect (loot, bonus
+  box, bonus box of a type, booty box of a type, ship loot, ship design loot), cargo, on map, visit a map type, visit a
+  map asset, visit the quest giver, put an item in the slot bar, sell ore, finish the starter gate, be in a clan, Skylab to
+  a level, ore update.
+- **Targets** of a quest: NPC names from the condition's matches, «any NPC», box types, and a gather target it cannot map
+  (logged once). Names are compared by a normalised match; a name prefix marks special NPCs; some box kinds are taken
+  only from ships. Kill and collect are the ordinary NPC killer and collector with an «include» and a «veto» filter; with
+  «respect the NPC table» the table's own rules apply as well.
+- **Maps are slots per company**: slots 1–4 — the company's x-1…x-4; slots 5…8 — its upper maps, computed as
+  `first upper map + (company − 1) × 4 + (slot − 5)`; special slots for 4-5, 5-1, 5-2, the hunting map, the BL map and the
+  starter gate's map. A mission step is (quest, map slot, «while killing NPC …», a map whose counter counts) or a fixed
+  map id.
+- **At the quest giver:** the nearest giver on the map; fly to it; send «giver approached»; wait for the list (with a
+  limit); ask the quest's info; a pause after the info; accept with a limited number of tries and a resend after a time;
+  when the server keeps the giver «out of range», a wider approach distance after a while (logged once). The lowest
+  starter quest first; the running ones are collected up to a maximum.
+- **Batches** (7–17 and Prometheus): a fixed table of batches — quests, the map slot of their giver, the steps. All quests
+  of a batch are accepted at one giver, then a **privilege request** names the tracked quest (sends without an answer
+  are counted; after a limit no more), then a pause until the condition trees settle (with a give-up time), then the steps
+  in order. A finished mission is latched so a later empty list does not make it «not done». A final wave of quests at a
+  centre map from a level, follow-up quests, and a target level announced once.
+- **Starter gate:** activation of the gate's map asset, a «gate missing» line once, latched when done.
+- **Skylab:** a trip only when it is worth it (the Skylab quest's level reached); a second visit if the panel did not
+  show the level.
+- **Ore sale:** to the refinery's map, open trade, sell each ore type with a pause between clicks, a time limit.
+- **Ore update:** a lab update with the ore into the laser or the rocket slot (resend guard); missing ore — first ore
+  boxes.
+- **Slot bar:** the item to the bar named in the condition (resend guard).
+- **Clan:** apply to the clan of the tag; a line once when the tag is empty; done when the hero has a clan id.
+- **Player quests:** a target with the tag on the chosen maps, the maps in a fixed order, changed after N minutes;
+  approach to a set distance; a player with the PvP-protection effect is skipped; no target — NPCs (one family if chosen).
+- **Afterwards:** choose a quest whose every open condition is one it can do, remember the ones it cannot (logged once),
+  work on the working map, idle when none.
+- **Stalls:** a quest that does not move is marked stalled; the tree may come late (a grace time for the centre object).
+- **Safe mode:** hunt an NPC → drag it to a portal in steps (giving up when the NPC stays too far) → hold and fight it at
+  the portal.
+- **A central plan:** the next step (idle, wait, stop, work, accept, grind, park, skip; with the quest, phase and map) is a
+  pure function of the account's state; it is published to the manager, which can show it and drive every account.
+
+### 5. Against ours
+
+Already here (`QuestModule` with `types: STARTER`, `do: GIVER/VISITMAPS/SLOTBAR`, `LevelWatch`, `LevelPlan`): the chain
+by giver with approach/info/accept, the lowest starter first, kill and collect with the NPC table and the work's own
+NPCs, the slot bar, ore sale, the starter gate by its asset, map assets, Skylab (`SkylabPlanner`), cargo, the quest
+progress in the window, stall detection (`stuck`, `UNDOABLE_NS`), the company choice in the leveling configs, and stages
+that follow each other by the plan (`plan.json`) instead of by hand.
+
+Missing, with the quests that need it (`local/quests-seen.json`):
+
+| Feature | Condition | Quests seen | Effect today |
+|---|---|---|---|
+| Join a clan | `IN_CLAN` 66 | 1 «Parting Advice» (be in a clan 1; 50 000 experience, an LTM-HR module) | not doable, left |
+| Player quests | `KILL_PLAYERS` 28, `KILL_PLAYER` 61, `DAMAGE_PLAYERS` 30 | 109006, 109010, 109015 (1 player), 110005 (5), 110011 (1, on 1-4 or 3-4), 111003, 111005, 111008, 112001–112003, 112013, 112019/112026 (damage 750 000 on R-Zones), 112020/112027 (5 on R-Zones), 113004, 113007, 114003, 114010, 114018, 114020, 312000 (daily, 3 on R-Zones) | not doable, left; rewards up to 2 000 000 experience and 2 500 uridium each |
+| Ore update | `USE_ORE_UPDATE` 72 | 700050, 700051, 701050, 701051, 702050 (season dailies: promerium/seprom into rockets or lasers, 30–80 each) | `Enricher` enriches by its own thresholds, not for the quest |
+| Privilege request | — (`QuestPrivilegeRequest`) | after accepting several quests | the server's privileged quest is only read (`QuestBook.privileged`) |
+| Safe mode at a portal | — | dangerous quests (Prometheus, BL) | none |
+
+### 6. Implementation plan (leveling only, off by default, nothing changes for other configs)
+
+Every item below lives behind a key of `modules.quests` that is off by default and is turned on only in the read-only
+«Leveling» configs (the isolation rule above). Each gets a test with a recorded or built world, a journal line, the en
+key + ru + uk texts, and a line in the config window's «Season and quests» part.
+
+**6.1 Join a clan (`IN_CLAN` 66).**
+- Keys: `modules.quests.clanTag` (string, empty = off), `modules.quests.clanMessage` (string, default empty).
+- Packets (all generated already): `ClanSearchNameTagRequest{lookup}` → `ClanSearchNameTagCommand{lookup,
+  infoCommandList: ClanNameTagInfoCommand}` (the clan id by its tag); `ApplyClanRequest{clanId, message}`; the answer
+  and the membership come through the clan commands and `WorldSnapshot.Hero.clanId`.
+- `World`: keep the last search result (lookup → clan ids and tags) in the snapshot; nothing else per tick.
+- `QuestModule.work(...)`: for an open `IN_CLAN` condition with `clanTag` set — a work «clan» that needs no travel: send
+  the search once, on its answer pick the entry whose tag equals `clanTag` (case-insensitive), send the application
+  once; then wait (the condition is passive until `hero.clanId != 0`). Resend at most once an hour; an unknown tag or no
+  answer within 30 s → a journal line once and the quest is left for this session. With `clanTag` empty the condition
+  stays undoable as today.
+- `doable`: `IN_CLAN` counts as doable only when `clanTag` is set or the hero already has a clan.
+- Risk: the clan must accept; an application that is never accepted keeps quest 1 open — it is a mission that blocks
+  nothing (the chain goes on without it).
+
+**6.2 Player quests (`KILL_PLAYERS` 28, `KILL_PLAYER` 61, `DAMAGE_PLAYERS` 30).**
+- Keys: `modules.quests.players.enabled` (off), `players.names` (list of names or ids to hunt; empty = any enemy of
+  another company), `players.maps` (map ids; empty = the condition's own maps, else the company's x-4/x-5 where enemies
+  meet), `players.rotateMinutes` (5), `players.maxLevelGap` (a target at most this many levels above the hero, default
+  2), `players.npcFallback` (on: farm the quest's other conditions or NPCs while no target).
+- Targets: ships of `WorldSnapshot` of another company (or in the list), not in our group or clan, not the program's own
+  accounts (`FollowBoard`), **without PvP protection** (the protection effect from the ship's modifiers; the newbie
+  protection on x-1/x-2 and the after-revive invulnerability — no attack), not cloaked, alive, within the map's safe
+  zone rules (not inside a base or portal protection radius).
+- Fight: `PlayerFight` as in the Behemoth module (its ammo, `PlayerSupport` items if configured); the condition's map
+  limit («on 1-4 or 3-4», R-Zones) taken from the condition's matches; R-Zone quests stay undoable unless a portal is
+  known (as today).
+- Map rotation: on a chosen map without a target for `rotateMinutes` → the next map of the list in order (wraps).
+- Safety: the account's own flee rules apply first; a player who has killed us twice in this quest is left (the same
+  counter as the offender rule); after a death the quest is paused 10 min.
+- `doable`: player conditions become doable only with `players.enabled`; damage conditions count the damage the server
+  reports (`progress`), no own counting.
+
+**6.3 Ore update quests (`USE_ORE_UPDATE` 72).**
+- The condition's matches name the lab item (lasers / rockets) and the ore (promerium / seprom); the goal is the amount.
+- Work: when the hold has the ore — `Actions.labEnrich(item, ore, count)` (laser 0, rockets 1, the ore's `OreTypeModule`
+  number) with `count = min(goal − progress, aboard)`, then `Actions.labInfo()` to refresh; when it lacks the ore —
+  refine it (`Actions.labRefine`, `LabRefinementRequest`; promerium from prometid and duranium, seprom from promerium on its maps) or, failing
+  that, collect the raw ore on the account's maps; a journal line «ore update for quest …: N of M».
+- `Enricher` keeps its own thresholds; the quest's update is on top and does not wait for them.
+- Guard: one update per 5 s, the progress checked 8 s after; two updates that did not count → leave the quest for the
+  session.
+
+**6.4 Privilege request after accepting.**
+- After the bot accepts quests at a giver and the server's privileged quest is not one of ours (the `privileged` field of `Quests`, from `QuestPrivilegeCommand`) —
+  send `QuestPrivilegeRequest{questId}` for the quest it works first; at most once per quest per minute; after three
+  sends without a `QuestPrivilegeCommand` naming it — no more for that quest. Purpose: the quest window and the
+  server's tracked quest match the work (the client does the same when a quest is pinned).
+- To check first on a recording whether any counting depends on it; if nothing does, keep it only as the client-like
+  behaviour.
+
+**6.5 Safe fight at a portal (dangerous quests).**
+- Key `modules.quests.safePortal` (off), only for quests on maps the leveling plan marks dangerous (BL maps, Prometheus).
+- Steps: pick the quest's NPC nearest to a portal; approach it to lock and fire once; fly back towards the portal in
+  steps of ~300 while the NPC follows (it stays within ~700 of the ship, else give up and pick another); at ~200 from the
+  portal stop and fight; on the flee rule's danger — jump through the portal at once.
+- Reuses `SafePlaces`, the portal list of `MapCatalog`, and the existing flee and jump actions.
+
+**6.6 Small things worth taking.**
+- A «conflict» check in `ConfigCheck` when a leveling config enables two exclusive stages (not needed while the plan
+  orders the stages; kept as a note).
+- A latch for missions seen completed, so an empty or late list does not bring a finished mission back (check
+  `QuestBook` against a relogin recording first).
+- A wider approach to a giver after 20 s «out of range», logged once.
+
+### 7. Order and checks
+
+Proposed order by worth: 6.2 player quests (the most experience and uridium in 109xxx–114xxx), 6.1 clan (one mission,
+cheap), 6.3 ore update (season points), 6.4 privilege, 6.5 safe portal. Each: unit tests (worlds as in `bot/src/test/java/orbit/bot/run/QuestModuleTest.java`),
+a live run on one starter with the journal watched, the load measured after (nothing per frame: target search once per
+tick on the snapshot already built). Not decided yet — needs approval before any code.
