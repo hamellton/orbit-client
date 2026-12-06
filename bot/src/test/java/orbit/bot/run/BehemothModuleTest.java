@@ -509,6 +509,59 @@ class BehemothModuleTest {
         assertEquals(307, m.workingMap(), "after the seconds — to the leader again");
     }
 
+    static void friendOnMap(Sim sim, int id, String name, int map) {
+        orbit.protocol.gen.ContactListEntryModule e = new orbit.protocol.gen.ContactListEntryModule();
+        e.typeCommand = new orbit.protocol.gen.ContactListEntryTypeCommand();
+        e.typeCommand.userId = id;
+        orbit.protocol.gen.ContactListEntryTypeModule t = new orbit.protocol.gen.ContactListEntryTypeModule();
+        t.entryType = orbit.protocol.gen.ContactListEntryTypeModule.CONTACTLISTENTRYTYPE_FRIEND;
+        e.typeCommand.contactEntryTypes.add(t);
+        e.attributeCommand = new orbit.protocol.gen.ContactListEntryAttributeCommand();
+        e.attributeCommand.userId = id;
+        orbit.protocol.gen.ContactListEntryAttributeNameModule n = new orbit.protocol.gen.ContactListEntryAttributeNameModule();
+        n.userName = name;
+        orbit.protocol.gen.ContactListEntryAttributeOnlineModule o = new orbit.protocol.gen.ContactListEntryAttributeOnlineModule();
+        o.online = true;
+        e.attributeCommand.attributes.add(n);
+        e.attributeCommand.attributes.add(o);
+        orbit.protocol.gen.ContactListUpdateContactsCommand u = new orbit.protocol.gen.ContactListUpdateContactsCommand();
+        u.contacts.add(e);
+        sim.world.apply(u, sim.now);
+        // the map comes later on its own, as the server sends a contact's move
+        orbit.protocol.gen.ContactListEntryAttributeCommand moved = new orbit.protocol.gen.ContactListEntryAttributeCommand();
+        moved.userId = id;
+        orbit.protocol.gen.ContactListEntryAttributeMapModule m = new orbit.protocol.gen.ContactListEntryAttributeMapModule();
+        m.currentMap = map;
+        moved.attributes.add(m);
+        sim.world.apply(moved, sim.now);
+    }
+
+    @Test
+    void aLeaderOutsideTheGroupIsFoundByTheFriendListsMapOrTheProgramsBoard() throws Exception {
+        // a common follow approach: the friend list tells an online friend's map; the program's own accounts tell theirs
+        Sim sim = new Sim(with(config(300), "{\"role\": \"FOLLOWER\", \"leader\": \"Boss\"}"), 308, 5_700, 2_600);
+        BehemothModule m = new BehemothModule(sim.ctx, SpawnMemory.inMemory());
+        friendOnMap(sim, 50, "Boss", 307);
+        m.workingMap();
+        sim.run(m::tick, 500);
+        assertEquals(307, m.workingMap(), "the friend list says 2-BL");
+
+        Sim off = new Sim(with(config(300), "{\"role\": \"FOLLOWER\", \"leader\": \"Boss\", \"followContacts\": false}"),
+                308, 5_700, 2_600);
+        BehemothModule o = new BehemothModule(off.ctx, SpawnMemory.inMemory());
+        friendOnMap(off, 50, "Boss", 307);
+        o.workingMap();
+        off.run(o::tick, 500);
+        assertTrue(o.workingMap() != 307 || !o.status().contains("Following"), "the friend list not used: " + o.status());
+
+        Sim prog = new Sim(with(config(300), "{\"role\": \"FOLLOWER\", \"leader\": \"Chief\"}"), 308, 5_700, 2_600);
+        BehemothModule p = new BehemothModule(prog.ctx, SpawnMemory.inMemory());
+        orbit.bot.mod.FollowBoard.write(77, "Chief", 306, 9_000, 6_000, null, true, prog.now / 1_000_000);
+        p.workingMap();
+        prog.run(p::tick, 500);
+        assertEquals(306, p.workingMap(), "an account of the same program on 1-BL");
+    }
+
     @Test
     void arrivingOnTimeWaitsOnItsOwnMapUntilTheFlightLeavesJustEnough() throws Exception {
         // a reference behemoth cycle log: «due in 129s, travel 130s, lead 0s»

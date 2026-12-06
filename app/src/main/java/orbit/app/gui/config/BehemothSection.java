@@ -116,6 +116,8 @@ final class BehemothSection implements Section {
             orbit.app.I18n.t("Leader: others follow me"), orbit.app.I18n.t("Follower: I follow the leader")});
     static final String[] ROLES = {"SOLO", "LEADER", "FOLLOWER"};
     private final javax.swing.JTextField followPlayers = new javax.swing.JTextField(24);
+    private final JCheckBox followProgram = new JCheckBox(orbit.app.I18n.t("Find the leader among this program's accounts (no group needed)"));
+    private final JCheckBox followContacts = new JCheckBox(orbit.app.I18n.t("Find the leader's map in the friend list and the clan (no group needed)"));
     private final JCheckBox supportIce = new JCheckBox(orbit.app.I18n.t("Cold wave rocket (R-IC3) when the player's hull below, %"));
     private final JSpinner supportIcePercent = Form.percent();
     private final JCheckBox supportDcr = new JCheckBox(orbit.app.I18n.t("Deceleration rocket (DCR-250) when the player's hull below, %"));
@@ -330,6 +332,8 @@ final class BehemothSection implements Section {
                 .row(orbit.app.I18n.t("Role"), role)
                 .row(orbit.app.I18n.t("Leader"), leader)
                 .row(orbit.app.I18n.t("Also follow (names, in order)"), followPlayers)
+                .row("", followProgram)
+                .row("", followContacts)
                 .row(orbit.app.I18n.t("Stay from the leader no farther than"), followDistance)
                 .row(orbit.app.I18n.t("Leader destroyed — fight on here, s"), fightOnAfterLeader)
                 .note(orbit.app.I18n.t("Leader: works on its own; invite the followers in the «Group» tab (invite players from the list). Follower: accept the leader's invitation there; on the leader's map, beside him, hits his target; the Behemoth — itself; nobody to follow — works on its own."))
@@ -516,6 +520,8 @@ final class BehemothSection implements Section {
         boolean follows = role.getSelectedIndex() == 2;
         leader.setEnabled(follows);
         followPlayers.setEnabled(follows);
+        followProgram.setEnabled(follows);
+        followContacts.setEnabled(follows);
         supportIcePercent.setEnabled(supportIce.isSelected());
         supportDcrPercent.setEnabled(supportDcr.isSelected());
         supportPldPercent.setEnabled(supportPld.isSelected());
@@ -657,6 +663,8 @@ final class BehemothSection implements Section {
         java.util.List<String> fp = new java.util.ArrayList<>();
         m.path("followPlayers").forEach(n -> fp.add(n.asText()));
         followPlayers.setText(String.join(", ", fp));
+        followProgram.setSelected(m.path("followProgram").asBoolean(true));
+        followContacts.setSelected(m.path("followContacts").asBoolean(true));
         supportIce.setSelected(m.path("supportIce").asBoolean(false));
         Form.set(supportIcePercent, m.path("supportIcePercent").asInt(100));
         supportDcr.setSelected(m.path("supportDcr").asBoolean(false));
@@ -806,6 +814,8 @@ final class BehemothSection implements Section {
                 fpl.add(n.strip());
             }
         }
+        m.put("followProgram", followProgram.isSelected());
+        m.put("followContacts", followContacts.isSelected());
         m.put("supportIce", supportIce.isSelected());
         m.put("supportIcePercent", Form.intOf(supportIcePercent));
         m.put("supportDcr", supportDcr.isSelected());

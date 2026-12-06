@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Behemoth in a train as a follower: on the leader's map beside him, hits his target and the Behemoth, defends the group, fights back; cold wave, DCR-250 and PLD-8 at the player being fought. The leader: put his name in «Leader» (empty — the group's leader) and in the «Group» tab's list (accept from the list).",
+  "description": "[Default] Behemoth in a train as a supporting follower: follows the leader (in the group, an account of this program or a friend or clanmate by the friend list's map), hits his target and the Behemoth, defends the group; JAM-X within 750, cold wave, DCR-250 and PLD-8 at the player being fought, SLM-01 mines, the pet's mega mine and sacrificial flame. The leader: his name in «Leader» (empty — the group's leader).",
   "module": "BEHEMOTH",
   "general": {
     "workingMap": 306,
@@ -4366,14 +4366,14 @@
       "defenceMode": true,
       "collectBox": true,
       "collectBoxConfig": 2,
-      "collectBoxFormation": "drone_formation_f-3d-vt",
+      "collectBoxFormation": "drone_formation_f-09-mo",
       "useEmp": true,
       "empPercent": 45,
       "useIsh": true,
       "ishPercent": 70,
       "usePrismatic": false,
       "prismaticPercent": 50,
-      "useSpearheadJamx": false,
+      "useSpearheadJamx": true,
       "jamxDistance": 750,
       "petOnlyOnBehemoth": false,
       "usePetCombatBeacon": true,
@@ -4449,13 +4449,15 @@
       "supportDcrPercent": 88,
       "supportPld": true,
       "supportPldPercent": 90,
-      "supportMine": false,
-      "supportMineEnemies": 2,
+      "supportMine": true,
+      "supportMineEnemies": 1,
       "supportMineItem": "ammunition_mine_slm-01",
       "supportMegaMine": true,
       "supportSacrifice": true,
       "supportSacrificePercent": 50,
-      "fightOnAfterLeaderSeconds": 20
+      "fightOnAfterLeaderSeconds": 20,
+      "followProgram": true,
+      "followContacts": true
     }
   }
 }

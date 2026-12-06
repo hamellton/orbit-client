@@ -521,6 +521,12 @@ public final class World {
                 }
             }
             case orbit.protocol.gen.ContactListUpdateContactsCommand p -> p.contacts.forEach(this::contact);
+            case orbit.protocol.gen.ContactListEntryAttributeCommand p -> {
+                // a contact's attributes on their own (online, the map it moved to): as an entry without types
+                orbit.protocol.gen.ContactListEntryModule e = new orbit.protocol.gen.ContactListEntryModule();
+                e.attributeCommand = p;
+                contact(e);
+            }
             case orbit.protocol.gen.ContactListRemoveContactsCommand p -> p.contactUserIds.forEach(contacts::remove);
             case MapAssetActionAvailableCommand p -> {
                 if (p.activatable) {
@@ -1759,7 +1765,7 @@ public final class World {
         return Map.copyOf(out);
     }
 
-    /** One contact list entry: its types (friend, clan member…) and attributes (name, clan, online). */
+    /** One contact list entry: its types (friend, clan member…) and attributes (name, clan, online, current map). */
     private void contact(orbit.protocol.gen.ContactListEntryModule e) {
         if (e.attributeCommand == null) {
             return;
@@ -1769,6 +1775,7 @@ public final class World {
         String name = old != null ? old.name() : "";
         String tag = old != null ? old.clanTag() : "";
         boolean online = old != null && old.online();
+        int map = old != null ? old.mapId() : 0;
         for (orbit.protocol.gen.ContactListEntryAttributeBaseModule a : e.attributeCommand.attributes) {
             if (a instanceof orbit.protocol.gen.ContactListEntryAttributeNameModule n) {
                 name = n.userName;
@@ -1776,6 +1783,8 @@ public final class World {
                 tag = c.clanTag;
             } else if (a instanceof orbit.protocol.gen.ContactListEntryAttributeOnlineModule o) {
                 online = o.online;
+            } else if (a instanceof orbit.protocol.gen.ContactListEntryAttributeMapModule m) {
+                map = m.currentMap;
             }
         }
         boolean friend = old != null && old.friend();
@@ -1788,7 +1797,7 @@ public final class World {
                 clan |= t.entryType == orbit.protocol.gen.ContactListEntryTypeModule.CONTACTLISTENTRYTYPE_CLAN_MEMBER;
             }
         }
-        contacts.put(id, new WorldSnapshot.Contact(id, name, tag, online, friend, clan));
+        contacts.put(id, new WorldSnapshot.Contact(id, name, tag, online, friend, clan, map));
     }
 
     private void updateGroupMember(GroupMemberUpdateCommand p) {

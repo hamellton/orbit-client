@@ -18,6 +18,7 @@ EBG Fast
 Behemoth
 Behemoth Train
 Behemoth Follow
+Behemoth Train Follow
 Behemoth Leader
 Behemoth Careful
 Behemoth Bold

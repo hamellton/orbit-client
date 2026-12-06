@@ -568,6 +568,10 @@ public final class BotRunner {
         }
         offenders.observe(w);
         watchHonor(w);
+        // this account's place for the followers run by the same program (FollowBoard: a cheap write once a second)
+        WorldSnapshot.Ship aimed = w.ships().get(h.attackTargetId() != 0 ? h.attackTargetId() : h.selectedId());
+        orbit.bot.mod.FollowBoard.write(h.id(), h.name(), h.mapId(), h.x(), h.y(), aimed == null ? null : aimed.name(),
+                w.death() == null, ctx.now() / 1_000_000);
         if (w.death() != null && module != null && hangarRequest == 0 && state != State.STOPPING) {
             int want = module.hangarOnDeath(activeHangar, w);
             if (want != 0 && want != activeHangar) {

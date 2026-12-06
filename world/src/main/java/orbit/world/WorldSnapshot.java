@@ -488,7 +488,15 @@ public record WorldSnapshot(long nanos, Hero hero, Map<Integer, Ship> ships, Map
     }
 
     /** An entry of the contact list ({@code ContactListInitializationCommand} and its updates). */
-    public record Contact(int id, String name, String clanTag, boolean online, boolean friend, boolean clanMember) {
+    /**
+     * A contact of the friend list or the clan: {@code mapId} the map the server says the player is on now
+     * ({@code ContactListEntryAttributeMapModule.currentMap}), {@code 0} not told.
+     */
+    public record Contact(int id, String name, String clanTag, boolean online, boolean friend, boolean clanMember, int mapId) {
+
+        public Contact(int id, String name, String clanTag, boolean online, boolean friend, boolean clanMember) {
+            this(id, name, clanTag, online, friend, clanMember, 0);
+        }
     }
 
     /**

@@ -9,6 +9,7 @@ import java.util.Map;
 import orbit.bot.run.BotContext;
 import orbit.bot.run.BotModule;
 import orbit.config.BotConfig;
+import orbit.world.Health;
 import orbit.world.WorldSnapshot;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -1018,6 +1019,16 @@ public final class BehemothModule implements BotModule {
      * in their order (tagged players, a common approach): a group member wherever he is, else a ship of that name on our map.
      */
     static WorldSnapshot.Member pickLeader(JsonNode s, WorldSnapshot w) {
+        return pickLeader(s, w, System.currentTimeMillis());
+    }
+
+    /**
+     * Who to follow, each wanted player in order ({@code leader} first, then {@code followPlayers}): a group member
+     * wherever he is; else (with {@code followProgram}, on) an account of this program on the {@link FollowBoard};
+     * else (with {@code followContacts}, on) an online friend or clanmate whose map the contact list tells; else a ship
+     * of that name on our map. With {@code leader} empty and none found — the group's leader.
+     */
+    static WorldSnapshot.Member pickLeader(JsonNode s, WorldSnapshot w, long nowMs) {
         WorldSnapshot.Hero h = w.hero();
         String who = text(s, "leader", "").strip();
         List<String> wanted = new ArrayList<>();
@@ -1040,7 +1051,26 @@ public final class BehemothModule implements BotModule {
                 }
             }
         }
-        for (String name : names(s, "followPlayers")) {
+        for (String name : wanted) {
+            if (on(s, "followProgram", true)) {
+                FollowBoard.Spot b = FollowBoard.find(name, nowMs);
+                if (b != null && b.id() != h.id()) {
+                    Health dead = b.alive() ? null : new Health(0, 1, 0, 0, 0, 0);
+                    return new WorldSnapshot.Member(b.id(), b.name(), 0, h.factionId(), b.mapId(), b.x(), b.y(),
+                            dead != null ? dead : Health.UNKNOWN, false, false, b.targetName(), null, false, 0);
+                }
+            }
+            if (on(s, "followContacts", true)) {
+                for (WorldSnapshot.Contact c : w.contacts()) {
+                    if (c.online() && c.mapId() > 0 && (c.friend() || c.clanMember()) && c.id() != h.id()
+                            && (name.equalsIgnoreCase(c.name()) || name.equals(String.valueOf(c.id())))) {
+                        WorldSnapshot.Ship seen = w.ships().get(c.id());
+                        return new WorldSnapshot.Member(c.id(), c.name(), 0, h.factionId(), c.mapId(),
+                                seen != null ? seen.x() : 0, seen != null ? seen.y() : 0, Health.UNKNOWN, false, false,
+                                null, null, false, 0);
+                    }
+                }
+            }
             for (WorldSnapshot.Ship x : w.ships().values()) {
                 if (!x.npc() && x.id() != h.id() && (name.equalsIgnoreCase(x.name()) || name.equals(String.valueOf(x.id())))) {
                     WorldSnapshot.Ship aim = w.ships().get(x.attackTargetId());
@@ -1052,7 +1082,7 @@ public final class BehemothModule implements BotModule {
         return null;
     }
 
-    /** When the followed leader was last seen dead (a common FIGHT_ON_AFTER_LEADER_DIES_SECONDS). */
+    /** When the followed leader was last seen dead (the follower fights on a while). */
     private long leaderDeadAt = Long.MIN_VALUE / 2;
     private int leaderDeadId;
 
@@ -1062,7 +1092,7 @@ public final class BehemothModule implements BotModule {
         }
         WorldSnapshot.Hero h = w.hero();
         String who = text(s, "leader", "").strip();
-        WorldSnapshot.Member leader = pickLeader(s, w);
+        WorldSnapshot.Member leader = pickLeader(s, w, ctx.now() / 1_000_000);
         if (leader != null && (w.destroyed().containsKey(leader.id())
                 || leader.health() != null && leader.health().known() && leader.health().hp() <= 0)) {
             if (leaderDeadId != leader.id() || ctx.now() - leaderDeadAt > 120_000_000_000L) {
@@ -1099,6 +1129,10 @@ public final class BehemothModule implements BotModule {
         }
         chosen = h.mapId();
         WorldSnapshot.Ship ship = w.ships().get(leader.id());
+        if (ship == null && leader.x() == 0 && leader.y() == 0) {
+            status = "Leader " + leader.name() + " is on this map, not in sight — working myself";
+            return false; // a friend list's map tells no place: on our own until he shows up
+        }
         double lx = ship != null ? ship.x() : leader.x();
         double ly = ship != null ? ship.y() : leader.y();
         String target = leader.targetName();

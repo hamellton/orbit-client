@@ -278,6 +278,12 @@ mine, burns a leech and a precise aim.
   88 / 90, as in the reference config); `supportMine` — a mine `supportMineItem` (SLM-01 / DDM-01), when at least
   `supportMineEnemies` enemies are closer than 500. Only a ready item is pressed (in stock, not running and not cooling down), 2.5 s between presses and
   a human pause. All off by default.
+- **Standard configs after the observed train setups (2026-12-06):** «Behemoth Follow» — a supporting follower (JAM-X 750,
+  cold wave 100 %, DCR-250 88 %, PLD-8 90 %, SLM-01 mines, the pet's mega mine and sacrificial flame 50 %, boxes in Moth);
+  «Behemoth Leader» — the leader farming the Behemoth (other NPCs too, cloak, boxes in Veteran, JAM-X 750, EMP 40 %,
+  ISH 70 %, the pet's combat beacon and the pet only at the Behemoth, a map change after 15 s); «Behemoth Train Follow» —
+  a fighting follower of the group's leader (defends him and itself, attacks enemies within 800 with UCB-100, NPCs too,
+  the Behemoth's boxes during the fight, 20 s on after the leader dies, accepts group invitations).
 - **Standard configs** «Behemoth Follow» (a follower: group defence, answering shooters, support rockets on, mine
   off; «Group» — accept from a list) and «Behemoth Leader» (a leader based on «Behemoth Train»; «Group» — invite a
   list). The names of the leader and followers are entered by hand.
@@ -300,9 +306,13 @@ mine, burns a leech and a precise aim.
   3. *A shared channel:* the leading bot writes its map to a messenger channel (a webhook), the followers read it (settings
      «write / read map info» with a channel id; a «train sync» task with a leader id and a webhook). Not needed while all
      accounts run in one program or the leader is in the friend list.
-  Planned here: (a) read `currentMap` of contacts into `WorldSnapshot.Contact` and let `pickLeader` use it for a leader
-  outside the group who is in the friend list or the clan; (b) a leader run by the same program shares its map with its followers
-  directly (as the LoW accounts talk through `LowBoard`).
+  Done here (2026-12-06): `World` keeps a contact's `currentMap` (also from `ContactListEntryAttributeCommand` sent on
+  its own — 19 in the recordings, ignored before) in `WorldSnapshot.Contact.mapId`; every account writes its id, name,
+  map, place, target and whether it is alive to `FollowBoard` about once a second (`BotRunner`). `pickLeader` looks for
+  each wanted player (`leader`, then `followPlayers`): a group member; with `followProgram` (on) an account of this
+  program on the board; with `followContacts` (on) an online friend or clanmate with a known map; a ship of that name on
+  our map. A leader on our map whose place is unknown (only the friend list's map) — the follower works on its own until
+  he is in sight. Both switches in the «Group» part of the config window.
 
 **Added more (2026-11-13), by ticks:**
 - `arriveOnTime` — arrival exactly at the spawn (a cycle module: «due 129 s, travel 130 s, lead 0 s»): while the next behemoth is

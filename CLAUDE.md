@@ -95,7 +95,7 @@ Status: Stage 2 done; stage 3 in progress (login, game connection, vault, client
   timers in `SpawnMemory`; train styles `modules.behemoth.trainStyle` "v1" (none = the restore point
   `best-2026-11-20`) or "v2" (offenders, backing out of circles, pushing through by the locator); roles in a train
   (`role` SOLO / LEADER / FOLLOWER, follow list, player-fight support), defaults "Behemoth Careful", "Behemoth Bold",
-  "Behemoth Train", "Behemoth Follow", "Behemoth Leader", `docs/BLACKLIGHT.md`; `PalladiumModule`, `QuestModule`
+  "Behemoth Train", "Behemoth Follow", "Behemoth Train Follow", "Behemoth Leader", `docs/BLACKLIGHT.md`; `PalladiumModule`, `QuestModule`
   (season: cargo boxes, `QuestCrafts` cheap crafts for built-recipe conditions, meta missions never rerolled;
   `QuestsAlongside` = `modules.quests.alongside`, passes and crafts beside another module); fights by `Attacker`).
   `GateModule` galaxy gates (`docs/GALAXY-GATES.md`; the fast way `GateFast` by the tick `modules.gate.fast`, default
