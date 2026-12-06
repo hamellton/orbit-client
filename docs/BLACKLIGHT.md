@@ -290,6 +290,20 @@ mine, burns a leech and a precise aim.
   30 s (`BehemothModule.petGear`); no such gear on the pet — `PetCare` says so once. In «Behemoth
   Follow» both are on, in «Behemoth Leader» off.
 
+- **Following a leader who is not in the group (analysis 2026-12-06).** Three ways seen in common follow modules:
+  1. *The same map:* the leader's ship is seen; it is found by its id or name (or a player mark) and followed — no group
+     needed. Here: `followPlayers` does this for a ship on our map.
+  2. *Another map, the game's contact list:* for online friends and clan members the server sends the current map
+     (`ContactListEntryAttributeMapModule.currentMap` inside `ContactListEntryAttributeCommand`); a follower who has the
+     leader in the friend list or the clan learns his map without a group and jumps there. Here: `World` keeps name, clan and
+     online of a contact but not the map yet.
+  3. *A shared channel:* the leading bot writes its map to a messenger channel (a webhook), the followers read it (settings
+     «write / read map info» with a channel id; a «train sync» task with a leader id and a webhook). Not needed while all
+     accounts run in one program or the leader is in the friend list.
+  Planned here: (a) read `currentMap` of contacts into `WorldSnapshot.Contact` and let `pickLeader` use it for a leader
+  outside the group who is in the friend list or the clan; (b) a leader run by the same program shares its map with its followers
+  directly (as the LoW accounts talk through `LowBoard`).
+
 **Added more (2026-11-13), by ticks:**
 - `arriveOnTime` — arrival exactly at the spawn (a cycle module: «due 129 s, travel 130 s, lead 0 s»): while the next behemoth is
   further off than the flight, the bot waits on its map at the waiting point (cloaked, if on), leaving at the transfer time
