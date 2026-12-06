@@ -3212,7 +3212,7 @@
  "search": "поиск",
  "search or your own name": "поиск или своё имя",
  "search with the pet's locator when it is not visible": "искать пеленгатором питомца, когда его не видно",
- "search: name, server, config, goal": "поиск: имя, сервер, конфиг, цель",
+ "search: name, login, server, config, goal": "поиск: имя, логин, сервер, конфиг, цель",
  "selected": "выбрана",
  "selection reset": "выбор сброшен",
  "self-repair": "саморемонт",

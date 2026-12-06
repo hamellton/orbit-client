@@ -171,7 +171,7 @@ class DeckViewTest {
     }
 
     static AccountRow row(String name, String group, boolean running, String problem) {
-        return new AccountRow(name, "ge1", group, "Palladium", running ? "collecting" : "Stopped", running ? "5-3" : "",
+        return new AccountRow(name, name, "ge1", group, "Palladium", running ? "collecting" : "Stopped", running ? "5-3" : "",
                 running ? 0.8 : -1, running ? 1_000 : -1, running ? 5_000_000 : -1, running ? 0 : -1,
                 running ? "01:00:00" : "", running ? "In game" : "Stopped", Color.GREEN, running, problem, false, running, running);
     }
@@ -224,6 +224,29 @@ class DeckViewTest {
             assertEquals(List.of("# Palladium"), lines(v.accounts()), "problems only (its section folded)");
             v.accounts().groupBy(AccountsPage.By.NONE);
             assertEquals(List.of("pal-b"), lines(v.accounts()), "no sections: the accounts alone");
+        } finally {
+            v.dispose();
+        }
+    }
+
+    @Test
+    void theAccountShowsItsLoginBesideANameThatDiffers() {
+        FakeHost h = host();
+        h.rows.replaceAll(r -> r.name().equals("pal-b") ? new AccountRow("pal-b", "PilotB", r.server(), r.group(), r.config(),
+                r.doing(), r.map(), r.hp(), r.uridiumPerHour(), r.creditsPerHour(), r.deaths(), r.session(), r.state(),
+                r.color(), r.running(), r.problem(), r.paused(), r.canPause(), r.started()) : r);
+        DeckView v = new DeckView(h);
+        try {
+            AccountsPage p = v.accounts();
+            javax.swing.JTable t = p.table();
+            int b = lines(p).indexOf("pal-b");
+            int a = lines(p).indexOf("pal-a");
+            String nameB = ((javax.swing.JLabel) t.prepareRenderer(t.getCellRenderer(b, 0), b, 0)).getText();
+            String nameA = ((javax.swing.JLabel) t.prepareRenderer(t.getCellRenderer(a, 0), a, 0)).getText();
+            assertTrue(nameB.contains("PilotB · GE1"), nameB);
+            assertTrue(!nameA.contains(" · "), "the login is the name: not repeated — " + nameA);
+            p.searchForTest("pilotb");
+            assertEquals(List.of("# Palladium", "pal-b"), lines(p), "found by the login");
         } finally {
             v.dispose();
         }
@@ -780,7 +803,7 @@ class DeckViewTest {
     void aStoppedAccountStartedThisRunStaysOnTheTilesAsOnBoardsAll() {
         FakeHost h = host();
         // pal-b stopped after it played this run: as Board's «All» keeps its tab, its tile stays
-        h.rows.replaceAll(r -> r.name().equals("pal-b") ? new AccountRow("pal-b", "ge1", "Palladium", "Palladium", "Stopped", "",
+        h.rows.replaceAll(r -> r.name().equals("pal-b") ? new AccountRow("pal-b", "pal-b", "ge1", "Palladium", "Palladium", "Stopped", "",
                 -1, -1, -1, -1, "00:10:00", "Stopped", Color.GRAY, false, null, false, false, true) : r);
         TilesPage page = new TilesPage(h, "Palladium");
         try {

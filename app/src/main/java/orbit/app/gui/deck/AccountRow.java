@@ -7,6 +7,7 @@ import java.awt.Color;
  * by the look — the manager's own texts and numbers.
  *
  * @param name     the vault's name
+ * @param login    the account's login on the site (Board's «Login» column), shown beside a name that differs
  * @param server   the account's home server ({@code int1}, {@code ge3} …)
  * @param group    its group in the manager, {@code ""} none
  * @param config   the config it runs (or will), {@code null} none
@@ -25,7 +26,7 @@ import java.awt.Color;
  * @param canPause the bot is in game and takes orders (a pause means something)
  * @param started  started since the program started (Board's «All» shows it, stopped or not, till it is removed)
  */
-public record AccountRow(String name, String server, String group, String config, String doing, String map, double hp,
+public record AccountRow(String name, String login, String server, String group, String config, String doing, String map, double hp,
                          double uridiumPerHour, double creditsPerHour, int deaths, String session, String state, Color color,
                          boolean running, String problem, boolean paused, boolean canPause, boolean started) {
 }

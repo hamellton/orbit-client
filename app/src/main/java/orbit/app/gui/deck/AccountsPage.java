@@ -187,7 +187,7 @@ final class AccountsPage {
         JPanel bar = new JPanel(new orbit.app.gui.WrapLayout(FlowLayout.LEFT, 8, 4));
         bar.setBackground(DeckPalette.p().surface());
         bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, DeckPalette.p().border()));
-        search.putClientProperty("JTextField.placeholderText", orbit.app.I18n.t("search: name, server, config, goal"));
+        search.putClientProperty("JTextField.placeholderText", orbit.app.I18n.t("search: name, login, server, config, goal"));
         search.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             @Override
             public void insertUpdate(javax.swing.event.DocumentEvent e) {
@@ -273,7 +273,7 @@ final class AccountsPage {
         table.setFillsViewportHeight(true);
         table.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         table.getTableHeader().setReorderingAllowed(false);
-        int[] widths = {170, 320, 90, 90, 170, 90, 110, 60, 80, 120};
+        int[] widths = {230, 300, 90, 90, 170, 90, 110, 60, 80, 120};
         columns = new javax.swing.table.TableColumn[widths.length];
         for (int i = 0; i < widths.length; i++) {
             table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
@@ -530,7 +530,7 @@ final class AccountsPage {
     }
 
     private static boolean matches(AccountRow r, String q) {
-        return (r.name() + " " + r.server() + " " + r.config() + " " + configText(r.config()) + " " + r.doing() + " " + r.group()).toLowerCase(Locale.ROOT)
+        return (r.name() + " " + r.login() + " " + r.server() + " " + r.config() + " " + configText(r.config()) + " " + r.doing() + " " + r.group()).toLowerCase(Locale.ROOT)
                 .contains(q);
     }
 
@@ -807,6 +807,7 @@ final class AccountsPage {
             col = t.convertColumnIndexToModel(col); // columns may be hidden (the iBot window)
             Line l = model.lines.get(row);
             setIcon(null);
+            setToolTipText(null);
             setHorizontalAlignment(col == C_URI || col == C_CREDITS || col == C_DEATHS || col == C_SESSION
                     ? SwingConstants.RIGHT : SwingConstants.LEFT);
             setFont(t.getFont());
@@ -848,8 +849,10 @@ final class AccountsPage {
             if (col == C_NAME) {
                 setIcon(new Dot(r.color()));
                 setIconTextGap(7);
+                String login = loginShown(r);
                 setText("<html><nobr>" + esc(r.name()) + "&nbsp;&nbsp;<font color='" + DeckPalette.hex(DeckPalette.p().dim()) + "' size='-1'>"
-                        + esc(r.server().toUpperCase(Locale.ROOT)) + "</font></html>");
+                        + (login.isEmpty() ? "" : esc(login) + " · ") + esc(r.server().toUpperCase(Locale.ROOT)) + "</font></html>");
+                setToolTipText(login.isEmpty() ? null : r.name() + " — " + login + " · " + r.server().toUpperCase(Locale.ROOT));
             } else if (col == C_DOING) {
                 if (r.problem() != null) {
                     setForeground(DeckPalette.p().bad());
@@ -999,11 +1002,21 @@ final class AccountsPage {
         }
     }
 
+    /** The login beside the name, {@code ""} when it says nothing new (none, or the name is the login). */
+    static String loginShown(AccountRow r) {
+        String l = r.login() == null ? "" : r.login().strip();
+        return l.equalsIgnoreCase(r.name()) ? "" : l;
+    }
+
     private static String esc(String s) {
         return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
     // tests
+    void searchForTest(String q) {
+        search.setText(q);
+    }
+
     Model model() {
         return model;
     }

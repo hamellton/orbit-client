@@ -588,7 +588,7 @@ public final class ManagerWindow {
             problem = state;
         }
         String group = groups.group(n);
-        return new orbit.app.gui.deck.AccountRow(n, vault.get(n).home(), group == null ? "" : group, a.config(),
+        return new orbit.app.gui.deck.AccountRow(n, vault.get(n).username(), vault.get(n).home(), group == null ? "" : group, a.config(),
                 goal == null || goal.isBlank() ? state : goal, map, hp,
                 perHour ? r.uridium() / hours : -1, perHour ? r.credits() / hours : -1,
                 session && stats != null ? stats.deaths.get() : -1,
@@ -876,7 +876,7 @@ public final class ManagerWindow {
         JPanel filters = new JPanel(new WrapLayout(FlowLayout.LEFT, 8, 4));
         filters.setBackground(Theme.SURFACE);
         filters.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
-        search.putClientProperty("JTextField.placeholderText", orbit.app.I18n.t("search: name, server, config, goal"));
+        search.putClientProperty("JTextField.placeholderText", orbit.app.I18n.t("search: name, login, server, config, goal"));
         search.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             @Override
             public void insertUpdate(javax.swing.event.DocumentEvent e) {
