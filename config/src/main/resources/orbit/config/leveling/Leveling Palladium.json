@@ -822,6 +822,12 @@
       "keepOnSkylab": 0,
       "fast": true,
       "fastMinFreePercent": 50
+    },
+    "quests": {
+      "trekDailies": true,
+      "alongside": true,
+      "craft": false,
+      "diminishing": false
     }
   },
   "buy": {

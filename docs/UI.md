@@ -207,3 +207,5 @@ Go through every point before a commit; what is deliberately not done is recorde
   not fit a narrow window).
 - The vault window (the message «Started from the wrong folder», the new «Forgot password…» confirmation): the look in
   the dark and light theme and on Windows is not checked (the text is long, wrapping at 440–480 px).
+- The config window's «Season and quests»: the new checkbox «Galaxy Trek: do the daily missions (mines, Permits, cargo
+  boxes) beside any module» (2026-12-06, en + ru + uk) — the long label in a narrow window and both themes not checked.

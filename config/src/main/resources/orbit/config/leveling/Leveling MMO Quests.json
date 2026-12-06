@@ -556,7 +556,8 @@
           "-=[ Kristallon ]=-",
           "-=[ Kristallin ]=-"
         ]
-      }
+      },
+      "trekDailies": true
     },
     "enrich": {
       "enabled": true,

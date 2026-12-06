@@ -1040,3 +1040,11 @@ On when the account's config is from the "Leveling" folder. A minute after entry
 and the active hangar, from the game — level, credits, uridium; writes to the leveling log the snapshot, the current subgoal, what is lacking and what it would buy
 (or how much more to save), reads the hourly auction and the daily list and writes which bids it would make. It buys nothing, bids nothing, switches nothing. The `getHangar` reply fields by configs (where the drones are) — once
 to the log, to learn their structure.
+
+## Galaxy Trek on the starters (2026-12-06)
+
+Every config of the «Leveling» folder has `modules.quests.trekDailies` on (docs/GALAXY-TREK.md §8). The configs of another
+module than «Quests» also have the quests alongside on (`alongside`), so the NPCs' cargo boxes are picked for a cargo
+mission, with the alongside crafts and time-limited quests off (`craft`, `diminishing` false): the crafts spend credits
+and uridium the plan keeps for equipment. Only the leveling configs changed.
+

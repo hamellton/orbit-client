@@ -4475,6 +4475,12 @@
     "finishFirst": {
       "floorHp": 0.15,
       "margin": 2.0
+    },
+    "quests": {
+      "trekDailies": true,
+      "alongside": true,
+      "craft": false,
+      "diminishing": false
     }
   }
 }

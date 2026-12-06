@@ -4488,6 +4488,12 @@
         "below": 700,
         "amount": 1400
       }
+    },
+    "quests": {
+      "trekDailies": true,
+      "alongside": true,
+      "craft": false,
+      "diminishing": false
     }
   },
   "buy": {
