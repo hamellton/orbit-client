@@ -1100,14 +1100,25 @@ public final class BotRunner {
      * 2026-11-11 on 5-3: the own faction's portals were far left, other portals near). The server's portals first
      * (it sends all, the other factions' hidden on the minimap), else the map's known ones.
      */
+    /** A gate's, Trinity's, an event's or an unknown portal is near the ship: no place to log out. */
+    static final double SPECIAL_PORTAL_NEAR = 1_500;
+
+    private boolean specialPortalNear(WorldSnapshot w) {
+        WorldSnapshot.Hero h = w.hero();
+        return w.portals().values().stream().anyMatch(x -> !orbit.world.maps.PortalTypes.plain(x.designId())
+                && Math.hypot(x.x() - h.x(), x.y() - h.y()) < SPECIAL_PORTAL_NEAR);
+    }
+
     private int[] logoutPortal(WorldSnapshot w) {
         WorldSnapshot.Hero h = w.hero();
         java.util.List<int[]> all = new java.util.ArrayList<>();
         // not the galaxy gates' portals: the server sends them on x-1 too (seven on 3-1, company 0, unknown to the map's
         // facts), they lead nowhere without a built gate — the ship went to one to log out (live 2026-11-17); a
         // company's portal the facts lack still counts (5-3's to 5-2, 2026-11-11)
+        // only the plain portals between maps (type 1, user's rule 2026-12-06): not Trinity's (304), an event's or a gate's
+        // of an unknown type either — the ship logged out by Trinity's portal
         w.portals().values().stream()
-                .filter(x -> orbit.world.maps.PortalTypes.gate(x.designId()) == null)
+                .filter(x -> orbit.world.maps.PortalTypes.plain(x.designId()))
                 .filter(x -> x.factionId() != 0 || ctx.maps().portalNear(h.mapId(), x.x(), x.y(), 400) != null)
                 .forEach(x -> all.add(new int[] {x.x(), x.y()}));
         if (all.isEmpty()) {
@@ -1290,7 +1301,11 @@ public final class BotRunner {
             show("Logging out: a player is shooting me — waiting until they stop");
             return true;
         }
-        int[] p = logoutHere || inGate ? null : logoutPortal(w);
+        // out only at a plain portal or a base (user's rule, 2026-12-06): in place (a ship change, a module's own choice
+        // as the palladium's on 5-3) only while no gate's, Trinity's or event's portal is near — account 5 logged out by
+        // Trinity's portal on 3-1 and its logout never went through; and while paused (the user steers the ship)
+        boolean inPlace = logoutHere && (paused || !specialPortalNear(w));
+        int[] p = inPlace || inGate ? null : logoutPortal(w);
         if (p != null && Math.hypot(p[0] - h.x(), p[1] - h.y()) > Safety.AT_PORTAL) {
             if (ctx.nav().idle() || ctx.nav().destination().x() != p[0]) {
                 ctx.nav().moveTo(p[0], p[1], true);

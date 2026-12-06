@@ -225,6 +225,7 @@ class BotRunnerTest {
             j.x = g[1];
             j.y = g[2];
             j.factionId = g[0] == 1 ? 1 : 2;
+            j.designId = 1; // plain portals between maps
             j.isVisibleOnMinimap = g[3] == 1;
             sim.world.apply(j, sim.now);
         }

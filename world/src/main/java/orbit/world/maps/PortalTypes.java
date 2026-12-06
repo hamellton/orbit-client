@@ -15,9 +15,17 @@ public final class PortalTypes {
             Map.entry(71, "GG λ"), Map.entry(72, "GG Kronos"), Map.entry(73, "GG Cold Wave"), Map.entry(74, "GG Hades"),
             Map.entry(34, "LoW / Devolarium Attack"), Map.entry(81, "GG VoT"), Map.entry(82, "GG ς"),
             Map.entry(84, "Quarantine Zone"), Map.entry(24, "GoP Normal"), Map.entry(235, "GoP Easy"),
-            Map.entry(238, "Treacherous Domain"), Map.entry(239, "Treacherous Domain"));
+            Map.entry(238, "Treacherous Domain"), Map.entry(239, "Treacherous Domain"), Map.entry(304, "Trinity Trials"));
+
+    /** The plain portal between the normal maps (the reference bot's type 1): the only one to log out by. */
+    public static final int PLAIN = 1;
 
     private PortalTypes() {
+    }
+
+    /** A plain portal between maps — not a gate's, Trinity's, an event's or one of an unknown type. */
+    public static boolean plain(int designId) {
+        return designId == PLAIN;
     }
 
     /** The gate or event map a portal of this type leads to, {@code null} for a plain or unknown one. */
