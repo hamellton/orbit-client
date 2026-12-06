@@ -185,7 +185,7 @@ final class LevelWatch {
             int moved = 0;
             orbit.bot.level.PalladiumKit.Kit kit = orbit.bot.level.PalladiumKit.bundled();
             if (kit != null && PalladiumStage.holds(account)) {
-                return stageOffline(site, listJson, list, kit, plan, ENGINES.getOrDefault(account, false));
+                return stageOffline(site, listJson, list, kit, plan, enginesDue(account));
             }
             int kept = kit == null ? 0 : list.hangarOf(kit.ship());
             for (int other : list.hangars().keySet()) {
@@ -208,7 +208,7 @@ final class LevelWatch {
             // the Nostromo's moves out of the game (in it the site changes no hangar away from the base station): first,
             // so what it gives back is in the inventory for the main ship's fitting right below
             if (kept != 0 && kept != list.activeHangar()) {
-                moved += nostromoMoves(site, listJson, list, active, kept, kit, ENGINES.getOrDefault(account, false),
+                moved += nostromoMoves(site, listJson, list, active, kept, kit, enginesDue(account),
                         "out of game: ");
                 Thread.sleep(GAP_MS);
                 activeJson = site.hangarJson(list.activeHangar());
@@ -832,6 +832,35 @@ final class LevelWatch {
      * the game left them out (live: 13 engine moves, a re-login every two hours, the palladium stage never began).
      */
     private static final java.util.Map<String, Boolean> ENGINES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** The engines' flag kept in {@code local/leveling-engines-<account>.txt}: a restart begins out of the game too. */
+    static java.nio.file.Path enginesFile(String account) {
+        return java.nio.file.Path.of("local", "leveling-engines-" + account.replaceAll("[^\\w.@-]", "_") + ".txt");
+    }
+
+    static boolean enginesDue(String account) {
+        return ENGINES.computeIfAbsent(account, a -> {
+            try {
+                var f = enginesFile(a);
+                return java.nio.file.Files.exists(f) && "true".equals(java.nio.file.Files.readString(f).strip());
+            } catch (java.io.IOException | RuntimeException e) {
+                return false;
+            }
+        });
+    }
+
+    static void rememberEngines(String account, boolean engines) {
+        if (Boolean.valueOf(engines).equals(ENGINES.put(account, engines))) {
+            return; // written once per change, not every round
+        }
+        try {
+            var f = enginesFile(account);
+            java.nio.file.Files.createDirectories(f.getParent());
+            java.nio.file.Files.writeString(f, Boolean.toString(engines));
+        } catch (java.io.IOException e) {
+            LOG.debug("engines flag not saved: {}", e.toString());
+        }
+    }
     private static final java.util.Map<String, java.util.List<LevelPlan.Goal>> KIT_GOALS =
             new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -872,7 +901,7 @@ final class LevelWatch {
             var slots = SiteHangars.withExtender(SiteHangars.slotsOf(listJson, kit.ship()), view);
             LevelPlan.Goal after = plan.goals().stream().filter(g -> kit.enginesAfter().equals(g.id())).findFirst().orElse(null);
             boolean engines = after != null && orbit.bot.level.Advisor.done(state, after);
-            ENGINES.put(account, engines);
+            rememberEngines(account, engines);
             var moves = orbit.bot.level.PalladiumKit.moves(kit, view, drones, nh, slots, engines, mainKinds(anyView));
             // in the game the site changes a hangar only by the base station (the site's «a station with a hangar…» text,
             // live 2026-11-26): there at once, else — waited as the main ship's moves — a re-login and the moves out of the game
@@ -887,6 +916,13 @@ final class LevelWatch {
                 done = apply(site, nh, moves, () -> atHomeStation(feed));
                 gaveBack = done > 0 && moves.stream().anyMatch(m -> !m.toShip() && m.droneId() == null);
                 PENDING_SINCE.remove(account + ":n");
+                // the ship left the base station half-way (a farming ship only passes it): the rest out of the game at
+                // once — a cleared wait here started over on every pass and the layout never came (live: 13 moves, 0 done)
+                if (done < moves.size() && !atHomeStation(feed)) {
+                    LOG.info("Nostromo: {} of {} transfers left with the station — relogging, layout outside the game",
+                            moves.size() - done, moves.size());
+                    requestRefit.run();
+                }
             } else if (!moves.isEmpty() || gearWaits) {
                 long since = PENDING_SINCE.computeIfAbsent(account + ":n", k -> System.currentTimeMillis());
                 // the main ship's own extras held by the Nostromo: back at once, not after the wait

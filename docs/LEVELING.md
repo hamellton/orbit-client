@@ -164,6 +164,9 @@ After PD7 — G8 Aegis, G9 level 17, Zeta (needs "Moth", G3c), Blacklight.
   the game (`LevelWatch.ENGINES`), since out of the game the account's state is not read. Before 2026-12-06 the pass out of the
   game always left the engines out: the round in the game saw 13 engine moves and asked for a re-login, the pass out of the game
   found 0 moves, so an account farming away from the base station re-logged every two hours and never began the palladium stage.
+  The flag is kept in `local/leveling-engines-<account>.txt`, so a restart that begins out of the game still lays the engines
+  out. A pass by the base station that leaves moves undone (the ship flew on) asks for the re-login at once: before, such a
+  pass cleared the wait and it began again, so a ship farming on a map with its base station never got the layout.
 - In the round the Nostromo goes first: what it gave to the main ship (at the station) is re-read and put on the main ship in the same
   round, not half an hour later. A change of the expander (`FitPlanner.kind` "sle") — after it the hangar is re-read and what the site
   threw into the inventory because the places fell is put at once (`LevelWatch.fitMain`, in the game and offline).
