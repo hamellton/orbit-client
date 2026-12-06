@@ -160,6 +160,10 @@ After PD7 — G8 Aegis, G9 level 17, Zeta (needs "Moth", G3c), Blacklight.
 - The Nostromo's moves are like the main ship's: in the game the site changes a hangar only at the base station ("A station with a hangar…"), so at
   the station — at once, otherwise a re-entry and an offline layout (`fitOffline` → `nostromoMoves`: first the Nostromo gives up what is not its own,
   then the main ship is laid out and takes it); things of the main ship on the Nostromo — a re-entry at once, the rest — after waiting.
+  The engines are laid out out of the game too: whether they are due (the P.E.T. goal done) is remembered from the last round in
+  the game (`LevelWatch.ENGINES`), since out of the game the account's state is not read. Before 2026-12-06 the pass out of the
+  game always left the engines out: the round in the game saw 13 engine moves and asked for a re-login, the pass out of the game
+  found 0 moves, so an account farming away from the base station re-logged every two hours and never began the palladium stage.
 - In the round the Nostromo goes first: what it gave to the main ship (at the station) is re-read and put on the main ship in the same
   round, not half an hour later. A change of the expander (`FitPlanner.kind` "sle") — after it the hangar is re-read and what the site
   threw into the inventory because the places fell is put at once (`LevelWatch.fitMain`, in the game and offline).
