@@ -156,6 +156,18 @@ class ManagerWindowTest {
     }
 
     @Test
+    void anEmptyVaultShowsTheManagerAndRefreshesWithoutErrors(@TempDir Path dir) throws Exception {
+        // a vault started over has no accounts: the refresh each second threw in the row sorter (2026-12-06, a friend's test machine)
+        orbit.secrets.Vault empty = orbit.secrets.Vault.open(dir.resolve("vault.bin"), "Te5t-master".toCharArray());
+        ManagerWindow w = new ManagerWindow(empty, n -> new Fake(n));
+        for (int i = 0; i < 3; i++) {
+            w.refresh();
+        }
+        assertEquals(List.of(), w.model.names);
+        w.paint(1200, 700);
+    }
+
+    @Test
     void startMakesATabAndStopAsksForLogout(@TempDir Path dir) throws Exception {
         Map<String, Fake> fakes = new HashMap<>();
         ManagerWindow w = new ManagerWindow(vault(dir), n -> fakes.computeIfAbsent(n, Fake::new));

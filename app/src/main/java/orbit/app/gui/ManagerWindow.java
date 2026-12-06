@@ -1293,7 +1293,11 @@ public final class ManagerWindow {
         model.names = names;
         model.rows = rows;
         if (sameNames) {
-            model.fireTableRowsUpdated(0, Math.max(0, rows.size() - 1));
+            // no accounts (a new, empty vault): nothing to update — «rows 0…0» of an empty table threw in the row sorter
+            // every second and the manager never showed (2026-12-06, a vault started over)
+            if (!rows.isEmpty()) {
+                model.fireTableRowsUpdated(0, rows.size() - 1);
+            }
         } else {
             model.fireTableDataChanged();
             if (keep != null) {
