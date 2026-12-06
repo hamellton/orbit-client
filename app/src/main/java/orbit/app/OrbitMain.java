@@ -672,6 +672,7 @@ public final class OrbitMain {
                 }
                 long nowMs = System.currentTimeMillis();
                 hourly.tick(nowMs, feed.sessionStartNanos() != 0 && !feed.loggedOut());
+                MemoryReport.tick(nowMs); // the program's memory, one line an hour
                 daily.update(HourlyReport.Totals.of(feed), nowMs); // the Today totals over all runs
                 stock.update(feed.snapshot().inventory().resources(), nowMs); // the Plus parts in store
             }
