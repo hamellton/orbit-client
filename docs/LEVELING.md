@@ -654,7 +654,8 @@ LCB-10 по 3 000 при «меньше 1 000» кончались за мину
 `plan.json`. Общий код с меткой `stable-2026-11-25` (cfee6aa) затронут так:
 
 **Только добавления и настройки, по умолчанию выключенные** (у аккаунтов не на прокачке поведение прежнее):
-`ConfigStore` (вторая закрытая папка), окно конфигов (замок на ней), `Hangars.listJson/hangarJson`, `Shop.byLoot/purchase/refused`,
+`ConfigStore` (вторая закрытая папка), окно конфигов (замок на ней), `Hangars.listJson/hangarJson`, `Shop.byLoot/purchase/refused`
+(в тексте ошибки покупки с 2026-12-06 и ответ сайта — только строка журнала, `Shop.bodyTail`),
 строки запуска `LevelWatch` и пересадки в `OrbitMain`, логгер прокачки в `logback-app.xml`; модуль квестов — `types: STARTER`,
 `do: GIVER/VISITMAPS/SLOTBAR`, `starterFirst`, `avoidUber`, `typeOrder`, `easyFirst`, `oreAsLoot`, `ownMapsOnly`, `craft` (всё — только если
 указано в конфиге); `Safety.finishFirst` (только при `modules.finishFirst`); `BotRunner.requestShip` и вызов `Refiner` (без `modules.enrich.refine` ничего не делает); `CargoCare` и

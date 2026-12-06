@@ -431,7 +431,10 @@ flashvars `sessionID` и `userID`. Один `dosid` открывает толь�
   `isShipDumpEmpty`. Отказ `{"result":"error","message":"…"}`.
 - Что читает бот: ответ обрезается до 300/400 знаков и маскируется; `Shop.refused()` — `result` ≠ `success` (для обрезанного
   ответа — поиск `"result":"success"` в тексте); `Shop.isError()` — `isError` ≠ 0, `error: true` или слово `error` (путь
-  `BuyWatch`, отказ → `IOException`). Статус ≠ 200 → `IOException`.
+  `BuyWatch`, отказ → `IOException`). Статус ≠ 200 → `IOException` с текстом ответа (без тегов, до 200 знаков, с
+  маской; `Shop.bodyTail`, с 2026-12-06). Формация «Мотылёк» (`drone_formation_f-09-mo`, категория `drone`, вкладка
+  `Drones`) 2026-12-06 отвечала 500 всем стартерам, хотя запрос как у страницы (`shop.js processPurchase`) — причина
+  не выяснена.
 - Особый случай: CPU маскировки `CL04K-XL` не на странице `Ammo` — бот покупает его как товар `equipment_extra_cpu_cl04k-xl`,
   категория `special`, по одному, 15 750 уридия (`OrbitMain.shopFor`, факт из логов чужого бота).
 - Перед запросом страница магазина сама проверяет пустой активный ангар (`requiresShipInActiveHangar`), деньги, количество,

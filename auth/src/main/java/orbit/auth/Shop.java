@@ -224,7 +224,7 @@ public final class Shop {
         HttpSession.Response r = http.postForm(origin + "/ajax/shop.php", purchaseForm(item, amount, level), origin + tabPage(tab));
         String body = r.body() == null ? "" : r.body().strip();
         if (r.status() != 200) {
-            throw new IOException("purchase: answer " + r.status());
+            throw new IOException("purchase: answer " + r.status() + bodyTail(body));
         }
         return SecretMask.mask(body.length() > 400 ? body.substring(0, 400) + "…" : body);
     }
@@ -241,10 +241,22 @@ public final class Shop {
         HttpSession.Response r = http.postForm(origin + "/ajax/shop.php", form, origin + AMMO_PAGE);
         String body = r.body() == null ? "" : r.body().strip();
         if (r.status() != 200) {
-            throw new IOException("purchase: answer " + r.status());
+            throw new IOException("purchase: answer " + r.status() + bodyTail(body));
         }
         String shortBody = body.length() > 300 ? body.substring(0, 300) + "…" : body;
         return SecretMask.mask(shortBody);
+    }
+
+    /**
+     * A refused purchase's own words for the log, short and masked (live 2026-12-06: the Moth formation answered 500 on
+     * every starter for hours and the log showed the code alone).
+     */
+    static String bodyTail(String body) {
+        if (body == null || body.isBlank()) {
+            return "";
+        }
+        String b = body.replaceAll("<[^>]*>", " ").replaceAll("\\s+", " ").strip();
+        return b.isEmpty() ? "" : ": " + SecretMask.mask(b.length() > 200 ? b.substring(0, 200) + "…" : b);
     }
 
     /** True if the shop's answer reports an error ({@code "isError":1}, or an error text). */
