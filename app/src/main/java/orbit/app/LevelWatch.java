@@ -185,7 +185,7 @@ final class LevelWatch {
             int moved = 0;
             orbit.bot.level.PalladiumKit.Kit kit = orbit.bot.level.PalladiumKit.bundled();
             if (kit != null && PalladiumStage.holds(account)) {
-                return stageOffline(site, listJson, list, kit, plan);
+                return stageOffline(site, listJson, list, kit, plan, ENGINES.getOrDefault(account, false));
             }
             int kept = kit == null ? 0 : list.hangarOf(kit.ship());
             for (int other : list.hangars().keySet()) {
@@ -208,7 +208,8 @@ final class LevelWatch {
             // the Nostromo's moves out of the game (in it the site changes no hangar away from the base station): first,
             // so what it gives back is in the inventory for the main ship's fitting right below
             if (kept != 0 && kept != list.activeHangar()) {
-                moved += nostromoMoves(site, listJson, list, active, kept, kit, false, "out of game: ");
+                moved += nostromoMoves(site, listJson, list, active, kept, kit, ENGINES.getOrDefault(account, false),
+                        "out of game: ");
                 Thread.sleep(GAP_MS);
                 activeJson = site.hangarJson(list.activeHangar());
                 active = SiteHangars.hangar(activeJson, list.activeHangar());
@@ -240,7 +241,8 @@ final class LevelWatch {
      * fitted by the plan, the other ships' gear (not the Nostromo's) taken off for it first.
      */
     static int stageOffline(orbit.auth.Hangars site, com.fasterxml.jackson.databind.JsonNode listJson, SiteHangars.ListInfo list,
-                            orbit.bot.level.PalladiumKit.Kit kit, LevelPlan plan) throws InterruptedException, java.io.IOException {
+                            orbit.bot.level.PalladiumKit.Kit kit, LevelPlan plan, boolean engines)
+            throws InterruptedException, java.io.IOException {
         int moved = 0;
         int nh = list.hangarOf(kit.ship());
         int vh = kit.park().stream().mapToInt(list::hangarOf).filter(x -> x != 0).findFirst().orElse(0);
@@ -259,7 +261,7 @@ final class LevelWatch {
         if (nh != 0 && mh != 0 && mh != nh && mh != vh) {
             Thread.sleep(GAP_MS);
             SiteHangars.HangarInfo main = SiteHangars.hangar(site.hangarJson(mh), mh);
-            moved += nostromoMoves(site, listJson, list, main, nh, kit, false, "offline (palladium): ");
+            moved += nostromoMoves(site, listJson, list, main, nh, kit, engines, "offline (palladium): ");
         }
         if (mh != 0 && mh == list.activeHangar() && mh != nh && mh != vh) {
             // the main ship flown off the stage (the daily Trinity, Sunday's Zeta) is fitted by the plan before it logs in:
@@ -824,6 +826,12 @@ final class LevelWatch {
     }
 
     /** The Nostromo kit's bids per account, for the auction's planner (renewed every round). */
+    /**
+     * The Nostromo's engines are due (their goal done), as last seen in the game: out of the game the account's state is
+     * not read, and without it the engine moves waited forever — the game's pass sent a re-login for them, the pass out of
+     * the game left them out (live: 13 engine moves, a re-login every two hours, the palladium stage never began).
+     */
+    private static final java.util.Map<String, Boolean> ENGINES = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<String, java.util.List<LevelPlan.Goal>> KIT_GOALS =
             new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -864,6 +872,7 @@ final class LevelWatch {
             var slots = SiteHangars.withExtender(SiteHangars.slotsOf(listJson, kit.ship()), view);
             LevelPlan.Goal after = plan.goals().stream().filter(g -> kit.enginesAfter().equals(g.id())).findFirst().orElse(null);
             boolean engines = after != null && orbit.bot.level.Advisor.done(state, after);
+            ENGINES.put(account, engines);
             var moves = orbit.bot.level.PalladiumKit.moves(kit, view, drones, nh, slots, engines, mainKinds(anyView));
             // in the game the site changes a hangar only by the base station (the site's «a station with a hangar…» text,
             // live 2026-11-26): there at once, else — waited as the main ship's moves — a re-login and the moves out of the game
