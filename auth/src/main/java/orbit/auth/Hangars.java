@@ -364,6 +364,24 @@ public final class Hangars {
     }
 
     /**
+     * Puts a stat design from the inventory onto a drone, as the inventory page's drag of a design onto a drone
+     * ({@code inventory.swf} 2026-12-06: {@code DragComponent} — action {@code moveDroneDesign}, {@code to.target "drone"},
+     * {@code to.droneId}, {@code to.slotset "design"}; the answer's {@code ret.success}, {@code ret.newEffects}).
+     */
+    public void moveDroneDesign(int hangarId, String itemId, int config, String droneId) throws IOException {
+        String from = "{\"configId\":" + config + ",\"target\":\"inventory\",\"items\":[\"" + itemId + "\"]}";
+        String to = "{\"configId\":" + config + ",\"target\":\"drone\",\"slotset\":\"design\",\"droneId\":\""
+                + droneId + "\"}";
+        JsonNode root = call("moveDroneDesign", "{\"action\":\"moveDroneDesign\",\"params\":{\"hi\":" + hangarId
+                + "},\"from\":" + from + ",\"to\":" + to + "}");
+        JsonNode ret = root.path("data").path("ret");
+        if (!(ret.path("success").asBoolean(false) || ret.asInt(0) == 1)) {
+            throw new IOException("the site did not put the design on the drone: " + root.path("data").toString()
+                    .substring(0, Math.min(200, root.path("data").toString().length())));
+        }
+    }
+
+    /**
      * Marks a ship as a favourite (or not), as the inventory page's star does ({@code inventory.swf} 2026-11-26:
      * {@code ConnectionProxy.setFavourite} → action {@code setFavourite}, {@code params {hangarId, activate}}): only the
      * favourite ships are offered by the game's ship warp (ССД, {@code ShipWarpWindowCommand}).

@@ -40,6 +40,35 @@ public final class FitPlanner {
     /** The drone slotset of the site ({@code DataInterchange.DEFAULT}). */
     public static final String DRONE_SLOTSET = "default";
 
+    /** A drone's stat design slotset ({@code DataInterchange.DESIGN_STATS}); moved by the site's {@code moveDroneDesign}. */
+    public static final String DESIGN_SLOTSET = "design";
+
+    /** The Havoc drone design (a Zeta reward): on every drone, +damage with the whole set. */
+    public static final String HAVOC = "drone_designs_havoc";
+
+    /**
+     * Havoc designs from the inventory onto the drones without a design (user's wish 2026-12-06: the starters get them in
+     * Zeta): one per drone, the drones in the site's order. A drone with another design keeps it. A design is the drone's
+     * own, not a config's; the move names config 1 as the page does with its active one.
+     */
+    public static List<Move> designs(SiteHangars.HangarInfo h, SiteHangars.DroneView v, int hangarId) {
+        List<Move> out = new ArrayList<>();
+        java.util.Iterator<SiteHangars.Owned> spare = h.items().stream()
+                .filter(o -> HAVOC.equals(o.loot()) && o.hangar() == 0 && !v.designIds().contains(o.id()))
+                .sorted(Comparator.comparing(SiteHangars.Owned::id))
+                .iterator();
+        for (SiteHangars.Drone d : v.drones()) {
+            if (!spare.hasNext()) {
+                break;
+            }
+            if (d.design() == null || d.design().isEmpty()) {
+                SiteHangars.Owned o = spare.next();
+                out.add(new Move(o.id(), o.loot(), 1, true, DESIGN_SLOTSET, d.id()));
+            }
+        }
+        return out;
+    }
+
     /**
      * The drones' items per config by the plan's {@code fit.drone<c>} order, best first (docs/LEVELING.md «Дроны»; a user's
      * choice 2026-11-26: config 1 — the lasers the ship does not take, config 2 — the shields): the best owned items not on
@@ -93,6 +122,7 @@ public final class FitPlanner {
                 }
             }
         }
+        out.addAll(designs(h, v, hangarId));
         return out;
     }
 

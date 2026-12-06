@@ -385,7 +385,9 @@ final class LevelWatch {
                 break;
             }
             try {
-                if (m.droneId() != null) {
+                if (m.droneId() != null && orbit.bot.level.FitPlanner.DESIGN_SLOTSET.equals(m.slotset())) {
+                    site.moveDroneDesign(hangarId, m.itemId(), m.config(), m.droneId());
+                } else if (m.droneId() != null) {
                     site.moveDrone(hangarId, java.util.List.of(m.itemId()), m.config(), m.toShip(), m.droneId());
                 } else {
                     site.move(hangarId, java.util.List.of(m.itemId()), m.config(), m.toShip(), "ship", m.slotset());

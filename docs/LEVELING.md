@@ -656,6 +656,7 @@ LCB-10 по 3 000 при «меньше 1 000» кончались за мину
 **Только добавления и настройки, по умолчанию выключенные** (у аккаунтов не на прокачке поведение прежнее):
 `ConfigStore` (вторая закрытая папка), окно конфигов (замок на ней), `Hangars.listJson/hangarJson`, `Shop.byLoot/purchase/refused`
 (в тексте ошибки покупки с 2026-12-06 и ответ сайта — только строка журнала, `Shop.bodyTail`),
+`Hangars.moveDroneDesign` (новый запрос, вызывает только раскладка прокачки),
 строки запуска `LevelWatch` и пересадки в `OrbitMain`, логгер прокачки в `logback-app.xml`; модуль квестов — `types: STARTER`,
 `do: GIVER/VISITMAPS/SLOTBAR`, `starterFirst`, `avoidUber`, `typeOrder`, `easyFirst`, `oreAsLoot`, `ownMapsOnly`, `craft` (всё — только если
 указано в конфиге); `Safety.finishFirst` (только при `modules.finishFirst`); `BotRunner.requestShip` и вызов `Refiner` (без `modules.enrich.refine` ничего не делает); `CargoCare` и
@@ -946,6 +947,13 @@ ECO-10 и SAR-02 для ракетомёта, гарпуны, катушки GSP
   "droneId":"<id>"}`, снять — `from` с `droneId`. Дроны и их предметы — `config.<c>.drones.<id>.EQ.default` в `getHangar`
   (`SiteHangars.droneView`). Первый перенос на живом аккаунте — проверить по строкам «раскладка: поставить … в дрон …».
 - П8 «Щиты SG3N-B02 в дроны конфига 2» — попутная цель с аукционом, до 8 щитов (по щиту на дрона).
+- Дизайн дроида Havoc (награда Zeta; полный комплект — бонус к урону; с 2026-12-06, по желанию пользователя): каждый Havoc из
+  инвентаря ставится на дрона без дизайна, по одному на дрона; дрон с другим дизайном его сохраняет (`FitPlanner.designs`, в
+  конце `FitPlanner.drones` — та же раскладка, у станции базы или вне игры). Дизайн у дрона свой, не у конфигурации: на сайте
+  `general.drones[].DE` (лут дизайна, пусто — нет). Запрос из `inventory.swf` (`DragComponent`): `action=moveDroneDesign`,
+  `from {"configId":1,"target":"inventory","items":[id]}`, `to {"configId":1,"target":"drone","slotset":"design",
+  "droneId":"<id>"}`, ответ `ret.success`, `ret.newEffects` (`Hangars.moveDroneDesign`). Вживую ещё не проверено — первую
+  постановку смотреть по строке «layout: equip drone_designs_havoc … to drone …» или «layout: failed».
 
 Покупка в другой валюте: пока текущая цель ждёт одной валюты (кредиты на скальпели — на 15 слотов Bastion около 4 млн), первая
 следующая цель цепочки за другую валюту (уридий — G3N-7900, 2 000 за штуку) покупается, когда хватает: уридий не лежит без дела

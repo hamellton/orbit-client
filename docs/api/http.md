@@ -378,7 +378,12 @@ flashvars `sessionID` и `userID`. Один `dosid` открывает толь�
 
 - `GET indexInternal.es?action=internalDock&subAction=changeHangar&hangarId=<hangarId>&reloadToken=<token>` — смена ангара
   ссылкой в шапке страниц сайта (видно в сохранённых страницах). Бот меняет корабль через 2.3.
-- Прочие действия `inventory.swf` (продажа предметов, ремонт, дизайны и т. п.) не каталогизированы.
+- `action=moveDroneDesign` — дизайн дроида из инвентаря на дрона (`Hangars.moveDroneDesign`, с 2026-12-06; из
+  `inventory.swf DragComponent`): `{"action":"moveDroneDesign","params":{"hi":<hangarId>},"from":{"configId":1,"target":
+  "inventory","items":["<itemId>"]},"to":{"configId":1,"target":"drone","slotset":"design","droneId":"<droneId>"}}`; ответ
+  `data.ret.success`, `data.ret.newEffects`. Дизайн у дрона — `general.drones[].DE` (стат-дизайн, лут), `CU` (внешний вид,
+  слот `visual`).
+- Прочие действия `inventory.swf` (продажа предметов, ремонт, дизайны кораблей и т. п.) не каталогизированы.
 - В игровом протоколе тоже есть ангар (`HangarListRequest`, `HangarShipMoveItemsRequest` — у мини-клиента только пушки).
 
 ---

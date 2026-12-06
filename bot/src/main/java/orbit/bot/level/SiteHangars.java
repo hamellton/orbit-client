@@ -43,11 +43,18 @@ public final class SiteHangars {
     public record Owned(String id, String loot, int hangar) {
     }
 
-    /** One drone of the hangar: its id (the key of {@code config.<c>.drones}), loot id and item places. */
-    public record Drone(String id, String loot, int slots, int level) {
+    /**
+     * One drone of the hangar: its id (the key of {@code config.<c>.drones}), loot id, item places, level and the stat
+     * design on it ({@code general.drones[].DE}, its loot id, as {@code inventory.swf} reads it; {@code ""} none).
+     */
+    public record Drone(String id, String loot, int slots, int level, String design) {
+
+        public Drone(String id, String loot, int slots, int level) {
+            this(id, loot, slots, level, "");
+        }
 
         public Drone(String id, String loot, int slots) {
-            this(id, loot, slots, 0);
+            this(id, loot, slots, 0, "");
         }
     }
 
@@ -55,7 +62,11 @@ public final class SiteHangars {
      * The hangar's drones and what each holds per config: {@code config → drone id → item ids}
      * ({@code data.ret.hangars{…}.config{"1","2"}.drones{<id>}.EQ.default}, as the inventory page reads them).
      */
-    public record DroneView(List<Drone> drones, Map<Integer, Map<String, List<String>>> fitted) {
+    public record DroneView(List<Drone> drones, Map<Integer, Map<String, List<String>>> fitted, java.util.Set<String> designIds) {
+
+        public DroneView(List<Drone> drones, Map<Integer, Map<String, List<String>>> fitted) {
+            this(drones, fitted, java.util.Set.of());
+        }
     }
 
     /** Item places of a drone: Flax one, Iris and the better ones two (the game's drone facts). */
@@ -93,6 +104,7 @@ public final class SiteHangars {
         JsonNode lootIds = data.path("map").path("lootIds");
         List<Drone> drones = new ArrayList<>();
         Map<Integer, Map<String, List<String>>> fitted = new TreeMap<>();
+        java.util.Set<String> designIds = new java.util.HashSet<>();
         for (JsonNode h : each(data.path("ret").path("hangars"))) {
             if (h.path("hangarID").asInt() != hangarId) {
                 continue;
@@ -100,7 +112,8 @@ public final class SiteHangars {
             for (JsonNode d : each(h.path("general").path("drones"))) {
                 JsonNode l = d.path("L");
                 String loot = l.isInt() && lootIds.has(l.asInt()) ? lootIds.get(l.asInt()).asText() : "";
-                drones.add(new Drone(d.path("I").asText(), loot, droneSlots(loot), d.path("LV").asInt(0)));
+                drones.add(new Drone(d.path("I").asText(), loot, droneSlots(loot), d.path("LV").asInt(0),
+                        d.path("DE").asText("").strip()));
             }
             h.path("config").properties().forEach(c -> {
                 int config;
@@ -113,6 +126,8 @@ public final class SiteHangars {
                 c.getValue().path("drones").properties().forEach(d -> {
                     List<String> ids = new ArrayList<>();
                     d.getValue().path("EQ").path("default").forEach(id -> ids.add(id.asText()));
+                    // a design on the drone, if the site lists it among the drone's slotsets (not to be moved again)
+                    d.getValue().path("EQ").path("design").forEach(id -> designIds.add(id.asText()));
                     per.put(d.getKey(), List.copyOf(ids));
                 });
                 fitted.put(config, per);
@@ -126,12 +141,13 @@ public final class SiteHangars {
             int i = 0;
             for (String k : keys) {
                 String loot = i < drones.size() ? drones.get(i).loot() : "";
-                byKey.add(new Drone(k, loot, droneSlots(loot), i < drones.size() ? drones.get(i).level() : 0));
+                byKey.add(new Drone(k, loot, droneSlots(loot), i < drones.size() ? drones.get(i).level() : 0,
+                        i < drones.size() ? drones.get(i).design() : ""));
                 i++;
             }
             drones = byKey;
         }
-        return new DroneView(List.copyOf(drones), fitted);
+        return new DroneView(List.copyOf(drones), fitted, java.util.Set.copyOf(designIds));
     }
 
     /**

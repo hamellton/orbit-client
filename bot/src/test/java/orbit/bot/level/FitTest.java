@@ -169,4 +169,24 @@ class FitTest {
                 v.drones());
         assertEquals(List.of("7"), v.fitted().get(1).get("11"));
     }
+
+    @Test
+    void havocDesignsGoOntoTheDronesWithoutADesign() throws Exception {
+        // d1 already has Havoc, d2 has none, d3 has another design; spares: two Havoc, «h0» listed on a drone's slotset
+        var root = new com.fasterxml.jackson.databind.ObjectMapper().readTree("""
+                {"data": {"map": {"lootIds": ["drone_iris"]}, "ret": {"hangars": [{"hangarID": 5,
+                  "general": {"drones": [{"I": "d1", "L": 0, "DE": "drone_designs_havoc"}, {"I": "d2", "L": 0, "DE": ""},
+                                         {"I": "d3", "L": 0, "DE": "drone_designs_hercules"}, {"I": "d4", "L": 0}]},
+                  "config": {"1": {"drones": {"d1": {"EQ": {"default": [], "design": ["h0"]}}, "d2": {"EQ": {"default": []}},
+                                              "d3": {"EQ": {"default": []}}, "d4": {"EQ": {"default": []}}}}}}]}}}
+                """);
+        var v = SiteHangars.droneView(root, 5);
+        assertEquals("drone_designs_havoc", v.drones().get(0).design());
+        var h = view(List.of(own("h0", FitPlanner.HAVOC, 0), own("h2", FitPlanner.HAVOC, 0), own("h1", FitPlanner.HAVOC, 0)),
+                Map.of(), Map.of());
+        assertEquals(List.of(new FitPlanner.Move("h1", FitPlanner.HAVOC, 1, true, "design", "d2"),
+                new FitPlanner.Move("h2", FitPlanner.HAVOC, 1, true, "design", "d4")), FitPlanner.designs(h, v, 5),
+                "one per drone without a design, the one on a drone left alone, another design kept");
+        assertTrue(FitPlanner.designs(view(List.of(), Map.of(), Map.of()), v, 5).isEmpty(), "none to put");
+    }
 }
