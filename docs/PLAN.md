@@ -1470,6 +1470,49 @@ Keep watching the load, record findings and measurements in this section.
 - [ ] More can be done: a heap ceiling and the simple garbage collector (~−100 MB) — after measuring the peak on 5 accounts;
       extra frame buffers (~15 instead of 3–6).
 
+## Features not built yet (a survey, 2026-12-06)
+
+A survey of what common DarkOrbit automation offers and this bot does not (only behaviour, for planning). Already present
+and therefore not listed: Dispatch, Skylab, enrichment and refining, Assembly crafts for quests and LoW, Trinity and its
+upgrades, the login calendar, pet repair, groups and invitations, ore selling, ship changes, supply buying, rockets,
+EMP/ISH, cloaking, gate spins, the Behemoth train roles.
+
+**Modules (a farming mode each)**
+
+| Feature | What it would do |
+|---|---|
+| Galaxy Trek dailies | do the day's Galaxy Trek missions for FTL keys — **done in part** (docs/GALAXY-TREK.md §8: list, mines, Permits, cargo; gates, GGEU, DSE/VoG not yet) |
+| Hades gate | the Hades event gate |
+| Astral Ascension | the Astral gate |
+| Quarantine Zone | the QZ event |
+| Hitac | the Hitac event boss |
+| Deep Space Echoes | the DSE event maps (also needed by the Galaxy Trek DSE mission) |
+| Gauntlet of Plutus, Vortex of Terror, Voyager's Ascent | event gates (VoG is also a Galaxy Trek mission) |
+| Frozen Lab, Fiesta gate, Chaos Protegit, Spaceball | seasonal events |
+| Strokelight | the other Blacklight boss |
+| Player fight module, player hunter | fight enemies, hold a map |
+| A general follow-the-leader module | today following exists only inside the Behemoth module |
+| Clan battle stations | build, defend, destroy stations, change their modules |
+| Unknown map explorer | open maps the account has not seen |
+
+**Background features (beside any module)**
+
+| Feature | Here today |
+|---|---|
+| Item upgrades (laser and generator levels in the Assembly) | none |
+| The auction for every account | only in the leveling mode |
+| A config switch while an event runs | none |
+| Remote control (status and commands from a messenger) | none |
+| An enemy tracker (who is where, who kills us) | partly (escape, offenders) |
+| A pause after N deaths from one player | similar: stop when one player kills too often |
+| Ammunition rules by situation | only per NPC in the table |
+| Train coordination between machines | the accounts of one program coordinate inside it |
+| Healing the group from a Solace | none |
+| A statistics table | «Totals» and the hourly summary |
+
+Suggested order: Galaxy Trek dailies; item upgrades; a config switch for events together with the event modules running at
+the time; the auction for all accounts; remote control.
+
 ## Stage 6. Distributions
 
 - [ ] 6.1 `jpackage`: `.exe`/`.msi` (Windows), `.dmg` arm64 and x64.

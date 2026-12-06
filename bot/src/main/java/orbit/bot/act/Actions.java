@@ -634,6 +634,15 @@ public final class Actions {
         sender.accept(r);
     }
 
+    /** Galaxy Trek: the day's mission list ({@code action 4}), as the client asks it at login. */
+    public void trekMissionList() {
+        orbit.protocol.gen.SpaceSearchRequest r = new orbit.protocol.gen.SpaceSearchRequest();
+        r.action = 4;
+        r.id = 0;
+        r.count = 0;
+        sender.accept(r);
+    }
+
     /** The diminishing quest window's Accept (with the default status module, as the client builds the request). */
     public void diminishingAccept(int questId) {
         orbit.protocol.gen.DiminishingQuestAcceptQuestRequest r = new orbit.protocol.gen.DiminishingQuestAcceptQuestRequest();

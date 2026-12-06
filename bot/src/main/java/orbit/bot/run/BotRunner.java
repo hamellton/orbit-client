@@ -108,6 +108,7 @@ public final class BotRunner {
     private final CraftWatch craft;
     private final DispatchCare dispatch;
     private final orbit.bot.mod.QuestsAlongside alongside;
+    private final TrekCare trek;
     private final CloakCare cloak;
     private final StationTrip station;
     private final Flee flee;
@@ -178,6 +179,7 @@ public final class BotRunner {
         this.craft = new CraftWatch(ctx);
         this.dispatch = new DispatchCare(ctx);
         this.alongside = new orbit.bot.mod.QuestsAlongside(ctx);
+        this.trek = new TrekCare(ctx, dispatch);
         this.cloak = new CloakCare(ctx);
         this.station = new StationTrip(ctx);
         this.flee = new Flee(ctx);
@@ -618,6 +620,7 @@ public final class BotRunner {
         craft.tick();
         dispatch.tick(); // the dispatch's retrievers (modules.dispatch)
         alongside.tick(module != null && module.busy()); // the passes' rewards beside another module (modules.quests.alongside)
+        trek.tick(module != null && module.busy()); // Galaxy Trek's daily missions beside any module (modules.quests.trekDailies)
         groupWatch.tick();
         pet.tick();
         if (state != State.STOPPING && service.phase() == ServiceVisit.Phase.IDLE) {

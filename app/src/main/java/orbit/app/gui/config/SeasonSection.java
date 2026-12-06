@@ -55,6 +55,7 @@ final class SeasonSection implements Section {
         passes.put("seasonReroll", new JCheckBox(orbit.app.I18n.t("Season Pass: reroll missions the bot cannot do for free")));
         passes.put("battlepass", new JCheckBox(orbit.app.I18n.t("Battle Pass: collect rewards (if the pass is bought)")));
         passes.put("trek", new JCheckBox(orbit.app.I18n.t("Galaxy Trek: collect sector rewards")));
+        passes.put("trekDailies", new JCheckBox(orbit.app.I18n.t("Galaxy Trek: do the daily missions (mines, Permits, cargo boxes) beside any module")));
         passes.put("diminishing", new JCheckBox(orbit.app.I18n.t("Accept time-limited quests the bot can do")));
         passes.put("craft", new JCheckBox(orbit.app.I18n.t("Craft for «collect crafted»: Precision Targeter (credits), RSB-75 BL,")
                 + " Seprom BL"));
@@ -122,7 +123,7 @@ final class SeasonSection implements Section {
     public void load(BotConfig c) {
         ObjectNode m = c.moduleSettings(KEY);
         alongWanted = m.path("alongside").asBoolean(false);
-        passes.forEach((k, b) -> b.setSelected(m.path(k).asBoolean(true)));
+        passes.forEach((k, b) -> b.setSelected(m.path(k).asBoolean(!"trekDailies".equals(k)))); // the missions off by default
         if (c.module() != BotConfig.Module.QUESTS) {
             before = c.module();
         }
@@ -140,10 +141,11 @@ final class SeasonSection implements Section {
             m.remove("alongside");
         }
         passes.forEach((k, b) -> {
-            if (b.isSelected()) {
-                m.remove(k); // on is the default
+            boolean byDefault = !"trekDailies".equals(k); // the passes are on by default, the Galaxy Trek missions off
+            if (b.isSelected() == byDefault) {
+                m.remove(k);
             } else {
-                m.put(k, false);
+                m.put(k, b.isSelected());
             }
         });
         if (untouched && m.isEmpty()) {

@@ -15,11 +15,11 @@ days), the structure of its classes (no code, names and constants only), and the
 | 1 | `ssSearch` | search for FTL keys | never (the chosen setting, 2026-11-12) |
 | 2 | `ssSectorRewardsList` | list of sector rewards (`SpaceSearchSectorRewardsCommand`) | not sent |
 | 3 | `ssSectorRewardsGet` | take a sector reward (`count` = range) | `PassCare`, the checkbox `trek` |
-| 4 | `ssMissionList` | the day's mission list (`SpaceSearchMissionListCommand`) | **not sent** |
+| 4 | `ssMissionList` | the day's mission list (`SpaceSearchMissionListCommand`) | at login (`StartupSequence`, as the client); again after a mission is turned in and after the day reset (`TrekCare`) |
 
 - `SpaceSearchMissionListCommand.missions` — `EventQuestDefinitionModule` (`module` = a regular quest, `completed`,
   `claimed`). `QuestBook` already turns them into quests with `source = trek`, but the server sends the list only in reply to
-  action 4. So the bot does not see Galaxy Trek missions: `local/quests-seen.json` has no quest 5040xx at all.
+  action 4. The login sequence sends it as the client does, so the missions are seen (`local/quests-seen.json` lists 5040xx).
 - `UpdateSpaceSearchKeyCommand` (the keys became so many): the client replies with action 0.
 - The missions are regular quests with numbers 504001–504015. Progress comes as for all quests
   (`QuestConditionUpdateCommand`), turning in is `QuestCompletedCommand`, the reward comes by itself, plus the line "Daily Mission Completed".
@@ -131,3 +131,24 @@ Settings in the config (`modules.quests.trek`): `on`; missions on and priority; 
 - Turn on all missions. DSE_DAMAGE and VOG_DAMAGE the bot can do only when the DSE and VoG modules appear; until then
   they are skipped (shown in the card with the reason).
 - Searching for FTL keys — "never" for now (decision of 2026-11-12), awaiting an answer.
+
+## 8. Done (2026-12-06): the daily missions beside any module
+
+`TrekCare` (bot/run, ticked by `BotRunner` beside any module), the checkbox «Galaxy Trek: do the daily missions» in the
+config window's «Season and quests» (`modules.quests.trekDailies`, off by default):
+
+- **The list.** Asked again (action 4) a few seconds after a mission leaves the list (turned in), after the server's day
+  reset (04:40 UTC), and every 20 min while no mission is seen; never more often than once a minute.
+- **Mines** («fire ammo», the condition `SPEND_AMMUNITION` with the first match 3): one mine (`trekMine`,
+  ACM-01 by default) every 30 s on an ordinary map, outside gates and escorts and not in the middle of a fight; the counter
+  is checked 8 s after each — two mines in a row that did not count end the mines on that map.
+- **Permits** («spend Permit», `SPEND_ITEM` `resource_collectable_permit`; «spend Permit+» with the `-plus` item): the
+  retriever that costs one (`trekPermitRetriever` R-03, `trekPermitPlusRetriever` R-06) asked from the dispatch once
+  (`DispatchCare.want`): the price and permit checks stay, it goes even with the config's dispatch off, again no sooner
+  than 5 min while the mission is open.
+- **Cargo boxes** go with the quests alongside on (`modules.quests.alongside`, a killing module picks the NPCs' cargo while
+  a cargo condition is open); **travel, NPC damage, rockets and lasers** count by themselves.
+- **The journal:** «Galaxy Trek: N missions, open M: <quest> current/target; …» when it changes (a mission turned in at
+  once, the progress at most every 15 min).
+- **Not yet:** passing a galaxy gate (`FINISH_GALAXY_GATES`), the GGEU dispatch gates, damage on DSE and VoG maps, searching
+  with the FTL keys (never, as decided).

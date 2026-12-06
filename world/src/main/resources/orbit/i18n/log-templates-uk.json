@@ -9110,5 +9110,39 @@
 " загинув — б'юся тут ще ",
 " с"
 ]
+},
+{
+"p": [
+"Galaxy Trek: mines do not count on ",
+" — none laid there any more"
+],
+"t": [
+"Galaxy Trek: міни не зараховуються на ",
+" — там більше не ставлю"
+]
+},
+{
+"p": [
+"Galaxy Trek: no ",
+" for the «fire mines» mission"
+],
+"t": [
+"Galaxy Trek: немає ",
+" для завдання на міни"
+]
+},
+{
+"p": [
+"Dispatch: sending ",
+" for ",
+" (free slots ",
+")"
+],
+"t": [
+"Dispatch: надсилаю ",
+" для ",
+" (вільних слотів ",
+")"
+]
 }
 ]

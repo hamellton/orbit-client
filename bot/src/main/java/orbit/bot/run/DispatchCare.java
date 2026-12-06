@@ -104,10 +104,31 @@ public final class DispatchCare {
         return s != null ? s : com.fasterxml.jackson.databind.node.MissingNode.getInstance();
     }
 
+    /** A retriever asked once by another part of the bot (a Galaxy Trek mission), {@code null} none. */
+    private volatile Kind wanted;
+    private volatile String wantedWhy;
+
+    /**
+     * Sends {@code name} once into a free slot at the next chance, over the config's own retriever and count (the
+     * price and permit checks stay); works even with the config's dispatch off. A name not known — ignored.
+     */
+    public void want(String name, String why) {
+        Kind k = byName(name);
+        if (k != null && wanted == null) {
+            wanted = k;
+            wantedWhy = why;
+        }
+    }
+
+    /** Whether a retriever asked by {@link #want} still waits for a slot. */
+    public boolean wanting() {
+        return wanted != null;
+    }
+
     void tick() {
         BotConfig c = ctx.config().get();
         JsonNode s = settings(c);
-        if (!s.path("enabled").asBoolean(false)) {
+        if (!s.path("enabled").asBoolean(false) && wanted == null) {
             return;
         }
         WorldSnapshot w = ctx.world().get();
@@ -160,7 +181,8 @@ public final class DispatchCare {
     }
 
     private void send(JsonNode s, WorldSnapshot.Dispatch d, WorldSnapshot.Hero h, WorldSnapshot w, long now) {
-        Kind k = byName(s.path("retriever").asText("R-01"));
+        Kind asked = wanted;
+        Kind k = asked != null ? asked : byName(s.path("retriever").asText("R-01"));
         if (k == null) {
             tell("kind", "Dispatch: retriever «" + s.path("retriever").asText() + "» unknown — not sending");
             return;
@@ -171,7 +193,7 @@ public final class DispatchCare {
             return;
         }
         long running = d.inProgress().stream().filter(r -> r.id() == k.id()).count();
-        if (running >= Math.max(1, s.path("count").asInt(5))) {
+        if (asked == null && running >= Math.max(1, s.path("count").asInt(5))) {
             return;
         }
         // keepCredits: credits left after the price (0 by default; the leveling configs keep their reserve and the next
@@ -180,14 +202,27 @@ public final class DispatchCare {
         if (k.credits() > 0 && h.credits() >= 0 && h.credits() < k.credits() + keep
                 || k.uridium() > 0 && h.uridium() >= 0 && h.uridium() < k.uridium()) {
             tell("money", "Dispatch: for " + k.label() + " short of " + (k.credits() > 0 ? "credits" : "uridium"));
+            if (asked != null) {
+                wanted = null;
+            }
             return;
         }
         if (lacking(w, "resource_collectable_permit", k.permits()) || lacking(w, "resource_collectable_permit-plus",
                 k.permitsPlus())) {
             tell("permit", "Dispatch: for " + k.name() + " no Permit" + (k.permitsPlus() > 0 ? "+" : ""));
+            if (asked != null) {
+                wanted = null; // nothing to spend: the asker sees it and asks again later
+            }
             return;
         }
         told.clear();
+        if (asked != null) {
+            wanted = null;
+            log.info("Dispatch: sending {} for {} (free slots {})", k.label(), wantedWhy, free);
+            ctx.actions().dispatchSend(k.id());
+            actedAt = now;
+            return;
+        }
         log.info("Dispatch: sending {} (free slots {}, in progress such {})", k.label(), free, running);
         ctx.actions().dispatchSend(k.id());
         actedAt = now;
