@@ -4629,5 +4629,12 @@
  "✔ Quest completed": "✔ Квест виконано",
  "✕  Close": "✕  Закрити",
  "✖ Killed ": "✖ Убито ",
- "✖ Ship destroyed (death ": "✖ Корабель знищено (смерть "
+ "✖ Ship destroyed (death ": "✖ Корабель знищено (смерть ",
+ "Started from the wrong folder": "Запущено не з тієї теки",
+ "The program was started from ": "Програму запущено з теки ",
+ ". Its accounts are kept in ": ". Її акаунти зберігаються в ",
+ ": close it and start it from that folder (its start file there), not from bin. No new vault is made here.": ": закрийте її і запустіть з тієї теки (її файлом запуску там), не з bin. Нове сховище тут не створюється.",
+ "Create an empty vault": "Створити порожнє сховище",
+ "A new vault is EMPTY: every account (logins, passwords, proxies) stays in the old file ": "Нове сховище ПОРОЖНЄ: усі акаунти (логіни, паролі, проксі) залишаться в старому файлі ",
+ " and comes back only with the OLD master password. Without it the accounts must be added again by hand. If the password was only mistyped, press Cancel and type it again.": " і повернуться лише зі СТАРИМ майстер-паролем. Без нього акаунти доведеться додати заново вручну. Якщо пароль просто набрано з помилкою — натисніть «Скасувати» і введіть його ще раз."
 }

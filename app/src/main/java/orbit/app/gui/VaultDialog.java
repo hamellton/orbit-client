@@ -171,8 +171,49 @@ public final class VaultDialog {
         return !Files.exists(file);
     }
 
+    /**
+     * The program's own folder when it was started from another one, else {@code null}: the vault is looked for beside the
+     * folder the program runs in, and a start from its {@code bin} folder (the launcher clicked there) found none and made
+     * a new, empty vault there (2026-12-06 on a friend's test machine — the accounts seemed gone). Only for a vault that is not
+     * there: the folder above (or the one above it, an {@code app\bin} layout) holding {@code local/<vault>}, or a working
+     * folder named {@code bin} beside a {@code lib}.
+     */
+    static Path misplaced(Path file, Path workDir) {
+        if (file.isAbsolute() || Files.exists(workDir.resolve(file))) {
+            return null;
+        }
+        Path wd = workDir.toAbsolutePath().normalize();
+        Path up = wd.getParent();
+        for (int level = 0; level < 2 && up != null; level++, up = up.getParent()) {
+            if (Files.exists(up.resolve(file))) {
+                return up;
+            }
+        }
+        Path name = wd.getFileName();
+        if (name != null && name.toString().equalsIgnoreCase("bin") && wd.getParent() != null
+                && Files.isDirectory(wd.getParent().resolve("lib"))) {
+            return wd.getParent();
+        }
+        return null;
+    }
+
     private void mode() {
         boolean create = creating();
+        Path home = create ? misplaced(file, Path.of("")) : null;
+        if (home != null) {
+            title.setText(orbit.app.I18n.t("Started from the wrong folder"));
+            intro.setText(Theme.wrapped(orbit.app.I18n.t("The program was started from ") + Path.of("").toAbsolutePath()
+                    + orbit.app.I18n.t(". Its accounts are kept in ") + home
+                    + orbit.app.I18n.t(": close it and start it from that folder (its start file there), not from bin. No new vault is made here."), 480));
+            where.setText(orbit.app.I18n.t("File: ") + home.resolve(file));
+            password.setEnabled(false);
+            repeat.setVisible(false);
+            repeatLabel.setVisible(false);
+            fresh.setVisible(false);
+            ok.setEnabled(false);
+            dialog.pack();
+            return;
+        }
         title.setText(create ? orbit.app.I18n.t("New iBot vault") : orbit.app.I18n.t("iBot vault"));
         intro.setText(create
                 ? orbit.app.I18n.t("<html>Choose a master password: the accounts' logins, passwords and proxies will be encrypted with it.<br>")
@@ -225,9 +266,15 @@ public final class VaultDialog {
         Path aside = file.resolveSibling(file.getFileName().toString().replaceFirst("\\.bin$", "")
                 + ".old-" + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))
                 + ".bin");
-        int answer = JOptionPane.showConfirmDialog(dialog, orbit.app.I18n.t("<html>Create a new vault?<br>The old one will be kept in ") + aside.getFileName() + orbit.app.I18n.t(", add the accounts again.</html>"),
-                orbit.app.I18n.t("New vault"), JOptionPane.OK_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE);
-        if (answer != JOptionPane.OK_OPTION) {
+        // a forgotten password is the only reason; a mistyped one is not (2026-12-06: a vault started over by mistake, the
+        // accounts kept only in the old file, which opens with the old password alone) — «Cancel» is the default
+        String keep = orbit.app.I18n.t("Cancel");
+        String make = orbit.app.I18n.t("Create an empty vault");
+        int answer = JOptionPane.showOptionDialog(dialog, Theme.wrapped(orbit.app.I18n.t("A new vault is EMPTY: every account (logins, passwords, proxies) stays in the old file ")
+                        + aside.getFileName() + orbit.app.I18n.t(" and comes back only with the OLD master password. Without it the accounts must be added again by hand. If the password was only mistyped, press Cancel and type it again."), 440),
+                orbit.app.I18n.t("New vault"), JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE, null,
+                new Object[] {keep, make}, keep);
+        if (answer != 1) {
             return;
         }
         try {

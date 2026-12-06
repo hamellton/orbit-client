@@ -4629,5 +4629,12 @@
  "✔ Quest completed": "✔ Квест выполнен",
  "✕  Close": "✕  Закрыть",
  "✖ Killed ": "✖ Убит ",
- "✖ Ship destroyed (death ": "✖ Корабль уничтожен (смерть "
+ "✖ Ship destroyed (death ": "✖ Корабль уничтожен (смерть ",
+ "Started from the wrong folder": "Запущено не из той папки",
+ "The program was started from ": "Программа запущена из папки ",
+ ". Its accounts are kept in ": ". Её аккаунты хранятся в ",
+ ": close it and start it from that folder (its start file there), not from bin. No new vault is made here.": ": закройте её и запустите из той папки (её файлом запуска там), не из bin. Новое хранилище здесь не создаётся.",
+ "Create an empty vault": "Создать пустое хранилище",
+ "A new vault is EMPTY: every account (logins, passwords, proxies) stays in the old file ": "Новое хранилище ПУСТОЕ: все аккаунты (логины, пароли, прокси) останутся в старом файле ",
+ " and comes back only with the OLD master password. Without it the accounts must be added again by hand. If the password was only mistyped, press Cancel and type it again.": " и вернутся только со СТАРЫМ мастер-паролем. Без него аккаунты придётся добавить заново вручную. Если пароль просто набран с ошибкой — нажмите «Отмена» и введите его ещё раз."
 }
