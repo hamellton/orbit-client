@@ -27,6 +27,9 @@ class CpuJumperTest {
     private long now = 1_000 * MS;
     private boolean answers = true;
     private int countdown = 10;
+    /** Jumps the server refuses as still cooling down before it counts down again. */
+    private int refuse;
+    private boolean countdownSent;
 
     private CpuJumper jumper(boolean cpu, int vouchers, double uridium) {
         ShipInitializationCommand si = new ShipInitializationCommand();
@@ -60,7 +63,15 @@ class CpuJumperTest {
         now += 50 * MS;
         switch (m) {
             case "JCPU|GET" -> legacy(PRICES);
-            case "JCPU|J" -> legacy("0|A|JCPU|S|" + countdown + "|26");
+            case "JCPU|J" -> {
+                if (refuse > 0) {
+                    refuse--;
+                    legacy("0|A|STM|ttip_block_cooldown");
+                } else {
+                    countdownSent = true;
+                    legacy("0|A|JCPU|S|" + countdown + "|26");
+                }
+            }
             default -> {
                 if (m.startsWith("JCPU|S|")) {
                     legacy("0|A|JCPU|C|" + m.substring(7) + "|375|1");
@@ -72,12 +83,13 @@ class CpuJumperTest {
     /** Ticks every 100 ms; the server moves the ship 10 s after the countdown starts. */
     private CpuJumper.Result run(CpuJumper j, int map, int budget, long limitMs) {
         long countdownAt = -1;
+        countdownSent = false;
         for (long t = 0; t < limitMs; t += 100) {
             CpuJumper.Result r = j.tick(map, budget);
             if (r != CpuJumper.Result.RUNNING) {
                 return r;
             }
-            if (countdownAt < 0 && sent.contains("JCPU|J") && answers) {
+            if (countdownAt < 0 && countdownSent && answers) {
                 countdownAt = now;
             }
             if (countdownAt >= 0 && now - countdownAt >= 10_000 * MS) {
@@ -165,6 +177,35 @@ class CpuJumperTest {
         assertTrue(j.failure().contains("cancelled"), j.failure());
         now += 3 * 60_000 * MS;
         assertTrue(j.worthTrying(26), "two minutes later the jump is tried again, not after ten");
+    }
+
+    @Test
+    void aJumpRefusedForTheCooldownLongAheadGoesByPortalsAndIsTriedAgainInAMinute() {
+        CpuJumper j = jumper(true, 481, 0);
+        assertEquals(CpuJumper.Result.DONE, run(j, 26, 0, 30_000));
+        moveTo(22);
+        now += 6 * 60_000 * MS; // as in live play: asked again 6 min after the last jump
+        refuse = 1;
+        sent.clear();
+        assertEquals(CpuJumper.Result.FAILED, run(j, 26, 0, 10_000), "four minutes left: portals, not standing");
+        assertTrue(j.failure().contains("cooling down"), j.failure());
+        assertTrue(!j.coolingRetry(26), "not again at once");
+        now += 61_000 * MS;
+        assertTrue(j.coolingRetry(26), "a minute later again, at a portal on the way");
+        assertEquals(CpuJumper.Result.DONE, run(j, 26, 0, 30_000));
+        assertTrue(!j.coolingRetry(26));
+    }
+
+    @Test
+    void aCooldownAboutToEndIsWaitedOut() {
+        CpuJumper j = jumper(true, 481, 0);
+        assertEquals(CpuJumper.Result.DONE, run(j, 26, 0, 30_000));
+        moveTo(22);
+        now += 9 * 60_000 * MS;
+        refuse = 1;
+        sent.clear();
+        assertEquals(CpuJumper.Result.DONE, run(j, 26, 0, 3 * 60_000), "about a minute of waiting, then the jump");
+        assertEquals(List.of("JCPU|GET", "JCPU|S|26", "JCPU|J", "JCPU|GET", "JCPU|S|26", "JCPU|J"), sent);
     }
 
     @Test

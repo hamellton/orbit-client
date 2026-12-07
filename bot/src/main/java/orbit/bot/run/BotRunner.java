@@ -1038,7 +1038,10 @@ public final class BotRunner {
 
     private void travel(int map) {
         int budget = module.jumpUridiumPerDay();
-        if (budget >= 0 && travelTarget != map && jumper.worthTrying(map) && portalHops(map) >= CPU_FROM_HOPS) {
+        // a jump refused only for the CPU's cooldown is tried again on the way by portals, at a portal it passes
+        boolean retry = travelTarget == map && jumper.coolingRetry(map);
+        if (budget >= 0 && (travelTarget != map || retry) && jumper.worthTrying(map) && portalHops(map) >= CPU_FROM_HOPS
+                && (!retry || jumper.running() || orbit.bot.nav.CpuJumper.placeForJump(ctx.world().get(), ctx.maps()))) {
             // the jump CPU first (a voucher, or uridium within the day's budget); portals when it does not work.
             // It works at a portal or in our station only: fly to the nearest portal first.
             WorldSnapshot w = ctx.world().get();
@@ -1065,6 +1068,9 @@ public final class BotRunner {
                 return;
             }
             if (r == orbit.bot.nav.CpuJumper.Result.DONE) {
+                if (retry) {
+                    travelTarget = 0; // the portal way left behind: a later trip plans anew
+                }
                 return;
             }
         }

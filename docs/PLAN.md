@@ -557,6 +557,12 @@ are not decompiled. The options are from `reference/astra-config.json` (sections
         ship is not on the map, and did not learn of landing — the next jump to the same place (after a death) saw an old,
         long-passed countdown, wrote «the countdown passed, but the ship is not on …» and flew by portals for 10 min (cubes
         on 2-6).
+        The jump CPU cools down after a jump (2026-12-07, cubes): a jump asked 6 min after the last one was answered
+        `0|A|STM|ttip_block_cooldown` instead of a countdown, one 9.5 min after it went; the server sends no timer for
+        it. The bot took the refusal for a failed jump and flew by portals with no retry for 10 min. Now the refusal is
+        recognised at once: a cooldown that ends within 2 min (counted as 10 min from the last countdown, a guess) is
+        waited out where the ship stands, otherwise portals and the jump again a minute later at a portal on the way.
+        Every jump logs «countdown started, N s after the previous jump», to learn the real cooldown.
       - [x] Pilots below level 24 do not fly through Blacklight (306–308).
       - [x] A cube's return time is borrowed from other x-6 maps (5 min everywhere); on a map where the bot has not been
         longer than the return, old deaths are forgotten (the spots and the return time stay).

@@ -811,7 +811,7 @@ public final class World {
                         : WorldSnapshot.Boosters.NONE,
                 new WorldSnapshot.JumpCpu(jumpCpuEquipped, jumpVouchers, Map.copyOf(jumpPrices), jumpPricesNanos,
                         jumpConfirmedMap, jumpConfirmedPrice, jumpConfirmedNanos, jumpCountdownMap, jumpCountdownSeconds,
-                        jumpCountdownNanos), boxCheck, quests.snapshot(),
+                        jumpCountdownNanos, jumpBlockedNanos), boxCheck, quests.snapshot(),
                 new WorldSnapshot.Damage(Map.copyOf(dealt), Map.copyOf(received), Map.copyOf(taken)),
                 new WorldSnapshot.Gates(Map.copyOf(gates), gateMoney, gateSamples, gateEnergyCost, gateSpinAmounts,
                         gateSpinSelected, gateInfoNanos, gateSetup, gateSetupError, gateSetupNanos, gateSpinError,
@@ -947,6 +947,8 @@ public final class World {
     private int jumpCountdownMap;
     private int jumpCountdownSeconds;
     private long jumpCountdownNanos;
+    /** When the server last refused an item as still cooling down ({@code 0|A|STM|ttip_block_cooldown}). */
+    private long jumpBlockedNanos;
 
     /** {@code 0|A|JCPU|…}: the price table, a confirmed map, the countdown. */
     private void jumpCpu(String[] a, long nanos) {
@@ -1518,6 +1520,14 @@ public final class World {
                     case "v" -> setHeroSpeed(parseInt(a[3], hero.speed), nanos, "message v");
                     case "JV" -> jumpVouchers = parseInt(a[3], jumpVouchers);
                     case "JCPU" -> jumpCpu(a, nanos);
+                    // a key of the client's texts; «ttip_block_cooldown» answered a jump CPU still cooling down
+                    // (live: a second jump 6 min after the first was refused so, 9.5 min after it went)
+                    case "STM" -> {
+                        if ("ttip_block_cooldown".equals(a[3])) {
+                            jumpBlockedNanos = nanos;
+                            log.info("Server: an item is still cooling down");
+                        }
+                    }
                     // the server's plain lines: a gate's countdown «-=- 15 -=-», «Wave 4», «5 lives left», «Gate completed.»
                     // (for the journal; the connection judges the rest)
                     case "STD" -> {
