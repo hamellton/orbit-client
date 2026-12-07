@@ -66,6 +66,25 @@ packet bot (logs of 07.11 and 10.11).
   the portal home leads, when booster points are given, whether there are boxes and a "wave with mines".
 - First test: a test config (1 run, brake 12 "quit", lasers ≥ 50 000).
 
+## Possible later: keeping the fight circle away from the map edge (not done now, decided to postpone)
+
+Observed in live play: runs of weaker accounts ended at wave 47 (UberKristallon) with a death whose killer was empty
+and whose damage came mostly from no attacker (border radiation). Below 30 % HP the bot repairs while circling the
+target at 2000; with the target near the edge the circle leaves the map, or the ship is pinned in a corner. Today the
+circle point is only turned further when it is outright invalid; nothing penalises being close to the edge.
+
+What a common approach does, and what could be added here later:
+- in the choice of the circling direction, a penalty for points near the edge: soft from 1500 (`(1500 − d) × 1.5`),
+  hard under 400 (+5000), and one when the ship itself is within 500 of the edge; a point outside the map is turned
+  further along the circle; the radius is not shrunk and the centre not moved;
+- outside gates a stricter variant: soft 2000 / hard 300, outside the map −10000, radiation zones −5000 inside, −2000
+  within 500, −500 within 800; when no point scores well, a few radii and angle offsets are tried and the point is
+  clamped inside the map;
+- repair in gates by a straight retreat from the NPCs (a wall ahead turns it; the point clamped 300 from the edge),
+  standing still once no NPC is within 2000, instead of a wide circle;
+- for UberKristallon: its own safe radius while it moves, an earlier repair threshold (65–95 % HP), several of them
+  split into different corners.
+
 ## Run statistics (three profiles on one server, ~15 h, 2 days)
 Three accounts ran EBG at the same time: A — a fast profile (its settings went into "EBG Fast"), B — another bot's profile,
 C — our "EBG 256". A and C have the ship Orcus Psyche, B — Orcus Prometheus. A run ends with death; the next starts from wave 1
