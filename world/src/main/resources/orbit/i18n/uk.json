@@ -4674,5 +4674,8 @@
  "The master password is removed: the vault opens without asking.": "Майстер-пароль прибрано: сховище відкривається без запитання.",
  "Enter the new master password": "Введіть новий майстер-пароль",
  "The master password is set: it is asked when the program starts. A forgotten master password cannot be recovered.": "Майстер-пароль задано: його питають під час запуску програми. Забутий майстер-пароль відновити неможливо.",
- "The current master password is wrong": "Поточний майстер-пароль неправильний"
+ "The current master password is wrong": "Поточний майстер-пароль неправильний",
+ "Leave both fields empty for a vault without a master password: it opens without asking (a password can be set later in «Master password…»).": "Залиште обидва поля порожніми, щоб створити сховище без майстер-пароля: воно відкриватиметься без запитання (пароль можна задати пізніше в «Майстер-пароль…»).",
+ "Create without a password": "Створити без пароля",
+ "The vault will open without asking, and anybody who can open the program's folder can read the accounts' logins, passwords and proxies. A password can be set later in «Master password…».": "Сховище відкриватиметься без запитання, і будь-хто, хто може відкрити теку програми, прочитає логіни, паролі та проксі акаунтів. Пароль можна задати пізніше в «Майстер-пароль…»."
 }

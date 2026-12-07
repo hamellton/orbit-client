@@ -136,4 +136,15 @@ class VaultTest {
     void aMissingFileIsNotOpenedWithoutAPassword() {
         assertNull(Vault.openWithoutPassword(dir.resolve("none.bin")));
     }
+
+    @Test
+    void aNewVaultIsCreatedWithoutAPassword() throws Exception {
+        Path file = dir.resolve("fresh/vault.bin");
+        Vault v = Vault.createWithoutPassword(file);
+        v.put("main", new Account("pilot", "secret-pass", "int1", null, null));
+        v.save();
+        assertFalse(v.hasPassword());
+        assertEquals("secret-pass", Vault.openWithoutPassword(file).get("main").password());
+        assertThrows(VaultException.class, () -> Vault.createWithoutPassword(file));
+    }
 }

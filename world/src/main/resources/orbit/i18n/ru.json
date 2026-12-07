@@ -4674,5 +4674,8 @@
  "The master password is removed: the vault opens without asking.": "Мастер-пароль убран: хранилище открывается без вопроса.",
  "Enter the new master password": "Введите новый мастер-пароль",
  "The master password is set: it is asked when the program starts. A forgotten master password cannot be recovered.": "Мастер-пароль задан: он спрашивается при запуске программы. Забытый мастер-пароль восстановить нельзя.",
- "The current master password is wrong": "Текущий мастер-пароль неверен"
+ "The current master password is wrong": "Текущий мастер-пароль неверен",
+ "Leave both fields empty for a vault without a master password: it opens without asking (a password can be set later in «Master password…»).": "Оставьте оба поля пустыми, чтобы создать хранилище без мастер-пароля: оно будет открываться без вопроса (пароль можно задать позже в «Мастер-пароль…»).",
+ "Create without a password": "Создать без пароля",
+ "The vault will open without asking, and anybody who can open the program's folder can read the accounts' logins, passwords and proxies. A password can be set later in «Master password…».": "Хранилище будет открываться без вопроса, и любой, кто может открыть папку программы, прочитает логины, пароли и прокси аккаунтов. Пароль можно задать позже в «Мастер-пароль…»."
 }

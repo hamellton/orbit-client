@@ -30,6 +30,11 @@ final class MasterPasswordDialog {
     }
 
     static void show(JFrame owner, Vault vault) {
+        build(owner, vault).setVisible(true);
+    }
+
+    /** The window, laid out and not shown yet. */
+    static JDialog build(JFrame owner, Vault vault) {
         boolean has = vault.hasPassword();
         JDialog d = new JDialog(owner, orbit.app.I18n.t("Master password"), true);
         JLabel state = new JLabel(Theme.wrapped(has
@@ -111,7 +116,7 @@ final class MasterPasswordDialog {
         d.pack();
         d.setMinimumSize(new Dimension(480, d.getHeight()));
         d.setLocationRelativeTo(owner);
-        d.setVisible(true);
+        return d;
     }
 
     /** Checks the current password (when there is one) and saves the new one ({@code null} = none); closes on success. */

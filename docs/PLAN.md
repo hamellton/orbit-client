@@ -96,7 +96,8 @@ Fixed decisions:
       A vault may go without a master password (chosen setting for now): it is then encrypted with a fixed internal
       key, opens without asking (the window, the CLI tools, `ORBIT_MASTER_PASSWORD` not needed) and stays readable to
       anybody with access to the program's folder. The password is set, changed or removed in the manager's «Master
-      password…» window or by `vault password [--none]`; the file format is the same either way, so a password can be
+      password…» window or by `vault password [--none]`, and a new vault is created without one by leaving both fields
+      of the new-vault window empty; the file format is the same either way, so a password can be
       given back at any time. A running program keeps its key in memory and writes every new dosid with it, so the
       password of a vault in use is changed only in that program or while it is stopped.
 - [~] 3.4 `net`: connection, handshake, entering a map, keep-alive, reconnection with pauses.

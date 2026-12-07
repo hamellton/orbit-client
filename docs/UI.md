@@ -186,6 +186,9 @@ Go through every point before a commit; what is deliberately not done is recorde
   the password; changing or removing an existing one needs it typed. Without a password the vault opens at the start
   without the window (`Vault.openWithoutPassword`), the window says plainly that anybody with access to the folder can
   then read the logins, passwords and proxies. en + ru + uk. Not checked live in either theme or on Windows — in §4.
+- The new-vault window: both fields left empty create a vault without a master password, after a warning with
+  «Create without a password» (`Vault.createWithoutPassword`); a hint under the fields says so. Both windows rendered
+  off-window in the dark and light theme (the layout fits at 480 px); live on Windows not checked — in §4.
 
 ### §4. Open (undecided or not checked live)
 

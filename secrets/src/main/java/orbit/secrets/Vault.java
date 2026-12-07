@@ -84,6 +84,14 @@ public final class Vault {
         }
     }
 
+    /** Prepares a new vault without a master password (written on the first {@link #save()}). */
+    public static Vault createWithoutPassword(Path file) throws VaultException {
+        if (Files.exists(file)) {
+            throw new VaultException("The vault already exists: " + file.getFileName());
+        }
+        return open(file, NO_PASSWORD.toCharArray(), DEFAULT_ITERATIONS);
+    }
+
     /** Whether opening it needs a master password. */
     public synchronized boolean hasPassword() {
         return !passwordless;

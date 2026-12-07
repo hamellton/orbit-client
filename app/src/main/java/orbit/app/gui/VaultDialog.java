@@ -36,6 +36,7 @@ public final class VaultDialog {
     private final JPasswordField repeat = new JPasswordField(24);
     private final JLabel passwordLabel = new JLabel(orbit.app.I18n.t("Master password"));
     private final JLabel repeatLabel = new JLabel(orbit.app.I18n.t("Repeat the master password"));
+    private final JLabel noPasswordHint = new JLabel();
     private final JLabel error = new JLabel(" ");
     private final JButton ok = new JButton();
     private final JButton fresh = new JButton(orbit.app.I18n.t("Forgot password…"));
@@ -98,6 +99,11 @@ public final class VaultDialog {
         c.insets = new java.awt.Insets(0, 0, 10, 0);
         form.add(repeat, c);
         c.gridy = 7;
+        c.insets = new java.awt.Insets(0, 0, 8, 0);
+        noPasswordHint.setForeground(Theme.DIM);
+        noPasswordHint.setText(Theme.wrapped(orbit.app.I18n.t("Leave both fields empty for a vault without a master password: it opens without asking (a password can be set later in «Master password…»)."), 400));
+        form.add(noPasswordHint, c);
+        c.gridy = 8;
         c.insets = new java.awt.Insets(0, 0, 0, 0);
         form.add(error, c);
 
@@ -214,6 +220,7 @@ public final class VaultDialog {
             password.setEnabled(false);
             repeat.setVisible(false);
             repeatLabel.setVisible(false);
+            noPasswordHint.setVisible(false);
             fresh.setVisible(false);
             ok.setEnabled(false);
             dialog.pack();
@@ -227,6 +234,7 @@ public final class VaultDialog {
         where.setText(orbit.app.I18n.t("File: ") + file.toAbsolutePath());
         repeat.setVisible(create);
         repeatLabel.setVisible(create);
+        noPasswordHint.setVisible(create);
         fresh.setVisible(!create);
         ok.setText(create ? orbit.app.I18n.t("Create") : orbit.app.I18n.t("Open"));
         error.setText(" ");
@@ -240,6 +248,10 @@ public final class VaultDialog {
         char[] p = password.getPassword();
         char[] r = repeat.getPassword();
         try {
+            if (p.length == 0 && r.length == 0 && creating()) {
+                createWithoutPassword();
+                return;
+            }
             if (p.length == 0) {
                 error.setText(orbit.app.I18n.t("Enter the master password"));
                 return;
@@ -264,6 +276,22 @@ public final class VaultDialog {
             Arrays.fill(p, '\0');
             Arrays.fill(r, '\0');
         }
+    }
+
+    /** Both fields left empty on a new vault: after a warning, a vault that opens without asking. */
+    private void createWithoutPassword() throws VaultException {
+        String back = orbit.app.I18n.t("Cancel");
+        String make = orbit.app.I18n.t("Create without a password");
+        int answer = JOptionPane.showOptionDialog(dialog, Theme.wrapped(orbit.app.I18n.t("The vault will open without asking, and anybody who can open the program's folder can read the accounts' logins, passwords and proxies. A password can be set later in «Master password…»."), 420),
+                orbit.app.I18n.t("New vault"), JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE, null,
+                new Object[] {back, make}, make);
+        if (answer != 1) {
+            return;
+        }
+        Vault v = Vault.createWithoutPassword(file);
+        v.save();
+        vault = v;
+        dialog.dispose();
     }
 
     /** The password is forgotten: move the old file aside (never delete it) and create a new vault. */
