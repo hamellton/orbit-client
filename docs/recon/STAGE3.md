@@ -136,6 +136,11 @@ Not sent (yet):
 | `0\|n\|INV\|id\|0/1` | the ship is invisible (`TARGET_INVISIBLE`) |
 | `0\|n\|LSH\|id\|attacker` | the target is attacked by another player (not the hero or the group); the client greys it out (`TARGET_FADE_TO_GRAY`) |
 | `0\|n\|USH\|id` | the target is free again |
+| `0\|A\|JV\|N` | jump CPU vouchers left |
+| `0\|A\|JCPU\|I\|<price>\|<maps;>\|…` | jump CPU price table (uridium per group of maps, -1 = not reachable), after `JCPU\|GET` |
+| `0\|A\|JCPU\|C\|<map>\|<price>\|…` | the chosen map confirmed, after `JCPU\|S\|<map>` |
+| `0\|A\|JCPU\|S\|<s>\|<map>` | the countdown started, after `JCPU\|J`; the ship is moved when it ends |
+| `0\|A\|STM\|ttip_block_cooldown` | a text key: the item is still cooling down; the answer to `JCPU\|J` asked too soon after the last jump (refused 6 min after it, went 9.5 min after it; no timer is sent for the jump CPU) |
 
 Not in the model (interface): `0|n|t` titles, `0|n|d` drones, `0|n|MSG`, `0|LM` rewards log, `0|UI|MM` minimap
 marks. `0|l`: the server ends the session (the client closes).
