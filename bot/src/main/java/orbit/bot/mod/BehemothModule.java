@@ -1761,16 +1761,68 @@ public final class BehemothModule implements BotModule {
             log.info("In the offender's circle {} ({} from it) — backing away from it, then to the point again", nearest.name(), (int) nd);
         }
         backing = true;
-        double dx = h.x() - nearest.x();
-        double dy = h.y() - nearest.y();
-        double d = Math.max(1, Math.hypot(dx, dy));
-        double go = r + 200; // a little past the edge, so the ship does not stop on it
         orbit.world.maps.MapCatalog.MapInfo info = ctx.maps().info(h.mapId());
         int width = info.width() > 0 ? info.width() : 21_000;
         int height = info.height() > 0 ? info.height() : 13_100;
-        int bx = (int) (nearest.x() + dx / d * go);
-        int by = (int) (nearest.y() + dy / d * go);
-        return new int[] {Math.max(300, Math.min(width - 300, bx)), Math.max(300, Math.min(height - 300, by))};
+        java.util.List<double[]> near = new java.util.ArrayList<>();
+        for (WorldSnapshot.Ship e : w.ships().values()) {
+            if (offenders.contains(e.id()) && e.id() != h.id()) {
+                near.add(new double[] {e.x(), e.y()});
+            }
+        }
+        int[] out = backAway(h.x(), h.y(), nearest.x(), nearest.y(), r + 200, near, r, width, height, backSide);
+        backSide = out[2];
+        return new int[] {out[0], out[1]};
+    }
+
+    /** Which side the last backing away turned to (+1 / −1, 0 straight): kept while equal, so it does not swing. */
+    private int backSide;
+
+    /** {@link #backAway}: a point kept this far from the map's edge while another way out of the circle is there. */
+    public static final int EDGE_KEEP = 500;
+    /** {@link #backAway}: the turn from straight away from the offender, in steps of this many degrees, up to ±150°. */
+    static final int TURN_STEP_DEG = 15;
+
+    /**
+     * Where to back out of an offender's circle: straight away from him ({@code go} from his centre); when that point
+     * lies nearer than {@link #EDGE_KEEP} to the map's edge (the radiation beyond it) or in another offender's circle,
+     * the way is turned to either side, a step at a time, and the first point that is clear of every offender's circle
+     * and {@link #EDGE_KEEP} inside the map is taken — the ship slides along the edge instead of running into it (live
+     * on a BL map: an offender coming from the side of a wait point in a corner, the straight way led into the edge, the
+     * point there was clamped next to the ship, and it stood in his fire). No such point: the edge itself is allowed —
+     * every way is clamped into the map and the one leaving the most room to the nearest offender wins.
+     *
+     * @param side the side turned to last time (+1 / −1, 0 none): tried first at an equal turn
+     * @return {x, y, side}
+     */
+    public static int[] backAway(double x, double y, double ox, double oy, double go, java.util.List<double[]> offenders,
+                          double radius, int width, int height, int side) {
+        double base = Math.atan2(y - oy, x - ox);
+        if (x == ox && y == oy) {
+            base = 0;
+        }
+        int first = side < 0 ? -1 : 1;
+        int[] best = null;
+        double bestRoom = -1;
+        for (int deg = 0; deg <= 150; deg += TURN_STEP_DEG) {
+            for (int sign : deg == 0 ? new int[] {0} : new int[] {first, -first}) {
+                double a = base + Math.toRadians(deg * sign);
+                double px = ox + Math.cos(a) * go;
+                double py = oy + Math.sin(a) * go;
+                boolean inside = px >= EDGE_KEEP && px <= width - EDGE_KEEP && py >= EDGE_KEEP && py <= height - EDGE_KEEP;
+                if (inside && clearOf(new int[] {(int) px, (int) py}, offenders) >= radius) {
+                    return new int[] {(int) px, (int) py, sign};
+                }
+                int cx = (int) Math.max(0, Math.min(width, px));
+                int cy = (int) Math.max(0, Math.min(height, py));
+                double room = clearOf(new int[] {cx, cy}, offenders);
+                if (room > bestRoom + 1) {
+                    bestRoom = room;
+                    best = new int[] {cx, cy, sign};
+                }
+            }
+        }
+        return best;
     }
 
     /**

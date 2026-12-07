@@ -733,9 +733,15 @@ simply as possible. The key `modules.behemoth.trainStyle`, in the window — «B
 |---|---|---|
 | From whom to step back at the point | only a foreign company that stands there | and offenders of any company, with the flight taken into account (750 ahead) |
 | Where to step back | rings of 300, 16 directions, up to 1,200 from the point, to the edge of the circle | rings of 150, 24 directions, up to `dodgeMax`, beyond the circle's edge by `dodgeMargin` |
-| In an offender's circle on the way to the point | as it was | back from it, out — again to the point |
+| In an offender's circle on the way to the point | as it was | back from it, out — again to the point; when straight back runs into the map's edge, the way turns to a side (steps of 15°, up to ±150°) and slides along the edge, kept 500 inside the map and out of every offender's circle; no such way — the edge itself, the most room to the offenders (`BehemothModule.backAway`, 2026-12-08) |
 | Straight through | only when flying to the behemoth | as soon as the locator has found the behemoth |
 | Boxes of the previous behemoth in a fight (`fightBoxes`, 600 from it) | only if the behemoth has no foreign ships | and with foreign ships at the behemoth (2026-12-04, chosen; the tick «…and when the behemoth has foreign ships», `fightBoxesCrowd`, on) |
+
+Backing out at the edge (2026-12-08, a live run on a BL map): the wait point lay in a corner near the radiation, an offender came
+from the side, the straight way out of his circle led into the edge; the point there was clamped next to the ship, and it stood in
+his fire for ~30 s. Now the way out slides along the edge (row above). Not changed: the moment the ship is out of the circle it
+heads for the point again, so at the circle's edge it still turns back and forth (a margin before going back is an open idea).
+The state before this change: tag `rollback-2026-12-08`.
 
 Boxes in a fight (2026-12-04, a live run on 3-BL 11:55): the previous box lay at the behemoth (46/39), and in the fight the bot first stood «on the
 other side» from the foreign ships (10 of them) and did not reach the boxes — it took it only after the fight. In v2 the boxes at the behemoth are now taken in

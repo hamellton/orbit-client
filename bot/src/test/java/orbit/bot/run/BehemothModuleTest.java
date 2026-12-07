@@ -1286,6 +1286,37 @@ class BehemothModuleTest {
     }
 
     @Test
+    void backingAwayInTheOpenGoesStraightAwayFromTheOffender() {
+        int[] p = BehemothModule.backAway(5_000, 5_000, 6_000, 5_000, 1_700, java.util.List.of(new double[] {6_000, 5_000}),
+                1_500, 21_000, 13_100, 0);
+        assertEquals(4_300, p[0], 2, "straight west, 1 700 from him");
+        assertEquals(5_000, p[1], 2);
+        assertEquals(0, p[2], "no turn");
+    }
+
+    @Test
+    void backingAwayIntoTheEdgeSlidesAlongItInstead() {
+        // the ship near the west edge, the offender comes from the east: straight away is past the edge
+        java.util.List<double[]> him = java.util.List.of(new double[] {1_500, 6_000});
+        int[] p = BehemothModule.backAway(800, 6_000, 1_500, 6_000, 1_700, him, 1_500, 21_000, 13_100, 0);
+        assertTrue(p[0] >= BehemothModule.EDGE_KEEP, "kept off the edge: " + p[0] + "/" + p[1]);
+        assertTrue(Math.hypot(p[0] - 1_500, p[1] - 6_000) >= 1_500, "out of his circle");
+        assertTrue(p[2] != 0, "turned to a side");
+        int stepped = 6_000 + (p[1] > 6_000 ? 100 : -100); // a step towards the chosen point
+        int[] again = BehemothModule.backAway(800, stepped, 1_500, 6_000, 1_700, him, 1_500, 21_000, 13_100, p[2]);
+        assertEquals(p[2], again[2], "the same side next time: no swinging");
+    }
+
+    @Test
+    void cornerWithoutAWayOutAllowsTheEdgeItselfAndKeepsTheMostRoom() {
+        // a tiny map: no point 500 inside it is out of the circle; the edge is allowed, the farthest from him wins
+        java.util.List<double[]> him = java.util.List.of(new double[] {1_500, 1_500});
+        int[] p = BehemothModule.backAway(1_000, 1_000, 1_500, 1_500, 3_000, him, 2_800, 2_500, 2_500, 0);
+        assertTrue(p[0] >= 0 && p[1] >= 0 && p[0] <= 2_500 && p[1] <= 2_500, "inside the map: " + p[0] + "/" + p[1]);
+        assertTrue(Math.hypot(p[0] - 1_500, p[1] - 1_500) >= 1_400, "as far from him as the map lets: " + p[0] + "/" + p[1]);
+    }
+
+    @Test
     void theRollbackStyleIgnoresOffendersOfOurCompanyAndDoesNotBackAway() throws Exception {
         // both behaviours kept, "v1" = as the restore point best-2026-11-20
         Sim sim = new Sim(with(config(300), "{\"dodgeMargin\": 150}"), 307, 5_200, 5_000);
