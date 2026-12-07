@@ -23,7 +23,7 @@ public final class SkylabDump {
 
     public static void main(String[] args) throws Exception {
         String account = args.length > 0 ? args[0] : "3";
-        Vault vault = Vault.open(Path.of("local/vault.bin"), MasterPassword.obtain(false));
+        Vault vault = MasterPassword.open(Path.of("local/vault.bin"));
         orbit.secrets.Account a = vault.get(OrbitMain.loginOf(account));
         if (a == null) {
             System.err.println("Account is not in the vault: " + account);

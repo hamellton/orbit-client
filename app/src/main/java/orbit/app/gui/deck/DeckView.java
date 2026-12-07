@@ -55,6 +55,10 @@ public final class DeckView {
 
         void configs();
 
+        /** Sets, changes or removes the vault's master password. */
+        default void masterPassword() {
+        }
+
         void lowGroup(String account);
 
         /** The saved start sets, as a menu. */

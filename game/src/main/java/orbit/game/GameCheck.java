@@ -108,12 +108,7 @@ public final class GameCheck {
         Vault vault = null;
         orbit.auth.proxy.ProxyRoute route = orbit.auth.proxy.ProxyRoute.none();
         if (account != null) {
-            char[] master = MasterPassword.obtain(false);
-            try {
-                vault = Vault.open(vaultFile, master);
-            } finally {
-                Arrays.fill(master, '\0');
-            }
+            vault = MasterPassword.open(vaultFile);
             if (vault.get(account) != null) {
                 route = orbit.auth.proxy.ProxyRoute.of(vault.get(account).proxySpec());
             }

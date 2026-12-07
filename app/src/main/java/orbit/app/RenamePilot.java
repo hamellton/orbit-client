@@ -27,7 +27,7 @@ public final class RenamePilot {
             System.exit(2);
         }
         String account = args[0];
-        Vault vault = Vault.open(Path.of("local/vault.bin"), MasterPassword.obtain(false));
+        Vault vault = MasterPassword.open(Path.of("local/vault.bin"));
         orbit.secrets.Account a = vault.get(OrbitMain.loginOf(account));
         if (a == null) {
             System.err.println("Account is not in the vault: " + account);

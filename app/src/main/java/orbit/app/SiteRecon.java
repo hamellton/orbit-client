@@ -47,7 +47,7 @@ public final class SiteRecon {
             SHOP_TABS.forEach(t -> pages.add("indexInternal.es?action=internalDock&tpl=internalDock" + t));
             pages.add("indexInternal.es?action=internalAuction");
         }
-        Vault vault = Vault.open(Path.of("local/vault.bin"), MasterPassword.obtain(false));
+        Vault vault = MasterPassword.open(Path.of("local/vault.bin"));
         orbit.secrets.Account a = vault.get(OrbitMain.loginOf(account));
         if (a == null) {
             System.err.println("Account is not in the vault: " + account);

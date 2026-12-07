@@ -21,7 +21,8 @@ import orbit.secrets.VaultException;
 
 /**
  * The master password in a window: opens the vault, or creates a new one (the password typed twice).
- * {@code ORBIT_MASTER_PASSWORD} opens it without asking. A forgotten password cannot be recovered:
+ * A vault without a master password, or {@code ORBIT_MASTER_PASSWORD}, opens it without asking (the password is set
+ * or removed in {@link MasterPasswordDialog}). A forgotten password cannot be recovered:
  * The new-vault button keeps the old file aside and starts empty.
  */
 public final class VaultDialog {
@@ -146,6 +147,10 @@ public final class VaultDialog {
      * @return the opened vault, or {@code null} when the window was closed
      */
     public static Vault open(Path file) throws Exception {
+        Vault open = Vault.openWithoutPassword(file);
+        if (open != null) {
+            return open;
+        }
         String env = System.getenv(MasterPassword.ENV);
         if (env != null && !env.isEmpty()) {
             try {

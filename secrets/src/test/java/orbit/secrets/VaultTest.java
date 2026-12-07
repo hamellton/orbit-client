@@ -99,4 +99,41 @@ class VaultTest {
         assertTrue(s.contains("pilot"));
         assertFalse(s.contains(PASSWORD) || s.contains("dosid-0123") || s.contains("u:p@"));
     }
+
+    @Test
+    void thePasswordIsRemovedAndGivenBackWithTheAccountsKept() throws Exception {
+        Path file = dir.resolve("vault.bin");
+        Vault v = Vault.open(file, "master".toCharArray(), FAST);
+        v.put("main", new Account("pilot", "secret-pass", "int1", null, null));
+        v.save();
+        assertNull(Vault.openWithoutPassword(file), "a vault with a password does not open without it");
+        assertTrue(v.hasPassword());
+        assertTrue(v.isPassword("master".toCharArray()));
+        assertFalse(v.isPassword("other".toCharArray()));
+
+        v.setPassword(null);
+        assertFalse(v.hasPassword());
+        Vault open = Vault.openWithoutPassword(file);
+        assertEquals("secret-pass", open.get("main").password());
+        assertFalse(open.hasPassword());
+        assertThrows(VaultException.class, () -> Vault.open(file, "master".toCharArray()));
+        byte[] raw = Files.readAllBytes(file);
+        assertFalse(new String(raw, StandardCharsets.ISO_8859_1).contains("secret-pass"));
+
+        open.put("second", new Account("pilot2", "pass-2", "int7", null, null));
+        open.save(); // a dosid stored later keeps the vault without a password
+        open = Vault.openWithoutPassword(file);
+        assertEquals(2, open.accounts().size());
+
+        open.setPassword("new-master".toCharArray());
+        assertNull(Vault.openWithoutPassword(file));
+        Vault back = Vault.open(file, "new-master".toCharArray());
+        assertTrue(back.hasPassword());
+        assertEquals("pass-2", back.get("second").password());
+    }
+
+    @Test
+    void aMissingFileIsNotOpenedWithoutAPassword() {
+        assertNull(Vault.openWithoutPassword(dir.resolve("none.bin")));
+    }
 }

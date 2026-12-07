@@ -32,6 +32,10 @@ import javax.crypto.spec.SecretKeySpec;
  * header is authenticated as additional data. Every save uses a fresh nonce and is written to a
  * temporary file first, then moved over the old one.
  *
+ * <p>A vault may have no master password: it is then encrypted with a fixed internal one
+ * ({@link #openWithoutPassword}), opens without asking and can be given a password again at any time
+ * ({@link #setPassword}). The file format stays the same either way.
+ *
  * <p>Thread-safe: several accounts of one program share it.
  */
 public final class Vault {
@@ -44,20 +48,79 @@ public final class Vault {
     private static final int HEADER_LEN = MAGIC.length + 1 + 4 + SALT_LEN + NONCE_LEN;
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final SecureRandom RANDOM = new SecureRandom();
+    /** The key material of a vault without a master password (not a secret: such a vault only hides from a glance). */
+    private static final String NO_PASSWORD = "orbit-vault-without-master-password";
 
     private final Path file;
     private final int iterations;
-    private final byte[] salt;
-    private final SecretKey key;
+    private byte[] salt;
+    private SecretKey key;
+    private boolean passwordless;
     private final Map<String, Account> accounts;
 
-    private Vault(Path file, int iterations, byte[] salt, SecretKey key, Map<String, Account> accounts) {
+    private Vault(Path file, int iterations, byte[] salt, SecretKey key, boolean passwordless, Map<String, Account> accounts) {
         this.file = file;
         this.iterations = iterations;
         this.salt = salt;
         this.key = key;
+        this.passwordless = passwordless;
         this.accounts = accounts;
         accounts.values().forEach(Account::registerSecrets);
+    }
+
+    /**
+     * Opens an existing vault that has no master password.
+     *
+     * @return the vault, or {@code null} when the file is missing, has a password or cannot be read
+     */
+    public static Vault openWithoutPassword(Path file) {
+        if (!Files.exists(file)) {
+            return null;
+        }
+        try {
+            return open(file, NO_PASSWORD.toCharArray(), DEFAULT_ITERATIONS);
+        } catch (VaultException e) {
+            return null;
+        }
+    }
+
+    /** Whether opening it needs a master password. */
+    public synchronized boolean hasPassword() {
+        return !passwordless;
+    }
+
+    /** Whether this is the vault's master password (always false for a vault without one). */
+    public synchronized boolean isPassword(char[] password) throws VaultException {
+        if (passwordless || password == null || password.length == 0) {
+            return false;
+        }
+        SecretKey k = deriveKey(password, salt, iterations);
+        return java.security.MessageDigest.isEqual(k.getEncoded(), key.getEncoded());
+    }
+
+    /**
+     * Gives the vault a new master password, or none ({@code null} or empty), and saves it at once. On a failed save
+     * the vault keeps its old password.
+     */
+    public synchronized void setPassword(char[] password) throws VaultException {
+        boolean none = password == null || password.length == 0;
+        byte[] newSalt = new byte[SALT_LEN];
+        RANDOM.nextBytes(newSalt);
+        SecretKey newKey = deriveKey(none ? NO_PASSWORD.toCharArray() : password, newSalt, iterations);
+        byte[] oldSalt = salt;
+        SecretKey oldKey = key;
+        boolean oldNone = passwordless;
+        salt = newSalt;
+        key = newKey;
+        passwordless = none;
+        try {
+            save();
+        } catch (VaultException e) {
+            salt = oldSalt;
+            key = oldKey;
+            passwordless = oldNone;
+            throw e;
+        }
     }
 
     /** Opens an existing vault, or prepares an empty one (written on the first {@link #save()}). */
@@ -72,7 +135,8 @@ public final class Vault {
         if (!Files.exists(file)) {
             byte[] salt = new byte[SALT_LEN];
             RANDOM.nextBytes(salt);
-            return new Vault(file, iterationsForNew, salt, deriveKey(masterPassword, salt, iterationsForNew), new TreeMap<>());
+            return new Vault(file, iterationsForNew, salt, deriveKey(masterPassword, salt, iterationsForNew),
+                    isNoPassword(masterPassword), new TreeMap<>());
         }
         byte[] data;
         try {
@@ -109,7 +173,7 @@ public final class Vault {
         }
         try {
             Map<String, Account> accounts = JSON.readValue(plain, new TypeReference<TreeMap<String, Account>>() { });
-            return new Vault(file, iterations, salt, key, accounts);
+            return new Vault(file, iterations, salt, key, isNoPassword(masterPassword), accounts);
         } catch (IOException e) {
             throw new VaultException("The vault is damaged", e);
         } finally {
@@ -178,6 +242,10 @@ public final class Vault {
                 Arrays.fill(plain, (byte) 0);
             }
         }
+    }
+
+    private static boolean isNoPassword(char[] password) {
+        return Arrays.equals(password, NO_PASSWORD.toCharArray());
     }
 
     private static void restrictToOwner(Path p) {

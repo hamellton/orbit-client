@@ -716,6 +716,8 @@ final class AccountsPage {
             sets.add(c);
         }
         m.add(sets);
+        m.addSeparator();
+        m.add(item(orbit.app.I18n.t("Master password…"), host::masterPassword));
         return m;
     }
 

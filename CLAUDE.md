@@ -72,7 +72,9 @@ Status: Stage 2 done; stage 3 in progress (login, game connection, vault, client
   Test fixtures: every earlier wire (`versionHash`) generated into `orbit.protocol.old.b<build>` (`Legacy`);
   `Recorded` reads a recording by its own build and turns packets into the current classes by field names.
 - `secrets` — encrypted account vault `local/vault.bin` (AES-GCM, PBKDF2 master password,
-  `ORBIT_MASTER_PASSWORD` for headless), `SecretMask` + logback converters, `vault` CLI.
+  `ORBIT_MASTER_PASSWORD` for headless; or no master password — `Vault.openWithoutPassword`, set/removed by
+  `Vault.setPassword`, the manager's «Master password…», `vault password [--none]`), `SecretMask` + logback converters,
+  `vault` CLI.
 - `auth` — website login (`AuthClient`), `AccountLogin` (per server: its saved dosid, else another server's
   dosid + the site's server switch, the password last; stores every new dosid). Accounts `name@server`.
   `DailyLogin`: the login calendar booked on the site (`flashAPI/dailyLogin.php?doBook=1`) once a

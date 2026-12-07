@@ -111,16 +111,13 @@ public final class OrbitMain {
             System.err.println("Specify an account: --account <name> (proxy is set by: vault set-proxy <name>)");
             System.exit(2);
         }
-        char[] master = MasterPassword.obtain(false);
         Vault vault;
         try {
-            vault = Vault.open(o.vault, master);
+            vault = MasterPassword.open(o.vault);
         } catch (VaultException e) {
             System.err.println("Vault: " + e.getMessage());
             System.exit(1);
             return;
-        } finally {
-            Arrays.fill(master, '\0');
         }
         int failed = 0;
         for (String account : o.accounts) {
@@ -202,16 +199,13 @@ public final class OrbitMain {
         if (!devScenario && o.config != null) {
             loadConfig(o.config, true); // a broken --config stops here, before the password is asked
         }
-        char[] master = MasterPassword.obtain(false);
         Vault vault;
         try {
-            vault = Vault.open(o.vault, master);
+            vault = MasterPassword.open(o.vault);
         } catch (VaultException e) {
             System.err.println("Vault: " + e.getMessage());
             System.exit(1);
             return;
-        } finally {
-            Arrays.fill(master, '\0');
         }
         ClientProfile profile = Files.exists(o.profile) ? ClientProfile.load(o.profile) : ClientProfile.minimal();
         if (profile.windowSettings() == null) {

@@ -179,6 +179,14 @@ Go through every point before a commit; what is deliberately not done is recorde
   vault is EMPTY, the accounts stay in the old file and return only with the old password; the default button is
   «Cancel». en + ru + uk. The window's rendering in both themes was not checked — in §4.
 
+## 3b. Journal 2026-12-07
+
+- The vault's master password from the manager: Classic and iBot — «More» → «Master password…», Board — the button
+  «Master password…» on the bar (`MasterPasswordDialog`, `DeckView.Host.masterPassword`). It sets, changes or removes
+  the password; changing or removing an existing one needs it typed. Without a password the vault opens at the start
+  without the window (`Vault.openWithoutPassword`), the window says plainly that anybody with access to the folder can
+  then read the logins, passwords and proxies. en + ru + uk. Not checked live in either theme or on Windows — in §4.
+
 ### §4. Open (undecided or not checked live)
 
 - The iBot window size after choosing the look: the cause is not reproduced; two safeguards are in (the size is
@@ -207,6 +215,8 @@ Go through every point before a commit; what is deliberately not done is recorde
   not fit a narrow window).
 - The vault window (the message «Started from the wrong folder», the new «Forgot password…» confirmation): the look in
   the dark and light theme and on Windows is not checked (the text is long, wrapping at 440–480 px).
+- The «Master password…» window (2026-12-07): the look in both themes, the three languages and on Windows is not
+  checked (the long text about a vault without a password wraps at 420 px).
 - The config window's «Season and quests»: the new checkbox «Galaxy Trek: do the daily missions (mines, Permits, cargo
   boxes) beside any module» (2026-12-06, en + ru + uk) — the long label in a narrow window and both themes not checked.
 - The «Behemoth» tab, «Group»: the new checkboxes «Find the leader among this program's accounts» and «Find the

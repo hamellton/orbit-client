@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -22,6 +21,7 @@ import java.util.Map;
  *   vault set-dosid &lt;name&gt; --server ru5   # the website session of one server of the login
  *   vault set-proxy &lt;name&gt;          # typed hidden: socks5://user:pass@host:port, host:port:user:pass…; Enter = none
  *   vault remove &lt;name&gt;
+ *   vault password [--none]           # a new master password (typed twice), or --none: the vault opens without one
  *   options: --vault local/vault.bin
  * </pre>
  */
@@ -46,6 +46,7 @@ public final class VaultTool {
         String server = "int1";
         boolean serverGiven = false;
         String proxy = null;
+        boolean noPassword = false;
         List<String> positional = new ArrayList<>();
         for (int i = 0; i < args.length; i++) {
             switch (args[i]) {
@@ -55,11 +56,12 @@ public final class VaultTool {
                     serverGiven = true;
                 }
                 case "--proxy" -> proxy = checkedProxy(args[++i]);
+                case "--none" -> noPassword = true;
                 default -> positional.add(args[i]);
             }
         }
         if (positional.isEmpty()) {
-            System.err.println("Commands: list, add <name>, import <name> <file>, set-dosid <name>, set-server <name> <server>, set-proxy <name>, remove <name>");
+            System.err.println("Commands: list, add <name>, import <name> <file>, set-dosid <name>, set-server <name> <server>, set-proxy <name>, remove <name>, password [--none]");
             return 2;
         }
         String command = positional.get(0);
@@ -68,13 +70,7 @@ public final class VaultTool {
             System.out.println("Vault " + file + " is not created yet. Add an account: vault add <name>");
             return 1;
         }
-        char[] master = MasterPassword.obtain(creating);
-        Vault vault;
-        try {
-            vault = Vault.open(file, master);
-        } finally {
-            Arrays.fill(master, '\0');
-        }
+        Vault vault = MasterPassword.open(file);
 
         switch (command) {
             case "list" -> {
@@ -140,6 +136,30 @@ public final class VaultTool {
                 vault.put(name, updated);
                 System.out.println("Account «" + name + "»: " + updated.proxySpec().describe()
                         + ". Checked when the bot starts (or orbit proxy-check --account " + name + ").");
+            }
+            case "password" -> {
+                char[] next = new char[0];
+                if (!noPassword) {
+                    Console c = console();
+                    next = c.readPassword("New master password (Enter — none): ");
+                    char[] again = next.length == 0 ? next : c.readPassword("Repeat the new master password: ");
+                    boolean same = java.util.Arrays.equals(next, again);
+                    if (again != next) {
+                        java.util.Arrays.fill(again, '\0');
+                    }
+                    if (!same) {
+                        java.util.Arrays.fill(next, '\0');
+                        throw new VaultException("The passwords do not match.");
+                    }
+                }
+                try {
+                    vault.setPassword(next);
+                } finally {
+                    java.util.Arrays.fill(next, '\0');
+                }
+                System.out.println(vault.hasPassword() ? "The vault has a new master password."
+                        : "The vault has no master password now: it opens without asking.");
+                return 0;
             }
             case "remove" -> {
                 String name = arg(positional, 1);

@@ -385,6 +385,11 @@ public final class ManagerWindow {
             }
 
             @Override
+            public void masterPassword() {
+                MasterPasswordDialog.show(frame, vault);
+            }
+
+            @Override
             public void lowGroup(String account) {
                 LowGroupDialog.show(frame, new ArrayList<>(vault.accounts().keySet()), account);
             }
@@ -865,6 +870,8 @@ public final class ManagerWindow {
                 orbit.app.I18n.t("Configs and schedule")));
         bar.add(button(orbit.app.I18n.t("LoW group…"), () -> LowGroupDialog.show(frame, new ArrayList<>(vault.accounts().keySet()),
                 selected()), orbit.app.I18n.t("The LoW leader and the helper accounts it starts itself")));
+        bar.add(button(orbit.app.I18n.t("Master password…"), () -> MasterPasswordDialog.show(frame, vault),
+                orbit.app.I18n.t("Set, change or remove the vault's master password")));
         bar.add(gap());
         bar.add(leanSwitch());
 
