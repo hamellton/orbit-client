@@ -390,6 +390,11 @@ public final class ManagerWindow {
             }
 
             @Override
+            public void settings() {
+                ManagerWindow.this.settings();
+            }
+
+            @Override
             public void lowGroup(String account) {
                 LowGroupDialog.show(frame, new ArrayList<>(vault.accounts().keySet()), account);
             }
@@ -604,6 +609,7 @@ public final class ManagerWindow {
 
     /** This instance takes the frame: its close button and its one-second refreshes. */
     private void attach() {
+        frame.getRootPane().putClientProperty(LIVE, this); // the settings window acts on the manager shown now
         closer = new java.awt.event.WindowAdapter() {
             @Override
             public void windowClosing(java.awt.event.WindowEvent e) {
@@ -625,7 +631,9 @@ public final class ManagerWindow {
      */
     private void relanguage(orbit.world.I18n.Lang l, javax.swing.JComboBox<orbit.world.I18n.Lang> picker) {
         if (!LanguageSwitch.mayCloseAll()) {
-            picker.setSelectedItem(orbit.app.I18n.current());
+            if (picker != null) {
+                picker.setSelectedItem(orbit.app.I18n.current());
+            }
             return;
         }
         List<Runnable> again = LanguageSwitch.closeAll();
@@ -709,13 +717,43 @@ public final class ManagerWindow {
         return Math.max(400, h);
     }
 
-    /** The theme's switch: a moon in the light theme (to the dark one), a sun in the dark one. */
-    JButton themeButton() {
-        JButton b = new JButton(Theme.light() ? "☾" : "☀");
-        b.setFocusable(false);
-        b.setToolTipText(Theme.light() ? orbit.app.I18n.t("Dark theme") : orbit.app.I18n.t("Light theme (as the old iBot)"));
-        b.addActionListener(e -> SwingUtilities.invokeLater(this::toggleTheme));
-        return b;
+    private static final String LIVE = "orbit.manager";
+
+    /** The gear's window: language, look, theme and updates, for whichever manager the frame shows when it acts. */
+    void settings() {
+        if (frame == null) {
+            return;
+        }
+        JFrame f = frame;
+        SettingsDialog.show(f, new SettingsDialog.Actions() {
+            @Override
+            public void language(orbit.world.I18n.Lang lang) {
+                ManagerWindow m = live(f);
+                if (m != null && lang != orbit.app.I18n.current()) {
+                    m.relanguage(lang, null);
+                }
+            }
+
+            @Override
+            public void look(orbit.app.gui.deck.ViewMode mode) {
+                ManagerWindow m = live(f);
+                if (m != null) {
+                    m.showView();
+                }
+            }
+
+            @Override
+            public void theme(boolean light) {
+                ManagerWindow m = live(f);
+                if (m != null && light != Theme.light()) {
+                    m.toggleTheme();
+                }
+            }
+        });
+    }
+
+    private static ManagerWindow live(JFrame f) {
+        return f.getRootPane().getClientProperty(LIVE) instanceof ManagerWindow m && !m.retired ? m : null;
     }
 
     /** This window built again in the current language (tests: without a frame). */
@@ -837,9 +875,7 @@ public final class ManagerWindow {
         if (brand != null) {
             bar.add(brand);
         }
-        bar.add(languagePicker());
-        bar.add(orbit.app.gui.deck.DeckView.switcher(orbit.app.gui.deck.ViewMode.RADAR, m -> showView()));
-        bar.add(themeButton());
+        bar.add(SettingsDialog.gear(this::settings)); // language, look, theme and updates (docs/UI.md)
         bar.add(gap());
         bar.add(button(orbit.app.I18n.t("Add…"), this::add, orbit.app.I18n.t("New account")));
         bar.add(button(orbit.app.I18n.t("Edit…"), this::edit, orbit.app.I18n.t("The selected account's settings")));

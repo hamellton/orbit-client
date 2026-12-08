@@ -14,13 +14,13 @@ import javax.swing.JButton;
  * Deck's button pictures, drawn as shapes (sharp at any screen scale), as the old iBot's buttons had pictures instead of
  * words: the word goes to the tooltip.
  */
-final class DeckIcons {
+public final class DeckIcons {
 
     private DeckIcons() {
     }
 
     enum Kind {
-        PLAY, PAUSE, STOP, PLAY_ALL, STOP_ALL, ADD, WARN, MORE, MENU, GROUPS, AZ, FILTER, LIST
+        PLAY, PAUSE, STOP, PLAY_ALL, STOP_ALL, ADD, WARN, MORE, MENU, GROUPS, AZ, FILTER, LIST, GEAR
     }
 
     /** A picture of {@code kind}, {@code size} px, in the button's text colour (greyed when the button is off). */
@@ -108,6 +108,21 @@ final class DeckIcons {
                         g.fillRoundRect((int) (s * 0.34), ly, (int) (s * 0.6), h, 2, 2);
                     }
                 }
+                case GEAR -> {
+                    // eight teeth round a ring with a hole: the settings
+                    double cx = s / 2.0;
+                    double r = s * 0.31;
+                    java.awt.geom.Area a = new java.awt.geom.Area(new java.awt.geom.Ellipse2D.Double(cx - r, cx - r, 2 * r, 2 * r));
+                    double tw = s * 0.18;
+                    for (int i = 0; i < 8; i++) {
+                        java.awt.geom.AffineTransform t = java.awt.geom.AffineTransform.getRotateInstance(Math.PI / 4 * i, cx, cx);
+                        a.add(new java.awt.geom.Area(t.createTransformedShape(
+                                new java.awt.geom.RoundRectangle2D.Double(cx - tw / 2, s * 0.02, tw, s * 0.3, 2, 2))));
+                    }
+                    double h = r * 0.48;
+                    a.subtract(new java.awt.geom.Area(new java.awt.geom.Ellipse2D.Double(cx - h, cx - h, 2 * h, 2 * h)));
+                    g.fill(a);
+                }
                 case MENU -> {
                     int h = Math.max(2, s / 8);
                     for (int i = 0; i < 3; i++) {
@@ -146,6 +161,11 @@ final class DeckIcons {
 
     static Icon icon(Kind kind, int size, Color color) {
         return new Picture(kind, size, color);
+    }
+
+    /** The gear that opens the settings (language, look, theme, updates), the same in every look's bar. */
+    public static JButton gear(String tip, Runnable action) {
+        return button(Kind.GEAR, tip, action);
     }
 
     /** A square picture button with its word as the tooltip. */

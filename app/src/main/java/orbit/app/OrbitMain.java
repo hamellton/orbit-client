@@ -689,7 +689,9 @@ public final class OrbitMain {
                     restUntil(feed, closed, stopFile, java.time.LocalDateTime.now().plusNanos(startDelayMs * 1_000_000),
                             "Login queue");
                 }
-                orbit.app.update.Updater.accountStarted(accountName);
+                // a regular update waits while the account is amid a gate, LoW or an escort (docs/UPDATE.md)
+                orbit.app.update.Updater.accountStarted(accountName,
+                        () -> orbit.config.GateCatalog.instanced(feed.snapshot().hero().mapId()));
                 boolean rested = false;
                 int failures = 0; // sessions in a row whose game connection ended by itself
                 boolean waitedForUpdate = false; // the wait for the bot update after a game patch is logged once
@@ -839,7 +841,7 @@ public final class OrbitMain {
                     }
                     if (run.connectionEnded().get() && !closed.get()
                             && orbit.protocol.ProtocolOutdatedException.MESSAGE.equals(feed.state())
-                            && orbit.app.update.Updater.active()) {
+                            && orbit.app.update.Updater.active() && orbit.app.update.Updater.auto()) {
                         // a game patch: the bot installs its update by itself and starts this account again
                         // (docs/UPDATE.md); till then offline, the game tried again now and then
                         orbit.app.update.Updater.protocolOutdated(orbit.protocol.ProtocolOutdatedException.lastServerVersion());
@@ -851,6 +853,10 @@ public final class OrbitMain {
                         restUntil(feed, closed, stopFile, earlier(java.time.LocalDateTime.now()
                                 .plus(orbit.app.update.Updater.WAIT_FOR_UPDATE), limit), orbit.app.update.Updater.WAITING);
                         continue;
+                    }
+                    if (run.connectionEnded().get() && !closed.get()
+                            && orbit.protocol.ProtocolOutdatedException.MESSAGE.equals(feed.state())) {
+                        orbit.app.update.Updater.protocolOutdated(orbit.protocol.ProtocolOutdatedException.lastServerVersion());
                     }
                     if (run.connectionEnded().get() && !closed.get()) {
                         // the login failed or the server ended the session: try again later, a few times

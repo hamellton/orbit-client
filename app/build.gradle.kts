@@ -49,4 +49,6 @@ tasks.named<Test>("test") {
     systemProperty("orbit.ui.file", layout.buildDirectory.file("tmp/test-ui.properties").get().asFile.absolutePath)
     // the accounts' factions written by tests go to the build folder, never to local/
     systemProperty("orbit.factions.file", layout.buildDirectory.file("tmp/test-factions.properties").get().asFile.absolutePath)
+    // the update setting written by tests goes to the build folder, never to local/
+    systemProperty("orbit.update.file", layout.buildDirectory.file("tmp/test-update.properties").get().asFile.absolutePath)
 }

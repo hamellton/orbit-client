@@ -12,9 +12,22 @@ files and starts again with the same accounts and configs. The user never runs a
   installed as soon as no account of the program is connected to the game. The accounts that were running start again
   after the restart.
 - **A newer release (regular).** Only a build that is itself a published release (release number above 0) looks for
-  newer ones, every 30 minutes (the first check one minute after the start). When one is there it is downloaded, the
-  accounts that run are logged out the usual way (as their stop files do: the fight finished, out at a portal or a
-  base), and once all of them are out the program restarts with them on the new release.
+  newer ones, every 30 minutes (the first check one minute after the start). When one is there it is downloaded and
+  each account that runs is logged out the usual way (as its stop file does: the fight finished, out at a portal or a
+  base) — but never amid a run: an account in a gate (EBG too), LoW or a Mimesis escort (`GateCatalog.instanced` of its
+  map) is asked only once it is back on an ordinary map, between runs; an account started meanwhile is asked too. Once
+  all of them are out the program restarts with them on the new release.
+
+## The setting and «Install now»
+
+The settings window behind the gear (docs/UI.md) has «Update the bot by itself» (`local/update.properties`, key `auto`,
+on by default), this version (its release, or «built by hand»), the newest release seen published, and «Install now».
+
+- **On:** both kinds of update above happen by themselves.
+- **Off:** nothing is installed by itself. After a game patch the accounts stop as before, with the message; the
+  program still reads the manifest (as rarely as above) to show what is published. «Install now» installs it the same
+  way an automatic update would (a regular one waits for the runs' ends; after a patch the accounts the patch stopped
+  start again after the restart). «Install now» works on a build made by hand too.
 - A build made by hand (release 0) never takes a regular release: it is replaced only after a game patch, when it
   cannot play anyway.
 

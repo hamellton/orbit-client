@@ -5,7 +5,7 @@ The main document on the program's windows. Details of separate parts — `docs/
 
 ## 1. What the interface has (the axes every change is checked along)
 
-### Manager looks (the look switch in the panel; `deck.ViewMode`, `local/ui-view.properties` key `view`)
+### Manager looks (chosen in the settings window behind the gear ⚙ on the bar; `deck.ViewMode`, `local/ui-view.properties` key `view`)
 
 | Look in the window | Code / in the file | What it is | Where the code is |
 |---|---|---|---|
@@ -18,13 +18,23 @@ The names in code (Radar, Deck, `DeckView`) stayed as they were; the interface s
 schedules and alarms are shared. Classic and iBot get everything through `DeckView.Host` (implemented by
 `ManagerWindow.deckHost()`); the Board look inside Classic is the same `MainWindow.overview` through `Host.overview`.
 
-### Themes (the ☾/☀ button; `Theme`, key `theme`)
+### Themes (the settings window behind the gear; `Theme`, key `theme`)
 
 Dark and light for all windows. Colors: `Theme.*` (BACKGROUND, SURFACE, FIELD, BUTTON, BORDER, TEXT, DIM, ACCENT,
 SELECTION, **CONTROL_BORDER**, **MENU**), in Classic `DeckPalette.p()` (follows the theme). The map and its labels are
 always dark (`Theme.Dark`, the map is frozen). The side-panel cards in the light theme are drawn by inverting the
 brightness (`HudCardView.paintLight`). A theme or language change needs no restart: the window is rebuilt
 (`LanguageSwitch`, `rebuilt()`).
+
+### The settings window (the gear ⚙)
+
+Every look's bar has one gear (`DeckIcons.gear`: Board's bar, Classic's and iBot's `AccountsPage` bar) in place of the
+former language box, look box and ☾/☀ button. It opens `SettingsDialog` (not modal, the same in every look): the
+windows' language, the manager's look, the theme, and «Updates» — the setting «Update the bot by itself», this version,
+the newest one published and «Install now» (docs/UPDATE.md). A change of language or theme builds the windows again and
+the settings window opens again over them (`LanguageSwitch.track` takes any window now); a change of look keeps it
+open. It acts on whichever manager the frame shows (`ManagerWindow.live`, the frame's `orbit.manager` property), so a
+window built again is never driven by a retired one.
 
 ### Languages (`orbit.app.I18n.t("English key")`, `world/src/main/resources/orbit/i18n/ru.json`, `uk.json`)
 
@@ -195,7 +205,16 @@ Go through every point before a commit; what is deliberately not done is recorde
   circles», «Offenders: only those in sight, where they are now» with tooltips and a note that they work in every module
   (2026-12-08, en + ru + uk), off by default; shared by every look. Not rendered or checked live — in §4.
 
+## 3c. Journal 2026-12-08
+
+- The gear ⚙ and the settings window (language, look, theme, updates) in all three looks instead of the three controls
+  on the bar; the theme names agree in gender in ru/uk. Rendered off-window in the dark and light
+  theme, en/ru/uk (the window keeps 507 px: the hint wraps at 360), the bars of Board, Classic and iBot (430 px) with
+  the gear. Not checked live (no program running here) and not on Windows — in §4.
+
 ### §4. Open (undecided or not checked live)
+- The settings window and the gear: checked only by off-window rendering; live switching of language, look and theme
+  from it, and the window on Windows, not checked yet.
 
 - The iBot window size after choosing the look: the cause is not reproduced; two safeguards are in (the size is
   repeated, fitting only in its own look) — waiting for a live confirmation.

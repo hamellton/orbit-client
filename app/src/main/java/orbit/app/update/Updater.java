@@ -36,8 +36,11 @@ import org.slf4j.LoggerFactory;
  *       every 2 minutes until a release speaking the server's new protocol is published; it is installed once no
  *       account is in the game.</li>
  *   <li>A newer release (only for a build that is a release itself, every 30 minutes): the accounts that run are logged
- *       out the usual way (as by their stop files), and the program restarts with them once all are out.</li>
+ *       out the usual way (as by their stop files) — an account in a gate, LoW or an escort only once it is back on an
+ *       ordinary map, never amid a run — and the program restarts with them once all are out.</li>
  * </ul>
+ * Both only with the setting «Update the bot by itself» on ({@code local/update.properties}, on by default); off, the
+ * program only tells what is available, and «Install now» in the settings does the same on demand.
  * One small request every few minutes, nothing per frame.
  */
 public final class Updater {
@@ -56,7 +59,18 @@ public final class Updater {
     private static final Set<String> ACTIVE = ConcurrentHashMap.newKeySet();
     /** Accounts connected to the game now. */
     private static final Set<String> IN_GAME = ConcurrentHashMap.newKeySet();
+    /** Per account: it is amid a run now (a gate, LoW, an escort) — a regular update waits for its end. */
+    private static final java.util.Map<String, java.util.function.BooleanSupplier> IN_RUN = new ConcurrentHashMap<>();
+    /** The setting's file; tests point it elsewhere ({@code orbit.update.file}). */
+    static final Path SETTINGS = Path.of(System.getProperty("orbit.update.file", "local/update.properties"));
+    private static volatile Boolean auto;
+    /** «Install now» was pressed: the next check installs what is published, as an automatic update would. */
+    private static volatile boolean installNow;
+    /** The newest release seen published, 0 = none seen. */
+    private static volatile int available;
     private static final List<String> ORDER = new ArrayList<>();
+    /** Accounts whose sessions ended after a patch was met. */
+    private static final Set<String> PATCHED = ConcurrentHashMap.newKeySet();
     /** The protocol hash the game server asks for since a patch; {@code null} = none. */
     private static volatile String required;
     private static volatile Updater running;
@@ -105,6 +119,12 @@ public final class Updater {
     }
 
     public static void accountStarted(String account) {
+        accountStarted(account, () -> false);
+    }
+
+    /** @param inRun says whether the account is amid a run (a gate, LoW, an escort) now */
+    public static void accountStarted(String account, java.util.function.BooleanSupplier inRun) {
+        IN_RUN.put(account, inRun);
         if (ACTIVE.add(account)) {
             synchronized (ORDER) {
                 ORDER.remove(account);
@@ -114,6 +134,10 @@ public final class Updater {
     }
 
     public static void accountEnded(String account) {
+        if (required != null) {
+            PATCHED.add(account); // stopped by the patch (the setting off): started again after «Install now»
+        }
+        IN_RUN.remove(account);
         ACTIVE.remove(account);
         IN_GAME.remove(account);
     }
@@ -133,6 +157,63 @@ public final class Updater {
         }
     }
 
+    /** The setting «Update the bot by itself»: on unless turned off. */
+    public static boolean auto() {
+        Boolean a = auto;
+        if (a == null) {
+            java.util.Properties p = new java.util.Properties();
+            try (var in = Files.newInputStream(SETTINGS)) {
+                p.load(in);
+            } catch (IOException e) {
+                // no file: the default
+            }
+            a = !"false".equalsIgnoreCase(p.getProperty("auto", "true").strip());
+            auto = a;
+        }
+        return a;
+    }
+
+    public static void setAuto(boolean on) {
+        auto = on;
+        java.util.Properties p = new java.util.Properties();
+        p.setProperty("auto", String.valueOf(on));
+        try {
+            if (SETTINGS.getParent() != null) {
+                Files.createDirectories(SETTINGS.getParent());
+            }
+            try (var out = Files.newOutputStream(SETTINGS)) {
+                p.store(out, "The bot updates itself (docs/UPDATE.md)");
+            }
+        } catch (IOException e) {
+            log.warn("Updates: setting not saved: {}", e.getMessage());
+        }
+        log.info("Updates: update the bot by itself — {}", on ? "on" : "off");
+    }
+
+    /**
+     * What the settings window shows.
+     *
+     * @param release   this build's release, 0 = made by hand
+     * @param available the newest release seen published, 0 = none seen yet
+     * @param patch     the game was updated and this build cannot play it
+     * @param enabled   this build can update itself at all (an address and a key, an installed build)
+     */
+    public record Status(int release, int available, boolean patch, boolean enabled) {
+        /** A newer program than this one is published (or needed after a patch and published). */
+        public boolean newer() {
+            return available > release || patch && available > 0;
+        }
+    }
+
+    public static Status status() {
+        return new Status(BuildInfo.current().release(), available, required != null, running != null);
+    }
+
+    /** «Install now»: install the published release at the next check, even with the setting off. */
+    public static void installNow() {
+        installNow = true;
+    }
+
     private static List<String> activeInOrder() {
         synchronized (ORDER) {
             List<String> out = new ArrayList<>();
@@ -149,6 +230,7 @@ public final class Updater {
         long now = System.currentTimeMillis();
         long nextRelease = now + FIRST_CHECK.toMillis();
         long nextRequired = 0;
+        java.util.Set<String> asked = new java.util.HashSet<>();
         while (true) {
             try {
                 Thread.sleep(5_000);
@@ -158,36 +240,57 @@ public final class Updater {
             now = System.currentTimeMillis();
             try {
                 String need = required;
+                boolean go = auto() || installNow;
                 if (need != null && now >= nextRequired) {
                     nextRequired = now + REQUIRED_EVERY.toMillis();
                     Manifest m = fetch();
                     if (m != null && need.equalsIgnoreCase(m.protocolHash())) {
-                        stage(m);
+                        available = Math.max(available, m.release());
+                        if (go) {
+                            stage(m);
+                        }
                     } else if (now >= nextNotice) {
                         nextNotice = now + RELEASE_EVERY.toMillis();
                         log.info("Bot update: the game was updated, the new bot version is not published yet — checking every {} min",
                                 REQUIRED_EVERY.toMinutes());
                     }
                 }
-                if (need == null && build.release() > 0 && restartWith == null && now >= nextRelease) {
+                if (need == null && restartWith == null && (now >= nextRelease || installNow)) {
                     nextRelease = now + RELEASE_EVERY.toMillis();
                     Manifest m = fetch();
-                    if (m != null && m.release() > build.release()) {
-                        stage(m);
-                        restartWith = activeInOrder();
-                        if (!restartWith.isEmpty()) {
-                            log.info("Bot update: release {} — logging the accounts out to install it: {}", m.release(),
-                                    String.join(", ", restartWith));
-                            for (String a : restartWith) {
-                                Files.createDirectories(Path.of("local"));
-                                Files.writeString(Path.of("local", "stop-" + a), "update");
+                    if (m != null) {
+                        available = Math.max(available, m.release());
+                        boolean newer = m.release() > build.release() && (build.release() > 0 || installNow);
+                        if (newer && go) {
+                            stage(m);
+                            restartWith = new ArrayList<>(activeInOrder());
+                            asked.clear();
+                            if (!restartWith.isEmpty()) {
+                                log.info("Bot update: release {} — logging the accounts out to install it: {}", m.release(),
+                                        String.join(", ", restartWith));
                             }
+                        } else if (installNow && !newer) {
+                            installNow = false;
+                            log.info("Bot update: this is the newest release ({})", build.release());
+                        }
+                    }
+                }
+                if (staged != null && need == null && restartWith != null) {
+                    // a regular update: each account out once it is not amid a run; one that started since is out too
+                    for (String a : activeInOrder()) {
+                        if (!restartWith.contains(a)) {
+                            restartWith.add(a);
+                        }
+                        if (!asked.contains(a) && !inRun(a)) {
+                            asked.add(a);
+                            Files.createDirectories(Path.of("local"));
+                            Files.writeString(Path.of("local", "stop-" + a), "update");
                         }
                     }
                 }
                 if (staged != null) {
                     if (need != null ? IN_GAME.isEmpty() : restartWith != null && ACTIVE.isEmpty()) {
-                        apply(need != null ? activeInOrder() : restartWith);
+                        apply(need != null ? withPatched(activeInOrder()) : restartWith);
                     }
                 }
             } catch (Manifest.BadSignature e) {
@@ -195,6 +298,27 @@ public final class Updater {
             } catch (IOException | GeneralSecurityException | RuntimeException e) {
                 log.warn("Bot update: check failed: {}", e.getMessage());
             }
+        }
+    }
+
+    private static List<String> withPatched(List<String> active) {
+        List<String> out = new ArrayList<>(active);
+        synchronized (ORDER) {
+            for (String a : ORDER) {
+                if (PATCHED.contains(a) && !out.contains(a)) {
+                    out.add(a);
+                }
+            }
+        }
+        return out;
+    }
+
+    private static boolean inRun(String account) {
+        java.util.function.BooleanSupplier f = IN_RUN.get(account);
+        try {
+            return f != null && f.getAsBoolean();
+        } catch (RuntimeException e) {
+            return false;
         }
     }
 

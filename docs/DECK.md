@@ -115,8 +115,8 @@ The work goes on the `ui-v2` branch; into `dev` only on request. Mockups (local,
   mouse wheel flips through) — six rows of tabs took half the card.
 - The mouse wheel over a card's tab scrolls it while there is room, then the page (`ShipCard.passWheelAtEdge`).
 - Two Deck themes: the light one — the colors of the old iBot, more modern (silver panels, white tables, a green HP
-  bar, blue shield, yellow hold) — the default, and the dark one — the program's colors. The ☾ / ☀ button next to the
-  look switch; the choice is stored in `local/ui-view.properties` (`deckTheme`), Deck is rebuilt at once. The palette is
+  bar, blue shield, yellow hold) — the default, and the dark one — the program's colors. The theme is chosen in the
+  settings window behind the gear (docs/UI.md); the choice is stored in `local/ui-view.properties` (`deckTheme`), Deck is rebuilt at once. The palette is
   `deck.DeckPalette`; standard elements are painted by a FlatLaf style on each element (`DeckStyle.apply`, menus —
   `DeckStyle.show`), the program's general theme does not change: Radar and the other windows stay as they were. The
   map, the full account view, the side-panel cards and the journal are not recolored (`DeckStyle.keep`).
@@ -134,8 +134,8 @@ The work goes on the `ui-v2` branch; into `dev` only on request. Mockups (local,
 ## Themes for the whole program (2026-12-05)
 
 A light and a dark theme for all windows, not only Deck: the manager (Radar and Deck), the account view, the journal,
-the config window, dialogs, hangar, totals. One theme for everything; the ☾ / ☀ button next to the language and look
-choice in both looks. Switching is like a language change: windows are closed and opened in the same places, the manager
+the config window, dialogs, hangar, totals. One theme for everything, chosen with the language and the look in the
+settings window behind the gear in every look. Switching is like a language change: windows are closed and opened in the same places, the manager
 is rebuilt over the same accounts, they keep playing (`ManagerWindow.toggleTheme`). The choice is stored in
 `local/ui-view.properties` (`theme=light|dark`, the earlier `deckTheme` is removed); the default is dark, as it was.
 

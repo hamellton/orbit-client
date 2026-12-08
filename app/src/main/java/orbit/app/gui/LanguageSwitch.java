@@ -25,12 +25,12 @@ public final class LanguageSwitch {
     }
 
     /** A window to build again on a change of language; forgotten when it closes. Swing thread only. */
-    public static void track(JFrame f, Runnable reopen) {
+    public static void track(Window f, Runnable reopen) {
         track(f, reopen, () -> true);
     }
 
     /** The same with a question before it closes (unsaved edits: save, discard or cancel the change). */
-    public static void track(JFrame f, Runnable reopen, BooleanSupplier mayClose) {
+    public static void track(Window f, Runnable reopen, BooleanSupplier mayClose) {
         OPEN.put(f, new Tracked(reopen, mayClose));
         f.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
@@ -70,6 +70,8 @@ public final class LanguageSwitch {
                     if (!before.contains(n) && n.isDisplayable() && n instanceof JFrame jf) {
                         jf.setBounds(at);
                         jf.setExtendedState(state);
+                    } else if (!before.contains(n) && n.isDisplayable()) {
+                        n.setLocation(at.getLocation()); // a dialog keeps its own size, built for the new texts
                     }
                 }
             });

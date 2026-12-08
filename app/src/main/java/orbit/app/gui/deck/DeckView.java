@@ -59,6 +59,10 @@ public final class DeckView {
         default void masterPassword() {
         }
 
+        /** The gear's settings window: language, look, theme, updates. */
+        default void settings() {
+        }
+
         void lowGroup(String account);
 
         /** The saved start sets, as a menu. */
@@ -718,22 +722,5 @@ public final class DeckView {
 
     AccountTab accountTab(String account) {
         return opened.get(account);
-    }
-
-    /** The look's switch, the same in both looks: choosing the other one shows it at once and keeps the choice. */
-    public static JComboBox<ViewMode> switcher(ViewMode now, java.util.function.Consumer<ViewMode> show) {
-        JComboBox<ViewMode> box = new JComboBox<>(ViewMode.values());
-        box.setSelectedItem(now);
-        box.setToolTipText(orbit.app.I18n.t("The manager's look: switches at once, the accounts keep playing"));
-        box.addActionListener(e -> {
-            if (box.getSelectedItem() instanceof ViewMode m && m != now) {
-                ViewMode.choose(m);
-                SwingUtilities.invokeLater(() -> {
-                    show.accept(m); // after the list has closed
-                    box.setSelectedItem(now); // this look's own switch, right again when the look comes back
-                });
-            }
-        });
-        return box;
     }
 }

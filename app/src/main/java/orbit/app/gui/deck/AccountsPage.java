@@ -133,14 +133,8 @@ final class AccountsPage {
         if (brand != null) {
             bar.add(brand);
         }
-        bar.add(host.languagePicker());
-        bar.add(DeckView.switcher(look, host::show));
-        boolean light = DeckPalette.p().light();
-        JButton theme = new JButton(light ? "☾" : "☀");
-        theme.setFocusable(false);
-        theme.setToolTipText(light ? orbit.app.I18n.t("Dark theme") : orbit.app.I18n.t("Light theme (as the old iBot)"));
-        theme.addActionListener(e -> javax.swing.SwingUtilities.invokeLater(host::retheme)); // the program's theme
-        bar.add(theme);
+        // the gear: language, look, theme and updates in one window (docs/UI.md)
+        bar.add(DeckIcons.gear(orbit.app.I18n.t("Settings: language, look, theme, updates"), host::settings));
         bar.add(gap());
         // pictures instead of words, as the old iBot's buttons (the word is the tooltip)
         bar.add(DeckIcons.button(DeckIcons.Kind.PLAY, orbit.app.I18n.t("Start the selected accounts (or continue the paused ones)")
