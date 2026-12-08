@@ -85,7 +85,9 @@ sync_to() { # host
 }
 
 publish_on() { # host commit version
-  ssh "$1" "cd ~/orbit-build && . ./env && repo/scripts/release.sh publish '$2' '$3' 2>&1 | tee publish-$3.log \
+  # the builder itself from that commit: a script changed in it runs as changed (not the clone's older copy)
+  ssh "$1" "cd ~/orbit-build && . ./env && git -C repo fetch -q origin && git -C repo clean -fq reference/protocol \
+    && git -C repo checkout -q -f '$2' && repo/scripts/release.sh publish '$2' '$3' 2>&1 | tee publish-$3.log \
     | grep -E '^20[0-9]{2}-|FAIL|rror' || true"
 }
 
