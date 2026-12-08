@@ -196,7 +196,7 @@ public final class BotRunner {
         this.cargo = new CargoCare(ctx, pet);
         this.boxCheck = new BoxCheckSolver(ctx);
         this.offenders = new Offenders(ctx);
-        offenders.setInSightOnly(() -> module != null && module.offendersInSightOnly());
+        offenders.setInSightOnly(() -> ctx.config().get().flee().inSight());
         ctx.nav().setAvoidedPlayers(() -> {
             if (module != null && module.holdsGround()) {
                 // to the behemoth or fighting it in the train mode: the train round it is no detour (live 2026-11-14:
@@ -204,8 +204,8 @@ public final class BotRunner {
                 return module.avoidCircles();
             }
             List<double[]> own = module == null ? List.of() : module.avoidCircles();
-            // «to the targets through the offenders' circles»: only the stations' circles are kept off
-            boolean players = module == null || !module.throughOffenders();
+            // «to the targets through the offenders' circles» (Safety): only the stations' circles are kept off
+            boolean players = !ctx.config().get().flee().through();
             if (own.isEmpty()) {
                 return offenders.circles(players);
             }
@@ -217,6 +217,34 @@ public final class BotRunner {
                 ctx.dataDir() == null ? null : ctx.dataDir().resolve("jump-uridium.json"));
         loadModule();
     }
+
+    /**
+     * «To the targets through the offenders' circles»: the module works on inside a player's circle — fights an NPC, takes
+     * a box or ore ({@link BotModule#busy}), or the ship flies to a point in one; not the way out of it, which ends outside.
+     */
+    private boolean headingInto() {
+        if (module != null && (module.fightTarget() != 0 || module.busy())) {
+            return true; // an NPC fought, a box or ore being taken
+        }
+        if (!ctx.nav().idle()) {
+            var d = ctx.nav().destination();
+            if (d != null && !avoiding) {
+                workAt = new double[] {d.x(), d.y()};
+                workAtNanos = ctx.now();
+            }
+            return d != null && offenders.inPlayers(d.x(), d.y());
+        }
+        // arrived and taking it (ore and boxes are taken standing): the point the work led to, a short while
+        WorldSnapshot.Hero h = ctx.world().get().hero();
+        return workAt != null && ctx.now() - workAtNanos < WORK_AT_NS
+                && Math.hypot(workAt[0] - h.x(), workAt[1] - h.y()) < WORK_AT_REACH && offenders.inPlayers(workAt[0], workAt[1]);
+    }
+
+    /** {@link #headingInto}: where the module's work last led the ship (not a way out), and when. */
+    private double[] workAt;
+    private long workAtNanos;
+    static final long WORK_AT_NS = 15_000_000_000L;
+    static final double WORK_AT_REACH = 800;
 
     /** A quiet moment for a planned new login: working (not dead, fleeing, repairing, travelling), the module calm. */
     public boolean calm() {
@@ -701,7 +729,7 @@ public final class BotRunner {
         if (offenders.active() && !rush) {
             if (offenders.sightings() != offendersSeen) {
                 offendersSeen = offenders.sightings();
-                if (module != null && !(module.throughOffenders() && module.fightTarget() != 0)) {
+                if (module != null && !ctx.config().get().flee().through()) {
                     module.pause(); // targets near him are left: the module chooses again away from him
                 }
             }
@@ -714,9 +742,10 @@ public final class BotRunner {
                     && activeHangar == ctx.ships().palladiumSell();
             String who = finishing(w) || trading || module != null && module.holdsGround() ? null
                     : offenders.escape(w, portalOnTheWay(h),
-                            // through the circles: a fought target is not left for them (stations still are)
-                            module == null || !(module.throughOffenders() && module.fightTarget() != 0),
-                            module != null && module.backOffStraight());
+                            // through the circles: the ship heading to its work inside one is not pushed out (stations
+                            // still are)
+                            !(ctx.config().get().flee().through() && headingInto()),
+                            ctx.config().get().flee().backOff());
             if (who != null) {
                 if (!avoiding && module != null) {
                     module.pause();

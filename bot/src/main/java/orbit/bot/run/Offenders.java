@@ -258,6 +258,20 @@ public final class Offenders {
         return out;
     }
 
+    /** Whether (x, y) lies in a remembered player's circle that counts now (off — never). */
+    boolean inPlayers(double x, double y) {
+        if (!on()) {
+            return false;
+        }
+        double r = config().avoidRadius();
+        for (Seen s : counted()) {
+            if (Math.hypot(s.x() - x, s.y() - y) <= r) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** The name of the remembered player whose circle the ship is in, or {@code null}. */
     String inside(WorldSnapshot.Hero h) {
         return inside(h, null);

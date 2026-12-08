@@ -190,9 +190,10 @@ Go through every point before a commit; what is deliberately not done is recorde
   «Create without a password» (`Vault.createWithoutPassword`); a hint under the fields says so. Both windows rendered
   off-window in the dark and light theme (the layout fits at 480 px); live on Windows not checked — in §4.
 
-- The config window's «Kill & collect» section: two checkboxes «Offenders: back out straight away from him and go
-  straight back to work», «Offenders: fly to the targets through their circles» and «Offenders: only those in sight, where
-  they are now» with tooltips (2026-12-08, en + ru + uk), off by default; shared by every look. Not rendered or checked live — in §4.
+- The config window's «Safety» section (fine part, under «Keep away from those who shot or killed»): three checkboxes
+  «Offenders: back out straight away from him and go straight back to work», «Offenders: fly to the targets through their
+  circles», «Offenders: only those in sight, where they are now» with tooltips and a note that they work in every module
+  (2026-12-08, en + ru + uk), off by default; shared by every look. Not rendered or checked live — in §4.
 
 ### §4. Open (undecided or not checked live)
 
@@ -222,7 +223,7 @@ Go through every point before a commit; what is deliberately not done is recorde
   not fit a narrow window).
 - The vault window (the message «Started from the wrong folder», the new «Forgot password…» confirmation): the look in
   the dark and light theme and on Windows is not checked (the text is long, wrapping at 440–480 px).
-- The «Kill & collect» section's three offender checkboxes (2026-12-08): the long labels in a narrow window, both themes,
+- The «Safety» section's three offender checkboxes (2026-12-08): the long labels in a narrow window, both themes,
   Windows — not checked.
 - The «Master password…» window (2026-12-07): the look in both themes, the three languages and on Windows is not
   checked (the long text about a vault without a password wraps at 420 px).

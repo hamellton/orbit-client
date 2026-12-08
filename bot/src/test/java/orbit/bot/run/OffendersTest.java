@@ -94,17 +94,32 @@ class OffendersTest {
         assertEquals("Hunter", o.escape(sim.world.snapshot(sim.now), null, true, false), "the usual way: away from him");
     }
 
+    private static BotConfig.Flee through(boolean on) {
+        return new BotConfig.Flee(BotConfig.FleeMode.OFF, null, null, 2_000, 60, true, 90, true, 2_500, null, null,
+                on ? Boolean.TRUE : null, null);
+    }
+
     private static BotConfig invokeNearAnOffender(boolean through) {
-        com.fasterxml.jackson.databind.node.ObjectNode k = new com.fasterxml.jackson.databind.ObjectMapper().createObjectNode();
-        if (through) {
-            k.put("offendersThrough", true);
-        }
         return BotConfig.empty().withModule(BotConfig.Module.KILL_COLLECT)
                 .withLoot(new BotConfig.Loot("ammunition_laser_lcb-10", null, 0, 0, null, true, 0, null, false, false, null))
                 .withNpcs(java.util.Map.of("-=[ Invoke ]=-", new BotConfig.NpcRule(500, -95, true, java.util.Set.of(),
                         java.util.Set.of(), null)))
-                .withFlee(new BotConfig.Flee(BotConfig.FleeMode.OFF, null, null, 2_000, 60, true, 90, true, 2_500))
-                .withModuleSettings("kill", k);
+                .withFlee(through(through));
+    }
+
+    @Test
+    void throughTheOffendersCirclesThePalladiumTakesTheOreByHimAndIsNotPushedOut() {
+        // the Safety switch works in every module: the palladium's ore in his circle is taken, the ship stays for it
+        // (the ship starts out of his circle: in it with nothing to do there it is still moved out, as before)
+        for (boolean on : new boolean[] {false, true}) {
+            Sim sim = new Sim(config(true).withFlee(through(on)), 93, 17_500, 7_000);
+            player(sim, 77, "Hunter", 21_500, 7_000);
+            ore(sim, "near", 20_600, 7_000);
+            BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
+            shoots(sim, 77);
+            sim.run(r::tick, 20_000);
+            assertEquals(on, harvested(sim, 0).contains("near"), on ? "the ore by him is taken" : "left by him, as before");
+        }
     }
 
     private static boolean selected(Sim sim, int id) {
@@ -113,7 +128,7 @@ class OffendersTest {
 
     @Test
     void throughTheOffendersCirclesTheInvokeInHisCircleIsTaken() {
-        // the module's «to the targets through the offenders' circles» (off by default): the invoke by him is still flown to
+        // «to the targets through the offenders' circles» (Safety, off by default): the invoke by him is still flown to
         for (boolean through : new boolean[] {false, true}) {
             // the ship nearer to the invoke than he is (else he «gets there first»), out of his circle; the invoke in it
             Sim sim = new Sim(invokeNearAnOffender(through), 1, 8_600, 6_000);

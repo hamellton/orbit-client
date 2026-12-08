@@ -149,7 +149,32 @@ public record BotConfig(
      *                      Blacklight, 2026-11-12); 0 = off, {@code null} in an older file = {@link #STATION_RADIUS}
      */
     public record Flee(FleeMode mode, Set<String> players, Set<String> never, int sight, int rememberSec, boolean jump,
-                       int waitSec, boolean avoid, int avoidRadius, Integer stationRadius) {
+                       int waitSec, boolean avoid, int avoidRadius, Integer stationRadius, Boolean offendersBackOff,
+                       Boolean offendersThrough, Boolean offendersInSight) {
+
+        /**
+         * With {@code avoid}, every module (off / absent — the keeping off as before): {@code offendersBackOff} — out of a
+         * player's circle straight away from him, along the map's edge when that way runs into it, then straight back to
+         * work; {@code offendersThrough} — players' circles neither bar a target nor bend the way to it, and the ship
+         * heading to its work inside one (a fought NPC, ore, a box) is not pushed out; {@code offendersInSight} — only
+         * the players seen now count, where they are now (else a circle stays 20 s where one was seen last).
+         */
+        public Flee(FleeMode mode, Set<String> players, Set<String> never, int sight, int rememberSec, boolean jump,
+                    int waitSec, boolean avoid, int avoidRadius, Integer stationRadius) {
+            this(mode, players, never, sight, rememberSec, jump, waitSec, avoid, avoidRadius, stationRadius, null, null, null);
+        }
+
+        public boolean backOff() {
+            return Boolean.TRUE.equals(offendersBackOff);
+        }
+
+        public boolean through() {
+            return Boolean.TRUE.equals(offendersThrough);
+        }
+
+        public boolean inSight() {
+            return Boolean.TRUE.equals(offendersInSight);
+        }
 
         public static final int AVOID_RADIUS = 2_500;
         public static final int STATION_RADIUS = 1_600;

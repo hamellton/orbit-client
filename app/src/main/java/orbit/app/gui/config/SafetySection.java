@@ -45,6 +45,11 @@ final class SafetySection implements Section {
     private final JSpinner fleeWait = Form.number(0, 3_600, 10);
     private final JCheckBox avoid = new JCheckBox(orbit.app.I18n.t("Keep away from those who shot or killed (this session), farther than"));
     private final JSpinner avoidRadius = Form.number(500, 10_000, 100);
+    private final JCheckBox offendersBackOff = new JCheckBox(orbit.app.I18n.t("Offenders: back out straight away from him and go straight back to work"));
+    private final JCheckBox offendersThrough = new JCheckBox(orbit.app.I18n.t("Offenders: fly to the targets through their circles"));
+    private final JCheckBox offendersInSight = new JCheckBox(orbit.app.I18n.t("Offenders: only those in sight, where they are now"));
+    /** The flee settings as loaded: switches never set stay out of the file. */
+    private BotConfig.Flee loadedFlee;
     private final JCheckBox stations = new JCheckBox(orbit.app.I18n.t("Stay away from other clans' stations by"));
     private final JSpinner stationRadius = Form.number(500, 5_000, 100);
     private final TwoLevel levels;
@@ -56,6 +61,9 @@ final class SafetySection implements Section {
         honorBreak.setToolTipText(orbit.app.I18n.t("The game reported minus honor for a kill — the bot leaves the game for this many minutes, then")
                 + orbit.app.I18n.t(" logs in again; 0 — don't log out"));
         stations.addActionListener(e -> stationRadius.setEnabled(stations.isSelected()));
+        offendersBackOff.setToolTipText(orbit.app.gui.Theme.wrapped(orbit.app.I18n.t("Needs «Keep away from those who shot or killed» (Safety). In an offender's circle: straight away from him (along the map's edge when that way runs into it), and out of it straight back to work — as at the behemoth's wait point. Off — the nearest point beyond all circles, as before."), 420));
+        offendersThrough.setToolTipText(orbit.app.gui.Theme.wrapped(orbit.app.I18n.t("Targets in an offender's circle are taken and flown to straight through it; while a target is fought the ship stays in it. Repair and fleeing stay as set; other companies' stations are still kept off. Off — as before."), 420));
+        offendersInSight.setToolTipText(orbit.app.gui.Theme.wrapped(orbit.app.I18n.t("As at the behemoth's wait point: only the offenders the ship sees now count, by where they are now; one who flew out of sight leaves no circle behind. Off — his circle stays 20 s where he was seen last, as before."), 420));
         Form top = new Form()
                 .row(orbit.app.I18n.t("Repair when HP below, %"), repairMin)
                 .row(orbit.app.I18n.t("Repair to HP, %"), repairMax)
@@ -87,6 +95,10 @@ final class SafetySection implements Section {
                 .row("", Form.inline(avoid, avoidRadius))
                 .note(orbit.app.I18n.t("Does not flee to a portal: keeps working, but on the other side of the map. Works even with «Do not flee».")
                         + orbit.app.I18n.t(" Off — hits its own target and only circles away from the others."))
+                .row("", offendersBackOff)
+                .row("", offendersThrough)
+                .row("", offendersInSight)
+                .note(orbit.app.I18n.t("These three work in every module with the keeping away above; unticked — as before."))
                 .row("", Form.inline(stations, stationRadius))
                 .note(orbit.app.I18n.t("Other companies' stations fire (Blacklight): does not take targets and boxes under them, flies around."))
                 .section(orbit.app.I18n.t("Death"))
@@ -143,6 +155,10 @@ final class SafetySection implements Section {
         fleeJump.setSelected(f.jump());
         Form.set(fleeWait, f.waitSec());
         avoid.setSelected(f.avoid());
+        loadedFlee = f;
+        offendersBackOff.setSelected(f.backOff());
+        offendersThrough.setSelected(f.through());
+        offendersInSight.setSelected(f.inSight());
         Form.set(avoidRadius, f.avoidRadius());
         stations.setSelected(f.stationRadius() > 0);
         Form.set(stationRadius, f.stationRadius() > 0 ? f.stationRadius() : BotConfig.Flee.STATION_RADIUS);
@@ -157,7 +173,10 @@ final class SafetySection implements Section {
         BotConfig.Flee f = new BotConfig.Flee(FLEE_MODES[fleeMode.getSelectedIndex()], names(fleePlayers.getText()),
                 names(fleeNever.getText()), Form.intOf(fleeSight), Form.intOf(fleeRemember), fleeJump.isSelected(),
                 Form.intOf(fleeWait), avoid.isSelected(), Form.intOf(avoidRadius),
-                stations.isSelected() ? Form.intOf(stationRadius) : 0);
+                stations.isSelected() ? Form.intOf(stationRadius) : 0,
+                tick(offendersBackOff, loadedFlee == null ? null : loadedFlee.offendersBackOff()),
+                tick(offendersThrough, loadedFlee == null ? null : loadedFlee.offendersThrough()),
+                tick(offendersInSight, loadedFlee == null ? null : loadedFlee.offendersInSight()));
         if (!f.equals(c.flee())) {
             c = c.withFlee(f);
         }
@@ -167,6 +186,11 @@ final class SafetySection implements Section {
                 REVIVE[revive.getSelectedIndex()], Form.intOf(waitBefore), Form.intOf(waitAfter),
                 Form.intOf(paidRevives), Form.intOf(paidMinutes), escape.get(), oneWay.isSelected(),
                 Form.intOf(maxDeathsPerPlayer), Form.intOf(honorBreak)));
+    }
+
+    /** A switch as saved: ticked — true; unticked — false if the file had it, else left out. */
+    private static Boolean tick(JCheckBox b, Boolean loaded) {
+        return b.isSelected() ? Boolean.TRUE : loaded != null ? Boolean.FALSE : null;
     }
 
     static java.util.Set<String> names(String text) {
