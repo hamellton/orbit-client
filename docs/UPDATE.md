@@ -3,10 +3,25 @@
 The bot updates itself the way a self-updating program does: it downloads the new version, checks it, swaps its own
 files and starts again with the same accounts and configs. The user never runs a script.
 
-Words: what the user sees calls a published build a **version** («This version: 6», «Available: version 7», «Bot
-update: version 7 downloaded»); inside (code, the manifest's `release` field, this document) it is a release, and its
-number is the version's number. The numbering was started again at 1 on 2026-12-08, once every machine had been
-reinstalled by hand (a bot takes only a higher number than its own).
+### Version numbers
+
+What the user sees calls a published build a **version**, numbered **major.minor.patch** («This version: 1.2.0»,
+«Available: version 1.2.1», «Bot update: version 1.2.1 downloaded»):
+
+| Part | Grows when | Example |
+|---|---|---|
+| patch | a fix, nothing new; also every version the release server makes by itself after a game patch | 1.2.0 → 1.2.1 |
+| minor | something new | 1.2.1 → 1.3.0 |
+| major | a big change | 1.9.4 → 2.0.0 |
+
+Inside, each published build also has a hidden **sequence number** (the manifest's `release`, `-PorbitRelease`), one
+higher with every publication: it alone decides what is newer, so a bot of any age compares correctly; the version is
+what people read (the manifest's `version`, `-PorbitVersion`, `orbit/app/update.properties` key `version`). The builder
+refuses a version that is not higher than the last one (`release.sh`'s `higher`), so both orders always agree.
+
+History of the numbering (2026-12-08): the test builds of that day were published as plain numbers 1–6, then removed;
+the numbering started again at 1 with every machine reinstalled by hand, and the same day moved to 1.0.0 (sequence 2),
+which the machines on «1» took by themselves.
 
 Contents: 1. what the user sees · 2. how the bot does it (code) · 3. the release server · 4. setting a server up ·
 5. publishing · 6. moving to another server · 7. what is where · 8. how it was built (step by step) · 9. load.
@@ -138,16 +153,18 @@ hand). With the key brought along nothing changes for the bots but the address (
 
 ## 5. Publishing
 
-- `scripts/release-server.sh publish [commit]` (default: `dev`'s head): sends the code, runs `release.sh publish
-  <commit>` on the server and copies the state back. Every machine running a release takes it within 30 minutes,
+- `scripts/release-server.sh publish <patch|minor|major|X.Y.Z> [commit]` (default commit: `dev`'s head): the next
+  version after the last one (copied from the server first, a patch version made by the timer included), sends the
+  code, runs `release.sh publish <commit> <version>` on the server and copies the state back. Every machine running a release takes it within 30 minutes,
   between its runs. Published on purpose only.
-- `release.sh publish <commit>` (on the server): the next number, a clean checkout of the commit plus the protocol files
+- `release.sh publish <commit> <version>` (on the server): the next sequence number and the given version (refused when
+  not higher than the last), a clean checkout of the commit plus the protocol files
   made after patches, `./gradlew clean :protocol:test :game:test :app:distZip` at the lowest priority with the release
   number, commit, address and key, then the archive, the signature (`openssl pkeyutl -sign -rawin`), the manifest — in
   that order into the served folder; the three newest archives stay; the log in `~/orbit-build/publish-<n>.log`.
 - `release.sh watch` (the timer): checks out the current release's commit, runs `tools/update_protocol.py --skip-build`;
   when the game's `main.swf` changed it keeps the new protocol files in `state/protocol/` and publishes the same commit
-  again as the next release. No other code rides along with a patch.
+  again as the next patch version (1.2.0 → 1.2.1). No other code rides along with a patch.
 - Every release gets its entry in `docs/RELEASES.md` (what it brought, how it was checked) in the commit it is built
   from.
 - `scripts/release-server.sh status` shows the published manifest and the timer; `backup` copies the key and state here

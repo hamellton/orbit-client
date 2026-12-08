@@ -14,14 +14,20 @@ import java.util.Base64;
  * The published release ({@code manifest.json}), trusted only when {@code manifest.sig} is its Ed25519 signature by the
  * key built into the bot: nobody else can make the bot install a program.
  *
- * @param release      the release number, growing with every publication
+ * @param release      the sequence number, growing with every publication: it decides what is newer
+ * @param version      the version people see, «major.minor.patch», empty in a manifest of the first numbering
  * @param commit       the source commit it was built from
  * @param protocolHash the game protocol version it speaks (the server's {@code VersionCommand} hash)
  * @param zip          the archive's file name next to the manifest
  * @param sha256       the archive's SHA-256, hex
  * @param size         the archive's size in bytes
  */
-public record Manifest(int release, String commit, String protocolHash, String zip, String sha256, long size) {
+public record Manifest(int release, String version, String commit, String protocolHash, String zip, String sha256, long size) {
+
+    /** What people see: «1.2.0», else the sequence number. */
+    public String shown() {
+        return version.isBlank() ? String.valueOf(release) : version;
+    }
 
     /** Thrown when the signature does not fit: the manifest is ignored. */
     static final class BadSignature extends GeneralSecurityException {
@@ -43,7 +49,7 @@ public record Manifest(int release, String commit, String protocolHash, String z
             throw new BadSignature();
         }
         JsonNode n = new ObjectMapper().readTree(json);
-        Manifest m = new Manifest(n.path("release").asInt(0), n.path("commit").asText(""),
+        Manifest m = new Manifest(n.path("release").asInt(0), n.path("version").asText(""), n.path("commit").asText(""),
                 n.path("protocolHash").asText(""), n.path("zip").asText(""), n.path("sha256").asText(""),
                 n.path("size").asLong(0));
         if (m.release <= 0 || m.zip.isEmpty() || m.zip.contains("/") || m.zip.contains("\\") || m.zip.contains("..")

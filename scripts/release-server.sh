@@ -5,7 +5,9 @@
 #
 #   scripts/release-server.sh setup <ssh host> <public host or ip> [port]   set up a server (again: checks it)
 #   scripts/release-server.sh sync                                           send the code (branch dev) to it
-#   scripts/release-server.sh publish [commit]                               sync, build and publish a release
+#   scripts/release-server.sh publish <patch|minor|major|X.Y.Z> [commit]     sync, build and publish the next version
+#                                                                            (patch: a fix, minor: something new,
+#                                                                            major: a big change; default commit: dev)
 #   scripts/release-server.sh backup                                         copy the key and state back here
 #   scripts/release-server.sh status                                         what is published, the patch watch
 #   scripts/release-server.sh open-port                                      open the port in an OCI cloud network (oci CLI)
@@ -31,10 +33,10 @@ save_conf() { # host url port
 
 # the key and the release state, from the server into local/release-server/state
 backup_from() {
-  ssh "$1" 'cd ~/orbit-build/state && tar czf - key.pem pub.b64 release commit manifest.json manifest.sig protocol 2>/dev/null' \
+  ssh "$1" 'cd ~/orbit-build/state && tar czf - key.pem pub.b64 release version commit manifest.json manifest.sig protocol 2>/dev/null || true' \
     | tar xzf - -C "$LOCAL/state"
   chmod 600 "$LOCAL/state/key.pem"
-  log "key and state kept in local/release-server/state (release $(cat "$LOCAL/state/release" 2>/dev/null || echo 0))"
+  log "key and state kept in local/release-server/state (version $(cat "$LOCAL/state/version" 2>/dev/null || echo none))"
 }
 
 # the address and the key for builds made here (they then update themselves after a patch)
@@ -82,9 +84,22 @@ sync_to() { # host
     && { [ -d repo ] || git clone -q origin.git repo; } && git -C repo fetch -q origin && echo "[release-server] code on the server: $(git -C origin.git log --oneline -1 dev)"'
 }
 
-publish_on() { # host commit
-  ssh "$1" "cd ~/orbit-build && . ./env && n=\$(( \$(cat state/release 2>/dev/null || echo 0) + 1 )) \
-    && repo/scripts/release.sh publish '$2' 2>&1 | tee publish-\$n.log | grep -E '^20[0-9]{2}-|FAIL|rror' || true"
+publish_on() { # host commit version
+  ssh "$1" "cd ~/orbit-build && . ./env && repo/scripts/release.sh publish '$2' '$3' 2>&1 | tee publish-$3.log \
+    | grep -E '^20[0-9]{2}-|FAIL|rror' || true"
+}
+
+# the next version after the last published one: patch / minor / major, or a given «X.Y.Z»
+next_version() { # kind
+  local last ma mi pa
+  last=$(cat "$LOCAL/state/version" 2>/dev/null || echo 0.0.0)
+  IFS=. read -r ma mi pa <<< "$last"
+  case "$1" in
+    patch) echo "$ma.$mi.$((pa + 1))" ;;
+    minor) echo "$ma.$((mi + 1)).0" ;;
+    major) echo "$((ma + 1)).0.0" ;;
+    *) echo "$1" ;;
+  esac
 }
 
 case "${1:-}" in
@@ -98,9 +113,11 @@ case "${1:-}" in
     ;;
   publish)
     load
-    commit="${2:-$(git -C "$ROOT" rev-parse dev)}"
+    backup_from "$SERVER" >/dev/null # the last version, a patch one made by the timer too
+    version=$(next_version "${2:?patch, minor, major or X.Y.Z}")
+    commit="${3:-$(git -C "$ROOT" rev-parse dev)}"
     sync_to "$SERVER"
-    publish_on "$SERVER" "$commit"
+    publish_on "$SERVER" "$commit" "$version"
     backup_from "$SERVER"
     ;;
   backup)
@@ -154,7 +171,7 @@ EOF
     setup_on "$host" "$public" "$port"
     # 3. the current release's code again, built for the new address
     commit=$(cat "$LOCAL/state/commit")
-    publish_on "$host" "$commit"
+    publish_on "$host" "$commit" "$(next_version patch)"
     backup_from "$host"
     # 4. that release also on the old server: the bots still asking there take it and ask the new server from then on
     if ssh -o ConnectTimeout=10 "$old" true 2>/dev/null; then

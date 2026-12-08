@@ -18,6 +18,7 @@ dependencies {
 val updateInfo = tasks.register<WriteProperties>("updateInfo") {
     destinationFile = layout.buildDirectory.file("generated/update/orbit/app/update.properties")
     property("release", providers.gradleProperty("orbitRelease").getOrElse("0"))
+    property("version", providers.gradleProperty("orbitVersion").getOrElse(""))
     property("commit", providers.gradleProperty("orbitCommit").getOrElse(""))
     property("url", providers.gradleProperty("orbitUpdateUrl").getOrElse(""))
     property("key", providers.gradleProperty("orbitUpdateKey").getOrElse(""))

@@ -9,12 +9,13 @@ import java.util.Properties;
  * release number (0 = a build made by hand, not a published release), the commit, where updates are published and the
  * public key their manifests are signed with. Without an address and a key the build never updates itself.
  *
- * @param release the published release this build is, 0 = none
+ * @param release the published release's sequence number (it decides what is newer; never shown), 0 = none
+ * @param version the version people see, «major.minor.patch» (docs/UPDATE.md «Version numbers»), empty = none
  * @param commit  the source commit, may be empty
  * @param url     the folder with {@code manifest.json}, {@code manifest.sig} and the zips, ending with {@code /}; empty = none
  * @param key     the Ed25519 public key (X.509, base64) the manifest is checked with; empty = none
  */
-public record BuildInfo(int release, String commit, String url, String key) {
+public record BuildInfo(int release, String version, String commit, String url, String key) {
 
     static final String RESOURCE = "/orbit/app/update.properties";
 
@@ -35,6 +36,11 @@ public record BuildInfo(int release, String commit, String url, String key) {
         return !url.isBlank() && !key.isBlank();
     }
 
+    /** What people see: «1.2.0»; a build of the first numbering shows its sequence number; none = empty. */
+    public String shown() {
+        return !version.isBlank() ? version : release > 0 ? String.valueOf(release) : "";
+    }
+
     static BuildInfo of(Properties p) {
         int release;
         try {
@@ -46,7 +52,8 @@ public record BuildInfo(int release, String commit, String url, String key) {
         if (!url.isEmpty() && !url.endsWith("/")) {
             url += "/";
         }
-        return new BuildInfo(release, p.getProperty("commit", "").strip(), url, p.getProperty("key", "").strip());
+        return new BuildInfo(release, p.getProperty("version", "").strip(), p.getProperty("commit", "").strip(), url,
+                p.getProperty("key", "").strip());
     }
 
     private static BuildInfo read() {

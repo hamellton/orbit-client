@@ -46,7 +46,7 @@ if [ -f "$IN/state.tgz" ]; then
     log "this server's release state is newer (release $here, brought $brought) — kept"
   else
     tar xzf "$IN/state.tgz" -C "$B/state"
-    log "signing key and release state taken (release $(cat "$B/state/release" 2>/dev/null || echo 0))"
+    log "signing key and release state taken (version $(cat "$B/state/version" 2>/dev/null || echo none))"
   fi
 fi
 if [ ! -f "$B/state/key.pem" ]; then

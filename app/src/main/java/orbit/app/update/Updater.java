@@ -68,6 +68,8 @@ public final class Updater {
     private static volatile boolean installNow;
     /** The newest release seen published, 0 = none seen. */
     private static volatile int available;
+    /** The newest version seen published, as people see it, empty = none. */
+    private static volatile String availableShown = "";
     private static final List<String> ORDER = new ArrayList<>();
     /** Accounts whose sessions ended after a patch was met. */
     private static final Set<String> PATCHED = ConcurrentHashMap.newKeySet();
@@ -109,7 +111,7 @@ public final class Updater {
         }
         Updater u = new Updater(b, app, args);
         running = u;
-        log.info("Updates: on (version {})", b.release());
+        log.info("Updates: on (version {})", b.shown());
         Thread.ofPlatform().name("updater").daemon().start(u::loop);
     }
 
@@ -198,7 +200,7 @@ public final class Updater {
      * @param patch     the game was updated and this build cannot play it
      * @param enabled   this build can update itself at all (an address and a key, an installed build)
      */
-    public record Status(int release, int available, boolean patch, boolean enabled) {
+    public record Status(int release, int available, boolean patch, boolean enabled, String shown, String availableShown) {
         /** A newer program than this one is published (or needed after a patch and published). */
         public boolean newer() {
             return available > release || patch && available > 0;
@@ -206,7 +208,15 @@ public final class Updater {
     }
 
     public static Status status() {
-        return new Status(BuildInfo.current().release(), available, required != null, running != null);
+        BuildInfo b = BuildInfo.current();
+        return new Status(b.release(), available, required != null, running != null, b.shown(), availableShown);
+    }
+
+    private static void seen(Manifest m) {
+        if (m.release() >= available) {
+            available = m.release();
+            availableShown = m.shown();
+        }
     }
 
     /** «Install now»: install the published release at the next check, even with the setting off. */
@@ -245,7 +255,7 @@ public final class Updater {
                     nextRequired = now + REQUIRED_EVERY.toMillis();
                     Manifest m = fetch();
                     if (m != null && need.equalsIgnoreCase(m.protocolHash())) {
-                        available = Math.max(available, m.release());
+                        seen(m);
                         if (go) {
                             stage(m);
                         }
@@ -259,19 +269,19 @@ public final class Updater {
                     nextRelease = now + RELEASE_EVERY.toMillis();
                     Manifest m = fetch();
                     if (m != null) {
-                        available = Math.max(available, m.release());
+                        seen(m);
                         boolean newer = m.release() > build.release() && (build.release() > 0 || installNow);
                         if (newer && go) {
                             stage(m);
                             restartWith = new ArrayList<>(activeInOrder());
                             asked.clear();
                             if (!restartWith.isEmpty()) {
-                                log.info("Bot update: version {} — logging the accounts out to install it: {}", m.release(),
+                                log.info("Bot update: version {} — logging the accounts out to install it: {}", m.shown(),
                                         String.join(", ", restartWith));
                             }
                         } else if (installNow && !newer) {
                             installNow = false;
-                            log.info("Bot update: this is the newest version ({})", build.release());
+                            log.info("Bot update: this is the newest version ({})", build.shown());
                         }
                     }
                 }
@@ -374,7 +384,7 @@ public final class Updater {
         Files.deleteIfExists(zip);
         staged = m;
         stagedDir = root;
-        log.info("Bot update: version {} downloaded", m.release());
+        log.info("Bot update: version {} downloaded", m.shown());
     }
 
     /** Writes the install script, starts it and closes the program. */
@@ -400,7 +410,7 @@ public final class Updater {
             pb = new ProcessBuilder("nohup", "sh", script.toString());
         }
         pb.redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.appendTo(out.toFile()));
-        log.info("Bot update: installing version {} and starting again with {}", staged.release(),
+        log.info("Bot update: installing version {} and starting again with {}", staged.shown(),
                 accounts.isEmpty() ? "no accounts" : String.join(", ", accounts));
         pb.start();
         cleanOld();

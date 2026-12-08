@@ -1,12 +1,17 @@
 # Versions
 
-The bot's published versions (docs/UPDATE.md; inside they are «releases», the number is the same): what each one brought
-and how it was checked. Machines on a version take a newer one by themselves between their runs.
+The bot's published versions, «major.minor.patch» (docs/UPDATE.md «Version numbers»): what each one brought and how it
+was checked. Machines on a version take a newer one by themselves between their runs.
 
-The numbering was started again at 1 on 2026-12-08: the test builds published that day while the self-update was made
-were removed from the server and every machine was given version 1 by hand.
+## 1.0.0 (2026-12-08)
 
-## Version 1 (2026-12-08)
+- Version numbers «major.minor.patch» (shown in the settings window and the journal); a hidden sequence number decides
+  what is newer; the release server refuses a version that is not higher and makes the next patch version itself after
+  a game patch.
+- Everything of «1» below.
+- Rolled out by the self-update from «1» (sequence 1 → 2).
+
+## 1 (2026-12-08, the first numbering)
 
 Everything the self-update work of that day brought, in one version:
 

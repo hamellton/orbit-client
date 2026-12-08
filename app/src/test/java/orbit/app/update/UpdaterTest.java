@@ -26,7 +26,7 @@ import org.junit.jupiter.api.io.TempDir;
 class UpdaterTest {
 
     private static final String JSON = """
-            {"release":7,"commit":"abc123","protocolHash":"0d0ffeaada6f418a48a1e5553fced0c1","zip":"orbit-7.zip",
+            {"release":7,"version":"1.2.0","commit":"abc123","protocolHash":"0d0ffeaada6f418a48a1e5553fced0c1","zip":"orbit-7.zip",
              "sha256":"%s","size":1234}""".formatted("a".repeat(64));
 
     private static KeyPair keys() throws Exception {
@@ -50,6 +50,7 @@ class UpdaterTest {
         byte[] json = JSON.getBytes(StandardCharsets.UTF_8);
         Manifest m = Manifest.verified(json, sign(k, json), pub(k));
         assertEquals(7, m.release());
+        assertEquals("1.2.0", m.shown(), "people see the version, the sequence number decides");
         assertEquals("orbit-7.zip", m.zip());
         assertEquals("0d0ffeaada6f418a48a1e5553fced0c1", m.protocolHash());
     }
@@ -82,6 +83,9 @@ class UpdaterTest {
         assertTrue(b.enabled());
         assertEquals("http://example.invalid/orbit/", b.url());
         assertEquals(5, b.release());
+        assertEquals("5", b.shown(), "a build of the first numbering shows its number");
+        p.setProperty("version", "1.0.0");
+        assertEquals("1.0.0", BuildInfo.of(p).shown());
     }
 
     @Test

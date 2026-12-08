@@ -132,12 +132,12 @@ final class SettingsDialog {
         form.add(install, c);
         Runnable refresh = () -> {
             Updater.Status s = Updater.status();
-            version.setText(orbit.app.I18n.t("This version") + ": " + (s.release() > 0
-                    ? String.valueOf(s.release()) : orbit.app.I18n.t("built by hand")));
+            version.setText(orbit.app.I18n.t("This version") + ": " + (!s.shown().isEmpty()
+                    ? s.shown() : orbit.app.I18n.t("built by hand")));
             published.setText(!s.enabled() ? orbit.app.I18n.t("This build cannot update itself")
                     : s.patch() && s.available() == 0 ? orbit.app.I18n.t("The game was updated: the new version is not published yet")
                     : orbit.app.I18n.t("Available") + ": " + (s.available() > 0
-                            ? orbit.app.I18n.t("version") + " " + s.available() : orbit.app.I18n.t("nothing seen yet")));
+                            ? orbit.app.I18n.t("version") + " " + s.availableShown() : orbit.app.I18n.t("nothing seen yet")));
             if (install.isEnabled() || !install.getText().equals(orbit.app.I18n.t("Installing…"))) {
                 install.setEnabled(s.enabled() && s.newer());
             }
