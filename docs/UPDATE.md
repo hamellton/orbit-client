@@ -3,88 +3,202 @@
 The bot updates itself the way a self-updating program does: it downloads the new version, checks it, swaps its own
 files and starts again with the same accounts and configs. The user never runs a script.
 
-## When it updates
+Contents: 1. what the user sees · 2. how the bot does it (code) · 3. the release server · 4. setting a server up ·
+5. publishing · 6. moving to another server · 7. what is where · 8. how it was built (step by step) · 9. load.
+
+## 1. What the user sees
+
+### When it updates
 
 - **After a game patch (required).** The game server refuses the old protocol. Every account of the program that met
   it waits offline with the status «Waiting for the bot update» and tries the game again every 10 minutes (the server
   may also take a patch back). The program reads the published manifest every 2 minutes; once a release that speaks
   the server's new protocol (its `protocolHash` is the hash the server asked for) is there, it is downloaded and
   installed as soon as no account of the program is connected to the game. The accounts that were running start again
-  after the restart.
+  after the restart. The release server builds such a release by itself within about 10 minutes of the patch (§3).
 - **A newer release (regular).** Only a build that is itself a published release (release number above 0) looks for
   newer ones, every 30 minutes (the first check one minute after the start). When one is there it is downloaded and
   each account that runs is logged out the usual way (as its stop file does: the fight finished, out at a portal or a
   base) — but never amid a run: an account in a gate (EBG too), LoW or a Mimesis escort (`GateCatalog.instanced` of its
   map) is asked only once it is back on an ordinary map, between runs; an account started meanwhile is asked too. Once
   all of them are out the program restarts with them on the new release.
+- Nothing else updates anybody: a build, a commit or a push on the development machine reaches no machine until a
+  release is published (§5).
 
-## The setting and «Install now»
+### The setting and «Install now»
 
-The settings window behind the gear (docs/UI.md) has «Update the bot by itself» (`local/update.properties`, key `auto`,
-on by default), this version (its release, or «built by hand»), the newest release seen published, and «Install now».
+The gear ⚙ on every look's bar opens the settings window (docs/UI.md): language, look, theme and «Updates» — the setting
+«Update the bot by itself» (`local/update.properties`, key `auto`, on by default), this version (its release, or «built
+by hand»), the newest release seen published, and «Install now».
 
 - **On:** both kinds of update above happen by themselves.
 - **Off:** nothing is installed by itself. After a game patch the accounts stop as before, with the message; the
   program still reads the manifest (as rarely as above) to show what is published. «Install now» installs it the same
   way an automatic update would (a regular one waits for the runs' ends; after a patch the accounts the patch stopped
   start again after the restart). «Install now» works on a build made by hand too.
-- A build made by hand (release 0) never takes a regular release: it is replaced only after a game patch, when it
-  cannot play anyway.
+- A build made by hand (release 0) never takes a regular release by itself: it is replaced only after a game patch,
+  when it cannot play anyway.
 
 The account shows «The game was updated: this bot version does not support it yet — the bot needs an update» when it
-meets a patch; without the update address (below) it stops as before, with that message.
+meets a patch (no script names: the update is not the user's job); a build without the update address stops as before,
+with that message.
 
-## What is checked
+## 2. How the bot does it (code)
+
+| Piece | What it does |
+|---|---|
+| `app/build.gradle.kts`, task `updateInfo` | writes `orbit/app/update.properties` into the jar: `release` (`-PorbitRelease`, 0 by default), `commit` (`-PorbitCommit`), `url` (`orbitUpdateUrl`), `key` (`orbitUpdateKey`). The address and the key come from the build machine's own `~/.gradle/gradle.properties` or `-P`, never from the repository |
+| `orbit.app.update.BuildInfo` | reads those four values once; `enabled()` = an address and a key are there |
+| `orbit.app.update.Manifest` | `verified(json, sig, key)`: checks the Ed25519 signature first, then reads `release`, `commit`, `protocolHash`, `zip`, `sha256`, `size`; refuses an incomplete manifest or a `zip` that is not a plain file name |
+| `orbit.app.update.Updater` | the watch thread (`updater`, a check every 5 s, a request only when due): the manifest, the download (`HttpClient`), the size and SHA-256 check, unpacking into `<program>/update/release-<n>/` (entries never outside it), then the install script and `System.exit(0)`. It knows which accounts run (`accountStarted` / `accountEnded`), which are connected (`inGame`), which are amid a run (a `BooleanSupplier` per account), which the patch stopped; the setting (`auto`, `setAuto`), `status()` for the window, `installNow()` |
+| `orbit.app.update.Restart` | the install script's text: `unix(...)` for `sh`, `windows(...)` for `cmd`, and `arguments(...)` — the manager with `--account` for each account to start again (other options kept), any other mode with its own arguments |
+| `orbit.protocol.ProtocolOutdatedException` | the plain message (`MESSAGE`), `lastServerVersion()` = the protocol hash the server asked for |
+| `OrbitMain` | starts the watch in the manager and bot modes; tells it each account's start and end, its connection (`onState`), its «amid a run» test (`GateCatalog.instanced` of the hero's map); after a patch with the setting on, the session loop waits («Waiting for the bot update», 10 minutes, then tries the game again) instead of counting a failure |
+| `gui.SettingsDialog`, `deck.DeckIcons.gear` | the gear and the settings window in every look (docs/UI.md) |
+
+### What is checked
 
 - `manifest.json` is trusted only when `manifest.sig` is its Ed25519 signature by the public key built into the bot;
-  anything else is ignored («the update is not signed by the bot's key»).
+  anything else is ignored («the update is not signed by the bot's key»). The address may be plain HTTP: whoever sits
+  in between can stop an update, not change one.
 - The archive must have the manifest's size and SHA-256; its entries must stay inside the unpack folder.
-- The manifest names its archive by a plain file name next to it.
+- A regular update takes only a higher release number than the build's own.
 
-## How it is installed
+### How it is installed
 
-`orbit.app.update.Updater` unpacks the archive into `<program>/update/release-<n>/`, writes a small script
-(`install-update.sh` on Linux and macOS, `install-update.bat` on Windows, both in `<program>/update/`, its output in
-`install-update.log` there) and closes the program. The script waits for the program's process to end, renames the
-program's `lib` and `bin` to `lib.prev-<time>` / `bin.prev-<time>`, moves the new ones in (the old ones back when a move
-fails), removes the stop files of the accounts it starts and starts the program again: the account manager with
-`--account` for each account that ran (its other options kept), any other mode with its own arguments. The program's
-console output goes to `logs/console.log`. The working folder (`local/`, `logs/`) is never touched; the three newest
-put-aside programs are kept. The environment (the master password variable, `JAVA_HOME`, `JAVA_OPTS`, the display)
-passes to the new program unchanged.
+The script waits for the program's process to end (at most 10 minutes), renames the program's `lib` and `bin` to
+`lib.prev-<time>` / `bin.prev-<time>`, moves the new ones in (the old ones back when a move fails), removes the stop
+files of the accounts it starts and starts the program again; the console output goes to `logs/console.log`, the
+script's own to `<program>/update/install-update.log`. The working folder (`local/`, `logs/`) is never touched; the
+three newest put-aside programs are kept. The environment (the master password variable, `JAVA_HOME`, `JAVA_OPTS`, the
+display) passes to the new program unchanged. On Linux the script runs under `setsid` (else `nohup`), on Windows through
+`Start-Process` (minimized), so it outlives the program.
 
-`<program>` is the folder above the running jar's `lib`; a program not run from an installed build (from Gradle) does
-not update itself.
+`<program>` is the folder above the running jar's `lib` (`app/` in an installation with `app/bin` and `app/lib`, or the
+unpacked `orbit-0.1.0/` itself); a program not run from an installed build (from Gradle) does not update itself.
 
-## What a build knows
+## 3. The release server
 
-`app/build.gradle.kts` writes `orbit/app/update.properties` into the jar:
+One always-on Ubuntu host builds and serves the releases. Everything it runs is in the repository:
 
-| Key | From | Meaning |
-|---|---|---|
-| `release` | `-PorbitRelease` | the release number, 0 = made by hand |
-| `commit` | `-PorbitCommit` | the source commit |
-| `url` | `orbitUpdateUrl` | where `manifest.json`, `manifest.sig` and the archives lie |
-| `key` | `orbitUpdateKey` | the Ed25519 public key (X.509, base64) |
+| In the repository | On the server |
+|---|---|
+| `deploy/release-server/install.sh` | sets the server up or checks it (below) |
+| `deploy/release-server/nginx-orbit-updates.conf` | nginx site `orbit-updates`: `/srv/orbit-updates/orbit/` on the chosen port, static files, GET only |
+| `deploy/release-server/orbit-release-watch.service` / `.timer` | systemd: `release.sh watch` every 10 minutes, lowest CPU and disk priority |
+| `scripts/release.sh` | the builder (§5), in the server's clone `~/orbit-build/repo` |
+| `scripts/release-server.sh` | run on the development machine: setup, code, publish, backup, status, cloud port, move |
 
-The address and the key come from the build machine's own `~/.gradle/gradle.properties` (or `-P`), never from the
-repository. Without both the build does not update itself («Updates: off — this build has no update address»).
+On the server (made by `install.sh`): `~/orbit-build/origin.git` (a bare repository the code arrives in as a git bundle
+over ssh — the server needs no access to the code hosting), `~/orbit-build/repo` (its clone the builder checks out),
+`~/orbit-build/state/` (`key.pem` the Ed25519 signing key, `pub.b64` its public key, `release` the last number,
+`commit` the last release's commit, `manifest.json`/`.sig`, `protocol/` the protocol files made after patches,
+`watch.log`), `~/orbit-build/env` (the builder's environment: state, served folder, public address, decompiler, JDK),
+`~/tools/ffdec-*/` (the decompiler), `/srv/orbit-updates/orbit/` (served: `manifest.json`, `manifest.sig`, the three
+newest `orbit-<n>.zip`).
 
-## Publishing
+On the development machine (never in git): `local/release-server/server.env` (`SERVER` the ssh host, `URL` the public
+address, `PORT`), `local/release-server/state/` (a copy of the server's key and state — the key is what lets a moved
+server's releases be trusted; keep a copy of this folder outside the machine too), and `orbitUpdateUrl` /
+`orbitUpdateKey` in `~/.gradle/gradle.properties` (builds made here then update themselves after a patch).
 
-`scripts/release.sh` runs on the always-on build machine (its environment: `ORBIT_RELEASE_HOME`, `ORBIT_RELEASE_WEB`,
-`ORBIT_UPDATE_URL`, as the script's head says):
+`install.sh` step by step: packages (nginx, git, openssl, python3, JDK 21, iptables-persistent; needrestart only lists
+what it would restart, so no service the bots depend on is restarted) → folders and the bare repository → the signing
+key and state brought along (taken only when the server has none, or the same key with an older release; another key
+on the server is kept) or a new key → the decompiler → `~/orbit-build/env` → the nginx site → the port in the host's
+firewall (iptables, saved) → the timer → a local check of the address.
 
-- `release.sh publish <commit>` builds that commit as the next release (the protocol and game tests run first, at the
-  lowest CPU priority), signs the manifest with `key.pem` and puts the archive, then the signature, then the manifest
-  into the served folder. The three newest archives stay.
-- `release.sh watch`, every 10 minutes by a timer: runs the protocol update (`tools/update_protocol.py --skip-build`) on
-  the current release's commit; when the game's `main.swf` changed it keeps the new protocol files and publishes the
-  same commit again as the next release. No other code rides along with a patch.
+## 4. Setting a server up
 
-A release is published on purpose (`publish`) or by a patch (`watch`); a push to the repository publishes nothing.
+On a fresh Ubuntu host reachable by ssh with sudo (any CPU: the build runs on ARM too):
 
-## Load
+```
+scripts/release-server.sh setup <ssh host> <public host or ip> [port, 8080]
+scripts/release-server.sh open-port        # only on OCI: opens the port in the cloud network (oci CLI); elsewhere
+                                           # open TCP <port> in the cloud's console
+scripts/release-server.sh publish <commit> # the first release (or the next one)
+```
+
+`setup` uploads `deploy/release-server/`, the decompiler from `~/tools` and the key and state from
+`local/release-server/state/` (none = a new key), runs `install.sh`, sends the code, copies the key and state back,
+writes the address and key into `~/.gradle/gradle.properties` and checks the address from here. Run it again at any time:
+it only checks and fixes.
+
+A new key means a new trust: builds made with the old key do not take this server's releases (they need one release by
+hand). With the key brought along nothing changes for the bots but the address (§6).
+
+## 5. Publishing
+
+- `scripts/release-server.sh publish [commit]` (default: `dev`'s head): sends the code, runs `release.sh publish
+  <commit>` on the server and copies the state back. Every machine running a release takes it within 30 minutes,
+  between its runs. Published on purpose only.
+- `release.sh publish <commit>` (on the server): the next number, a clean checkout of the commit plus the protocol files
+  made after patches, `./gradlew clean :protocol:test :game:test :app:distZip` at the lowest priority with the release
+  number, commit, address and key, then the archive, the signature (`openssl pkeyutl -sign -rawin`), the manifest — in
+  that order into the served folder; the three newest archives stay; the log in `~/orbit-build/publish-<n>.log`.
+- `release.sh watch` (the timer): checks out the current release's commit, runs `tools/update_protocol.py --skip-build`;
+  when the game's `main.swf` changed it keeps the new protocol files in `state/protocol/` and publishes the same commit
+  again as the next release. No other code rides along with a patch.
+- `scripts/release-server.sh status` shows the published manifest and the timer; `backup` copies the key and state here
+  (after a release made by the timer).
+
+## 6. Moving to another server
+
+The address is built into every release, so a move needs one release that the bots fetch from the old address and that
+points them to the new one:
+
+```
+scripts/release-server.sh move <new ssh host> <new public host or ip> [port]
+scripts/release-server.sh open-port        # when the new host is on OCI
+```
+
+`move` does: (1) the newest key and state from the old server (or the local copy when it is gone); (2) `setup` of the
+new server with that key; (3) the current release's commit published on the new server — built with the new address;
+(4) that release copied onto the old server as its newest, and the old server's timer switched off. Every bot still
+asking the old address takes it (as a regular update, between runs) and asks the new server from then on. Keep the old
+server serving until every machine has updated (its manifest shows the moved release; each machine's settings window
+shows it as «This version»), then switch it off.
+
+If the old server is already gone, the bots on it cannot be told: install one release from the new server by hand on
+each such machine (unpack `orbit-<n>.zip` over the program's `bin` and `lib`), after which they follow the new server.
+A host name of one's own (DNS) instead of an IP address would make a future move a matter of pointing the name.
+
+## 7. What is where (summary)
+
+| Thing | Where |
+|---|---|
+| bot code of the updates | `app/src/main/java/orbit/app/update/`, `OrbitMain`, `gui/SettingsDialog` |
+| builder | `scripts/release.sh` |
+| server setup | `deploy/release-server/`, `scripts/release-server.sh` |
+| this setup's host, address, key, state | `local/release-server/` (not in git) |
+| address and key for local builds | `~/.gradle/gradle.properties` |
+| the user's setting | `local/update.properties` of each installation |
+
+## 8. How it was built (step by step)
+
+1. A game patch stopped every account with «run update-protocol.sh» — a message for the developer. It became a plain
+   message (`ProtocolOutdatedException.MESSAGE`), the details stay in the log file.
+2. The update in the bot (`orbit.app.update`), the Gradle task with the build's release, address and key, tests: a
+   signed manifest read, another key and a changed manifest refused, a manifest pointing out of its folder refused, the
+   manager's restart arguments, the Windows script's text, an archive entry outside the folder refused, and the Unix
+   script run for real on a temporary installation (the files swapped, the stop file removed, the program started
+   with the right arguments).
+3. The builder `scripts/release.sh` (publish and watch).
+4. The release server on an always-on ARM host: nginx chosen over a Node/Nest service (it only serves three static
+   files; a few MB of memory beside the bots), the port in the host firewall and in the cloud network, the code as a
+   git bundle (no access from the server to the code hosting), the decompiler, a new Ed25519 key, the builder's
+   environment, the timer.
+5. Release 1 published and checked from outside: downloaded over the internet, the SHA-256, the signature checked by
+   the release's own code, the release number, address and key inside the jar.
+6. Regular updates made to wait for the runs' ends (gates, LoW, escorts); the setting «Update the bot by itself» and
+   «Install now»; the gear ⚙ and the settings window in every look, replacing the language box, the look box and the
+   theme button.
+7. Everything the server needs moved into the repository (`deploy/release-server/`, `scripts/release-server.sh`), the
+   key and state copied to `local/release-server/`, and the server set up again from the repository to prove it (the
+   same key and release kept, nothing restarted).
+
+## 9. Load
 
 One manifest request (a few hundred bytes) every 30 minutes, every 2 minutes only while waiting after a patch; the
-archive (about 9 MB) once per release. Nothing per frame or per account.
+archive (about 9 MB) once per release. Nothing per frame or per account. On the server: nginx about 24 MB; the watch
+every 10 minutes takes a fraction of a second of CPU when there is no patch; a build (rare) runs at the lowest priority.

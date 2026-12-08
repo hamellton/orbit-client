@@ -1,0 +1,10 @@
+[Unit]
+Description=Bot releases: republish the current release with a new protocol after a game patch
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=@USER@
+Nice=19
+IOSchedulingClass=idle
+ExecStart=/bin/bash -c ". @HOME@/orbit-build/env && exec @HOME@/orbit-build/repo/scripts/release.sh watch"
