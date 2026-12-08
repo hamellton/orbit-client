@@ -4691,19 +4691,19 @@
  "Light": "Светлый",
  "Updates": "Обновления",
  "Update the bot by itself": "Обновлять бота самому",
- "After a game patch and when a new release is out; never amid a gate, LoW or an escort: the update waits for the run's end": "После патча игры и когда вышел новый выпуск; никогда посреди порта, LoW или сопровождения: обновление ждёт конца забега",
  "Install now": "Поставить сейчас",
  "The update is installed as soon as the accounts are out of their runs": "Обновление ставится, как только аккаунты закончат забеги",
  "Installing…": "Ставлю…",
  "This version": "Эта версия",
- "release": "выпуск",
  "built by hand": "собрана вручную",
  "This build cannot update itself": "Эта сборка не умеет обновляться сама",
  "The game was updated: the new version is not published yet": "Игра обновилась: новой версии ещё нет",
- "Published": "Опубликован",
  "nothing seen yet": "пока не проверено",
  "Close": "Закрыть",
  "Settings: language, look, theme, updates": "Настройки: язык, вид, тема, обновления",
  "To the first account's tab": "К первой вкладке аккаунта",
- "To the last account's tab": "К последней вкладке аккаунта"
+ "To the last account's tab": "К последней вкладке аккаунта",
+ "After a game patch and when a new version is out; never amid a gate, LoW or an escort: the update waits for the run's end": "После патча игры и когда вышла новая версия; никогда посреди порта, LoW или сопровождения: обновление ждёт конца забега",
+ "Available": "Доступна",
+ "version": "версия"
 }

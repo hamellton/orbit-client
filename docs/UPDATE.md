@@ -3,6 +3,11 @@
 The bot updates itself the way a self-updating program does: it downloads the new version, checks it, swaps its own
 files and starts again with the same accounts and configs. The user never runs a script.
 
+Words: what the user sees calls a published build a **version** («This version: 6», «Available: version 7», «Bot
+update: version 7 downloaded»); inside (code, the manifest's `release` field, this document) it is a release, and its
+number is the version's number. The numbering was started again at 1 on 2026-12-08, once every machine had been
+reinstalled by hand (a bot takes only a higher number than its own).
+
 Contents: 1. what the user sees · 2. how the bot does it (code) · 3. the release server · 4. setting a server up ·
 5. publishing · 6. moving to another server · 7. what is where · 8. how it was built (step by step) · 9. load.
 
@@ -29,7 +34,7 @@ Contents: 1. what the user sees · 2. how the bot does it (code) · 3. the relea
 
 The gear ⚙ on every look's bar opens the settings window (docs/UI.md): language, look, theme and «Updates» — the setting
 «Update the bot by itself» (`local/update.properties`, key `auto`, on by default), this version (its release, or «built
-by hand»), the newest release seen published, and «Install now».
+by hand»), the newest version seen published («Available»), and «Install now».
 
 - **On:** both kinds of update above happen by themselves.
 - **Off:** nothing is installed by itself. After a game patch the accounts stop as before, with the message; the
@@ -214,7 +219,7 @@ A host name of one's own (DNS) instead of an IP address would make a future move
 | A newer release, setting on, accounts on ordinary maps | each logged out the usual way (stop file), the program restarts with them |
 | A newer release while an account is in a gate, LoW or an escort | that account plays its run to the end; it is logged out once back on an ordinary map; the others are logged out at once; the restart waits for all |
 | An account started while a regular update waits | it is logged out too and started again after the restart |
-| A newer release, setting off | nothing installed; the window shows «Published: release N»; «Install now» does the regular update |
+| A newer release, setting off | nothing installed; the window shows «Available: version N»; «Install now» does the regular update |
 | A build made by hand (release 0) | no regular update by itself; after a patch it takes the published release; «Install now» works |
 | A manifest with a wrong signature or a changed one | ignored, «Bot update: the update is not signed by the bot's key — ignored» |
 | An archive of another size or hash | deleted, the check fails, tried again at the next check |

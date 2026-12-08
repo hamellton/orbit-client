@@ -9173,11 +9173,11 @@
 },
 {
 "p": [
-"Updates: on (release ",
+"Updates: on (version ",
 ")"
 ],
 "t": [
-"Оновлення: увімкнені (випуск ",
+"Оновлення: увімкнені (версія ",
 ")"
 ]
 },
@@ -9193,34 +9193,34 @@
 },
 {
 "p": [
-"Bot update: release ",
+"Bot update: version ",
 " — logging the accounts out to install it: ",
 ""
 ],
 "t": [
-"Оновлення бота: випуск ",
-" — виводжу акаунти з гри, щоб поставити його: ",
+"Оновлення бота: версія ",
+" — виводжу акаунти з гри, щоб поставити її: ",
 ""
 ]
 },
 {
 "p": [
-"Bot update: release ",
+"Bot update: version ",
 " downloaded"
 ],
 "t": [
-"Оновлення бота: випуск ",
-" завантажено"
+"Оновлення бота: версія ",
+" завантажена"
 ]
 },
 {
 "p": [
-"Bot update: installing release ",
+"Bot update: installing version ",
 " and starting again with ",
 ""
 ],
 "t": [
-"Оновлення бота: ставлю випуск ",
+"Оновлення бота: ставлю версію ",
 " і запускаюся знову з ",
 ""
 ]
@@ -9267,11 +9267,11 @@
 },
 {
 "p": [
-"Bot update: this is the newest release (",
+"Bot update: this is the newest version (",
 ")"
 ],
 "t": [
-"Оновлення бота: це найновіший випуск (",
+"Оновлення бота: це найновіша версія (",
 ")"
 ]
 }

@@ -108,7 +108,7 @@ final class SettingsDialog {
         auto.addActionListener(e -> Updater.setAuto(auto.isSelected()));
         form.add(auto, c);
         c.gridy++;
-        JLabel hint = new JLabel(Theme.wrapped(orbit.app.I18n.t("After a game patch and when a new release is out; never amid a gate, LoW or an escort: the update waits for the run's end"), 360));
+        JLabel hint = new JLabel(Theme.wrapped(orbit.app.I18n.t("After a game patch and when a new version is out; never amid a gate, LoW or an escort: the update waits for the run's end"), 360));
         hint.setForeground(Theme.DIM);
         c.insets = new Insets(0, 0, 10, 0);
         form.add(hint, c);
@@ -133,11 +133,11 @@ final class SettingsDialog {
         Runnable refresh = () -> {
             Updater.Status s = Updater.status();
             version.setText(orbit.app.I18n.t("This version") + ": " + (s.release() > 0
-                    ? orbit.app.I18n.t("release") + " " + s.release() : orbit.app.I18n.t("built by hand")));
+                    ? String.valueOf(s.release()) : orbit.app.I18n.t("built by hand")));
             published.setText(!s.enabled() ? orbit.app.I18n.t("This build cannot update itself")
                     : s.patch() && s.available() == 0 ? orbit.app.I18n.t("The game was updated: the new version is not published yet")
-                    : orbit.app.I18n.t("Published") + ": " + (s.available() > 0
-                            ? orbit.app.I18n.t("release") + " " + s.available() : orbit.app.I18n.t("nothing seen yet")));
+                    : orbit.app.I18n.t("Available") + ": " + (s.available() > 0
+                            ? orbit.app.I18n.t("version") + " " + s.available() : orbit.app.I18n.t("nothing seen yet")));
             if (install.isEnabled() || !install.getText().equals(orbit.app.I18n.t("Installing…"))) {
                 install.setEnabled(s.enabled() && s.newer());
             }

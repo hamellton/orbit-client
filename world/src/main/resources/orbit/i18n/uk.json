@@ -4691,19 +4691,19 @@
  "Light": "Світлий",
  "Updates": "Оновлення",
  "Update the bot by itself": "Оновлювати бота самостійно",
- "After a game patch and when a new release is out; never amid a gate, LoW or an escort: the update waits for the run's end": "Після патча гри і коли вийшов новий випуск; ніколи посеред порталу, LoW чи супроводу: оновлення чекає кінця забігу",
  "Install now": "Встановити зараз",
  "The update is installed as soon as the accounts are out of their runs": "Оновлення встановлюється, щойно акаунти закінчать забіги",
  "Installing…": "Встановлюю…",
  "This version": "Ця версія",
- "release": "випуск",
  "built by hand": "зібрана вручну",
  "This build cannot update itself": "Ця збірка не вміє оновлюватися сама",
  "The game was updated: the new version is not published yet": "Гра оновилася: нової версії ще немає",
- "Published": "Опубліковано",
  "nothing seen yet": "поки не перевірено",
  "Close": "Закрити",
  "Settings: language, look, theme, updates": "Налаштування: мова, вигляд, тема, оновлення",
  "To the first account's tab": "До першої вкладки акаунта",
- "To the last account's tab": "До останньої вкладки акаунта"
+ "To the last account's tab": "До останньої вкладки акаунта",
+ "After a game patch and when a new version is out; never amid a gate, LoW or an escort: the update waits for the run's end": "Після патча гри і коли вийшла нова версія; ніколи посеред порталу, LoW чи супроводу: оновлення чекає кінця забігу",
+ "Available": "Доступна",
+ "version": "версія"
 }

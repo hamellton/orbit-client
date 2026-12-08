@@ -109,7 +109,7 @@ public final class Updater {
         }
         Updater u = new Updater(b, app, args);
         running = u;
-        log.info("Updates: on (release {})", b.release());
+        log.info("Updates: on (version {})", b.release());
         Thread.ofPlatform().name("updater").daemon().start(u::loop);
     }
 
@@ -266,12 +266,12 @@ public final class Updater {
                             restartWith = new ArrayList<>(activeInOrder());
                             asked.clear();
                             if (!restartWith.isEmpty()) {
-                                log.info("Bot update: release {} — logging the accounts out to install it: {}", m.release(),
+                                log.info("Bot update: version {} — logging the accounts out to install it: {}", m.release(),
                                         String.join(", ", restartWith));
                             }
                         } else if (installNow && !newer) {
                             installNow = false;
-                            log.info("Bot update: this is the newest release ({})", build.release());
+                            log.info("Bot update: this is the newest version ({})", build.release());
                         }
                     }
                 }
@@ -374,7 +374,7 @@ public final class Updater {
         Files.deleteIfExists(zip);
         staged = m;
         stagedDir = root;
-        log.info("Bot update: release {} downloaded", m.release());
+        log.info("Bot update: version {} downloaded", m.release());
     }
 
     /** Writes the install script, starts it and closes the program. */
@@ -400,7 +400,7 @@ public final class Updater {
             pb = new ProcessBuilder("nohup", "sh", script.toString());
         }
         pb.redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.appendTo(out.toFile()));
-        log.info("Bot update: installing release {} and starting again with {}", staged.release(),
+        log.info("Bot update: installing version {} and starting again with {}", staged.release(),
                 accounts.isEmpty() ? "no accounts" : String.join(", ", accounts));
         pb.start();
         cleanOld();
