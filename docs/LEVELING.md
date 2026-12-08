@@ -709,6 +709,11 @@ is asked again, "cannot do" is written once (the file `local/quests-skipped-told
 log; `QuestBook` — the progress of big goals once per percent; `QuestTexts` — understandable condition texts; `CargoCare` — the reason of a sale in the
 log, the same message with different amounts — no more often than once in 10 min; `Hud` — the formation name instead of the id;
 `Enricher` — each message once (it was: in a loop with two items without ore).
+`BotRunner`/`PetCare` (2026-12-08) — the two-ship palladium's selling ship keeps its pet in (`BotRunner.palladiumSellShip`: the
+PALLADIUM module, its selling hangar in use, different from the collecting one): the stage's «Resource collector» is on the collecting
+ship's pet alone (PD1–PD3), and the selling ship only sells at 5-2 and changes back; it launched its pet every visit and warned
+«Pet has no mode «Resource collector»» (a starter, live). Only two-ship palladium is touched; the pet's recall line is now
+«Removing pet — not needed here now» (it said «only at the Behemoth» for the Behemoth's option as well).
 `BotRunner` — a logout that the server cancels without shooting at the ship is given up after `BotRunner.LOGOUT_TRIES` (8) presses in a row: the log "Logout does not go through (8 times in a row) — closing the connection", the session ends by closing the connection, as by the "Stop" button after two minutes (live 2026-12-02: Trinity on the main ship passed, jumped into the Trinity portal again, the Trinity window opened, a switch to the Nostromo came at once — logout was pressed for 6 h, the server cancelled each). Under a player's fire the count is reset — the old rules there. Under an NPC's fire the logout is given up the same way if the hull is intact — not below 80 % and not lower than at the first press (live 2026-12-02 12:54, a starter on 1-1 after Trinity: 25 cancelled presses, the defence was silent because an NPC was hitting it; `StartShipTest.aLogoutCancelledByAHarmlessNpcIsGivenUp`).
 `SafePlaces`, `Flee` — only regular portals for repair and fleeing: a portal into the Experiment Zone (maps 401–404) does not count as a safe
 place (on 1-8 two starters went to the portal into the Experiment Zone 2-1, the jump did not go, the ship died; a rule of 2026-11-27).

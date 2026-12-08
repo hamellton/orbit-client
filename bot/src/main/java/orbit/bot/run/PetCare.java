@@ -170,11 +170,12 @@ public final class PetCare {
         }
         fuelTries = 0;
         if (Boolean.FALSE.equals(moduleOut.get())) {
-            // a common "pet only on the behemoth" option: in until the behemoth is here
+            // the module keeps it in: a common "pet only on the behemoth" option (in until the behemoth is here), the
+            // palladium's selling ship
             launchAt = 0;
             if (pet.active() && ms(now - recalledAt) > LAUNCH_RETRY_MS) {
                 if (!recallTold) {
-                    log.info("Removing pet — it is needed only at the Behemoth");
+                    log.info("Removing pet — not needed here now");
                     recallTold = true;
                 }
                 ctx.actions().pet(PetRequest.PETREQUESTTYPE_DEACTIVATE);

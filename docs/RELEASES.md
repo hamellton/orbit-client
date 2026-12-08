@@ -3,6 +3,15 @@
 The bot's published versions, «major.minor.patch» (docs/UPDATE.md «Version numbers»): what each one brought and how it
 was checked. Machines on a version take a newer one by themselves between their runs.
 
+## 1.1.1 (2026-12-08)
+
+- Fix: the two-ship palladium's selling ship keeps its pet in. It launched the pet on every short visit to sell at 5-2 and
+  warned that the pet has no «Resource collector» (that gear is on the collecting ship's pet alone, docs/LEVELING.md
+  «Isolation»). The pet's recall line is now «Removing pet — not needed here now».
+- The publish command fails when the builder refuses a version or its build fails; the portal jump startup test no
+  longer depends on the order of its threads (it failed once on the release server).
+- Checked: all tests, a new one for the selling ship's pet.
+
 ## 1.1.0 (2026-12-08)
 
 - The Fiesta event gate (docs/FIESTA.md §6): the gate module enters it by its window at portal 303 on x-1 for Galaxy

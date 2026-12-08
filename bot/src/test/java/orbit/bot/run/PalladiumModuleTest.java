@@ -1,6 +1,7 @@
 package orbit.bot.run;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -426,5 +427,28 @@ class PalladiumModuleTest {
         assertEquals(500102, r.hangarRequest());
         assertEquals(BotRunner.State.STOPPED, r.state(), "no revive: the connection ends for the switch");
         assertTrue(sim.repairs.isEmpty());
+    }
+
+    @Test
+    void theSellingShipKeepsItsPetIn() {
+        // live 2026-12-08: the two-ship stage's selling ship launched its pet every visit and reported no «Resource
+        // collector» — that gear is on the collecting ship's pet alone
+        Sim sim = new Sim(config(), 93, 20_000, 20_000);
+        sim.ctx.ships().setPalladium(10, 20);
+        BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
+        r.setActiveHangar(20);
+        sim.run(r::tick, 200);
+        assertTrue(r.palladiumSellShip(), "on the selling ship: the pet stays in");
+        r.setActiveHangar(10);
+        assertFalse(r.palladiumSellShip(), "the collecting ship keeps its pet out");
+        sim.ctx.ships().setPalladium(20, 20);
+        r.setActiveHangar(20);
+        assertFalse(r.palladiumSellShip(), "one ship for both: its pet out");
+        Sim kill = new Sim(BotConfig.empty().withModule(BotConfig.Module.KILL), 93, 20_000, 20_000);
+        kill.ctx.ships().setPalladium(10, 20);
+        BotRunner k = new BotRunner(kill.ctx, () -> false, s -> { });
+        k.setActiveHangar(20);
+        kill.run(k::tick, 200);
+        assertFalse(k.palladiumSellShip(), "another module: as its config says");
     }
 }

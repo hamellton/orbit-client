@@ -192,7 +192,7 @@ public final class BotRunner {
         pet.setModuleLocator(() -> module == null ? 0 : module.petLocator());
         pet.setModuleGear(() -> module == null ? -1 : module.petGear());
         pet.setModuleFight(() -> module == null ? 0 : module.fightTarget());
-        pet.setModuleOut(() -> module == null ? null : module.petOut());
+        pet.setModuleOut(() -> palladiumSellShip() ? Boolean.FALSE : module == null ? null : module.petOut());
         this.cargo = new CargoCare(ctx, pet);
         this.boxCheck = new BoxCheckSolver(ctx);
         this.offenders = new Offenders(ctx);
@@ -357,6 +357,17 @@ public final class BotRunner {
     /** An order from the map; any thread. The latest one replaces an earlier one not done yet. */
     public void order(Order o) {
         pending.set(o);
+    }
+
+    /**
+     * The two-ship palladium's selling ship is the one in use: it only sells at 5-2's station and changes ships there,
+     * so its pet stays in (the stage's collector gear is on the collecting ship's pet alone, docs/LEVELING.md PD1–PD3; live
+     * 2026-12-08 the sell ship's pet was launched every visit and reported no «Resource collector»).
+     */
+    boolean palladiumSellShip() {
+        int sell = ctx.ships().palladiumSell();
+        return moduleKind == orbit.config.BotConfig.Module.PALLADIUM && sell > 0 && activeHangar == sell
+                && sell != ctx.ships().palladiumCollect();
     }
 
     /** The website hangar in use, as the app read it; any thread. */
