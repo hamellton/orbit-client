@@ -263,9 +263,12 @@ class GameConnectionTest {
                     (conn, ctx) -> contexts.add(ctx));
             Thread t = Thread.ofVirtual().start(c::run);
             await(() -> contexts.size() >= 2, 5);
-            assertTrue(contexts.get(0).firstConnect());
-            assertTrue(contexts.get(1).portalJump());
-            assertFalse(contexts.get(1).firstConnect());
+            // each startup runs on its own thread, the jump's started right after the login's: on a busy machine
+            // either may report first, so the two are found by what they are, not by their order
+            assertEquals(1, contexts.stream().filter(StartupSequence.Context::firstConnect).count(),
+                    "one cold start: " + contexts);
+            assertTrue(contexts.stream().anyMatch(x -> x.portalJump() && !x.firstConnect()),
+                    "and one warm start for the jump: " + contexts);
             assertEquals(1, gs.gameConnections.get(), "the jump stays on the same connection");
             c.close();
             t.join(3000);
