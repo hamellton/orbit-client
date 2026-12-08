@@ -139,6 +139,8 @@ hand). With the key brought along nothing changes for the bots but the address (
 - `release.sh watch` (the timer): checks out the current release's commit, runs `tools/update_protocol.py --skip-build`;
   when the game's `main.swf` changed it keeps the new protocol files in `state/protocol/` and publishes the same commit
   again as the next release. No other code rides along with a patch.
+- Every release gets its entry in `docs/RELEASES.md` (what it brought, how it was checked) in the commit it is built
+  from.
 - `scripts/release-server.sh status` shows the published manifest and the timer; `backup` copies the key and state here
   (after a release made by the timer).
 
@@ -196,6 +198,27 @@ A host name of one's own (DNS) instead of an IP address would make a future move
 7. Everything the server needs moved into the repository (`deploy/release-server/`, `scripts/release-server.sh`), the
    key and state copied to `local/release-server/`, and the server set up again from the repository to prove it (the
    same key and release kept, nothing restarted).
+
+## 8a. Cases (what happens when …)
+
+| Case | What the bot does |
+|---|---|
+| A game patch, setting on, release not published yet | accounts offline «Waiting for the bot update», the game tried again every 10 min, the manifest every 2 min, one log line every 30 min |
+| A game patch, setting on, release published | downloaded at once, installed once no account of the program is connected; the accounts that were running start again |
+| A game patch, setting off | accounts stop after 3 failed sessions with the plain message; the window shows the patch; «Install now» installs and starts those accounts again |
+| A game patch taken back by the server | the waiting accounts log in on their next try (10 min) as before |
+| A newer release, setting on, accounts on ordinary maps | each logged out the usual way (stop file), the program restarts with them |
+| A newer release while an account is in a gate, LoW or an escort | that account plays its run to the end; it is logged out once back on an ordinary map; the others are logged out at once; the restart waits for all |
+| An account started while a regular update waits | it is logged out too and started again after the restart |
+| A newer release, setting off | nothing installed; the window shows «Published: release N»; «Install now» does the regular update |
+| A build made by hand (release 0) | no regular update by itself; after a patch it takes the published release; «Install now» works |
+| A manifest with a wrong signature or a changed one | ignored, «Bot update: the update is not signed by the bot's key — ignored» |
+| An archive of another size or hash | deleted, the check fails, tried again at the next check |
+| The release server unreachable | «Bot update: check failed: …», tried again at the next check; the accounts play on |
+| A move of the swap fails (a locked file) | the old `lib`/`bin` are put back, the program starts again as it was; the reason in `update/install-update.log` |
+| The program was started by hand without accounts | after an update it starts again without accounts (the manager open) |
+| The release server moved (§6) | the bots take the moved release from the old address and ask the new one afterwards |
+| A program not run from an installed build (Gradle) | «Updates: off — not run from an installed build» |
 
 ## 9. Load
 
