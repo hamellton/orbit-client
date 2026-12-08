@@ -1,0 +1,9 @@
+{
+ "clientVersion": "10.0",
+ "build": "63878630",
+ "versionHash": "0d0ffeaada6f418a48a1e5553fced0c1",
+ "compression": "do-lz4-block-v3",
+ "mainSwfSha256": "73b7baded8b63b03e116b8b9ab9af245b41b9386f8a30b070aba0020e29edc0a",
+ "mainSwfLastModified": "2026-12-07",
+ "packets": "packets-2026-12-07.json"
+}
