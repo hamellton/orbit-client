@@ -662,7 +662,12 @@ final class TilesPage {
             // a state's colour only round the map of the account's own tab (by design): a tile of many keeps
             // its plain edge, ordinary states must not look like alarms
             Color edge = r.problem() != null ? DeckPalette.p().bad() : r.color().equals(new Color(0xf59e0b)) ? DeckPalette.p().warn() : null;
-            setBorder(BorderFactory.createLineBorder(DeckPalette.p().cardEdge(), 1));
+            // a tile of many: its edge on the tile's own outermost pixels, taking no room — the map's own frame and the
+            // numbers' lines fall on it, one line each (a 1 px border inset them by a pixel: two lines side by side round
+            // the map and at the numbers' right, seen live 2026-12-08); the account's screen keeps its inset edge
+            setBorder(only == null ? new FlushEdge(DeckPalette.p().cardEdge())
+                    : BorderFactory.createLineBorder(DeckPalette.p().cardEdge(), 1));
+            empty.edged(only == null);
             if (only != null) {
                 mapArea.setBorder(edge == null ? null : BorderFactory.createLineBorder(edge, 2));
             }
@@ -975,9 +980,47 @@ final class TilesPage {
     }
 
     /** In place of the map while the account is not in game: the theme's card colour, a faint grid, what it does. */
+    /**
+     * A 1 px edge on a component's outermost pixels that takes no room ({@code insets} 0): what lies inside at the edge
+     * draws its own line on the same pixels, so a framed child (the map) and the edge make one line, not two.
+     */
+    static final class FlushEdge extends javax.swing.border.AbstractBorder {
+        private final Color color;
+
+        FlushEdge(Color color) {
+            this.color = color;
+        }
+
+        @Override
+        public void paintBorder(java.awt.Component c, java.awt.Graphics g, int x, int y, int w, int h) {
+            g.setColor(color);
+            g.drawRect(x, y, w - 1, h - 1);
+        }
+
+        @Override
+        public java.awt.Insets getBorderInsets(java.awt.Component c, java.awt.Insets in) {
+            in.set(0, 0, 0, 0);
+            return in;
+        }
+
+        @Override
+        public boolean isBorderOpaque() {
+            return false;
+        }
+    }
+
     static final class NoMap extends JComponent {
         private String text = "";
         private boolean bad;
+        /** A tile of many: the map's place draws the tile's edge itself (the tile's edge lies under it, takes no room). */
+        private boolean edged;
+
+        void edged(boolean on) {
+            if (on != edged) {
+                edged = on;
+                repaint();
+            }
+        }
 
         void say(String t, boolean problem) {
             if (!t.equals(text) || problem != bad) {
@@ -1029,6 +1072,13 @@ final class TilesPage {
             g.drawRoundRect(x, y, w, 28, 14, 14);
             g.setColor(bad ? p.bad() : p.dim());
             g.drawString(t, x + 12, y + 14 + fm.getAscent() / 2 - 2);
+            if (edged) {
+                g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_OFF);
+                g.setColor(p.cardEdge());
+                g.drawLine(0, 0, getWidth() - 1, 0);
+                g.drawLine(0, 0, 0, getHeight() - 1);
+                g.drawLine(getWidth() - 1, 0, getWidth() - 1, getHeight() - 1);
+            }
             g.dispose();
         }
     }

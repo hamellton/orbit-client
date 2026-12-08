@@ -3,6 +3,13 @@
 The bot's published versions, «major.minor.patch» (docs/UPDATE.md «Version numbers»): what each one brought and how it
 was checked. Machines on a version take a newer one by themselves between their runs.
 
+## 1.1.3 (2026-12-08)
+
+- Fix: Classic's tiles (sizes M and L, both themes) showed two lines side by side round the map and at the numbers
+  row's right; the tile's edge now lies on its own outermost pixels and takes no room, so the map's frame and the
+  numbers' lines fall on it (`TilesPage.FlushEdge`); the map itself is untouched (docs/UI.md 3c).
+- Checked: all tests; every look rendered off-window before and after in both themes — only the tiles changed.
+
 ## 1.1.2 (2026-12-08)
 
 - Fleeing from players as the reference memory bot's safety finder: a player who shot at the ship is remembered for

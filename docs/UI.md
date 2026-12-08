@@ -228,7 +228,18 @@ Go through every point before a commit; what is deliberately not done is recorde
   theme, en/ru/uk (the window keeps 507 px: the hint wraps at 360), the bars of Board, Classic and iBot (430 px) with
   the gear. Not checked live (no program running here) and not on Windows — in §4.
 
+- Double borders: Classic's tiles of many (sizes M and L, both themes) had two lines side by side — the tile's 1 px
+  edge inset the map by a pixel, so the map's own frame ran beside it, and the numbers row's last cell drew its right
+  line beside the tile's edge (seen live on a screenshot). Now the tile of many draws its edge on its own outermost
+  pixels taking no room (`TilesPage.FlushEdge`): the map's frame and the numbers' lines fall on it, one line each; the
+  map's place without a map (`NoMap`, not in game) draws that edge itself. The map is untouched (frozen), the account's
+  screen keeps its inset edge. Searched all looks off-window (Classic tiles S/M/L, accounts list, account screen with its
+  tabs and log, iBot list and account, Board account and «All», both themes): no other double lines; the
+  changed pictures are only the tiles, the rest pixel-identical. Not checked live and not on Windows — in §4.
+
 ### §4. Open (undecided or not checked live)
+- Classic's tiles' flush edge (2026-12-08, double borders): checked by off-window rendering in both themes and all
+  three sizes; live and on Windows (where the screenshot came from) not checked yet.
 - The config window's "Gates" tab, block "Fiesta" (2026-12-08): checked by off-window rendering in both themes and three
   languages at 620 and 430 px (at 430 the right column is cut as in the blocks above it, as the whole form in such a
   render); live and on Windows not checked. The window is common to all three looks.
