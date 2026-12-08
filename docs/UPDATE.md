@@ -19,6 +19,9 @@ higher with every publication: it alone decides what is newer, so a bot of any a
 what people read (the manifest's `version`, `-PorbitVersion`, `orbit/app/update.properties` key `version`). The builder
 refuses a version that is not higher than the last one (`release.sh`'s `higher`), so both orders always agree.
 
+A program of the first numbering (before 1.0.0) does not know the `version` field: in its log the update it installs
+is named by its sequence number («Bot update: version 4 downloaded» for 1.0.0); after the update it shows 1.0.0.
+
 History of the numbering (2026-12-08): the test builds of that day were published as plain numbers 1–6, then removed;
 the numbering started again at 1 with every machine reinstalled by hand, and the same day moved to 1.0.0 (sequence 3; a build published a minute before it as sequence 2 lacked the version: the builder had run from the older copy of itself, which `release-server.sh` now avoids),
 which the machines on «1» took by themselves; a fix of the tabs then went out as 1.0.0 again (sequence 4) — the one
@@ -68,10 +71,10 @@ with that message.
 
 | Piece | What it does |
 |---|---|
-| `app/build.gradle.kts`, task `updateInfo` | writes `orbit/app/update.properties` into the jar: `release` (`-PorbitRelease`, 0 by default), `commit` (`-PorbitCommit`), `url` (`orbitUpdateUrl`), `key` (`orbitUpdateKey`). The address and the key come from the build machine's own `~/.gradle/gradle.properties` or `-P`, never from the repository |
-| `orbit.app.update.BuildInfo` | reads those four values once; `enabled()` = an address and a key are there |
-| `orbit.app.update.Manifest` | `verified(json, sig, key)`: checks the Ed25519 signature first, then reads `release`, `commit`, `protocolHash`, `zip`, `sha256`, `size`; refuses an incomplete manifest or a `zip` that is not a plain file name |
-| `orbit.app.update.Updater` | the watch thread (`updater`, a check every 5 s, a request only when due): the manifest, the download (`HttpClient`), the size and SHA-256 check, unpacking into `<program>/update/release-<n>/` (entries never outside it), then the install script and `System.exit(0)`. It knows which accounts run (`accountStarted` / `accountEnded`), which are connected (`inGame`), which are amid a run (a `BooleanSupplier` per account), which the patch stopped; the setting (`auto`, `setAuto`), `status()` for the window, `installNow()` |
+| `app/build.gradle.kts`, task `updateInfo` | writes `orbit/app/update.properties` into the jar: `release` (`-PorbitRelease`, the hidden sequence number, 0 by default), `version` (`-PorbitVersion`, «major.minor.patch», empty by default), `commit` (`-PorbitCommit`), `url` (`orbitUpdateUrl`), `key` (`orbitUpdateKey`). The address and the key come from the build machine's own `~/.gradle/gradle.properties` or `-P`, never from the repository |
+| `orbit.app.update.BuildInfo` | reads those values once; `enabled()` = an address and a key are there; `shown()` = what people see (the version, else the sequence number of a first-numbering build, else nothing) |
+| `orbit.app.update.Manifest` | `verified(json, sig, key)`: checks the Ed25519 signature first, then reads `release`, `version` (empty in a first-numbering manifest), `commit`, `protocolHash`, `zip`, `sha256`, `size`; `shown()` as above; refuses an incomplete manifest or a `zip` that is not a plain file name |
+| `orbit.app.update.Updater` | the watch thread (`updater`, a check every 5 s, a request only when due): the manifest, the download (`HttpClient`), the size and SHA-256 check, unpacking into `<program>/update/release-<n>/` (entries never outside it), then the install script and `System.exit(0)`. It knows which accounts run (`accountStarted` / `accountEnded`), which are connected (`inGame`), which are amid a run (a `BooleanSupplier` per account), which the patch stopped; the setting (`auto`, `setAuto`), `status()` for the window (own and available sequence numbers, what they show, a patch met, updates possible), `installNow()`; its log lines name versions by `shown()` |
 | `orbit.app.update.Restart` | the install script's text: `unix(...)` for `sh`, `windows(...)` for `cmd`, and `arguments(...)` — the manager with `--account` for each account to start again (other options kept), any other mode with its own arguments |
 | `orbit.protocol.ProtocolOutdatedException` | the plain message (`MESSAGE`), `lastServerVersion()` = the protocol hash the server asked for |
 | `OrbitMain` | starts the watch in the manager and bot modes; tells it each account's start and end, its connection (`onState`), its «amid a run» test (`GateCatalog.instanced` of the hero's map); after a patch with the setting on, the session loop waits («Waiting for the bot update», 10 minutes, then tries the game again) instead of counting a failure |
@@ -141,7 +144,7 @@ On a fresh Ubuntu host reachable by ssh with sudo (any CPU: the build runs on AR
 scripts/release-server.sh setup <ssh host> <public host or ip> [port, 8080]
 scripts/release-server.sh open-port        # only on OCI: opens the port in the cloud network (oci CLI); elsewhere
                                            # open TCP <port> in the cloud's console
-scripts/release-server.sh publish <commit> # the first release (or the next one)
+scripts/release-server.sh publish 1.0.0   # the first version (then: publish patch | minor | major)
 ```
 
 `setup` uploads `deploy/release-server/`, the decompiler from `~/tools` and the key and state from
@@ -156,7 +159,8 @@ hand). With the key brought along nothing changes for the bots but the address (
 
 - `scripts/release-server.sh publish <patch|minor|major|X.Y.Z> [commit]` (default commit: `dev`'s head): the next
   version after the last one (copied from the server first, a patch version made by the timer included), sends the
-  code, runs `release.sh publish <commit> <version>` on the server and copies the state back. Every machine running a release takes it within 30 minutes,
+  code, checks the server's clone out at that commit and runs that commit's own `release.sh publish <commit> <version>`
+  (so a builder changed in the commit runs as changed), and copies the state back. Every machine running a release takes it within 30 minutes,
   between its runs. Published on purpose only.
 - `release.sh publish <commit> <version>` (on the server): the next sequence number and the given version (refused when
   not higher than the last), a clean checkout of the commit plus the protocol files

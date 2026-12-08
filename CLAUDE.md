@@ -140,11 +140,12 @@ Gradle needs JDK 21 (`export JAVA_HOME=$(/usr/libexec/java_home -v 21)`; the def
 - `./gradlew :sniffer:installDist` — builds `sniffer/build/install/sniffer/bin/{sniffer,session-report}`.
 - `./gradlew :app:installDist` — `app/build/install/orbit/bin/orbit`. The launcher passes `-Dsun.java2d.metal=false`:
   Java2D's Metal pipeline leaks graphics memory drawing the map (~300 MB/min) — load notes in `docs/PLAN.md`.
-- `scripts/release.sh publish <commit>|watch` — the release builder for the bot's own updates (signed manifest, served
-  archive; `watch` republishes the current release with a new protocol after a game patch): `docs/UPDATE.md`.
-- `scripts/release-server.sh setup|sync|publish|backup|status|open-port|move` — the release server from here: everything it
-  runs is in `deploy/release-server/`, this setup's host, key and state in `local/release-server/` (not in git); a move to
-  another server is one command (`docs/UPDATE.md` §4–6).
+- `scripts/release.sh publish <commit> <version>|watch` — the release builder for the bot's own updates (signed manifest,
+  served archive; versions «major.minor.patch» with a hidden sequence number; `watch` republishes the current version's
+  commit with a new protocol as the next patch version after a game patch): `docs/UPDATE.md`, versions in `docs/RELEASES.md`.
+- `scripts/release-server.sh setup|sync|publish <patch|minor|major|X.Y.Z>|backup|status|open-port|move` — the release server
+  from here: everything it runs is in `deploy/release-server/`, this setup's host, key and state in
+  `local/release-server/` (not in git); a move to another server is one command (`docs/UPDATE.md` §4–6).
 - `scripts/check-neutral.sh [--staged|<paths>]` — hard rules 1–4 scan (other bots' names, account/machine words,
   Cyrillic outside translations and parsed data); run before every commit.
 - `scripts/sniff-session.sh [--observe]` — sniffer (or the bot window in observer mode) + official client (direct mode
