@@ -9,6 +9,8 @@ spins, parts, "prepare the jump"), the reference memory bot (star manager, galax
 simple gate plugin; a feature-rich gate and trinity plugin; another gate plugin), the profiles of a feature-rich plugin
 (`ABG.json`, `TT.json`), the reference packet bot (`GALAXY_GATES`, `TRINITY`, run logs). We do not copy code, only facts.
 
+The Fiesta event gate (maps 494–498, `Birthday2025*` packets, reference behaviour and configs for a port): `docs/FIESTA.md`.
+
 ## 1. How gates work in the game
 
 ### Building (the window `ggBuilder`, all over the game socket)
