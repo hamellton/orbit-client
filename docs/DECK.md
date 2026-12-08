@@ -369,18 +369,20 @@ Classic, iBot and Board open, title and show their tabs alike:
 The tabbed panes have no tab area of their own (`TabHeader.NoAreaUI` in Board, `deck.noTabArea` in Classic); one
 header above shows the tabs:
 
-- **a window at least 1000 px wide** (`TabHeader.SMALL_WIDTH`): «Accounts», «All» and the groups stay at the left; a thin
-  line; the accounts' tabs follow in one row that scrolls (the mouse wheel over it) — the buttons «« »» at the right
-  (to the first / to the last account's tab) appear only when the row does not fit; the selected tab is kept in sight.
-  A tab: its state dot, its title, its ✕ when it has one; the selected one on the field colour with an accent line
-  under it, bold;
+- **a window at least 1000 px wide** (`TabHeader.SMALL_WIDTH`): two rows of real tabs side by side, of the look's own
+  tab style (FlatLaf card tabs; Classic's through `DeckStyle.apply`) — so the tabs look exactly as they did before the
+  header: «Accounts», «All» and the groups at the left, as wide as their tabs, never scrolled; a thin line; the
+  accounts' tabs in one scrolled row (FlatLaf's scroll layout and its arrows, the mouse wheel) with «« »» at the right
+  (to the first / to the last account's tab) only when the row does not fit. A first version drew its own tab chips;
+  they looked unlike the program's tabs and were replaced the same day;
 - **a narrower window, and the iBot window always**: one selector — the tab's dot and name, «i / n» in a badge, the
   arrow in its own section, an accent line along the bottom; a click lists the leading tabs, a line, the accounts'
   tabs, and «Close the tab» for a closable one; the wheel flips through.
 
-The header reads the pane (titles, dots, tooltips, `JTabbedPane.tabClosable`, `JTabbedPane.tabCloseCallback`) and
-builds its chips again only when the tabs changed (a check on every manager refresh and twice a second while it is
-shown; its timer stops when it leaves the screen); the dots are only repainted.
+The header mirrors the pane (titles, dots, tooltips, `JTabbedPane.tabClosable`, `JTabbedPane.tabCloseCallback`): its
+rows are built again only when the tabs changed (count, order, titles, the ✕ — checked on every manager refresh and
+twice a second while it is shown; its timer stops when it leaves the screen), otherwise only changed dots and tooltips
+are copied; a click on a row's tab selects the pane's tab, the row of the other part has no selection.
 
 Checked by `DeckViewTest.tabsComeAsBoardsDo`, `theHeaderIsASelectorInASmallWindowAndTabsInABigOne`,
 `ManagerWindowTest.aGroupedAccountIsSeenOnItsGroupsTabAndOpenedFromItsCard` and off-window renders (Board 1400 and

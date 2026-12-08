@@ -3,6 +3,12 @@
 The bot's published releases (docs/UPDATE.md): what each one brought and how it was checked. A release is a commit
 built by the release server; machines on releases take a newer one by themselves between their runs.
 
+## Release 5 (2026-12-08)
+
+- Fix of release 4: the tabs' header drew its own tab chips, which looked unlike the program's tabs; its two rows are
+  now real tabs of the look's own style, so the tabs look as before (only the split into a fixed part and a scrolled
+  accounts' row stays). Checked by the tab tests and off-window renders of Board and Classic.
+
 ## Release 4 (2026-12-08)
 
 - Every started account has its own tab, a grouped one too (Board, Classic, iBot); a grouped account's hidden tab comes

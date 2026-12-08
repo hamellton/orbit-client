@@ -216,7 +216,7 @@ public final class DeckView {
 
     /** The look's content: the tabs' header (docs/UI.md «Tabs») over the tabs, whose own tab area is hidden. */
     private final javax.swing.JPanel root = new javax.swing.JPanel(new java.awt.BorderLayout());
-    private final TabHeader picker = new TabHeader(tabs, c -> c instanceof AccountTab);
+    private final TabHeader picker = new TabHeader(tabs, c -> c instanceof AccountTab, DeckStyle::apply);
     private final AccountsPage accounts;
     private final TilesPage tiles;
     /** A tab per group (after «All»), its tiles only. */

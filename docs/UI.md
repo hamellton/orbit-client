@@ -213,6 +213,9 @@ Go through every point before a commit; what is deliberately not done is recorde
   (`deck.TabHeader`): fixed leading tabs and a scrolled accounts' row with «« »» on a big window, the selector on a
   window narrower than 1000 px and in iBot (before: Board's own scrolled tab row, Classic's wrapped rows, the selector
   only in «Map only» on an account's tab). Rendered off-window; tests updated. Not checked live — in §4.
+- Problem met: that header first drew its own tab chips, and live on Windows they looked unlike the program's tabs (a
+  different shape, no card borders). Rule kept: a control that replaces a standard one is built from the standard one
+  (here two real tabbed panes of the look's style), never drawn anew. Fixed the same day.
 
 - Classic's and iBot's tabs as Board's: «All» only after the first start this run, groups «group · N» with the list in
   the tooltip, an ungrouped (or pinned) account's own tab opens by itself, «name · server» with Board's tooltip, the ✕

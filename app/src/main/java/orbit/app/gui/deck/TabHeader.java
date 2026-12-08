@@ -18,6 +18,7 @@ import java.awt.geom.RoundRectangle2D;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -27,86 +28,130 @@ import javax.swing.JComponent;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
-import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
-import javax.swing.ScrollPaneConstants;
+import javax.swing.JViewport;
 import javax.swing.Timer;
 
 /**
- * The tabs' header of the manager in every look (docs/UI.md «Tabs»), over a {@link JTabbedPane} whose own tab area is
- * hidden ({@link NoAreaUI}):
+ * The tabs' header of the manager in every look (docs/DECK.md «The tabs' header»), over a {@link JTabbedPane} whose own
+ * tab area is hidden ({@link NoAreaUI}):
  * <ul>
- *   <li>a big window: the leading tabs («Accounts», «All», the groups) stay at the left, the accounts' tabs follow in one
- *       row that scrolls (the wheel, «to the start», «to the end»), the selected one kept in sight;</li>
- *   <li>a window narrower than {@link #SMALL_WIDTH}, or the iBot window always: one selector — the tab's dot and name,
- *       «i / n», a list of every tab on a click, the wheel flips through.</li>
+ *   <li>a big window: two rows of real tabs of the look's own style side by side — the leading tabs («Accounts», «All»,
+ *       the groups) never scrolled, the accounts' tabs in one scrolled row (the wheel, «« »»);</li>
+ *   <li>a window narrower than {@link #SMALL_WIDTH}, or the iBot window always: one selector.</li>
  * </ul>
- * It reads the pane (titles, dots, tooltips, the ✕ by {@code JTabbedPane.tabClosable}, closing by
- * {@code JTabbedPane.tabCloseCallback}) and builds its chips again only when the tabs changed (checked twice a second
- * while it is shown); the dots are only repainted.
+ * The rows mirror the pane: built again only when its tabs changed (count, order, titles, the ✕), the dots and the
+ * tooltips copied when they changed; a click selects the pane's tab, a ✕ goes to the pane's
+ * {@code JTabbedPane.tabCloseCallback}.
  */
 public final class TabHeader extends JPanel {
 
     /** Narrower than this the header is the selector. */
     public static final int SMALL_WIDTH = 1000;
-    static final int ROW_HEIGHT = 34;
     static final int PICKER_HEIGHT = 40;
 
     private final JTabbedPane pane;
     private final Predicate<Component> scrolled;
+    private final Consumer<JTabbedPane> style;
     private boolean forcePicker;
     private boolean pickerShown;
 
     private final JPanel row = new JPanel(new BorderLayout());
-    private final JPanel fixed = new JPanel();
-    private final JPanel strip = new JPanel();
-    private final JScrollPane scroll;
+    /** The leading tabs: real tabs, never scrolled. */
+    private final JTabbedPane fixed = new JTabbedPane() {
+        @Override
+        public Dimension getPreferredSize() {
+            // as wide as all its tabs: they never scroll
+            Dimension d = super.getPreferredSize();
+            int w = 0;
+            for (int i = 0; i < getTabCount(); i++) {
+                java.awt.Rectangle r = getBoundsAt(i);
+                if (r != null) {
+                    w += r.width;
+                }
+            }
+            java.awt.Insets in = getInsets();
+            return w > 0 ? new Dimension(w + in.left + in.right + 4, d.height) : d;
+        }
+    };
+    /** The accounts' tabs: real tabs in one scrolled row. */
+    private final JTabbedPane accounts = new JTabbedPane();
+    private final List<Component> fixedTargets = new ArrayList<>();
+    private final List<Component> accountTargets = new ArrayList<>();
     private final JPanel nav = new JPanel();
     private final JButton toStart = navButton("«", orbit.app.I18n.t("To the first account's tab"));
     private final JButton toEnd = navButton("»", orbit.app.I18n.t("To the last account's tab"));
     private final Picker picker = new Picker();
     private String signature = "";
+    private boolean syncing;
     private Timer timer;
 
     /**
      * @param pane     the tabs this header shows (its own tab area hidden)
      * @param scrolled the tabs that go to the scrolled row (the accounts' tabs); the others stay at the left
+     * @param style    the look's own tab style, put on the header's two rows
      */
-    public TabHeader(JTabbedPane pane, Predicate<Component> scrolled) {
+    public TabHeader(JTabbedPane pane, Predicate<Component> scrolled, Consumer<JTabbedPane> style) {
         super(new BorderLayout());
         this.pane = pane;
         this.scrolled = scrolled;
-        fixed.setLayout(new BoxLayout(fixed, BoxLayout.X_AXIS));
-        strip.setLayout(new BoxLayout(strip, BoxLayout.X_AXIS));
-        scroll = new JScrollPane(strip, ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER, ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        scroll.setBorder(BorderFactory.createEmptyBorder());
-        scroll.setViewportBorder(null);
-        scroll.addMouseWheelListener(e -> scrollBy(e.getWheelRotation() * 80));
-        strip.addMouseWheelListener(e -> scrollBy(e.getWheelRotation() * 80));
-        toStart.addActionListener(e -> scrollTo(0));
-        toEnd.addActionListener(e -> scrollTo(Integer.MAX_VALUE));
+        this.style = style;
+        for (JTabbedPane t : new JTabbedPane[] {fixed, accounts}) {
+            t.putClientProperty("JTabbedPane.tabType", "card");
+            t.putClientProperty("JTabbedPane.showContentSeparator", false);
+            t.putClientProperty("JTabbedPane.hasFullBorder", false);
+            t.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
+            t.putClientProperty("JTabbedPane.tabCloseCallback", (BiConsumer<JTabbedPane, Integer>) (tp, i) -> {
+                List<Component> targets = tp == fixed ? fixedTargets : accountTargets;
+                if (i >= 0 && i < targets.size()) {
+                    close(targets.get(i));
+                }
+            });
+            t.addChangeListener(e -> {
+                if (syncing) {
+                    return;
+                }
+                List<Component> targets = t == fixed ? fixedTargets : accountTargets;
+                int i = t.getSelectedIndex();
+                if (i >= 0 && i < targets.size() && pane.indexOfComponent(targets.get(i)) >= 0) {
+                    pane.setSelectedComponent(targets.get(i));
+                }
+            });
+            style.accept(t);
+        }
+        accounts.putClientProperty("JTabbedPane.scrollButtonsPolicy", "asNeeded");
+        accounts.addMouseWheelListener(e -> scrollBy(e.getWheelRotation()));
+        toStart.addActionListener(e -> scrollTo(true));
+        toEnd.addActionListener(e -> scrollTo(false));
         nav.setLayout(new BoxLayout(nav, BoxLayout.X_AXIS));
+        nav.setOpaque(false);
         nav.add(toStart);
         nav.add(toEnd);
         nav.setVisible(false); // only when the accounts' row does not fit
+        row.setOpaque(false);
         row.add(fixed, BorderLayout.WEST);
-        row.add(scroll, BorderLayout.CENTER);
+        row.add(accounts, BorderLayout.CENTER);
         row.add(nav, BorderLayout.EAST);
         add(row, BorderLayout.CENTER);
+        setOpaque(false);
         pane.addChangeListener(e -> {
             sync();
-            keepSelectedInSight();
             picker.repaint();
         });
         addComponentListener(new java.awt.event.ComponentAdapter() {
             @Override
             public void componentResized(java.awt.event.ComponentEvent e) {
                 choose();
-                updateNav();
+                javax.swing.SwingUtilities.invokeLater(TabHeader.this::updateNav);
             }
         });
-        colors();
+        lines();
         sync();
+    }
+
+    /** With the program's plain card tabs (Board). */
+    public TabHeader(JTabbedPane pane, Predicate<Component> scrolled) {
+        this(pane, scrolled, t -> { });
     }
 
     /** The iBot window: the selector whatever the width. */
@@ -120,7 +165,7 @@ public final class TabHeader extends JPanel {
         return pickerShown;
     }
 
-    /** The selector or the tabs, by the width (or the iBot window). */
+    /** The selector or the tab rows, by the width (or the iBot window). */
     public void choose() {
         boolean pick = forcePicker || getWidth() > 0 && getWidth() < SMALL_WIDTH;
         if (pick == pickerShown && getComponentCount() == 1) {
@@ -136,11 +181,8 @@ public final class TabHeader extends JPanel {
     @Override
     public void addNotify() {
         super.addNotify();
-        // the tabs' changes, twice a second while shown; nothing once it is gone (no leak)
-        timer = new Timer(500, e -> {
-            sync();
-            repaintDots();
-        });
+        // the dots and tips by the second while shown; nothing once it is gone (no leak)
+        timer = new Timer(500, e -> sync());
         timer.start();
     }
 
@@ -157,58 +199,90 @@ public final class TabHeader extends JPanel {
     public void updateUI() {
         super.updateUI();
         if (fixed != null) {
-            colors();
-            signature = ""; // the chips again in the new theme's colors
-            sync();
+            javax.swing.SwingUtilities.invokeLater(() -> {
+                style.accept(fixed); // the new theme's style on the header's rows
+                style.accept(accounts);
+                lines();
+                signature = "";
+                sync();
+            });
         }
     }
 
-    private void colors() {
-        DeckPalette p = DeckPalette.p();
-        for (JComponent c : new JComponent[] {this, row, fixed, strip, nav, scroll.getViewport()}) {
-            c.setBackground(p.surface());
-            c.setOpaque(true);
-        }
-        setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, orbit.app.gui.Theme.CONTROL_BORDER));
-        // a thin line between the fixed tabs and the accounts' row, and before the scroll buttons
-        fixed.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4),
-                BorderFactory.createMatteBorder(0, 0, 0, 1, orbit.app.gui.Theme.CONTROL_BORDER)));
-        nav.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createEmptyBorder(0, 4, 0, 2),
-                BorderFactory.createMatteBorder(0, 1, 0, 0, orbit.app.gui.Theme.CONTROL_BORDER)));
+    /** A thin line between the fixed tabs and the accounts' row. */
+    private void lines() {
+        fixed.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, orbit.app.gui.Theme.CONTROL_BORDER));
     }
 
-    /** The chips again when the tabs changed (count, order, titles, the ✕, the selection). */
+    /** The rows again when the pane's tabs changed (count, order, titles, the ✕); the dots and tips each time. */
     public void sync() {
-        StringBuilder sig = new StringBuilder().append(pane.getSelectedIndex()).append('|');
+        StringBuilder sig = new StringBuilder();
         for (int i = 0; i < pane.getTabCount(); i++) {
-            sig.append(pane.getTitleAt(i)).append(closable(i) ? "x" : "").append(System.identityHashCode(pane.getComponentAt(i)))
-                    .append('|');
+            sig.append(pane.getTitleAt(i)).append(closable(i) ? "x" : "")
+                    .append(System.identityHashCode(pane.getComponentAt(i))).append('|');
         }
         String s = sig.toString();
-        if (s.equals(signature)) {
-            return;
+        boolean was = syncing;
+        syncing = true;
+        try {
+            if (!s.equals(signature)) {
+                signature = s;
+                fixed.removeAll();
+                accounts.removeAll();
+                fixedTargets.clear();
+                accountTargets.clear();
+                for (int i = 0; i < pane.getTabCount(); i++) {
+                    Component c = pane.getComponentAt(i);
+                    boolean acc = scrolled.test(c);
+                    (acc ? accountTargets : fixedTargets).add(c);
+                    JPanel stub = new JPanel();
+                    stub.setPreferredSize(new Dimension(0, 0));
+                    if (closable(i)) {
+                        stub.putClientProperty("JTabbedPane.tabClosable", true);
+                        Object tip = ((JComponent) c).getClientProperty("JTabbedPane.tabCloseToolTipText");
+                        if (tip != null) {
+                            stub.putClientProperty("JTabbedPane.tabCloseToolTipText", tip);
+                        }
+                    }
+                    (acc ? accounts : fixed).addTab(pane.getTitleAt(i), pane.getIconAt(i), stub, pane.getToolTipTextAt(i));
+                }
+                accounts.setVisible(!accountTargets.isEmpty());
+                revalidate();
+                repaint();
+                javax.swing.SwingUtilities.invokeLater(() -> {
+                    fixed.revalidate(); // its width by its tabs, known once they are laid out
+                    row.revalidate();
+                    updateNav();
+                });
+            } else {
+                // the same tabs: only the dots and the tooltips, which change by the second
+                for (int i = 0; i < pane.getTabCount(); i++) {
+                    Component c = pane.getComponentAt(i);
+                    boolean acc = scrolled.test(c);
+                    JTabbedPane t = acc ? accounts : fixed;
+                    int j = (acc ? accountTargets : fixedTargets).indexOf(c);
+                    if (j >= 0 && j < t.getTabCount()) {
+                        if (t.getIconAt(j) != pane.getIconAt(i)) {
+                            t.setIconAt(j, pane.getIconAt(i));
+                        }
+                        if (!java.util.Objects.equals(t.getToolTipTextAt(j), pane.getToolTipTextAt(i))) {
+                            t.setToolTipTextAt(j, pane.getToolTipTextAt(i));
+                        }
+                    }
+                }
+            }
+            Component sel = pane.getSelectedComponent();
+            int f = fixedTargets.indexOf(sel);
+            int a = accountTargets.indexOf(sel);
+            if (fixed.getSelectedIndex() != f) {
+                fixed.setSelectedIndex(f);
+            }
+            if (accounts.getSelectedIndex() != a) {
+                accounts.setSelectedIndex(a);
+            }
+        } finally {
+            syncing = was;
         }
-        signature = s;
-        fixed.removeAll();
-        strip.removeAll();
-        for (int i = 0; i < pane.getTabCount(); i++) {
-            Component c = pane.getComponentAt(i);
-            (scrolled.test(c) ? strip : fixed).add(new Chip(c));
-        }
-        fixed.revalidate();
-        strip.revalidate();
-        fixed.repaint();
-        strip.repaint();
-        javax.swing.SwingUtilities.invokeLater(() -> {
-            updateNav();
-            keepSelectedInSight();
-        });
-        picker.repaint();
-    }
-
-    private void repaintDots() {
-        fixed.repaint();
-        strip.repaint();
         picker.repaint();
     }
 
@@ -225,196 +299,59 @@ public final class TabHeader extends JPanel {
         }
     }
 
-    private void scrollBy(int dx) {
-        Point at = scroll.getViewport().getViewPosition();
-        scrollTo(at.x + dx);
+    /** The scrolled row's viewport inside the tab area, {@code null} when there is none. */
+    private JViewport viewport() {
+        for (Component c : accounts.getComponents()) {
+            if (c instanceof JViewport v && v.getView() != null) {
+                return v;
+            }
+        }
+        return null;
     }
 
-    private void scrollTo(int x) {
-        int max = Math.max(0, strip.getPreferredSize().width - scroll.getViewport().getWidth());
-        scroll.getViewport().setViewPosition(new Point(Math.max(0, Math.min(max, x)), 0));
+    private void scrollBy(int steps) {
+        JViewport v = viewport();
+        if (v == null) {
+            return;
+        }
+        int max = Math.max(0, v.getView().getWidth() - v.getWidth());
+        Point at = v.getViewPosition();
+        v.setViewPosition(new Point(Math.max(0, Math.min(max, at.x + steps * 80)), at.y));
+        updateNav();
+    }
+
+    private void scrollTo(boolean start) {
+        JViewport v = viewport();
+        if (v == null) {
+            return;
+        }
+        int max = Math.max(0, v.getView().getWidth() - v.getWidth());
+        v.setViewPosition(new Point(start ? 0 : max, v.getViewPosition().y));
         updateNav();
     }
 
     private void updateNav() {
-        int max = Math.max(0, strip.getPreferredSize().width - scroll.getViewport().getWidth());
-        int x = scroll.getViewport().getViewPosition().x;
-        nav.setVisible(strip.getComponentCount() > 0 && max > 0);
-        toStart.setEnabled(x > 0);
-        toEnd.setEnabled(x < max);
-    }
-
-    private void keepSelectedInSight() {
-        Component sel = pane.getSelectedComponent();
-        for (Component k : strip.getComponents()) {
-            if (k instanceof Chip ch && ch.target == sel) {
-                strip.scrollRectToVisible(ch.getBounds());
-                updateNav();
-            }
+        JViewport v = viewport();
+        boolean scrolls = accounts.isVisible() && v != null && v.getView().getWidth() > v.getWidth() + 1;
+        if (nav.isVisible() != scrolls) {
+            nav.setVisible(scrolls);
+            row.revalidate();
+        }
+        if (scrolls) {
+            int x = v.getViewPosition().x;
+            toStart.setEnabled(x > 0);
+            toEnd.setEnabled(x < v.getView().getWidth() - v.getWidth());
         }
     }
 
     private static JButton navButton(String text, String tip) {
-        JButton b = new JButton(text) {
-            @Override
-            public Dimension getPreferredSize() {
-                return new Dimension(30, ROW_HEIGHT);
-            }
-
-            @Override
-            public Dimension getMaximumSize() {
-                return getPreferredSize();
-            }
-        };
+        JButton b = new JButton(text);
         b.setToolTipText(tip);
         b.setFocusable(false);
         b.setFont(b.getFont().deriveFont(Font.BOLD, 14f));
-        b.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        b.setMargin(new java.awt.Insets(0, 8, 0, 8));
         b.putClientProperty("JButton.buttonType", "borderless");
         return b;
-    }
-
-    /** One tab in the header: its dot, its name, its ✕; the selected one with an accent line under it. */
-    final class Chip extends JComponent {
-        final Component target;
-        private boolean hover;
-        private boolean hoverClose;
-
-        Chip(Component target) {
-            this.target = target;
-            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            MouseAdapter m = new MouseAdapter() {
-                @Override
-                public void mousePressed(MouseEvent e) {
-                    if (closable() && inClose(e.getX())) {
-                        close(target);
-                    } else if (pane.indexOfComponent(target) >= 0) {
-                        pane.setSelectedComponent(target);
-                    }
-                }
-
-                @Override
-                public void mouseEntered(MouseEvent e) {
-                    hover = true;
-                    repaint();
-                }
-
-                @Override
-                public void mouseExited(MouseEvent e) {
-                    hover = false;
-                    hoverClose = false;
-                    repaint();
-                }
-
-                @Override
-                public void mouseMoved(MouseEvent e) {
-                    boolean on = closable() && inClose(e.getX());
-                    if (on != hoverClose) {
-                        hoverClose = on;
-                        repaint();
-                    }
-                }
-            };
-            addMouseListener(m);
-            addMouseMotionListener(m);
-            addMouseWheelListener(e -> {
-                if (getParent() == strip) {
-                    scrollBy(e.getWheelRotation() * 80);
-                }
-            });
-            setToolTipText("");
-        }
-
-        private int index() {
-            return pane.indexOfComponent(target);
-        }
-
-        private boolean closable() {
-            return target instanceof JComponent j && Boolean.TRUE.equals(j.getClientProperty("JTabbedPane.tabClosable"));
-        }
-
-        private boolean inClose(int x) {
-            return x >= getWidth() - 22;
-        }
-
-        @Override
-        public String getToolTipText(MouseEvent e) {
-            int i = index();
-            if (i < 0) {
-                return null;
-            }
-            if (closable() && inClose(e.getX())) {
-                Object tip = target instanceof JComponent j ? j.getClientProperty("JTabbedPane.tabCloseToolTipText") : null;
-                return tip != null ? tip.toString() : orbit.app.I18n.t("Close the tab");
-            }
-            return pane.getToolTipTextAt(i);
-        }
-
-        private String title() {
-            int i = index();
-            return i < 0 ? "" : pane.getTitleAt(i);
-        }
-
-        private Icon icon() {
-            int i = index();
-            return i < 0 ? null : pane.getIconAt(i);
-        }
-
-        @Override
-        public Dimension getPreferredSize() {
-            FontMetrics fm = getFontMetrics(getFont().deriveFont(Font.BOLD));
-            Icon ic = icon();
-            int w = 14 + (ic != null ? ic.getIconWidth() + 7 : 0) + fm.stringWidth(title()) + (closable() ? 24 : 14);
-            return new Dimension(w, ROW_HEIGHT);
-        }
-
-        @Override
-        public Dimension getMaximumSize() {
-            return getPreferredSize();
-        }
-
-        @Override
-        protected void paintComponent(Graphics g0) {
-            Graphics2D g = (Graphics2D) g0.create();
-            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-            DeckPalette p = DeckPalette.p();
-            boolean selected = pane.getSelectedComponent() == target;
-            int w = getWidth();
-            int h = getHeight();
-            if (selected || hover) {
-                g.setColor(selected ? p.field() : p.hover());
-                g.fill(new RoundRectangle2D.Double(2, 4, w - 4, h - 4, 6, 6));
-            }
-            if (selected) {
-                g.setColor(p.accent());
-                g.fillRect(4, h - 2, w - 8, 2);
-            }
-            int x = 12;
-            Icon ic = icon();
-            if (ic != null) {
-                ic.paintIcon(this, g, x, (h - ic.getIconHeight()) / 2 + 1);
-                x += ic.getIconWidth() + 7;
-            }
-            Font f = selected ? getFont().deriveFont(Font.BOLD) : getFont();
-            g.setFont(f);
-            FontMetrics fm = g.getFontMetrics();
-            g.setColor(selected ? p.text() : p.dim());
-            g.drawString(title(), x, (h + fm.getAscent() - fm.getDescent()) / 2 + 1);
-            if (closable()) {
-                int cx = w - 13;
-                int cy = h / 2 + 1;
-                if (hoverClose) {
-                    g.setColor(p.hover());
-                    g.fillOval(cx - 7, cy - 7, 14, 14);
-                }
-                g.setColor(hoverClose ? p.text() : p.dim());
-                g.setStroke(new BasicStroke(1.4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-                g.drawLine(cx - 3, cy - 3, cx + 3, cy + 3);
-                g.drawLine(cx - 3, cy + 3, cx + 3, cy - 3);
-            }
-            g.dispose();
-        }
     }
 
     /** The selector: the tab's dot and name, «i / n» in a badge, the arrow in its own section, the list on a click. */
@@ -460,7 +397,7 @@ public final class TabHeader extends JPanel {
         private JPopupMenu menu() {
             JPopupMenu m = new JPopupMenu();
             List<JMenuItem> lead = new ArrayList<>();
-            List<JMenuItem> accounts = new ArrayList<>();
+            List<JMenuItem> accs = new ArrayList<>();
             for (int i = 0; i < pane.getTabCount(); i++) {
                 int at = i;
                 JMenuItem it = new JMenuItem(pane.getTitleAt(i), pane.getIconAt(i));
@@ -472,13 +409,13 @@ public final class TabHeader extends JPanel {
                     pane.setSelectedIndex(at);
                     repaint();
                 });
-                (scrolled.test(pane.getComponentAt(i)) ? accounts : lead).add(it);
+                (scrolled.test(pane.getComponentAt(i)) ? accs : lead).add(it);
             }
             lead.forEach(m::add);
-            if (!lead.isEmpty() && !accounts.isEmpty()) {
+            if (!lead.isEmpty() && !accs.isEmpty()) {
                 m.addSeparator();
             }
-            accounts.forEach(m::add);
+            accs.forEach(m::add);
             int sel = pane.getSelectedIndex();
             if (sel >= 0 && closable(sel)) {
                 Component now = pane.getSelectedComponent();
