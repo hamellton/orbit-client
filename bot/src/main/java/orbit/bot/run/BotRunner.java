@@ -196,6 +196,7 @@ public final class BotRunner {
         this.cargo = new CargoCare(ctx, pet);
         this.boxCheck = new BoxCheckSolver(ctx);
         this.offenders = new Offenders(ctx);
+        offenders.setInSightOnly(() -> module != null && module.offendersInSightOnly());
         ctx.nav().setAvoidedPlayers(() -> {
             if (module != null && module.holdsGround()) {
                 // to the behemoth or fighting it in the train mode: the train round it is no detour (live 2026-11-14:

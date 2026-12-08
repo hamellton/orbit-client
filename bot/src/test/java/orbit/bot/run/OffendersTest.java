@@ -128,6 +128,28 @@ class OffendersTest {
     }
 
     @Test
+    void inSightOnlyAPlayerGoneLeavesNoCircleWhereHeWas() {
+        // the module's «only the offenders in sight» (off by default): as at the behemoth's wait point
+        for (boolean inSight : new boolean[] {false, true}) {
+            Sim sim = new Sim(config(true), 93, 20_000, 7_000);
+            player(sim, 77, "Hunter", 21_000, 7_000);
+            shoots(sim, 77);
+            Offenders o = new Offenders(sim.ctx);
+            o.setInSightOnly(() -> inSight);
+            o.observe(sim.world.snapshot(sim.now));
+            assertEquals(1, o.circles().size(), "in sight: his circle");
+            orbit.protocol.gen.ShipRemoveCommand gone = new orbit.protocol.gen.ShipRemoveCommand();
+            gone.userId = 77;
+            sim.world.apply(gone, sim.now);
+            sim.now += 1_000 * Sim.MS;
+            o.observe(sim.world.snapshot(sim.now));
+            assertEquals(inSight ? 0 : 1, o.circles().size(),
+                    inSight ? "out of sight: no circle any more" : "the usual way: his circle stays 20 s where he was");
+            assertEquals(inSight ? null : "Hunter", o.inside(sim.world.snapshot(sim.now).hero()));
+        }
+    }
+
+    @Test
     void withoutTheTickNothingChanges() {
         Sim sim = new Sim(config(false), 93, 20_000, 7_000);
         player(sim, 77, "Hunter", 21_500, 7_000);

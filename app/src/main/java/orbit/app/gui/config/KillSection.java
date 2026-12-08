@@ -60,6 +60,7 @@ final class KillSection implements Section {
     private final JCheckBox dropForHigher = new JCheckBox(orbit.app.I18n.t("Drop everything for a higher-priority target"));
     private final JCheckBox offendersBackOff = new JCheckBox(orbit.app.I18n.t("Offenders: back out straight away from him and go straight back to work"));
     private final JCheckBox offendersThrough = new JCheckBox(orbit.app.I18n.t("Offenders: fly to the targets through their circles"));
+    private final JCheckBox offendersInSight = new JCheckBox(orbit.app.I18n.t("Offenders: only those in sight, where they are now"));
     private final JSpinner trainPlayers = Form.number(2, 20, 1);
     private final JSpinner rushEmpWithin = Form.number(0, 10_000, 100);
     private final JCheckBox useCloak = new JCheckBox(orbit.app.I18n.t("Invisibility (CL04K) while not in combat"));
@@ -175,6 +176,7 @@ final class KillSection implements Section {
                 + orbit.app.I18n.t("In all modes: away from other NPCs (more from those hitting us), enemies, stations,<br>")
                 + orbit.app.I18n.t("mines and forbidden zones. An NPC's own movement is in the table, the «Movement» column.</html>"));
         offendersBackOff.setToolTipText(orbit.app.gui.Theme.wrapped(orbit.app.I18n.t("Needs «Keep away from those who shot or killed» (Safety). In an offender's circle: straight away from him (along the map's edge when that way runs into it), and out of it straight back to work — as at the behemoth's wait point. Off — the nearest point beyond all circles, as before."), 420));
+        offendersInSight.setToolTipText(orbit.app.gui.Theme.wrapped(orbit.app.I18n.t("As at the behemoth's wait point: only the offenders the ship sees now count, by where they are now; one who flew out of sight leaves no circle behind. Off — his circle stays 20 s where he was seen last, as before."), 420));
         offendersThrough.setToolTipText(orbit.app.gui.Theme.wrapped(orbit.app.I18n.t("Targets in an offender's circle are taken and flown to straight through it; while a target is fought the ship stays in it. Repair and fleeing stay as set; other companies' stations are still kept off. Off — as before."), 420));
         dropForHigher.setToolTipText(orbit.app.I18n.t("<html>The locator found a higher-priority target (smaller number in the «Priority» column)")
                 + orbit.app.I18n.t("<br>or it showed up nearby — the fight is dropped at once, even if the current target is nearly dead or shooting")
@@ -211,6 +213,7 @@ final class KillSection implements Section {
                 .row("", dropForHigher)
                 .row("", offendersBackOff)
                 .row("", offendersThrough)
+                .row("", offendersInSight)
                 .row("", useCloak)
                 .row("", avoidTrains)
                 .row(orbit.app.I18n.t("«Gathered»: players from"), Form.inline(trainPlayers, new javax.swing.JLabel(orbit.app.I18n.t("within radius")), trainRadius))
@@ -362,6 +365,7 @@ final class KillSection implements Section {
         dropForHigher.setSelected(c.moduleSettings("kill").path("dropForHigher").asBoolean(false));
         offendersBackOff.setSelected(c.moduleSettings("kill").path("offendersBackOff").asBoolean(false));
         offendersThrough.setSelected(c.moduleSettings("kill").path("offendersThrough").asBoolean(false));
+        offendersInSight.setSelected(c.moduleSettings("kill").path("offendersInSight").asBoolean(false));
         Form.set(rushEmpWithin, c.moduleSettings("kill").path("rushEmpWithin").asInt(BotConfig.DEFAULT_RUSH_EMP_WITHIN));
         useCloak.setSelected(c.moduleSettings("kill").path("useCloak").asBoolean(false));
         Form.set(trainPlayers, fo.trainPlayers());
@@ -422,7 +426,9 @@ final class KillSection implements Section {
         boolean cloakSet = useCloak.isSelected() || k.has("useCloak");
         boolean backOffSet = offendersBackOff.isSelected() || k.has("offendersBackOff");
         boolean throughSet = offendersThrough.isSelected() || k.has("offendersThrough");
-        if (!dropForHigher.isSelected() && !k.has("dropForHigher") && !rushSet && !cloakSet && !backOffSet && !throughSet) {
+        boolean inSightSet = offendersInSight.isSelected() || k.has("offendersInSight");
+        if (!dropForHigher.isSelected() && !k.has("dropForHigher") && !rushSet && !cloakSet && !backOffSet && !throughSet
+                && !inSightSet) {
             return out; // off and never set: the config stays as it was
         }
         if (backOffSet) {
@@ -430,6 +436,9 @@ final class KillSection implements Section {
         }
         if (throughSet) {
             k.put("offendersThrough", offendersThrough.isSelected());
+        }
+        if (inSightSet) {
+            k.put("offendersInSight", offendersInSight.isSelected());
         }
         if (dropForHigher.isSelected() || k.has("dropForHigher")) {
             k.put("dropForHigher", dropForHigher.isSelected());

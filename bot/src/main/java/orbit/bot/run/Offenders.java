@@ -66,6 +66,26 @@ public final class Offenders {
         this.ctx = ctx;
     }
 
+    /** When {@link #observe} last looked: a remembered player seen then is in sight now. */
+    private long observedAt = Long.MIN_VALUE;
+    /**
+     * The module's «only the offenders in sight, where they are now» (off by default, as at the behemoth's wait point):
+     * a player out of sight leaves no circle where he was seen last.
+     */
+    private java.util.function.BooleanSupplier inSightOnly = () -> false;
+
+    void setInSightOnly(java.util.function.BooleanSupplier on) {
+        inSightOnly = on;
+    }
+
+    /** The remembered players whose circles count now: all of {@link #seen}, or those in sight only. */
+    private java.util.Collection<Seen> counted() {
+        if (!inSightOnly.getAsBoolean()) {
+            return seen.values();
+        }
+        return seen.values().stream().filter(s -> s.nanos() == observedAt).toList();
+    }
+
     private BotConfig.Flee config() {
         return ctx.config().get().flee();
     }
@@ -111,6 +131,7 @@ public final class Offenders {
     void observe(WorldSnapshot w) {
         WorldSnapshot.Hero h = w.hero();
         long now = w.nanos();
+        observedAt = now;
         notePlayers(w);
         Set<Integer> group = new java.util.HashSet<>();
         w.group().members().forEach(m -> group.add(m.id()));
@@ -163,7 +184,7 @@ public final class Offenders {
         stations = stations(w, f.stationRadius());
         // the window shows the players kept off (the config's own option), not the bot's own keeping off NPCs and
         // stations (that is the bot's internal mechanics)
-        shown = !f.avoid() ? List.of() : seen.values().stream().map(s -> new Circle(s.name(), s.x(), s.y(), r)).toList();
+        shown = !f.avoid() ? List.of() : counted().stream().map(s -> new Circle(s.name(), s.x(), s.y(), r)).toList();
     }
 
     /** The circles kept clear now, any thread. */
@@ -230,7 +251,7 @@ public final class Offenders {
         }
         if (players && on()) {
             double r = config().avoidRadius();
-            for (Seen s : seen.values()) {
+            for (Seen s : counted()) {
                 out.add(new double[] {s.x(), s.y(), r});
             }
         }
@@ -269,7 +290,7 @@ public final class Offenders {
             return null;
         }
         double r = config().avoidRadius();
-        return seen.values().stream()
+        return counted().stream()
                 .filter(s -> Math.hypot(s.x() - h.x(), s.y() - h.y()) <= r)
                 .min(java.util.Comparator.comparingDouble(s -> Math.hypot(s.x() - h.x(), s.y() - h.y())))
                 .map(Seen::name).orElse(null);
@@ -400,7 +421,7 @@ public final class Offenders {
         Seen nearest = null;
         double nd = Double.MAX_VALUE;
         List<double[]> centres = new ArrayList<>();
-        for (Seen s : seen.values()) {
+        for (Seen s : counted()) {
             centres.add(new double[] {s.x(), s.y()});
             double d = Math.hypot(s.x() - h.x(), s.y() - h.y());
             if (d <= r && d < nd) {

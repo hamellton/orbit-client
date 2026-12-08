@@ -160,6 +160,14 @@ public interface BotModule {
     }
 
     /**
+     * The config's «only the offenders in sight, where they are now» (off by default): as at the behemoth's wait point,
+     * a remembered player out of sight leaves no circle where he was seen last (by default it stays 20 s).
+     */
+    default boolean offendersInSightOnly() {
+        return false;
+    }
+
+    /**
      * True while the module rushes a target flagged {@code RUSH}: the runner leaves no repair, flight or keeping off
      * offenders to it till the target is dead (never leave while the invoke lives).
      */

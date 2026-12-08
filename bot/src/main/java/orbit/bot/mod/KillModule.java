@@ -91,6 +91,12 @@ public final class KillModule implements BotModule {
         return ctx.config().get().moduleSettings("kill").path("offendersThrough").asBoolean(false);
     }
 
+    /** {@code modules.kill.offendersInSight} (off by default). */
+    @Override
+    public boolean offendersInSightOnly() {
+        return ctx.config().get().moduleSettings("kill").path("offendersInSight").asBoolean(false);
+    }
+
     /** {@code modules.kill.offendersBackOff} (off by default). */
     @Override
     public boolean backOffStraight() {

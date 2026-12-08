@@ -549,7 +549,9 @@ are not decompiled. The options are from `reference/astra-config.json` (sections
         `modules.kill.offendersThrough` «Offenders: fly to the targets through their circles» — players' circles neither
         bar a target nor bend the way to it (`BotModule.throughOffenders`, the navigator keeps only the stations'
         circles), and while a target is fought the ship is not pushed out (no moving away, no pause on a new sighting);
-        repair and fleeing stay as set (unlike a RUSH target). Tests: `OffendersTest`. Copies of configs with them on are
+        repair and fleeing stay as set (unlike a RUSH target); `modules.kill.offendersInSight` «Offenders: only those in
+        sight, where they are now» — as at the behemoth's wait point only the players seen now count, at their current
+        place (`Offenders.counted`); by default a circle stays 20 s where the player was last seen. Tests: `OffendersTest`. Copies of configs with them on are
         made beside the old ones, the old configs are untouched;
       - a Wi-Fi drop: turn Wi-Fi off for ~1 min or change the network; the log says «the server is silent for 30 s —
         connection lost», «Connection to the game lost — doing nothing…», a reconnection, «Connection restored —
