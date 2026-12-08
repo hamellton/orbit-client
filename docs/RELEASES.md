@@ -3,6 +3,17 @@
 The bot's published versions, «major.minor.patch» (docs/UPDATE.md «Version numbers»): what each one brought and how it
 was checked. Machines on a version take a newer one by themselves between their runs.
 
+## 1.1.0 (2026-12-08)
+
+- The Fiesta event gate (docs/FIESTA.md §6): the gate module enters it by its window at portal 303 on x-1 for Galaxy
+  Coupons — the highest level the coupons pay or a set one, then the next after a cleared one, a coupon reserve, a pause
+  when coupons are short; inside every NPC is killed at the reference radius and the ship waits for the server to send
+  it home after wave 18; the activity rewards are claimed while the event is seen. Maps 494–498 have their own gate entry
+  (they were listed under Trinity). The default config "Galaxy Gates Fiesta" and a "Fiesta" block in the config window's
+  "Gates" tab.
+- Checked: all tests (the Fiesta ones: the catalog, the level choice, the window, the entry, no event, the rewards); the
+  config window's block by off-window rendering. Not checked live: the event is not on.
+
 ## 1.0.0 (2026-12-08)
 
 - Version numbers «major.minor.patch» (shown in the settings window and the journal); a hidden sequence number decides
