@@ -395,6 +395,34 @@ public final class ManagerWindow {
             }
 
             @Override
+            public boolean pinned(String account) {
+                return grouped.groups.pinned.contains(account);
+            }
+
+            @Override
+            public void unpin(String account) {
+                grouped.groups.setPinned(account, false);
+            }
+
+            @Override
+            public boolean closeAccountTab(String account) {
+                ManagedAccount a = account(account);
+                if (a.phase() == ManagedAccount.Phase.RUNNING
+                        && !StopDialog.stop(frame, orbit.app.I18n.t("Close the tab"), List.of(a), orbit.app.I18n.t("and close the tab"))) {
+                    return false; // in game and cancelled
+                }
+                dropAccount(account);
+                refresh();
+                return true;
+            }
+
+            @Override
+            public String tabTooltip(String account) {
+                ManagedAccount a = account(account);
+                return a == null ? null : GroupedTabs.tooltip(MainWindow.Tab.of(a), grouped.groups);
+            }
+
+            @Override
             public void lowGroup(String account) {
                 LowGroupDialog.show(frame, new ArrayList<>(vault.accounts().keySet()), account);
             }

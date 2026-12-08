@@ -63,6 +63,28 @@ public final class DeckView {
         default void settings() {
         }
 
+        /** The account keeps a tab of its own though it has a group (Board's pin). */
+        default boolean pinned(String account) {
+            return false;
+        }
+
+        /** The pin taken off (a grouped account's tab closed by its ✕, as Board does). */
+        default void unpin(String account) {
+        }
+
+        /**
+         * An ungrouped account's tab closed by its ✕, as Board does: the account stops (after the usual question when it
+         * is in the game) and leaves this run's tabs; {@code false} = cancelled, the tab stays.
+         */
+        default boolean closeAccountTab(String account) {
+            return true;
+        }
+
+        /** The account tab's tooltip (Board's: pilot, server, group, config, what it does), {@code null} = none. */
+        default String tabTooltip(String account) {
+            return null;
+        }
+
         void lowGroup(String account);
 
         /** The saved start sets, as a menu. */
@@ -198,7 +220,7 @@ public final class DeckView {
      * of a small window, the map the rest.
      */
     final class TabPicker extends JComponent {
-        static final int HEIGHT = 34;
+        static final int HEIGHT = 40;
         private boolean hover;
 
         TabPicker() {
@@ -207,8 +229,10 @@ public final class DeckView {
             addMouseListener(new java.awt.event.MouseAdapter() {
                 @Override
                 public void mousePressed(java.awt.event.MouseEvent e) {
-                    if (e.getX() <= 6 + boxWidth()) { // the box only, not the bar beside it
-                        DeckStyle.show(menu(), TabPicker.this, 6, getHeight() - 2);
+                    if (e.getX() >= MARGIN && e.getX() <= MARGIN + boxWidth()) {
+                        javax.swing.JPopupMenu m = menu();
+                        m.setPopupSize(Math.max(boxWidth(), m.getPreferredSize().width), m.getPreferredSize().height);
+                        DeckStyle.show(m, TabPicker.this, MARGIN, getHeight() - 5);
                     }
                 }
 
@@ -264,19 +288,14 @@ public final class DeckView {
             return new java.awt.Dimension(200, HEIGHT);
         }
 
-        /**
-         * The box as wide as the longest tab's name needs (a chosen tab never changes its width), at least 240 px, never
-         * wider than the window — not the window's whole width.
-         */
+        /** The box: the window's whole width less the margins (it is the window's only row of tabs). */
         int boxWidth() {
-            java.awt.FontMetrics fb = getFontMetrics(getFont().deriveFont(java.awt.Font.BOLD, 13f));
-            int longest = 0;
-            for (int i = 0; i < tabs.getTabCount(); i++) {
-                longest = Math.max(longest, fb.stringWidth(tabs.getTitleAt(i)));
-            }
-            int want = longest + 12 + 18 + 70 + 34; // dot, name, «N/M», chevron
-            return Math.max(240, Math.min(want, Math.max(240, getWidth() - 12)));
+            return Math.max(120, getWidth() - 2 * MARGIN);
         }
+
+        private static final int MARGIN = 8;
+        /** The chevron's own section at the right, behind a thin divider. */
+        private static final int CHEVRON = 34;
 
         @Override
         protected void paintComponent(java.awt.Graphics g0) {
@@ -286,14 +305,33 @@ public final class DeckView {
             DeckPalette p = DeckPalette.p();
             g.setColor(p.surface());
             g.fillRect(0, 0, getWidth(), getHeight());
-            int x = 6;
-            int y = 4;
-            int w = Math.min(boxWidth(), getWidth() - 12);
-            int h = getHeight() - 8;
+            int x = MARGIN;
+            int y = 6;
+            int w = boxWidth();
+            int h = getHeight() - 12;
+            java.awt.Shape box = new java.awt.geom.RoundRectangle2D.Double(x, y, w - 1, h - 1, 6, 6);
             g.setColor(hover ? p.hover() : p.field());
-            g.fillRoundRect(x, y, w - 1, h - 1, 10, 10);
+            g.fill(box);
+            // a thin accent line along the bottom, as under a selected tab: this box is the tabs
+            java.awt.Shape clip = g.getClip();
+            g.clip(box);
+            g.setColor(p.accent());
+            g.fillRect(x, y + h - 3, w, 2);
+            g.setClip(clip);
             g.setColor(hover ? p.accent() : orbit.app.gui.Theme.CONTROL_BORDER);
-            g.drawRoundRect(x, y, w - 1, h - 1, 10, 10);
+            g.setStroke(new java.awt.BasicStroke(1f));
+            g.draw(box);
+            // the chevron's section
+            int div = x + w - CHEVRON;
+            g.setColor(orbit.app.gui.Theme.CONTROL_BORDER);
+            g.drawLine(div, y + 6, div, y + h - 7);
+            int cx = div + CHEVRON / 2;
+            int cy = y + h / 2 - 1;
+            g.setColor(hover ? p.accent() : p.dim());
+            g.setStroke(new java.awt.BasicStroke(1.8f, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND));
+            g.drawLine(cx - 4, cy - 2, cx, cy + 2);
+            g.drawLine(cx, cy + 2, cx + 4, cy - 2);
+            // the tab: its dot, its name, and «i of n» in a small badge before the divider
             int i = tabs.getSelectedIndex();
             String title = i < 0 ? "" : tabs.getTitleAt(i);
             javax.swing.Icon icon = i < 0 ? null : tabs.getIconAt(i);
@@ -303,11 +341,23 @@ public final class DeckView {
                 tx += icon.getIconWidth() + 8;
             }
             java.awt.Font bold = getFont().deriveFont(java.awt.Font.BOLD, 13f);
-            java.awt.Font plain = getFont().deriveFont(12f);
-            String count = (i + 1) + "/" + tabs.getTabCount();
+            java.awt.Font small = getFont().deriveFont(11f);
+            String count = (i + 1) + " / " + tabs.getTabCount();
             java.awt.FontMetrics fb = g.getFontMetrics(bold);
-            java.awt.FontMetrics fp = g.getFontMetrics(plain);
-            int room = x + w - 34 - fp.stringWidth(count) - 10 - tx;
+            java.awt.FontMetrics fs = g.getFontMetrics(small);
+            int bw = fs.stringWidth(count) + 12;
+            int bh = fs.getHeight() + 2;
+            int bx = div - 8 - bw;
+            int by = y + (h - bh) / 2;
+            g.setColor(p.surface());
+            g.fillRoundRect(bx, by, bw, bh, 4, 4);
+            g.setColor(orbit.app.gui.Theme.CONTROL_BORDER);
+            g.setStroke(new java.awt.BasicStroke(1f));
+            g.drawRoundRect(bx, by, bw - 1, bh - 1, 4, 4);
+            g.setFont(small);
+            g.setColor(p.dim());
+            g.drawString(count, bx + 6, by + (bh + fs.getAscent() - fs.getDescent()) / 2);
+            int room = bx - 10 - tx;
             String shown = title;
             if (fb.stringWidth(shown) > room) {
                 while (shown.length() > 1 && fb.stringWidth(shown + "…") > room) {
@@ -315,19 +365,9 @@ public final class DeckView {
                 }
                 shown += "…";
             }
-            int base = y + (h + fb.getAscent() - fb.getDescent()) / 2;
             g.setFont(bold);
             g.setColor(p.text());
-            g.drawString(shown, tx, base);
-            g.setFont(plain);
-            g.setColor(p.dim());
-            g.drawString(count, x + w - 30 - fp.stringWidth(count), base);
-            int cx = x + w - 16;
-            int cy = y + h / 2 - 1;
-            g.setColor(hover ? p.accent() : p.dim());
-            g.setStroke(new java.awt.BasicStroke(1.8f, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND));
-            g.drawLine(cx - 4, cy - 2, cx, cy + 2);
-            g.drawLine(cx, cy + 2, cx + 4, cy - 2);
+            g.drawString(shown, tx, y + (h + fb.getAscent() - fb.getDescent()) / 2 - 1);
             g.dispose();
         }
     }
@@ -378,7 +418,7 @@ public final class DeckView {
         accounts = new AccountsPage(local, ibot ? ViewMode.IBOT : ViewMode.DECK);
         tabs.addTab(orbit.app.I18n.t("Accounts"), accounts.component());
         tiles = new TilesPage(local, null);
-        tabs.addTab(orbit.app.I18n.t("All"), tiles.component());
+        // «All» as Board's: there once an account has been started this run (refreshGroups)
         refresh();
         DeckStyle.apply(tabs);
         root.add(picker, java.awt.BorderLayout.NORTH);
@@ -528,6 +568,7 @@ public final class DeckView {
         accounts.refresh();
         tiles.refresh();
         refreshGroups(rows);
+        openStarted(rows);
         groups.values().forEach(TilesPage::refresh);
         opened.values().forEach(AccountTab::refresh);
         refreshTitles(rows);
@@ -556,7 +597,14 @@ public final class DeckView {
                 p.dispose();
             }
         }
-        int at = 2;
+        boolean anyStarted = rows.stream().anyMatch(r -> r.running() || r.started());
+        int allAt = tabs.indexOfComponent(tiles.component());
+        if (anyStarted && allAt < 0) {
+            tabs.insertTab(orbit.app.I18n.t("All"), null, tiles.component(), null, 1);
+        } else if (!anyStarted && allAt >= 0) {
+            tabs.remove(tiles.component());
+        }
+        int at = anyStarted ? 2 : 1;
         for (String g : now) {
             TilesPage p = groups.get(g);
             if (p == null) {
@@ -573,23 +621,58 @@ public final class DeckView {
         }
     }
 
-    /** The tabs' dots: a group's worst state, an account's own. */
+    /**
+     * As Board's tabs: an account started this run without a group (or pinned to its own tab) gets its tab at once,
+     * not selected; one whose tab was closed gets it again when it is started again.
+     */
+    private void openStarted(List<AccountRow> rows) {
+        for (AccountRow r : rows) {
+            boolean started = r.running() || r.started();
+            if (!started) {
+                shut.remove(r.name()); // a stop and a new start: its tab comes back
+                continue;
+            }
+            if ((r.group().isEmpty() || host.pinned(r.name())) && !opened.containsKey(r.name()) && !shut.contains(r.name())) {
+                add(r.name());
+            }
+        }
+    }
+
+    /** Accounts whose own tab was closed by its ✕ this run (not opened again by itself till they start again). */
+    private final java.util.Set<String> shut = new java.util.HashSet<>();
+
+    /** The tabs' titles and dots as Board's: «group · N started», «name · server»; a group's worst state, an account's own. */
     private void refreshTitles(List<AccountRow> rows) {
         for (int i = 0; i < tabs.getTabCount(); i++) {
             java.awt.Component c = tabs.getComponentAt(i);
             for (java.util.Map.Entry<String, TilesPage> e : groups.entrySet()) {
                 if (e.getValue().component() == c) {
                     List<AccountRow> in = rows.stream().filter(r -> r.group().equals(e.getKey())).toList();
+                    List<String> started = in.stream().filter(r -> r.running() || r.started()).map(AccountRow::name).toList();
                     tabs.setIconAt(i, new AccountsPage.Dot(groupColor(in)));
-                    tabs.setTitleAt(i, e.getKey() + "  " + in.stream().filter(AccountRow::running).count() + "/" + in.size());
+                    set(i, e.getKey() + " · " + started.size(),
+                            orbit.app.I18n.t("Group «") + e.getKey() + "»: " + String.join(", ", started));
                 }
             }
             for (java.util.Map.Entry<String, AccountTab> e : opened.entrySet()) {
                 if (e.getValue() == c) {
-                    rows.stream().filter(r -> r.name().equals(e.getKey())).findFirst()
-                            .ifPresent(r -> tabs.setIconAt(tabs.indexOfComponent(c), new AccountsPage.Dot(r.color())));
+                    int at = i;
+                    rows.stream().filter(r -> r.name().equals(e.getKey())).findFirst().ifPresent(r -> {
+                        tabs.setIconAt(at, new AccountsPage.Dot(r.color()));
+                        set(at, r.server().isEmpty() ? r.name() : r.name() + " · " + r.server(), host.tabTooltip(r.name()));
+                    });
                 }
             }
+        }
+    }
+
+    /** A title and tooltip, written only when they changed (no relayout every second). */
+    private void set(int i, String title, String tip) {
+        if (!title.equals(tabs.getTitleAt(i))) {
+            tabs.setTitleAt(i, title);
+        }
+        if (!java.util.Objects.equals(tip, tabs.getToolTipTextAt(i))) {
+            tabs.setToolTipTextAt(i, tip);
         }
     }
 
@@ -605,6 +688,12 @@ public final class DeckView {
 
     /** The account's own tab in Deck (made once, kept till its ✕), selected. */
     void open(String account) {
+        shut.remove(account);
+        tabs.setSelectedComponent(add(account));
+    }
+
+    /** The account's tab, made when missing, not selected. */
+    private AccountTab add(String account) {
         AccountTab tab = opened.get(account);
         if (tab == null) {
             tab = new AccountTab(account);
@@ -613,7 +702,7 @@ public final class DeckView {
             tabs.addTab(account, tab);
             refreshTitles(host.rows());
         }
-        tabs.setSelectedComponent(tab);
+        return tab;
     }
 
     /** Group tabs closed by their ✕: back when one of the group's accounts starts again. */
@@ -648,6 +737,11 @@ public final class DeckView {
         refresh();
     }
 
+    /** A tab's ✕ (tests). */
+    void closeForTest(java.awt.Component c) {
+        close(c);
+    }
+
     private void close(java.awt.Component c) {
         String g = groupOf(c);
         if (g != null) {
@@ -656,7 +750,17 @@ public final class DeckView {
         }
         for (java.util.Map.Entry<String, AccountTab> e : List.copyOf(opened.entrySet())) {
             if (e.getValue() == c) {
-                opened.remove(e.getKey());
+                String name = e.getKey();
+                // as Board's ✕: a grouped account's tab is only hidden (it goes on, seen on its group's tab, the pin
+                // off); an ungrouped one stops after the usual question, cancelled — the tab stays
+                boolean grouped = host.rows().stream().anyMatch(r -> r.name().equals(name) && !r.group().isEmpty());
+                if (grouped) {
+                    host.unpin(name);
+                } else if (!host.closeAccountTab(name)) {
+                    return;
+                }
+                shut.add(name);
+                opened.remove(name);
                 tabs.remove(c);
                 e.getValue().dispose();
             }

@@ -117,6 +117,13 @@ class DeckViewTest {
         }
 
         final List<JComponent> dropped = new ArrayList<>();
+        boolean closeTab = true;
+
+        @Override
+        public boolean closeAccountTab(String account) {
+            asked.add("closeTab " + account);
+            return closeTab;
+        }
 
         final List<JComponent> accountViews = new ArrayList<>();
 
@@ -445,7 +452,8 @@ class DeckViewTest {
             assertEquals(java.util.Set.of("Gates", "Palladium"), v.groupTabs());
             javax.swing.JTabbedPane tabs = (javax.swing.JTabbedPane) v.component();
             assertTrue(tabs.getTitleAt(2).startsWith("Gates"), tabs.getTitleAt(2));
-            assertTrue(tabs.getTitleAt(3).startsWith("Palladium  1/2"), tabs.getTitleAt(3));
+            assertEquals("Palladium · 1", tabs.getTitleAt(3), "as Board's: the group's accounts started this run");
+            assertEquals("Group «Palladium»: pal-a", tabs.getToolTipTextAt(3));
 
             v.open("pal-a");
             assertEquals(java.util.Set.of("pal-a"), v.accountTabs());
@@ -471,6 +479,45 @@ class DeckViewTest {
         // (the big cards' totals tabs are let go too)
         assertTrue(h.dropped.containsAll(h.accountViews) && h.accountViews.size() == 1, "left: the account's view let go");
         assertTrue(v.accountTabs().isEmpty());
+    }
+
+    @Test
+    void tabsComeAsBoardsDo() {
+        FakeHost h = new FakeHost();
+        h.rows.add(row("loose", "", false, null));
+        h.rows.add(row("grp", "Gates", false, null));
+        DeckView v = new DeckView(h);
+        try {
+            javax.swing.JTabbedPane tabs = (javax.swing.JTabbedPane) v.component();
+            assertEquals(1, tabs.getTabCount(), "nothing started yet: «Accounts» only, no «All»");
+            h.rows.set(0, row("loose", "", true, null));
+            h.rows.set(1, row("grp", "Gates", true, null));
+            v.refresh();
+            List<String> titles = new ArrayList<>();
+            for (int i = 0; i < tabs.getTabCount(); i++) {
+                titles.add(tabs.getTitleAt(i));
+            }
+            assertEquals(List.of("Accounts", "All", "Gates · 1", "loose · ge1"), titles,
+                    "started: «All», the group, and the ungrouped account's own tab at once (not selected)");
+            assertEquals(0, tabs.getSelectedIndex());
+
+            // the ungrouped account's ✕ stops it as Board's does; cancelled, the tab stays
+            h.closeTab = false;
+            v.closeForTest(tabs.getComponentAt(3));
+            assertEquals(4, tabs.getTabCount(), "the stop cancelled: the tab stays");
+            h.closeTab = true;
+            v.closeForTest(tabs.getComponentAt(3));
+            assertEquals(3, tabs.getTabCount());
+            v.refresh();
+            assertEquals(3, tabs.getTabCount(), "closed: not opened again by itself while it runs");
+            h.rows.set(0, row("loose", "", false, null));
+            v.refresh();
+            h.rows.set(0, row("loose", "", true, null));
+            v.refresh();
+            assertEquals(4, tabs.getTabCount(), "started again: its tab is back");
+        } finally {
+            v.dispose();
+        }
     }
 
     @Test

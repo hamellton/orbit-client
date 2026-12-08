@@ -68,7 +68,8 @@ The work goes on the `ui-v2` branch; into `dev` only on request. Mockups (local,
    how much is left), «Gates» (a gate being built or set up: parts and lives). In L the row of three numbers is removed
    (they are in the «Totals» tab), in S the map and numbers are removed.
 5. Done (2026-12-05): group tabs and account tabs in Deck (`DeckView`):
-   - after «All» a tab per group (by name), the title «group  running/total», the dot is the worst state (red — a
+   - after «All» a tab per group (by name), the title as Board's «group · N» (N = its accounts started this run, the
+     tooltip lists them; before 2026-12-08 it was «group  running/total»), the dot is the worst state (red — a
      problem, green — someone works, gray — all stand); inside the same tiles (`TilesPage` with a group): a summary of
      the group, «Start group» / «Stop group». A group is gone — its tab too;
    - a double click (on a table row or a tile's map) and «Open the account tab» open the account tab in Deck itself,
@@ -290,8 +291,10 @@ names Deck and Radar are used.
   `deckRunning.<group>`). A filter that left no account — the page has a caption about it, not emptiness.
 
 - «Map only» in Classic (2026-12-05): instead of rows of tabs on top — one selector (`DeckView.TabPicker`: state dot,
-  tab name, N/M, an arrow; a click — a list of all tabs, for an account tab — «Close tab»; the wheel flips through;
-  width by the longest tab name, not less than 240 px, not the whole window), the map gets their place. The selector
+  tab name, «i / n» in a small badge, an arrow in its own section; a click — a list of all tabs as wide as the box, for
+  an account tab — «Close tab»; the wheel flips through; since 2026-12-08 the window's whole width less 8 px margins,
+  corners rounded by 6 px only, a thin accent line along its bottom as under a selected tab, 40 px high), the map gets
+  their place. The selector
   only when all conditions hold: «Map only», an account tab is open, the window is narrower than 1000 px
   (`DeckView.SMALL_WIDTH`; the height is not looked at — fitting to the map changes it); otherwise the tabs are as they
   were (on «Accounts», «All», groups, in a big window). The window is fitted to the account map's shape again, as in
@@ -346,3 +349,21 @@ names Deck and Radar are used.
   game») until it is removed with the «Remove from "All"» item in its menu (like the ✕ of a tab in Board; `Host.forget`,
   `GroupedTabs.started`, `AccountRow.started`); started again — visible again. A group tab appears when the first of its
   accounts is started, and stays until closed with ✕. The «Accounts» and «All» tabs are always there.
+
+## Tabs as Board's (2026-12-08)
+
+Classic and iBot open and title their tabs as Board does (`DeckView.refreshGroups`, `openStarted`, `refreshTitles`):
+
+- «Accounts» always; «All» only once an account has been started this run (before: always, from the program's start);
+- a group's tab once one of its accounts has been started this run (as before), titled «group · N started» with the
+  tooltip «Group «X»: a, b»;
+- an account's own tab opens by itself, not selected, when the account starts without a group or pinned to its own
+  tab (Board's pin, `Host.pinned`); grouped ones are seen on their group's tab and open by a double click as before;
+- the title «name · server», the tooltip Board's (`Host.tabTooltip` → `GroupedTabs.tooltip`: pilot, server, group,
+  config, what it does);
+- the ✕ as Board's: a grouped account's tab is hidden (the account goes on, its pin is taken off); an ungrouped
+  account's tab stops the account after the usual question (`Host.closeAccountTab` → `StopDialog`, cancelled — the tab
+  stays) and the account leaves this run's tabs; a closed tab is not opened again by itself until the account is
+  started again.
+
+Checked by `DeckViewTest.tabsComeAsBoardsDo` and an off-window render (dark, light; Classic 1100 px, iBot 430 px).

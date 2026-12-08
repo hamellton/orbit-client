@@ -207,12 +207,20 @@ Go through every point before a commit; what is deliberately not done is recorde
 
 ## 3c. Journal 2026-12-08
 
+- Classic's and iBot's tabs as Board's: «All» only after the first start this run, groups «group · N» with the list in
+  the tooltip, an ungrouped (or pinned) account's own tab opens by itself, «name · server» with Board's tooltip, the ✕
+  as Board's (docs/DECK.md «Tabs as Board's»). iBot's tab selector redrawn: the whole width, barely rounded, the count
+  in a badge, the arrow in its own section, an accent line along the bottom. Rendered off-window in both themes;
+  `DeckViewTest.tabsComeAsBoardsDo`. Not checked live — in §4.
+
 - The gear ⚙ and the settings window (language, look, theme, updates) in all three looks instead of the three controls
   on the bar; the theme names agree in gender in ru/uk. Rendered off-window in the dark and light
   theme, en/ru/uk (the window keeps 507 px: the hint wraps at 360), the bars of Board, Classic and iBot (430 px) with
   the gear. Not checked live (no program running here) and not on Windows — in §4.
 
 ### §4. Open (undecided or not checked live)
+- Classic's Board-like tabs (the account tabs opening by themselves, the ✕ stopping an ungrouped account) and the new
+  iBot tab selector: checked by a test and off-window rendering, not live, not on Windows.
 - The settings window and the gear: checked only by off-window rendering; live switching of language, look and theme
   from it, and the window on Windows, not checked yet.
 
