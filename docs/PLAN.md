@@ -1383,7 +1383,7 @@ itself remained — by the command `configs import-profile <folder | profile.jso
 ### The «Default» folder by category (2026-12-05)
 
 There got to be many program configs, so in the config window and in the config drop-down lists the «Default» folder is one,
-and inside it subfolders: Farming (Cubikon, Palladium), Galaxy Gates (ABG, ABG Fast, Zeta, Kappa, Trinity, LoW), Eternal
+and inside it subfolders: Farming (Cubikon, Palladium), Galaxy Gates (ABG, ABG Fast, Zeta, Kappa, Trinity, Fiesta, LoW), Eternal
 Gate (EBG), Behemoth, Blacklight (Invoke, Invoke Train, Impulse), Mimesis; then «Leveling» and the user's folders. In a closed
 list the chosen config is seen as «🔒 Default (program) › Galaxy Gates › name». The subfolder's name is translated. A
 subfolder is a line `[Category]` in `orbit/config/defaults/index.txt`; in `ConfigStore` it is the folder «Default ·
@@ -1536,7 +1536,7 @@ EMP/ISH, cloaking, gate spins, the Behemoth train roles.
 | Hitac | the Hitac event boss |
 | Deep Space Echoes | the DSE event maps (also needed by the Galaxy Trek DSE mission) |
 | Gauntlet of Plutus, Vortex of Terror, Voyager's Ascent | event gates (VoG is also a Galaxy Trek mission) |
-| Frozen Lab, Fiesta gate, Chaos Protegit, Spaceball | seasonal events |
+| Frozen Lab, Chaos Protegit, Spaceball | seasonal events (the Fiesta gate — **done**, not checked live: docs/FIESTA.md §6) |
 | Strokelight | the other Blacklight boss |
 | Player fight module, player hunter | fight enemies, hold a map |
 | A general follow-the-leader module | today following exists only inside the Behemoth module |

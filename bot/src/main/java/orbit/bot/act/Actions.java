@@ -310,6 +310,30 @@ public final class Actions {
         sender.accept(r);
     }
 
+    /**
+     * Enters the Fiesta gate at a level 1–5 ({@code Birthday2025GateEnterRequest}; on the wire the level is a bit,
+     * {@code 1 << (level − 1)}, as the window's open levels — docs/FIESTA.md §2).
+     */
+    public void fiestaEnter(int level) {
+        orbit.protocol.gen.Birthday2025GateEnterRequest r = new orbit.protocol.gen.Birthday2025GateEnterRequest();
+        r.level = orbit.world.WorldSnapshot.Fiesta.wire(level);
+        sender.accept(r);
+    }
+
+    /** Asks for Fiesta's activity points ({@code Birthday2025PointRewardRequest}, the window flag on as a reference module sends it). */
+    public void fiestaPoints() {
+        orbit.protocol.gen.Birthday2025PointRewardRequest r = new orbit.protocol.gen.Birthday2025PointRewardRequest();
+        r.openWindow = true;
+        sender.accept(r);
+    }
+
+    /** Claims Fiesta's activity rewards ({@code Birthday2025ClaimRequest}): {@code 0} — every reward level reached. */
+    public void fiestaClaim(int rewardLevel) {
+        orbit.protocol.gen.Birthday2025ClaimRequest r = new orbit.protocol.gen.Birthday2025ClaimRequest();
+        r.rewardLevel = rewardLevel;
+        sender.accept(r);
+    }
+
     /** Starts building {@code amount} of a recipe in the assembly ({@code AssemblyBuildRequest}). */
     public void assemblyBuild(String recipe, int amount) {
         orbit.protocol.gen.AssemblyBuildRequest r = new orbit.protocol.gen.AssemblyBuildRequest();

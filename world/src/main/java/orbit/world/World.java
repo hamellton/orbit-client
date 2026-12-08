@@ -427,6 +427,29 @@ public final class World {
                 log.info("Trinity: window — attribute {}, difficulty up to {}, keys {}{}", p.attributeType, p.openDifficulty,
                         p.curLootAmount, p.isFree ? ", free" : "");
             }
+            case orbit.protocol.gen.Birthday2025GateWindowCommand p -> {
+                boolean plain = p.commandList.stream().anyMatch(r -> r.level == 3 || r.level == 5);
+                Map<Integer, Integer> costs = new java.util.TreeMap<>();
+                String lootId = "";
+                for (orbit.protocol.gen.Birthday2025GateRewardCommand r : p.commandList) {
+                    int l = WorldSnapshot.Fiesta.level(r.level, plain);
+                    if (l >= 1 && l <= 5) {
+                        costs.put(l, r.costAmount);
+                    }
+                    if (lootId.isEmpty() && r.costLootId != null) {
+                        lootId = r.costLootId;
+                    }
+                }
+                fiesta = new WorldSnapshot.Fiesta(p.curLootAmount, p.curLevel, Map.copyOf(costs), lootId, nanos,
+                        fiesta.points(), fiesta.rewardLevel(), fiesta.claimed(), fiesta.pointsNanos());
+                log.info("Fiesta: window — coupons {}, open levels mask {}, prices {}", p.curLootAmount, p.curLevel, costs);
+            }
+            case orbit.protocol.gen.Birthday2025PointRewardCommand p -> {
+                fiesta = fiesta.withPoints(p.curPoints, p.curRewardLevel,
+                        p.claimedIndexes == null ? java.util.Set.of() : java.util.Set.copyOf(p.claimedIndexes), nanos);
+                log.info("Fiesta: activity points {}, reward level {}, claimed {}", p.curPoints, p.curRewardLevel,
+                        p.claimedIndexes);
+            }
             case orbit.protocol.gen.TrinityTrialsDropLevelCommand p -> {
                 WorldSnapshot.TrinityLevel l = new WorldSnapshot.TrinityLevel(p.currentLevel, p.nextLevel, p.max,
                         p.costLootId == null ? "" : p.costLootId, p.costLootAmount, p.lootAmount, p.building, p.buildSeconds,
@@ -815,7 +838,7 @@ public final class World {
                 new WorldSnapshot.Damage(Map.copyOf(dealt), Map.copyOf(received), Map.copyOf(taken)),
                 new WorldSnapshot.Gates(Map.copyOf(gates), gateMoney, gateSamples, gateEnergyCost, gateSpinAmounts,
                         gateSpinSelected, gateInfoNanos, gateSetup, gateSetupError, gateSetupNanos, gateSpinError,
-                        gateSpinNanos, trinity, eternal, low, escort, dispatch, chromin), Map.copyOf(slotBars));
+                        gateSpinNanos, trinity, eternal, low, escort, dispatch, chromin, fiesta), Map.copyOf(slotBars));
     }
 
     private WorldSnapshot.Escort escort = WorldSnapshot.Escort.NONE;
@@ -879,6 +902,7 @@ public final class World {
     /** The galaxy gates by the builder's number (kept over map changes: the account's). */
     private final Map<Integer, WorldSnapshot.Gate> gates = new HashMap<>();
     private WorldSnapshot.Chromin chromin = WorldSnapshot.Chromin.NONE;
+    private WorldSnapshot.Fiesta fiesta = WorldSnapshot.Fiesta.NONE;
     private double gateMoney = -1;
     private double gateSamples = -1;
     private int gateEnergyCost;

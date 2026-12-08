@@ -17,7 +17,7 @@ class ConfigFoldersTest {
 
     static final List<String> DEFAULTS = List.of("Behemoth", "Behemoth Bold", "Behemoth Careful", "Behemoth Follow", "Behemoth Leader", "Behemoth Train", "Behemoth Train Follow", "Blacklight Impulse", "Blacklight Invoke 1-BL",
             "Blacklight Invoke 2-BL", "Blacklight Invoke 3-BL",
-            "Blacklight Invoke Train 1-BL", "Blacklight Invoke Train 2-BL", "Blacklight Invoke Train 3-BL", "Cubikon", "EBG", "EBG 256", "EBG Fast", "Galaxy Gates ABG", "Galaxy Gates ABG Fast", "Galaxy Gates Kappa", "Galaxy Gates LoW",
+            "Blacklight Invoke Train 1-BL", "Blacklight Invoke Train 2-BL", "Blacklight Invoke Train 3-BL", "Cubikon", "EBG", "EBG 256", "EBG Fast", "Galaxy Gates ABG", "Galaxy Gates ABG Fast", "Galaxy Gates Fiesta", "Galaxy Gates Kappa", "Galaxy Gates LoW",
             "Galaxy Gates Trinity", "Galaxy Gates Zeta", "Mimesis EIC 2-4", "Mimesis MMO 1-4",
             "Mimesis VRU 3-4", "Palladium");
 
@@ -40,7 +40,7 @@ class ConfigFoldersTest {
         List<String> folders = List.copyOf(store.folders().keySet());
         assertEquals(List.of("Default · Farming", "Default · Galaxy Gates", "Default · Eternal Gate", "Default · Behemoth",
                 "Default · Blacklight", "Default · Mimesis", ConfigStore.LEVELING_FOLDER), folders.subList(0, 7));
-        assertEquals(List.of("Galaxy Gates ABG", "Galaxy Gates ABG Fast", "Galaxy Gates Kappa", "Galaxy Gates LoW", "Galaxy Gates Trinity",
+        assertEquals(List.of("Galaxy Gates ABG", "Galaxy Gates ABG Fast", "Galaxy Gates Fiesta", "Galaxy Gates Kappa", "Galaxy Gates LoW", "Galaxy Gates Trinity",
                 "Galaxy Gates Zeta"), store.folders().get("Default · Galaxy Gates"));
         assertEquals("Default · Farming", store.folderOf("Cubikon"));
         for (String f : folders.subList(0, 7)) {

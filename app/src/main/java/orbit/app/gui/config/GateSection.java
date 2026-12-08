@@ -27,7 +27,7 @@ final class GateSection implements Section {
 
     static final String KEY = BotConfig.Module.GALAXY_GATE.key();
     /** The gates the module knows, the first test's first (docs/GALAXY-GATES.md). */
-    static final List<String> ALL = List.of("alpha", "beta", "gamma", "zeta", "kappa", "trinity", "delta", "epsilon",
+    static final List<String> ALL = List.of("alpha", "beta", "gamma", "zeta", "kappa", "trinity", "fiesta", "delta", "epsilon",
             "lambda", "kronos", "hades", "kuiper");
     /** Translated anew after a change of the window's language; the same object within one language. */
     static String[] SPINS() {
@@ -41,6 +41,11 @@ final class GateSection implements Section {
     /** Translated anew after a change of the window's language; the same object within one language. */
     static String[] DIFFICULTY() {
         return orbit.world.I18n.cached("orbit/app/gui/config/GateSection.java#DIFFICULTY", () -> new String[] {orbit.app.I18n.t("highest unlocked"), "1 (I)", "2 (II)", "3 (III)", "4 (IV)", "5 (V)"});
+    }
+
+    /** Fiesta's level choice: 0 the highest the coupons pay, then I–V. Translated anew after a change of language. */
+    static String[] FIESTA_LEVEL() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/GateSection.java#FIESTA_LEVEL", () -> new String[] {orbit.app.I18n.t("highest affordable"), "1 (I)", "2 (II)", "3 (III)", "4 (IV)", "5 (V)"});
     }
 
     /** One row of the gate list. */
@@ -135,6 +140,11 @@ final class GateSection implements Section {
     private final JCheckBox trinitySkip = new JCheckBox(orbit.app.I18n.t("Speed up the module upgrade for xiralite"));
     private final ItemBox trinityLaser = new ItemBox(orbit.config.ItemCatalog.LASERS, true);
     private final JComboBox<String> trinityLaserFrom = new JComboBox<>(new String[] {"I", "II", "III", "IV", "V"});
+    /** Fiesta (docs/FIESTA.md): the level, the coupons kept, the next level after a cleared one, the activity rewards. */
+    private final JComboBox<String> fiestaLevel = new JComboBox<>(FIESTA_LEVEL());
+    private final JSpinner fiestaReserve = Form.number(0, 100_000, 10);
+    private final JCheckBox fiestaNext = new JCheckBox(orbit.app.I18n.t("After a cleared level — the next one"));
+    private final JCheckBox fiestaClaim = new JCheckBox(orbit.app.I18n.t("Claim the activity rewards"));
 
     // the simple top: the way and the building as choices over the same fields
     private final javax.swing.ButtonGroup ways = new javax.swing.ButtonGroup();
@@ -218,6 +228,10 @@ final class GateSection implements Section {
         trinityLaserFrom.setToolTipText(orbit.app.I18n.t("From which arena difficulty to fire the chosen ammo; below it — the config's ammo"));
         trinityUpgrade.setToolTipText(orbit.app.I18n.t("Before entering Trinity, upgrade the OS module with quantum prisms: it sets laser quality"));
         trinitySkip.setToolTipText(orbit.app.I18n.t("While a module upgrades — speed up for xiralite; the bot never pays uridium"));
+        fiestaLevel.setToolTipText(orbit.app.I18n.t("Level I–V; above the unlocked or affordable one — a lower one is taken; «highest affordable» — the highest the coupons pay"));
+        fiestaReserve.setToolTipText(orbit.app.I18n.t("Galaxy Coupons never spent on an entry"));
+        fiestaNext.setToolTipText(orbit.app.I18n.t("After clearing a level enter the next one, if unlocked and the coupons pay"));
+        fiestaClaim.setToolTipText(orbit.app.I18n.t("While the event runs: ask for the activity points every minute and claim every reward reached"));
 
         for (int i = 0; i < FORMATION_NPCS.size(); i++) {
             npcFormation.add(new ItemBox(orbit.config.ItemCatalog.FORMATIONS, true));
@@ -358,6 +372,12 @@ final class GateSection implements Section {
                 .row(orbit.app.I18n.t("…from difficulty"), trinityLaserFrom)
                 .row("", trinityUpgrade)
                 .row("", trinitySkip)
+                .section("Fiesta")
+                .row(orbit.app.I18n.t("Level"), fiestaLevel)
+                .row(orbit.app.I18n.t("Keep coupons"), fiestaReserve)
+                .row("", fiestaNext)
+                .row("", fiestaClaim)
+                .note(orbit.app.I18n.t("The birthday event gate: entered for Galaxy Coupons at the portal on x-1; no portal — no event, checked again in 5 min."))
                 .section(orbit.app.I18n.t("Formations per NPC in gates"))
                 .note(orbit.app.I18n.t("Not chosen — the combat formation from the config. On the last stage — the end-of-gates formation."));
         for (int i = 0; i < FORMATION_NPCS.size(); i++) {
@@ -566,6 +586,10 @@ final class GateSection implements Section {
         trinityLaserFrom.setSelectedIndex(Math.max(0, Math.min(4, m.path("trinityHardFrom").asInt(2) - 1)));
         trinityUpgrade.setSelected(m.path("trinityUpgrade").asBoolean(true));
         trinitySkip.setSelected(m.path("trinitySkip").asBoolean(true));
+        fiestaLevel.setSelectedIndex(Math.max(0, Math.min(5, m.path("fiestaLevel").asInt(0))));
+        Form.set(fiestaReserve, m.path("fiestaReserve").asInt(0));
+        fiestaNext.setSelected(m.path("fiestaNext").asBoolean(false));
+        fiestaClaim.setSelected(m.path("fiestaClaim").asBoolean(true));
         fightModeInGate.setSelected(m.path("fightModeInGate").asBoolean(true));
         JsonNode fn = m.path("fast");
         fast.setSelected(fn.path("enabled").asBoolean(false));
@@ -686,6 +710,10 @@ final class GateSection implements Section {
         m.put("trinityHardFrom", trinityLaserFrom.getSelectedIndex() + 1);
         m.put("trinityUpgrade", trinityUpgrade.isSelected());
         m.put("trinitySkip", trinitySkip.isSelected());
+        m.put("fiestaLevel", fiestaLevel.getSelectedIndex());
+        m.put("fiestaReserve", Form.intOf(fiestaReserve));
+        m.put("fiestaNext", fiestaNext.isSelected());
+        m.put("fiestaClaim", fiestaClaim.isSelected());
         m.put("fightModeInGate", fightModeInGate.isSelected());
         ObjectNode fn = m.putObject("fast");
         fn.put("enabled", fast.isSelected());

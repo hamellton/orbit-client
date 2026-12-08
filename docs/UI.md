@@ -229,6 +229,9 @@ Go through every point before a commit; what is deliberately not done is recorde
   the gear. Not checked live (no program running here) and not on Windows — in §4.
 
 ### §4. Open (undecided or not checked live)
+- The config window's "Gates" tab, block "Fiesta" (2026-12-08): checked by off-window rendering in both themes and three
+  languages at 620 and 430 px (at 430 the right column is cut as in the blocks above it, as the whole form in such a
+  render); live and on Windows not checked. The window is common to all three looks.
 - The tabs' header in every look (the scrolled accounts' row, «« »», the selector under 1000 px), every started
   account's own tab, the ✕ as Board's: checked by tests and off-window rendering, not live, not on Windows.
 - The settings window and the gear: checked only by off-window rendering; live switching of language, look and theme

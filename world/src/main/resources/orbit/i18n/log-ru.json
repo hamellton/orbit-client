@@ -3600,5 +3600,16 @@
  "the update is not signed by the bot's key": "обновление не подписано ключом бота",
  "the downloaded archive does not match the signed manifest": "скачанный архив не совпадает с подписанным описанием",
  "the archive has no program (lib and bin)": "в архиве нет программы (lib и bin)",
- "the update manifest is incomplete": "описание обновления неполное"
+ "the update manifest is incomplete": "описание обновления неполное",
+ "Fiesta: entering — waiting for the map": "Fiesta: вхожу — жду карту",
+ "Fiesta: window — choosing the level": "Fiesta: окно — выбираю уровень",
+ "Fiesta: waiting for the map portals": "Fiesta: жду порталы карты",
+ "Fiesta: looking for the portal": "Fiesta: ищу портал",
+ "Fiesta: flying to the portal": "Fiesta: лечу к порталу",
+ "Fiesta: waiting for the window": "Fiesta: жду окно",
+ "Fiesta: entering level": "Fiesta: вхожу на уровень",
+ "no Fiesta portal on the map (": "на карте нет портала Fiesta (",
+ "the Fiesta window did not respond": "окно Fiesta не ответило",
+ "not enough Galaxy Coupons — have": "не хватает Galaxy Coupons — есть",
+ ", keeping": ", оставляю"
 }

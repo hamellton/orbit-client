@@ -1,6 +1,7 @@
 # Fiesta gate: what it is, how reference bots pass it, what a port needs
 
-Status: analysis only (2026-12-08). Nothing of it is built yet; the bot does not enter Fiesta.
+Status (2026-12-08): built in the gate module (§6) and the default config "Galaxy Gates Fiesta"; checked by tests, not live
+(the event is not on now). §1–§5 are the analysis it is built from.
 
 Sources: the protocol (`reference/protocol/packets-2026-12-07.json`, `docs/api/protocol/`: the `Birthday2025*` packets), the
 maps (`reference/maps/maps.json`), and reference material studied locally (not in git): a memory bot's simple gate plugin, a
@@ -170,3 +171,40 @@ The profile's group, invitation and draw sections hold player names and display 
    with the gate list `[fiesta]`; the reference profile's values above are the alternatives where they differ.
 
 Unknown: the waves of levels III–V, the prices, an entry limit per day, the event's dates.
+
+## 6. How we do it (built 2026-12-08, not checked live)
+
+The logic of the entry and the levels follows the packet module (§3), the fight inside follows the memory-bot plugin (every NPC
+killed at the reference radius, no jump to a next map); what the plugin lacks — the coupon count, the reserve, the pause when
+coupons are short, the activity rewards — is the packet module's automation, and «the next level after a cleared one» is the
+second packet bot's.
+
+- **Catalog** (`GateCatalog`): the gate `fiesta` — maps 494–498 (no longer under Trinity; Trinity keeps 499–508), entry portal
+  303, 18 waves, mark «⦓», its own NPC table (`fiesta()`: 580; UberStreuner 600; Pyrospire and Vinespire 620 as Trinity's); an
+  NPC no table names — 580 (`FIESTA_RADIUS`). `PortalTypes`: 303 = "Fiesta".
+- **World** (`World`, `WorldSnapshot.Fiesta`): the window — coupons, the open levels' mask, each level's price (levels on the
+  wire as bits; a 3 or a 5 among them would mean plain numbers); the activity points — points, the reward level reached, the
+  levels claimed.
+- **Requests** (`Actions`): `fiestaEnter(level)` sends the bit, `fiestaPoints()`, `fiestaClaim(0)`.
+- **Out of a gate** (`GateModule.fiesta`), Fiesta in the gate list: on x-1 (event gates alone — no visit to the base) to portal 303;
+  near it the jump (as Trinity's window) and the portal's activation (`MapAssetActivationRequest`, as the packet module; every 3 s);
+  no portal for 10 s — no event, the gate skipped for 5 min; no window for 30 s — skipped for 5 min. A window is used for one
+  entry, 1.5 s after it came: the level `fiestaPick` — wanted `fiestaLevel` (0 = 5), with `fiestaNext` and a level cleared in
+  this session at least the next one, never above the highest open, down while the price is above the coupons less
+  `fiestaReserve`; none — "not enough Galaxy Coupons", skipped for 5 min; after the request 15 s for the map.
+- **Activity rewards** (`fiestaClaim`, on by default): once the event is seen in the session (its portal or window), out of a gate
+  the points are asked every minute and every reward level reached is claimed (`ClaimRequest(0)`); no event seen — nothing is
+  sent.
+- **In the gate**: the common gate fight (circling round the centre, the catalog's rules, the config's first); the wave from the
+  NPCs' names; no next portal; the home portal only after wave 18 (the server sends the ship home itself); no fast way. The
+  status line: "Gates Fiesta: fight, wave 7 of 18, level 2". Leaving after wave 18 without a death — the level counts as
+  cleared (Totals: done, seconds, deaths).
+- **Settings** (`modules.gate`): `fiestaLevel` 0–5, `fiestaReserve`, `fiestaNext`, `fiestaClaim`; the config window's
+  "Gates" tab has the gate in the list and a "Fiesta" block (level, coupons kept, next level, rewards).
+- **Default config "Galaxy Gates Fiesta"** (Default › Galaxy Gates), the reference profile's values (§4): fight configuration 1
+  Drill, travel 1 Wheel, run and repair 2 Wheel; MCB-50, RSB-75, PLT-2021; repair 20–89 %; revive at the portal, 5 s before and
+  after; honour break 30 min; boxes off; pet off (HP Link below 65 % when it is on); DMG-B01/B02 and HP-B01/B02 bought; level I
+  and the next one after each cleared (`fiestaLevel` 1, `fiestaNext` on), no reserve, rewards claimed; no spins, no kamikaze.
+
+Not checked (no event now): the portal type 303 and whether the jump alone opens the window; the prices; what comes after the
+last wave; the waves of levels III–V. First live run: one account, the sniffer on (docs/FIESTA.md §5 item 1).

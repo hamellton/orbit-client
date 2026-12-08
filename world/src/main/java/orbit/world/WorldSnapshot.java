@@ -98,10 +98,18 @@ public record WorldSnapshot(long nanos, Hero hero, Map<Integer, Ship> ships, Map
     public record Gates(Map<Integer, Gate> gates, double money, double samples, int energyCost, List<Integer> spinAmounts,
                         int spinSelected, long infoNanos, int setupGate, int setupError, long setupNanos, int spinError,
                         long spinNanos, Trinity trinity, Eternal eternal, Low low, Escort escort, Dispatch dispatch,
-                        Chromin chromin) {
+                        Chromin chromin, Fiesta fiesta) {
 
         public static final Gates NONE = new Gates(Map.of(), -1, -1, 0, List.of(), 0, 0, 0, 0, 0, 0, 0, Trinity.NONE,
-                Eternal.NONE, Low.NONE, Escort.NONE, Dispatch.NONE, Chromin.NONE);
+                Eternal.NONE, Low.NONE, Escort.NONE, Dispatch.NONE, Chromin.NONE, Fiesta.NONE);
+
+        public Gates(Map<Integer, Gate> gates, double money, double samples, int energyCost, List<Integer> spinAmounts,
+                     int spinSelected, long infoNanos, int setupGate, int setupError, long setupNanos, int spinError,
+                     long spinNanos, Trinity trinity, Eternal eternal, Low low, Escort escort, Dispatch dispatch,
+                     Chromin chromin) {
+            this(gates, money, samples, energyCost, spinAmounts, spinSelected, infoNanos, setupGate, setupError, setupNanos,
+                    spinError, spinNanos, trinity, eternal, low, escort, dispatch, chromin, Fiesta.NONE);
+        }
 
         public Gates(Map<Integer, Gate> gates, double money, double samples, int energyCost, List<Integer> spinAmounts,
                      int spinSelected, long infoNanos, int setupGate, int setupError, long setupNanos, int spinError,
@@ -307,6 +315,59 @@ public record WorldSnapshot(long nanos, Hero hero, Map<Integer, Ship> ships, Map
         /** The same window with the OS module's state the server sent last. */
         public Trinity withLevel(TrinityLevel l) {
             return new Trinity(attribute, offered, openDifficulty, lootId, keys, free, nanos, l);
+        }
+    }
+
+    /**
+     * The Fiesta event gate (docs/FIESTA.md): its window ({@code Birthday2025GateWindowCommand}) — the Galaxy Coupons there
+     * are, the open levels as a bit mask ({@code curLevel}: 1, 2, 4, 8, 16), each level's price (level 1–5 → coupons) and
+     * when it came ({@code 0} never); the activity points ({@code Birthday2025PointRewardCommand}) — the reward level
+     * reached, the reward levels claimed, when they came.
+     */
+    public record Fiesta(int coupons, int openMask, Map<Integer, Integer> costs, String costLootId, long nanos,
+                         int points, int rewardLevel, java.util.Set<Integer> claimed, long pointsNanos) {
+
+        public static final Fiesta NONE = new Fiesta(0, 0, Map.of(), "", 0, 0, 0, java.util.Set.of(), 0);
+
+        /** The highest open level 1–5 (the mask's highest bit; nothing open — 1, as the first level is open to all). */
+        public int highestOpen() {
+            return openMask <= 0 ? 1 : Math.min(5, Integer.numberOfTrailingZeros(Integer.highestOneBit(openMask)) + 1);
+        }
+
+        /** A level's price in coupons, {@code -1} when the window did not name it. */
+        public int cost(int level) {
+            return costs.getOrDefault(level, -1);
+        }
+
+        /** A reward level reached and not claimed yet. */
+        public boolean claimable() {
+            for (int i = 1; i <= rewardLevel; i++) {
+                if (!claimed.contains(i)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /** The same window with new activity points. */
+        public Fiesta withPoints(int points, int rewardLevel, java.util.Set<Integer> claimed, long at) {
+            return new Fiesta(coupons, openMask, costs, costLootId, nanos, points, rewardLevel, claimed, at);
+        }
+
+        /**
+         * The level 1–5 of a level number on the wire: the window's levels are bits (1, 2, 4, 8, 16); a 3 or a 5 among
+         * them means plain numbers ({@code plain}).
+         */
+        public static int level(int wire, boolean plain) {
+            if (plain) {
+                return wire;
+            }
+            return wire > 0 && Integer.bitCount(wire) == 1 ? Integer.numberOfTrailingZeros(wire) + 1 : 0;
+        }
+
+        /** The wire number of a level 1–5 ({@code 1 << (level − 1)}), {@code 0} for any other. */
+        public static int wire(int level) {
+            return level >= 1 && level <= 5 ? 1 << (level - 1) : 0;
         }
     }
 

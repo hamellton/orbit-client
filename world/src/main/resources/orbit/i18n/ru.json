@@ -4705,5 +4705,15 @@
  "To the last account's tab": "К последней вкладке аккаунта",
  "After a game patch and when a new version is out; never amid a gate, LoW or an escort: the update waits for the run's end": "После патча игры и когда вышла новая версия; никогда посреди порта, LoW или сопровождения: обновление ждёт конца забега",
  "Available": "Доступна",
- "version": "версия"
+ "version": "версия",
+ "After a cleared level — the next one": "После пройденного уровня — следующий",
+ "After clearing a level enter the next one, if unlocked and the coupons pay": "После прохождения уровня входить на следующий, если он открыт и хватает купонов",
+ "Claim the activity rewards": "Забирать награды за активность",
+ "Galaxy Coupons never spent on an entry": "Сколько Galaxy Coupons никогда не тратить на вход",
+ "Keep coupons": "Оставлять купонов",
+ "Level I–V; above the unlocked or affordable one — a lower one is taken; «highest affordable» — the highest the coupons pay": "Уровень I–V; выше открытого или оплачиваемого — берётся ниже; «наивысший по купонам» — самый высокий, на который хватает купонов",
+ "The birthday event gate: entered for Galaxy Coupons at the portal on x-1; no portal — no event, checked again in 5 min.": "Врата события дня рождения: вход за Galaxy Coupons у портала на x-1; нет портала — нет события, проверка снова через 5 мин.",
+ "While the event runs: ask for the activity points every minute and claim every reward reached": "Пока идёт событие: раз в минуту спрашивать очки активности и забирать каждую полученную награду",
+ "highest affordable": "наивысший по купонам",
+ "[Default] Fiesta: the birthday event gate — its window at portal 303 on x-1, from level I and after each cleared level the next one while the coupons pay; 18 waves, everyone killed, no boxes; the activity rewards claimed; no event — checked again in 5 min; fight Drill, travel and run Wheel, MCB-50 and RSB, damage and HP boosters": "[По умолчанию] Fiesta: врата события дня рождения — окно у портала 303 на x-1, с уровня I и после каждого пройденного уровня следующий, пока хватает купонов; 18 волн, бьются все, без ящиков; награды за активность забираются; нет события — проверка снова через 5 мин; бой Drill, полёт и бегство Wheel, MCB-50 и RSB, бустеры урона и HP"
 }

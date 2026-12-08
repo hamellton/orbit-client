@@ -155,6 +155,23 @@ public final class GateCatalog {
         return m;
     }
 
+    /**
+     * Fiesta's NPCs (docs/FIESTA.md, levels I and II as met in a reference profile): the reference radius 580, the bosses
+     * and the spires as Trinity's table (the same NPCs).
+     */
+    static Map<String, Integer> fiesta() {
+        Map<String, Integer> m = new LinkedHashMap<>();
+        for (String n : List.of("streuner", "lordakia", "mordon", "saimon", "devolarium", "kristallin", "sibelon",
+                "sibelonit", "kristallon", "barracuda", "saboteur", "boss lordakium", "boss devolarium", "protegit",
+                "demaner", "magma stalker", "spore stalker", "veil stalker", "chronospire")) {
+            m.put(n, FIESTA_RADIUS);
+        }
+        m.put("uberstreuner", 600);
+        m.put("pyrospire", 620);
+        m.put("vinespire", 620);
+        return m;
+    }
+
     /** LoW's NPCs (docs/LOW.md): proven profiles' radii (all 540; one reference module: Century Falcon 580). */
     static Map<String, Integer> low() {
         Map<String, Integer> m = new java.util.LinkedHashMap<>();
@@ -177,6 +194,13 @@ public final class GateCatalog {
      */
     public static final int LOW_RELAY_BASE = 100_000_100;
     public static final List<Integer> LOW_RELAY_ORDER = List.of(100_000_104, 100_000_102, 100_000_103, 100_000_101);
+
+    /** The Fiesta gate's key, its entry portal's type on x-1 and its waves (docs/FIESTA.md). */
+    public static final String FIESTA = "fiesta";
+    public static final int FIESTA_PORTAL = 303;
+    public static final int FIESTA_WAVES = 18;
+    /** A Fiesta NPC no table names: the reference radius (580 and 590 in the reference modules and profiles). */
+    public static final int FIESTA_RADIUS = 580;
 
     public static final List<Gate> ALL = List.of(
             new Gate("alpha", "α Alpha", 1, 34, 40, List.of(51), 2, false, "α", abg(),
@@ -203,8 +227,13 @@ public final class GateCatalog {
             // LoW (docs/LOW.md): no builder, the group gate's instance behind portal 34 on x-3; four relays, the Century Falcon
             new Gate("low", "LoW", 0, 0, 0, List.of(LOW_MAP), LOW_PORTAL, false, "", low(), Set.of()),
             new Gate("trinity", "Trinity Trials", 0, 0, 20,
-                    List.of(494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508), 304, false, "⦓",
-                    trinity(), Set.of()));
+                    List.of(499, 500, 501, 502, 503, 504, 505, 506, 507, 508), 304, false, "⦓",
+                    trinity(), Set.of()),
+            // Fiesta (docs/FIESTA.md): the birthday event gate, levels I–V on maps 494–498 behind portal 303 on x-1,
+            // entered by its window for Galaxy Coupons; 18 waves marked «⦓N» as Trinity's
+            new Gate(FIESTA, "Fiesta", 0, 0, FIESTA_WAVES, List.of(494, 495, 496, 497, 498), FIESTA_PORTAL, false, "⦓",
+                    fiesta(), Set.of()));
+
 
     /**
      * The Mimesis escort's maps (docs/MIMESIS.md; a public portal table's «Mimesis escort maps», maps.json group
@@ -321,7 +350,8 @@ public final class GateCatalog {
         Set<String> flags = gate.kamikaze().contains(bare)
                 ? Set.of(BotConfig.NpcFlag.KAMIKAZE.name(), BotConfig.NpcFlag.HOLD_TARGET.name())
                 : Set.of(BotConfig.NpcFlag.HOLD_TARGET.name());
-        return new BotConfig.NpcRule(radius != null ? radius : 560, 0, true, flags, Set.copyOf(gate.maps()), null);
+        int fallback = FIESTA.equals(gate.key()) ? FIESTA_RADIUS : 560;
+        return new BotConfig.NpcRule(radius != null ? radius : fallback, 0, true, flags, Set.copyOf(gate.maps()), null);
     }
 
     /**

@@ -9274,5 +9274,101 @@
 "Оновлення бота: це найновіша версія (",
 ")"
 ]
+},
+{
+"p": [
+"Fiesta: entering level ",
+" — costs ",
+", coupons ",
+" (open up to ",
+")"
+],
+"t": [
+"Fiesta: входжу на рівень ",
+" — коштує ",
+", купонів ",
+" (відкрито до ",
+")"
+]
+},
+{
+"p": [
+"Fiesta: claiming the activity rewards — points ",
+", reward level ",
+", claimed ",
+""
+],
+"t": [
+"Fiesta: забираю нагороди за активність — очок ",
+", рівень нагород ",
+", забрано ",
+""
+]
+},
+{
+"p": [
+"Fiesta: last wave ",
+" (level ",
+")"
+],
+"t": [
+"Fiesta: остання хвиля ",
+" (рівень ",
+")"
+]
+},
+{
+"p": [
+"From Fiesta level ",
+" exited — cleared in ",
+" min"
+],
+"t": [
+"З Fiesta рівня ",
+" вийшов — пройдено за ",
+" хв"
+]
+},
+{
+"p": [
+"From Fiesta level ",
+" exited at wave ",
+" of ",
+""
+],
+"t": [
+"З Fiesta рівня ",
+" вийшов на хвилі ",
+" з ",
+""
+]
+},
+{
+"p": [
+"Fiesta: window — coupons ",
+", open levels mask ",
+", prices ",
+""
+],
+"t": [
+"Fiesta: вікно — купонів ",
+", маска відкритих рівнів ",
+", ціни ",
+""
+]
+},
+{
+"p": [
+"Fiesta: activity points ",
+", reward level ",
+", claimed ",
+""
+],
+"t": [
+"Fiesta: очок активності ",
+", рівень нагород ",
+", забрано ",
+""
+]
 }
 ]

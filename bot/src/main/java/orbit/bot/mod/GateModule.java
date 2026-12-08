@@ -20,11 +20,14 @@ import org.slf4j.LoggerFactory;
  * {@code build} — and its portal ({@link GateCatalog.Gate#portal}) jumped into. In a gate: the NPCs (the config's rules,
  * else the catalog's), the boxes between waves, else the map's centre; a portal of the gate (the next stage of ABG, ζ1 → ζ2
  * → ζ3) once nothing is left to fight; the gate completed — out by its home portal, else a new login (a common approach).
- * Trinity Trials is entered by its window's request, no portal.
+ * Trinity Trials is entered by its window's request, no portal. Fiesta (docs/FIESTA.md) by its window at portal 303 on x-1,
+ * for Galaxy Coupons, at the level the coupons pay.
  *
  * <p>Settings ({@code modules.gate}): {@code gates} — the order, each {@code "alpha"} or {@code {gate, on, minLives}};
  * {@code build}, {@code spinAmount}, {@code multiplier}, {@code energyOnly}, {@code keepUridium}, {@code place};
- * {@code boxRadius}; {@code trinityAttribute} (1 Hellfire, 2 Genome), {@code trinityDifficulty} (1–5, 0 = the highest open).
+ * {@code boxRadius}; {@code trinityAttribute} (1 Hellfire, 2 Genome), {@code trinityDifficulty} (1–5, 0 = the highest open);
+ * {@code fiestaLevel} (1–5, 0 = the highest the coupons pay), {@code fiestaReserve} (coupons kept), {@code fiestaNext}
+ * (after a cleared level the next one), {@code fiestaClaim} (the activity rewards claimed).
  */
 public final class GateModule implements BotModule {
 
@@ -46,6 +49,12 @@ public final class GateModule implements BotModule {
     /** A completed gate with no portal home this long: a new login. */
     static final long OUT_WAIT_MS = 20_000;
     static final long TRINITY_ENTER_MS = 15_000;
+    /** Fiesta (a reference module's timings): the window counts this long, it is answered this long after it came. */
+    static final long FIESTA_WINDOW_MS = 30_000;
+    static final long FIESTA_ENTER_DELAY_MS = 1_500;
+    /** Fiesta: the activity points asked this often while the event is seen; a claim at most this often. */
+    static final long FIESTA_POINTS_MS = 60_000;
+    static final long FIESTA_CLAIM_MS = 10_000;
     /** The jump is pressed this close to a portal (the server offers it up to ~500). */
     static final double JUMP_RANGE = 450;
     /** The escort's portal of the same type as ζ's stands at the centre of the base maps. */
@@ -146,6 +155,21 @@ public final class GateModule implements BotModule {
         int x = trinityOnly(settings()) ? trinityMap(settings()) : 1;
         orbit.world.maps.MapCatalog.MapInfo home = h.factionId() > 0 ? ctx.maps().byName(h.factionId() + "-" + x) : null;
         return home != null ? home.id() : 0;
+    }
+
+    /**
+     * Only event gates on the list (Trinity, Fiesta): no builder, so no visit to the base — straight to the event's
+     * portal on x-1 (Trinity alone: where {@link #trinityMap} says).
+     */
+    boolean eventOnly(JsonNode s) {
+        List<Entry> list = entries(s);
+        return !list.isEmpty() && list.stream().allMatch(e -> e.gate().builderId() == 0
+                && ("trinity".equals(e.gate().key()) || GateCatalog.FIESTA.equals(e.gate().key())));
+    }
+
+    /** The list has Fiesta on it. */
+    boolean fiestaListed(JsonNode s) {
+        return entries(s).stream().anyMatch(e -> GateCatalog.FIESTA.equals(e.gate().key()));
     }
 
     /** Only Trinity Trials on the list: no portal to fly to, its window is asked where {@link #trinityMap} says. */
@@ -362,7 +386,7 @@ public final class GateModule implements BotModule {
      * not Trinity, they keep their own ways. {@code null} — the gate module as before.
      */
     GateFast fast(GateCatalog.Gate g) {
-        if (g == null || "eternal".equals(g.key()) || "trinity".equals(g.key())) {
+        if (g == null || "eternal".equals(g.key()) || "trinity".equals(g.key()) || GateCatalog.FIESTA.equals(g.key())) {
             return null;
         }
         GateFast f = GateFast.of(settings());
@@ -746,6 +770,9 @@ public final class GateModule implements BotModule {
         if (inGate != null) {
             gateLeft(w);
         }
+        if (fiestaListed(settings())) {
+            fiestaRewards(settings(), w, ctx.now());
+        }
         if (eternalMode()) {
             ebgOutside(w);
             return;
@@ -765,8 +792,8 @@ public final class GateModule implements BotModule {
 
     private boolean toBase(WorldSnapshot w) {
         WorldSnapshot.Hero h = w.hero();
-        if (!toRefinery || h.mapId() != workingMap() || trinityOnly(settings())) {
-            return false; // Trinity alone: no builder to use at the base, straight to its portal
+        if (!toRefinery || h.mapId() != workingMap() || eventOnly(settings())) {
+            return false; // event gates alone (Trinity, Fiesta): no builder to use at the base, straight to the portal
         }
         WorldSnapshot.Asset base = ownBase(w);
         if (base == null) {
@@ -825,7 +852,7 @@ public final class GateModule implements BotModule {
                 continue;
             }
             if (g.builderId() == 0) {
-                if (trinity(s, w, now)) {
+                if (GateCatalog.FIESTA.equals(g.key()) ? fiesta(s, w, now) : trinity(s, w, now)) {
                     return;
                 }
                 continue;
@@ -895,7 +922,7 @@ public final class GateModule implements BotModule {
      * {@code true} — building now: the build window closes only after a while without spins.
      */
     private boolean buildInGate(JsonNode s, GateCatalog.Gate here, WorldSnapshot w) {
-        if (!on(s, "buildInGate", false) || !on(s, "build", false) || eternalMode() || trinityOnly(s)) {
+        if (!on(s, "buildInGate", false) || !on(s, "build", false) || eternalMode() || eventOnly(s)) {
             return false;
         }
         long now = ctx.now();
@@ -1483,6 +1510,188 @@ public final class GateModule implements BotModule {
     private long trinityFirstAsk;
     private long trinityNoPortalSince;
 
+    // ---- Fiesta (docs/FIESTA.md) ----
+
+    /** The window used for an entry ({@code nanos}): a window answers one entry request. */
+    private long fiestaWindowUsed;
+    private long fiestaEnterAt = Long.MIN_VALUE / 2;
+    private long fiestaFirstAsk;
+    private long fiestaNoPortalSince;
+    private long fiestaActivatedAt = Long.MIN_VALUE / 2;
+    private long fiestaPointsAt = Long.MIN_VALUE / 2;
+    private long fiestaClaimAt = Long.MIN_VALUE / 2;
+    /** The event seen this session (its portal or its window): only then the activity points are asked. */
+    private boolean fiestaSeen;
+    /** The last level cleared (for {@code fiestaNext}), the highest wave seen in this run and the run's map. */
+    private int fiestaCleared;
+    private int fiestaWave;
+    private int fiestaMap;
+
+    /** Fiesta's level 1–5 by its map (494 Fiesta I … 498 Fiesta V), {@code 0} for another map. */
+    public static int fiestaLevelOf(int mapId) {
+        return mapId >= 494 && mapId <= 498 ? mapId - 493 : 0;
+    }
+
+    /**
+     * The level to enter (a reference module's choice with the second reference bot's «next level»): wanted
+     * {@code fiestaLevel} 1–5, 0 = 5; with {@code next} and a level cleared — at least the one after it; never above the
+     * highest open; then down while the price is above the coupons less the reserve (a level the window names no price for
+     * — paid while any coupon is above the reserve). {@code 0} — none is paid.
+     */
+    public static int fiestaPick(WorldSnapshot.Fiesta f, int wanted, int reserve, boolean next, int cleared) {
+        int want = wanted <= 0 ? 5 : Math.min(5, wanted);
+        if (next && cleared > 0) {
+            want = Math.min(5, Math.max(want, cleared + 1));
+        }
+        int spend = f.coupons() - Math.max(0, reserve);
+        for (int l = Math.min(want, f.highestOpen()); l >= 1; l--) {
+            int cost = f.cost(l);
+            if (cost >= 0 ? cost <= spend : spend > 0) {
+                return l;
+            }
+        }
+        return 0;
+    }
+
+    /** Its window at portal 303 on x-1, then the level the coupons pay; true while busy with it. */
+    private boolean fiesta(JsonNode s, WorldSnapshot w, long now) {
+        GateCatalog.Gate g = GateCatalog.byKey(GateCatalog.FIESTA);
+        WorldSnapshot.Fiesta f = w.gates().fiesta();
+        if (ms(now - fiestaEnterAt) < TRINITY_ENTER_MS) {
+            show("Fiesta: entering — waiting for the map");
+            return true;
+        }
+        boolean fresh = f.nanos() != 0 && f.nanos() != fiestaWindowUsed && ms(now - f.nanos()) < FIESTA_WINDOW_MS;
+        if (fresh) {
+            fiestaSeen = true;
+            fiestaFirstAsk = 0;
+            if (ms(now - f.nanos()) < FIESTA_ENTER_DELAY_MS) {
+                show("Fiesta: window — choosing the level");
+                return true;
+            }
+            int level = fiestaPick(f, (int) num(s, "fiestaLevel", 0), (int) num(s, "fiestaReserve", 0),
+                    s.path("fiestaNext").asBoolean(false), fiestaCleared);
+            fiestaWindowUsed = f.nanos();
+            if (level == 0) {
+                int want = Math.min(Math.max(1, (int) num(s, "fiestaLevel", 0)), f.highestOpen());
+                skip(g, "not enough Galaxy Coupons — have " + f.coupons() + ", level " + want + " costs "
+                        + (f.cost(want) >= 0 ? f.cost(want) : "?") + ", keeping " + (int) num(s, "fiestaReserve", 0));
+                return false;
+            }
+            log.info("Fiesta: entering level {} — costs {}, coupons {} (open up to {})", level,
+                    f.cost(level) >= 0 ? f.cost(level) : "?", f.coupons(), f.highestOpen());
+            ctx.actions().fiestaEnter(level);
+            fiestaEnterAt = now;
+            show("Fiesta: entering level " + level);
+            return true;
+        }
+        WorldSnapshot.Portal portal = w.portals().isEmpty() ? null : entryPortal(g, w);
+        if (portal == null) {
+            fiestaFirstAsk = 0;
+            if (w.portals().isEmpty()) {
+                show("Fiesta: waiting for the map portals");
+                return true;
+            }
+            if (fiestaNoPortalSince == 0) {
+                fiestaNoPortalSince = now;
+            }
+            if (ms(now - fiestaNoPortalSince) > 10_000) {
+                fiestaNoPortalSince = 0;
+                skip(g, "no Fiesta portal on the map (" + g.portal() + ") — no event on the server");
+                return false;
+            }
+            show("Fiesta: looking for the portal");
+            return true;
+        }
+        fiestaSeen = true;
+        fiestaNoPortalSince = 0;
+        if (!w.activatable().containsKey(portal.id())) {
+            fiestaFirstAsk = 0;
+            ctx.ship().want(config().general().run());
+            jumpInto(w, portal, now);
+            show("Fiesta: flying to the portal");
+            return true;
+        }
+        if (fiestaFirstAsk == 0) {
+            fiestaFirstAsk = now;
+        }
+        if (ms(now - fiestaFirstAsk) > FIESTA_WINDOW_MS) {
+            fiestaFirstAsk = 0;
+            skip(g, "the Fiesta window did not respond");
+            return false;
+        }
+        // the window: the jump at its portal (as Trinity's) and the portal's activation (as a reference module asks it)
+        jumpInto(w, portal, now);
+        double d = Math.hypot(portal.x() - w.hero().x(), portal.y() - w.hero().y());
+        if (d <= JUMP_RANGE && ms(now - fiestaActivatedAt) > 3_000) {
+            ctx.actions().activateAsset(portal.id());
+            fiestaActivatedAt = now;
+        }
+        show("Fiesta: waiting for the window");
+        return true;
+    }
+
+    /**
+     * The activity rewards (a reference module's automation, {@code fiestaClaim}, on by default): while the event is seen
+     * the points are asked every minute out of a gate, every reward level reached is claimed at once ({@code 0} = all).
+     */
+    private void fiestaRewards(JsonNode s, WorldSnapshot w, long now) {
+        if (!s.path("fiestaClaim").asBoolean(true)) {
+            return;
+        }
+        WorldSnapshot.Fiesta f = w.gates().fiesta();
+        if (!fiestaSeen && f.nanos() == 0 && f.pointsNanos() == 0) {
+            return; // no event seen: nothing asked of the server
+        }
+        if (ms(now - fiestaPointsAt) > FIESTA_POINTS_MS) {
+            ctx.actions().fiestaPoints();
+            fiestaPointsAt = now;
+        }
+        if (f.pointsNanos() != 0 && f.claimable() && ms(now - fiestaClaimAt) > FIESTA_CLAIM_MS) {
+            log.info("Fiesta: claiming the activity rewards — points {}, reward level {}, claimed {}", f.points(),
+                    f.rewardLevel(), f.claimed());
+            ctx.actions().fiestaClaim(0);
+            fiestaClaimAt = now;
+            fiestaPointsAt = now - (FIESTA_POINTS_MS - 3_000) * 1_000_000L; // the points again soon: the claim's result
+        }
+    }
+
+    /** In Fiesta: the wave as the NPCs' names tell it («⦓N»), the highest seen in this run. */
+    private void fiestaWaveSeen(WorldSnapshot w, GateCatalog.Gate g) {
+        int map = w.hero().mapId();
+        if (map != fiestaMap) {
+            fiestaMap = map;
+            fiestaWave = 0;
+        }
+        for (WorldSnapshot.Ship sh : w.ships().values()) {
+            if (sh.npc()) {
+                int wv = GateCatalog.gateWave(sh.name());
+                if (wv > fiestaWave) {
+                    fiestaWave = wv;
+                    if (wv == g.waves()) {
+                        log.info("Fiesta: last wave {} (level {})", wv, fiestaLevelOf(map));
+                    }
+                }
+            }
+        }
+    }
+
+    /** Out of Fiesta: cleared when the last wave was fought (the server sends the ship home itself). */
+    private void fiestaLeft(GateCatalog.Gate g) {
+        int level = fiestaLevelOf(fiestaMap);
+        long secs = ms(ctx.now() - enteredAt) / 1000;
+        int deaths = ctx.stats().deaths.get() - deathsAtEnter;
+        ctx.stats().gate(g.name(), "deaths", deaths);
+        if (fiestaWave >= g.waves() && deaths == 0) {
+            fiestaCleared = level;
+            ctx.stats().gate(g.name(), "done", 1);
+            ctx.stats().gate(g.name(), "seconds", (int) secs);
+            log.info("From Fiesta level {} exited — cleared in {} min", level, secs / 60);
+        } else {
+            log.info("From Fiesta level {} exited at wave {} of {}", level, fiestaWave, g.waves());
+        }
+    }
+
     // ---- in a gate ----
 
     private void inGate(GateCatalog.Gate g, WorldSnapshot w) {
@@ -1506,6 +1715,10 @@ public final class GateModule implements BotModule {
         if (st != null && st.wave() != lastWave) {
             lastWave = st.wave();
         }
+        boolean fiestaGate = GateCatalog.FIESTA.equals(g.key());
+        if (fiestaGate) {
+            fiestaWaveSeen(w, g);
+        }
         boolean completed = st != null && st.completedNanos() > enteredAt;
         if (completed && completedSeen == 0) {
             completedSeen = now;
@@ -1527,7 +1740,7 @@ public final class GateModule implements BotModule {
         if (kamikaze.tick(settings(), c, w, attacker)) {
             quietSince = 0;
             status = "Gates " + g.name() + ": kamikaze — " + (kamikaze.stage() == GateKamikaze.Stage.ACTIVE
-                    ? "explosion" : "gathering NPCs") + (ebgGate ? ebgWave(w) : wave(st));
+                    ? "explosion" : "gathering NPCs") + (ebgGate ? ebgWave(w) : waveText(st, g));
             return;
         }
         // the fight: the closest NPC rule each tick, the gate's way of circling (EBG: the Uber Kristallon's centre)
@@ -1561,7 +1774,7 @@ public final class GateModule implements BotModule {
         }
         if (t == null && attacker.targetId() != 0 && attacker.tick(true)) {
             quietSince = 0; // the target out of sight a moment: after it
-            status = "Gates " + g.name() + ": fight" + (ebgGate ? ebgWave(w) : wave(st));
+            status = "Gates " + g.name() + ": fight" + (ebgGate ? ebgWave(w) : waveText(st, g));
             return;
         }
         if (t != null) {
@@ -1572,7 +1785,7 @@ public final class GateModule implements BotModule {
             // attack going on
             if (devourerBoxes(c, t, h.mapId()) && boxes.tickNearInFight(h.x(), h.y(), num(gs, "boxRadius", 1_500))) {
                 attacker.tick(false);
-                status = "Gates " + g.name() + ": fight with Devourer, collecting " + boxes.currentName() + wave(st);
+                status = "Gates " + g.name() + ": fight with Devourer, collecting " + boxes.currentName() + waveText(st, g);
                 return;
             }
             // collecting while attacking: a box within the collect radius (400) of the ship, not inside
@@ -1581,7 +1794,7 @@ public final class GateModule implements BotModule {
             if (fast != null && fast.awayBoxRadius() > 0 && nearestNpc(c, w) > fast.awayBoxRadius()
                     && boxes.tickNearInFight(h.x(), h.y(), fast.awayBoxRadius())) {
                 attacker.tick(false);
-                status = "Gates " + g.name() + ": NPC far away, collecting " + boxes.currentName() + wave(st);
+                status = "Gates " + g.name() + ": NPC far away, collecting " + boxes.currentName() + waveText(st, g);
                 return;
             }
             double tr = Targets.radius(c, t, h.mapId());
@@ -1589,13 +1802,13 @@ public final class GateModule implements BotModule {
             if (boxes.busy() || !boxNearTarget(w, t, tr, near)) {
                 if (boxes.tickNearInFight(h.x(), h.y(), near)) {
                     attacker.tick(false);
-                    status = "Gates " + g.name() + ": fight, collecting " + boxes.currentName() + (ebgGate ? ebgWave(w) : wave(st));
+                    status = "Gates " + g.name() + ": fight, collecting " + boxes.currentName() + (ebgGate ? ebgWave(w) : waveText(st, g));
                     return;
                 }
             }
             attacker.tick(true);
             status = chromin.farming(gs, g, w) ? chrominStatus(g, w, st)
-                    : "Gates " + g.name() + ": fight" + (ebgGate ? ebgWave(w) : wave(st));
+                    : "Gates " + g.name() + ": fight" + (ebgGate ? ebgWave(w) : waveText(st, g));
             return;
         }
         // between the waves: the boxes about
@@ -1628,7 +1841,11 @@ public final class GateModule implements BotModule {
                 .min(java.util.Comparator.comparingDouble(p -> Math.hypot(p.x() - h.x(), p.y() - h.y()))).orElse(null);
         WorldSnapshot.Portal home = w.portals().values().stream().filter(p -> p.designId() == GateCatalog.HOME_PORTAL)
                 .min(java.util.Comparator.comparingDouble(p -> Math.hypot(p.x() - h.x(), p.y() - h.y()))).orElse(null);
-        boolean done = completed || g.builderId() == 0 && home != null && ms(now - enteredAt) > 60_000;
+        boolean done = completed || g.builderId() == 0 && home != null && ms(now - enteredAt) > 60_000
+                && (!fiestaGate || fiestaWave >= g.waves());
+        if (fiestaGate) {
+            next = null; // as the reference plugin: no next map in Fiesta; home only after the last wave, else the server's own
+        }
         boolean any = GateCatalog.genericGate(g);
         boolean noPortals = any && !genericGateSettings().path("jumpToNextMap").asBoolean(false);
         if (noPortals) {
@@ -1684,7 +1901,7 @@ public final class GateModule implements BotModule {
         }
         ctx.ship().want(c.general().run());
         if (stuck(w, cc, now)) {
-            status = "Gates " + g.name() + ": waiting long for the wave" + (ebgGate ? ebgWave(w) : wave(st));
+            status = "Gates " + g.name() + ": waiting long for the wave" + (ebgGate ? ebgWave(w) : waveText(st, g));
             return;
         }
         if (any && !genericGateSettings().path("moveToCenter").asBoolean(false)) {
@@ -1693,7 +1910,7 @@ public final class GateModule implements BotModule {
                 ctx.nav().stop();
             }
             ctx.nav().tick();
-            status = "Gates " + g.name() + ": waiting for the wave" + wave(st);
+            status = "Gates " + g.name() + ": waiting for the wave" + waveText(st, g);
             return;
         }
         if (Math.hypot(wx - h.x(), wy - h.y()) > WAIT_NEAR) {
@@ -1704,7 +1921,7 @@ public final class GateModule implements BotModule {
             ctx.nav().stop();
         }
         ctx.nav().tick();
-        status = "Gates " + g.name() + ": waiting for the wave" + (ebgGate ? ebgWave(w) : wave(st));
+        status = "Gates " + g.name() + ": waiting for the wave" + (ebgGate ? ebgWave(w) : waveText(st, g));
     }
 
     /** The distance from the ship to the nearest NPC it could fight, infinity when none. */
@@ -1775,6 +1992,15 @@ public final class GateModule implements BotModule {
         return wv > 0 ? ", wave " + wv : "";
     }
 
+    /** The wave said in a status line: the builder's, Fiesta's from the NPCs' names with the level. */
+    private String waveText(WorldSnapshot.Gate st, GateCatalog.Gate g) {
+        if (g != null && GateCatalog.FIESTA.equals(g.key())) {
+            int level = fiestaLevelOf(ctx.world().get().hero().mapId());
+            return (fiestaWave > 0 ? ", wave " + fiestaWave + " of " + g.waves() : "") + (level > 0 ? ", level " + level : "");
+        }
+        return wave(st);
+    }
+
     private static String wave(WorldSnapshot.Gate st) {
         return st != null && st.wave() > 0 ? ", wave " + st.wave() + (st.lives() > 0 ? ", lives " + st.lives() : "") : "";
     }
@@ -1784,7 +2010,9 @@ public final class GateModule implements BotModule {
         GateCatalog.Gate g = GateCatalog.byKey(inGate);
         WorldSnapshot.Gate st = g != null && g.builderId() != 0 ? w.gates().gate(g.builderId()) : null;
         chromin.left(st != null && st.completedNanos() > enteredAt);
-        if (g != null) {
+        if (g != null && GateCatalog.FIESTA.equals(g.key())) {
+            fiestaLeft(g);
+        } else if (g != null) {
             ctx.stats().gate(g.name(), "deaths", ctx.stats().deaths.get() - deathsAtEnter);
             if (st != null && st.completedNanos() > enteredAt) {
                 log.info("From the gates {} exited — cleared", g.name());
@@ -1805,6 +2033,8 @@ public final class GateModule implements BotModule {
         attacker.forceLaser(null);
         trinityDiff = 0;
         trinityLaserTold = null;
+        fiestaWave = 0;
+        fiestaMap = 0;
         stillSince = 0;
         stuckStep = 0;
         infoAskedAt = Long.MIN_VALUE / 2; // the builder's state again: lives, parts after it

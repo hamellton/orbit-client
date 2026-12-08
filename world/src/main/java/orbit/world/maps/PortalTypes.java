@@ -15,7 +15,8 @@ public final class PortalTypes {
             Map.entry(71, "GG λ"), Map.entry(72, "GG Kronos"), Map.entry(73, "GG Cold Wave"), Map.entry(74, "GG Hades"),
             Map.entry(34, "LoW / Devolarium Attack"), Map.entry(81, "GG VoT"), Map.entry(82, "GG ς"),
             Map.entry(84, "Quarantine Zone"), Map.entry(24, "GoP Normal"), Map.entry(235, "GoP Easy"),
-            Map.entry(238, "Treacherous Domain"), Map.entry(239, "Treacherous Domain"), Map.entry(304, "Trinity Trials"));
+            Map.entry(238, "Treacherous Domain"), Map.entry(239, "Treacherous Domain"), Map.entry(304, "Trinity Trials"),
+            Map.entry(303, "Fiesta"));
 
     /** The plain portal between the normal maps (type 1): the only one to log out by. */
     public static final int PLAIN = 1;
