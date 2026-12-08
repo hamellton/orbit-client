@@ -160,7 +160,10 @@ hand). With the key brought along nothing changes for the bots but the address (
 - `scripts/release-server.sh publish <patch|minor|major|X.Y.Z> [commit]` (default commit: `dev`'s head): the next
   version after the last one (copied from the server first, a patch version made by the timer included), sends the
   code, checks the server's clone out at that commit and runs that commit's own `release.sh publish <commit> <version>`
-  (so a builder changed in the commit runs as changed), and copies the state back. Every machine running a release takes it within 30 minutes,
+  (so a builder changed in the commit runs as changed), and copies the state back. The builder's exit code is the
+  command's: a refused version or a failed build or test prints the reason (the failing test classes, the log
+  `~/orbit-build/publish-<version>.log` on the server) and ends with an error, nothing published or copied back
+  (before 2026-12-08 such a failure still ended as a success). Every machine running a release takes it within 30 minutes,
   between its runs. Published on purpose only.
 - `release.sh publish <commit> <version>` (on the server): the next sequence number and the given version (refused when
   not higher than the last), a clean checkout of the commit plus the protocol files

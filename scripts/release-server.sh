@@ -85,10 +85,23 @@ sync_to() { # host
 }
 
 publish_on() { # host commit version
-  # the builder itself from that commit: a script changed in it runs as changed (not the clone's older copy)
-  ssh "$1" "cd ~/orbit-build && . ./env && git -C repo fetch -q origin && git -C repo clean -fq reference/protocol \
-    && git -C repo checkout -q -f '$2' && repo/scripts/release.sh publish '$2' '$3' 2>&1 | tee publish-$3.log \
-    | grep -E '^20[0-9]{2}-|FAIL|rror' || true"
+  # the builder itself from that commit: a script changed in it runs as changed (not the clone's older copy); its own
+  # exit code is the step's (a failed build or test is a failed publish, its reason printed), the log kept on the server
+  if ! ssh "$1" "cd ~/orbit-build && . ./env && git -C repo fetch -q origin && git -C repo clean -fq reference/protocol \
+    && git -C repo checkout -q -f '$2' || exit 1
+    repo/scripts/release.sh publish '$2' '$3' > publish-$3.log 2>&1; rc=\$?
+    grep -E '^20[0-9]{2}-' publish-$3.log || true
+    if [ \$rc -ne 0 ]; then
+      grep -E -A3 'What went wrong|FAILED|rror' publish-$3.log | head -40
+      for f in repo/*/build/test-results/test/*.xml; do
+        grep -q '<failure' \"\$f\" 2>/dev/null && echo \"failed tests: \$(basename \"\$f\" .xml | sed 's/^TEST-//')\"
+      done
+      echo \"the whole log: ~/orbit-build/publish-$3.log\"
+    fi
+    exit \$rc"; then
+    log "version $3 NOT published (the builder refused it or its build or tests failed, see above); nothing changed on the server"
+    return 1
+  fi
 }
 
 # the next version after the last published one: patch / minor / major, or a given «X.Y.Z»
