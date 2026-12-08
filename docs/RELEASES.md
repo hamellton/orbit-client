@@ -9,7 +9,7 @@ was checked. Machines on a version take a newer one by themselves between their 
   what is newer; the release server refuses a version that is not higher and makes the next patch version itself after
   a game patch.
 - Everything of «1» below.
-- Rolled out by the self-update from «1» (sequence 1 → 2).
+- Rolled out by the self-update from «1» (sequence 1 → 3).
 
 ## 1 (2026-12-08, the first numbering)
 

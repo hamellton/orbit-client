@@ -20,7 +20,7 @@ what people read (the manifest's `version`, `-PorbitVersion`, `orbit/app/update.
 refuses a version that is not higher than the last one (`release.sh`'s `higher`), so both orders always agree.
 
 History of the numbering (2026-12-08): the test builds of that day were published as plain numbers 1–6, then removed;
-the numbering started again at 1 with every machine reinstalled by hand, and the same day moved to 1.0.0 (sequence 2),
+the numbering started again at 1 with every machine reinstalled by hand, and the same day moved to 1.0.0 (sequence 3; a build published a minute before it as sequence 2 lacked the version: the builder had run from the older copy of itself, which `release-server.sh` now avoids),
 which the machines on «1» took by themselves.
 
 Contents: 1. what the user sees · 2. how the bot does it (code) · 3. the release server · 4. setting a server up ·
