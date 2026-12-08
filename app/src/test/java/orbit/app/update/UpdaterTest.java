@@ -103,6 +103,13 @@ class UpdaterTest {
         assertTrue(s.contains("del /q \"local\\stop-pilot1\""));
         assertTrue(s.contains("\"C:\\orbit\\app\\bin\\orbit.bat\" \"manager\" \"--account\" \"pilot1\""));
         assertTrue(s.contains("\r\n"));
+        // started hidden: every step is written into the install log, the failure too
+        String log = ">> \"C:\\orbit\\app\\update\\install-update.log\"";
+        assertTrue(s.contains("update installed 20261208-120000 " + log), s);
+        assertTrue(s.contains("update failed, the old program kept " + log), s);
+        assertTrue(s.contains("program closed, installing " + log), s);
+        assertTrue(s.contains("nothing changed " + log), "the first move failing is logged too");
+        assertTrue(s.contains("lib.prev-20261208-120000 2" + log.substring(0, 0) + ">> "), "Windows' own error text into the log");
     }
 
     @Test

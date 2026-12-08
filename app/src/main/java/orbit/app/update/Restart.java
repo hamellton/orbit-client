@@ -82,8 +82,11 @@ final class Restart {
         String libPrev = "lib.prev-" + stamp;
         String binPrev = "bin.prev-" + stamp;
         StringBuilder s = new StringBuilder();
+        String log = "\"" + app + "\\update\\install-update.log\"";
         s.append("@echo off\r\n");
         s.append("rem Installs a bot update once the program has closed (written by the program itself).\r\n");
+        s.append("rem Started hidden, with no console to read: every step goes into install-update.log.\r\n");
+        s.append("echo %date% %time% waiting for the program (pid ").append(pid).append(") to close >> ").append(log).append("\r\n");
         s.append("set n=0\r\n");
         s.append(":wait\r\n");
         s.append("tasklist /FI \"PID eq ").append(pid).append("\" /NH 2>nul | find \" ").append(pid).append(" \" >nul\r\n");
@@ -93,12 +96,14 @@ final class Restart {
         s.append("ping -n 2 127.0.0.1 >nul\r\n");
         s.append("goto wait\r\n");
         s.append(":gone\r\n");
+        s.append("echo %date% %time% program closed, installing >> ").append(log).append("\r\n");
         s.append("cd /d \"").append(workDir).append("\"\r\n");
-        s.append("ren \"").append(lib).append("\" ").append(libPrev).append(" || goto start\r\n");
-        s.append("ren \"").append(bin).append("\" ").append(binPrev).append(" || goto undo1\r\n");
-        s.append("move \"").append(newDir).append("\\lib\" \"").append(lib).append("\" >nul || goto undo2\r\n");
-        s.append("move \"").append(newDir).append("\\bin\" \"").append(bin).append("\" >nul || goto undo3\r\n");
-        s.append("echo update installed ").append(stamp).append("\r\n");
+        // Windows' own error text goes into the log too: the reason a file could not be moved
+        s.append("ren \"").append(lib).append("\" ").append(libPrev).append(" 2>> ").append(log).append(" || goto kept\r\n");
+        s.append("ren \"").append(bin).append("\" ").append(binPrev).append(" 2>> ").append(log).append(" || goto undo1\r\n");
+        s.append("move \"").append(newDir).append("\\lib\" \"").append(lib).append("\" >nul 2>> ").append(log).append(" || goto undo2\r\n");
+        s.append("move \"").append(newDir).append("\\bin\" \"").append(bin).append("\" >nul 2>> ").append(log).append(" || goto undo3\r\n");
+        s.append("echo %date% %time% update installed ").append(stamp).append(" >> ").append(log).append("\r\n");
         s.append("goto start\r\n");
         s.append(":undo3\r\n");
         s.append("rmdir /s /q \"").append(lib).append("\"\r\n");
@@ -106,7 +111,10 @@ final class Restart {
         s.append("ren \"").append(app).append('\\').append(binPrev).append("\" bin\r\n");
         s.append(":undo1\r\n");
         s.append("ren \"").append(app).append('\\').append(libPrev).append("\" lib\r\n");
-        s.append("echo update failed, the old program kept\r\n");
+        s.append("echo %date% %time% update failed, the old program kept >> ").append(log).append("\r\n");
+        s.append("goto start\r\n");
+        s.append(":kept\r\n");
+        s.append("echo %date% %time% update failed: the program's files could not be moved, nothing changed >> ").append(log).append("\r\n");
         s.append(":start\r\n");
         for (String a : accounts) {
             s.append("del /q \"local\\stop-").append(a).append("\" 2>nul\r\n");
@@ -116,6 +124,7 @@ final class Restart {
         for (String a : args) {
             cmd.append(" \"").append(a).append('"');
         }
+        s.append("echo %date% %time% starting the program again >> ").append(log).append("\r\n");
         s.append("start \"orbit\" /min cmd /c \"").append(cmd).append(" >> logs\\console.log 2>&1\"\r\n");
         return s.toString();
     }

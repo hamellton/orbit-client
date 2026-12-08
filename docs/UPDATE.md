@@ -69,7 +69,11 @@ with that message.
 The script waits for the program's process to end (at most 10 minutes), renames the program's `lib` and `bin` to
 `lib.prev-<time>` / `bin.prev-<time>`, moves the new ones in (the old ones back when a move fails), removes the stop
 files of the accounts it starts and starts the program again; the console output goes to `logs/console.log`, the
-script's own to `<program>/update/install-update.log`. The working folder (`local/`, `logs/`) is never touched; the
+script's own to `<program>/update/install-update.log`: on Linux and macOS its whole output; on Windows (started hidden,
+no console) each step written there by the script itself with the time — waiting, closed, installed or failed (with
+Windows' own error text of the move that failed), started again. Both scripts were run for real on test folders: the
+swap, the stop file removed, the program started with its arguments; on Windows also the failure (a release without
+`bin`: the old program kept and started, the failure in the log). The working folder (`local/`, `logs/`) is never touched; the
 three newest put-aside programs are kept. The environment (the master password variable, `JAVA_HOME`, `JAVA_OPTS`, the
 display) passes to the new program unchanged. On Linux the script runs under `setsid` (else `nohup`), on Windows through
 `Start-Process` (minimized), so it outlives the program.

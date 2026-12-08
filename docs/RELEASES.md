@@ -3,6 +3,12 @@
 The bot's published releases (docs/UPDATE.md): what each one brought and how it was checked. A release is a commit
 built by the release server; machines on releases take a newer one by themselves between their runs.
 
+## Next release
+
+- The Windows install script writes every step into `update/install-update.log` (it runs hidden, its own output was
+  lost and the log stayed empty): waiting, closed, installed or failed with Windows' error text, started again. Run
+  for real on a test folder on Windows, the success and the failure.
+
 ## Release 5 (2026-12-08)
 
 - Fix of release 4: the tabs' header drew its own tab chips, which looked unlike the program's tabs; its two rows are
