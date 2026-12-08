@@ -3,7 +3,7 @@
 The bot's published releases (docs/UPDATE.md): what each one brought and how it was checked. A release is a commit
 built by the release server; machines on releases take a newer one by themselves between their runs.
 
-## Next release
+## Release 6 (2026-12-08)
 
 - The Windows install script writes every step into `update/install-update.log` (it runs hidden, its own output was
   lost and the log stayed empty): waiting, closed, installed or failed with Windows' error text, started again. Run
