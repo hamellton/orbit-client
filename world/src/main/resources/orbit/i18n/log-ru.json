@@ -2223,7 +2223,7 @@
  "The pet has no fuel": "У питомца нет топлива",
  "The pet has no fuel — buying failed (": "У питомца нет топлива — купить не вышло (",
  "The placed gate has fewer lives than needed — buy one at a time": "У поставленных врат жизней меньше нужного — докупать по одной",
- "The protocol version is outdated: run update-protocol.sh": "Версия протокола устарела: запустите update-protocol.sh",
+ "The game was updated: this bot version does not support it yet — the bot needs an update": "Игра обновилась: эта версия бота её ещё не поддерживает — боту нужно обновление",
  "The proxy does not fit: ": "Прокси не подходит: ",
  "The selected account's group and its own tab": "Группа выбранного аккаунта и отдельная вкладка",
  "The selected account's settings": "Настройки выбранного аккаунта",

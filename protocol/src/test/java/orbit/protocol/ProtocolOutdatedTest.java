@@ -2,6 +2,7 @@ package orbit.protocol;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import orbit.protocol.gen.VersionCommand;
@@ -23,7 +24,8 @@ class ProtocolOutdatedTest {
         vc.version = "ffff";
         ProtocolOutdatedException e = assertThrows(ProtocolOutdatedException.class,
                 () -> ProtocolOutdatedException.check(vc));
-        assertTrue(e.getMessage().contains("update-protocol"), e.getMessage());
-        assertTrue(e.getMessage().contains("outdated"), e.getMessage());
+        assertTrue(e.getMessage().contains("needs an update"), e.getMessage());
+        assertFalse(e.getMessage().contains(".sh"), e.getMessage());
+        assertTrue(e.getMessage().contains("game was updated"), e.getMessage());
     }
 }

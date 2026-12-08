@@ -11,17 +11,20 @@ public class ProtocolOutdatedException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;
 
+    /** What the account shows: the game changed, the bot needs its update (made by the bot's maintainer, not the user). */
+    public static final String MESSAGE = "The game was updated: this bot version does not support it yet — the bot needs an update";
+
     private final String serverVersion;
 
     public ProtocolOutdatedException(String serverVersion) {
-        super("The protocol version is outdated: run update-protocol.sh");
+        super(MESSAGE);
         this.serverVersion = serverVersion;
     }
 
     /** For the log: which client build the bot was made for and what the server answered. */
     public String details() {
         return "the bot is built for client build " + ProtocolVersion.BUILD + " (hash " + ProtocolVersion.VERSION_HASH
-                + "), the server answered «" + serverVersion + "»; scripts/update-protocol.sh";
+                + "), the server answered «" + serverVersion + "»";
     }
 
     /** Throws if the server's answer to {@code VersionRequest} says our protocol is outdated. */

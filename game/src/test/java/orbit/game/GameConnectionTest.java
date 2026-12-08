@@ -306,7 +306,7 @@ class GameConnectionTest {
             t.join(5000);
             assertTrue(!t.isAlive(), "connection must stop on an outdated protocol");
             String last = l.states.getLast();
-            assertTrue(last.startsWith("STOPPED") && last.contains("outdated"), last);
+            assertTrue(last.startsWith("STOPPED") && last.contains(orbit.protocol.ProtocolOutdatedException.MESSAGE), last);
             assertEquals(1, gs.gameConnections.get(), "no reconnect attempts");
             assertTrue(gs.receivedOf(LoginRequest.class).isEmpty(), "never logs in with an outdated protocol");
         }

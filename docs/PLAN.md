@@ -63,6 +63,9 @@ Fixed decisions:
 - [~] 2.4 Round-trip tests for every packet (generated values).
 - [~] 2.5 Tests on recorded traffic: decode → encode = the original bytes.
 - [~] 2.6 Detecting an outdated protocol: a clear error «protocol version is outdated, run the regeneration».
+      The account shows a plain message for the user, «The game was updated: this bot version does not support it yet —
+      the bot needs an update» (no script names: the update is the maintainer's job); the log file keeps the details
+      (the bot's client build and hash, the server's answer). Patch 2026-12-08: protocol updated to client build 63878630.
       *Done when:* all recorded packets are byte for byte; a full regeneration takes minutes.
       *Patch 2026-11-17:* the protocol was updated to client build 53972741. For several days the CDN served an old
       `main.swf` (build 81367938 — the first update was made from it); the script now downloads the client with
