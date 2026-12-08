@@ -3,6 +3,16 @@
 The bot's published releases (docs/UPDATE.md): what each one brought and how it was checked. A release is a commit
 built by the release server; machines on releases take a newer one by themselves between their runs.
 
+## Release 4 (2026-12-08)
+
+- Every started account has its own tab, a grouped one too (Board, Classic, iBot); a grouped account's hidden tab comes
+  back with its next start.
+- One tabs' header in every look (docs/DECK.md «The tabs' header»): on a window of 1000 px and more «Accounts», «All»
+  and the groups fixed at the left and the accounts' tabs in a scrolled row with «« »»; narrower, and in the iBot window,
+  the selector.
+- Checked: the tab tests of Classic and Board, off-window renders in both themes and three widths; rolled out by the
+  self-update on the machines with the setting on, by «Install now» where it is off.
+
 ## Release 3 — the code of commit efed1505, built with this log (2026-12-08)
 
 - Classic and iBot tabs as Board's (docs/DECK.md «Tabs as Board's»): «All» only after the first start this run; group

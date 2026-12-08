@@ -352,18 +352,36 @@ names Deck and Radar are used.
 
 ## Tabs as Board's (2026-12-08)
 
-Classic and iBot open and title their tabs as Board does (`DeckView.refreshGroups`, `openStarted`, `refreshTitles`):
+Classic, iBot and Board open, title and show their tabs alike:
 
-- «Accounts» always; «All» only once an account has been started this run (before: always, from the program's start);
-- a group's tab once one of its accounts has been started this run (as before), titled «group · N started» with the
-  tooltip «Group «X»: a, b»;
-- an account's own tab opens by itself, not selected, when the account starts without a group or pinned to its own
-  tab (Board's pin, `Host.pinned`); grouped ones are seen on their group's tab and open by a double click as before;
-- the title «name · server», the tooltip Board's (`Host.tabTooltip` → `GroupedTabs.tooltip`: pilot, server, group,
-  config, what it does);
-- the ✕ as Board's: a grouped account's tab is hidden (the account goes on, its pin is taken off); an ungrouped
-  account's tab stops the account after the usual question (`Host.closeAccountTab` → `StopDialog`, cancelled — the tab
-  stays) and the account leaves this run's tabs; a closed tab is not opened again by itself until the account is
-  started again.
+- «Accounts» always; «All» only once an account has been started this run;
+- a group's tab once one of its accounts has been started this run, titled «group · N started», the tooltip
+  «Group «X»: a, b»;
+- **every** started account gets its own tab at once, not selected — a grouped one too, beside its group's tab
+  (Board: `GroupedTabs.add`; Classic and iBot: `DeckView.openStarted`), titled «name · server» with Board's tooltip
+  (`Host.tabTooltip` → `GroupedTabs.tooltip`: pilot, server, group, config, what it does);
+- the ✕: a grouped account's tab is hidden (the account goes on) and comes back when the account is started again; an
+  ungrouped account's tab stops the account after the usual question (`Host.closeAccountTab` → `StopDialog`, cancelled —
+  the tab stays) and leaves this run's tabs.
 
-Checked by `DeckViewTest.tabsComeAsBoardsDo` and an off-window render (dark, light; Classic 1100 px, iBot 430 px).
+### The tabs' header (`deck.TabHeader`, every look)
+
+The tabbed panes have no tab area of their own (`TabHeader.NoAreaUI` in Board, `deck.noTabArea` in Classic); one
+header above shows the tabs:
+
+- **a window at least 1000 px wide** (`TabHeader.SMALL_WIDTH`): «Accounts», «All» and the groups stay at the left; a thin
+  line; the accounts' tabs follow in one row that scrolls (the mouse wheel over it) — the buttons «« »» at the right
+  (to the first / to the last account's tab) appear only when the row does not fit; the selected tab is kept in sight.
+  A tab: its state dot, its title, its ✕ when it has one; the selected one on the field colour with an accent line
+  under it, bold;
+- **a narrower window, and the iBot window always**: one selector — the tab's dot and name, «i / n» in a badge, the
+  arrow in its own section, an accent line along the bottom; a click lists the leading tabs, a line, the accounts'
+  tabs, and «Close the tab» for a closable one; the wheel flips through.
+
+The header reads the pane (titles, dots, tooltips, `JTabbedPane.tabClosable`, `JTabbedPane.tabCloseCallback`) and
+builds its chips again only when the tabs changed (a check on every manager refresh and twice a second while it is
+shown; its timer stops when it leaves the screen); the dots are only repainted.
+
+Checked by `DeckViewTest.tabsComeAsBoardsDo`, `theHeaderIsASelectorInASmallWindowAndTabsInABigOne`,
+`ManagerWindowTest.aGroupedAccountIsSeenOnItsGroupsTabAndOpenedFromItsCard` and off-window renders (Board 1400 and
+900 px with 14 accounts, Classic 1100 px, iBot 430 px, dark and light).

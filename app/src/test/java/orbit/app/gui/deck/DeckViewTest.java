@@ -455,12 +455,13 @@ class DeckViewTest {
             assertEquals("Palladium · 1", tabs.getTitleAt(3), "as Board's: the group's accounts started this run");
             assertEquals("Group «Palladium»: pal-a", tabs.getToolTipTextAt(3));
 
+            assertEquals(java.util.Set.of("pal-a", "gate-a"), v.accountTabs(), "the started ones have their tabs");
             v.open("pal-a");
-            assertEquals(java.util.Set.of("pal-a"), v.accountTabs());
-            assertEquals(5, tabs.getTabCount());
+            assertEquals(java.util.Set.of("pal-a", "gate-a"), v.accountTabs());
+            assertEquals(6, tabs.getTabCount());
             assertFalse(h.asked.contains("open pal-a"), "Deck opens it itself, not Radar");
             v.open("pal-a");
-            assertEquals(5, tabs.getTabCount(), "once");
+            assertEquals(6, tabs.getTabCount(), "once");
 
             DeckView.AccountTab tab = v.accountTab("pal-a");
             tab.setSize(700, 800);
@@ -477,7 +478,7 @@ class DeckViewTest {
             v.dispose();
         }
         // (the big cards' totals tabs are let go too)
-        assertTrue(h.dropped.containsAll(h.accountViews) && h.accountViews.size() == 1, "left: the account's view let go");
+        assertTrue(h.dropped.containsAll(h.accountViews) && h.accountViews.size() == 2, "left: the accounts' views let go");
         assertTrue(v.accountTabs().isEmpty());
     }
 
@@ -497,9 +498,22 @@ class DeckViewTest {
             for (int i = 0; i < tabs.getTabCount(); i++) {
                 titles.add(tabs.getTitleAt(i));
             }
-            assertEquals(List.of("Accounts", "All", "Gates · 1", "loose · ge1"), titles,
-                    "started: «All», the group, and the ungrouped account's own tab at once (not selected)");
-            assertEquals(0, tabs.getSelectedIndex());
+            assertEquals(List.of("Accounts", "All", "Gates · 1", "loose · ge1", "grp · ge1"), titles,
+                    "started: «All», the group, and every started account's own tab at once, the grouped one too");
+            assertEquals(0, tabs.getSelectedIndex(), "nothing selected by itself");
+
+            // a grouped account's ✕ only hides its tab; a new start brings it back
+            v.closeForTest(tabs.getComponentAt(4));
+            assertEquals(4, tabs.getTabCount());
+            assertFalse(h.asked.contains("closeTab grp"), "a grouped account is not stopped");
+            v.refresh();
+            assertEquals(4, tabs.getTabCount(), "hidden while it runs");
+            h.rows.set(1, row("grp", "Gates", false, null));
+            v.refresh();
+            h.rows.set(1, row("grp", "Gates", true, null));
+            v.refresh();
+            assertEquals(5, tabs.getTabCount(), "started again: back");
+            v.closeForTest(tabs.getComponentAt(4));
 
             // the ungrouped account's ✕ stops it as Board's does; cancelled, the tab stays
             h.closeTab = false;
@@ -712,56 +726,20 @@ class DeckViewTest {
     }
 
     @Test
-    void thePickerIsOnlyOnAnAccountsMapTabInASmallWindow() {
-        orbit.app.gui.ViewSettings vs = orbit.app.gui.ViewSettings.shared();
-        boolean was = vs.mapOnlyNow();
+    void theHeaderIsASelectorInASmallWindowAndTabsInABigOne() {
         DeckView v = new DeckView(host());
         try {
-            vs.mapOnly();
+            assertEquals(Boolean.TRUE, ((JComponent) v.component()).getClientProperty("deck.noTabArea"),
+                    "the tabs' own rows hidden: the header shows them");
             v.view().setSize(800, 500);
-            v.applyWindow();
-            assertFalse(v.pickerShown(), "the accounts' tab: its tabs, not the picker");
-            v.open("pal-a");
             v.updatePicker();
-            assertTrue(v.pickerShown(), "an account's map in a small window: the picker");
-            assertEquals(Boolean.TRUE, ((JComponent) v.component()).getClientProperty("deck.noTabArea"), "no tab rows");
-            assertNotNull(v.mapToFit(), "the account's map: the window is fitted to it");
+            assertTrue(v.pickerShown(), "a small window: the selector, on any tab");
             v.view().setSize(1400, 900);
             v.updatePicker();
-            assertFalse(v.pickerShown(), "a big window: the tabs");
-            v.view().setSize(800, 500);
-            ((javax.swing.JTabbedPane) v.component()).setSelectedIndex(1);
-            assertFalse(v.pickerShown(), "«All»: the tabs");
-            ((javax.swing.JTabbedPane) v.component()).setSelectedIndex(((javax.swing.JTabbedPane) v.component()).getTabCount() - 1);
-            vs.showAll();
-            v.applyWindow();
-            assertFalse(v.pickerShown(), "show all: the tabs");
-            assertNull(v.mapToFit());
-        } finally {
-            if (was) {
-                vs.mapOnly();
-            } else {
-                vs.showAll();
-            }
-            v.dispose();
-        }
-    }
-
-    @Test
-    void aGroupTabsCrossClosesItAndItComesBackWhenOneOfItsAccountsStarts() {
-        FakeHost h = host();
-        DeckView v = new DeckView(h);
-        try {
-            assertTrue(v.groupTabs().contains("Gates"));
-            v.closeGroup("Gates"); // gate-a runs: stopped (the fake host agrees), the tab goes once it has stopped
-            h.rows.replaceAll(r -> r.group().equals("Gates") ? row(r.name(), "Gates", false, null) : r);
-            v.refresh();
-            assertFalse(v.groupTabs().contains("Gates"), "closed");
-            v.refresh();
-            assertFalse(v.groupTabs().contains("Gates"), "stays closed while its accounts are stopped");
-            h.rows.replaceAll(r -> r.group().equals("Gates") ? row(r.name(), "Gates", true, null) : r);
-            v.refresh();
-            assertTrue(v.groupTabs().contains("Gates"), "one of them started: back");
+            assertFalse(v.pickerShown(), "a big window: the tabs in a row");
+            v.open("pal-a");
+            v.updatePicker();
+            assertFalse(v.pickerShown(), "an account's tab in a big window: still the row");
         } finally {
             v.dispose();
         }

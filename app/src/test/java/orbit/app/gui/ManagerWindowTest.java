@@ -284,11 +284,11 @@ class ManagerWindowTest {
             for (int i = 0; i < w.pane.getTabCount(); i++) {
                 titles.add(w.pane.getTitleAt(i));
             }
-            // «Accounts», «All», the group's tab, beta's own tab (no group); alpha has none of its own
-            assertEquals(4, w.pane.getTabCount(), titles.toString());
+            // «Accounts», «All», the group's tab, then every started account's own tab — the grouped alpha too
+            assertEquals(5, w.pane.getTabCount(), titles.toString());
             assertEquals("Стартеры · 1", w.pane.getTitleAt(2));
             w.openAccount("alpha");
-            assertEquals(5, w.pane.getTabCount(), "opened from its card");
+            assertEquals(5, w.pane.getTabCount(), "already there: selected, not added");
             int alphaTab = w.pane.getSelectedIndex();
             w.closeTab(alphaTab);
             assertEquals(4, w.pane.getTabCount(), "the × of a grouped account hides its tab");

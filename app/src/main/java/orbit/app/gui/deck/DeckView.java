@@ -214,166 +214,9 @@ public final class DeckView {
         }
     }
 
-    /**
-     * The tabs as one drop-down in «Map only»: a box with the chosen tab's dot, its name, «N/M»
-     * and a chevron; a click lists every tab (an account's one can be closed from there). The rows of tabs took a third
-     * of a small window, the map the rest.
-     */
-    final class TabPicker extends JComponent {
-        static final int HEIGHT = 40;
-        private boolean hover;
-
-        TabPicker() {
-            setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
-            setToolTipText(orbit.app.I18n.t("Choose a tab"));
-            addMouseListener(new java.awt.event.MouseAdapter() {
-                @Override
-                public void mousePressed(java.awt.event.MouseEvent e) {
-                    if (e.getX() >= MARGIN && e.getX() <= MARGIN + boxWidth()) {
-                        javax.swing.JPopupMenu m = menu();
-                        m.setPopupSize(Math.max(boxWidth(), m.getPreferredSize().width), m.getPreferredSize().height);
-                        DeckStyle.show(m, TabPicker.this, MARGIN, getHeight() - 5);
-                    }
-                }
-
-                @Override
-                public void mouseEntered(java.awt.event.MouseEvent e) {
-                    hover = true;
-                    repaint();
-                }
-
-                @Override
-                public void mouseExited(java.awt.event.MouseEvent e) {
-                    hover = false;
-                    repaint();
-                }
-            });
-            addMouseWheelListener(e -> {
-                int n = tabs.getTabCount();
-                if (n > 0) {
-                    tabs.setSelectedIndex(Math.floorMod(tabs.getSelectedIndex() + (e.getWheelRotation() > 0 ? 1 : -1), n));
-                    repaint();
-                }
-            });
-        }
-
-        private javax.swing.JPopupMenu menu() {
-            javax.swing.JPopupMenu m = new javax.swing.JPopupMenu();
-            for (int i = 0; i < tabs.getTabCount(); i++) {
-                int at = i;
-                javax.swing.JMenuItem it = new javax.swing.JMenuItem(tabs.getTitleAt(i), tabs.getIconAt(i));
-                if (i == tabs.getSelectedIndex()) {
-                    it.setFont(it.getFont().deriveFont(java.awt.Font.BOLD));
-                }
-                it.addActionListener(e -> {
-                    tabs.setSelectedIndex(at);
-                    repaint();
-                });
-                m.add(it);
-            }
-            java.awt.Component now = tabs.getSelectedComponent();
-            if (now instanceof AccountTab || groupOf(now) != null) {
-                m.addSeparator();
-                m.add(new javax.swing.JMenuItem(orbit.app.I18n.t("Close the tab") + " «" + tabs.getTitleAt(tabs.getSelectedIndex())
-                        + "»")).addActionListener(e -> {
-                            close(now);
-                            repaint();
-                        });
-            }
-            return m;
-        }
-
-        @Override
-        public java.awt.Dimension getPreferredSize() {
-            return new java.awt.Dimension(200, HEIGHT);
-        }
-
-        /** The box: the window's whole width less the margins (it is the window's only row of tabs). */
-        int boxWidth() {
-            return Math.max(120, getWidth() - 2 * MARGIN);
-        }
-
-        private static final int MARGIN = 8;
-        /** The chevron's own section at the right, behind a thin divider. */
-        private static final int CHEVRON = 34;
-
-        @Override
-        protected void paintComponent(java.awt.Graphics g0) {
-            java.awt.Graphics2D g = (java.awt.Graphics2D) g0.create();
-            g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING, java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-            DeckPalette p = DeckPalette.p();
-            g.setColor(p.surface());
-            g.fillRect(0, 0, getWidth(), getHeight());
-            int x = MARGIN;
-            int y = 6;
-            int w = boxWidth();
-            int h = getHeight() - 12;
-            java.awt.Shape box = new java.awt.geom.RoundRectangle2D.Double(x, y, w - 1, h - 1, 6, 6);
-            g.setColor(hover ? p.hover() : p.field());
-            g.fill(box);
-            // a thin accent line along the bottom, as under a selected tab: this box is the tabs
-            java.awt.Shape clip = g.getClip();
-            g.clip(box);
-            g.setColor(p.accent());
-            g.fillRect(x, y + h - 3, w, 2);
-            g.setClip(clip);
-            g.setColor(hover ? p.accent() : orbit.app.gui.Theme.CONTROL_BORDER);
-            g.setStroke(new java.awt.BasicStroke(1f));
-            g.draw(box);
-            // the chevron's section
-            int div = x + w - CHEVRON;
-            g.setColor(orbit.app.gui.Theme.CONTROL_BORDER);
-            g.drawLine(div, y + 6, div, y + h - 7);
-            int cx = div + CHEVRON / 2;
-            int cy = y + h / 2 - 1;
-            g.setColor(hover ? p.accent() : p.dim());
-            g.setStroke(new java.awt.BasicStroke(1.8f, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND));
-            g.drawLine(cx - 4, cy - 2, cx, cy + 2);
-            g.drawLine(cx, cy + 2, cx + 4, cy - 2);
-            // the tab: its dot, its name, and «i of n» in a small badge before the divider
-            int i = tabs.getSelectedIndex();
-            String title = i < 0 ? "" : tabs.getTitleAt(i);
-            javax.swing.Icon icon = i < 0 ? null : tabs.getIconAt(i);
-            int tx = x + 12;
-            if (icon != null) {
-                icon.paintIcon(this, g, tx, y + (h - icon.getIconHeight()) / 2);
-                tx += icon.getIconWidth() + 8;
-            }
-            java.awt.Font bold = getFont().deriveFont(java.awt.Font.BOLD, 13f);
-            java.awt.Font small = getFont().deriveFont(11f);
-            String count = (i + 1) + " / " + tabs.getTabCount();
-            java.awt.FontMetrics fb = g.getFontMetrics(bold);
-            java.awt.FontMetrics fs = g.getFontMetrics(small);
-            int bw = fs.stringWidth(count) + 12;
-            int bh = fs.getHeight() + 2;
-            int bx = div - 8 - bw;
-            int by = y + (h - bh) / 2;
-            g.setColor(p.surface());
-            g.fillRoundRect(bx, by, bw, bh, 4, 4);
-            g.setColor(orbit.app.gui.Theme.CONTROL_BORDER);
-            g.setStroke(new java.awt.BasicStroke(1f));
-            g.drawRoundRect(bx, by, bw - 1, bh - 1, 4, 4);
-            g.setFont(small);
-            g.setColor(p.dim());
-            g.drawString(count, bx + 6, by + (bh + fs.getAscent() - fs.getDescent()) / 2);
-            int room = bx - 10 - tx;
-            String shown = title;
-            if (fb.stringWidth(shown) > room) {
-                while (shown.length() > 1 && fb.stringWidth(shown + "…") > room) {
-                    shown = shown.substring(0, shown.length() - 1);
-                }
-                shown += "…";
-            }
-            g.setFont(bold);
-            g.setColor(p.text());
-            g.drawString(shown, tx, y + (h + fb.getAscent() - fb.getDescent()) / 2 - 1);
-            g.dispose();
-        }
-    }
-    /** The look's content: the tab picker (in «Map only») over the tabs. */
+    /** The look's content: the tabs' header (docs/UI.md «Tabs») over the tabs, whose own tab area is hidden. */
     private final javax.swing.JPanel root = new javax.swing.JPanel(new java.awt.BorderLayout());
-    private final TabPicker picker = new TabPicker();
+    private final TabHeader picker = new TabHeader(tabs, c -> c instanceof AccountTab);
     private final AccountsPage accounts;
     private final TilesPage tiles;
     /** A tab per group (after «All»), its tiles only. */
@@ -423,7 +266,8 @@ public final class DeckView {
         DeckStyle.apply(tabs);
         root.add(picker, java.awt.BorderLayout.NORTH);
         root.add(tabs, java.awt.BorderLayout.CENTER);
-        picker.setVisible(false);
+        tabs.putClientProperty("deck.noTabArea", true); // the header shows the tabs
+        picker.forcePicker(ibot); // the iBot window: always the selector
         tabs.addChangeListener(e -> {
             updatePicker(); // an account's tab or another one
             picker.repaint();
@@ -469,31 +313,18 @@ public final class DeckView {
         tabs.repaint();
     }
 
-    /** Narrower than this, the window is small: an account's map tab gets the picker instead of the tab rows. */
-    static final int SMALL_WIDTH = 1000;
+    /** Narrower than this, the window is small: the header is the selector. */
+    static final int SMALL_WIDTH = TabHeader.SMALL_WIDTH;
 
-    /**
-     * One picker instead of the rows of tabs only in «Map only», on an account's own tab, in a small window:
-     * there the rows took a third of the map's room; everywhere else the tabs as always. By the width
-     * alone — the height is the map's fitting's, and following it the picker would come and go.
-     */
+    /** The header follows the width by itself; called when the window changed (and by tests). */
     void updatePicker() {
-        // the iBot window: always the picker — its narrow window had two or three rows of tabs and did not fit on a
-        // laptop's screen (seen live 2026-12-05 on Windows)
-        boolean pick = ibot || mapOnly() && tabs.getSelectedComponent() instanceof AccountTab
-                && root.getWidth() > 0 && root.getWidth() < SMALL_WIDTH;
-        if (pick != picker.isVisible() || pick != Boolean.TRUE.equals(tabs.getClientProperty("deck.noTabArea"))) {
-            tabs.putClientProperty("deck.noTabArea", pick);
-            picker.setVisible(pick);
-            tabs.revalidate();
-            root.revalidate();
-            root.repaint();
-        }
+        picker.setSize(root.getWidth(), picker.getHeight());
+        picker.choose();
     }
 
-    /** The picker shown now (tests). */
+    /** The selector shown now (tests). */
     boolean pickerShown() {
-        return picker.isVisible();
+        return picker.pickerShown();
     }
 
     /** The look's tabs. */
@@ -572,6 +403,7 @@ public final class DeckView {
         groups.values().forEach(TilesPage::refresh);
         opened.values().forEach(AccountTab::refresh);
         refreshTitles(rows);
+        picker.sync(); // the header at once, not at its next check
     }
 
     /** A tab per group in use, after «All», in the groups' order; a group gone loses its tab. */
@@ -622,21 +454,27 @@ public final class DeckView {
     }
 
     /**
-     * As Board's tabs: an account started this run without a group (or pinned to its own tab) gets its tab at once,
-     * not selected; one whose tab was closed gets it again when it is started again.
+     * As Board's tabs: every account started this run gets its own tab at once, not selected — a grouped one too, beside
+     * its group's tab; one whose tab was closed gets it again when it is started again.
      */
     private void openStarted(List<AccountRow> rows) {
         for (AccountRow r : rows) {
-            boolean started = r.running() || r.started();
-            if (!started) {
-                shut.remove(r.name()); // a stop and a new start: its tab comes back
-                continue;
+            if (r.running() && !wasRunning.contains(r.name())) {
+                shut.remove(r.name()); // started (again): its tab comes back
             }
-            if ((r.group().isEmpty() || host.pinned(r.name())) && !opened.containsKey(r.name()) && !shut.contains(r.name())) {
+            if (r.running()) {
+                wasRunning.add(r.name());
+            } else {
+                wasRunning.remove(r.name());
+            }
+            if ((r.running() || r.started()) && !opened.containsKey(r.name()) && !shut.contains(r.name())) {
                 add(r.name());
             }
         }
     }
+
+    /** The accounts running at the last refresh (a new start brings a closed tab back). */
+    private final java.util.Set<String> wasRunning = new java.util.HashSet<>();
 
     /** Accounts whose own tab was closed by its ✕ this run (not opened again by itself till they start again). */
     private final java.util.Set<String> shut = new java.util.HashSet<>();

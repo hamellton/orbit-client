@@ -44,11 +44,13 @@ translated.
 
 ### Window ways
 
+- **Tabs** (every look, docs/DECK.md «The tabs' header»): one header over the tabs — at least 1000 px wide the leading
+  tabs fixed and the accounts' tabs in a scrolled row with «« »», narrower (and the iBot window always) a selector.
 - **Show all / Map only** (`ViewSettings.mapOnly()/showAll()`, shared by the looks, `local/ui.properties`).
 - **Classic, «Map only»:** the account tab = one map (`AccountView`), the window fits the map's shape
   (`DeckView.mapToFit` → `MainWindow.fitOnce`); in a window already narrower than 1000 px the account tab has a
   selector instead of rows of tabs (`DeckView.TabPicker`, `SMALL_WIDTH`).
-- **iBot:** tabs are always a selector; «Map only» shrinks the window to the map, otherwise 430 × 860.
+- **iBot:** tabs are always the selector (`TabHeader`); «Map only» shrinks the window to the map, otherwise 430 × 860.
 - **Light mode:** Board — a checkbox (`ViewSettings.lean`, overviews without maps); Classic — tile size S.
 - **Small / low window:** the account screen lays itself out (`TilesPage.ScreenLayout`: the card beside or under the
   map, the journal under the map when there is room), the right column scrolls as a whole if it does not fit
@@ -207,6 +209,11 @@ Go through every point before a commit; what is deliberately not done is recorde
 
 ## 3c. Journal 2026-12-08
 
+- Every started account has its own tab (grouped ones too), in Board, Classic and iBot; one tabs' header in every look
+  (`deck.TabHeader`): fixed leading tabs and a scrolled accounts' row with «« »» on a big window, the selector on a
+  window narrower than 1000 px and in iBot (before: Board's own scrolled tab row, Classic's wrapped rows, the selector
+  only in «Map only» on an account's tab). Rendered off-window; tests updated. Not checked live — in §4.
+
 - Classic's and iBot's tabs as Board's: «All» only after the first start this run, groups «group · N» with the list in
   the tooltip, an ungrouped (or pinned) account's own tab opens by itself, «name · server» with Board's tooltip, the ✕
   as Board's (docs/DECK.md «Tabs as Board's»). iBot's tab selector redrawn: the whole width, barely rounded, the count
@@ -219,8 +226,8 @@ Go through every point before a commit; what is deliberately not done is recorde
   the gear. Not checked live (no program running here) and not on Windows — in §4.
 
 ### §4. Open (undecided or not checked live)
-- Classic's Board-like tabs (the account tabs opening by themselves, the ✕ stopping an ungrouped account) and the new
-  iBot tab selector: checked by a test and off-window rendering, not live, not on Windows.
+- The tabs' header in every look (the scrolled accounts' row, «« »», the selector under 1000 px), every started
+  account's own tab, the ✕ as Board's: checked by tests and off-window rendering, not live, not on Windows.
 - The settings window and the gear: checked only by off-window rendering; live switching of language, look and theme
   from it, and the window on Windows, not checked yet.
 

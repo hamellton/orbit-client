@@ -120,14 +120,15 @@ final class GroupedTabs {
     void add(MainWindow.Tab tab) {
         String name = nameOf(tab);
         if (views.containsKey(name)) {
+            if (open.add(name)) {
+                rebuild(); // started again: its hidden tab comes back
+            }
             return;
         }
         tabs.add(tab);
         AccountView view = new AccountView(tab);
         views.put(name, view);
-        if (groups.pinned.contains(name) || groups.group(name) == null) {
-            open.add(name);
-        }
+        open.add(name); // every started account has its own tab, a grouped one too (beside its group's tab)
         rebuild();
     }
 
@@ -208,13 +209,7 @@ final class GroupedTabs {
 
     /** After the groups changed: the own tabs follow (pinned or without a group open, a newly grouped one closes). */
     void reopen() {
-        for (String n : views.keySet()) {
-            if (groups.pinned.contains(n) || groups.group(n) == null) {
-                open.add(n);
-            } else if (!groups.pinned.contains(n) && open.contains(n) && groups.group(n) != null) {
-                open.remove(n);
-            }
-        }
+        // every started account keeps its own tab whatever its group; a tab hidden by its ✕ stays hidden
     }
 
     /** The tabs after the leading ones built again; the selected one stays selected. */

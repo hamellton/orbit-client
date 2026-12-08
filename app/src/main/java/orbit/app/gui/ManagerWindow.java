@@ -72,7 +72,16 @@ public final class ManagerWindow {
     private orbit.app.gui.deck.DeckView deck;
     /** Made in {@link #show}: none in tests and snapshots (no screen there). */
     private JFrame frame;
-    final JTabbedPane pane = new JTabbedPane();
+    final JTabbedPane pane = new JTabbedPane() {
+        @Override
+        public void updateUI() {
+            setUI(new orbit.app.gui.deck.TabHeader.NoAreaUI()); // the header above shows the tabs (also after a theme)
+        }
+    };
+    /** The tabs' header (docs/UI.md «Tabs»): the leading tabs fixed, the accounts' in a scrolled row; small — a selector. */
+    final orbit.app.gui.deck.TabHeader header = new orbit.app.gui.deck.TabHeader(pane, c -> c instanceof AccountView);
+    /** Board's content: the header over the tabs. */
+    private final JPanel board = new JPanel(new BorderLayout());
     final Model model = new Model();
     private final JTable table = new JTable(model);
     private final javax.swing.table.TableRowSorter<Model> sorter = new javax.swing.table.TableRowSorter<>(model);
@@ -115,8 +124,8 @@ public final class ManagerWindow {
         orbit.app.gui.config.AccountNames.source(() -> new ArrayList<>(vault.accounts().keySet()));
         model.onPick = this::savePicks;
         pane.putClientProperty("JTabbedPane.tabType", "card");
-        pane.putClientProperty("JTabbedPane.scrollButtonsPolicy", "asNeeded");
-        pane.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
+        board.add(header, BorderLayout.NORTH);
+        board.add(pane, BorderLayout.CENTER);
         pane.addTab(orbit.app.I18n.t("Accounts"), accountsPage());
         grouped = new GroupedTabs(pane, 1, groups, true);
         grouped.groupActions = (g, start) -> {
@@ -142,15 +151,17 @@ public final class ManagerWindow {
     }
 
     java.awt.image.BufferedImage paint(int width, int height) {
-        pane.setSize(width, height);
+        board.setSize(width, height);
         for (int pass = 0; pass < 2; pass++) {
-            layout(pane);
+            layout(board);
+            header.choose(); // the header's way by the width
+            header.sync();
         }
         java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(width, height,
                 java.awt.image.BufferedImage.TYPE_INT_RGB);
         java.awt.Graphics2D g = img.createGraphics();
         try {
-            pane.paint(g);
+            board.paint(g);
         } finally {
             g.dispose();
         }
@@ -264,7 +275,7 @@ public final class ManagerWindow {
                 deck.dispose();
                 deck = null;
             }
-            frame.setContentPane(pane);
+            frame.setContentPane(board);
         }
         frame.revalidate();
         frame.repaint();
@@ -1341,6 +1352,7 @@ public final class ManagerWindow {
     // ---- refresh ----
 
     void refresh() {
+        header.sync(); // the tabs' header follows the tabs at once
         String keep = selected();
         List<String> names = new ArrayList<>(vault.accounts().keySet());
         AccountSettings settings;
