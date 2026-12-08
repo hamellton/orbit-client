@@ -1,0 +1,55 @@
+package orbit.app.update;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.security.GeneralSecurityException;
+import java.security.KeyFactory;
+import java.security.PublicKey;
+import java.security.Signature;
+import java.security.spec.X509EncodedKeySpec;
+import java.util.Base64;
+
+/**
+ * The published release ({@code manifest.json}), trusted only when {@code manifest.sig} is its Ed25519 signature by the
+ * key built into the bot: nobody else can make the bot install a program.
+ *
+ * @param release      the release number, growing with every publication
+ * @param commit       the source commit it was built from
+ * @param protocolHash the game protocol version it speaks (the server's {@code VersionCommand} hash)
+ * @param zip          the archive's file name next to the manifest
+ * @param sha256       the archive's SHA-256, hex
+ * @param size         the archive's size in bytes
+ */
+public record Manifest(int release, String commit, String protocolHash, String zip, String sha256, long size) {
+
+    /** Thrown when the signature does not fit: the manifest is ignored. */
+    static final class BadSignature extends GeneralSecurityException {
+        private static final long serialVersionUID = 1L;
+
+        BadSignature() {
+            super("the update is not signed by the bot's key");
+        }
+    }
+
+    /** Checks the signature first, then reads the manifest. */
+    static Manifest verified(byte[] json, byte[] signature, String publicKey) throws GeneralSecurityException, IOException {
+        PublicKey key = KeyFactory.getInstance("Ed25519")
+                .generatePublic(new X509EncodedKeySpec(Base64.getDecoder().decode(publicKey)));
+        Signature s = Signature.getInstance("Ed25519");
+        s.initVerify(key);
+        s.update(json);
+        if (!s.verify(signature)) {
+            throw new BadSignature();
+        }
+        JsonNode n = new ObjectMapper().readTree(json);
+        Manifest m = new Manifest(n.path("release").asInt(0), n.path("commit").asText(""),
+                n.path("protocolHash").asText(""), n.path("zip").asText(""), n.path("sha256").asText(""),
+                n.path("size").asLong(0));
+        if (m.release <= 0 || m.zip.isEmpty() || m.zip.contains("/") || m.zip.contains("\\") || m.zip.contains("..")
+                || m.sha256.length() != 64 || m.size <= 0) {
+            throw new IOException("the update manifest is incomplete");
+        }
+        return m;
+    }
+}

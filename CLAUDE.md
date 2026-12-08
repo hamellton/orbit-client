@@ -130,6 +130,8 @@ Status: Stage 2 done; stage 3 in progress (login, game connection, vault, client
   window's log (Journal / All / Problems, subjects, account, period, search); `HourlyReport` logs "Summary" each hour,
   `MemoryReport` the program's memory each hour. Buttons "Hangar", "Totals" (`InfoWindows.totals`: picked by kind,
   loot, income — session / per hour / today), "Skylab", "Enrichment" open windows per account.
+  `orbit.app.update`: the bot updates itself (`Updater`: signed manifest, archive, an install script swaps `lib`/`bin`
+  and starts the same accounts again; after a game patch and to a newer release), `docs/UPDATE.md`.
 - `sniffer` — SOCKS5 + direct-port relay, session recording, `session-report` tool; uses generated classes.
 
 ## Build
@@ -138,6 +140,8 @@ Gradle needs JDK 21 (`export JAVA_HOME=$(/usr/libexec/java_home -v 21)`; the def
 - `./gradlew :sniffer:installDist` — builds `sniffer/build/install/sniffer/bin/{sniffer,session-report}`.
 - `./gradlew :app:installDist` — `app/build/install/orbit/bin/orbit`. The launcher passes `-Dsun.java2d.metal=false`:
   Java2D's Metal pipeline leaks graphics memory drawing the map (~300 MB/min) — load notes in `docs/PLAN.md`.
+- `scripts/release.sh publish <commit>|watch` — the release builder for the bot's own updates (signed manifest, served
+  archive; `watch` republishes the current release with a new protocol after a game patch): `docs/UPDATE.md`.
 - `scripts/check-neutral.sh [--staged|<paths>]` — hard rules 1–4 scan (other bots' names, account/machine words,
   Cyrillic outside translations and parsed data); run before every commit.
 - `scripts/sniff-session.sh [--observe]` — sniffer (or the bot window in observer mode) + official client (direct mode

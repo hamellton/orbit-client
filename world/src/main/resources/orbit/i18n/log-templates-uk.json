@@ -9170,5 +9170,79 @@
 "Galaxy Trek: пошук без відповіді (ключів досі ",
 ") — 10 хв без пошуку"
 ]
+},
+{
+"p": [
+"Updates: on (release ",
+")"
+],
+"t": [
+"Оновлення: увімкнені (випуск ",
+")"
+]
+},
+{
+"p": [
+"Bot update: the game was updated, the new bot version is not published yet — checking every ",
+" min"
+],
+"t": [
+"Оновлення бота: гра оновилася, нової версії бота ще немає — перевіряю кожні ",
+" хв"
+]
+},
+{
+"p": [
+"Bot update: release ",
+" — logging the accounts out to install it: ",
+""
+],
+"t": [
+"Оновлення бота: випуск ",
+" — виводжу акаунти з гри, щоб поставити його: ",
+""
+]
+},
+{
+"p": [
+"Bot update: release ",
+" downloaded"
+],
+"t": [
+"Оновлення бота: випуск ",
+" завантажено"
+]
+},
+{
+"p": [
+"Bot update: installing release ",
+" and starting again with ",
+""
+],
+"t": [
+"Оновлення бота: ставлю випуск ",
+" і запускаюся знову з ",
+""
+]
+},
+{
+"p": [
+"Bot update: check failed: ",
+""
+],
+"t": [
+"Оновлення бота: перевірка не вдалася: ",
+""
+]
+},
+{
+"p": [
+"Bot update: ",
+" — ignored"
+],
+"t": [
+"Оновлення бота: ",
+" — пропускаю"
+]
 }
 ]

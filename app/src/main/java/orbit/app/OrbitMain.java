@@ -71,6 +71,10 @@ public final class OrbitMain {
         orbit.bot.mod.AbilityUse.keepOnDisk(); // EMP-01 and ISH-01 spent per pilot (local/ability-use.json)
         // portals the data lacks, learned by jumping (5-2 → 5-1)
         orbit.world.maps.MapCatalog.bundled().useLearned(orbit.world.maps.MapCatalog.LEARNED);
+        if (args.length == 0 || args[0].equals("manager") || args[0].equals("bot")) {
+            // the bot updates itself after a game patch and to a newer release (docs/UPDATE.md)
+            orbit.app.update.Updater.start(Arrays.asList(args));
+        }
         if (args.length == 0) {
             manager(Options.parse(List.of()));
             return;
@@ -297,6 +301,7 @@ public final class OrbitMain {
             @Override
             public void onState(State state, String reason) {
                 feed.setState(reason);
+                orbit.app.update.Updater.inGame(account, state == State.ONLINE || state == State.DEAD);
                 if (state == State.RECONNECTING) {
                     feed.setLinkLost(true);
                 } else if (state == State.ONLINE || state == State.DEAD || state == State.STOPPED) {
@@ -684,8 +689,10 @@ public final class OrbitMain {
                     restUntil(feed, closed, stopFile, java.time.LocalDateTime.now().plusNanos(startDelayMs * 1_000_000),
                             "Login queue");
                 }
+                orbit.app.update.Updater.accountStarted(accountName);
                 boolean rested = false;
                 int failures = 0; // sessions in a row whose game connection ended by itself
+                boolean waitedForUpdate = false; // the wait for the bot update after a game patch is logged once
                 int notDockedTries = 0; // logins again because the site saw the ship undocked (one ship change)
                 orbit.bot.run.BotRunner afterShipChange = null; // the session a ship change continues
                 while (!closed.get() && System.currentTimeMillis() < testEnd) {
@@ -830,6 +837,21 @@ public final class OrbitMain {
                         afterShipChange = run.runner();
                         continue;
                     }
+                    if (run.connectionEnded().get() && !closed.get()
+                            && orbit.protocol.ProtocolOutdatedException.MESSAGE.equals(feed.state())
+                            && orbit.app.update.Updater.active()) {
+                        // a game patch: the bot installs its update by itself and starts this account again
+                        // (docs/UPDATE.md); till then offline, the game tried again now and then
+                        orbit.app.update.Updater.protocolOutdated(orbit.protocol.ProtocolOutdatedException.lastServerVersion());
+                        failures = 0;
+                        if (!waitedForUpdate) {
+                            log.warn("The game was updated — waiting for the bot update, it installs by itself");
+                            waitedForUpdate = true;
+                        }
+                        restUntil(feed, closed, stopFile, earlier(java.time.LocalDateTime.now()
+                                .plus(orbit.app.update.Updater.WAIT_FOR_UPDATE), limit), orbit.app.update.Updater.WAITING);
+                        continue;
+                    }
                     if (run.connectionEnded().get() && !closed.get()) {
                         // the login failed or the server ended the session: try again later, a few times
                         String reason = feed.state();
@@ -880,6 +902,7 @@ public final class OrbitMain {
             } catch (RuntimeException | java.io.IOException e) {
                 log.error("Session schedule error", e);
             }
+            orbit.app.update.Updater.accountEnded(accountName);
             log.info("Sessions ended");
             if (!closed.get()) {
                 endedByItself.run(); // limit, command, failure

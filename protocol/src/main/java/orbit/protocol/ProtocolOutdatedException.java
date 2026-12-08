@@ -16,9 +16,22 @@ public class ProtocolOutdatedException extends RuntimeException {
 
     private final String serverVersion;
 
+    /** The protocol version the game server asked for last, {@code null} = none yet (the bot's updater looks for it). */
+    private static volatile String lastServerVersion;
+
     public ProtocolOutdatedException(String serverVersion) {
         super(MESSAGE);
         this.serverVersion = serverVersion;
+        lastServerVersion = serverVersion;
+    }
+
+    /** The protocol version a game server asked for last, {@code null} = none since the start. */
+    public static String lastServerVersion() {
+        return lastServerVersion;
+    }
+
+    public String serverVersion() {
+        return serverVersion;
     }
 
     /** For the log: which client build the bot was made for and what the server answered. */

@@ -11,6 +11,19 @@ dependencies {
     testRuntimeOnly(libs.junit.launcher)
 }
 
+// What this build is, for the bot's own updates (docs/UPDATE.md): the release number, the commit, where releases are
+// published and the key they are signed with. Given by the release builder (-PorbitRelease, -PorbitCommit) and by the
+// machine's own ~/.gradle/gradle.properties (orbitUpdateUrl, orbitUpdateKey) — never kept in the repository; without
+// an address and a key the build does not update itself.
+val updateInfo = tasks.register<WriteProperties>("updateInfo") {
+    destinationFile = layout.buildDirectory.file("generated/update/orbit/app/update.properties")
+    property("release", providers.gradleProperty("orbitRelease").getOrElse("0"))
+    property("commit", providers.gradleProperty("orbitCommit").getOrElse(""))
+    property("url", providers.gradleProperty("orbitUpdateUrl").getOrElse(""))
+    property("key", providers.gradleProperty("orbitUpdateKey").getOrElse(""))
+}
+sourceSets.main { resources.srcDir(updateInfo.map { layout.buildDirectory.dir("generated/update").get() }) }
+
 application {
     mainClass.set("orbit.app.OrbitMain")
     applicationName = "orbit"

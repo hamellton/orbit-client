@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# The release builder for the bot's own updates (docs/UPDATE.md). Runs on the always-on build machine.
+#
+#   scripts/release.sh publish <commit>   build <commit> as the next release and publish it
+#   scripts/release.sh watch              after a game patch: regenerate the protocol and publish the current
+#                                         release's commit again with it (run every 10 minutes by a timer)
+#
+# Environment (the machine's own, never in the repository):
+#   ORBIT_RELEASE_HOME   state folder: release number, commit, generated protocol files, the private key
+#                        (key.pem, Ed25519) and pub.b64 (its public key, X.509 base64)
+#   ORBIT_RELEASE_WEB    the folder served over HTTP: manifest.json, manifest.sig, orbit-<n>.zip
+#   ORBIT_UPDATE_URL     the address of ORBIT_RELEASE_WEB as the bots see it
+#   FFDEC_JAR, JAVA_HOME as for scripts/update-protocol.sh
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+: "${ORBIT_RELEASE_HOME:?}" "${ORBIT_RELEASE_WEB:?}" "${ORBIT_UPDATE_URL:?}"
+STATE="$ORBIT_RELEASE_HOME"
+mkdir -p "$STATE/protocol" "$ORBIT_RELEASE_WEB"
+exec 9>"$STATE/lock"
+flock -n 9 || { echo "another release run is busy"; exit 0; }
+log() { echo "$(date -u '+%F %T') $*"; }
+
+checkout() {
+  cd "$ROOT"
+  git fetch -q origin
+  git clean -fq reference/protocol
+  git checkout -q -f "$1"
+  # protocol files generated here after a patch, missing from that commit
+  for f in "$STATE"/protocol/*.json; do
+    [ -e "$f" ] || continue
+    [ -e "reference/protocol/$(basename "$f")" ] || cp "$f" reference/protocol/
+  done
+}
+
+build_and_publish() {
+  local commit="$1" n sha zip hash size
+  n=$(( $(cat "$STATE/release" 2>/dev/null || echo 0) + 1 ))
+  sha=$(git -C "$ROOT" rev-parse "$commit")
+  checkout "$sha"
+  log "building release $n from ${sha:0:8}"
+  cd "$ROOT"
+  nice -n 19 ./gradlew --no-daemon -q clean :protocol:test :game:test :app:distZip \
+    -PorbitRelease="$n" -PorbitCommit="$sha" -PorbitUpdateUrl="$ORBIT_UPDATE_URL" -PorbitUpdateKey="$(cat "$STATE/pub.b64")"
+  hash=$(sed -n 's/.*VERSION_HASH = "\([0-9a-f]*\)".*/\1/p' \
+    protocol/build/generated/sources/protocol/java/orbit/protocol/gen/ProtocolVersion.java)
+  [ -n "$hash" ] || { log "no protocol hash in the build"; exit 1; }
+  zip="orbit-$n.zip"
+  cp app/build/distributions/orbit-0.1.0.zip "$ORBIT_RELEASE_WEB/$zip.part"
+  mv "$ORBIT_RELEASE_WEB/$zip.part" "$ORBIT_RELEASE_WEB/$zip"
+  size=$(stat -c %s "$ORBIT_RELEASE_WEB/$zip")
+  printf '{"release":%d,"commit":"%s","protocolHash":"%s","zip":"%s","sha256":"%s","size":%d}\n' \
+    "$n" "$sha" "$hash" "$zip" "$(sha256sum "$ORBIT_RELEASE_WEB/$zip" | cut -d' ' -f1)" "$size" > "$STATE/manifest.json"
+  openssl pkeyutl -sign -rawin -inkey "$STATE/key.pem" -in "$STATE/manifest.json" -out "$STATE/manifest.sig"
+  cp "$STATE/manifest.sig" "$ORBIT_RELEASE_WEB/manifest.sig.part"
+  cp "$STATE/manifest.json" "$ORBIT_RELEASE_WEB/manifest.json.part"
+  mv "$ORBIT_RELEASE_WEB/manifest.sig.part" "$ORBIT_RELEASE_WEB/manifest.sig"
+  mv "$ORBIT_RELEASE_WEB/manifest.json.part" "$ORBIT_RELEASE_WEB/manifest.json"
+  echo "$n" > "$STATE/release"
+  echo "$sha" > "$STATE/commit"
+  # the three newest archives stay
+  ls -1t "$ORBIT_RELEASE_WEB"/orbit-*.zip | tail -n +4 | xargs -r rm -f
+  log "published release $n (${sha:0:8}, protocol $hash)"
+}
+
+case "${1:-}" in
+  publish)
+    build_and_publish "${2:?commit}"
+    ;;
+  watch)
+    commit=$(cat "$STATE/commit" 2>/dev/null || true)
+    [ -n "$commit" ] || { log "no release yet"; exit 0; }
+    checkout "$commit"
+    before=$(ls reference/protocol)
+    python3 -I tools/update_protocol.py --skip-build > "$STATE/watch.log" 2>&1 || { log "protocol update failed"; tail -5 "$STATE/watch.log"; exit 1; }
+    after=$(ls reference/protocol)
+    if [ "$before" = "$after" ]; then
+      exit 0
+    fi
+    for f in $(comm -13 <(echo "$before") <(echo "$after")); do cp "reference/protocol/$f" "$STATE/protocol/"; done
+    log "game patch: new protocol files $(comm -13 <(echo "$before") <(echo "$after") | tr '\n' ' ')"
+    build_and_publish "$commit"
+    ;;
+  *)
+    sed -n '2,15p' "$0"; exit 2
+    ;;
+esac

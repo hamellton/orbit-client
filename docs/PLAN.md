@@ -66,6 +66,8 @@ Fixed decisions:
       The account shows a plain message for the user, «The game was updated: this bot version does not support it yet —
       the bot needs an update» (no script names: the update is the maintainer's job); the log file keeps the details
       (the bot's client build and hash, the server's answer). Patch 2026-12-08: protocol updated to client build 63878630.
+      Since then the bot installs the update itself: after a patch the accounts wait offline for a published release
+      that speaks the new protocol (`docs/UPDATE.md`).
       *Done when:* all recorded packets are byte for byte; a full regeneration takes minutes.
       *Patch 2026-11-17:* the protocol was updated to client build 53972741. For several days the CDN served an old
       `main.swf` (build 81367938 — the first update was made from it); the script now downloads the client with

@@ -3591,5 +3591,14 @@
  "mindfire behemoth box": "ящик Mindfire Behemoth",
  "turkey cargo": "вантаж індички",
  "Gates: nothing to run (not placed, not enough parts, no spins)": "Брама: проходити нічого (не поставлена, частин не вистачає, спінів немає)",
- "Gates: nothing to run (not placed, not enough parts, building is off)": "Брама: проходити нічого (не поставлена, частин не вистачає, будівництво вимкнено)"
+ "Gates: nothing to run (not placed, not enough parts, building is off)": "Брама: проходити нічого (не поставлена, частин не вистачає, будівництво вимкнено)",
+ "Updates: off — this build has no update address": "Оновлення: вимкнені — у цієї збірки немає адреси оновлень",
+ "Updates: off — not run from an installed build": "Оновлення: вимкнені — програму запущено не з установленої збірки",
+ "The game was updated — waiting for the bot update, it installs by itself": "Гра оновилася — чекаю оновлення бота, воно встановиться саме",
+ "Waiting for the bot update": "Чекаю оновлення бота",
+ "no accounts": "без акаунтів",
+ "the update is not signed by the bot's key": "оновлення не підписане ключем бота",
+ "the downloaded archive does not match the signed manifest": "завантажений архів не збігається з підписаним описом",
+ "the archive has no program (lib and bin)": "в архіві немає програми (lib і bin)",
+ "the update manifest is incomplete": "опис оновлення неповний"
 }
