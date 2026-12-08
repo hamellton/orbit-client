@@ -379,6 +379,10 @@ header above shows the tabs:
   arrow in its own section, an accent line along the bottom; a click lists the leading tabs, a line, the accounts'
   tabs, and «Close the tab» for a closable one; the wheel flips through.
 
+The pane under the header keeps its tabs laid out (Swing places them though their row has no height), over the top of
+its page; so its UI answers «no tab here» to every point (`tabForCoordinate` = −1): a hover or a click on the page's top
+never reaches a hidden tab (seen live on Windows: the empty spots of the bar under the header acted as tabs).
+
 The header mirrors the pane (titles, dots, tooltips, `JTabbedPane.tabClosable`, `JTabbedPane.tabCloseCallback`): its
 rows are built again only when the tabs changed (count, order, titles, the ✕ — checked on every manager refresh and
 twice a second while it is shown; its timer stops when it leaves the screen), otherwise only changed dots and tooltips

@@ -9,7 +9,12 @@ was checked. Machines on a version take a newer one by themselves between their 
   what is newer; the release server refuses a version that is not higher and makes the next patch version itself after
   a game patch.
 - Everything of «1» below.
-- Rolled out by the self-update from «1» (sequence 1 → 3).
+- Fix: the tabbed panes whose own tab row is hidden under the tabs' header still had their tabs laid out over the top
+  of the page, so a hover or a click on the page's empty spots just under the header (the bar with ⚙ ▶) acted as on a
+  tab; hidden tabs are now never under the mouse (`TabHeader.NoAreaUI`, Classic's `DeckTabsUI`), checked by the tab
+  tests of Classic and Board.
+- Rolled out by the self-update (sequence 4; a 1.0.0 without this fix had been published as sequence 3 and was
+  replaced by this one under the same number).
 
 ## 1 (2026-12-08, the first numbering)
 

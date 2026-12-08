@@ -212,6 +212,12 @@ public final class DeckView {
         protected java.awt.Insets getContentBorderInsets(int placement) {
             return hidden() ? new java.awt.Insets(0, 0, 0, 0) : super.getContentBorderInsets(placement);
         }
+
+        /** Hidden tabs are never under the mouse (their laid-out places lie over the page's top: see TabHeader.NoAreaUI). */
+        @Override
+        public int tabForCoordinate(javax.swing.JTabbedPane pane, int x, int y) {
+            return hidden() ? -1 : super.tabForCoordinate(pane, x, y);
+        }
     }
 
     /** The look's content: the tabs' header (docs/UI.md «Tabs») over the tabs, whose own tab area is hidden. */

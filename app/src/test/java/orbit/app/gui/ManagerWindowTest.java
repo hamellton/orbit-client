@@ -287,6 +287,10 @@ class ManagerWindowTest {
             // «Accounts», «All», the group's tab, then every started account's own tab — the grouped alpha too
             assertEquals(5, w.pane.getTabCount(), titles.toString());
             assertEquals("Стартеры · 1", w.pane.getTitleAt(2));
+            w.pane.setSize(1400, 800);
+            w.pane.doLayout();
+            assertEquals(-1, w.pane.getUI().tabForCoordinate(w.pane, 10, 10),
+                    "Board's hidden tabs are never under the mouse (the header shows them)");
             w.openAccount("alpha");
             assertEquals(5, w.pane.getTabCount(), "already there: selected, not added");
             int alphaTab = w.pane.getSelectedIndex();

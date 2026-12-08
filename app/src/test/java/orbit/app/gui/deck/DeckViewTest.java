@@ -740,6 +740,11 @@ class DeckViewTest {
             v.open("pal-a");
             v.updatePicker();
             assertFalse(v.pickerShown(), "an account's tab in a big window: still the row");
+            javax.swing.JTabbedPane tabs = (javax.swing.JTabbedPane) v.component();
+            tabs.setSize(1400, 800);
+            tabs.doLayout();
+            assertEquals(-1, tabs.getUI().tabForCoordinate(tabs, 10, 10),
+                    "the hidden tabs are never under the mouse: a click on the page's top is not a click on a tab");
         } finally {
             v.dispose();
         }

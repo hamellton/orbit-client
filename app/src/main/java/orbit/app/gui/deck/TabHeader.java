@@ -520,5 +520,14 @@ public final class TabHeader extends JPanel {
         protected java.awt.Insets getContentBorderInsets(int placement) {
             return new java.awt.Insets(0, 0, 0, 0);
         }
+
+        /**
+         * No tab under the mouse, ever: the hidden tabs still have their places laid out over the top of the page, and
+         * a hover or a click on the page's empty spots there (the bar under the header) acted as on a tab.
+         */
+        @Override
+        public int tabForCoordinate(JTabbedPane pane, int x, int y) {
+            return -1;
+        }
     }
 }

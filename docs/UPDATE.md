@@ -21,7 +21,8 @@ refuses a version that is not higher than the last one (`release.sh`'s `higher`)
 
 History of the numbering (2026-12-08): the test builds of that day were published as plain numbers 1–6, then removed;
 the numbering started again at 1 with every machine reinstalled by hand, and the same day moved to 1.0.0 (sequence 3; a build published a minute before it as sequence 2 lacked the version: the builder had run from the older copy of itself, which `release-server.sh` now avoids),
-which the machines on «1» took by themselves.
+which the machines on «1» took by themselves; a fix of the tabs then went out as 1.0.0 again (sequence 4) — the one
+time a number was reused, on purpose, for the first version: the builder's last version was cleared for it.
 
 Contents: 1. what the user sees · 2. how the bot does it (code) · 3. the release server · 4. setting a server up ·
 5. publishing · 6. moving to another server · 7. what is where · 8. how it was built (step by step) · 9. load.
