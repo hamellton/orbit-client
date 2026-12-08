@@ -3,6 +3,15 @@
 The bot's published versions, «major.minor.patch» (docs/UPDATE.md «Version numbers»): what each one brought and how it
 was checked. Machines on a version take a newer one by themselves between their runs.
 
+## 1.1.2 (2026-12-08)
+
+- Fleeing from players as the reference memory bot's safety finder: a player who shot at the ship is remembered for
+  `flee.rememberSec` as that player, and the danger lasts only while such a player (or, by the mode, an enemy or a listed
+  player in sight) is in view — at the portal the ship goes back to work as soon as nobody counted is in view instead of
+  waiting out the remembered time; the module gets a moment every 2 minutes of waiting; a death or a new login forgets the
+  flight and the remembered players. Avoiding offenders is unchanged.
+- Checked: all tests, three new ones for the flight's end, a remembered attacker in view and the pause.
+
 ## 1.1.1 (2026-12-08)
 
 - Fix: the two-ship palladium's selling ship keeps its pet in. It launched the pet on every short visit to sell at 5-2 and

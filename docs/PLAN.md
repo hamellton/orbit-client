@@ -536,6 +536,14 @@ are not decompiled. The options are from `reference/astra-config.json` (sections
       *Still to check live (when there is a chance):*
       - fleeing from players: the modes «attack» / «enemies near» / «from a list»; in the log «Fleeing from …», a portal,
         «… at the portal — jumping», «Waited after fleeing — returning» (on 3-6 there were no enemies in 25 min);
+      - fleeing as the reference memory bot's safety finder (2026-12-08, chosen; `Flee`): a player who shot at the ship is
+        remembered for `flee.rememberSec` as that player; the danger lasts only while such a player (or, by the mode, an
+        enemy or a listed player in sight) is in view — begun, the flight goes on to the portal, and there the ship goes back
+        to work as soon as nobody counted is in view («Danger is over»), the remembered time not waited out; waiting at the
+        portal, the module gets a moment every 2 minutes; a pause of the ticks over 2.5 s (a death, a new login) forgets the
+        flight and the remembered players («Fleeing forgotten after a pause»). Before, the ship stood at the portal for the
+        whole remembered time after the last shot, also after a death (live 2026-12-08: 5 minutes at a portal of 3-3 with
+        nobody there); the jump and the wait on the other side (`flee.waitSec`) are as before;
       - a repair at a portal for uridium after death (revive PORTAL): a portal is chosen if the funds suffice;
       - avoiding offenders (Safety → «Avoid those who shot or killed», radius 2500 by default,
         by a checkbox): during a session it remembers the players who shot the ship or killed it (id and nick, also after
