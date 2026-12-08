@@ -142,6 +142,24 @@ public interface BotModule {
     }
 
     /**
+     * The config's «to the targets through the offenders' circles» (off by default): players' circles neither bar a
+     * target nor bend the way to it, and while a target is fought the ship is not pushed out of them. Repair and fleeing
+     * stay as set (unlike a RUSH target). Other companies' stations are still kept off.
+     */
+    default boolean throughOffenders() {
+        return false;
+    }
+
+    /**
+     * The config's «back out of an offender's circle straight away from him and go straight back to work» (off by
+     * default, as at the behemoth's wait point): instead of the nearest point beyond all circles, straight away from the
+     * offender, sliding along the map's edge when that way runs into it.
+     */
+    default boolean backOffStraight() {
+        return false;
+    }
+
+    /**
      * True while the module rushes a target flagged {@code RUSH}: the runner leaves no repair, flight or keeping off
      * offenders to it till the target is dead (never leave while the invoke lives).
      */

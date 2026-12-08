@@ -219,11 +219,16 @@ public final class Offenders {
 
     /** Circles {x, y, r} to keep clear now: remembered players in sight or seen a short while ago. Empty when off. */
     List<double[]> circles() {
+        return circles(true);
+    }
+
+    /** {@link #circles()}; {@code players} false — the stations' circles only (through the offenders' circles). */
+    List<double[]> circles(boolean players) {
         List<double[]> out = new ArrayList<>();
         for (Circle c : stations) {
             out.add(new double[] {c.x(), c.y(), c.radius()});
         }
-        if (on()) {
+        if (players && on()) {
             double r = config().avoidRadius();
             for (Seen s : seen.values()) {
                 out.add(new double[] {s.x(), s.y(), r});
@@ -243,6 +248,11 @@ public final class Offenders {
      *                by a station of another clan, the ship went in and out of its circle until a jump by hand)
      */
     String inside(WorldSnapshot.Hero h, double[] through) {
+        return inside(h, through, true);
+    }
+
+    /** {@link #inside(WorldSnapshot.Hero, double[])}; {@code players} false — the stations' circles only. */
+    String inside(WorldSnapshot.Hero h, double[] through, boolean players) {
         for (Circle c : stations) {
             if (through != null && Math.hypot(c.x() - through[0], c.y() - through[1]) <= c.radius() + PORTAL_MARGIN) {
                 if (!c.name().equals(passTold)) {
@@ -255,7 +265,7 @@ public final class Offenders {
                 return c.name();
             }
         }
-        if (!on()) {
+        if (!players || !on()) {
             return null;
         }
         double r = config().avoidRadius();
@@ -277,8 +287,18 @@ public final class Offenders {
 
     /** {@link #escape(WorldSnapshot)} on the way to a portal: see {@link #inside(WorldSnapshot.Hero, double[])}. */
     String escape(WorldSnapshot w, double[] through) {
+        return escape(w, through, true, false);
+    }
+
+    /**
+     * {@link #escape(WorldSnapshot, double[])} with the module's switches: {@code players} false — only the stations'
+     * circles are left (through the offenders' circles to a fought target); {@code straight} — out of a player's circle
+     * straight away from him, sliding along the map's edge ({@link orbit.bot.mod.BehemothModule#backAway}), as at the
+     * behemoth's wait point, instead of the nearest point beyond all circles.
+     */
+    String escape(WorldSnapshot w, double[] through, boolean players, boolean straight) {
         WorldSnapshot.Hero h = w.hero();
-        String who = inside(h, through);
+        String who = inside(h, through, players);
         long now = ctx.now();
         if (who == null) {
             if (!near.isEmpty()) {
@@ -302,7 +322,10 @@ public final class Offenders {
         }
         if (now - escapePlannedAt >= REPLAN_NS || ctx.nav().idle()) {
             escapePlannedAt = now;
-            double[] to = wayOut(w);
+            double[] to = straight ? straightOut(h) : null;
+            if (to == null) {
+                to = wayOut(w);
+            }
             if (to != null) {
                 ctx.nav().moveTo(to[0], to[1], false);
             }
@@ -363,6 +386,38 @@ public final class Offenders {
             best = Math.min(best, Math.hypot(p[0] - x, p[1] - y));
         }
         return points.isEmpty() ? 0 : best;
+    }
+
+    /** The side {@link #straightOut} turned to last (+1 / −1, 0 straight), tried first again. */
+    private int straightSide;
+
+    /**
+     * Straight away from the nearest remembered player whose circle holds the ship, {@link #OUT} past its edge, turned
+     * along the map's edge when that way runs into it; {@code null} when the ship is in a station's circle only.
+     */
+    private double[] straightOut(WorldSnapshot.Hero h) {
+        double r = config().avoidRadius();
+        Seen nearest = null;
+        double nd = Double.MAX_VALUE;
+        List<double[]> centres = new ArrayList<>();
+        for (Seen s : seen.values()) {
+            centres.add(new double[] {s.x(), s.y()});
+            double d = Math.hypot(s.x() - h.x(), s.y() - h.y());
+            if (d <= r && d < nd) {
+                nd = d;
+                nearest = s;
+            }
+        }
+        if (nearest == null) {
+            return null;
+        }
+        MapCatalog.MapInfo map = ctx.maps().info(h.mapId());
+        int width = map.width() > 0 ? map.width() : 21_000;
+        int height = map.height() > 0 ? map.height() : 13_100;
+        int[] p = orbit.bot.mod.BehemothModule.backAway(h.x(), h.y(), nearest.x(), nearest.y(), r + OUT, centres, r,
+                width, height, straightSide);
+        straightSide = p[2];
+        return new double[] {p[0], p[1]};
     }
 
     /** The nearest point on the map beyond all circles: 32 directions round each circle the ship is in. */

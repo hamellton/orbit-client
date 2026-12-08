@@ -85,6 +85,18 @@ public final class KillModule implements BotModule {
         return rushing();
     }
 
+    /** {@code modules.kill.offendersThrough} (off by default). */
+    @Override
+    public boolean throughOffenders() {
+        return ctx.config().get().moduleSettings("kill").path("offendersThrough").asBoolean(false);
+    }
+
+    /** {@code modules.kill.offendersBackOff} (off by default). */
+    @Override
+    public boolean backOffStraight() {
+        return ctx.config().get().moduleSettings("kill").path("offendersBackOff").asBoolean(false);
+    }
+
     private long leadRushAt = Long.MIN_VALUE / 2;
     static final long LEAD_RUSH_NS = 1_500_000_000L;
 

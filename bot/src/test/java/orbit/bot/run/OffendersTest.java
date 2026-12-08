@@ -67,6 +67,67 @@ class OffendersTest {
     }
 
     @Test
+    void theStraightWayBacksOutAwayFromThePlayerAndSlidesAlongTheEdge() {
+        // the module's «straight away from him» (off by default): the ship near the west edge, he comes from the east
+        Sim sim = new Sim(config(true), 93, 1_200, 7_000);
+        player(sim, 77, "Hunter", 2_000, 7_000);
+        shoots(sim, 77);
+        Offenders o = new Offenders(sim.ctx);
+        o.observe(sim.world.snapshot(sim.now));
+        assertEquals("Hunter", o.escape(sim.world.snapshot(sim.now), null, true, true));
+        var d = sim.ctx.nav().destination();
+        assertTrue(d.x() >= orbit.bot.mod.BehemothModule.EDGE_KEEP, "not into the edge: " + d.x() + "/" + d.y());
+        assertTrue(Math.hypot(d.x() - 2_000, d.y() - 7_000) >= 2_500, "out of his circle: " + d.x() + "/" + d.y());
+    }
+
+    @Test
+    void throughTheCirclesAPlayersCircleIsNoReasonToMove() {
+        // the module's «to the targets through the offenders' circles» while a target is fought: players' circles off
+        Sim sim = new Sim(config(true), 93, 20_000, 7_000);
+        player(sim, 77, "Hunter", 21_000, 7_000);
+        shoots(sim, 77);
+        Offenders o = new Offenders(sim.ctx);
+        o.observe(sim.world.snapshot(sim.now));
+        assertEquals(1, o.circles().size(), "his circle is there");
+        assertEquals(0, o.circles(false).size(), "but not among the stations' circles");
+        assertEquals(null, o.escape(sim.world.snapshot(sim.now), null, false, false), "no moving away");
+        assertEquals("Hunter", o.escape(sim.world.snapshot(sim.now), null, true, false), "the usual way: away from him");
+    }
+
+    private static BotConfig invokeNearAnOffender(boolean through) {
+        com.fasterxml.jackson.databind.node.ObjectNode k = new com.fasterxml.jackson.databind.ObjectMapper().createObjectNode();
+        if (through) {
+            k.put("offendersThrough", true);
+        }
+        return BotConfig.empty().withModule(BotConfig.Module.KILL_COLLECT)
+                .withLoot(new BotConfig.Loot("ammunition_laser_lcb-10", null, 0, 0, null, true, 0, null, false, false, null))
+                .withNpcs(java.util.Map.of("-=[ Invoke ]=-", new BotConfig.NpcRule(500, -95, true, java.util.Set.of(),
+                        java.util.Set.of(), null)))
+                .withFlee(new BotConfig.Flee(BotConfig.FleeMode.OFF, null, null, 2_000, 60, true, 90, true, 2_500))
+                .withModuleSettings("kill", k);
+    }
+
+    private static boolean selected(Sim sim, int id) {
+        return sim.sent.stream().anyMatch(p -> p instanceof orbit.protocol.gen.ShipSelectRequest s && s.targetId == id);
+    }
+
+    @Test
+    void throughTheOffendersCirclesTheInvokeInHisCircleIsTaken() {
+        // the module's «to the targets through the offenders' circles» (off by default): the invoke by him is still flown to
+        for (boolean through : new boolean[] {false, true}) {
+            // the ship nearer to the invoke than he is (else he «gets there first»), out of his circle; the invoke in it
+            Sim sim = new Sim(invokeNearAnOffender(through), 1, 8_600, 6_000);
+            sim.lasers("ammunition_laser_lcb-10");
+            player(sim, 77, "Hunter", 12_000, 6_000);
+            sim.npc(7, "-=[ Invoke ]=-", 10_000, 6_000);
+            BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
+            shoots(sim, 77);
+            sim.run(r::tick, 20_000);
+            assertEquals(through, selected(sim, 7), through ? "taken through his circle" : "left in his circle, as before");
+        }
+    }
+
+    @Test
     void withoutTheTickNothingChanges() {
         Sim sim = new Sim(config(false), 93, 20_000, 7_000);
         player(sim, 77, "Hunter", 21_500, 7_000);

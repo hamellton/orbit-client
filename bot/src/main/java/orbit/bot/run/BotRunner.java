@@ -203,10 +203,12 @@ public final class BotRunner {
                 return module.avoidCircles();
             }
             List<double[]> own = module == null ? List.of() : module.avoidCircles();
+            // «to the targets through the offenders' circles»: only the stations' circles are kept off
+            boolean players = module == null || !module.throughOffenders();
             if (own.isEmpty()) {
-                return offenders.circles();
+                return offenders.circles(players);
             }
-            List<double[]> all = new java.util.ArrayList<>(offenders.circles());
+            List<double[]> all = new java.util.ArrayList<>(offenders.circles(players));
             all.addAll(own);
             return all;
         });
@@ -698,7 +700,7 @@ public final class BotRunner {
         if (offenders.active() && !rush) {
             if (offenders.sightings() != offendersSeen) {
                 offendersSeen = offenders.sightings();
-                if (module != null) {
+                if (module != null && !(module.throughOffenders() && module.fightTarget() != 0)) {
                     module.pause(); // targets near him are left: the module chooses again away from him
                 }
             }
@@ -710,7 +712,10 @@ public final class BotRunner {
                     || moduleKind == orbit.config.BotConfig.Module.PALLADIUM && ctx.ships().palladiumSell() > 0
                     && activeHangar == ctx.ships().palladiumSell();
             String who = finishing(w) || trading || module != null && module.holdsGround() ? null
-                    : offenders.escape(w, portalOnTheWay(h));
+                    : offenders.escape(w, portalOnTheWay(h),
+                            // through the circles: a fought target is not left for them (stations still are)
+                            module == null || !(module.throughOffenders() && module.fightTarget() != 0),
+                            module != null && module.backOffStraight());
             if (who != null) {
                 if (!avoiding && module != null) {
                     module.pause();

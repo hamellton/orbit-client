@@ -542,6 +542,15 @@ are not decompiled. The options are from `reference/astra-config.json` (sections
         change waits, or while the two-ship palladium is on its selling ship (it trades at 5-2's station and changes
         ships there; on 2026-12-06 the selling ship logged in by the station with a full hold and left it for a player
         seen there before selling);
+        two switches of the kill module (2026-12-08, the «Kill & collect» section, off by default — without them nothing
+        changes): `modules.kill.offendersBackOff` «Offenders: back out straight away from him and go straight back to
+        work» — out of a player's circle straight away from him (`Offenders.straightOut`, sliding along the map's edge
+        by `BehemothModule.backAway`) instead of the nearest point beyond all circles, as at the behemoth's wait point;
+        `modules.kill.offendersThrough` «Offenders: fly to the targets through their circles» — players' circles neither
+        bar a target nor bend the way to it (`BotModule.throughOffenders`, the navigator keeps only the stations'
+        circles), and while a target is fought the ship is not pushed out (no moving away, no pause on a new sighting);
+        repair and fleeing stay as set (unlike a RUSH target). Tests: `OffendersTest`. Copies of configs with them on are
+        made beside the old ones, the old configs are untouched;
       - a Wi-Fi drop: turn Wi-Fi off for ~1 min or change the network; the log says «the server is silent for 30 s —
         connection lost», «Connection to the game lost — doing nothing…», a reconnection, «Connection restored —
         continuing»; the bot continues from the same place;
