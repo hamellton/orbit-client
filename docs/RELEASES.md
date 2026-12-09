@@ -3,6 +3,14 @@
 The bot's published versions, «major.minor.patch» (docs/UPDATE.md «Version numbers»): what each one brought and how it
 was checked. Machines on a version take a newer one by themselves between their runs.
 
+## 1.1.5 (2026-12-09)
+
+- The way out blocked by mines: flying to the portal or base to log out, no nearer for 30 s with mines about and no enemy
+  player near — the logout where the ship stands (a field of mines on 2-3 had held a stopping ship for 5 minutes).
+- Fix: a target that died in the tick the module took the next one is counted as a kill (Fiesta's one-volley kills were
+  logged as «changed target», «NPCs killed 0»).
+- Checked: all tests, new ones for the mines on the way out and the kill on a target switch.
+
 ## 1.1.4 (2026-12-09)
 
 - Fix: a named gate's wave and end lines («Fiesta Gate - Wave 1», «… Gate completed») are the game's notices; Fiesta's first
