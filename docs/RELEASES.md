@@ -3,6 +3,16 @@
 The bot's published versions, «major.minor.patch» (docs/UPDATE.md «Version numbers»): what each one brought and how it
 was checked. Machines on a version take a newer one by themselves between their runs.
 
+## 1.1.4 (2026-12-09)
+
+- Fix: a named gate's wave and end lines («Fiesta Gate - Wave 1», «… Gate completed») are the game's notices; Fiesta's first
+  wave had stopped the account as a person's line. First live Fiesta entry recorded (docs/FIESTA.md §6: portal 303, the
+  window on the jump, prices I–V 1/5/10/15/23 coupons).
+- Fix: the leveling mode's «map closed for this level» is each account's own, for its session, and the presses at a portal
+  start again after a lost connection; in a storm of dropped connections one starter's false verdict had taken the way to
+  5-3 from every starter of the program (docs/LEVELING.md «Isolation»).
+- Checked: all tests, new ones for the Fiesta lines, presses broken by lost connections and verdicts kept per account.
+
 ## 1.1.3 (2026-12-08)
 
 - Fix: Classic's tiles (sizes M and L, both themes) showed two lines side by side round the map and at the numbers
