@@ -37,6 +37,14 @@ final class BuyWatch {
     private final Map<String, double[]> bought = new java.util.concurrent.ConcurrentHashMap<>();
     private final Set<String> noEffect = new HashSet<>();
     static final long EFFECT_MS = 120_000;
+    /** The module fights or the ship shoots (set by the runner each tick): no one-shot invisibility then. */
+    private volatile boolean fighting;
+    /** The least time between two purchases of the one-shot invisibility. */
+    static final long ONE_SHOT_GAP_MS = 2 * 60_000;
+    /** One-shot purchases in a row after which the ship was never seen invisible: then none more this run. */
+    static final int ONE_SHOT_MISSES = 3;
+    private boolean cloakSeen = true;
+    private int oneShotMisses;
     /**
      * Boosters bought this run: code → when (bot clock). One the game then does not list with a time left is not bought
      * again for {@link #BOOSTER_HOLD_MS} (2026-12-01 on int7: DMG-B02 bought every 10 min, 12 times in a day — the game
@@ -131,7 +139,7 @@ final class BuyWatch {
             com.fasterxml.jackson.databind.JsonNode n = orbit.config.Json.MAPPER.readTree(noEffectFile.toFile());
             long wall = System.currentTimeMillis();
             n.properties().forEach(e -> {
-                if (wall - e.getValue().asLong() < NO_EFFECT_KEEP_MS && !fired(e.getKey())) {
+                if (wall - e.getValue().asLong() < NO_EFFECT_KEEP_MS && !fired(e.getKey()) && !oneShot(e.getKey())) {
                     noEffect.add(e.getKey());
                     log.info("{}: bought before but did not appear in the game — not buying until {}", ItemCatalog.label(e.getKey()),
                             java.time.Instant.ofEpochMilli(e.getValue().asLong() + NO_EFFECT_KEEP_MS)
@@ -259,6 +267,19 @@ final class BuyWatch {
         return new BotConfig.BuyRule(r.item(), k.path("below").asInt(0) * lasers, k.path("amount").asInt(0) * lasers);
     }
 
+    void fighting(boolean fighting) {
+        this.fighting = fighting;
+    }
+
+    /**
+     * The shop's CL04K-XS is one invisibility that starts at the purchase: nothing goes to the hangar or the item bar, so
+     * a purchase the shop accepted is done (the item bar's count never rises for it). Bought only while the ship is
+     * visible and out of combat, at most once in {@link #ONE_SHOT_GAP_MS}.
+     */
+    static boolean oneShot(String item) {
+        return CloakSettings.SHOP_CLOAK.equals(item);
+    }
+
     void tick() {
         long now = ctx.now();
         BotConfig.Buy seen = ctx.config().get().buy();
@@ -305,7 +326,17 @@ final class BuyWatch {
         });
         for (BotConfig.BuyRule raw : rules) {
             BotConfig.BuyRule r = scaled(raw);
-            if (noEffect.contains(r.item())) {
+            boolean oneShot = oneShot(r.item());
+            if (oneShot) {
+                if (w.hero().cloaked()) {
+                    cloakSeen = true;
+                    oneShotMisses = 0;
+                }
+                if (w.hero().cloaked() || fighting || oneShotMisses >= ONE_SHOT_MISSES) {
+                    continue;
+                }
+            }
+            if (!oneShot && noEffect.contains(r.item())) {
                 continue;
             }
             if (!neededOn(w, r.item())) {
@@ -346,10 +377,19 @@ final class BuyWatch {
                 continue;
             }
             Long last = triedAt.get(r.item());
-            if (last != null && now - last < RETRY_MS * 1_000_000) {
+            if (last != null && now - last < (oneShot ? ONE_SHOT_GAP_MS : RETRY_MS) * 1_000_000) {
+                continue;
+            }
+            if (oneShot && last != null && !cloakSeen && ++oneShotMisses >= ONE_SHOT_MISSES) {
+                // the purchases go through but the ship is never seen invisible: no uridium burnt on them all run
+                log.warn("{}: {} purchases in a row and the ship never turned invisible — not buying again this run",
+                        ItemCatalog.label(r.item()), ONE_SHOT_MISSES);
                 continue;
             }
             if (busy.compareAndSet(false, true)) {
+                if (oneShot) {
+                    cloakSeen = false;
+                }
                 triedAt.put(r.item(), now);
                 double credits = credits(w);
                 double uridium = uridium(w);
@@ -646,7 +686,9 @@ final class BuyWatch {
                         m.find() ? unescape(m.group(1)) : answer);
                 return;
             }
-            if (!fired(r.item())) {
+            if (oneShot(r.item())) {
+                log.info("{}: invisibility on", name);
+            } else if (!fired(r.item())) {
                 bought.put(r.item(), new double[] {left, ctx.now(), amount});
             }
             told(answer, credits, uridium);

@@ -668,6 +668,9 @@ public final class BotRunner {
                 stopWhenFree(r.reason()); // out once the fight is over; the app logs in again when the rest is over
             }
         }
+        // the shop's one-shot invisibility is bought only out of combat (CloakSettings.SHOP_CLOAK)
+        buy.fighting(module != null && (module.busy() || module.fightTarget() != 0)
+                || ctx.world().get().hero().attackTargetId() != 0);
         buy.tick();
         craft.tick();
         dispatch.tick(); // the dispatch's retrievers (modules.dispatch)

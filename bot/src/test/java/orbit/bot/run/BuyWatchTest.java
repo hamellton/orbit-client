@@ -341,6 +341,45 @@ class BuyWatchTest {
     }
 
     @Test
+    void theShopsOneShotInvisibilityIsBoughtOnlyVisibleAndOutOfCombat() throws Exception {
+        // the shop's CL04K-XS starts at once and adds nothing to the item bar: an accepted purchase is done, no «bought,
+        // nothing came»; bought again once the ship is visible, never in combat
+        BotConfig.Buy off = new BotConfig.Buy(false, List.of(), 0, 0);
+        Sim sim = sim(off, 0, 50_000);
+        sim.config = sim.config.withModuleSettings("cloak",
+                (com.fasterxml.jackson.databind.node.ObjectNode) orbit.config.Json.MAPPER.readTree("{\"on\":true,\"source\":\"buy\"}"));
+        FakeShop shop = new FakeShop() {
+            @Override
+            public Map<String, Offer> offers() {
+                return Map.of(CloakSettings.SHOP_CLOAK, new Offer(CloakSettings.SHOP_CLOAK, 500, true, 1));
+            }
+        };
+        BuyWatch w = new BuyWatch(sim.ctx);
+        w.setShop(shop);
+        w.fighting(true);
+        runFor(sim, w, 90_000);
+        assertEquals(List.of(), shop.bought, "in combat: none");
+        w.fighting(false);
+        runFor(sim, w, 20_000);
+        assertEquals(1, shop.bought.size(), "out of combat and visible: one");
+        cloak(sim, 1);
+        runFor(sim, w, 200_000);
+        assertEquals(1, shop.bought.size(), "invisible: none more, no «nothing came» either");
+        cloak(sim, 0); // an attack took it off
+        runFor(sim, w, 20_000);
+        assertEquals(2, shop.bought.size(), "visible again: the next one");
+        // never invisible after them: three in a row, then none this run
+        runFor(sim, w, 1_200_000);
+        assertEquals(4, shop.bought.size());
+    }
+
+    private static void cloak(Sim sim, int on) {
+        orbit.protocol.gen.LegacyModule inv = new orbit.protocol.gen.LegacyModule();
+        inv.message = "0|n|INV|1|" + on;
+        sim.world.apply(inv, sim.now);
+    }
+
+    @Test
     void aPurchaseThatBroughtNothingIsNotRepeatedAfterARestart(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
             throws Exception {
         // live 2026-11-13: the cloak went to the inventory, the restart bought another one

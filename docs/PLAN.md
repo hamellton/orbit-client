@@ -1543,7 +1543,11 @@ its base is now the nearer of the company's x-8 and x-1 by jumps, for the behemo
 x-8 as before). As a reference collector's «buy cloak» and «auto cloak». Tests: `BotRunnerTest.theInvisibilityOfAnyConfig…`,
 `BuyWatchTest.theInvisibilityOfAnyConfig…`, `CollectSectionTest`. The cloaks' offers are read from the shop's «Specials» tab (category `special`,
 the purchase with that tab as the referer); the first live run found no CL04K-XS while only the ammunition page was read
-(`ShopTest.theSpecialsTabSellsTheCloaks`). Cloaking on with a cloak left checked live.
+(`ShopTest.theSpecialsTabSellsTheCloaks`). Cloaking on with a cloak left checked live. The shop's CL04K-XS is one invisibility that
+starts at the purchase (nothing goes to the hangar or the item bar): an accepted purchase is done, no «bought, nothing came»
+for it; it is bought only while the ship is visible and neither the module fights nor the ship shoots, at most once in
+2 min, and after three purchases in a row the ship was never seen invisible, none more that run
+(`BuyWatchTest.theShopsOneShotInvisibility…`).
 
 **Modules (a farming mode each)**
 
