@@ -235,6 +235,12 @@ A host name of one's own (DNS) instead of an IP address would make a future move
 
 ## 8a. Cases (what happens when …)
 
+- An install that did not go through (2026-12-09): before installing, the program writes the release and the time to
+  `update/attempt.properties`; a program still older than that release after its restart had the install fail (on Windows a
+  second program from the same folder holds the files: an idle manager beside the running one «installed» and restarted
+  every minute). It leaves that release for 30 min and says so once («installing version … did not go through last
+  time … trying again in 30 min»); «Install now» still tries at once.
+
 | Case | What the bot does |
 |---|---|
 | A game patch, setting on, release not published yet | accounts offline «Waiting for the bot update», the game tried again every 10 min, the manifest every 2 min, one log line every 30 min |

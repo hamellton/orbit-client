@@ -167,4 +167,19 @@ class UpdaterTest {
         }
         assertEquals("manager --account a", Files.readString(started).strip());
     }
+
+    @org.junit.jupiter.api.Test
+    void aReleaseWhoseInstallDidNotGoThroughIsLeftAloneForAWhile(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
+            throws Exception {
+        // live 2026-12-09: an idle manager beside the running one «installed» and restarted every minute, its files held
+        java.nio.file.Path f = dir.resolve(Updater.ATTEMPT);
+        long now = 1_000_000_000L;
+        org.junit.jupiter.api.Assertions.assertFalse(Updater.failedLately(f, 9, 8, now), "nothing tried yet");
+        java.nio.file.Files.writeString(f, "release=9\nat=" + (now - 60_000) + "\n");
+        org.junit.jupiter.api.Assertions.assertTrue(Updater.failedLately(f, 9, 8, now), "tried a minute ago, still on 8");
+        org.junit.jupiter.api.Assertions.assertFalse(Updater.failedLately(f, 9, 9, now), "on it now: it went through");
+        org.junit.jupiter.api.Assertions.assertFalse(Updater.failedLately(f, 10, 8, now), "a newer release is tried");
+        org.junit.jupiter.api.Assertions.assertFalse(Updater.failedLately(f, 9, 8, now + Updater.ATTEMPT_BACKOFF.toMillis()),
+                "after the wait: again");
+    }
 }

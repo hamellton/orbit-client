@@ -271,6 +271,16 @@ public final class Updater {
                     if (m != null) {
                         seen(m);
                         boolean newer = m.release() > build.release() && (build.release() > 0 || installNow);
+                        if (newer && go && !installNow && failedLately(appDir.resolve("update").resolve(ATTEMPT),
+                                m.release(), build.release(), now)) {
+                            if (failedTold != m.release()) {
+                                failedTold = m.release();
+                                log.warn("Bot update: installing version {} did not go through last time (its files are held —"
+                                        + " is another program from this folder running?) — trying again in {} min", m.shown(),
+                                        ATTEMPT_BACKOFF.toMinutes());
+                            }
+                            newer = false;
+                        }
                         if (newer && go) {
                             stage(m);
                             restartWith = new ArrayList<>(activeInOrder());
@@ -387,6 +397,36 @@ public final class Updater {
         log.info("Bot update: version {} downloaded", m.shown());
     }
 
+    /**
+     * The last install tried ({@code update/attempt.properties}: release, when): a program that is still older than it after
+     * the restart had its install fail — on Windows a second program from the same folder holds the files (live 2026-12-09:
+     * an idle manager beside the running one downloaded, «installed» and restarted every minute, 9 times in 10 minutes,
+     * «update failed: the program's files could not be moved»). That release is left alone for {@link #ATTEMPT_BACKOFF}.
+     */
+    static final String ATTEMPT = "attempt.properties";
+    static final java.time.Duration ATTEMPT_BACKOFF = java.time.Duration.ofMinutes(30);
+    private long failedTold;
+
+    /** The install of {@code release} was tried within {@link #ATTEMPT_BACKOFF} and this build is still older. */
+    static boolean failedLately(Path file, long release, long buildRelease, long nowMs) {
+        if (buildRelease >= release) {
+            return false;
+        }
+        java.util.Properties p = new java.util.Properties();
+        try (var in = Files.newInputStream(file)) {
+            p.load(in);
+        } catch (IOException e) {
+            return false;
+        }
+        try {
+            long tried = Long.parseLong(p.getProperty("release", "0").strip());
+            long at = Long.parseLong(p.getProperty("at", "0").strip());
+            return tried == release && nowMs - at >= 0 && nowMs - at < ATTEMPT_BACKOFF.toMillis();
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
     /** Writes the install script, starts it and closes the program. */
     private void apply(List<String> accounts) throws IOException {
         boolean windows = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
@@ -399,6 +439,9 @@ public final class Updater {
                 ? Restart.windows(pid, work, appDir.toString(), stagedDir.toString(), stamp, accounts, next)
                 : Restart.unix(pid, work, appDir.toString(), stagedDir.toString(), stamp, accounts, next);
         Files.writeString(script, text, StandardCharsets.UTF_8);
+        // which version was tried and when: a program still older after its restart knows the install did not go through
+        Files.writeString(appDir.resolve("update").resolve(ATTEMPT), "release=" + staged.release() + "\nat="
+                + System.currentTimeMillis() + "\n", StandardCharsets.UTF_8);
         Path out = appDir.resolve("update").resolve("install-update.log");
         ProcessBuilder pb;
         if (windows) {
