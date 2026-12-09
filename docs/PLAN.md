@@ -1541,7 +1541,9 @@ shop» (`buy`: `BuyWatch` adds one CL04K-XS at 0 charges even with the purchases
 moment — premium and discounts change it — the «Buying» tab's uridium reserve kept) or «craft a CL04K-CPU and fit it at the nearest base» (`craft`: the behemoth's trip `CloakCare` with `CloakPlan(craft)`;
 its base is now the nearer of the company's x-8 and x-1 by jumps, for the behemoth too — from the Blacklight maps that is
 x-8 as before). As a reference collector's «buy cloak» and «auto cloak». Tests: `BotRunnerTest.theInvisibilityOfAnyConfig…`,
-`BuyWatchTest.theInvisibilityOfAnyConfig…`, `CollectSectionTest`. Not checked live.
+`BuyWatchTest.theInvisibilityOfAnyConfig…`, `CollectSectionTest`. The cloaks' offers are read from the shop's «Specials» tab (category `special`,
+the purchase with that tab as the referer); the first live run found no CL04K-XS while only the ammunition page was read
+(`ShopTest.theSpecialsTabSellsTheCloaks`). Cloaking on with a cloak left checked live.
 
 **Modules (a farming mode each)**
 

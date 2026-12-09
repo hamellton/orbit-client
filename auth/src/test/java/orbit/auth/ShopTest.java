@@ -94,6 +94,19 @@ class ShopTest {
         assertEquals("drone", moth.category());
     }
 
+    @Test
+    void theSpecialsTabSellsTheCloaks() throws Exception {
+        // invented price: the Specials tab as the site sends it, the code differs from the loot id
+        String tab = "<script>Shop.Parameters = { category : 'special', itemData : {"
+                + "\"equipment_extra_cpu_cl04k-xs\":{\"category\":\"special\",\"code\":\"CL04K-MOD\",\"price\":450,"
+                + "\"currency\":\"real\",\"imageVars\":{\"loot_id\":\"equipment_extra_cpu_cl04k-xs\"}}"
+                + "} };</script>";
+        Shop.Item xs = Shop.parseByLoot(tab).get("equipment_extra_cpu_cl04k-xs");
+        assertEquals("special", xs.category());
+        assertEquals(450, xs.price());
+        assertTrue(xs.uridium());
+    }
+
     /** A P.E.T. gear with levels as the pet gear tab sends it (invented values): the level the P.E.T. allows, prices. */
     static final String GEAR_TAB = "<script>Shop.Parameters = { category : 'petgear', itemData : {"
             + "\"equipment_petgear_g-ar1\":{\"category\":\"petgear\",\"code\":\"G-AR1\",\"price\":2500,\"currency\":\"real\","

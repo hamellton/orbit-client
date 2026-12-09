@@ -503,10 +503,15 @@ public final class OrbitMain {
         };
     }
 
+    /** The shop tab of the cloaking CPUs. */
+    static final String SPECIALS = "Specials";
+
     /** The website shop of the logged-in account, through the same web session the login used. */
     private static orbit.bot.run.ShopAccess shopFor(AuthClient auth, GameConnection conn) {
         return new orbit.bot.run.ShopAccess() {
             private final java.util.Map<String, orbit.auth.Shop.Item> items = new java.util.concurrent.ConcurrentHashMap<>();
+            /** Items of the «Specials» tab: bought with that tab as the referer, as its page sends the purchase. */
+            private final java.util.Set<String> special = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
             private orbit.auth.Shop shop() {
                 return new orbit.auth.Shop(auth.http(), conn.session().host());
@@ -518,8 +523,20 @@ public final class OrbitMain {
                 items.putAll(ammo);
                 java.util.Map<String, Offer> out = new java.util.LinkedHashMap<>();
                 ammo.forEach((id, i) -> out.put(id, new Offer(id, i.price(), i.uridium(), i.maxAmount())));
-                // the cloaking CPU is not on the ammunition page: bought the way a reference setup buys it (category
-                // "special", one at a time, 15 750 uridium for CL04K-XL)
+                // the cloaking CPUs are on the «Specials» tab (category "special", the price the account pays there now:
+                // premium and sales change it); a CL04K-XS rule found no offer while only the ammunition page was read
+                try {
+                    shop().byLoot(SPECIALS).forEach((loot, i) -> {
+                        if (loot.startsWith("equipment_extra_cpu_cl04k") && i.price() >= 0) {
+                            items.put(loot, i);
+                            special.add(loot);
+                            out.put(loot, new Offer(loot, i.price(), i.uridium(), i.maxAmount()));
+                        }
+                    });
+                } catch (java.io.IOException | RuntimeException e) {
+                    log.debug("Shop: the Specials tab not read: {}", e.toString());
+                }
+                // without that tab, CL04K-XL as a reference setup buys it (one at a time, 15 750 uridium)
                 orbit.auth.Shop.Item cloak = new orbit.auth.Shop.Item("equipment_extra_cpu_cl04k-xl", "special", "CL04K-XL",
                         15_750, "uridium", 1);
                 items.putIfAbsent(cloak.id(), cloak);
@@ -542,7 +559,7 @@ public final class OrbitMain {
                 if (i == null) {
                     throw new java.io.IOException("not in the shop");
                 }
-                String answer = shop().purchase(i, amount);
+                String answer = special.contains(item) ? shop().purchase(i, amount, SPECIALS) : shop().purchase(i, amount);
                 if (orbit.auth.Shop.isError(answer)) {
                     throw new java.io.IOException("the shop refused: " + answer);
                 }
