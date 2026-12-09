@@ -218,3 +218,11 @@ Live 2026-12-09 (one account, the default config): levels I and II cleared one a
 the last waves seconds apart); after II the window showed level III open (`curLevel` 4, a single bit — the highest open one,
 not a mask of all); a restart then went into I again, which the «highest open» rule above now prevents. Not checked yet:
 the waves of levels III–V.
+
+**The rewards in the log** (`World.fiestaRewards`): the window's own list per level — the sure items
+(`lootShowCommandList`) and the chances (`lootProbabilityModuleList`: amount or range, item, percentage) — is logged as
+«Fiesta: level N rewards — …», and the activity rewards the points window shows as «Fiesta: activity rewards shown (points of
+this level N) — …»; each once while the server sends the same, so the numbers are the account's server's own, not a page's.
+The Galaxy Coupons an account has are known only from the window (`curLootAmount`, at portal 303 on x-1); they come from the
+login calendar, the activity rewards, the event's daily mission and vouchers or payment packages, and are never dropped in a
+fight here (none in the loot lines of a day's run on four accounts).

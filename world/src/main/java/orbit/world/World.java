@@ -443,12 +443,23 @@ public final class World {
                 fiesta = new WorldSnapshot.Fiesta(p.curLootAmount, p.curLevel, Map.copyOf(costs), lootId, nanos,
                         fiesta.points(), fiesta.rewardLevel(), fiesta.claimed(), fiesta.pointsNanos());
                 log.info("Fiesta: window — coupons {}, open levels mask {}, prices {}", p.curLootAmount, p.curLevel, costs);
+                for (orbit.protocol.gen.Birthday2025GateRewardCommand r : p.commandList) {
+                    int l = WorldSnapshot.Fiesta.level(r.level, plain);
+                    String line = fiestaRewards(r.lootShowCommandList, r.lootProbabilityModuleList);
+                    if (l >= 1 && l <= 5 && !line.equals(fiestaRewardsLogged.put(l, line))) {
+                        log.info("Fiesta: level {} rewards — {}", l, line); // once while the server sends the same
+                    }
+                }
             }
             case orbit.protocol.gen.Birthday2025PointRewardCommand p -> {
                 fiesta = fiesta.withPoints(p.curPoints, p.curRewardLevel,
                         p.claimedIndexes == null ? java.util.Set.of() : java.util.Set.copyOf(p.claimedIndexes), nanos);
                 log.info("Fiesta: activity points {}, reward level {}, claimed {}", p.curPoints, p.curRewardLevel,
                         p.claimedIndexes);
+                String shown = fiestaRewards(p.lootShowCommandList, List.of());
+                if (!shown.isEmpty() && !shown.equals(fiestaRewardsLogged.put(0, shown))) {
+                    log.info("Fiesta: activity rewards shown (points of this level {}) — {}", p.curLevelPoints, shown);
+                }
             }
             case orbit.protocol.gen.TrinityTrialsDropLevelCommand p -> {
                 WorldSnapshot.TrinityLevel l = new WorldSnapshot.TrinityLevel(p.currentLevel, p.nextLevel, p.max,
@@ -759,6 +770,35 @@ public final class World {
     }
 
     private final java.util.Random checkBoxRandom = new java.util.Random();
+
+    /** Fiesta's reward lines last logged: level (0 = the activity rewards) → text; each logged once while unchanged. */
+    private final Map<Integer, String> fiestaRewardsLogged = new java.util.HashMap<>();
+
+    /** A Fiesta reward list as a log text: the sure items, then the chances ({@code 1–3 Pulse Core 20 %}). */
+    static String fiestaRewards(List<orbit.protocol.gen.EventLootShowCommand> shown,
+                                List<orbit.protocol.gen.LootProbabilityModule> chances) {
+        StringBuilder sb = new StringBuilder();
+        if (shown != null) {
+            for (orbit.protocol.gen.EventLootShowCommand e : shown) {
+                sb.append(sb.isEmpty() ? "" : ", ").append(String.format(java.util.Locale.ROOT, "%,d", e.lootAmount))
+                        .append(' ').append(orbit.world.ItemNames.of(e.lootId));
+            }
+        }
+        if (chances != null && !chances.isEmpty()) {
+            sb.append(sb.isEmpty() ? "chances: " : "; chances: ");
+            boolean first = true;
+            for (orbit.protocol.gen.LootProbabilityModule c : chances) {
+                String amount = c.minLootAmount == c.maxLootAmount
+                        ? String.format(java.util.Locale.ROOT, "%,d", c.minLootAmount)
+                        : String.format(java.util.Locale.ROOT, "%,d–%,d", c.minLootAmount, c.maxLootAmount);
+                sb.append(first ? "" : ", ").append(amount).append(' ').append(orbit.world.ItemNames.of(c.lootId)).append(' ')
+                        .append(new java.math.BigDecimal(c.probabilityPercentage).round(new java.math.MathContext(3))
+                                .stripTrailingZeros().toPlainString()).append(" %");
+                first = false;
+            }
+        }
+        return sb.toString();
+    }
 
     /**
      * The check's boxes as the client lays them out ({@code BoxCaptchaTrait.addBoxes}, client 2026-11-04): on one
