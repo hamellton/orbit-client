@@ -458,6 +458,26 @@ class AttackerTest {
     }
 
     @Test
+    void aTargetKilledInTheTickTheNextIsTakenIsCounted() {
+        // live 2026-12-09 in Fiesta: 30 Streuners each died in a volley and the gate module took the next one the same
+        // tick — logged as «changed target», «NPCs killed 0»
+        Sim sim = new Sim(config(false, null, Set.of()), 1, 10_500, 6_000);
+        sim.lasers("ammunition_laser_lcb-10");
+        sim.npc(77, "-=[ Streuner ]=- ⦓1", 10_000, 6_000);
+        sim.npc(78, "-=[ Streuner ]=- ⦓1", 11_000, 6_000);
+        Attacker a = new Attacker(sim.ctx);
+        a.target(sim.world.snapshot(sim.now).ships().get(77));
+        sim.run(() -> a.tick(true), 500);
+        orbit.protocol.gen.ShipDestroyedCommand dead = new orbit.protocol.gen.ShipDestroyedCommand();
+        dead.destroyedUserId = 77;
+        sim.world.apply(dead, sim.now);
+        a.target(sim.world.snapshot(sim.now).ships().get(78)); // no tick between: the next one taken at once
+        assertEquals(1, a.kills(), "the first one counted");
+        assertEquals(1, sim.ctx.stats().kills.get(), "and in the session's stats");
+        assertEquals(78, a.targetId());
+    }
+
+    @Test
     void aTargetGreyedByTheServerMidFightIsDropped() {
         Sim sim = new Sim(config(false, null, Set.of()), 1, 10_500, 6_000);
         sim.lasers("ammunition_laser_lcb-10");

@@ -175,6 +175,43 @@ class BotRunnerTest {
     }
 
     @Test
+    void minesBlockingTheWayOutMakeTheLogoutWhereTheShipStands() throws Exception {
+        // live 2026-12-09 on 2-3: a field of mines by the way to the base, the ship stood before them for minutes
+        Sim sim = new Sim(CubikonModuleTest.config(90, false), 26, 10_000, 6_000);
+        BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
+        sim.run(r::tick, 2_000);
+        sim.holdShip = true; // the ship gets no nearer the portal
+        sim.run(r::tick, 1_000);
+        var at = sim.world.snapshot(sim.now).hero();
+        for (int i = 0; i < 3; i++) {
+            orbit.protocol.gen.AddMineCommand m = new orbit.protocol.gen.AddMineCommand();
+            m.hash = "m" + i;
+            m.x = (int) at.x() - 300 - i * 200; // between the ship and its way out (the base at 20/20)
+            m.y = (int) at.y() - 300;
+            sim.world.apply(m, sim.now);
+        }
+        r.stop("test");
+        sim.run(r::tick, 25_000);
+        assertTrue(sim.sent.stream().noneMatch(p -> p instanceof UIButtonTriggerRequest u && "logout".equals(u.itemId)),
+                "under 30 s: still trying to get out to the portal");
+        sim.run(r::tick, 15_000);
+        assertTrue(sim.sent.stream().anyMatch(p -> p instanceof UIButtonTriggerRequest u && "logout".equals(u.itemId)),
+                "no nearer for 30 s with mines about: the logout where it stands");
+    }
+
+    @Test
+    void withoutMinesAShipThatCannotGetOutKeepsFlyingToThePortal() throws Exception {
+        Sim sim = new Sim(CubikonModuleTest.config(90, false), 26, 10_000, 6_000);
+        BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
+        sim.run(r::tick, 2_000);
+        sim.holdShip = true;
+        r.stop("test");
+        sim.run(r::tick, 60_000);
+        assertTrue(sim.sent.stream().noneMatch(p -> p instanceof UIButtonTriggerRequest u && "logout".equals(u.itemId)),
+                "no mines: not in place (the logout stays at a portal or base as required)");
+    }
+
+    @Test
     void givesUpALogoutTheServerKeepsCancelling() throws Exception {
         // live 2026-12-02: an account pressed logout for 6 h after Trinity's window, nobody shooting, the server never ended it
         Sim sim = new Sim(CubikonModuleTest.config(90, false), 26, 10_000, 6_000);

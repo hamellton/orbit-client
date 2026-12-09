@@ -1375,9 +1375,11 @@ public final class BotRunner {
         // … and only on a map without a base (5-3): where there is a base, to it or a plain portal — an account logged in by
         // the gate portals on 3-1 for a ship change, its logout never went through, it closed the connection and came
         // back to the same spot again and again (live 2026-12-06)
-        boolean inPlace = logoutHere && (paused || SafePlaces.bases(w).isEmpty() && !specialPortalNear(w));
+        boolean inPlace = logoutHere && (paused || SafePlaces.bases(w).isEmpty() && !specialPortalNear(w))
+                || minesStuck(w, now);
         int[] p = inPlace || inGate ? null : logoutPortal(w);
         if (p != null && Math.hypot(p[0] - h.x(), p[1] - h.y()) > Safety.AT_PORTAL) {
+            outProgress(w, p, now);
             if (ctx.nav().idle() || ctx.nav().destination().x() != p[0]) {
                 ctx.nav().moveTo(p[0], p[1], true);
             }
@@ -1454,6 +1456,61 @@ public final class BotRunner {
     }
 
     private boolean noHomeTold;
+
+    /**
+     * The way out blocked by mines: flying to the portal or base to log out, no nearer by {@link #OUT_PROGRESS} for
+     * {@link #OUT_STUCK_NS} with mines about — the logout where the ship stands (live 2026-12-09 on 2-3: a field of mines
+     * by the way, the ship stood before them for minutes, a mine took 38 % of the hull, the logout came 5 minutes after the
+     * stop). Not while an enemy player is in sight or a gate's or an event's portal is near (the logout is refused there).
+     */
+    static final long OUT_STUCK_NS = 30_000_000_000L;
+    static final double OUT_PROGRESS = 300;
+    static final double OUT_MINES_NEAR = 2_000;
+    private long outStopSeen = Long.MIN_VALUE;
+    private double outBest = Double.MAX_VALUE;
+    private long outProgressAt;
+    private boolean outInPlace;
+
+    /** The flight to the logout point: the nearest it came and when; a new stop starts it again. */
+    private void outProgress(WorldSnapshot w, int[] p, long now) {
+        if (outStopSeen != stopAskedAt) {
+            outStopSeen = stopAskedAt;
+            outBest = Double.MAX_VALUE;
+            outProgressAt = now;
+            outInPlace = false;
+        }
+        double d = Math.hypot(p[0] - w.hero().x(), p[1] - w.hero().y());
+        if (d < outBest - OUT_PROGRESS) {
+            outBest = d;
+            outProgressAt = now;
+        }
+    }
+
+    /** The logout goes where the ship stands: the way out blocked by mines (see {@link #OUT_STUCK_NS}). */
+    private boolean minesStuck(WorldSnapshot w, long now) {
+        if (outStopSeen != stopAskedAt) {
+            return false; // this stop's flight not begun yet
+        }
+        if (outInPlace) {
+            return true;
+        }
+        WorldSnapshot.Hero h = w.hero();
+        if (now - outProgressAt < OUT_STUCK_NS || specialPortalNear(w)) {
+            return false;
+        }
+        boolean mines = w.mines().values().stream().anyMatch(m -> Math.hypot(m.x() - h.x(), m.y() - h.y()) <= OUT_MINES_NEAR);
+        boolean enemy = w.ships().values().stream().anyMatch(s -> s.kind() == WorldSnapshot.ShipKind.PLAYER
+                && s.id() != h.id() && Flee.enemy(s, h) && s.distanceTo(h.x(), h.y()) <= 2_000);
+        if (!mines || enemy) {
+            return false;
+        }
+        outInPlace = true;
+        log.warn("Logging out: the way to the portal is blocked by mines ({} s no nearer, {} mines within {}) — logging out here",
+                (now - outProgressAt) / 1_000_000_000L, w.mines().values().stream()
+                        .filter(m -> Math.hypot(m.x() - h.x(), m.y() - h.y()) <= OUT_MINES_NEAR).count(), (int) OUT_MINES_NEAR);
+        ctx.nav().stop();
+        return true;
+    }
 
     /**
      * The leveling mode's refit and ship change wait for an ordinary map ({@code normal} in maps-config: x-1…x-8), out at its

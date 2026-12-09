@@ -9370,5 +9370,19 @@
 ", забрано ",
 ""
 ]
+},
+{
+"p": [
+"Logging out: the way to the portal is blocked by mines (",
+" s no nearer, ",
+" mines within ",
+") — logging out here"
+],
+"t": [
+"Выход из игры: путь к порталу перекрыт минами (",
+" с без приближения, мин: ",
+" в радиусе ",
+") — выхожу здесь"
+]
 }
 ]

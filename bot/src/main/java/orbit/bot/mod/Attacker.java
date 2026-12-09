@@ -728,6 +728,9 @@ public final class Attacker {
         if (s.id() == targetId) {
             return;
         }
+        if (targetId != 0) {
+            killedMeanwhile(); // the last one died this tick: counted before the next one is taken
+        }
         int map = ctx.world().get().hero().mapId();
         if (targetId != 0) {
             TargetClaims.release(map, targetId);
@@ -779,6 +782,39 @@ public final class Attacker {
         targetRule = null;
         shotAt = false;
         seenAt = 0;
+    }
+
+    /** The kill of the current target counted: totals, the session's stats, the log. */
+    private void countKill() {
+        kills++;
+        if (targetName != null) {
+            KILLED_KINDS.add(targetName);
+        }
+        lastKill = new Kill(targetName, seenX, seenY, ctx.now(), targetRule != null
+                && targetRule.has(BotConfig.NpcFlag.IGNORE_BOXES));
+        ctx.stats().killed(targetName, fight.seconds(ctx.now()));
+        if (t0Cubikon) {
+            ctx.stats().cubesKilled.incrementAndGet();
+        }
+        log.info("Target destroyed (total {})", kills);
+        endReason = "killed";
+    }
+
+    /**
+     * A new target taken while the current one is gone, destroyed by the server near the ship (ours, as in
+     * {@link #tick}): its kill counted first — the modules pick the next one in the same tick the last one died, and
+     * one-volley kills went unrecorded as «changed target», «NPCs killed 0» (live 2026-12-09 in Fiesta: 30 Streuners).
+     */
+    private void killedMeanwhile() {
+        WorldSnapshot w = ctx.world().get();
+        WorldSnapshot.Hero h = w.hero();
+        if (w.ships().get(targetId) != null || !w.destroyed().containsKey(targetId)) {
+            return;
+        }
+        if (shotAt || seenAt != 0 && Math.hypot(h.x() - seenX, h.y() - seenY) <= KILL_NEAR) {
+            countKill();
+            clear();
+        }
     }
 
     /** A target out of sight is flown after this long before it is let go (unless it was being shot: then it died). */
@@ -875,18 +911,7 @@ public final class Attacker {
         }
         if (t == null) {
             if (shotAt) {
-                kills++;
-                if (targetName != null) {
-                    KILLED_KINDS.add(targetName);
-                }
-                lastKill = new Kill(targetName, seenX, seenY, ctx.now(), targetRule != null
-                        && targetRule.has(BotConfig.NpcFlag.IGNORE_BOXES));
-                ctx.stats().killed(targetName, fight.seconds(ctx.now()));
-                if (t0Cubikon) {
-                    ctx.stats().cubesKilled.incrementAndGet();
-                }
-                log.info("Target destroyed (total {})", kills);
-                endReason = "killed";
+                countKill();
             } else {
                 endReason = "lost from view";
             }
