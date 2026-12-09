@@ -3,6 +3,13 @@
 The bot's published versions, «major.minor.patch» (docs/UPDATE.md «Version numbers»): what each one brought and how it
 was checked. Machines on a version take a newer one by themselves between their runs.
 
+## 1.1.7 (2026-12-09)
+
+- Fix: the invisibility's «buy CL04K-XS in the shop» bought nothing — the cloaks are sold on the shop's «Specials» tab,
+  and only the ammunition page was read («the shop has no such item»). Their offers and the account's own price now come
+  from that tab, the purchase sent as that tab's page sends it.
+- Checked: all tests, a new one for the Specials tab's cloak offer.
+
 ## 1.1.6 (2026-12-09)
 
 - Invisibility in any config: the «Collecting» tab's «Invisibility (CL04K) all the time except in combat», and where a new
