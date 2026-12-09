@@ -1251,6 +1251,11 @@ public final class BehemothModule implements BotModule {
         cloak(settings(), ctx.world().get().hero(), false);
     }
 
+    @Override
+    public boolean cloaksItself() {
+        return on(settings(), "useCloak", false);
+    }
+
     private void cloak(JsonNode s, WorldSnapshot.Hero h, boolean setFormation) {
         if (!on(s, "useCloak", false)) {
             return;

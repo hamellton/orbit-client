@@ -237,7 +237,13 @@ Go through every point before a commit; what is deliberately not done is recorde
   tabs and log, iBot list and account, Board account and «All», both themes): no other double lines; the
   changed pictures are only the tiles, the rest pixel-identical. Not checked live and not on Windows — in §4.
 
+- The config window's «Collecting» tab: a block «Invisibility» (the CL04K cloak all the time but in combat, and where a new
+  one comes from: none / buy CL04K-XS / craft and fit at the nearest base), docs/PLAN.md «Invisibility in any config».
+  The window is common to the three looks; rendered off-window in both themes and en/ru/uk (the long choice wraps the list
+  to its own line, nothing cut). Not checked live — in §4.
+
 ### §4. Open (undecided or not checked live)
+- The «Collecting» tab's «Invisibility» block (2026-12-09): checked by off-window rendering only; live and on Windows not yet.
 - Classic's tiles' flush edge (2026-12-08, double borders): checked by off-window rendering in both themes and all
   three sizes; live and on Windows (where the screenshot came from) not checked yet.
 - The config window's "Gates" tab, block "Fiesta" (2026-12-08): checked by off-window rendering in both themes and three

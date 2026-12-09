@@ -71,6 +71,11 @@ public final class KillModule implements BotModule {
         return attacker.fighting(BotConfig.NpcFlag.RUSH) || ctx.now() - leadRushAt < LEAD_RUSH_NS;
     }
 
+    @Override
+    public boolean cloaksItself() {
+        return ctx.config().get().moduleSettings("kill").path("useCloak").asBoolean(false);
+    }
+
     /** Between maps the cloak too, when the config keeps one on out of the fights. */
     @Override
     public void travelling() {

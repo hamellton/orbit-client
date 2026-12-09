@@ -11,7 +11,7 @@ import org.slf4j.LoggerFactory;
  * spent, as after a death) — a rest of {@link #REST_NS}. Our own attack takes the cloak off by itself (invokes under
  * the enemy trains stay invisible until they attack).
  */
-final class Cloaker {
+public final class Cloaker {
 
     private static final Logger log = LoggerFactory.getLogger(Cloaker.class);
 
@@ -27,12 +27,12 @@ final class Cloaker {
     private int misses;
     private boolean noneTold;
 
-    Cloaker(BotContext ctx) {
+    public Cloaker(BotContext ctx) {
         this.ctx = ctx;
     }
 
     /** One step; {@code fighting}: the ship shoots or is about to — no cloak then (the charge would be lost). */
-    void tick(boolean fighting) {
+    public void tick(boolean fighting) {
         WorldSnapshot w = ctx.world().get();
         WorldSnapshot.Hero h = w.hero();
         long now = ctx.now();

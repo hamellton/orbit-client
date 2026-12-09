@@ -212,6 +212,25 @@ class BotRunnerTest {
     }
 
     @Test
+    void theInvisibilityOfAnyConfigCloaksTheCollector() throws Exception {
+        // a collect config with «Invisibility (CL04K) all the time except in combat»: the cloak on while it collects
+        BotConfig c = BotConfig.empty().withModule(BotConfig.Module.COLLECT).withModuleSettings("cloak",
+                (com.fasterxml.jackson.databind.node.ObjectNode) orbit.config.Json.MAPPER.readTree("{\"on\":true,\"source\":\"none\"}"));
+        Sim sim = new Sim(c, 1, 10_000, 6_000);
+        sim.lasers("ammunition_laser_lcb-10", orbit.config.ItemCatalog.CLOAK_BAR);
+        BotRunner r = new BotRunner(sim.ctx, () -> false, s -> { });
+        sim.run(r::tick, 5_000);
+        assertTrue(sim.sent.stream().anyMatch(p -> p instanceof orbit.protocol.gen.MenuActionRequest a
+                && a.menuItemId.equals(orbit.config.ItemCatalog.CLOAK_BAR)), "cloaked");
+        Sim off = new Sim(BotConfig.empty().withModule(BotConfig.Module.COLLECT), 1, 10_000, 6_000);
+        off.lasers("ammunition_laser_lcb-10", orbit.config.ItemCatalog.CLOAK_BAR);
+        BotRunner r2 = new BotRunner(off.ctx, () -> false, s -> { });
+        off.run(r2::tick, 5_000);
+        assertTrue(off.sent.stream().noneMatch(p -> p instanceof orbit.protocol.gen.MenuActionRequest a
+                && a.menuItemId.equals(orbit.config.ItemCatalog.CLOAK_BAR)), "not set: no cloak");
+    }
+
+    @Test
     void givesUpALogoutTheServerKeepsCancelling() throws Exception {
         // live 2026-12-02: an account pressed logout for 6 h after Trinity's window, nobody shooting, the server never ended it
         Sim sim = new Sim(CubikonModuleTest.config(90, false), 26, 10_000, 6_000);

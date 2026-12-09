@@ -112,6 +112,8 @@ public final class BotRunner {
     private final CloakCare cloak;
     private final StationTrip station;
     private final Flee flee;
+    /** The invisibility of any config (CloakSettings). */
+    private final orbit.bot.mod.Cloaker cloaker;
     private final GroupWatch groupWatch;
     private final PetCare pet;
     private final Enricher enricher;
@@ -183,6 +185,7 @@ public final class BotRunner {
         this.cloak = new CloakCare(ctx);
         this.station = new StationTrip(ctx);
         this.flee = new Flee(ctx);
+        this.cloaker = new orbit.bot.mod.Cloaker(ctx);
         this.groupWatch = new GroupWatch(ctx);
         this.pet = new PetCare(ctx);
         this.enricher = new Enricher(ctx);
@@ -860,7 +863,12 @@ public final class BotRunner {
             show("Hold full — selling ore");
             return;
         }
-        if (cloak.tick(module.busy(), module.freeFor(CloakCare.WINDOW_MS), module.cloakPlan(), module.petLasersOff())) {
+        orbit.config.BotConfig cfgNow = ctx.config().get();
+        CloakPlan cloakPlan = module.cloakPlan();
+        if (cloakPlan == null && CloakSettings.crafts(cfgNow)) {
+            cloakPlan = new CloakPlan(true, 1); // the invisibility of any config: a new CPU crafted and fitted at the base
+        }
+        if (cloak.tick(module.busy(), module.freeFor(CloakCare.WINDOW_MS), cloakPlan, module.petLasersOff())) {
             module.pause();
             state = State.TRAVELLING;
             show(cloak.status());
@@ -871,6 +879,12 @@ public final class BotRunner {
             state = State.TRAVELLING;
             show("To the base station");
             return;
+        }
+        // the invisibility of any config (CloakSettings): the cloak kept on all the time but in combat; a module with its
+        // own use-cloak keeps it itself
+        if (CloakSettings.on(cfgNow) && !module.cloaksItself()) {
+            boolean fighting = module.busy() || module.fightTarget() != 0 || w.hero().attackTargetId() != 0;
+            cloaker.tick(fighting);
         }
         int map = module.workingMap();
         if (map != 0 && h.mapId() != map) {

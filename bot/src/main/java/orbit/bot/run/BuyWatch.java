@@ -275,8 +275,15 @@ final class BuyWatch {
         }
         nextCheck = now + CHECK_MS * 1_000_000;
         BotConfig.Buy b = seen;
-        if (!b.enabled()) {
+        // the invisibility's own purchase (CloakSettings): a CL04K-XS when the charges are spent, also with the
+        // purchases off — the reserve of uridium still kept
+        boolean cloakBuy = CloakSettings.buys(ctx.config().get());
+        if (!b.enabled() && !cloakBuy) {
             return;
+        }
+        java.util.List<BotConfig.BuyRule> rules = new java.util.ArrayList<>(b.enabled() ? b.items() : java.util.List.of());
+        if (cloakBuy && rules.stream().noneMatch(r -> ItemCatalog.CLOAKS.contains(r.item()))) {
+            rules.add(new BotConfig.BuyRule(CloakSettings.SHOP_CLOAK, 1, 1));
         }
         WorldSnapshot w = ctx.world().get();
         if (w.hero().id() == 0 || w.items().isEmpty()) {
@@ -296,7 +303,7 @@ final class BuyWatch {
                         ItemCatalog.label(id));
             }
         });
-        for (BotConfig.BuyRule raw : b.items()) {
+        for (BotConfig.BuyRule raw : rules) {
             BotConfig.BuyRule r = scaled(raw);
             if (noEffect.contains(r.item())) {
                 continue;

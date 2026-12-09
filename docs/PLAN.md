@@ -1533,6 +1533,16 @@ and therefore not listed: Dispatch, Skylab, enrichment and refining, Assembly cr
 upgrades, the login calendar, pet repair, groups and invitations, ore selling, ship changes, supply buying, rockets,
 EMP/ISH, cloaking, gate spins, the Behemoth train roles.
 
+**Invisibility in any config (2026-12-09, chosen; `CloakSettings`, `modules.cloak`)** — the «Collecting» tab's block
+«Invisibility»: «Invisibility (CL04K) all the time except in combat» keeps a CL04K cloak on whatever the module (the runner's
+`Cloaker`: not while the module fights or the ship shoots; its own attack takes it off; the kill and behemoth modules' own
+use-cloak comes first — `BotModule.cloaksItself`), and «When it runs out»: «only turn it on» (`none`), «buy CL04K-XS in the
+shop» (`buy`: `BuyWatch` adds one CL04K-XS at 0 charges even with the purchases off, at the shop's price of the
+moment — premium and discounts change it — the «Buying» tab's uridium reserve kept) or «craft a CL04K-CPU and fit it at the nearest base» (`craft`: the behemoth's trip `CloakCare` with `CloakPlan(craft)`;
+its base is now the nearer of the company's x-8 and x-1 by jumps, for the behemoth too — from the Blacklight maps that is
+x-8 as before). As a reference collector's «buy cloak» and «auto cloak». Tests: `BotRunnerTest.theInvisibilityOfAnyConfig…`,
+`BuyWatchTest.theInvisibilityOfAnyConfig…`, `CollectSectionTest`. Not checked live.
+
 **Modules (a farming mode each)**
 
 | Feature | What it would do |

@@ -13,9 +13,9 @@ import org.slf4j.LoggerFactory;
 
 /**
  * A new cloaking CPU when the fitted one has no charges left (cloak CPUs crafted and fitted when used up, in a free
- * window: a flight to the own base on x-8, a new CPU fitted and on with the work, as a common behemoth cycle does; its
+ * window: a flight to the own base on x-8 or x-1 (the nearer), a new CPU fitted and on with the work, as a common behemoth cycle does; its
  * log: «cloak craft to base» 2-BL → 2-8 and back in ~1.5 min). In a free
- * window ({@link BotModule#freeFor}) the ship flies to its company's x-8, into the base, and there:
+ * window ({@link BotModule#freeFor}) the ship flies to its company's x-8 or x-1 (the nearer), into the base, and there:
  * <ol>
  *   <li>asks the site for the account's CL04K-XL CPUs ({@link HangarAccess#cpus});</li>
  *   <li>no spare with charges and {@link CloakPlan#craft} — crafts one in the assembly
@@ -192,7 +192,7 @@ final class CloakCare {
             petTrip = petNeed;
             baseMap = homeBase(w.hero());
             if (baseMap == 0) {
-                return fail("no route to own x-8");
+                return fail("no route to own x-8 or x-1");
             }
             if (petNeed) {
                 log.info("Pet has lasers ({}) — flying to {} remove them{}", count(pl), ctx.maps().info(baseMap).name(),
@@ -634,16 +634,30 @@ final class CloakCare {
     }
 
     /** The company's x-8 (the cloak's base, as 2-8 for 2-BL), when a way there is known. */
+    /**
+     * The own base to fly to: of the company's x-8 and x-1 the one fewer jumps away (2026-12-09, chosen: «the nearer of x-8
+     * and x-1»; from the Blacklight maps that is x-8 as before), the ship's own map when it is one of them; {@code 0} — no
+     * way to either.
+     */
     private int homeBase(WorldSnapshot.Hero h) {
-        MapCatalog.MapInfo m = ctx.maps().byName(h.factionId() + "-8");
-        if (m == null) {
-            return 0;
+        int best = 0;
+        int bestJumps = Integer.MAX_VALUE;
+        for (String n : List.of("-8", "-1")) {
+            MapCatalog.MapInfo m = ctx.maps().byName(h.factionId() + n);
+            if (m == null) {
+                continue;
+            }
+            if (m.id() == h.mapId()) {
+                return m.id();
+            }
+            int jumps = orbit.bot.nav.Router.route(ctx.maps(), h.mapId(), h.x(), h.y(), m.id(), h.factionId(),
+                    h.level() > 0 ? h.level() : Integer.MAX_VALUE).size();
+            if (jumps > 0 && jumps < bestJumps) {
+                best = m.id();
+                bestJumps = jumps;
+            }
         }
-        if (m.id() == h.mapId()) {
-            return m.id();
-        }
-        return orbit.bot.nav.Router.route(ctx.maps(), h.mapId(), h.x(), h.y(), m.id(), h.factionId(),
-                h.level() > 0 ? h.level() : Integer.MAX_VALUE).isEmpty() ? 0 : m.id();
+        return best;
     }
 
     private void tell(String s) {

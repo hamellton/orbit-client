@@ -123,6 +123,14 @@ public interface BotModule {
         return -1;
     }
 
+    /**
+     * The module keeps its own cloak (its own use-cloak setting: the kill module's, the behemoth's): the config's
+     * invisibility of any module ({@link CloakSettings}) leaves the cloak to it.
+     */
+    default boolean cloaksItself() {
+        return false;
+    }
+
     /** Whether the pet should be out now: {@code null} = as the config says, false = keep it in. */
     default Boolean petOut() {
         return null;

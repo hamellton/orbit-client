@@ -17,6 +17,17 @@ import orbit.config.BotConfig;
 /** The Collect section (COLLECTOR): which boxes to pick up. */
 final class CollectSection implements Section {
 
+    /** The invisibility of any config ({@code modules.cloak}, the bot's CloakSettings): on, and where a new cloak comes from. */
+    static final String[] CLOAK_SOURCES = {"none", "buy", "craft"};
+    /** Translated anew after a change of the window's language; the same object within one language. */
+    static String[] CLOAK_SOURCE_NAMES() {
+        return orbit.world.I18n.cached("orbit/app/gui/config/CollectSection.java#CLOAK_SOURCE_NAMES", () -> new String[] {
+                orbit.app.I18n.t("Do not get one, only turn it on"),
+                orbit.app.I18n.t("Buy CL04K-XS in the shop (at its current price)"),
+                orbit.app.I18n.t("Craft a CL04K-CPU and fit it at the nearest base (x-1 or x-8)")});
+    }
+    private final javax.swing.JCheckBox cloakOn = new javax.swing.JCheckBox(orbit.app.I18n.t("Invisibility (CL04K) all the time except in combat"));
+    private final javax.swing.JComboBox<String> cloakSource = new javax.swing.JComboBox<>(CLOAK_SOURCE_NAMES());
     private final JSpinner radius = Form.number(0, 10_000, 50);
     private final JCheckBox stayAway = new JCheckBox(orbit.app.I18n.t("Do not collect near enemies"));
     private final JCheckBox ignoreContested = new JCheckBox(orbit.app.I18n.t("Skip boxes taken by others"));
@@ -85,11 +96,18 @@ final class CollectSection implements Section {
         keyScroll.setMinimumSize(new java.awt.Dimension(240, 100));
         cargo.addActionListener(e -> syncCargo());
         cargo.setToolTipText(orbit.app.I18n.t("Cargo is taken by ore and resources (except xenomit); bonus and booty boxes are not"));
+        cloakOn.setToolTipText(orbit.app.I18n.t("In any module: the cloak is turned on while the ship does not fight; its own attack takes it off"));
+        cloakSource.setToolTipText(orbit.app.I18n.t("Where a new cloak comes from when the charges are spent"));
+        cloakOn.addActionListener(e -> cloakSource.setEnabled(cloakOn.isSelected()));
         view = new Form()
                 .section(orbit.app.I18n.t("Collecting"))
                 .row(orbit.app.I18n.t("Collect within radius"), radius)
                 .row("", stayAway)
                 .row("", ignoreContested)
+                .section(orbit.app.I18n.t("Invisibility"))
+                .row("", cloakOn)
+                .row(orbit.app.I18n.t("When it runs out"), cloakSource)
+                .note(orbit.app.I18n.t("The purchase keeps the uridium reserve of the «Buying» tab. The kill and behemoth modules' own invisibility comes first."))
                 .section(orbit.app.I18n.t("Full hold"))
                 .row(orbit.app.I18n.t("When the cargo is full"), cargo)
                 .row(orbit.app.I18n.t("Full when free space ≤"), cargoFullAt)
@@ -120,6 +138,12 @@ final class CollectSection implements Section {
 
     @Override
     public void load(BotConfig c) {
+        com.fasterxml.jackson.databind.JsonNode cl = c.modules().get("cloak");
+        cloakOn.setSelected(cl != null && cl.path("on").asBoolean(false));
+        String src = cl == null ? "none" : cl.path("source").asText("none");
+        int k = java.util.Arrays.asList(CLOAK_SOURCES).indexOf(src);
+        cloakSource.setSelectedIndex(Math.max(0, k));
+        cloakSource.setEnabled(cloakOn.isSelected());
         Form.set(radius, c.collect().radius());
         stayAway.setSelected(c.collect().stayAwayFromEnemies());
         ignoreContested.setSelected(c.collect().ignoreContested());
@@ -156,9 +180,16 @@ final class CollectSection implements Section {
         if (keyTable.isEditing()) {
             keyTable.getCellEditor().stopCellEditing();
         }
-        return c.withCollect(new BotConfig.Collect(boxes.get(), Form.intOf(radius), stayAway.isSelected(),
+        BotConfig out = c.withCollect(new BotConfig.Collect(boxes.get(), Form.intOf(radius), stayAway.isSelected(),
                 ignoreContested.isSelected(), CARGO[cargo.getSelectedIndex()], Form.intOf(cargoFullAt), ores,
                 keys.watched(), keys.limits()));
+        if (cloakOn.isSelected() || c.modules().containsKey("cloak")) {
+            com.fasterxml.jackson.databind.node.ObjectNode cl = c.moduleSettings("cloak");
+            cl.put("on", cloakOn.isSelected());
+            cl.put("source", CLOAK_SOURCES[Math.max(0, cloakSource.getSelectedIndex())]);
+            out = out.withModuleSettings("cloak", cl);
+        }
+        return out;
     }
 
     /** The type, its Russian name with colour and its collect time (e.g. PIRATE_BOOTY, 5500 ms) for the picker. */

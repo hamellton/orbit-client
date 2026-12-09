@@ -313,6 +313,34 @@ class BuyWatchTest {
     }
 
     @Test
+    void theInvisibilityOfAnyConfigBuysTheShopsCloakWithThePurchasesOff() throws Exception {
+        // the config's «Invisibility (CL04K)» with «buy in the shop»: one CL04K-XS when no cloak is there, the purchases
+        // themselves off
+        BotConfig.Buy off = new BotConfig.Buy(false, List.of(), 0, 0);
+        Sim sim = sim(off, 0, 50_000);
+        sim.config = sim.config.withModuleSettings("cloak",
+                (com.fasterxml.jackson.databind.node.ObjectNode) orbit.config.Json.MAPPER.readTree("{\"on\":true,\"source\":\"buy\"}"));
+        FakeShop shop = new FakeShop() {
+            @Override
+            public Map<String, Offer> offers() {
+                return Map.of(CloakSettings.SHOP_CLOAK, new Offer(CloakSettings.SHOP_CLOAK, 475, true, 1));
+            }
+        };
+        BuyWatch w = new BuyWatch(sim.ctx);
+        w.setShop(shop);
+        runFor(sim, w, 90_000);
+        assertEquals(List.of(CloakSettings.SHOP_CLOAK + " x1"), shop.bought);
+        Sim none = sim(off, 0, 50_000);
+        none.config = none.config.withModuleSettings("cloak",
+                (com.fasterxml.jackson.databind.node.ObjectNode) orbit.config.Json.MAPPER.readTree("{\"on\":true,\"source\":\"none\"}"));
+        FakeShop shop2 = new FakeShop();
+        BuyWatch w2 = new BuyWatch(none.ctx);
+        w2.setShop(shop2);
+        runFor(none, w2, 90_000);
+        assertEquals(List.of(), shop2.bought, "«only turn it on»: nothing bought");
+    }
+
+    @Test
     void aPurchaseThatBroughtNothingIsNotRepeatedAfterARestart(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir)
             throws Exception {
         // live 2026-11-13: the cloak went to the inventory, the restart bought another one
