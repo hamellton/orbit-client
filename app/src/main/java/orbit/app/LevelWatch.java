@@ -1251,6 +1251,28 @@ final class LevelWatch {
         }
     }
 
+    /** How a round looks at the account: its own ship, the main ship (from a palladium stage ship), or not at all. */
+    enum View { OWN, MAIN, SKIP }
+
+    /**
+     * The palladium stage's ships (the Nostromo collecting, the Vengeance selling) are not the plan's ship: from one of
+     * them the advice looks at the best ship owned (on the Vengeance's empty slots it bought seven scalpels for 2 100 000
+     * credits at each sale, live 2026-12-02). When the stage ship is itself the best ship owned — the Nostromo before a
+     * Goliath — it is the account's own ship, unless the stage holds (then there is no main ship to look at).
+     */
+    static View view(String activeShip, int activeHangar, int mainHangar, orbit.bot.level.PalladiumKit.Kit kit,
+                     boolean stageHolds) {
+        boolean stageShip = kit != null && activeShip != null
+                && (activeShip.equals(kit.ship()) || kit.park().contains(activeShip));
+        if (!stageShip) {
+            return View.OWN;
+        }
+        if (mainHangar != 0 && mainHangar != activeHangar) {
+            return View.MAIN;
+        }
+        return stageHolds ? View.SKIP : View.OWN;
+    }
+
     /** One look: the site's list and active hangar, the game's level and money, the advice. True when the shape was logged. */
     private static boolean round(AuthClient auth, GameConnection conn, WorldFeed feed, String account, String cfg,
                                  LevelPlan plan, boolean logShape, Supplier<String> status, Meter meter,
@@ -1296,12 +1318,9 @@ final class LevelWatch {
             uridium = (long) snap.hero().uridium();
         }
         AccountState state = SiteHangars.withDrones(SiteHangars.state(list, hangar, level, credits, uridium), hangar, drones);
-        // the palladium stage's ships (the Nostromo collecting, the Vengeance selling) are not the plan's ship: the advice
-        // looks at the main ship — on the Vengeance's empty slots it bought seven scalpels for 2 100 000 credits at each
-        // sale (live 2026-12-02 on several accounts)
+        // the palladium stage's ships: the advice looks at the main ship ({@link #view})
         orbit.bot.level.PalladiumKit.Kit stageKit = orbit.bot.level.PalladiumKit.bundled();
-        boolean stageShip = stageKit != null && list.activeShip() != null
-                && (list.activeShip().equals(stageKit.ship()) || stageKit.park().contains(list.activeShip()));
+        boolean stageHolds = PalladiumStage.holds(account);
         if (stageKit != null) {
             String best0 = plan.bestShip(list.ownedShips());
             int bh0 = best0 == null ? 0 : list.hangarOf(best0);
@@ -1309,13 +1328,19 @@ final class LevelWatch {
                 MAIN_HANGAR.put(account, bh0); // the daily Trinity on the palladium stage flies it
             }
         }
-        if (stageShip) {
-            String best = plan.bestShip(list.ownedShips());
-            int bh = best == null ? 0 : list.hangarOf(best);
-            if (bh == 0 || bh == list.activeHangar()) {
-                LOG.info("advisor: on the ship of stage «Palladium» ({}), main ship not found — skipping", list.activeShip());
-                return false;
-            }
+        String best1 = plan.bestShip(list.ownedShips());
+        View view = view(list.activeShip(), list.activeHangar(), best1 == null ? 0 : list.hangarOf(best1), stageKit,
+                stageHolds);
+        // the layout is held only while the stage has the account: before it the Nostromo is the plan's main ship till a
+        // Goliath, after it the bot goes back to the best ship (a stage ship alone held everything — docs/LEVELING-REVIEW.md C1)
+        boolean stageLayout = stageHolds && view != View.OWN;
+        if (view == View.SKIP) {
+            LOG.info("advisor: on the ship of stage «Palladium» ({}), main ship not found — skipping", list.activeShip());
+            return false;
+        }
+        if (view == View.MAIN) {
+            String best = best1;
+            int bh = list.hangarOf(best);
             try {
                 Thread.sleep(GAP_MS);
                 var mainJson = site.hangarJson(bh);
@@ -1397,7 +1422,7 @@ final class LevelWatch {
                 LOG.warn("layout: hangar after Nostromo not read ({})", e.getMessage());
             }
         }
-        if (hangar != null && stageShip) {
+        if (hangar != null && stageLayout) {
             LOG.info("layout: ship of stage «Palladium» ({}) — not laying out by plan", list.activeShip());
         } else if (hangar != null) {
             // a better ship owned (won on the auction, bought): its gear moved over and the bot sent there (an approved

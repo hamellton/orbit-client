@@ -29,16 +29,18 @@ public final class PalladiumKit {
      * @param enginePrice the engine's shop price in uridium
      * @param enginesAfter the goal the engines wait for (the P.E.T., G3a)
      * @param collector  the resource collector gear on its P.E.T. ({@code equipment_petgear_g-ar1})
-     * @param collectorLevel the collector's level it takes (the 3rd)
+     * @param collectorLevel the collector's level it takes
      * @param park       the ship parked at 5-2's trader to sell from (any Vengeance)
      * @param uridiumReserve the uridium kept for the P.E.T.'s fuel before the stage starts (PD4)
-     * @param energyTarget the extra energy (15 palladium = 1) the stage collects before it ends (PD7)
+     * @param energyTarget the extra energy (15 palladium = 1) the stage collects — counted for the log; the stage's end when
+     *                     {@code keysTarget} is 0
+     * @param keysTarget the green booty keys ({@code BK}) the account holds when the stage ends (PD7: 50 a Sunday Zeta)
      * @param config     the stage's config (read-only, folder «Leveling»)
      * @param sellMap    the map of the trader (5-2)
      */
     public record Kit(String ship, List<String> extras, List<String> kitAuction, List<String> engines, int enginePrice,
                       List<String> shields, String enginesAfter, String collector, int collectorLevel, List<String> park,
-                      long uridiumReserve, long energyTarget, String config, int sellMap) {
+                      long uridiumReserve, long energyTarget, long keysTarget, String config, int sellMap) {
     }
 
     private static Kit bundled;
@@ -66,7 +68,8 @@ public final class PalladiumKit {
         return new Kit(p.path("ship").asText(), list(p.path("extras")), list(p.path("kitAuction")), list(p.path("engines")),
                 p.path("enginePrice").asInt(0), list(p.path("shields")), p.path("enginesAfter").asText("G3a"),
                 p.path("collector").asText(""), p.path("collectorLevel").asInt(3), list(p.path("park")),
-                p.path("uridiumReserve").asLong(0), p.path("energyTarget").asLong(0), p.path("config").asText(""),
+                p.path("uridiumReserve").asLong(0), p.path("energyTarget").asLong(0), p.path("keysTarget").asLong(0),
+                p.path("config").asText(""),
                 p.path("sellMap").asInt(92));
     }
 

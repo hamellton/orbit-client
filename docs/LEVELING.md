@@ -138,7 +138,7 @@ works on palladium for a long time, and the P.E.T. there collects all the time w
 | PD4 | A uridium reserve for the P.E.T. fuel | uridium ≥ 50 000 (was 200 000–300 000, changed 2026-12-01) | accumulate before switching to palladium |
 | PD5 | The P.E.T. on the Nostromo collects resources | the P.E.T. in the Nostromo's hangar has the resource collector mechanism (G-AR, level 3 — G3b), the collection mode, fuel is topped up | the P.E.T. layout on the site + the P.E.T. mode in the palladium config |
 | PD6 | Hangars for palladium at 5-2 | Vengeance stands at the station 5-2 (it enters to sell palladium), Nostromo is the collecting ship | on the Goliath fly to the station 5-2, there do a ship warp (SW) to Vengeance, then a SW to Nostromo (see the questions) |
-| PD7 | Work on palladium | palladium collected for 75 000 extra energy (≈ 1 125 000) — or decided otherwise | the config "Leveling Palladium" — a copy of the regular palladium config in the folder "Leveling" (read-only, cannot be changed, like other leveling configs) |
+| PD7 | Work on palladium | the account holds 2 500 green booty keys (≈ 50 Sunday Zeta ≈ 75 000 extra energy ≈ 1 125 000 palladium; changed 2026-12-10, see the accounting below) — or decided otherwise | the config "Leveling Palladium" — a copy of the regular palladium config in the folder "Leveling" (read-only, cannot be changed, like other leveling configs) |
 
 After PD7 — G8 Aegis, G9 level 17, Zeta (needs "Moth", G3c), Blacklight.
 
@@ -217,9 +217,15 @@ After PD7 — G8 Aegis, G9 level 17, Zeta (needs "Moth", G3c), Blacklight.
   or jump vouchers: the bot warps only for free. The phase — in `local/palladium-stage-<account>.json` (after the program restarts it
   continues from it); if the ship did not become new in 5 min — the SW again. While the stage runs — no switching to the "best
   ship", the strategist does not change the config (in the RUN phase it holds "Leveling Palladium"), the offline layout does not strip the hangars.
-- Accounting: each round in the RUN phase the session's extra energy (`rewards.extra_energy`, 15 palladium = 1) is added to the stage count;
-  at 75 000 (`palladium.energyTarget`) the stage is over (DONE), then the regular plan again. The line "palladium: extra energy for the
-  stage N of 75000 (≈ M palladium)". Splitting the stage into rounds (palladium on weekdays, Zeta on Sundays) — the next task.
+- Accounting and the stage's end (changed 2026-12-10): each round in the RUN phase the stage ends when the account holds 2 500
+  green booty keys (`palladium.keysTarget`; the server's own counter `0|A|BK|n`, `PalladiumStage.GREEN_KEYS`). The keys are the
+  stage's purpose (the "Prometheus" lasers, the golden chests): a Sunday Zeta gives 50, so 2 500 keys ≈ 50 Zeta ≈ 75 000 extra
+  energy. The server's count does not depend on sessions, unlike the summed energy (lost between the last round and a relogin). No
+  leveling config collects the chests that take green keys (`PIRATE_BOOTY`, `PIRATE_BOOTY_GOLD` off), so the count only grows; the
+  end is never marked inside a gate (the Sunday Zeta is finished first) and DONE is kept in the stage file. The session's extra
+  energy (`rewards.extra_energy`, 15 palladium = 1) is still added up for the log; it ends the stage only when `keysTarget` is 0
+  (`energyTarget` 75 000). The line "palladium: green keys N of 2500; extra energy per stage M of 75000 (≈ P palladium)". After
+  DONE the strategist leads again and the round sends the account to its best ship (the Goliath) from the Nostromo.
 - To check live: the first SW (the window, price 0 at the station, the server's reply); that the SW ship appears at the station 5-2.
 
 ### What the bot needs (when we get to it)

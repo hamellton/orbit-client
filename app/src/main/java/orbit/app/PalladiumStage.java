@@ -302,9 +302,14 @@ public final class PalladiumStage {
         return null;
     }
 
+    /** The green booty keys' code in the server's counters ({@code 0|A|BK|n}). */
+    static final String GREEN_KEYS = "BK";
+
     /**
      * The stage's count, each round in RUN: the extra energy the session got since the last look added up (15 palladium
-     * = 1 at 5-2's trader); at the target the stage is over (later it is to be split into rounds: Zeta on Sundays).
+     * = 1 at 5-2's trader) — for the log; the stage ends when the account holds the kit's green keys (the server's own
+     * count, 50 for a Sunday Zeta; the bot opens no chests that take them), or — with no keys target — at the energy
+     * target. Never inside a gate: the Sunday Zeta is finished first.
      */
     static void count(String account, WorldFeed feed) {
         State s = state(account);
@@ -315,10 +320,21 @@ public final class PalladiumStage {
         double total = w == null || w.rewards() == null ? 0 : w.rewards().items().getOrDefault("extra_energy", 0.0);
         double gained = total >= s.seen() ? total - s.seen() : total; // a new world (restart) counts from 0
         double energy = s.energy() + gained;
-        long target = PalladiumKit.bundled().energyTarget();
-        boolean done = target > 0 && energy >= target;
+        PalladiumKit.Kit kit = PalladiumKit.bundled();
+        Integer keys = w == null || w.inventory() == null ? null : w.inventory().bootyKeys().get(GREEN_KEYS);
+        boolean inGate = w != null && w.hero() != null && orbit.config.GateCatalog.instanced(w.hero().mapId());
+        boolean done = !inGate && over(kit.keysTarget(), keys, kit.energyTarget(), energy);
         save(account, new State(done ? Phase.DONE : Phase.RUN, s.collect(), s.sell(), s.sellShip(), energy, total));
-        LOG.info("palladium: extra energy per stage {} of {} (≈ {} palladium){}", Math.round(energy), target,
-                Math.round(energy * 15), done ? " — stage over" : "");
+        LOG.info("palladium: green keys {} of {}; extra energy per stage {} of {} (≈ {} palladium){}",
+                keys == null ? "?" : keys, kit.keysTarget(), Math.round(energy), kit.energyTarget(), Math.round(energy * 15),
+                done ? " — stage over" : "");
+    }
+
+    /** The stage's end: the keys target when there is one (unknown keys — not yet), else the energy target. */
+    static boolean over(long keysTarget, Integer keys, long energyTarget, double energy) {
+        if (keysTarget > 0) {
+            return keys != null && keys >= keysTarget;
+        }
+        return energyTarget > 0 && energy >= energyTarget;
     }
 }

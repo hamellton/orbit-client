@@ -13,11 +13,16 @@ Rules for the fixes: the isolation rule of docs/LEVELING.md ("Isolation") — a 
 `QuestModule` outside the leveling keys, `AccountSettings`, `ConfigStore`) needs its reason written there; every fix gets
 a test and its line in docs/LEVELING.md; after a fix on a hot path the load is measured (docs/PLAN.md "Program load").
 
-Status: `[ ]` open, `[x]` fixed (with the commit).
+Status: `[ ]` open, `[x]` fixed (with the date).
 
 ## 1. Critical
 
-### C1 [ ] On a Nostromo the round does nothing; the ship never changes to a Goliath — verified
+### C1 [x] On a Nostromo the round does nothing; the ship never changes to a Goliath — verified
+- **Fixed (2026-12-10):** `LevelWatch.view` — from a stage ship the round looks at the main ship when one is owned, and
+  at the stage ship itself when it is the best ship owned and the stage does not hold (only then it skips); the layout is held
+  only while `PalladiumStage.holds`, so after the stage the round sends the account to its best ship. Tests:
+  `PalladiumStageEndTest`. Also changed with it: the stage ends by the green keys held (2 500, `palladium.keysTarget`)
+  instead of the summed extra energy, which lost the energy of every relogin (docs/LEVELING.md, PD7 accounting).
 - `app/src/main/java/orbit/app/LevelWatch.java:1303-1317`: `stageShip` is true whenever the active ship is the palladium
   kit's ship (`ship_nostromo`) or one of its park ships, **whether or not `PalladiumStage.holds(account)`**. Added by
   9d8308c7e (2026-12-02).

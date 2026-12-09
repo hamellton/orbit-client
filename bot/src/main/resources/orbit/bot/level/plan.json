@@ -824,6 +824,7 @@
     ],
     "uridiumReserve": 50000,
     "energyTarget": 75000,
+    "keysTarget": 2500,
     "config": "Leveling Palladium",
     "sellMap": 92
   }
