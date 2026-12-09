@@ -1534,14 +1534,18 @@ public final class GateModule implements BotModule {
 
     /**
      * The level to enter (a reference module's choice with the second reference bot's «next level»): wanted
-     * {@code fiestaLevel} 1–5, 0 = 5; with {@code next} and a level cleared — at least the one after it; never above the
+     * {@code fiestaLevel} 1–5, 0 = 5; with {@code next} — at least the highest the game has opened (and the one after a level
+     * cleared in this session); never above the
      * highest open; then down while the price is above the coupons less the reserve (a level the window names no price for
      * — paid while any coupon is above the reserve). {@code 0} — none is paid.
      */
     public static int fiestaPick(WorldSnapshot.Fiesta f, int wanted, int reserve, boolean next, int cleared) {
         int want = wanted <= 0 ? 5 : Math.min(5, wanted);
-        if (next && cleared > 0) {
-            want = Math.min(5, Math.max(want, cleared + 1));
+        if (next) {
+            // the next level after a cleared one: the game opens it, so the highest open one is it — also after a restart,
+            // when the bot's own memory of the cleared level is gone (live 2026-12-09: level II cleared, III open, the
+            // restart went into I again)
+            want = Math.min(5, Math.max(want, Math.max(cleared + 1, f.highestOpen())));
         }
         int spend = f.coupons() - Math.max(0, reserve);
         for (int l = Math.min(want, f.highestOpen()); l >= 1; l--) {

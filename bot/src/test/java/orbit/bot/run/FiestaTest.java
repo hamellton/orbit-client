@@ -58,8 +58,12 @@ class FiestaTest {
         assertEquals(2, GateModule.fiestaPick(f, 0, 15, false, 0), "15 kept: 35 to spend");
         assertEquals(0, GateModule.fiestaPick(f, 0, 45, false, 0), "nothing paid");
         assertEquals(1, GateModule.fiestaPick(fiesta(50, 0, costs), 0, 0, false, 0), "nothing said open: the first");
-        assertEquals(2, GateModule.fiestaPick(f, 1, 0, true, 1), "the next one after a cleared I");
+        assertEquals(3, GateModule.fiestaPick(f, 1, 0, true, 1), "«next»: the highest open (IV) the coupons pay — 80 > 50, so III");
         assertEquals(1, GateModule.fiestaPick(f, 1, 0, false, 1), "without «next»: the set one");
+        WorldSnapshot.Fiesta third = fiesta(5, 4, Map.of(1, 1, 2, 5, 3, 10, 4, 15, 5, 23));
+        assertEquals(2, GateModule.fiestaPick(third, 1, 0, true, 0),
+                "after a restart with III open and 5 coupons: III costs 10, so II — not I again (live 2026-12-09)");
+        assertEquals(1, GateModule.fiestaPick(third, 1, 0, false, 0), "without «next»: the set one");
         assertEquals(1, GateModule.fiestaPick(fiesta(5, 1, Map.of()), 0, 0, false, 0), "no price said: paid while any");
         assertEquals(0, GateModule.fiestaPick(fiesta(0, 1, Map.of()), 0, 0, false, 0));
     }

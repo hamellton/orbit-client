@@ -3,6 +3,20 @@
 The bot's published versions, «major.minor.patch» (docs/UPDATE.md «Version numbers»): what each one brought and how it
 was checked. Machines on a version take a newer one by themselves between their runs.
 
+## 1.1.6 (2026-12-09)
+
+- Invisibility in any config: the «Collecting» tab's «Invisibility (CL04K) all the time except in combat», and where a new
+  cloak comes from — none, CL04K-XS bought in the shop at its current price (the uridium reserve kept, also with the
+  purchases off) or a CL04K-CPU crafted and fitted at the nearest base (x-1 or x-8, the behemoth's trip; its base is now
+  the nearer of the two for the behemoth too) (docs/PLAN.md «Invisibility in any config»).
+- Fiesta: with «the next level» the bot aims at the highest level the game has opened, also after a restart (a restart had
+  gone back to level I with III open).
+- An update whose install did not go through (another program from the same folder holding the files) is left alone for
+  30 min instead of every minute (docs/UPDATE.md §8a).
+- Checked: all tests, new ones for the invisibility (the collector cloaked, the shop's cloak bought with the purchases off,
+  the tab's settings), the Fiesta level after a restart and the update's back-off; the tab rendered off-window in both
+  themes and three languages.
+
 ## 1.1.5 (2026-12-09)
 
 - The way out blocked by mines: flying to the portal or base to log out, no nearer for 30 s with mines about and no enemy

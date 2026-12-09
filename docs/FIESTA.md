@@ -189,8 +189,9 @@ second packet bot's.
 - **Out of a gate** (`GateModule.fiesta`), Fiesta in the gate list: on x-1 (event gates alone — no visit to the base) to portal 303;
   near it the jump (as Trinity's window) and the portal's activation (`MapAssetActivationRequest`, as the packet module; every 3 s);
   no portal for 10 s — no event, the gate skipped for 5 min; no window for 30 s — skipped for 5 min. A window is used for one
-  entry, 1.5 s after it came: the level `fiestaPick` — wanted `fiestaLevel` (0 = 5), with `fiestaNext` and a level cleared in
-  this session at least the next one, never above the highest open, down while the price is above the coupons less
+  entry, 1.5 s after it came: the level `fiestaPick` — wanted `fiestaLevel` (0 = 5), with `fiestaNext` at least the highest
+  level the game has opened (since 2026-12-09: the memory of the cleared level is lost at a restart, the window's open
+  level is not) and the next after one cleared in this session, never above the highest open, down while the price is above the coupons less
   `fiestaReserve`; none — "not enough Galaxy Coupons", skipped for 5 min; after the request 15 s for the map.
 - **Activity rewards** (`fiestaClaim`, on by default): once the event is seen in the session (its portal or window), out of a gate
   the points are asked every minute and every reward level reached is claimed (`ClaimRequest(0)`); no event seen — nothing is
@@ -213,4 +214,7 @@ coupons (the levels on the wire as bits, as read); entered level I for 1 coupon,
 person's line (only EBG's «… Gate - Wave N» was known): since then any «<name> Gate - Wave N» and «<name> Gate completed» is a
 gate's notice (`GameConnection.gateNotice`).
 
-Not checked yet: what comes after the last wave; the waves of levels II–V.
+Live 2026-12-09 (one account, the default config): levels I and II cleared one after the other by themselves (18 waves each,
+the last waves seconds apart); after II the window showed level III open (`curLevel` 4, a single bit — the highest open one,
+not a mask of all); a restart then went into I again, which the «highest open» rule above now prevents. Not checked yet:
+the waves of levels III–V.
