@@ -345,6 +345,11 @@ class GameConnectionTest {
         assertNull(GameConnection.troubleOf("0|A|STD|-=- 0 -=-"));
         assertNull(GameConnection.troubleOf("0|A|STD|Eternal Blacklight Gate - Wave 1"), "EBG's wave line");
         assertNull(GameConnection.troubleOf("0|A|STD|Eternal Blacklight Gate - Wave 154"));
+        assertNull(GameConnection.troubleOf("0|A|STD|Fiesta Gate - Wave 1"), "Fiesta's wave line (live 2026-12-09)");
+        assertNull(GameConnection.troubleOf("0|A|STD|Fiesta Gate - Wave 18"));
+        assertNull(GameConnection.troubleOf("0|A|STD|Fiesta Gate completed."));
+        assertEquals("The server said: «Fiesta Gate - Wave 1 stop botting»",
+                GameConnection.troubleOf("0|A|STD|Fiesta Gate - Wave 1 stop botting"), "more after it: a person's line");
         assertNull(GameConnection.troubleOf("0|A|STD|5 lives left"));
         assertNull(GameConnection.troubleOf("0|A|STD|Wave 12"));
         assertNull(GameConnection.troubleOf("0|A|STD|Gate completed."));

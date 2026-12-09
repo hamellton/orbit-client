@@ -206,5 +206,11 @@ second packet bot's.
   after; honour break 30 min; boxes off; pet off (HP Link below 65 % when it is on); DMG-B01/B02 and HP-B01/B02 bought; level I
   and the next one after each cleared (`fiestaLevel` 1, `fiestaNext` on), no reserve, rewards claimed; no spins, no kamikaze.
 
-Not checked (no event now): the portal type 303 and whether the jump alone opens the window; the prices; what comes after the
-last wave; the waves of levels III–V. First live run: one account, the sniffer on (docs/FIESTA.md §5 item 1).
+First live run (2026-12-09, one account, the default config): on 3-1 the portal of **type 303** at 104/68; the window came
+30 ms after the jump press at it; coupons 11, open levels mask 1 (level I only), **prices I 1, II 5, III 10, IV 15, V 23**
+coupons (the levels on the wire as bits, as read); entered level I for 1 coupon, moved to Fiesta I (494) on another game server
+(55/30); a countdown «-=- 15 -=-» … «-=- 0 -=-», then «Fiesta Gate - Wave 1». That wave line stopped the account as a
+person's line (only EBG's «… Gate - Wave N» was known): since then any «<name> Gate - Wave N» and «<name> Gate completed» is a
+gate's notice (`GameConnection.gateNotice`).
+
+Not checked yet: what comes after the last wave; the waves of levels II–V.

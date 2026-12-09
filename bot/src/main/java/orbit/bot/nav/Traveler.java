@@ -51,13 +51,28 @@ public final class Traveler {
      * level-1 Liberator pressed for 1-3 35 times in three minutes, the server saying nothing).
      */
     static final int REFUSED_PRESSES = 12; // a jump that went through took 4 presses (live 2026-11-25), 6 was too near
-    /** Maps a portal would not let in, by map → the highest pilot level refused (for this program run). */
-    private static final java.util.Map<Integer, Integer> CLOSED = new java.util.concurrent.ConcurrentHashMap<>();
+    /**
+     * Maps a portal would not let in, by map → the highest pilot level refused — this account's own, for its session
+     * (it was one list for the whole program: live 2026-12-09 one starter's false verdict in a storm of lost connections
+     * took the way to 5-3 from every starter of its level or lower, and they stopped one by one).
+     */
+    private final java.util.Map<Integer, Integer> refused = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** The map would not let a pilot of {@code level} in (seen at a portal in this run). */
-    public static boolean closed(int map, int level) {
-        Integer refused = CLOSED.get(map);
-        return refused != null && level <= refused;
+    /** The map would not let a pilot of {@code level} in (seen at a portal by this account in this session). */
+    public boolean closed(int map, int level) {
+        Integer r = refused.get(map);
+        return r != null && level <= r;
+    }
+
+    /**
+     * The game connection was lost: the presses counted at a portal start again — a press the server never answered
+     * because the connection broke says nothing of the map (live 2026-12-09: 4 presses between each of three drops made
+     * «12 presses, the map seems closed» on a map the pilot crossed every day).
+     */
+    public void connectionLost() {
+        presses = 0;
+        pressedAtNanos = 0;
+        pressAtNanos = 0;
     }
 
     /**
@@ -65,7 +80,7 @@ public final class Traveler {
      * this level in (live 2026-11-27 on int7: an account of level 7 sent to 2-6 for Protegit, the only way is through 4-x, 4-2's
      * portal did not let it in, the bot stopped with «no route on 2-6»).
      */
-    public static boolean blocked(MapCatalog catalog, int fromMap, int toMap, int faction, int level) {
+    public boolean blocked(MapCatalog catalog, int fromMap, int toMap, int faction, int level) {
         if (level <= 0 || fromMap == toMap) {
             return false;
         }
@@ -221,7 +236,7 @@ public final class Traveler {
                 pressAtNanos = now + ms(PRESS_MIN_MS, PRESS_MAX_MS);
             }
             if (now >= pressAtNanos && presses >= REFUSED_PRESSES && h.level() > 0 && closedMaps.getAsBoolean()) {
-                CLOSED.merge(portal.toId(), h.level(), Math::max);
+                refused.merge(portal.toId(), h.level(), Math::max);
                 fail("portal to " + portal.toName() + " does not let through after " + presses + " presses — the map seems closed for "
                         + "level " + h.level());
                 return;

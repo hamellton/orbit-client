@@ -160,6 +160,35 @@ class TravelerTest {
     }
 
     @Test
+    void pressesBrokenByLostConnectionsSayNothingOfTheMap() {
+        // live 2026-12-09: the server dropped the connection every few presses; 4 + 4 + 4 presses made a false «closed»
+        Server server = new Server();
+        server.refuse = true;
+        server.level = 16;
+        server.enterMap(9, 18800, 12500);
+        Navigator nav = new Navigator(() -> server.world.snapshot(server.now), server::receive, catalog, new Random(3),
+                () -> server.now);
+        Traveler t = new Traveler(() -> server.world.snapshot(server.now), server::receive, nav, catalog, new Random(5),
+                () -> server.now);
+        t.setClosedMaps(() -> true);
+        t.travel(12, Double.NaN, Double.NaN);
+        int seen = 0;
+        for (long ms = 0; ms < 600_000 && t.state() == Traveler.State.TRAVELLING && server.jumpRequests.size() < 30; ms += 100) {
+            server.step();
+            t.tick();
+            server.now += 100 * MS;
+            if (server.jumpRequests.size() >= seen + 4) {
+                seen = server.jumpRequests.size();
+                t.connectionLost(); // the connection broke after every 4 presses
+            }
+        }
+        assertEquals(Traveler.State.TRAVELLING, t.state(), "no verdict while the connection keeps breaking: " + t.failure());
+        assertTrue(server.jumpRequests.size() >= Traveler.REFUSED_PRESSES, "it kept trying past 12 presses in all");
+        int shut = Router.route(catalog, 9, 18800, 12500, 12, 3).getFirst().toId();
+        assertTrue(!t.closed(shut, 16), "nothing remembered as closed");
+    }
+
+    @Test
     void aPortalThatLetsNobodyThroughIsGivenUpAndRemembered() {
         Server server = new Server();
         server.refuse = true;
@@ -180,8 +209,11 @@ class TravelerTest {
         assertEquals(Traveler.REFUSED_PRESSES, server.jumpRequests.size(), "gave up after the refused presses: " + t.failure());
         int shut = catalog.portals(9).stream().filter(p -> Router.route(catalog, 9, 18800, 12500, 12, 3).getFirst().toId() == p.toId())
                 .findFirst().orElseThrow().toId();
-        assertTrue(Traveler.closed(shut, 1), "remembered as closed to level 1");
-        assertTrue(!Traveler.closed(shut, 2), "a higher level tries again");
+        assertTrue(t.closed(shut, 1), "remembered as closed to level 1");
+        assertTrue(!t.closed(shut, 2), "a higher level tries again");
+        Traveler other = new Traveler(() -> server.world.snapshot(server.now), server::receive, nav, catalog, new Random(6),
+                () -> server.now);
+        assertTrue(!other.closed(shut, 1), "another account's traveler keeps its own verdicts (live 2026-12-09)");
         t.travel(12, Double.NaN, Double.NaN);
         for (int i = 0; i < 40 && t.state() == Traveler.State.TRAVELLING; i++) {
             server.step();

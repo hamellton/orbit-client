@@ -874,8 +874,8 @@ public final class QuestModule implements BotModule {
                 }
             }
             if (to == wk.map() || notThere.getOrDefault(to, Set.of()).contains(wk.condition())
-                    || orbit.bot.nav.Traveler.closed(to, w.hero().level())
-                    || orbit.bot.nav.Traveler.blocked(ctx.maps(), w.hero().mapId(), to, faction, w.hero().level())) {
+                    || ctx.traveler().closed(to, w.hero().level())
+                    || ctx.traveler().blocked(ctx.maps(), w.hero().mapId(), to, faction, w.hero().level())) {
                 continue;
             }
             return true;
@@ -1156,8 +1156,8 @@ public final class QuestModule implements BotModule {
             }
         }
         if (wk != null && ownMapsOnly() && wk.map() > 0 && (!named && !ownMap(wk.map(), w.hero().factionId())
-                || orbit.bot.nav.Traveler.closed(wk.map(), w.hero().level())
-                || orbit.bot.nav.Traveler.blocked(ctx.maps(), w.hero().mapId(), wk.map(), w.hero().factionId(),
+                || ctx.traveler().closed(wk.map(), w.hero().level())
+                || ctx.traveler().blocked(ctx.maps(), w.hero().mapId(), wk.map(), w.hero().factionId(),
                         w.hero().level()))) {
             return null; // also a map a portal would not let this level into, or one reached only through such a map
         }

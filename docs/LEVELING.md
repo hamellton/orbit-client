@@ -693,7 +693,9 @@ only in configs where these keys exist (both Trinity configs of the program); ot
 only by the leveling advisor.
 
 **Bug fixes for all** (found in leveling, the shared logic was wrong):
-`Traveler` — a portal without a jump: after 12 presses the flight gives up, the map is remembered as closed for the level — **only on the configs
+`Traveler` — a portal without a jump: after 12 presses the flight gives up, the map is remembered as closed for the level (since 2026-12-09 by that account alone, for its session, and the presses start
+again after a lost connection: in a storm of dropped connections one starter's false «4-5 closed for level 16» — 4 presses
+between each drop — had taken the way to 5-3 from every starter of the program, and they stopped with «no route to 5-3») — **only on the configs
 of the "Leveling" folder** (`Traveler.setClosedMaps`, by the current config's name; on any other configs the flight is as at the stable point,
 at any pilot level — decided 2026-11-26);
 `BotRunner` — a map of a quest closed for the level does not stop the bot on quests; likewise a map reachable only through a closed one
