@@ -2,6 +2,7 @@
 
 Goal: the bot, on its own, leads a new account from level 1 to the full set of "Prometheus" lasers.
 v2 (2026-11-25): decisions on the ship, equipment, auction, configs and log. Price facts — `docs/recon/SHOP-AUCTION.md`.
+Open defects of the mode found by the code review of 2026-12-09, with the order to fix them: `docs/LEVELING-REVIEW.md`.
 
 ## Rules
 
