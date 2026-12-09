@@ -3,6 +3,15 @@
 The bot's published versions, «major.minor.patch» (docs/UPDATE.md «Version numbers»): what each one brought and how it
 was checked. Machines on a version take a newer one by themselves between their runs.
 
+## 1.1.8 (2026-12-09)
+
+- Fix: the shop's CL04K-XS is one invisibility that starts at the purchase and adds nothing to the item bar — an accepted
+  purchase is done (1.1.7 took it for «bought, nothing came» and stopped buying); bought only while the ship is visible and
+  out of combat, at most once in 2 min, none more that run after three in a row that never made the ship invisible.
+- Fiesta: each level's rewards (sure items and chances) and the activity rewards shown are logged as the server sends them;
+  where the Galaxy Coupons come from (docs/FIESTA.md).
+- Checked: all tests, new ones for the one-shot invisibility and the reward text.
+
 ## 1.1.7 (2026-12-09)
 
 - Fix: the invisibility's «buy CL04K-XS in the shop» bought nothing — the cloaks are sold on the shop's «Specials» tab,
