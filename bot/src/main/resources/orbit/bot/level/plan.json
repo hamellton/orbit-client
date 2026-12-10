@@ -824,7 +824,9 @@
     ],
     "uridiumReserve": 50000,
     "energyTarget": 75000,
-    "keysTarget": 2500,
+    "prometheusTarget": 35,
+    "keysReserve": 1000,
+    "keysPerLaser": 75,
     "config": "Leveling Palladium",
     "sellMap": 92
   }

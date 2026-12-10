@@ -34,13 +34,18 @@ public final class PalladiumKit {
      * @param uridiumReserve the uridium kept for the P.E.T.'s fuel before the stage starts (PD4)
      * @param energyTarget the extra energy (15 palladium = 1) the stage collects — counted for the log; the stage's end when
      *                     {@code keysTarget} is 0
-     * @param keysTarget the green booty keys ({@code BK}) the account holds when the stage ends (PD7: 50 a Sunday Zeta)
+     * @param keysTarget the green booty keys ({@code BK}) the stage collects: the whole set of Prometheus lasers
+     *                   ({@code prometheusTarget} × {@code keysPerLaser}, 35 × 75 = 2 625) and the reserve kept beside it
+     *                   ({@code keysReserve}, 1 000) — 3 625 (50 a Sunday Zeta)
      * @param config     the stage's config (read-only, folder «Leveling»)
      * @param sellMap    the map of the trader (5-2)
+     * @param keysPerLaser the green keys one Prometheus laser's assembly takes (75): a laser owned stands for keys spent
+     * @param prometheusTarget the Prometheus lasers the account is to have in all (35)
      */
     public record Kit(String ship, List<String> extras, List<String> kitAuction, List<String> engines, int enginePrice,
                       List<String> shields, String enginesAfter, String collector, int collectorLevel, List<String> park,
-                      long uridiumReserve, long energyTarget, long keysTarget, String config, int sellMap) {
+                      long uridiumReserve, long energyTarget, long keysTarget, String config, int sellMap,
+                      int keysPerLaser, int prometheusTarget) {
     }
 
     private static Kit bundled;
@@ -65,18 +70,50 @@ public final class PalladiumKit {
         if (p.isMissingNode()) {
             return null;
         }
+        int perLaser = p.path("keysPerLaser").asInt(75);
+        int lasers = p.path("prometheusTarget").asInt(0);
+        long keysTarget = lasers > 0 ? (long) lasers * perLaser + p.path("keysReserve").asLong(0)
+                : p.path("keysTarget").asLong(0);
         return new Kit(p.path("ship").asText(), list(p.path("extras")), list(p.path("kitAuction")), list(p.path("engines")),
                 p.path("enginePrice").asInt(0), list(p.path("shields")), p.path("enginesAfter").asText("G3a"),
                 p.path("collector").asText(""), p.path("collectorLevel").asInt(3), list(p.path("park")),
-                p.path("uridiumReserve").asLong(0), p.path("energyTarget").asLong(0), p.path("keysTarget").asLong(0),
+                p.path("uridiumReserve").asLong(0), p.path("energyTarget").asLong(0), keysTarget,
                 p.path("config").asText(""),
-                p.path("sellMap").asInt(92));
+                p.path("sellMap").asInt(92), perLaser, lasers);
     }
 
     private static List<String> list(JsonNode n) {
         List<String> out = new ArrayList<>();
         n.forEach(x -> out.add(x.asText()));
         return List.copyOf(out);
+    }
+
+    /** The Prometheus laser, the stage's purpose. */
+    public static final String PROMETHEUS = "equipment_weapon_laser_pr-l";
+
+    /**
+     * The stage is wanted, read from the account alone (docs/LEVELING.md «Palladium: wanted or not»): its green keys with
+     * the keys already turned into Prometheus lasers ({@code keysPerLaser} each, at most {@code prometheusTarget} lasers
+     * counted) are below {@code keysTarget} — the whole set and the reserve. A key spent on a laser leaves the sum as it
+     * was, so a craft never sends the account back to the palladium; keys spent on anything else do (with the whole set
+     * owned: the reserve fallen below its keys).
+     * {@code null} when it cannot be told: no keys target (the energy target ends the stage) or the keys not told by the
+     * game yet.
+     *
+     * @param keys       green keys held ({@code null} not told yet)
+     * @param prometheus Prometheus lasers the account owns, wherever they are
+     */
+    public static Boolean wanted(Kit kit, Integer keys, int prometheus) {
+        if (kit == null || kit.keysTarget() <= 0 || keys == null) {
+            return null;
+        }
+        int lasers = kit.prometheusTarget() > 0 ? Math.min(prometheus, kit.prometheusTarget()) : prometheus;
+        return keys + (long) kit.keysPerLaser() * lasers < kit.keysTarget();
+    }
+
+    /** Prometheus lasers the account owns: fitted in any hangar, in a drone or in the inventory. */
+    public static int prometheus(SiteHangars.HangarInfo anyView) {
+        return (int) anyView.items().stream().filter(o -> PROMETHEUS.equals(o.loot())).count();
     }
 
     /** Items of each loot the account owns, wherever they are (any hangar, a drone, the inventory). */

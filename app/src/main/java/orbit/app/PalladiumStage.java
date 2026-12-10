@@ -20,7 +20,8 @@ import org.slf4j.LoggerFactory;
  * the uridium kept for its fuel) the main ship flies to 5-2's station, there the game's ship warp (free by a station;
  * the two ships favourites on the site) brings the Vengeance (it stays parked at the trader) and then the Nostromo, the pair is written to
  * the account's settings (collect — the Nostromo, sell — the Vengeance) and the read-only «Leveling Palladium» config runs
- * till the stage's extra energy is collected. The phase and the count are kept in {@code local/palladium-stage-<account>.json}.
+ * till the stage's green keys are held. Whether the stage is wanted at all is read from the account each round ({@link
+ * #settle}); {@code local/palladium-stage-<account>.json} only keeps the phase between two rounds and the count for the log.
  */
 public final class PalladiumStage {
 
@@ -98,22 +99,42 @@ public final class PalladiumStage {
         if (holds(account) || phase(account) == Phase.DONE) {
             return;
         }
-        // the account's own keys first: the stage state is this computer's file, an account moved here (or a lost file)
-        // that went through the stage already holds the target — not sent to 5-2 again
-        WorldSnapshot w = feed.snapshot();
-        Integer keys = w == null || w.inventory() == null ? null : w.inventory().bootyKeys().get(GREEN_KEYS);
-        PalladiumKit.Kit kit = PalladiumKit.bundled();
-        if (kit != null && kit.keysTarget() > 0 && over(kit.keysTarget(), keys, 0, 0)) {
-            LOG.info("palladium: the account holds green keys {} of {} — stage passed already, not starting it", keys,
-                    kit.keysTarget());
-            save(account, new State(Phase.DONE, collect, sell, sellShip, 0, 0));
-            return;
-        }
         LOG.info("palladium: all ready — stage begins: main ship to station 5-2, then SSD Vengeance (hangar {}),"
                 + " then SSD Nostromo (hangar {})", sell, collect);
         writePair(account, collect, sell);
         save(account, new State(Phase.TRAVEL, collect, sell, sellShip, 0, 0));
         resume(account, feed, requestShip, switchConfig);
+    }
+
+    /**
+     * The stage set by the account itself, each round before anything else (docs/LEVELING.md «Palladium: wanted or not»):
+     * not wanted — a stage not begun is marked passed (an account moved here or a lost file is never sent to 5-2 again);
+     * wanted again after it was passed (keys spent on other than Prometheus) — back to not begun, the round starts it when
+     * all is ready; wanted, not begun, and the account already flies the Nostromo while a better ship and the Vengeance
+     * stand in its hangars — the stage was running on a file this computer does not have: it runs on. A stage under way
+     * is ended by {@link #count}. {@code wanted} null (not known yet) changes nothing.
+     *
+     * @param onStageShip the account flies the Nostromo with a better main ship and the Vengeance owned
+     */
+    static void settle(String account, Boolean wanted, boolean onStageShip, int collect, int sell, String sellShip,
+                       String why, Consumer<String> switchConfig) {
+        if (wanted == null) {
+            return;
+        }
+        State s = state(account);
+        if (s.phase() == Phase.DONE && wanted) {
+            LOG.info("palladium: {} — stage wanted again", why);
+            save(account, new State(Phase.NONE, s.collect(), s.sell(), s.sellShip(), 0, 0));
+        } else if (s.phase() == Phase.NONE && !wanted) {
+            LOG.info("palladium: {} — stage passed already, not starting it", why);
+            save(account, new State(Phase.DONE, s.collect(), s.sell(), s.sellShip(), 0, 0));
+        } else if (s.phase() == Phase.NONE && onStageShip) {
+            PalladiumKit.Kit kit = PalladiumKit.bundled();
+            LOG.info("palladium: {}, on Nostromo — stage running, config «{}»", why, kit.config());
+            writePair(account, collect, sell);
+            save(account, new State(Phase.RUN, collect, sell, sellShip, 0, 0));
+            switchConfig.accept(kit.config());
+        }
     }
 
     /** The collect and sell hangars in the account's settings: the palladium module and every login read them there. */
@@ -319,10 +340,11 @@ public final class PalladiumStage {
     /**
      * The stage's count, each round in RUN: the extra energy the session got since the last look added up (15 palladium
      * = 1 at 5-2's trader) — for the log; the stage ends when the account holds the kit's green keys (the server's own
-     * count, 50 for a Sunday Zeta; the bot opens no chests that take them), or — with no keys target — at the energy
-     * target. Never inside a gate: the Sunday Zeta is finished first.
+     * count, 50 for a Sunday Zeta; the bot opens no chests that take them) — {@code wanted} false, the account's own rule
+     * ({@link PalladiumKit#wanted}) — or, with no keys target, at the energy target. Never inside a gate: the Sunday Zeta
+     * is finished first.
      */
-    static void count(String account, WorldFeed feed) {
+    static void count(String account, WorldFeed feed, Boolean wanted) {
         State s = state(account);
         if (s.phase() != Phase.RUN) {
             return;
@@ -334,7 +356,8 @@ public final class PalladiumStage {
         PalladiumKit.Kit kit = PalladiumKit.bundled();
         Integer keys = w == null || w.inventory() == null ? null : w.inventory().bootyKeys().get(GREEN_KEYS);
         boolean inGate = w != null && w.hero() != null && orbit.config.GateCatalog.instanced(w.hero().mapId());
-        boolean done = !inGate && over(kit.keysTarget(), keys, kit.energyTarget(), energy);
+        boolean done = !inGate && (kit.keysTarget() > 0 ? Boolean.FALSE.equals(wanted)
+                : over(0, keys, kit.energyTarget(), energy));
         save(account, new State(done ? Phase.DONE : Phase.RUN, s.collect(), s.sell(), s.sellShip(), energy, total));
         LOG.info("palladium: green keys {} of {}; extra energy per stage {} of {} (≈ {} palladium){}",
                 keys == null ? "?" : keys, kit.keysTarget(), Math.round(energy), kit.energyTarget(), Math.round(energy * 15),

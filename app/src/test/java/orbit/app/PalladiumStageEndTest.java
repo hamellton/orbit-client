@@ -37,7 +37,6 @@ class PalladiumStageEndTest {
 
     @Test
     void theStageEndsAtTheGreenKeysTarget() {
-        assertEquals(2500, KIT.keysTarget(), "the plan's target: 50 Sunday Zeta × 50 keys");
         assertEquals(PalladiumStage.GREEN_KEYS, orbit.config.BoxCatalog.bootyKey("GREEN").code());
         assertFalse(PalladiumStage.over(2500, null, 75_000, 90_000), "keys unknown: not yet, whatever the energy");
         assertFalse(PalladiumStage.over(2500, 2499, 75_000, 90_000));
@@ -46,5 +45,42 @@ class PalladiumStageEndTest {
         assertFalse(PalladiumStage.over(0, 5000, 75_000, 74_999));
         assertTrue(PalladiumStage.over(0, null, 75_000, 75_000));
         assertFalse(PalladiumStage.over(0, null, 0, 1_000_000), "no target at all: never");
+    }
+
+    @Test
+    void theAccountItselfSaysWhetherTheStageIsWanted() {
+        assertEquals(75, KIT.keysPerLaser());
+        assertEquals(35, KIT.prometheusTarget());
+        assertEquals(3625, KIT.keysTarget(), "35 lasers × 75 keys and 1 000 kept");
+        assertEquals(null, PalladiumKit.wanted(KIT, null, 0), "keys not told yet: nothing decided");
+        assertTrue(PalladiumKit.wanted(KIT, 0, 0), "a new account");
+        assertTrue(PalladiumKit.wanted(KIT, 3624, 0));
+        assertFalse(PalladiumKit.wanted(KIT, 3625, 0), "the target held: passed, on any computer");
+        // ten lasers made of 750 keys: the sum stays, the account does not go back to the palladium
+        assertFalse(PalladiumKit.wanted(KIT, 2875, 10));
+        // keys spent on other than lasers: wanted again
+        assertTrue(PalladiumKit.wanted(KIT, 2000, 10));
+        // two lasers from elsewhere (a mission): 150 keys fewer to collect
+        assertFalse(PalladiumKit.wanted(KIT, 3475, 2));
+        // all 35 owned: only the reserve is kept
+        assertFalse(PalladiumKit.wanted(KIT, 1000, 35));
+        assertTrue(PalladiumKit.wanted(KIT, 999, 35), "the reserve spent: wanted again");
+        assertFalse(PalladiumKit.wanted(KIT, 1000, 40), "more lasers than the set count as the set");
+    }
+
+    @Test
+    void aStageStateFollowsTheAccountAndNotTheFile() throws Exception {
+        String account = "test-settle@xx0";
+        java.nio.file.Path file = PalladiumStage.file(account);
+        try {
+            PalladiumStage.settle(account, false, false, 2, 4, "ship_vengeance", "test", c -> { });
+            assertEquals(PalladiumStage.Phase.DONE, PalladiumStage.phase(account), "not wanted: passed, never sent to 5-2");
+            PalladiumStage.settle(account, null, false, 2, 4, "ship_vengeance", "test", c -> { });
+            assertEquals(PalladiumStage.Phase.DONE, PalladiumStage.phase(account), "unknown: as it was");
+            PalladiumStage.settle(account, true, false, 2, 4, "ship_vengeance", "test", c -> { });
+            assertEquals(PalladiumStage.Phase.NONE, PalladiumStage.phase(account), "wanted again: the round starts it when ready");
+        } finally {
+            java.nio.file.Files.deleteIfExists(file);
+        }
     }
 }

@@ -124,8 +124,9 @@ This is how the bot should move on; `plan.json` and the advisor are reworked for
 ### The "Palladium" stage: why
 
 Palladium is extra energy for Zeta: 15 palladium = 1 extra energy, one Zeta ≈ 1 500 extra energy. At least
-2 500 keys to the green chests are needed — for the "Prometheus" lasers and for the golden chests in the Zeus promotion (Apis and Zeus parts). With one
-Zeta on Sundays 50 keys → 2 500 keys ≈ 50 Zeta ≈ 75 000 extra energy ≈ 1 125 000 palladium. So the bot
+3 625 keys to the green chests are needed — 35 "Prometheus" lasers × 75 keys = 2 625 and a reserve of 1 000 (the golden chests in
+the Zeus promotion, Apis and Zeus parts; the chosen setting, 2026-12-10). With one
+Zeta on Sundays 50 keys → 3 625 keys ≈ 73 Zeta ≈ 109 000 extra energy ≈ 1 630 000 palladium. So the bot
 works on palladium for a long time, and the P.E.T. there collects all the time with the collector mechanism and burns fuel — uridium is needed for the fuel.
 
 ### The "Palladium" stage: subgoals in order
@@ -138,7 +139,7 @@ works on palladium for a long time, and the P.E.T. there collects all the time w
 | PD4 | A uridium reserve for the P.E.T. fuel | uridium ≥ 50 000 (was 200 000–300 000, changed 2026-12-01) | accumulate before switching to palladium |
 | PD5 | The P.E.T. on the Nostromo collects resources | the P.E.T. in the Nostromo's hangar has the resource collector mechanism (G-AR, level 3 — G3b), the collection mode, fuel is topped up | the P.E.T. layout on the site + the P.E.T. mode in the palladium config |
 | PD6 | Hangars for palladium at 5-2 | Vengeance stands at the station 5-2 (it enters to sell palladium), Nostromo is the collecting ship | on the Goliath fly to the station 5-2, there do a ship warp (SW) to Vengeance, then a SW to Nostromo (see the questions) |
-| PD7 | Work on palladium | the account holds 2 500 green booty keys (≈ 50 Sunday Zeta ≈ 75 000 extra energy ≈ 1 125 000 palladium; changed 2026-12-10, see the accounting below) — or decided otherwise | the config "Leveling Palladium" — a copy of the regular palladium config in the folder "Leveling" (read-only, cannot be changed, like other leveling configs) |
+| PD7 | Work on palladium | the green keys and the Prometheus lasers owned (75 keys each, 35 at most) make 3 625 (≈ 73 Sunday Zeta; changed 2026-12-10, see «Palladium: wanted or not» below) — or decided otherwise | the config "Leveling Palladium" — a copy of the regular palladium config in the folder "Leveling" (read-only, cannot be changed, like other leveling configs) |
 
 After PD7 — G8 Aegis, G9 level 17, Zeta (needs "Moth", G3c), Blacklight.
 
@@ -161,11 +162,14 @@ After PD7 — G8 Aegis, G9 level 17, Zeta (needs "Moth", G3c), Blacklight.
 - The Nostromo's moves are like the main ship's: in the game the site changes a hangar only at the base station ("A station with a hangar…"), so at
   the station — at once, otherwise a re-entry and an offline layout (`fitOffline` → `nostromoMoves`: first the Nostromo gives up what is not its own,
   then the main ship is laid out and takes it); things of the main ship on the Nostromo — a re-entry at once, the rest — after waiting.
-  The engines are laid out out of the game too: whether they are due (the P.E.T. goal done) is remembered from the last round in
-  the game (`LevelWatch.ENGINES`), since out of the game the account's state is not read. Before 2026-12-06 the pass out of the
-  game always left the engines out: the round in the game saw 13 engine moves and asked for a re-login, the pass out of the game
-  found 0 moves, so an account farming away from the base station re-logged every two hours and never began the palladium stage.
-  The flag is kept in `local/leveling-engines-<account>.txt`, so a restart that begins out of the game still lays the engines
+  The engines are laid out out of the game too: whether they are due (the P.E.T. goal done) is read from the site's hangars
+  (`LevelWatch.enginesDue`; an "owned" goal needs no level or money from the game), the same in the game and out of it on any
+  computer. Before 2026-12-06 the pass out of the
+  game always left the engines out: the round in the game saw 13 engine moves and asked for a re-login, the pass out of the
+  game found 0 moves, so an account farming away from the base station re-logged every two hours and never began the palladium stage.
+  From 2026-12-06 to 2026-12-10 the flag was remembered from the round in the game in `local/leveling-engines-<account>.txt`;
+  a lost file or another computer then left the engines out again, so it is read from the site since. The file is no longer
+  read or written
   out. A pass by the base station that leaves moves undone (the ship flew on) asks for the re-login at once: before, such a
   pass cleared the wait and it began again, so a ship farming on a map with its base station never got the layout.
 - In the round the Nostromo goes first: what it gave to the main ship (at the station) is re-read and put on the main ship in the same
@@ -217,21 +221,37 @@ After PD7 — G8 Aegis, G9 level 17, Zeta (needs "Moth", G3c), Blacklight.
   or jump vouchers: the bot warps only for free. The phase — in `local/palladium-stage-<account>.json` (after the program restarts it
   continues from it); if the ship did not become new in 5 min — the SW again. While the stage runs — no switching to the "best
   ship", the strategist does not change the config (in the RUN phase it holds "Leveling Palladium"), the offline layout does not strip the hangars.
-- Accounting and the stage's end (changed 2026-12-10): each round in the RUN phase the stage ends when the account holds 2 500
-  green booty keys (`palladium.keysTarget`; the server's own counter `0|A|BK|n`, `PalladiumStage.GREEN_KEYS`). The keys are the
-  stage's purpose (the "Prometheus" lasers, the golden chests): a Sunday Zeta gives 50, so 2 500 keys ≈ 50 Zeta ≈ 75 000 extra
-  energy. The server's count does not depend on sessions, unlike the summed energy (lost between the last round and a relogin). No
+- Accounting and the stage's end (changed 2026-12-10): each round in the RUN phase the stage ends when it is no longer wanted
+  (below: the green keys, the server's own counter `0|A|BK|n`, `PalladiumStage.GREEN_KEYS`, with the Prometheus lasers owned reach
+  3 625). The keys are the stage's purpose (the "Prometheus" lasers, the golden chests): a Sunday Zeta gives 50. The server's count does not depend on sessions, unlike the summed energy (lost between the last round and a relogin). No
   leveling config collects the chests that take green keys (`PIRATE_BOOTY`, `PIRATE_BOOTY_GOLD` off), so the count only grows; the
   end is never marked inside a gate (the Sunday Zeta is finished first) and DONE is kept in the stage file. The session's extra
   energy (`rewards.extra_energy`, 15 palladium = 1) is still added up for the log; it ends the stage only when `keysTarget` is 0
-  (`energyTarget` 75 000). The line "palladium: green keys N of 2500; extra energy per stage M of 75000 (≈ P palladium)". After
+  (`energyTarget` 75 000). The line "palladium: green keys N of 3625; extra energy per stage M of 75000 (≈ P palladium)". After
   DONE the strategist leads again and the round sends the account to its best ship (the Goliath) from the Nostromo.
-- The stage is read from the account, the file only remembers the phase: every round checks the account on the site and in the
+- The stage is read from the account, the file only remembers the phase:
+  every round checks the account on the site and in the
   game (the Nostromo, its layout and engines, the Vengeance, uridium, the active ship) and starts the stage from that, so an account
-  started on another computer or without its stage file gets the stage from the first round (1.5–2.5 min after the login; the
-  travel to 5-2 and the switches there are done again — not checked live from a Nostromo already on 5-3). Only DONE could not be seen so before: from 2026-12-10 the start looks at the account's green keys first, and an
-  account that holds the target already is marked DONE instead of being sent to 5-2 (`PalladiumStage.start`, the log
-  "palladium: the account holds green keys N of 2500 — stage passed already, not starting it").
+  started on another computer or without its stage file gets the stage from the first round (1.5–2.5 min after the login).
+- **Palladium: wanted or not** (2026-12-10). Whether the stage is wanted is decided each round from the account alone, never
+  from the stage file (`PalladiumKit.wanted`, `PalladiumStage.settle`): it is wanted while **the green keys held + 75 × the
+  "Prometheus" lasers owned < 3 625**. The account is to have 35 lasers (`palladium.prometheusTarget`), each takes 75 keys
+  (`palladium.keysPerLaser`) — 2 625, and 1 000 keys are kept beside them (`palladium.keysReserve`); `keysTarget` = 3 625 is
+  derived from these three. The lasers are counted wherever they are (any hangar, a drone, the inventory), at most 35.
+  A key spent on a laser leaves that sum as it was, so crafting the lasers never sends the account back to the palladium; keys
+  spent on anything else do. With all 35 lasers owned only the reserve is kept: fewer than 1 000 keys — wanted again. Each round,
+  before the stage's own
+  steps:
+  - not wanted, not begun — marked passed, the account is never sent to 5-2 (an account moved here, a lost file);
+  - wanted again after it was passed — back to "not begun", the round starts it when everything is ready;
+  - wanted, not begun, and the account already flies the Nostromo while a better main ship and the Vengeance stand in its
+    hangars — the stage was running on another computer's file: it runs on (phase RUN, the pair written to the account
+    settings, the config "Leveling Palladium"), without the travel to 5-2 and the switches again;
+  - running — ended in the RUN phase when it is no longer wanted (never inside a gate).
+  Keys not told by the game yet — nothing changes. The log: "palladium: green keys N, Prometheus P of 35 (75 keys each,
+  3625 keys in all) — stage passed already, not starting it" / "— stage wanted again" / "…, on Nostromo — stage running".
+  The phase file `local/palladium-stage-<account>.json` keeps only the phase between two rounds (the travel and the switches
+  take minutes) and the energy count for the log; its DONE is recomputed every round.
 - To check live: the first SW (the window, price 0 at the station, the server's reply); that the SW ship appears at the station 5-2.
 
 ### What the bot needs (when we get to it)
@@ -877,6 +897,12 @@ flew after a same-server jump while the server kept the ship at the arrival poin
 (about 1.5 min) `Traveler` asks the runner's login again (docs/PLAN.md 4.3). Only the travel at a portal that is never
 offered changes; an offered portal and every other part of the bot work as before.
 
+
+Local files replaced by the account's own state (2026-12-10): the palladium stage's "passed" (`PalladiumStage.settle`,
+`PalladiumKit.wanted`) and the Nostromo engines' flag (`LevelWatch.enginesDue`) — both leveling only. Shared code:
+`ServiceVisit` — a login on the Skylab ship with no visit kept on disk goes back to the account's start ship or palladium
+collect ship (`ownShip`), as after a visit cut by a stop (docs/SKYLAB.md). Before, it stayed on the Skylab ship till the
+start ship's own check took it away without finishing the visit; accounts with neither ship set behave as before.
 
 ## Engines: promerium from the hold while there is no Skylab (chosen 2026-11-25)
 

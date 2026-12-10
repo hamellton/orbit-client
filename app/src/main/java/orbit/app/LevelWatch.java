@@ -230,7 +230,7 @@ final class LevelWatch {
             int moved = 0;
             orbit.bot.level.PalladiumKit.Kit kit = orbit.bot.level.PalladiumKit.bundled();
             if (kit != null && PalladiumStage.holds(account)) {
-                return stageOffline(site, listJson, list, kit, plan, enginesDue(account));
+                return stageOffline(site, listJson, list, kit, plan);
             }
             int kept = kit == null ? 0 : list.hangarOf(kit.ship());
             for (int other : list.hangars().keySet()) {
@@ -253,7 +253,7 @@ final class LevelWatch {
             // the Nostromo's moves out of the game (in it the site changes no hangar away from the base station): first,
             // so what it gives back is in the inventory for the main ship's fitting right below
             if (kept != 0 && kept != list.activeHangar()) {
-                moved += nostromoMoves(site, listJson, list, active, kept, kit, enginesDue(account),
+                moved += nostromoMoves(site, listJson, list, active, kept, kit, enginesDue(plan, kit, list, active),
                         "out of game: ");
                 Thread.sleep(GAP_MS);
                 activeJson = site.hangarJson(list.activeHangar());
@@ -286,7 +286,7 @@ final class LevelWatch {
      * fitted by the plan, the other ships' gear (not the Nostromo's) taken off for it first.
      */
     static int stageOffline(orbit.auth.Hangars site, com.fasterxml.jackson.databind.JsonNode listJson, SiteHangars.ListInfo list,
-                            orbit.bot.level.PalladiumKit.Kit kit, LevelPlan plan, boolean engines)
+                            orbit.bot.level.PalladiumKit.Kit kit, LevelPlan plan)
             throws InterruptedException, java.io.IOException {
         int moved = 0;
         int nh = list.hangarOf(kit.ship());
@@ -306,7 +306,8 @@ final class LevelWatch {
         if (nh != 0 && mh != 0 && mh != nh && mh != vh) {
             Thread.sleep(GAP_MS);
             SiteHangars.HangarInfo main = SiteHangars.hangar(site.hangarJson(mh), mh);
-            moved += nostromoMoves(site, listJson, list, main, nh, kit, engines, "offline (palladium): ");
+            moved += nostromoMoves(site, listJson, list, main, nh, kit, enginesDue(plan, kit, list, main),
+                    "offline (palladium): ");
         }
         if (mh != 0 && mh == list.activeHangar() && mh != nh && mh != vh) {
             // the main ship flown off the stage (the daily Trinity, Sunday's Zeta) is fitted by the plan before it logs in:
@@ -870,42 +871,19 @@ final class LevelWatch {
         return PET.equals(p.item()) && (snap == null || snap.pet() == null || snap.pet().owned());
     }
 
-    /** The Nostromo kit's bids per account, for the auction's planner (renewed every round). */
     /**
-     * The Nostromo's engines are due (their goal done), as last seen in the game: out of the game the account's state is
-     * not read, and without it the engine moves waited forever — the game's pass sent a re-login for them, the pass out of
-     * the game left them out (live: 13 engine moves, a re-login every two hours, the palladium stage never began).
+     * The Nostromo's engines are due: the goal they wait for ({@code palladium.enginesAfter}, the P.E.T.) is done, read
+     * from the site's hangars alone — the same in the game and out of it, on any computer (an «owned» goal needs no
+     * level or money from the game).
      */
-    private static final java.util.Map<String, Boolean> ENGINES = new java.util.concurrent.ConcurrentHashMap<>();
-
-    /** The engines' flag kept in {@code local/leveling-engines-<account>.txt}: a restart begins out of the game too. */
-    static java.nio.file.Path enginesFile(String account) {
-        return java.nio.file.Path.of("local", "leveling-engines-" + account.replaceAll("[^\\w.@-]", "_") + ".txt");
+    static boolean enginesDue(LevelPlan plan, orbit.bot.level.PalladiumKit.Kit kit, SiteHangars.ListInfo list,
+                              SiteHangars.HangarInfo view) {
+        LevelPlan.Goal after = plan.goals().stream().filter(g -> kit.enginesAfter().equals(g.id())).findFirst().orElse(null);
+        return after != null && view != null
+                && orbit.bot.level.Advisor.done(SiteHangars.state(list, view, 0, -1, -1), after);
     }
 
-    static boolean enginesDue(String account) {
-        return ENGINES.computeIfAbsent(account, a -> {
-            try {
-                var f = enginesFile(a);
-                return java.nio.file.Files.exists(f) && "true".equals(java.nio.file.Files.readString(f).strip());
-            } catch (java.io.IOException | RuntimeException e) {
-                return false;
-            }
-        });
-    }
-
-    static void rememberEngines(String account, boolean engines) {
-        if (Boolean.valueOf(engines).equals(ENGINES.put(account, engines))) {
-            return; // written once per change, not every round
-        }
-        try {
-            var f = enginesFile(account);
-            java.nio.file.Files.createDirectories(f.getParent());
-            java.nio.file.Files.writeString(f, Boolean.toString(engines));
-        } catch (java.io.IOException e) {
-            LOG.debug("engines flag not saved: {}", e.toString());
-        }
-    }
+    /** The Nostromo kit's bids per account, for the auction's planner (renewed every round). */
     private static final java.util.Map<String, java.util.List<LevelPlan.Goal>> KIT_GOALS =
             new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -928,11 +906,26 @@ final class LevelWatch {
         if (kit == null) {
             return false;
         }
+        int nh = list.hangarOf(kit.ship());
+        int vh = kit.park().stream().mapToInt(list::hangarOf).filter(x -> x != 0).findFirst().orElse(0);
+        String parkShip = vh == 0 ? "" : list.hangars().get(vh);
+        // wanted or not, from the account alone: its green keys and its Prometheus lasers
+        String best = plan.bestShip(list.ownedShips());
+        int mh = best == null ? 0 : list.hangarOf(best);
+        int prometheus = orbit.bot.level.PalladiumKit.prometheus(anyView);
+        orbit.world.WorldSnapshot snap = feed.snapshot();
+        Integer keys = snap == null || snap.inventory() == null ? null
+                : snap.inventory().bootyKeys().get(PalladiumStage.GREEN_KEYS);
+        Boolean wanted = orbit.bot.level.PalladiumKit.wanted(kit, keys, prometheus);
+        boolean onStageShip = nh != 0 && nh == list.activeHangar() && mh != 0 && mh != nh && vh != 0;
+        PalladiumStage.settle(account, wanted, onStageShip, nh, vh, parkShip,
+                "green keys " + (keys == null ? "?" : keys) + ", Prometheus " + prometheus + " of "
+                        + kit.prometheusTarget() + " (" + kit.keysPerLaser() + " keys each, " + kit.keysTarget()
+                        + " keys in all)", switchConfig);
         PalladiumStage.resume(account, feed, h -> { }, switchConfig);
         if (PalladiumStage.phase(account) == PalladiumStage.Phase.RUN) {
-            PalladiumStage.count(account, feed);
+            PalladiumStage.count(account, feed, wanted);
         }
-        int nh = list.hangarOf(kit.ship());
         java.util.List<String> missing = orbit.bot.level.PalladiumKit.missingExtras(kit, anyView, nh != 0);
         KIT_GOALS.put(account, orbit.bot.level.PalladiumKit.auctionGoals(missing));
         if (nh == 0 || nh == list.activeHangar()) {
@@ -946,7 +939,6 @@ final class LevelWatch {
             var slots = SiteHangars.withExtender(SiteHangars.slotsOf(listJson, kit.ship()), view);
             LevelPlan.Goal after = plan.goals().stream().filter(g -> kit.enginesAfter().equals(g.id())).findFirst().orElse(null);
             boolean engines = after != null && orbit.bot.level.Advisor.done(state, after);
-            rememberEngines(account, engines);
             var moves = orbit.bot.level.PalladiumKit.moves(kit, view, drones, nh, slots, engines, mainKinds(anyView));
             // in the game the site changes a hangar only by the base station (the site's «a station with a hangar…» text,
             // live 2026-11-26): there at once, else — waited as the main ship's moves — a re-login and the moves out of the game
@@ -987,8 +979,6 @@ final class LevelWatch {
                     nh, slots, missing.isEmpty() ? "nothing" : missing, moves.size(), done, lacking,
                     engines ? "" : " (engines — after P.E.T.)");
             // PD4–PD6: everything ready — the stage begins (the travel to 5-2 and the two switches there)
-            int vh = kit.park().stream().mapToInt(list::hangarOf).filter(x -> x != 0).findFirst().orElse(0);
-            String parkShip = vh == 0 ? "" : list.hangars().get(vh);
             // both ships favourites on the site: the game's ship warp offers only those
             favourite(site, listJson, list, nh, kit.ship());
             if (vh != 0) {
