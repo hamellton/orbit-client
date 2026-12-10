@@ -15,11 +15,18 @@ dependencies {
 // published and the key they are signed with. Given by the release builder (-PorbitRelease, -PorbitCommit) and by the
 // machine's own ~/.gradle/gradle.properties (orbitUpdateUrl, orbitUpdateKey) — never kept in the repository; without
 // an address and a key the build does not update itself.
+val gitHead = providers.exec {
+    commandLine("git", "log", "-1", "--format=%H %ct")
+    workingDir = rootProject.projectDir
+    isIgnoreExitValue = true
+}.standardOutput.asText.map { it.trim() }
 val updateInfo = tasks.register<WriteProperties>("updateInfo") {
     destinationFile = layout.buildDirectory.file("generated/update/orbit/app/update.properties")
     property("release", providers.gradleProperty("orbitRelease").getOrElse("0"))
     property("version", providers.gradleProperty("orbitVersion").getOrElse(""))
-    property("commit", providers.gradleProperty("orbitCommit").getOrElse(""))
+    property("commit", providers.gradleProperty("orbitCommit").getOrElse(gitHead.map { it.substringBefore(' ') }.getOrElse("")))
+    // the commit's time: a build made by hand takes a published release made from a later commit (docs/UPDATE.md)
+    property("committed", gitHead.map { it.substringAfter(' ', "0") }.getOrElse("0"))
     property("url", providers.gradleProperty("orbitUpdateUrl").getOrElse(""))
     property("key", providers.gradleProperty("orbitUpdateKey").getOrElse(""))
 }

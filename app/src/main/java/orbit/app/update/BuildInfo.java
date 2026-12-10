@@ -14,8 +14,10 @@ import java.util.Properties;
  * @param commit  the source commit, may be empty
  * @param url     the folder with {@code manifest.json}, {@code manifest.sig} and the zips, ending with {@code /}; empty = none
  * @param key     the Ed25519 public key (X.509, base64) the manifest is checked with; empty = none
+ * @param committed the time of the commit it was built from (seconds since 1970; 0 = not known): a build made by hand
+ *                takes a published release made from a later commit
  */
-public record BuildInfo(int release, String version, String commit, String url, String key) {
+public record BuildInfo(int release, String version, String commit, String url, String key, long committed) {
 
     static final String RESOURCE = "/orbit/app/update.properties";
 
@@ -52,8 +54,14 @@ public record BuildInfo(int release, String version, String commit, String url, 
         if (!url.isEmpty() && !url.endsWith("/")) {
             url += "/";
         }
+        long committed;
+        try {
+            committed = Long.parseLong(p.getProperty("committed", "0").strip());
+        } catch (NumberFormatException e) {
+            committed = 0;
+        }
         return new BuildInfo(release, p.getProperty("version", "").strip(), p.getProperty("commit", "").strip(), url,
-                p.getProperty("key", "").strip());
+                p.getProperty("key", "").strip(), committed);
     }
 
     private static BuildInfo read() {

@@ -17,12 +17,14 @@ import java.util.Base64;
  * @param release      the sequence number, growing with every publication: it decides what is newer
  * @param version      the version people see, «major.minor.patch», empty in a manifest of the first numbering
  * @param commit       the source commit it was built from
+ * @param committed    that commit's time (seconds since 1970; 0 = not given by an older builder)
  * @param protocolHash the game protocol version it speaks (the server's {@code VersionCommand} hash)
  * @param zip          the archive's file name next to the manifest
  * @param sha256       the archive's SHA-256, hex
  * @param size         the archive's size in bytes
  */
-public record Manifest(int release, String version, String commit, String protocolHash, String zip, String sha256, long size) {
+public record Manifest(int release, String version, String commit, String protocolHash, String zip, String sha256, long size,
+                       long committed) {
 
     /** What people see: «1.2.0», else the sequence number. */
     public String shown() {
@@ -51,7 +53,7 @@ public record Manifest(int release, String version, String commit, String protoc
         JsonNode n = new ObjectMapper().readTree(json);
         Manifest m = new Manifest(n.path("release").asInt(0), n.path("version").asText(""), n.path("commit").asText(""),
                 n.path("protocolHash").asText(""), n.path("zip").asText(""), n.path("sha256").asText(""),
-                n.path("size").asLong(0));
+                n.path("size").asLong(0), n.path("committed").asLong(0));
         if (m.release <= 0 || m.zip.isEmpty() || m.zip.contains("/") || m.zip.contains("\\") || m.zip.contains("..")
                 || m.sha256.length() != 64 || m.size <= 0) {
             throw new IOException("the update manifest is incomplete");

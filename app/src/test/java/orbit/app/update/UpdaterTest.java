@@ -89,6 +89,23 @@ class UpdaterTest {
     }
 
     @Test
+    void aBuildMadeByHandTakesAReleaseFromALaterCommit() {
+        Manifest r = new Manifest(15, "1.1.10", "c", "h", "orbit-15.zip", "0".repeat(64), 1, 2_000);
+        BuildInfo hand = new BuildInfo(0, "", "c0", "u/", "k", 1_000);
+        assertTrue(Updater.newer(r, hand, false), "a release made later than the hand build");
+        assertTrue(!Updater.newer(new Manifest(15, "1.1.10", "c", "h", "z.zip", "0".repeat(64), 1, 900), hand, false),
+                "an older commit: the hand build keeps its newer code");
+        assertTrue(!Updater.newer(new Manifest(15, "1.1.10", "c", "h", "z.zip", "0".repeat(64), 1, 0), hand, false),
+                "a manifest of an older builder (no commit time): not taken by itself");
+        assertTrue(Updater.newer(new Manifest(15, "1.1.10", "c", "h", "z.zip", "0".repeat(64), 1, 0), hand, true),
+                "«Install now» always");
+        assertTrue(!Updater.newer(r, new BuildInfo(0, "", "", "u/", "k", 0), false), "a hand build without a commit time");
+        BuildInfo published = new BuildInfo(14, "1.1.9", "c1", "u/", "k", 3_000);
+        assertTrue(Updater.newer(r, published, false), "a published build: by the sequence number");
+        assertTrue(!Updater.newer(new Manifest(14, "1.1.9", "c", "h", "z.zip", "0".repeat(64), 1, 9_000), published, false));
+    }
+
+    @Test
     void managerStartsAgainWithTheAccountsThatRan() {
         assertEquals(List.of("manager", "--headless", "--account", "a", "--account", "c"),
                 Restart.arguments(List.of("manager", "--account", "a", "--headless", "--account", "b"), List.of("a", "c")));

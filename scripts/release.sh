@@ -70,8 +70,9 @@ build_and_publish() {
   cp app/build/distributions/orbit-0.1.0.zip "$ORBIT_RELEASE_WEB/$zip.part"
   mv "$ORBIT_RELEASE_WEB/$zip.part" "$ORBIT_RELEASE_WEB/$zip"
   size=$(stat -c %s "$ORBIT_RELEASE_WEB/$zip")
-  printf '{"release":%d,"version":"%s","commit":"%s","protocolHash":"%s","zip":"%s","sha256":"%s","size":%d}\n' \
-    "$n" "$version" "$sha" "$hash" "$zip" "$(sha256sum "$ORBIT_RELEASE_WEB/$zip" | cut -d' ' -f1)" "$size" > "$STATE/manifest.json"
+  printf '{"release":%d,"version":"%s","commit":"%s","protocolHash":"%s","zip":"%s","sha256":"%s","size":%d,"committed":%d}\n' \
+    "$n" "$version" "$sha" "$hash" "$zip" "$(sha256sum "$ORBIT_RELEASE_WEB/$zip" | cut -d' ' -f1)" "$size" \
+    "$(git -C "$ROOT" log -1 --format=%ct "$sha")" > "$STATE/manifest.json"
   openssl pkeyutl -sign -rawin -inkey "$STATE/key.pem" -in "$STATE/manifest.json" -out "$STATE/manifest.sig"
   cp "$STATE/manifest.sig" "$ORBIT_RELEASE_WEB/manifest.sig.part"
   cp "$STATE/manifest.json" "$ORBIT_RELEASE_WEB/manifest.json.part"

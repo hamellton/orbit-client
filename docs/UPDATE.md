@@ -60,8 +60,11 @@ by hand»), the newest version seen published («Available»), and «Install now
   program still reads the manifest (as rarely as above) to show what is published. «Install now» installs it the same
   way an automatic update would (a regular one waits for the runs' ends; after a patch the accounts the patch stopped
   start again after the restart). «Install now» works on a build made by hand too.
-- A build made by hand (release 0) never takes a regular release by itself: it is replaced only after a game patch,
-  when it cannot play anyway.
+- A build made by hand (release 0) takes a regular release by itself when the release was made from a later commit
+  than the build (since 2026-12-10: the build keeps its commit and that commit's time, `committed`, and the manifest
+  the release's commit time; before, a build made by hand never took a regular release, so a machine updated once by
+  hand stopped following the releases). A release of an older commit, or a manifest of an older builder without the
+  time, is not taken by itself; after a game patch the published release is taken as before.
 
 The account shows «The game was updated: this bot version does not support it yet — the bot needs an update» when it
 meets a patch (no script names: the update is not the user's job); a build without the update address stops as before,
@@ -72,8 +75,8 @@ with that message.
 | Piece | What it does |
 |---|---|
 | `app/build.gradle.kts`, task `updateInfo` | writes `orbit/app/update.properties` into the jar: `release` (`-PorbitRelease`, the hidden sequence number, 0 by default), `version` (`-PorbitVersion`, «major.minor.patch», empty by default), `commit` (`-PorbitCommit`), `url` (`orbitUpdateUrl`), `key` (`orbitUpdateKey`). The address and the key come from the build machine's own `~/.gradle/gradle.properties` or `-P`, never from the repository |
-| `orbit.app.update.BuildInfo` | reads those values once; `enabled()` = an address and a key are there; `shown()` = what people see (the version, else the sequence number of a first-numbering build, else nothing) |
-| `orbit.app.update.Manifest` | `verified(json, sig, key)`: checks the Ed25519 signature first, then reads `release`, `version` (empty in a first-numbering manifest), `commit`, `protocolHash`, `zip`, `sha256`, `size`; `shown()` as above; refuses an incomplete manifest or a `zip` that is not a plain file name |
+| `orbit.app.update.BuildInfo` | reads those values once (with `commit` and `committed`, the commit's time, which a build made by hand compares with the manifest's `committed`, `Updater.newer`); `enabled()` = an address and a key are there; `shown()` = what people see (the version, else the sequence number of a first-numbering build, else nothing) |
+| `orbit.app.update.Manifest` | `verified(json, sig, key)`: checks the Ed25519 signature first, then reads `release`, `version` (empty in a first-numbering manifest), `commit`, `protocolHash`, `zip`, `sha256`, `size`, `committed` (the commit's time, 0 in an older manifest); `shown()` as above; refuses an incomplete manifest or a `zip` that is not a plain file name |
 | `orbit.app.update.Updater` | the watch thread (`updater`, a check every 5 s, a request only when due): the manifest, the download (`HttpClient`), the size and SHA-256 check, unpacking into `<program>/update/release-<n>/` (entries never outside it), then the install script and `System.exit(0)`. It knows which accounts run (`accountStarted` / `accountEnded`), which are connected (`inGame`), which are amid a run (a `BooleanSupplier` per account), which the patch stopped; the setting (`auto`, `setAuto`), `status()` for the window (own and available sequence numbers, what they show, a patch met, updates possible), `installNow()`; its log lines name versions by `shown()` |
 | `orbit.app.update.Restart` | the install script's text: `unix(...)` for `sh`, `windows(...)` for `cmd`, and `arguments(...)` — the manager with `--account` for each account to start again (other options kept), any other mode with its own arguments |
 | `orbit.protocol.ProtocolOutdatedException` | the plain message (`MESSAGE`), `lastServerVersion()` = the protocol hash the server asked for |
@@ -251,7 +254,7 @@ A host name of one's own (DNS) instead of an IP address would make a future move
 | A newer release while an account is in a gate, LoW or an escort | that account plays its run to the end; it is logged out once back on an ordinary map; the others are logged out at once; the restart waits for all |
 | An account started while a regular update waits | it is logged out too and started again after the restart |
 | A newer release, setting off | nothing installed; the window shows «Available: version N»; «Install now» does the regular update |
-| A build made by hand (release 0) | no regular update by itself; after a patch it takes the published release; «Install now» works |
+| A build made by hand (release 0) | a regular release made from a later commit is taken as any newer release; an older one is not; after a patch it takes the published release; «Install now» works |
 | A manifest with a wrong signature or a changed one | ignored, «Bot update: the update is not signed by the bot's key — ignored» |
 | An archive of another size or hash | deleted, the check fails, tried again at the next check |
 | The release server unreachable | «Bot update: check failed: …», tried again at the next check; the accounts play on |

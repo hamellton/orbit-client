@@ -159,6 +159,18 @@ public final class Updater {
         }
     }
 
+    /**
+     * The published release is newer than this build: a published build by its sequence number; a build made by hand
+     * (release 0) by its commit's time — a release made from a later commit (2026-12-10: a build made by hand never took a
+     * release by itself, so a machine updated once by hand stopped following the releases); «Install now» always.
+     */
+    static boolean newer(Manifest m, BuildInfo build, boolean installNow) {
+        if (build.release() > 0) {
+            return m.release() > build.release();
+        }
+        return installNow || build.committed() > 0 && m.committed() > build.committed();
+    }
+
     /** The setting «Update the bot by itself»: on unless turned off. */
     public static boolean auto() {
         Boolean a = auto;
@@ -270,7 +282,7 @@ public final class Updater {
                     Manifest m = fetch();
                     if (m != null) {
                         seen(m);
-                        boolean newer = m.release() > build.release() && (build.release() > 0 || installNow);
+                        boolean newer = newer(m, build, installNow);
                         if (newer && go && !installNow && failedLately(appDir.resolve("update").resolve(ATTEMPT),
                                 m.release(), build.release(), now)) {
                             if (failedTold != m.release()) {
