@@ -1712,7 +1712,7 @@ resource's quantity only when it changes (`InventoryItemUpdatedCommand`; at logi
 and 14.11), so until the first change after the first start the quantity is not known. What came (collectors, boxes, NPCs)
 is already counted in «Totals» → «Loot» by the rewards journal; there is no separate tab (a chosen setting). By the bots'
 logs diametrion comes with the collectors' rewards (+2…+22), boosters never came.
-Where else diametrion comes from and how Plus ships are made (gates, gates through the dispatcher, BL boxes):
+Where else diametrion comes from and how Plus ships are made (gates, gates through the dispatcher, retrievers; BL boxes give none):
 `docs/PLUS-SHIPS.md`.
 
 ## The quest reference (2026-11-25)

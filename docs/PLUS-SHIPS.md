@@ -47,17 +47,16 @@ Crafting in the Assembly, once per account, 12 h; the old ship goes into the rec
   amounts". There are no official amounts. A finished retriever is collected at once for 1 Prime Coupon.
 - Forum (a player, 2022): for a batch of 5 R-04 — 35 diametrion, for 5 R-05 — 56; H-03…H-05 have no diametrion.
 - Our logs: R-01 — 537 returns, diametrion in 113 (2–5 each), on average about 0.7 per return, about 6 a day per slot.
+- One account with 4 R-01 slots, 27.11–10.12 (each drop matched to the retriever collected just before it): 606 diametrion
+  in 155 drops of 2–5, about 43 a day, whatever the account was farming; it was that account's main steady source.
 
-### BL maps (boss boxes)
-One account, 27–30.11:
-
-| Box | Mode | Picked | With diametrion | Total | Per box |
-|---|---|---|---|---|---|
-| `MINDFIRE_BEHEMOTH_BOX_2` | Behemoth Avoid Trains | 70 | 22 | 63 (2–5 each) | ~0.9 |
-| `INVOKE_XVI_BOX_2` | Blacklight Invoke 3-BL | 534 | 12 | 39 (2–4 each) | ~0.07 |
-
-It comes together with Solidus, alloys and 10 000 experience. Invokes: about 36 boxes an hour, about 40–60 diametrion a
-day of round-the-clock work (an estimate from 12 drops). Behemoths are limited by spawn timers.
+### BL maps (boss boxes): none (corrected 2026-12-11)
+Behemoth and Invoke boxes give no diametrion. A Behemoth box gives Rinusk ~105, Blacklight trace ~130, Mindfire
+cerebrum ~35, Eternal fragments ~260, experience, honor, credits and uridium; an Invoke box gives Blacklight trace,
+Eternal fragments and Rinusk (one account, 27.11–10.12: 189 Behemoth boxes and 2 481 Invoke boxes, the loot right after
+each pickup). The earlier table here (~0.9 per Behemoth box, ~0.07 per Invoke box) was wrong: an R-01 retriever's return
+looks the same in the loot log (Solidus, alloys, 10 000 experience, 2–5 diametrion), and the bot collects retrievers
+while farming on BL; those drops were the retrievers'.
 
 ### Other
 - +20 at the start of the game day (three accounts, 28.11 and 29.11 around 23:05–23:10 by the time of the bot machine) —
@@ -79,12 +78,12 @@ accounts; compared with the official FAQs of 2026.
 | Galaxy gates α/β/γ (ABG) | 6.8–8.2 an hour, 4.8–6.2 per run (three installations, 47–661 h each) | the reward drop 70–160 about once in 20 runs, the rest 2–10 from NPCs; γ gives twice as much as α (§18 of `docs/GALAXY-GATES.md`); about 170–190 a day round the clock |
 | The same gates on Sunday | the reward drop ×2 (140–160) | the gates double reward day |
 | Gate dispatch | a run's reward every 30 min per gate, no flying | each send costs a GGEM (500 Solidus + 6 000 uridium): bounded by Solidus; not built |
-| Retrievers | R-01 ~0.7 per return, ~6 a day per slot | R-03…R-05 more by the FAQ |
-| Blacklight boxes (Behemoth, Invoke) | 2.5–6 an hour (reference installations without gates); our accounts on Behemoth/Invoke 25–55 a day from boxes | 2–5 per box; a Behemoth box ~0.9 on average, an Invoke box ~0.07 |
+| Retrievers | R-01 ~0.7 per return, ~6–11 a day per slot (4 slots: ~43 a day) | R-03…R-05 more by the FAQ |
+| Blacklight boxes (Behemoth, Invoke) | none | the 2.5–6 an hour seen in reference installations without gates is from retrievers and daily rewards |
 | Daily | +20 at the start of the game day | |
 
-Our accounts on Behemoth/Invoke from 2026-12-03 to 2026-12-10: 187–930 each in 8 days (the store of one account reached
-2 330), most of the larger ones from a few drops of 70–160. Note: a `LootLog` line and a `StockBook` line both name the
+One account on Behemoth/Invoke with a day of ABG, 27.11–10.12: 929 in 14 days — retrievers 606, four gate reward drops
+of 70–78 on the ABG day 296 (31 runs), the daily 20; its store reached 2 330 (about 1 400 of it from before the logs). Note: a `LootLog` line and a `StockBook` line both name the
 same drop, so a log count must take one of them only.
 
 Fixed amounts named by the official FAQs of 2026:
@@ -102,7 +101,7 @@ Fixed amounts named by the official FAQs of 2026:
 The gate drop chance is not published. Forum threads of 2026-09…11 report runs of 10 gates without a drop; our 706-run
 sample gives 4.7 % (`docs/GALAXY-GATES.md` §18) and stays the estimate.
 
-Conclusion: one Plus (2 000–3 250) takes about 2–3 weeks of ABG round the clock, 1–2 months on Blacklight boxes. Fastest
+Conclusion: one Plus (2 000–3 250) takes about 2–3 weeks of ABG round the clock, 1.5–2.5 months on retrievers alone (4 slots). Fastest
 without money: ABG with weight on γ, Sunday runs, retrievers always busy, the Fiesta Gate to activity level 33. The
 largest gain still open in the bot is the gate dispatch (when Solidus allows).
 
@@ -113,7 +112,7 @@ largest gain still open in the bot is the gate dispatch (when Solidus allows).
 
 ## Conclusions
 - Plus ships are made "easily" in two ways: many built gates sent through the dispatch for 30 min (better on Sunday),
-  or promotion packs. Without investment — only slowly: BL boxes (behemoths are better than invokes per box), retrievers, gates.
+  or promotion packs. Without investment — only slowly: retrievers (in every slot), gates.
 - An account with two ζ rewards had accumulated 1 589 diametrion by 29.11, mostly from them.
 
 ## Possible work (not started, awaiting a decision)
