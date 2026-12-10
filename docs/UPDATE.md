@@ -256,6 +256,13 @@ A host name of one's own (DNS) instead of an IP address would make a future move
   every minute). It leaves that release for 30 min and says so once («installing version … did not go through last
   time … trying again in 30 min»); «Install now» still tries at once.
 
+- A second program with the same accounts (2026-12-10): a hand install had started the program by a one-time scheduled
+  task that was left in place after its run; it fired again at its set time, while the program restarted by the
+  automatic update already ran the same accounts. The two programs logged the same accounts in by turns (each login
+  closed the other's connection, every few seconds, for about 10 minutes, with deaths at portals meanwhile) until the
+  second one was stopped. The update itself did nothing wrong. Rule for hand starts on a test machine: a one-time task
+  is deleted right after it has started the program; before a hand start, check that no program of the same folder runs.
+
 | Case | What the bot does |
 |---|---|
 | A game patch, setting on, release not published yet | accounts offline «Waiting for the bot update», the game tried again every 10 min, the manifest every 2 min, one log line every 30 min |

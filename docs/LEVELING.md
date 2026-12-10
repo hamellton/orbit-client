@@ -900,6 +900,28 @@ flew after a same-server jump while the server kept the ship at the arrival poin
 offered changes; an offered portal and every other part of the bot work as before.
 
 
+A portal never offered: the packet study (2026-12-11, analysis only, no change). After the restart above, palladium
+starters of one faction stood at the portal 2-5 → 4-5 (and 2-8 → 2-7) and went through only after several new logins
+(5–8 «not offered» cycles each in an hour). Findings:
+- It is not only the second program: «not offered» was logged since the release with the offer check (13 cycles on one
+  starter in the first hour), and only on this faction's way through 2-5.
+- Moves before «ready» are ruled out as the cause. In 34 logins and map changes of the official client's recordings the
+  first `MoveRequest` came 0.2–5 s after the `ReadyRequest`s (once 85 ms before); the bot moved 28 ms after
+  `ShipInitializationCommand`, before `LoginResponse` and the `ReadyRequest`s, and the server carried that move out
+  (the next login placed the ship at its target).
+- The packet record of the bot (`local/record-<account>`, about 1 GB an hour per account, so only for minutes): in a
+  working session the server answers about every move with a `BeaconCommand` within ~1 s (46 beacons for 49 moves). In a
+  stuck session the first move after the login is carried out, then the ship stands still on the server: one session
+  took the next move's direction (`positionAhead` toward the portal) but its position did not change in 40 s, with the
+  ship's speed 458 and no packet about a speed change or an immobilising effect; no beacons, no `MapAssetActionAvailable`
+  for the portal. The bot reckons the ship at the portal; its next moves start from a point ~1 000 away from the server's,
+  the server drops them and closes the connection about a minute later («the server closed the connection»).
+- Around the ship meanwhile: an enemy-faction player cloaked on the portal itself, NPCs firing at the ship without a
+  pause, the ship killed several times that evening and repaired at the portal.
+- Open: why the server freezes the ship. Next steps proposed: record the official client through the same portal and
+  compare; let the bot notice that the server stopped answering its moves (no beacons for a few seconds) and take the
+  server's last position instead of flying on blind (this would not lift the freeze itself).
+
 Local files replaced by the account's own state (2026-12-10): the palladium stage's "passed" (`PalladiumStage.settle`,
 `PalladiumKit.wanted`) and the Nostromo engines' flag (`LevelWatch.enginesDue`) — both leveling only. Shared code:
 `ServiceVisit` — a login on the Skylab ship with no visit kept on disk goes back to the account's start ship or palladium
