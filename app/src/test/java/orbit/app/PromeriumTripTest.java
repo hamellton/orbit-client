@@ -26,8 +26,8 @@ class PromeriumTripTest {
 
     @Test
     void aTripEndsWhenTheEnginesAreFilledOrItsTimeIsUpButNeverInAGate() {
-        assertEquals(PromeriumTrip.Want.TRIP, PromeriumTrip.decide(true, 9_999, false, HOUR, LONG_AGO));
-        assertEquals(PromeriumTrip.Want.BACK, PromeriumTrip.decide(true, 10_000, false, HOUR, LONG_AGO));
+        assertEquals(PromeriumTrip.Want.TRIP, PromeriumTrip.decide(true, 6_999, false, HOUR, LONG_AGO));
+        assertEquals(PromeriumTrip.Want.BACK, PromeriumTrip.decide(true, 7_000, false, HOUR, LONG_AGO));
         assertEquals(PromeriumTrip.Want.BACK, PromeriumTrip.decide(true, 3_000, false, 3 * HOUR, LONG_AGO), "time is up");
         assertEquals(PromeriumTrip.Want.TRIP, PromeriumTrip.decide(true, -1, false, HOUR, LONG_AGO), "unknown: stays");
         assertEquals(PromeriumTrip.Want.TRIP, PromeriumTrip.decide(true, 20_000, true, 5 * HOUR, LONG_AGO),

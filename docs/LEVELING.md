@@ -348,14 +348,15 @@ Now, while the stage collects (phase RUN, no Sunday Zeta, no Trinity run), the a
 - **There:** "Leveling <faction> Promerium" is x-7 of the faction (a copy of "Leveling <faction> x-7"): Kristallin and
   Kristallon, bosses not hit, every NPC cargo kind picked (`FROM_SHIP`, `TURKEY_CARGO`, `CANDY_CARGO`, `PROSPEROUS_CARGO`,
   radius 1 200); the cargo's promerium goes into the engines at once (`Enricher`, below 10 000).
-- **Back:** at 10 000 (`PromeriumTrip.FULL`) or after 3 h (`MAX_MS`) — the stage's config and the Nostromo, the usual way out
+- **Back:** at 7 000 (`PromeriumTrip.FULL`; 10 000 at first, 7 000 since 2026-12-10, chosen: one company's starters
+  reached only 2 400–4 200 in a 3 h trip while the others passed 10 000 in 75–183 min) or after 3 h (`MAX_MS`) — the stage's config and the Nostromo, the usual way out
   from x-7, as Sunday's Zeta comes back. A trip ended by its time blocks a new one for 3 h (`AFTER_CAPPED_MS`). Never left
   from inside a gate.
 - The moment is looked at every minute between the advisor's rounds (`LevelWatch.tripDue`, the snapshot and a small file
   only), so the trip starts and ends without waiting up to half an hour. The state (start, the last trip ended by its time)
   is in `local/promerium-trip-<account>.properties`; a restart goes on from it.
 - Sunday's Zeta and the daily Trinity come first; a Zeta started on a trip ends it (Zeta comes back to the Nostromo).
-- The leveling log: "promerium: engines N < 2000 — trip on «ship» …", "promerium: trip on «ship» — engines N of 10000, M min",
+- The leveling log: "promerium: engines N < 2000 — trip on «ship» …", "promerium: trip on «ship» — engines N of 7000, M min",
   "promerium: trip over after M min (…) — back to the Nostromo, palladium".
 - Not known yet: how much promerium an hour Kristallin and Kristallon bring (to be measured on the first trips; another
   NPC set if it is little).

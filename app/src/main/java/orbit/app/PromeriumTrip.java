@@ -18,8 +18,11 @@ final class PromeriumTrip {
 
     /** The engines' lab below this (its units: 10 a promerium) — the trip. */
     static final long LOW = 2_000;
-    /** The engines' lab at this — back to the palladium. */
-    static final long FULL = 10_000;
+    /**
+     * The engines' lab at this — back to the palladium (10 000 at first; 7 000 since 2026-12-10, chosen: on some mains the
+     * trip reached only 2 400–4 200 in its 3 h).
+     */
+    static final long FULL = 7_000;
     /** A trip's longest time: the promerium may not drop as hoped. */
     static final long MAX_MS = 3 * 3_600_000L;
     /** After a trip ended by its time: no new one this long. */
