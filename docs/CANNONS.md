@@ -348,3 +348,87 @@ All of it only on configs of the folder "Leveling" (docs/LEVELING.md "Isolation"
   station 5-2. The flight to the station (`StationTrip`) picks the nearest of the three by portals; on 5-2 - to the OreTrade
   station (99/66), from palladium 5-3 it is a neighbouring map instead of 1-8 / 2-8 / 3-8. "At the station" for a cannon is
   `CannonCare.atStation` (the HQ of its own base within 1 500, or OreTrade on 5-2).
+
+## 9. The road to a LEG-Nidhogg (2026-12-10)
+
+### What dropped on 2026-12-10 (Genome, Thursday)
+
+Trinity runs again (the event was off on 1.12, see §2 "Where to get a Nidhogg"). Every starter account (11) passed the
+day's free entry; the run started in the afternoon, not at the server's midnight, because the starters stood on a config
+of another folder until then and the daily Trinity starts only from a config of the folder "Leveling". Cannons:
+
+| Accounts | Cannons |
+|---|---|
+| 11 starter accounts | C-Nidhogg on one; C-Nidhogg and R-Nidhogg on another (two items from one run). Two more starters already had an R and a UC from earlier days; `CannonCare` moved them onto the main ship. |
+| 4 main accounts (their runs right after the server's midnight) | UC-Nidhogg on two of them, nothing on the other two |
+
+The OS module the same day (the log line "Trinity: OS module - level N"): starter accounts 11-15 (most 14), main accounts
+15-19. Every module is being upgraded one level after another; the prisms held (about 430-1 100) are more than the next
+levels ask, so the upgrade time is the limit, not the prisms.
+
+### When MA and LEG can drop
+
+The quality share of a dropped Nidhogg by the module level (§6; the values between the table's rows are an own
+interpolation):
+
+| Module level | MA | LEG | When the starters get there (upgrade time from §6) |
+|---|---|---|---|
+| 6 | 0.1% | - | passed |
+| ~14 (now) | ~0.5% | 0 | now |
+| 21 | ~1% | 0.05% (the first) | 2.5-3 days (8 h 20 min a level) |
+| 31 | 1.6% | 0.52% | about a week more (16 h 40 min a level) |
+| 40 | 2.5% | 0.7% | about 1.5 weeks more (25-33 h a level), ~3 weeks from now |
+
+How many Nidhoggs come (own estimate): Genome is open on Tuesday, Thursday, Saturday and Sunday; about 5% of the dropped
+items are cannons; so about one Nidhogg a week per account, about 10 a week over 11 starters. So:
+
+- now: an MA about once in 5 months over all starters together; no LEG;
+- at module 40: an MA about once a month and a LEG about once in 3-4 months over all starters together.
+
+A drop alone is no plan for MA or LEG.
+
+### Synthesis as a speed-up (own calculation)
+
+Synthesis (Intensify, §2 "Where to get a Nidhogg"): 5 equal cannons of one quality -> 1 of the next. A LEG = 5 MA = 25 EP =
+125 R, and every drop of R or better feeds the chain. Counted in R per week for one account at module 40 (about one
+Nidhogg a week):
+
+| Drop | Share | In R |
+|---|---|---|
+| R | 23% | 0.23 |
+| EP (x5) | 5.5% | 0.28 |
+| MA (x25) | 2.5% | 0.63 |
+| LEG (x125) | 0.7% | 0.88 |
+| Total | | ~2 R a week |
+
+So one LEG by synthesis in about 60 weeks per account (125 / 2), against 2.5-3 years waiting for a LEG drop alone (0.7% of
+one cannon a week): synthesis about doubles the speed, not more. The uridium is small: about 40 000 per LEG through the
+whole chain (25 x 1 000 + 5 x 2 000 + 5 000). The limits:
+
+- only within one account: cannons cannot be passed between accounts, so the five equal ones must all be one account's;
+- only from R up: a synthesis C -> UC or UC -> R is named by no source used here (the wiki and the forum FAQs list EP, MA,
+  LEG, UL); to be checked in the game's synthesis window;
+- the fastest LEG stays the blueprint (§2): 10 Ether Shards + 30 000 uridium, the LEG at once.
+
+### What a synthesis needs
+
+In the game:
+
+- 5 cannons of the same kind and quality on one account (5 x R-Nidhogg for an EP), not fitted on a ship (to be checked:
+  whether fitted ones are offered);
+- the uridium of the step (1 000 / 2 000 / 5 000; for a UL also the "Energy Nidhogg <ship>" bought for money);
+- the synthesis window of the client (the FAQ "Intensify", 130017).
+
+In the protocol (the game connection, docs/api/protocol; none of it seen in a recording, none used by the bot yet):
+
+- `SynthesisInventoryRequest` (no fields) - asks what can be synthesised; the server answers `SynthesisInventoryCommand`
+  (`equipmentInventoryItems` - the account's items with their ids, `remove`) and `SynthesisListCommand` (`groups` of
+  `SynthesisGroupCommand`: `button`, `group`, `moduleList` of `SynthesisModuleListCommand`);
+- a recipe is a `SynthesisModuleCommand`: `lootId` (what comes out), `star`, `affectedShip`, `moduleGroupType`, `costs`
+  (`SynthesisCostLootCommand`: `lootId`, `amount`, `star`, `certain` - what is spent, cannons and uridium alike);
+- the synthesis itself: `SynthesisItemRequest` (`itemIds` - the ids of the 5 cannons, `synthesisId` - the recipe's id).
+
+What is missing for the bot: one recording of the official client opening the synthesis window and doing one synthesis
+(`scripts/sniff-session.sh`), to see the recipe ids, whether fitted cannons are offered and the server's answer. Then a
+part of `CannonCare` could synthesise on its own: 5 equal ones of R or better on a starter account -> the next quality, and
+the best one onto the main ship as now. Not decided yet.
