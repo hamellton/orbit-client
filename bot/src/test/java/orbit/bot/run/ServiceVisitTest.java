@@ -535,4 +535,19 @@ class ServiceVisitTest {
         EnricherTest.lab(sim, new int[] {0, 6, 900_000});
         assertEquals(0, new ServiceVisit(disk).tick(CITADEL, true).switchTo(), "no visit cut short: it stays");
     }
+
+    @Test
+    void withNoVisitKeptHereALoginOnTheServiceShipGoesBackToTheStartShip(
+            @org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        // the visit's file lost or the account moved to another computer: the account's start ship says where to go
+        Sim sim = sim();
+        BotContext c = sim.ctx;
+        BotContext disk = new BotContext(c.world(), c.config(), c.actions(), c.nav(), c.traveler(), c.maps(), c.random(),
+                c.clock(), c.repair(), c.ship(), dir, c.stats(), c.ships());
+        c.ships().setStartShip(WORK);
+        EnricherTest.lab(sim, new int[] {0, 6, 900_000});
+        ServiceVisit v = new ServiceVisit(disk);
+        assertEquals(WORK, v.tick(CITADEL, true).switchTo(), "nothing to enrich: straight back");
+        assertEquals(ServiceVisit.Phase.RETURNING, v.phase());
+    }
 }

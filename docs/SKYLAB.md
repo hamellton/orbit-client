@@ -51,7 +51,10 @@
   hangar). The next start on the Skylab ship with enrichment and switching on completes the visit there
   ("entered on the Skylab ship after an interrupted visit: finishing the visit"), then back to the own ship; nothing to
   enrich: back at once (2026-11-18: it used to leave at once, and the next visit waited 3 h, the lasers fell to 0).
-  Enrichment or switching off: back to the own ship at once. No record: the ship was chosen as the working one on purpose, it is not touched.
+  Enrichment or switching off: back to the own ship at once. No record (the file lost, the account moved to another computer,
+  since 2026-12-10): the account settings say where its own ship is — the start ship ("Run on"), else the two-ship palladium's
+  collect ship — and the login on the Skylab ship is finished the same way, then back to that ship (`ServiceVisit.ownShip`).
+  Neither set: the ship was chosen as the working one on purpose, it is not touched.
 - How much to order (2026-11-18: an order by the previous ship's ore, the site did not accept it): after entering the ship
   for the Skylab, the cargo counts only by the ore list that came after entering (`Inventory.oresSinceLogin`; before it
   `cargoFree` is the game's number), and the bot waits up to 15 s for it ("waiting for the cargo data"). An order is at most the hangar's capacity minus what is occupied:

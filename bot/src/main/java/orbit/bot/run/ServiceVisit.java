@@ -135,6 +135,9 @@ public final class ServiceVisit {
                 if (!savedChecked && service > 0 && activeHangar != 0) {
                     savedChecked = true;
                     int back = savedReturn(service);
+                    if (back <= 0 && activeHangar == service) {
+                        back = ownShip(service);
+                    }
                     if (back > 0 && back != service && activeHangar == service) {
                         // stopped on the service ship mid-visit (2026-11-16: started again on the Citadel,
                         // it flew off to the cubes on it): never work on it — the visit finished first when the
@@ -596,6 +599,20 @@ public final class ServiceVisit {
         long used = w.inventory().oresSinceLogin() ? w.inventory().cargoUsed()
                 : h.cargoMax() > 0 && h.cargoFree() >= 0 ? Math.max(0, h.cargoMax() - h.cargoFree()) : 0;
         return Math.max(0, capacity - used);
+    }
+
+    /**
+     * The account's own ship from its settings when this computer kept no visit ({@code service-return.json} lost, the
+     * account moved here): the start ship, else the two-ship palladium's collect ship — the service ship is never the
+     * ship to work on, so a login on it is a visit to finish and leave. {@code 0} when neither is set.
+     */
+    int ownShip(int service) {
+        int start = ctx.ships().startShip();
+        if (start > 0 && start != service) {
+            return start;
+        }
+        int collect = ctx.ships().palladiumCollect();
+        return collect > 0 && collect != service ? collect : 0;
     }
 
     private java.nio.file.Path returnFile() {
