@@ -403,10 +403,12 @@
     "dispatch": {
       "enabled": true,
       "retriever": "R-01",
-      "count": 2,
+      "count": 5,
       "freeSlots": 0,
       "instant": false,
-      "keepCredits": 330000
+      "keepCredits": 330000,
+      "buySlotsAbove": 400000,
+      "buySlotsUpTo": 5
     },
     "cannon": {
       "slug": "ammunition_slug_cos-d01"

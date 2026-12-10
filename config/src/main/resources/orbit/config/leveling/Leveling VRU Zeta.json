@@ -4363,9 +4363,11 @@
     "dispatch": {
       "enabled": true,
       "retriever": "R-01",
-      "count": 2,
+      "count": 5,
       "freeSlots": 0,
-      "instant": false
+      "instant": false,
+      "buySlotsAbove": 400000,
+      "buySlotsUpTo": 5
     },
     "enrich": {
       "enabled": true,

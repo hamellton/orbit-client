@@ -731,6 +731,8 @@ The new code is in `orbit.bot.level`, `orbit.app.LevelWatch`, `AuctionWatch`, `S
 `plan.json`. The shared code with the tag `stable-2026-11-25` (295d027) is touched as follows:
 
 **Only additions and settings that are off by default** (accounts not on leveling behave as before):
+`DispatchCare` buying dispatch slots (2026-12-11: `buySlotsAbove`, 0 by default, set only in the "Leveling" configs; section
+"Dispatch"), `Actions.dispatchBuySlot`,
 `ConfigStore` (a second closed folder), the config window (a lock on it), `Hangars.listJson/hangarJson`, `Shop.byLoot/purchase/refused`
 (in the text of a purchase error since 2026-12-06 also the site's reply — only a journal line, `Shop.bodyTail`; the purchases
 posted with the page's AJAX headers, `HttpSession.postAjax` — the formations kept failing as a plain form, docs/api/http.md 3.2),
@@ -989,6 +991,14 @@ an unaccepted bid is saved to `local/debug/auction-bid-*.html`).
 "Leveling" configs: dispatch is on (`modules.dispatch`): 2 retrievers R-01 for credits (200 000 each), sending — only if after
 payment 330 000 credits remain (`keepCredits`: the plan's reserve 30 000 + Scalpel II 300 000 — equipment first). Ready
 retrievers are collected as usual (`DispatchCare`). How many slots a new account has and whether to buy a second — check live.
+
+2026-12-11, chosen: the starters fill all 5 slots. Every "Leveling" config (now also "Leveling Palladium" and "Leveling
+Trinity", which had no dispatch block, so the palladium starters sent no retrievers) has `count` 5, `buySlotsAbove` 400 000
+and `buySlotsUpTo` 5: an account holding 400 000 uridium or more buys the 3rd, 4th and 5th slots (50 000 + 100 000 +
+100 000) one after another, by the rule in docs/DISPATCH.md, and keeps R-01 in all five. Why: retrievers are the steady
+diametrion source (one account with 4 R-01 slots got ~43 a day, docs/PLUS-SHIPS.md), and R-01 costs only credits. Isolation:
+the purchase is new code in the shared `DispatchCare`, run only with `buySlotsAbove` above 0, which only these configs set;
+other configs send and collect exactly as before.
 
 ## Auction (plan, not done yet)
 

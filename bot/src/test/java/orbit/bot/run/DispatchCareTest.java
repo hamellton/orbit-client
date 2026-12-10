@@ -63,6 +63,74 @@ class DispatchCareTest {
         sim.world.apply(s, sim.now);
     }
 
+    /** The server's slot count after the lists (the helper above says 5). */
+    static void slots(Sim sim, int free, int max) {
+        DispatchSlotInfoCommand s = new DispatchSlotInfoCommand();
+        s.availableSlotCount = (short) free;
+        s.currentMaxSlotCount = (short) max;
+        sim.world.apply(s, sim.now);
+    }
+
+    /**
+     * A server that sells slots: each list request answered with {@code max[0]} slots, all busy with R-01; a bought slot
+     * raises it and takes its price from the uridium.
+     */
+    static int buyRun(Sim sim, DispatchCare d, long ms, int[] max) {
+        int bought = 0;
+        for (long t = 0; t < ms; t += 100) {
+            int before = sim.sent.size();
+            d.tick();
+            for (orbit.protocol.Packet p : List.copyOf(sim.sent.subList(before, sim.sent.size()))) {
+                if (p instanceof orbit.protocol.gen.DispatchBuySlotRequest) {
+                    long price = DispatchCare.SLOT_PRICES[max[0]];
+                    max[0]++;
+                    bought++;
+                    orbit.protocol.gen.AttributeCreditsUpdateCommand u = new orbit.protocol.gen.AttributeCreditsUpdateCommand();
+                    u.credits = (int) sim.world.snapshot(sim.now).hero().credits();
+                    u.uridium = (int) (sim.world.snapshot(sim.now).hero().uridium() - price);
+                    sim.world.apply(u, sim.now);
+                }
+                if (p instanceof orbit.protocol.gen.DispatchGetRetrieverListRequest) {
+                    int[][] running = new int[max[0]][];
+                    for (int i = 0; i < max[0]; i++) {
+                        running[i] = new int[] {13, i + 1, 9_000};
+                    }
+                    lists(sim, running, new int[] {13}, 0);
+                    slots(sim, 0, max[0]);
+                }
+            }
+            sim.now += 100 * Sim.MS;
+        }
+        return bought;
+    }
+
+    @Test
+    void theSlotsAboveTheFreeTwoAreBoughtFromTheUridiumMarkAndNeverBelowIt() throws Exception {
+        assertEquals(400_000, DispatchCare.slotNeed(400_000, 2));
+        assertEquals(350_000, DispatchCare.slotNeed(400_000, 3), "the 3rd cost 50 000: the 4th from 350 000");
+        assertEquals(250_000, DispatchCare.slotNeed(400_000, 4), "the 5th from 250 000, 150 000 left after it");
+        assertEquals(100_000, DispatchCare.slotNeed(100_000, 4), "never below the slot's own price");
+
+        String on = "{\"enabled\":true,\"count\":5,\"buySlotsAbove\":400000,\"buySlotsUpTo\":5}";
+        Sim rich = sim(on, 10_000_000, 400_000);
+        int[] max = {2};
+        assertEquals(3, buyRun(rich, new DispatchCare(rich.ctx), 120_000, max), "all three at 400 000");
+        assertEquals(5, max[0]);
+        assertEquals(150_000, rich.world.snapshot(rich.now).hero().uridium(), 0.1);
+
+        Sim poor = sim(on, 10_000_000, 399_999);
+        assertEquals(0, buyRun(poor, new DispatchCare(poor.ctx), 60_000, new int[] {2}), "below the mark: none");
+
+        Sim half = sim(on, 10_000_000, 350_000);
+        assertEquals(2, buyRun(half, new DispatchCare(half.ctx), 60_000, new int[] {3}),
+                "an account with the 3rd slot already: the 4th from 350 000, then the 5th at 250 000");
+        Sim short3 = sim(on, 10_000_000, 349_999);
+        assertEquals(0, buyRun(short3, new DispatchCare(short3.ctx), 60_000, new int[] {3}), "3 slots, below 350 000");
+
+        Sim off = sim("{\"enabled\":true,\"count\":5}", 10_000_000, 2_000_000);
+        assertEquals(0, buyRun(off, new DispatchCare(off.ctx), 60_000, new int[] {2}), "off by default");
+    }
+
     /** Ticks, answering each list request with the same lists. */
     static void run(Sim sim, DispatchCare d, long ms, int[][] running, int[] available, int free) {
         for (long t = 0; t < ms; t += 100) {

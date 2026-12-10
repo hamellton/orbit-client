@@ -22,7 +22,9 @@ import org.slf4j.LoggerFactory;
  * slot) — no new send for {@link #REFUSED_MS}.
  *
  * <p>Settings {@code modules.dispatch}: {@code enabled} (false), {@code retriever} («R-01», 200 000 credits),
- * {@code count} (5), {@code freeSlots} (0), {@code instant} (false), {@code keepCredits} (0: credits left after a send).
+ * {@code count} (5), {@code freeSlots} (0), {@code instant} (false), {@code keepCredits} (0: credits left after a send),
+ * {@code buySlotsAbove} (0 = never: uridium from which the slots above the free two are bought, see {@link #buySlot}),
+ * {@code buySlotsUpTo} (5).
  */
 public final class DispatchCare {
 
@@ -59,6 +61,27 @@ public final class DispatchCare {
 
     public static final List<Kind> KINDS = kinds();
 
+    /** The game's slots at most. */
+    static final int MAX_SLOTS = 5;
+    /**
+     * Uridium price of slots 1–5 as the client knows them ({@code DispatchDefaultList.getSlotCost}, build 2026-11-04; the
+     * server may send others in {@code DispatchSlotCostCommand}, which no recording or live session has shown).
+     */
+    static final long[] SLOT_PRICES = {0, 0, 50_000, 100_000, 100_000};
+
+    /**
+     * Uridium the account must hold to buy the next slot: {@code above} less what the slots it already has above the free
+     * ones cost — a count of the account's own slots, so buying one never stops the next (400 000: the 3rd at 400 000,
+     * the 4th at 350 000, the 5th at 250 000, 150 000 left), and no flag is kept anywhere; never below the slot's price.
+     */
+    static long slotNeed(long above, int slots) {
+        long spent = 0;
+        for (int i = 0; i < Math.min(slots, MAX_SLOTS); i++) {
+            spent += SLOT_PRICES[i];
+        }
+        return Math.max(SLOT_PRICES[Math.min(slots, MAX_SLOTS - 1)], above - spent);
+    }
+
     private static List<Kind> kinds() {
         List<Kind> out = new java.util.ArrayList<>();
         String[] series = {"A", "B", "R"};
@@ -92,6 +115,8 @@ public final class DispatchCare {
     private long askedAt = Long.MIN_VALUE / 2;
     private long actedAt = Long.MIN_VALUE / 2;
     private long refusedUntil = Long.MIN_VALUE / 2;
+    /** When a slot was last bought ({@code MIN} never): the next waits for the server's new slot count. */
+    private long boughtAt = Long.MIN_VALUE / 2;
     private final Map<String, String> told = new LinkedHashMap<>();
     private long messageSeen;
 
@@ -168,6 +193,9 @@ public final class DispatchCare {
                 return;
             }
         }
+        if (buySlot(s, d, h, now)) {
+            return;
+        }
         if (s.path("instant").asBoolean(false)) {
             WorldSnapshot.Retriever r = d.inProgress().stream().filter(x -> x.slotId() > 0).findFirst().orElse(null);
             if (r != null && now >= refusedUntil) {
@@ -228,6 +256,34 @@ public final class DispatchCare {
         actedAt = now;
     }
 
+    /**
+     * The next slot bought ({@code DispatchBuySlotRequest}, as the client's «add slot» button) while the account has fewer
+     * than {@code buySlotsUpTo} and holds {@link #slotNeed} uridium; off with {@code buySlotsAbove} 0 (the default). The
+     * slot count is the server's ({@code DispatchSlotInfoCommand}); after a purchase nothing more until a newer one came.
+     */
+    private boolean buySlot(JsonNode s, WorldSnapshot.Dispatch d, WorldSnapshot.Hero h, long now) {
+        long above = s.path("buySlotsAbove").asLong(0);
+        int upTo = Math.min(MAX_SLOTS, s.path("buySlotsUpTo").asInt(MAX_SLOTS));
+        int slots = d.maxSlots();
+        if (above <= 0 || slots <= 0 || slots >= upTo || h.uridium() < 0 || now < refusedUntil
+                || d.slotsNanos() <= boughtAt) {
+            return false;
+        }
+        long need = slotNeed(above, slots);
+        long price = SLOT_PRICES[slots];
+        if (h.uridium() < need) {
+            tell("slot", "Dispatch: slot " + (slots + 1) + " (" + String.format("%,d", price).replace(',', ' ')
+                    + " uridium) bought from " + String.format("%,d", need).replace(',', ' ') + " uridium");
+            return false;
+        }
+        log.info("Dispatch: buying slot {} for {} uridium (uridium {}, slots {})", slots + 1,
+                String.format("%,d", price).replace(',', ' '), String.format("%,d", (long) h.uridium()).replace(',', ' '), slots);
+        ctx.actions().dispatchBuySlot();
+        actedAt = now;
+        boughtAt = now;
+        return true;
+    }
+
     /** The slots as the server told them, once each time they change: how many, what runs, the soonest end. */
     private void state(WorldSnapshot.Dispatch d, long now) {
         StringBuilder s = new StringBuilder("Dispatch: slots ").append(d.maxSlots() >= 0 ? d.maxSlots() : "?")
@@ -269,8 +325,12 @@ public final class DispatchCare {
             case orbit.protocol.gen.DispatchMessageCommand.MESSAGETYPE_DISPATCH_ERROR_SEND_RETRIEVER -> "sending failed";
             case orbit.protocol.gen.DispatchMessageCommand.MESSAGETYPE_DISPATCH_ERROR_COLLECT -> "could not collect";
             case orbit.protocol.gen.DispatchMessageCommand.MESSAGETYPE_DISPATCH_ERROR_NOT_READY -> "not ready yet";
+            case orbit.protocol.gen.DispatchMessageCommand.MESSAGETYPE_DISPATCH_ERROR_MAX_SLOT -> "no more slots to buy";
             default -> null;
         };
+        if (d.message() == orbit.protocol.gen.DispatchMessageCommand.MESSAGETYPE_DISPATCH_SUCCESS_ADD_SLOT) {
+            log.info("Dispatch: slot bought");
+        }
         if (why != null) {
             refusedUntil = now + REFUSED_MS * 1_000_000;
             log.warn("Dispatch: server refused — {}; again in {} min", why, REFUSED_MS / 60_000);

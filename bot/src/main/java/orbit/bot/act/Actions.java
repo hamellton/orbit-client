@@ -244,6 +244,11 @@ public final class Actions {
         sender.accept(r);
     }
 
+    /** The next dispatch slot bought for its price ({@code DispatchBuySlotRequest}, no fields: the client's «add slot»). */
+    public void dispatchBuySlot() {
+        sender.accept(new orbit.protocol.gen.DispatchBuySlotRequest());
+    }
+
     /** A retriever in progress finished at once for a quick coupon ({@code DispatchInstantCompleteRequest}). */
     public void dispatchInstant(int slotId) {
         orbit.protocol.gen.DispatchInstantCompleteRequest r = new orbit.protocol.gen.DispatchInstantCompleteRequest();

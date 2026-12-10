@@ -12,7 +12,11 @@ Analysis of 2026-11-19 and how it is built here (`orbit.bot.run.DispatchCare`, t
   `DispatchSlotInfoCommand`; one account had 2 slots, recordings 2026-11-12/14) → `DispatchGetRetrieverListCommand`
   (`DispatchModule{id, slotId, duration}`), `DispatchSlotInfoCommand{availableSlotCount, currentMaxSlotCount}`;
   `DispatchCollectRetrieverRequest{slotId}`, `DispatchSendRetrieverRequest{dispatchId}`, `DispatchInstantCompleteRequest`;
-  the reply is `DispatchMessageCommand` (0 sent, 4 no slot, 5 no resources, 8 send error…).
+  the reply is `DispatchMessageCommand` (0 sent, 2 slot added, 4 no slot, 5 no resources, 8 send error, 11 no more slots…).
+- Slots: 2 free, up to 5. The client's prices (`DispatchDefaultList.getSlotCost`, build 2026-11-04): the 3rd 50 000 uridium,
+  the 4th and the 5th 100 000 each (250 000 for all three). The server may send other prices in `DispatchSlotCostCommand`;
+  no recording or live session has shown one. The client's «add slot» asks for a confirmation with the next slot's price
+  and sends `DispatchBuySlotRequest` (no fields); the server answers with message 2 and a new `DispatchSlotInfoCommand`.
 
 ## Other approaches
 - A memory-reading bot: the core only reads the window from memory and clicks; automation is a plugin (every 30 s:
@@ -28,5 +32,13 @@ Analysis of 2026-11-19 and how it is built here (`orbit.bot.run.DispatchCare`, t
   while fewer than `count` of that kind are in progress — send `retriever`, if credits/uridium and a Permit (if the
   game counts them) suffice. A server refusal — a 30 min pause. In gates and on an escort — nothing.
 - Off by default; retriever R-01 (the chosen default), the Mimesis default config — R-04, as the main config of a reference packet bot.
+- Buying slots (2026-12-11): `buySlotsAbove` (uridium; 0 = never, the default) and `buySlotsUpTo` (5). The next slot is
+  bought while the account has fewer slots than `buySlotsUpTo` and holds `buySlotsAbove` less what its slots above the free
+  two already cost (never less than the slot's price): with 400 000 the 3rd is bought at 400 000, the 4th at 350 000, the
+  5th at 250 000, so all three come one after another and 150 000 is left. The count is the server's slot count, nothing is
+  kept on disk; after a purchase the next waits for the server's new slot count; a refusal (5 no resources, 11 no more
+  slots) stops the dispatch actions for 30 min. Journal: «Dispatch: buying slot N for P uridium (…)», «Dispatch: slot
+  bought», while short «Dispatch: slot N (P uridium) bought from X uridium». On in the leveling configs only (docs/LEVELING.md
+  "Dispatch"); no window field (the leveling configs are read-only).
 - Not done: sending gates (`DispatchSendGateRequest`: a built gate is passed in 30 min for 1 GGEM, the reward as for a
-  manual run — `docs/PLUS-SHIPS.md`), buying slots.
+  manual run — `docs/PLUS-SHIPS.md`).
