@@ -59,6 +59,31 @@ Status: Stage 2 done; stage 3 in progress (login, game connection, vault, client
 - The map (`MinimapPanel`, its overlays, map-only mode) is frozen: change its look or behaviour only with explicit
   consent (`docs/PLAN.md`, "Map: design and features frozen").
 
+## How the system is built
+- **Decisions come from the game and the site, not from this computer's files.** Whatever holds for weeks (a stage passed,
+  a goal reached, which ship is the account's own) is read from the account each round: its items, counters, hangars,
+  settings. A local file may keep only what lives a short time (a server day, a few hours, a phase of minutes), what the
+  game tells only once, or learned map knowledge. A changed machine, a moved account or a lost file must not change what
+  the bot does. Survey and table: `docs/PLAN.md` "Decisions and local files".
+- **A rule is a count of the account's own state, so a later action cannot break it.** Example: the palladium stage counts
+  keys already turned into lasers as keys held, so crafting never sends the account back. Before adding a "done" flag, ask
+  what the game shows when it is done and what spending or crafting later does to that.
+- **Targets and prices are data, not code.** Numbers a decision depends on (laser count, keys per laser, reserves,
+  thresholds) go into `plan.json` or the config, with their meaning in the docs.
+- **Fix the cause, not the symptom.** A fix that only lowers the chance of a bug (a timer, a retry, a blind press) is not
+  a fix. Find why it happens. Read the logs and recordings. Study how reference behaviour solves it (studied locally,
+  never named). Keep the fix isolated, so behaviour that worked before stays as it was.
+- **One odd event is no rule.** A new rule, threshold or exception from one case is proposed to the user first, with the
+  evidence.
+- **Analysis is documented too.** Every finding goes into the topic's doc with its numbers, in the same commit as the
+  change, or in its own commit when there is no change. Findings are live measurements, comparisons, causes found or
+  ruled out, and options left open. Write in neutral words (hard rules).
+- **Releases and machines.** A hand build must never stop a machine from taking releases. A release is published only on
+  request (`scripts/release-server.sh publish`). After a release, watch every machine until it runs the new version with
+  the same accounts back in the game, and record the result in `docs/UPDATE.md` / `docs/RELEASES.md`. Any restart or
+  update asks accounts out only on an ordinary map, never in a gate or another instanced run, and waits for
+  "Sessions ended" before the process is closed.
+
 ## Tools
 - JPEXS FFDec: `~/tools/ffdec-26.4.0/ffdec.jar` (CLI: `java -jar ffdec.jar -help`).
 - JDK 21 (Temurin) for the build; JDK 17 also installed.

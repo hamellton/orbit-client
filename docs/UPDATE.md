@@ -28,7 +28,16 @@ which the machines on «1» took by themselves; a fix of the tabs then went out 
 time a number was reused, on purpose, for the first version: the builder's last version was cleared for it.
 On 2026-12-10 the numbering started again at 1.0.0 (sequence 1) after 1.1.9 (sequence 14): the machines ran builds made
 by hand, which then took no release by themselves; the builder's state was reset (release 0, no version, the served
-files moved aside) and every machine reinstalled with 1.0.0 once by hand.
+files moved aside) and every machine reinstalled with 1.0.0 once by hand. The hand install did what the updater does, by
+a script per machine: the manifest and the archive downloaded and checked; each running account asked out by its stop file
+only while its last «Ship … on map / Jump to map / Moving to map» line named an ordinary map (x-y or x-BL) and it was not in
+the gates — a first try matched the locator's «targets on map …» line too and never asked anyone, so only these lines are
+read; then «Sessions ended» waited for, only this folder's program closed, `lib`/`bin` swapped (the old kept as
+`*.prev-<time>`) and the same accounts started again by the machine's own start file. 1.0.1 (sequence 2) was the first
+version the machines took by themselves (§1): on all three (a Linux server, a Windows server, a Windows laptop with 11
+accounts) at the 30-minute check after the publication, every account out in 20 s – 2 min, the install script's steps in
+`update/install-update.log` (waiting for the program, closed, installed, started again — about 2 s on Windows), the program
+back on 1.0.1 within 3–5 s with the same accounts, which then logged in through the login queue (docs/RELEASES.md 1.0.1).
 
 Contents: 1. what the user sees · 2. how the bot does it (code) · 3. the release server · 4. setting a server up ·
 5. publishing · 6. moving to another server · 7. what is where · 8. how it was built (step by step) · 9. load.

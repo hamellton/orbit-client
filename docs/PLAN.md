@@ -1545,6 +1545,36 @@ Keep watching the load, record findings and measurements in this section.
 - [ ] More can be done: a heap ceiling and the simple garbage collector (~−100 MB) — after measuring the peak on 5 accounts;
       extra frame buffers (~15 instead of 3–6).
 
+## Decisions and local files (a survey, 2026-12-10)
+
+**The rule (chosen):** a decision about an account is tied to the game and the site, not to this computer's files — a
+machine changed, an account moved or a file lost must not change what the bot does. A file may keep what lives a short
+time (a day, a few hours) or what the game tells only once; a decision that holds for weeks is read from the account.
+Learned knowledge of the maps is not an account's decision and stays on disk.
+
+Moved to the account (2026-12-10):
+
+| File | What it decided | Now |
+|---|---|---|
+| `palladium-stage-<a>.json` | the palladium stage passed | the green keys and the Prometheus lasers owned every round (docs/LEVELING.md «Palladium: wanted or not»); the file keeps only the phase of a few minutes |
+| `leveling-engines-<a>.txt` | the Nostromo's engines due | the site's hangars (`LevelWatch.enginesDue`); not read or written any more |
+| `service-return.json` | the ship a cut Skylab visit goes back to | still kept; without it the account settings' start ship or palladium collect ship (docs/SKYLAB.md) |
+
+Left on disk, with the reason:
+
+| File | Lives | Without it |
+|---|---|---|
+| `trinity-<a>.properties`, `zeta-sunday-<a>.txt`, `calendar.properties` | a server day | the day's run is tried again; the game refuses what is done (no entries, no energy, the calendar already booked) |
+| `promerium-trip-<a>.properties` | a 3 h pause | a new trip at once when the engines are low (the engines' own level decides the trip) |
+| `buy-boosters.json`, `buy-no-effect.json` | 10 h, 24 h | a purchase could be made again after a restart |
+| `revive-streak.json`, `ability-use.json` | a streak, an hour or a day | the count starts again |
+| `today-<a>.json`, `quests-skipped-told.txt` | a day; the log only | statistics and log lines |
+| `factions.properties` | the game tells it at each login | the starter choice offers the three factions till the first login |
+| `hangar-holds.json` | the game tells it at a login on that ship | the order waits 15 s and uses the login's free room |
+| `stock-<a>.json` | the game tells a resource only when it changes | unknown till it changes; whether the site lists these resources is not checked |
+| spawns, portals, ore, givers, NPC maps, aggressive NPCs and their radii, quests seen, map features | learned, not an account's | learned again; the first hours are worse |
+| `accounts.json`, `configs/`, `vault.bin`, `client*.json`/`.properties`, `update.properties`, the windows' files | settings | carried with every deploy |
+
 ## Features not built yet (a survey, 2026-12-06)
 
 A survey of what common DarkOrbit automation offers and this bot does not (only behaviour, for planning). Already present

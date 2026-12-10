@@ -3,6 +3,21 @@
 The bot's published versions, «major.minor.patch» (docs/UPDATE.md «Version numbers»): what each one brought and how it
 was checked. Machines on a version take a newer one by themselves between their runs.
 
+## 1.0.1 (2026-12-10)
+
+- Leveling: whether the palladium stage is wanted is read from the account every round, never from a local file: the green
+  keys and 75 for each Prometheus laser owned (35 at most) against 3 625 (35 lasers and 1 000 kept). A craft of the lasers
+  never sends the account back; keys spent on anything else do. An account already on the Nostromo goes on with the stage
+  without flying to 5-2 again (docs/LEVELING.md «Palladium: wanted or not»).
+- Leveling: whether the Nostromo's engines are due is read from the site's hangars, in the game and out of it.
+- Skylab: a login on the Skylab ship with no visit kept on this computer finishes the visit and goes back to the account's
+  start ship (or the palladium collect ship) (docs/SKYLAB.md).
+- Checked: all tests, new ones for the stage's rule and the visit without its file. The first version every machine took by
+  itself (2026-12-10, times UTC): published 16:50; a Linux server with 4 accounts — downloaded at its 30-minute check 17:12:34,
+  the accounts out in 45 s, restarted on 1.0.1 at 17:13:24; a Windows server with 1 account — 17:15:08, out in 20 s, restarted
+  17:15:31; a Windows laptop with 11 accounts — 17:14:45, out in 2 min, restarted 17:16:43. Every account started again by
+  itself and logged in through the login queue.
+
 ## 1.0.0 (2026-12-10, the numbering started again)
 
 The numbering started again at 1.0.0 (sequence 1), every machine reinstalled with it once by hand: the machines had been

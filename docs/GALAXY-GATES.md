@@ -892,4 +892,5 @@ after a run; the server's reply to a hangar change with set-up gates. All this w
 `logs/gate-rewards-<account>.log` (its filter since 2026-12-06 also catches `LogMessageCommand`,
 `EventRewardConfirmationCommand` and `0|A|STM|…` — since 2026-12-10 only keys naming a gate, a reward, a prize, Trinity, a
 jackpot or a bonus: every keyed text made `auto_ore_update`, sent every few seconds, keep the record running nearly all the
-time, 0.6–2 GB a file in four days; the file also stops growing past 64 MB).
+time, 0.6–2 GB a file in four days; the file also stops growing past 64 MB). The files written before it were deleted
+by hand on a test machine (about 10 GB of them).

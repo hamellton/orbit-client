@@ -369,7 +369,9 @@ Now, while the stage collects (phase RUN, no Sunday Zeta, no Trinity run), the a
   Kristallon, bosses not hit, every NPC cargo kind picked (`FROM_SHIP`, `TURKEY_CARGO`, `CANDY_CARGO`, `PROSPEROUS_CARGO`,
   radius 1 200); the cargo's promerium goes into the engines at once (`Enricher`, below 10 000).
 - **Back:** at 7 000 (`PromeriumTrip.FULL`; 10 000 at first, 7 000 since 2026-12-10, chosen: one company's starters
-  reached only 2 400–4 200 in a 3 h trip while the others passed 10 000 in 75–183 min) or after 3 h (`MAX_MS`) — the stage's config and the Nostromo, the usual way out
+  reached only 2 400–4 200 in a 3 h trip while the others passed 10 000 in 75–183 min; the slow ones flew a G-Bastion or a
+  Goliath, the fast ones an Aegis or an A-Elite, on another faction's x-7; refining was off in both groups' configs and no
+  account logged «Processing in the hold», so the ship and the map, not the refining, made the difference) or after 3 h (`MAX_MS`) — the stage's config and the Nostromo, the usual way out
   from x-7, as Sunday's Zeta comes back. A trip ended by its time blocks a new one for 3 h (`AFTER_CAPPED_MS`). Never left
   from inside a gate.
 - The moment is looked at every minute between the advisor's rounds (`LevelWatch.tripDue`, the snapshot and a small file

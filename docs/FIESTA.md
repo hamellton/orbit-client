@@ -226,3 +226,13 @@ this level N) — …»; each once while the server sends the same, so the numbe
 The Galaxy Coupons an account has are known only from the window (`curLootAmount`, at portal 303 on x-1); they come from the
 login calendar, the activity rewards, the event's daily mission and vouchers or payment packages, and are never dropped in a
 fight here (none in the loot lines of a day's run on four accounts).
+
+**A live comparison (2026-12-10, read from the logs only).** A reference bot on another computer, one account, 2026-12-08:
+level I in 5:52, II in 18 min (three crashes of its own program on the way), III in 8:24, IV in 10:28 — 31 coupons for the
+four (1 + 5 + 10 + 15), the exit through the home portal about 16 s after «Fiesta Gate completed». Ours on the same day's
+runs: level I in 12–13 min; most waves came on the server's own timer (about 93 s between waves) rather than after the last
+NPC of the wave was killed, so the kills, not the travel, set the time. One account of ours cleared III with 13 coupons and then,
+with 3 left, entered level I three times: «the next level» goes down while the price is above the coupons (II costs 5), so
+a level I with the coupons left is the rule's own result, not a fault. Open, not decided: a faster kill in the gate (the
+waves' own timer is the floor), the exit at once after «completed», a setting for the lowest level worth a coupon.
+
