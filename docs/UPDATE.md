@@ -26,6 +26,9 @@ History of the numbering (2026-12-08): the test builds of that day were publishe
 the numbering started again at 1 with every machine reinstalled by hand, and the same day moved to 1.0.0 (sequence 3; a build published a minute before it as sequence 2 lacked the version: the builder had run from the older copy of itself, which `release-server.sh` now avoids),
 which the machines on «1» took by themselves; a fix of the tabs then went out as 1.0.0 again (sequence 4) — the one
 time a number was reused, on purpose, for the first version: the builder's last version was cleared for it.
+On 2026-12-10 the numbering started again at 1.0.0 (sequence 1) after 1.1.9 (sequence 14): the machines ran builds made
+by hand, which then took no release by themselves; the builder's state was reset (release 0, no version, the served
+files moved aside) and every machine reinstalled with 1.0.0 once by hand.
 
 Contents: 1. what the user sees · 2. how the bot does it (code) · 3. the release server · 4. setting a server up ·
 5. publishing · 6. moving to another server · 7. what is where · 8. how it was built (step by step) · 9. load.

@@ -3,6 +3,17 @@
 The bot's published versions, «major.minor.patch» (docs/UPDATE.md «Version numbers»): what each one brought and how it
 was checked. Machines on a version take a newer one by themselves between their runs.
 
+## 1.0.0 (2026-12-10, the numbering started again)
+
+The numbering started again at 1.0.0 (sequence 1), every machine reinstalled with it once by hand: the machines had been
+updated by hand builds, which did not take releases by themselves. The versions below are the earlier numbering's.
+
+- A build made by hand takes a release made from a later commit (builds and manifests carry their commit's time).
+- Travel: a portal never offered — out of its range and back in, after three times a new login; never a blind press.
+- The gate reward record starts only on gate and reward texts, its file capped at 64 MB.
+- Leveling: a promerium trip ends at 7 000 in the engines (was 10 000).
+- Checked: all tests; new ones for the hand build's update rule and the portal's new login.
+
 ## 1.1.8 (2026-12-09)
 
 - Fix: the shop's CL04K-XS is one invisibility that starts at the purchase and adds nothing to the item bar — an accepted
