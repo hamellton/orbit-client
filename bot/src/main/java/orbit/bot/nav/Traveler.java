@@ -47,6 +47,16 @@ public final class Traveler {
     /** A catalog portal and the server's portal object are the same within this distance. */
     static final double PORTAL_MATCH = 60;
     /**
+     * In the jump range with the portal not offered this long: step out of its range and in again, then press anyway.
+     * The server offers a portal when the ship enters its range; a ship already inside after a relogin got no offer and
+     * stood on the portal for over an hour, the travel waiting in silence (live 2026-12-10, 2-8 → 2-7 after a sale).
+     */
+    static final long OFFER_WAIT_MS = 15_000;
+    /** Out of the portal's range by this much when stepping out (the server offers it up to ~500). */
+    static final double STEP_OUT = 700;
+    /** Stepping out given up after this (blocked on the way): back to the portal all the same. */
+    static final long STEP_MAX_MS = 30_000;
+    /**
      * Presses at one portal with no jump: the map behind it is closed to the pilot's level (live 2026-11-25 on int1: a
      * level-1 Liberator pressed for 1-3 35 times in three minutes, the server saying nothing).
      */
@@ -118,6 +128,14 @@ public final class Traveler {
     private int jumps;
     /** Presses at the current portal since the ship came to this map. */
     private int presses;
+    /** In the jump range with no offer since (nanos, {@code 0} not so). */
+    private long unofferedSince;
+    /** Stepping out of the portal's range to enter it again: the point, NaN when not. */
+    private double stepX = Double.NaN;
+    private double stepY = Double.NaN;
+    /** Stepped out and in once at this portal: the next wait ends with a press. */
+    private boolean steppedOut;
+    private long stepSince;
 
     public Traveler(Supplier<WorldSnapshot> world, Consumer<Packet> sender, Navigator nav, MapCatalog catalog,
                     Random random, LongSupplier clock) {
@@ -146,6 +164,7 @@ public final class Traveler {
         pressedAtNanos = 0;
         jumps = 0;
         presses = 0;
+        resetOffer();
         nav.stop();
         // a moment to decide, like a player choosing the next destination
         resumeAtNanos = Math.max(resumeAtNanos, clock.getAsLong() + ms(DECIDE_MIN_MS, DECIDE_MAX_MS));
@@ -185,6 +204,7 @@ public final class Traveler {
             pressAtNanos = 0;
             pressedAtNanos = 0;
             finalLeg = false;
+            resetOffer();
         }
         if (now < resumeAtNanos) {
             return;
@@ -228,6 +248,47 @@ public final class Traveler {
         double dist = Math.hypot(portal.x() - h.x(), portal.y() - h.y());
         WorldSnapshot.Portal object = serverPortal(w, portal);
         boolean offered = object != null && w.activatable().containsKey(object.id());
+        if (!Double.isNaN(stepX)) {
+            if (dist < JUMP_RANGE + STEP_OUT * 0.8 && !offered && now - stepSince < STEP_MAX_MS * 1_000_000) {
+                if (nav.idle() || nav.destination().x() != stepX || nav.destination().y() != stepY) {
+                    nav.moveTo(stepX, stepY, true);
+                }
+                nav.tick();
+                return; // still inside: out first
+            }
+            stepX = Double.NaN; // out (or offered meanwhile): back onto the portal, the server offers it on the way in
+            stepY = Double.NaN;
+            unofferedSince = 0;
+        }
+        if (!offered && dist <= JUMP_RANGE && pressedAtNanos == 0) {
+            if (unofferedSince == 0) {
+                unofferedSince = now;
+            } else if (now - unofferedSince > OFFER_WAIT_MS * 1_000_000) {
+                unofferedSince = 0;
+                if (!steppedOut) {
+                    steppedOut = true;
+                    double[] out = stepOut(h.x(), h.y(), portal.x(), portal.y(), catalog.info(h.mapId()));
+                    stepX = out[0];
+                    stepY = out[1];
+                    stepSince = now;
+                    log.info("Portal to {} not offered for {} s — out of its range and back in", portal.toName(),
+                            OFFER_WAIT_MS / 1_000);
+                    nav.moveTo(stepX, stepY, true);
+                    nav.tick();
+                    return;
+                }
+                steppedOut = false;
+                log.info("Portal to {} still not offered — pressing the jump anyway", portal.toName());
+                sender.accept(new JumpRequest());
+                jumps++;
+                pressedAtNanos = now;
+            }
+        } else if (offered) {
+            unofferedSince = 0;
+        }
+        if (pressedAtNanos != 0 && !offered && now - pressedAtNanos > JUMP_TIMEOUT_MS * 1_000_000) {
+            pressedAtNanos = 0; // the press without an offer went unanswered: the wait above starts again
+        }
         if (offered && dist <= JUMP_RANGE) {
             if (pressedAtNanos != 0 && now - pressedAtNanos < JUMP_ANSWER_MS * 1_000_000) {
                 return; // pressed, waiting for the server
@@ -257,6 +318,45 @@ public final class Traveler {
             }
         }
         nav.tick();
+    }
+
+    private void resetOffer() {
+        unofferedSince = 0;
+        stepX = Double.NaN;
+        stepY = Double.NaN;
+        steppedOut = false;
+    }
+
+    /**
+     * A point out of the portal's range: straight away from it through the ship (the map's middle when the ship is on it),
+     * kept inside the map.
+     */
+    static double[] stepOut(double x, double y, double px, double py, MapCatalog.MapInfo map) {
+        double[] away = outAlong(x - px, y - py, px, py, map);
+        if (Math.hypot(away[0] - px, away[1] - py) >= JUMP_RANGE + STEP_OUT * 0.8) {
+            return away;
+        }
+        // the way through the ship ends at the map's edge (a portal in a corner): towards the map's middle instead
+        double mx = map != null && map.width() > 0 ? map.width() / 2.0 : px - 1;
+        double my = map != null && map.height() > 0 ? map.height() / 2.0 : py;
+        return outAlong(mx - px, my - py, px, py, map);
+    }
+
+    private static double[] outAlong(double dx, double dy, double px, double py, MapCatalog.MapInfo map) {
+        double len = Math.hypot(dx, dy);
+        if (len < 1) {
+            dx = -1;
+            dy = 0;
+            len = 1;
+        }
+        double r = JUMP_RANGE + STEP_OUT;
+        double ox = px + dx / len * r;
+        double oy = py + dy / len * r;
+        if (map != null && map.width() > 0) {
+            ox = Math.max(100, Math.min(map.width() - 100, ox));
+            oy = Math.max(100, Math.min(map.height() - 100, oy));
+        }
+        return new double[] {ox, oy};
     }
 
     private void arrive(WorldSnapshot.Hero h) {

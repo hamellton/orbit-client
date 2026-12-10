@@ -864,6 +864,12 @@ was started again (seen in live play on a palladium starter). Now `Actions.switc
 `ShipSetup` asks again after its pause. Any account could meet it on a ship change; the only change is that nothing is sent
 instead of the loop stopping.
 
+A portal not offered (2026-12-10, a fix to shared code): a promerium trip's ship, back from a failed sale on 2-8, stood on
+the portal to 2-7 for over an hour after a relogin — the server offers a portal on the way into its range only, and the
+travel waited for the offer without end. `Traveler` now steps out of the range and in again after 15 s without the offer,
+then presses anyway (docs/PLAN.md 4.3). Any account could meet it after a relogin at a portal; a portal that is offered
+works as before.
+
 
 ## Engines: promerium from the hold while there is no Skylab (chosen 2026-11-25)
 

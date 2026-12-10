@@ -172,6 +172,13 @@ confirmed live on 2026-11-09 22:14 (the captcha was gone by then).
       from 10 jumps in recordings. A test on a server imitation: 3-1 → 3-2 → 3-4. *Checked live 2026-11-09:*
       3-1 → 3-2 → 3-3 → 3-2 → 3-1 (the station), 4 jumps at the first try, transitions between servers.
       *Done 2026-11-11 (finished):* the jump CPU as the client's (5b.1); routes without Blacklight below level 24.
+      *Done 2026-12-10:* a portal not offered — in the jump range 15 s without the server's offer (it offers on the
+      way into the range only, so a ship already standing on the portal after a relogin gets none; live play: over an
+      hour on 2-8's portal to 2-7, the travel waiting in silence): out of the range (450 + 700, kept inside the map,
+      towards the middle from a corner) and in again; still no offer after another 15 s — the jump pressed anyway;
+      log lines "Portal to X not offered for 15 s — out of its range and back in", "… still not offered — pressing the
+      jump anyway" (`Traveler.OFFER_WAIT_MS`, `TravelerTest.aPortalNotOfferedAfterAReloginIsEnteredAgain`). Every
+      account and config travels so; before, the travel waited for the offer without end.
 - [~] 4.4 `actions`: target choice, attack, switching ammo/rockets, abilities, switching configuration,
       formations, collecting boxes/ore, repair, jump, pet.
       *Done:* `Actions` — all actions as the client's, with its hidden corrections in requests (laser attack:

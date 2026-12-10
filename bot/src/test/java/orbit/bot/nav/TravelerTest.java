@@ -51,6 +51,8 @@ class TravelerTest {
         long now;
         /** The portals let nobody through (a map closed to the pilot's level), the presses are still counted. */
         boolean refuse;
+        /** The server sends no jump offers at all. */
+        boolean silent;
         int level;
         long jumpAt;
         int jumpTo;
@@ -123,7 +125,7 @@ class TravelerTest {
             }
             for (Map.Entry<Integer, MapCatalog.Portal> e : portalById.entrySet()) {
                 boolean near = Math.hypot(e.getValue().x() - h.x(), e.getValue().y() - h.y()) <= 480;
-                if (near != offered.getOrDefault(e.getKey(), false)) {
+                if (near != offered.getOrDefault(e.getKey(), false) && !silent) {
                     MapAssetActionAvailableCommand m = new MapAssetActionAvailableCommand();
                     m.mapAssetId = e.getKey();
                     m.activatable = near;
@@ -157,6 +159,59 @@ class TravelerTest {
             assertTrue(j[1] <= Traveler.JUMP_RANGE + 1, "pressed close to the portal: " + j[1]);
             assertTrue(j[2] >= Traveler.PRESS_MIN_MS * MS, "after the server offered the jump, like a reaction");
         }
+    }
+
+    /**
+     * A relogin with the ship already on the portal: the server offers a portal on the way into its range only, so no
+     * offer comes (live 2026-12-10: over an hour on 2-8's portal to 2-7). Out of the range and in again, it is offered.
+     */
+    @Test
+    void aPortalNotOfferedAfterAReloginIsEnteredAgain() {
+        Server server = new Server();
+        server.enterMap(24, 18500, 11500); // on 2-8's portal to 2-7
+        server.portalById.keySet().forEach(id -> server.offered.put(id, true)); // the server counts it offered already
+        Navigator nav = new Navigator(() -> server.world.snapshot(server.now), server::receive, catalog, new Random(3),
+                () -> server.now);
+        Traveler t = new Traveler(() -> server.world.snapshot(server.now), server::receive, nav, catalog, new Random(5),
+                () -> server.now);
+        t.travel(23, Double.NaN, Double.NaN);
+        for (long ms = 0; ms < 120_000 && t.state() == Traveler.State.TRAVELLING; ms += 100) {
+            server.step();
+            t.tick();
+            server.now += 100 * MS;
+        }
+        assertEquals(Traveler.State.ARRIVED, t.state(), t.failure());
+        assertEquals(23, server.world.snapshot(server.now).hero().mapId());
+        assertEquals(1, server.jumpRequests.size(), "pressed once, after the offer");
+        assertTrue(server.jumpRequests.getFirst()[2] >= 0, "pressed on the offer");
+    }
+
+    /** A server that never offers the portal: after stepping out and in, the jump is pressed anyway. */
+    @Test
+    void aPortalNeverOfferedIsPressedAnyway() {
+        Server server = new Server();
+        server.silent = true;
+        server.enterMap(24, 18500, 11500);
+        Navigator nav = new Navigator(() -> server.world.snapshot(server.now), server::receive, catalog, new Random(3),
+                () -> server.now);
+        Traveler t = new Traveler(() -> server.world.snapshot(server.now), server::receive, nav, catalog, new Random(5),
+                () -> server.now);
+        t.travel(23, Double.NaN, Double.NaN);
+        for (long ms = 0; ms < 180_000 && t.state() == Traveler.State.TRAVELLING; ms += 100) {
+            server.step();
+            t.tick();
+            server.now += 100 * MS;
+        }
+        assertEquals(Traveler.State.ARRIVED, t.state(), t.failure());
+        assertEquals(23, server.world.snapshot(server.now).hero().mapId());
+    }
+
+    @Test
+    void aStepOutOfACornerPortalLeavesItsRange() {
+        MapCatalog.MapInfo m28 = catalog.info(24);
+        double[] out = Traveler.stepOut(20800, 12900, 20900, 13000, m28); // the way through the ship ends at the edge
+        assertTrue(Math.hypot(out[0] - 20900, out[1] - 13000) >= Traveler.JUMP_RANGE + Traveler.STEP_OUT * 0.8,
+                out[0] + "," + out[1]);
     }
 
     @Test
