@@ -98,6 +98,17 @@ public final class PalladiumStage {
         if (holds(account) || phase(account) == Phase.DONE) {
             return;
         }
+        // the account's own keys first: the stage state is this computer's file, an account moved here (or a lost file)
+        // that went through the stage already holds the target — not sent to 5-2 again
+        WorldSnapshot w = feed.snapshot();
+        Integer keys = w == null || w.inventory() == null ? null : w.inventory().bootyKeys().get(GREEN_KEYS);
+        PalladiumKit.Kit kit = PalladiumKit.bundled();
+        if (kit != null && kit.keysTarget() > 0 && over(kit.keysTarget(), keys, 0, 0)) {
+            LOG.info("palladium: the account holds green keys {} of {} — stage passed already, not starting it", keys,
+                    kit.keysTarget());
+            save(account, new State(Phase.DONE, collect, sell, sellShip, 0, 0));
+            return;
+        }
         LOG.info("palladium: all ready — stage begins: main ship to station 5-2, then SSD Vengeance (hangar {}),"
                 + " then SSD Nostromo (hangar {})", sell, collect);
         writePair(account, collect, sell);

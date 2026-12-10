@@ -226,6 +226,12 @@ After PD7 — G8 Aegis, G9 level 17, Zeta (needs "Moth", G3c), Blacklight.
   energy (`rewards.extra_energy`, 15 palladium = 1) is still added up for the log; it ends the stage only when `keysTarget` is 0
   (`energyTarget` 75 000). The line "palladium: green keys N of 2500; extra energy per stage M of 75000 (≈ P palladium)". After
   DONE the strategist leads again and the round sends the account to its best ship (the Goliath) from the Nostromo.
+- The stage is read from the account, the file only remembers the phase: every round checks the account on the site and in the
+  game (the Nostromo, its layout and engines, the Vengeance, uridium, the active ship) and starts the stage from that, so an account
+  started on another computer or without its stage file gets the stage from the first round (1.5–2.5 min after the login; the
+  travel to 5-2 and the switches there are done again — not checked live from a Nostromo already on 5-3). Only DONE could not be seen so before: from 2026-12-10 the start looks at the account's green keys first, and an
+  account that holds the target already is marked DONE instead of being sent to 5-2 (`PalladiumStage.start`, the log
+  "palladium: the account holds green keys N of 2500 — stage passed already, not starting it").
 - To check live: the first SW (the window, price 0 at the station, the server's reply); that the SW ship appears at the station 5-2.
 
 ### What the bot needs (when we get to it)
