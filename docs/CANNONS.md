@@ -215,7 +215,10 @@ Order:
    upgrade time (8-33 h) - spend Xyralith (9 per run) to shorten it.
 3. Every day both free entries available (Sun - both arenas); Nidhogg only on Genome days (Tue, Thu, Sat, Sun).
 4. For strong accounts - a higher difficulty once opened: on II cannons ~5% instead of 3%, with III sometimes 2 items. First
-   one account tries the new difficulty, watch its HP, time and deaths; if it dies - the difficulty goes down for it.
+   one account tries the new difficulty, watch its HP, time and deaths. No step down was built: the difficulty is never
+   lowered by deaths, and no cap is set for weak ships (chosen 2026-12-10, after the starters reached module levels 11–15
+   and difficulty III; the module reaches 21 and difficulty IV in about one or two weeks of upgrades) — the first runs on IV
+   are watched instead.
 5. Trinity keys (extra entries: more prisms and chances) - by decision, if the shop price is worth it; the bot does not
    spend them without `trinityKeys`.
 6. In parallel: Ether Shards from the season pass - for the LEG-Nidhogg by the blueprint (10 shards + 30 000 uridium).
