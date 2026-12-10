@@ -334,6 +334,35 @@ palladium; then back to the Nostromo and palladium (`ZetaSunday`, a branch of th
   storage, and the main ship takes the best, as outside the stage; the Nostromo keeps its set, Vengeance is empty anyway. The site does not
   move cannons — a Nidhogg on the former ship stays there (`CannonCare` takes it off only the ship it flies on).
 
+## Promerium trips on the palladium stage (chosen 2026-12-10)
+
+The engines take only the promerium that NPC cargo brings into the hold (no refining in the hold, no Skylab transport). On
+the palladium stage the Nostromo collects palladium and kills no NPCs, so the engines ran empty and the stage went slow.
+Now, while the stage collects (phase RUN, no Sunday Zeta, no Trinity run), the advisor sends the account on a trip
+(`PromeriumTrip`, `LevelWatch.promeriumTrip`):
+
+- **Out:** the engines' lab below 2 000 (`PromeriumTrip.LOW`; 10 lab units a promerium). The runner is paused first, the
+  config becomes "Leveling <faction> Promerium" and the ship the account's main one (the plan's best ship owned — a
+  Goliath, an Aegis, a Solace…, the same hangar as Sunday's Zeta and Trinity fly) — out where the Nostromo stands, as
+  Trinity leaves the stage (5-2 and 5-3 are not the plain maps an unpaused change waits for).
+- **There:** "Leveling <faction> Promerium" is x-7 of the faction (a copy of "Leveling <faction> x-7"): Kristallin and
+  Kristallon, bosses not hit, every NPC cargo kind picked (`FROM_SHIP`, `TURKEY_CARGO`, `CANDY_CARGO`, `PROSPEROUS_CARGO`,
+  radius 1 200); the cargo's promerium goes into the engines at once (`Enricher`, below 10 000).
+- **Back:** at 10 000 (`PromeriumTrip.FULL`) or after 3 h (`MAX_MS`) — the stage's config and the Nostromo, the usual way out
+  from x-7, as Sunday's Zeta comes back. A trip ended by its time blocks a new one for 3 h (`AFTER_CAPPED_MS`). Never left
+  from inside a gate.
+- The moment is looked at every minute between the advisor's rounds (`LevelWatch.tripDue`, the snapshot and a small file
+  only), so the trip starts and ends without waiting up to half an hour. The state (start, the last trip ended by its time)
+  is in `local/promerium-trip-<account>.properties`; a restart goes on from it.
+- Sunday's Zeta and the daily Trinity come first; a Zeta started on a trip ends it (Zeta comes back to the Nostromo).
+- The leveling log: "promerium: engines N < 2000 — trip on «ship» …", "promerium: trip on «ship» — engines N of 10000, M min",
+  "promerium: trip over after M min (…) — back to the Nostromo, palladium".
+- Not known yet: how much promerium an hour Kristallin and Kristallon bring (to be measured on the first trips; another
+  NPC set if it is little).
+
+Before the stage nothing changed but the threshold: every leveling config with enrichment keeps the engines up to 10 000
+(was 5 000; chosen 2026-12-10); the quest configs pick NPC cargo while the engines are below it.
+
 ## Configs of the "Leveling" folder
 
 `config/src/main/resources/orbit/config/leveling/` (the list — `index.txt`), by the account's faction (MMO — 1-x, EIC — 2-x, VRU — 3-x):
@@ -345,6 +374,7 @@ palladium; then back to the Nostromo and palladium (`ZetaSunday`, a branch of th
 | Leveling <faction> x-2 | kill & collect | 1-2 / 2-2 / 3-2 | Lordakia, Recruit Streuner, Streuner; bosses — do not hit |
 | Leveling <faction> x-3 | kill & collect | 1-3 / 2-3 / 3-3 | Lordakia, Saimon, Mordon, Devolarium; bosses — do not hit |
 | Leveling Trinity | gates (Trinity Trials only) | its own x-1, portal 304 → the arena | the arena waves; once a day, see "Trinity for starters" |
+| Leveling <faction> Promerium | kill & collect | 1-7 / 2-7 / 3-7 | Kristallin, Kristallon, all NPC cargo; bosses — do not hit; the palladium stage's promerium trip on the main ship, see "Promerium trips" |
 
 Common: only bonus boxes (from level 12 — no: `untilLevel` 12 on `BONUS_BOX`, chosen 2026-12-03; cargo boxes and the rest — as they were,
 boxes that a taken quest requires are collected at any level), LCB-10 ammunition (top-up 3 000 when below 1 000), no rockets and no pet, flee from enemies,
@@ -364,6 +394,10 @@ logic did not change: the strategist itself switches the configs of the folder, 
 
 - The "Starter" choice sets the account faction's starting config — "Leveling MMO / EIC / VRU Quests". If the account is already on a
   starter config, it stays (the strategist's choice is not reset).
+- A config set not by the strategist — "Starter" picked by hand, the day's Trinity going back to the config it found — is looked at
+  by a round within a minute (from 2026-12-10; before, the next half-hourly round): an account on the palladium stage that
+  got "Starter" goes back to "Leveling Palladium" and its Nostromo at once instead of playing quests for up to half an hour
+  (`LevelWatch.changedElsewhere`; not while the day's Trinity runs, it sets its config back itself).
 - The game reports the faction only after login: the program remembers it for each account (`AccountFactions`,
   `local/factions.properties`) under any config. The faction is known — one item "Starter"; unknown (a new account) —
   three: "Starter · MMO", "Starter · EIC", "Starter · VRU". In the schedule and launch sets — "Starter" (each
@@ -838,8 +872,8 @@ configs, the `cargoWhenLow` rule — for all. Cargo falls where the NPC died —
 `modules.enrich.cargoRadius: 1200` and priority −1 (before the bonus box, which has 0) — chosen 2026-11-26. For analysis — the line "Cargo from the ship (type) at N not taking: reason" (`BoxPicker`, only in the leveling quest
 configs, once per box). The description below (lasers, shields, processing) is history.
 
-- All "Leveling" configs: enrichment (`modules.enrich`) — engines with promerium when the lab has less than 5 000 (chosen
-  2026-11-25; 1 unit of promerium ≈ 10), up to 500 at a time. NPC cargo (`FROM_SHIP`, ore): the farming configs x-1…x-3 always pick it up (ore —
+- All "Leveling" configs: enrichment (`modules.enrich`) — engines with promerium when the lab has less than 10 000 (5 000 chosen
+  2026-11-25, 10 000 from 2026-12-10; 1 unit of promerium ≈ 10), up to 500 at a time. NPC cargo (`FROM_SHIP`, ore): the farming configs x-1…x-3 always pick it up (ore —
   for credits); "Leveling … Quests" — only while the engines are below the threshold (`modules.enrich.cargoWhenLow`, `BoxPicker.cargoWanted`),
   a quest to collect cargo picks it up always (the quest module lifts this condition for its work). Ore selling (`sellOres: [0, 1, 2, 4, 5]`, chosen 2026-11-25): while the engines are
   below the threshold (or the lab is not read yet) — raw ore, promethid and duranium are not sold, they go to promerium (`CargoCare.keepEnrichOres`

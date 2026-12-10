@@ -29,6 +29,8 @@ final class LevelWatch {
     static final long ZETA_LOOK_MS = 60_000L;
     /** The least time between a round and an early one for Zeta (a ship switch takes a while; the site not asked often). */
     static final long ZETA_GAP_MS = 5 * 60_000L;
+    /** After a round, a config changed not by the watch is looked at no sooner than this. */
+    static final long CHANGE_GAP_MS = 60_000L;
     /** Between two calls of the site's inventory: it refuses one right after another (live 2026-11-14). */
     static final long GAP_MS = 4_000;
 
@@ -47,10 +49,49 @@ final class LevelWatch {
         return ZetaSunday.energyOut(status, snap.gates().samples());
     }
 
+    /**
+     * The promerium trip's moment (the round should come now, not in up to half an hour): on the palladium stage's config
+     * with the engines below {@link PromeriumTrip#LOW}, or on the trip's config out of a gate with them filled. Reads only
+     * the snapshot and the trip's small file.
+     */
+    static boolean tripDue(WorldFeed feed, String cfg, String account) {
+        if (cfg == null || PalladiumStage.phase(account) != PalladiumStage.Phase.RUN) {
+            return false;
+        }
+        var snap = feed.snapshot();
+        if (snap == null || snap.hero() == null || orbit.config.GateCatalog.instanced(snap.hero().mapId())) {
+            return false;
+        }
+        long drive = PromeriumTrip.drive(snap);
+        if (PromeriumTrip.isTripConfig(cfg)) {
+            return drive >= PromeriumTrip.FULL;
+        }
+        orbit.bot.level.PalladiumKit.Kit kit = orbit.bot.level.PalladiumKit.bundled();
+        long capped = PromeriumTrip.cappedAt(account);
+        return kit != null && kit.config().equals(cfg) && drive >= 0 && drive < PromeriumTrip.LOW
+                && (capped == 0 || System.currentTimeMillis() - capped >= PromeriumTrip.AFTER_CAPPED_MS);
+    }
+
+    /**
+     * The config played now was set neither by the last round nor asked by the watch since: chosen by hand («Starter»
+     * picked while the palladium stage holds, live play: the quests config played for half an hour till the round) or
+     * set back by the day's Trinity. The Trinity run itself is left alone: it sets its config back when done.
+     */
+    static boolean changedElsewhere(String now, String settled, String asked, boolean trinityRuns) {
+        return now != null && !trinityRuns && !now.equals(settled) && !now.equals(asked);
+    }
+
     /** Starts the advisor's thread for this game connection; it ends with the game thread. */
     static void start(AuthClient auth, GameConnection conn, WorldFeed feed, String account, Supplier<String> config,
                       BooleanSupplier alive, Supplier<String> status, java.util.function.IntConsumer requestShip0,
-                      Runnable refresh, Runnable requestRefit0, java.util.function.Consumer<String> switchConfig) {
+                      Runnable refresh, Runnable requestRefit0, java.util.function.Consumer<String> switchConfig0) {
+        // the config the watch itself asked last: any other change (by hand, the day's Trinity going back) is looked at
+        // by a round within a minute instead of half an hour (docs/LEVELING.md «The "Starter" choice»)
+        java.util.concurrent.atomic.AtomicReference<String> asked = new java.util.concurrent.atomic.AtomicReference<>();
+        java.util.function.Consumer<String> switchConfig = c -> {
+            asked.set(c);
+            switchConfig0.accept(c);
+        };
         // no re-login for gear and no ship switch inside a gate or on the day's Trinity run: it would end the run (an
         // account left the arena so, live 2026-11-28); the gear waits and the next round asks again
         Runnable requestRefit = () -> {
@@ -79,7 +120,7 @@ final class LevelWatch {
             Meter meter = new Meter();
             try {
                 // the first wait: the faction looked at every 10 s meanwhile — a starter config of another faction is
-                // put right at once (docs/LEVELING.md «Choosing «Starter»»)
+                // put right at once (docs/LEVELING.md «The "Starter" choice»)
                 long until = System.currentTimeMillis() + FIRST_MS + random.nextInt(60_000);
                 boolean factionSeen = false;
                 while (alive.getAsBoolean()) {
@@ -103,12 +144,16 @@ final class LevelWatch {
                     }
                     // gear waiting for the base station: the next look sooner, to fit it by a re-login if still waiting
                     long roundAt = System.currentTimeMillis();
+                    String settled = config.get();
                     long next = roundAt + (PENDING_SINCE.containsKey(account)
                             ? PENDING_LOOK_MS + random.nextInt(30_000) : EVERY_MS + random.nextInt(120_000));
                     // Sunday's Zeta: the energy spent out of the gate — the round at once, not at the base for up to half
                     // an hour (live 2026-12-06); the look reads only the module's status and the snapshot, no site
                     while (alive.getAsBoolean() && System.currentTimeMillis() < next
-                            && !(System.currentTimeMillis() - roundAt >= ZETA_GAP_MS && zetaSpent(feed, config.get(), status.get()))) {
+                            && !(System.currentTimeMillis() - roundAt >= ZETA_GAP_MS && (zetaSpent(feed, config.get(), status.get())
+                            || tripDue(feed, config.get(), account)))
+                            && !(System.currentTimeMillis() - roundAt >= CHANGE_GAP_MS
+                            && changedElsewhere(config.get(), settled, asked.get(), TrinityDaily.holds(account)))) {
                         Thread.sleep(Math.min(ZETA_LOOK_MS, Math.max(1, next - System.currentTimeMillis())));
                     }
                 }
@@ -1251,6 +1296,97 @@ final class LevelWatch {
         }
     }
 
+    /**
+     * The palladium stage's promerium trip ({@link PromeriumTrip}): out of the Nostromo to the main ship and the trip's
+     * config while the engines are low, back to the Nostromo and the stage's config once they are filled (or the trip's
+     * time is up); otherwise the stage's config is held. The way out to the trip is the paused one (out where the ship
+     * stands: 5-2 and 5-3 are not the plain maps an unpaused change waits for), the way back the usual one from x-7, as
+     * Sunday's Zeta comes back.
+     *
+     * @return true when a ship change was asked (the round ends)
+     */
+    private static boolean promeriumTrip(String account, String cfg, String own, int faction,
+                                         orbit.world.WorldSnapshot snap, SiteHangars.ListInfo list, int mh, int nh, String best, WorldFeed feed,
+                                         java.util.function.Consumer<String> switchConfig,
+                                         java.util.function.IntConsumer requestShip) {
+        String trip = PromeriumTrip.config(faction);
+        if (trip == null || !ConfigStore.openDefault().exists(trip)) {
+            if (!own.equals(cfg)) {
+                switchConfig.accept(own);
+            }
+            return false;
+        }
+        boolean onTrip = trip.equals(cfg);
+        long now = System.currentTimeMillis();
+        long started = PromeriumTrip.startedAt(account);
+        if (onTrip && started == 0) {
+            started = now; // the trip's config with no record (lost state): its time counts from now
+            PromeriumTrip.markStarted(account, now);
+        }
+        long drive = PromeriumTrip.drive(snap);
+        boolean inGate = snap != null && snap.hero() != null && orbit.config.GateCatalog.instanced(snap.hero().mapId());
+        long capped = PromeriumTrip.cappedAt(account);
+        var want = PromeriumTrip.decide(onTrip, drive, inGate, now - started, capped == 0 ? Long.MAX_VALUE : now - capped);
+        var runner = feed.runner();
+        switch (want) {
+            case TRIP -> {
+                if (mh == 0) {
+                    LOG.info("promerium: engines {} — no main ship for a trip, staying on palladium", drive);
+                    if (!onTrip && !own.equals(cfg)) {
+                        switchConfig.accept(own);
+                    }
+                    return false;
+                }
+                if (!onTrip) {
+                    LOG.info("promerium: engines {} < {} — trip on «{}» (hangar {}), config «{}»: Kristallin and Kristallon,"
+                            + " NPC cargo, back at {}", drive, PromeriumTrip.LOW, best, mh, trip, PromeriumTrip.FULL);
+                    PromeriumTrip.markStarted(account, now);
+                }
+                if (mh != list.activeHangar()) {
+                    if (busy(account, feed)) {
+                        LOG.info("promerium: trip after gates/Trinity");
+                        return false; // never paused without the ship change asked
+                    }
+                    // held still first: the palladium module must not take the ship anywhere before the change
+                    if (runner != null && !runner.paused()) {
+                        runner.setPaused(true);
+                    }
+                    if (!onTrip) {
+                        switchConfig.accept(trip);
+                    }
+                    requestShip.accept(mh);
+                    return true;
+                }
+                if (!onTrip) {
+                    switchConfig.accept(trip);
+                } else {
+                    LOG.info("promerium: trip on «{}» — engines {} of {}, {} min", list.activeShip(), drive,
+                            PromeriumTrip.FULL, (now - started) / 60_000);
+                }
+                return false;
+            }
+            case BACK -> {
+                boolean timeUp = drive < PromeriumTrip.FULL;
+                PromeriumTrip.markEnded(account, now, timeUp);
+                LOG.info("promerium: trip over after {} min ({}) — back to the Nostromo, palladium", (now - started) / 60_000,
+                        timeUp ? "time is up, engines " + drive + "; next trip not sooner than in "
+                                + PromeriumTrip.AFTER_CAPPED_MS / 3_600_000 + " h" : "engines " + drive);
+                switchConfig.accept(own);
+                if (nh != 0 && nh != list.activeHangar()) {
+                    requestShip.accept(nh);
+                    return true;
+                }
+                return false;
+            }
+            default -> {
+                if (!own.equals(cfg)) {
+                    switchConfig.accept(own);
+                }
+                return false;
+            }
+        }
+    }
+
     /** How a round looks at the account: its own ship, the main ship (from a palladium stage ship), or not at all. */
     enum View { OWN, MAIN, SKIP }
 
@@ -1538,8 +1674,9 @@ final class LevelWatch {
                         }
                     }
                     case NONE -> {
-                        if (!own.equals(cfg)) {
-                            switchConfig.accept(own);
+                        if (promeriumTrip(account, cfg, own, faction, snap, list, mh, nh, best, feed, switchConfig,
+                                requestShip)) {
+                            return false;
                         }
                     }
                 }

@@ -164,7 +164,7 @@ class ConfigFoldersTest {
         // the chosen setting: from level 12 no bonus boxes; every other box as it was
         ConfigStore store = new ConfigStore(dir);
         for (String f : List.of("EIC", "MMO", "VRU")) {
-            for (String m : List.of("Quests", "x-1", "x-2", "x-3", "x-6", "x-7")) {
+            for (String m : List.of("Quests", "x-1", "x-2", "x-3", "x-6", "x-7", "Promerium")) {
                 String n = "Leveling " + f + " " + m;
                 var boxes = store.load(n).collect().boxes();
                 var bonus = boxes.get("BONUS_BOX");
@@ -184,9 +184,10 @@ class ConfigFoldersTest {
     @Test
     void theLevelingConfigsAreAProgramFolderOfTheirOwn(@TempDir Path dir) throws IOException {
         ConfigStore store = new ConfigStore(dir);
-        List<String> leveling = List.of("Leveling EIC Quests", "Leveling EIC x-1", "Leveling EIC x-2", "Leveling EIC x-3",
-                "Leveling EIC x-6", "Leveling EIC x-7", "Leveling EIC Zeta", "Leveling MMO Quests", "Leveling MMO x-1", "Leveling MMO x-2",
-                "Leveling MMO x-3", "Leveling MMO x-6", "Leveling MMO x-7", "Leveling MMO Zeta", "Leveling Palladium", "Leveling Trinity",
+        List<String> leveling = List.of("Leveling EIC Promerium", "Leveling EIC Quests", "Leveling EIC x-1", "Leveling EIC x-2",
+                "Leveling EIC x-3", "Leveling EIC x-6", "Leveling EIC x-7", "Leveling EIC Zeta", "Leveling MMO Promerium",
+                "Leveling MMO Quests", "Leveling MMO x-1", "Leveling MMO x-2", "Leveling MMO x-3", "Leveling MMO x-6",
+                "Leveling MMO x-7", "Leveling MMO Zeta", "Leveling Palladium", "Leveling Trinity", "Leveling VRU Promerium",
                 "Leveling VRU Quests", "Leveling VRU x-1", "Leveling VRU x-2", "Leveling VRU x-3", "Leveling VRU x-6",
                 "Leveling VRU x-7", "Leveling VRU Zeta");
         assertEquals(leveling, store.folders().get(ConfigStore.LEVELING_FOLDER));
@@ -222,6 +223,27 @@ class ConfigFoldersTest {
         assertEquals(22, store.load("Leveling EIC x-6").general().workingMap(), "2-6");
         assertEquals(27, store.load("Leveling VRU x-7").general().workingMap(), "3-7");
         assertEquals(6, store.load("Leveling EIC x-2").general().workingMap(), "2-2");
+        // the palladium stage's promerium trip (docs/LEVELING.md «Promerium trips»): x-7's Kristallin and Kristallon on the
+        // main ship, every NPC cargo picked; the engines kept up to 10 000 in every config before the stage
+        java.util.Map<String, Integer> trips = java.util.Map.of("MMO", 19, "EIC", 23, "VRU", 27);
+        for (var trip : trips.entrySet()) {
+            String f = trip.getKey();
+            int map = trip.getValue();
+            BotConfig t = store.load("Leveling " + f + " Promerium");
+            assertEquals(map, t.general().workingMap(), f);
+            assertEquals(java.util.Set.of("-=[ Kristallin ]=-", "-=[ Kristallon ]=-"), t.npcs().entrySet().stream()
+                    .filter(e -> e.getValue().kill()).map(java.util.Map.Entry::getKey).collect(java.util.stream.Collectors.toSet()), f);
+            for (String box : List.of("FROM_SHIP", "TURKEY_CARGO", "CANDY_CARGO", "PROSPEROUS_CARGO")) {
+                assertTrue(t.collect().boxes().get(box).collect(), f + " " + box);
+            }
+            assertFalse(t.modules().get("enrich").path("cargoWhenLow").asBoolean(true), f);
+        }
+        for (String n : leveling) {
+            var drive = store.load(n).modules().get("enrich");
+            if (drive != null && !n.endsWith("Palladium")) {
+                assertEquals(10_000, drive.path("items").path("drive").path("below").asLong(), n);
+            }
+        }
         assertEquals("STARTER", store.load("Leveling VRU Quests").modules().get("quests").path("types").get(0).asText(),
                 "the tutorial first");
         assertThrows(IllegalArgumentException.class, () -> store.createFolder("Leveling"));

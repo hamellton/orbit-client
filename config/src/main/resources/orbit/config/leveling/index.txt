@@ -20,5 +20,8 @@ Leveling VRU Quests
 Leveling MMO Zeta
 Leveling EIC Zeta
 Leveling VRU Zeta
+Leveling MMO Promerium
+Leveling EIC Promerium
+Leveling VRU Promerium
 Leveling Palladium
 Leveling Trinity

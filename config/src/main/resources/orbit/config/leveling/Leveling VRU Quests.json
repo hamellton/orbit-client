@@ -548,7 +548,7 @@
         "drive": {
           "on": true,
           "ore": "PROMERIUM",
-          "below": 5000,
+          "below": 10000,
           "load": 500
         },
         "laser": {
