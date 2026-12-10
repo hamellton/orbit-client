@@ -36,6 +36,16 @@ class NpcMapsTest {
         // the bundled table says so
         org.junit.jupiter.api.Assertions.assertFalse(NpcMaps.shared().on(22).contains("..::{ Boss Kristallon }::.."));
         org.junit.jupiter.api.Assertions.assertTrue(NpcMaps.shared().on(29).contains("( UberKristallin )"));
+        // Protegits come out of a Cubikon, which lives on x-6: seen elsewhere they followed it across a portal, and a
+        // «kill Protegit» quest sent the ship to 1-4 (live play)
+        NpcMaps p = NpcMaps.inMemory();
+        p.read(new com.fasterxml.jackson.databind.ObjectMapper().readTree(
+                "{\"only\":{\"-=[ Protegit ]=-\":[18,22,26]}}"));
+        p.learn(4, "-=[ Protegit ]=-");
+        p.learn(18, "-=[ Protegit ]=-");
+        org.junit.jupiter.api.Assertions.assertFalse(p.on(4).contains("-=[ Protegit ]=-"));
+        org.junit.jupiter.api.Assertions.assertTrue(p.on(18).contains("-=[ Protegit ]=-"));
+        org.junit.jupiter.api.Assertions.assertTrue(NpcMaps.shared().on(26).contains("-=[ Protegit ]=-"));
     }
 
     @org.junit.jupiter.api.Test

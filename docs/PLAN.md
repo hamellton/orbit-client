@@ -735,7 +735,7 @@ are not decompiled. The options are from `reference/astra-config.json` (sections
         Not done: a call from the module (stage 3), a live check;
       - [~] 3. do (`QuestModule`, the «Quests» module): the first open condition in the order of types (dailies,
         weeklies, events, trials, missions) → killing an NPC — `KillModule` on the nearest map where these NPCs were
-        seen (`npc-maps.json`: the built-in table and what the bot has seen; names by `npcs.json`), in the target list only
+        seen (`npc-maps.json`: the built-in table and what the bot has seen; names by `npcs.json`; its «only» list keeps an NPC to the maps it lives on whatever was seen elsewhere: Boss Kristallon on x-7 and 4-5, Protegit on x-6 by its Cubikon), in the target list only
         they (the NPC settings from the config, if any); a map or a point — a flight there. Only quests are taken whose
         mandatory conditions the bot can all do (kill known NPCs, a map, a point, limits by time and deaths).
         To the quest giver: at start, after every handed-in quest (a chain), once per `revisitMinutes` (360) and, if
