@@ -345,6 +345,9 @@ public final class BotRunner {
     public void setRefresh(Runnable refresh) {
         this.refresh = refresh;
         cloak.setRefresh(refresh);
+        if (ctx.traveler() != null) {
+            ctx.traveler().setRefresh(refresh);
+        }
         if (module != null) {
             module.useRefresh(refresh);
         }

@@ -866,9 +866,15 @@ instead of the loop stopping.
 
 A portal not offered (2026-12-10, a fix to shared code): a promerium trip's ship, back from a failed sale on 2-8, stood on
 the portal to 2-7 for over an hour after a relogin — the server offers a portal on the way into its range only, and the
-travel waited for the offer without end. `Traveler` now steps out of the range and in again after 15 s without the offer,
-then presses anyway (docs/PLAN.md 4.3). Any account could meet it after a relogin at a portal; a portal that is offered
+travel waited for the offer without end. `Traveler` now steps out of the range and in again every 15 s without the offer
+and says so in the log; it never presses without the offer, which took another ship back through the portal the server
+had it at (docs/PLAN.md 4.3). Any account could meet it after a relogin at a portal; a portal that is offered
 works as before.
+
+A portal never offered brings a new login (2026-12-10, a fix to shared code): two leveling accounts on one game server
+flew after a same-server jump while the server kept the ship at the arrival point. After 3 times out and in with no offer
+(about 1.5 min) `Traveler` asks the runner's login again (docs/PLAN.md 4.3). Only the travel at a portal that is never
+offered changes; an offered portal and every other part of the bot work as before.
 
 
 ## Engines: promerium from the hold while there is no Skylab (chosen 2026-11-25)

@@ -47,13 +47,30 @@ public final class Traveler {
     /** A catalog portal and the server's portal object are the same within this distance. */
     static final double PORTAL_MATCH = 60;
     /**
-     * In the jump range with the portal not offered this long: step out of its range and in again, then press anyway.
+     * In the jump range with the portal not offered this long: step out of its range and in again (never a press without
+     * the offer).
      * The server offers a portal when the ship enters its range; a ship already inside after a relogin got no offer and
      * stood on the portal for over an hour, the travel waiting in silence (live 2026-12-10, 2-8 → 2-7 after a sale).
      */
     static final long OFFER_WAIT_MS = 15_000;
     /** Out of the portal's range by this much when stepping out (the server offers it up to ~500). */
     static final double STEP_OUT = 700;
+    /**
+     * Times out and in with no offer before a new login (about 1.5 min, as a common approach refreshes the game after
+     * 90 s of a portal that does not jump): live 2026-12-10, after a jump on the same server the server kept the ship
+     * at the arrival point while the bot flew on, sent no position and offered no portal; a login places the ship anew.
+     */
+    static final int RELOG_STEP_OUTS = 3;
+    /** Nothing done after asking for the login meanwhile (it comes in 2–6 s). */
+    static final long RELOG_PAUSE_MS = 20_000;
+    /** A new login of the game connection ({@code null}: none, only stepping out). */
+    private Runnable refresh;
+
+    /** The way to log in again when a portal is never offered (the same one the runner uses). */
+    public void setRefresh(Runnable refresh) {
+        this.refresh = refresh;
+    }
+
     /** Stepping out given up after this (blocked on the way): back to the portal all the same. */
     static final long STEP_MAX_MS = 30_000;
     /**
@@ -133,8 +150,8 @@ public final class Traveler {
     /** Stepping out of the portal's range to enter it again: the point, NaN when not. */
     private double stepX = Double.NaN;
     private double stepY = Double.NaN;
-    /** Stepped out and in once at this portal: the next wait ends with a press. */
-    private boolean steppedOut;
+    /** Times out of the portal's range and in again at this portal with no offer. */
+    private int stepOuts;
     private long stepSince;
 
     public Traveler(Supplier<WorldSnapshot> world, Consumer<Packet> sender, Navigator nav, MapCatalog catalog,
@@ -172,6 +189,11 @@ public final class Traveler {
 
     public State state() {
         return state;
+    }
+
+    /** Times the ship went out of the current portal's range and in again without the server offering it. */
+    public int unofferedStepOuts() {
+        return stepOuts;
     }
 
     public String failure() {
@@ -263,31 +285,37 @@ public final class Traveler {
         if (!offered && dist <= JUMP_RANGE && pressedAtNanos == 0) {
             if (unofferedSince == 0) {
                 unofferedSince = now;
+            } else if (now - unofferedSince > OFFER_WAIT_MS * 1_000_000 && stepOuts >= RELOG_STEP_OUTS
+                    && refresh != null) {
+                log.warn("Portal to {} not offered after {} times out and in — the server does not have the ship where"
+                        + " the bot does: logging in again", portal.toName(), stepOuts);
+                resetOffer();
+                resumeAtNanos = now + RELOG_PAUSE_MS * 1_000_000;
+                nav.stop();
+                refresh.run();
+                return;
             } else if (now - unofferedSince > OFFER_WAIT_MS * 1_000_000) {
                 unofferedSince = 0;
-                if (!steppedOut) {
-                    steppedOut = true;
-                    double[] out = stepOut(h.x(), h.y(), portal.x(), portal.y(), catalog.info(h.mapId()));
-                    stepX = out[0];
-                    stepY = out[1];
-                    stepSince = now;
+                stepOuts++;
+                double[] out = stepOut(h.x(), h.y(), portal.x(), portal.y(), catalog.info(h.mapId()));
+                stepX = out[0];
+                stepY = out[1];
+                stepSince = now;
+                // never a press without the offer: with the server holding the ship elsewhere it jumped through the
+                // portal there (live 2026-12-10: 2-3's portal to 2-4 pressed blind, the ship taken back to 2-2)
+                if (stepOuts == 1) {
                     log.info("Portal to {} not offered for {} s — out of its range and back in", portal.toName(),
                             OFFER_WAIT_MS / 1_000);
-                    nav.moveTo(stepX, stepY, true);
-                    nav.tick();
-                    return;
+                } else {
+                    log.warn("Portal to {} still not offered after {} times out and in — the server does not seem to"
+                            + " have the ship where the bot does", portal.toName(), stepOuts - 1);
                 }
-                steppedOut = false;
-                log.info("Portal to {} still not offered — pressing the jump anyway", portal.toName());
-                sender.accept(new JumpRequest());
-                jumps++;
-                pressedAtNanos = now;
+                nav.moveTo(stepX, stepY, true);
+                nav.tick();
+                return;
             }
         } else if (offered) {
             unofferedSince = 0;
-        }
-        if (pressedAtNanos != 0 && !offered && now - pressedAtNanos > JUMP_TIMEOUT_MS * 1_000_000) {
-            pressedAtNanos = 0; // the press without an offer went unanswered: the wait above starts again
         }
         if (offered && dist <= JUMP_RANGE) {
             if (pressedAtNanos != 0 && now - pressedAtNanos < JUMP_ANSWER_MS * 1_000_000) {
@@ -324,7 +352,7 @@ public final class Traveler {
         unofferedSince = 0;
         stepX = Double.NaN;
         stepY = Double.NaN;
-        steppedOut = false;
+        stepOuts = 0;
     }
 
     /**

@@ -186,9 +186,12 @@ class TravelerTest {
         assertTrue(server.jumpRequests.getFirst()[2] >= 0, "pressed on the offer");
     }
 
-    /** A server that never offers the portal: after stepping out and in, the jump is pressed anyway. */
+    /**
+     * A server that never offers the portal: out and in again and again, never a press without the offer (a blind press
+     * jumps through whatever portal the server has the ship at).
+     */
     @Test
-    void aPortalNeverOfferedIsPressedAnyway() {
+    void aPortalNeverOfferedIsNeverPressedBlind() {
         Server server = new Server();
         server.silent = true;
         server.enterMap(24, 18500, 11500);
@@ -202,8 +205,35 @@ class TravelerTest {
             t.tick();
             server.now += 100 * MS;
         }
-        assertEquals(Traveler.State.ARRIVED, t.state(), t.failure());
-        assertEquals(23, server.world.snapshot(server.now).hero().mapId());
+        assertEquals(Traveler.State.TRAVELLING, t.state());
+        assertEquals(24, server.world.snapshot(server.now).hero().mapId());
+        assertTrue(server.jumpRequests.isEmpty(), "no press without the offer");
+        assertTrue(t.unofferedStepOuts() >= 3, "out and in again: " + t.unofferedStepOuts());
+    }
+
+    @Test
+    void aPortalNeverOfferedBringsANewLogin() {
+        Server server = new Server();
+        server.silent = true;
+        server.enterMap(24, 18500, 11500);
+        Navigator nav = new Navigator(() -> server.world.snapshot(server.now), server::receive, catalog, new Random(3),
+                () -> server.now);
+        Traveler t = new Traveler(() -> server.world.snapshot(server.now), server::receive, nav, catalog, new Random(5),
+                () -> server.now);
+        java.util.concurrent.atomic.AtomicInteger logins = new java.util.concurrent.atomic.AtomicInteger();
+        t.setRefresh(logins::incrementAndGet);
+        t.travel(23, Double.NaN, Double.NaN);
+        long asked = -1;
+        for (long ms = 0; ms < 300_000 && logins.get() == 0; ms += 100) {
+            server.step();
+            t.tick();
+            server.now += 100 * MS;
+            asked = ms;
+        }
+        assertEquals(1, logins.get(), "a new login asked");
+        assertTrue(asked > 45_000 && asked < 180_000, "after the times out and in: " + asked);
+        assertTrue(server.jumpRequests.isEmpty(), "no press without the offer");
+        assertEquals(Traveler.State.TRAVELLING, t.state(), "the travel goes on after the login");
     }
 
     @Test

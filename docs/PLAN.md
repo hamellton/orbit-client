@@ -175,10 +175,22 @@ confirmed live on 2026-11-09 22:14 (the captcha was gone by then).
       *Done 2026-12-10:* a portal not offered — in the jump range 15 s without the server's offer (it offers on the
       way into the range only, so a ship already standing on the portal after a relogin gets none; live play: over an
       hour on 2-8's portal to 2-7, the travel waiting in silence): out of the range (450 + 700, kept inside the map,
-      towards the middle from a corner) and in again; still no offer after another 15 s — the jump pressed anyway;
-      log lines "Portal to X not offered for 15 s — out of its range and back in", "… still not offered — pressing the
-      jump anyway" (`Traveler.OFFER_WAIT_MS`, `TravelerTest.aPortalNotOfferedAfterAReloginIsEnteredAgain`). Every
-      account and config travels so; before, the travel waited for the offer without end.
+      towards the middle from a corner) and in again, every 15 s while it is not offered; never a press without the offer:
+      when the server holds the ship at another spot than the bot, a blind press jumps through the portal there (live
+      play the same day: 2-3's portal to 2-4 pressed blind, the ship taken back to 2-2, round and round). Log lines
+      "Portal to X not offered for 15 s — out of its range and back in", then "… still not offered after N times out and
+      in — the server does not seem to have the ship where the bot does" (`Traveler.OFFER_WAIT_MS`,
+      `TravelerTest.aPortalNotOfferedAfterAReloginIsEnteredAgain`, `…aPortalNeverOfferedIsNeverPressedBlind`). Every
+      account and config travels so; before, the travel waited for the offer without end, in silence.
+      *Done 2026-12-10:* a portal never offered brings a new login. Live, on one game server, after a portal jump on the
+      same server: the bot flew across the map, the server kept the ship at the arrival point (no position corrections
+      in the log, no portal offers), a jump pressed elsewhere took it back through the arrival portal. After 3 times out
+      and in with no offer (about 1.5 min — a common approach refreshes the game after 90 s of a portal that does not
+      jump) the travel asks the runner's login again ("Portal to X not offered after 3 times out and in — the server
+      does not have the ship where the bot does: logging in again"), waits 20 s and goes on; a login places the ship
+      anew (`Traveler.RELOG_STEP_OUTS`, `TravelerTest.aPortalNeverOfferedBringsANewLogin`). Only this path changes:
+      a portal that is offered, and every other place of the bot, work as before. Why the server drops the ship after
+      such a jump is not known; the login is the cure, as for a real client.
 - [~] 4.4 `actions`: target choice, attack, switching ammo/rockets, abilities, switching configuration,
       formations, collecting boxes/ore, repair, jump, pet.
       *Done:* `Actions` — all actions as the client's, with its hidden corrections in requests (laser attack:
