@@ -69,6 +69,43 @@ day of round-the-clock work (an estimate from 12 drops). Behemoths are limited b
 - Pirate map 5-4: the pirate maps FAQ has no diametrion (although the announcement of Plus ships named it); in silver
   chests it was, by players' words, and was removed. Players' proposals for diametrion in quests were not accepted.
 
+## Diametrion per hour: what farms it best (analysis of 2026-12-10)
+
+Measured in the game logs of three reference bot installations (about 2 000 hours of play) and in the logs of our own
+accounts; compared with the official FAQs of 2026.
+
+| Way | Rate | Notes |
+|---|---|---|
+| Galaxy gates α/β/γ (ABG) | 6.8–8.2 an hour, 4.8–6.2 per run (three installations, 47–661 h each) | the reward drop 70–160 about once in 20 runs, the rest 2–10 from NPCs; γ gives twice as much as α (§18 of `docs/GALAXY-GATES.md`); about 170–190 a day round the clock |
+| The same gates on Sunday | the reward drop ×2 (140–160) | the gates double reward day |
+| Gate dispatch | a run's reward every 30 min per gate, no flying | each send costs a GGEM (500 Solidus + 6 000 uridium): bounded by Solidus; not built |
+| Retrievers | R-01 ~0.7 per return, ~6 a day per slot | R-03…R-05 more by the FAQ |
+| Blacklight boxes (Behemoth, Invoke) | 2.5–6 an hour (reference installations without gates); our accounts on Behemoth/Invoke 25–55 a day from boxes | 2–5 per box; a Behemoth box ~0.9 on average, an Invoke box ~0.07 |
+| Daily | +20 at the start of the game day | |
+
+Our accounts on Behemoth/Invoke from 2026-12-03 to 2026-12-10: 187–930 each in 8 days (the store of one account reached
+2 330), most of the larger ones from a few drops of 70–160. Note: a `LootLog` line and a `StockBook` line both name the
+same drop, so a log count must take one of them only.
+
+Fixed amounts named by the official FAQs of 2026:
+- Fiesta Gate (the New Year gate on x-1): activity level 28 — 100, level 33 — 120 (220 per event when both are reached);
+  [FAQ](https://board-en.darkorbit.com/threads/faq-fiesta-gate.130034).
+- Trinity Trials pass, free track level 28 (320 points) — 40;
+  [FAQ](https://board-en.darkorbit.com/threads/faq-trinity-trials.130064).
+- Voyagers' Ascent pass, level 28 — 40 (the event also spends diametrion on its Singularity Drive);
+  [FAQ](https://board-en.darkorbit.com/threads/faq-voyagers-ascent.130327/).
+- Vortex of Greed, Vanguard Mart: 1 for 80 Stellar Coins, up to 100 (8 000 coins; the gate gives at most 6 000 a week);
+  [FAQ](https://board-en.darkorbit.com/threads/faq-vortex-of-greed.129870).
+- Event quests: Mimesis Mutiny quest 500482 — 30, Frozen Labyrinth quest 500583 — 15, winter birthday chain — 1–2.
+- Nothing in the 2026 season pass, the Eternal Blacklight Gate, the Skylab or the login calendar.
+
+The gate drop chance is not published. Forum threads of 2026-09…11 report runs of 10 gates without a drop; our 706-run
+sample gives 4.7 % (`docs/GALAXY-GATES.md` §18) and stays the estimate.
+
+Conclusion: one Plus (2 000–3 250) takes about 2–3 weeks of ABG round the clock, 1–2 months on Blacklight boxes. Fastest
+without money: ABG with weight on γ, Sunday runs, retrievers always busy, the Fiesta Gate to activity level 33. The
+largest gain still open in the bot is the gate dispatch (when Solidus allows).
+
 ## Accelerators (Indoctrine Accelerator)
 - darkorbitwiki: the daily login reward, events, the battle pass; the wiki also lists the Eternal Blacklight Gate.
 - The pirate maps FAQ: Stinger on 5-4 — 15–30 accelerators with a 20 % chance for the 8 best by damage.
