@@ -149,16 +149,24 @@ public final class PacketJournal {
     static final long TRACE_AFTER_MS = 20_000;
     /** A packet type that may carry or announce a reward or a gate's end (by its name). */
     static final Pattern REWARDISH = Pattern.compile("(?i)GateComplete|Reward|Trinity|Prize|Completed|LogMessageCommand");
+    /** A keyed text's key that may tell of a gate or a reward. */
+    static final Pattern STM_REWARDISH = Pattern.compile("(?i)^0\\|A\\|STM\\|[^|]*(gate|reward|prize|trinity|jackpot|bonus)");
+    /** The record stops growing past this size: it is for reading round a few gate ends, not a packet log. */
+    static final long TRACE_MAX_BYTES = 64L * 1024 * 1024;
     private static final java.util.Map<Class<?>, Boolean> REWARDISH_TYPES = new java.util.concurrent.ConcurrentHashMap<>();
     private java.io.Writer traceFile;
+    /** The record's size (about: characters, not bytes); past {@link #TRACE_MAX_BYTES} nothing more is written. */
+    private long traceBytes;
     private long traceUntil;
 
     /** The packet starts or prolongs a reward record: a reward-like type, or the game's text of a gate done. */
     static boolean rewardish(Packet p) {
         if (p instanceof orbit.protocol.gen.LegacyModule m) {
             String t = String.valueOf(m.message);
-            // the game's text of a gate done: «0|A|STD|Gate completed.» as is, or by a key «0|A|STM|<key>|…»
-            return t.contains("omplete") || t.startsWith("0|A|STM|");
+            // the game's text of a gate done: «0|A|STD|Gate completed.» as is, or by a key «0|A|STM|<key>|…» whose key
+            // names a gate or a reward — not every keyed text: «auto_ore_update» comes every few seconds, and the record
+            // then ran nearly all the time (live: 0.6–2 GB a file in four days)
+            return t.contains("omplete") || t.startsWith("0|A|STM|") && STM_REWARDISH.matcher(t).find();
         }
         return REWARDISH_TYPES.computeIfAbsent(p.getClass(), c -> REWARDISH.matcher(c.getSimpleName()).find());
     }
@@ -176,13 +184,14 @@ public final class PacketJournal {
         }
         long now = e.millis();
         boolean trigger = rewardish(e.packet());
-        if (!trigger && now > traceUntil) {
+        if (traceBytes > TRACE_MAX_BYTES || !trigger && now > traceUntil) {
             return;
         }
         try {
             if (traceFile == null) {
                 java.nio.file.Path f = java.nio.file.Path.of("logs", "gate-rewards-" + a + ".log");
                 java.nio.file.Files.createDirectories(f.getParent());
+                traceBytes = java.nio.file.Files.exists(f) ? java.nio.file.Files.size(f) : 0;
                 traceFile = java.nio.file.Files.newBufferedWriter(f, java.nio.charset.StandardCharsets.UTF_8,
                         java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
             }
@@ -195,7 +204,9 @@ public final class PacketJournal {
                     }
                 }
             }
-            traceFile.write(line(e));
+            String l = line(e);
+            traceFile.write(l);
+            traceBytes += l.length();
             if (trigger) {
                 traceUntil = now + TRACE_AFTER_MS;
             }

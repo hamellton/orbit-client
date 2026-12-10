@@ -889,5 +889,7 @@ current ones go (the same as `currPart` in `GateComplete`). Why a separate "ship
 `GateComplete`, `InventoryItemUpdatedCommand`), whether `GateComplete` comes outside the gate map and on a failure; the profile of the reward lines
 (`ST`/`HP`/`LO`) and the form; how the bonus `bonusGGRewardModules` is given; whether Trinity has a `GateComplete`; whether EBG sends the event window
 after a run; the server's reply to a hangar change with set-up gates. All this will be shown by the record
-`logs/gate-rewards-<account>.log` (its filter since 2026-12-06 also catches `0|A|STM|…`, `LogMessageCommand`,
-`EventRewardConfirmationCommand`).
+`logs/gate-rewards-<account>.log` (its filter since 2026-12-06 also catches `LogMessageCommand`,
+`EventRewardConfirmationCommand` and `0|A|STM|…` — since 2026-12-10 only keys naming a gate, a reward, a prize, Trinity, a
+jackpot or a bonus: every keyed text made `auto_ore_update`, sent every few seconds, keep the record running nearly all the
+time, 0.6–2 GB a file in four days; the file also stops growing past 64 MB).

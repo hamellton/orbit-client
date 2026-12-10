@@ -16,9 +16,12 @@ class RewardTraceTest {
         done.message = "0|A|STD|Gate completed.";
         assertTrue(PacketJournal.rewardish(done), "the game's text of a gate done");
         orbit.protocol.gen.LegacyModule keyed = new orbit.protocol.gen.LegacyModule();
-        keyed.message = "0|A|STM|msg_some_key|%X%|1";
+        keyed.message = "0|A|STM|msg_galaxy_gate_reward|%X%|1";
         assertTrue(PacketJournal.rewardish(keyed), "the game's text by a key");
         assertTrue(PacketJournal.rewardish(new orbit.protocol.gen.EventRewardConfirmationCommand()), "an event's reward window");
+        orbit.protocol.gen.LegacyModule ore = new orbit.protocol.gen.LegacyModule();
+        ore.message = "0|A|STM|auto_ore_update";
+        assertFalse(PacketJournal.rewardish(ore), "a keyed text of every few seconds starts nothing");
         assertFalse(PacketJournal.rewardish(new orbit.protocol.gen.MoveCommand()), "movement: no record");
         orbit.protocol.gen.LegacyModule loot = new orbit.protocol.gen.LegacyModule();
         loot.message = "0|LM|ST|URI|10|1000";
