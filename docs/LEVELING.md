@@ -857,6 +857,13 @@ false`) — after Trinity this is the Trinity portal on x-1, and a hung logout l
 its own or a common base (x-1 after Trinity, 5-2), the bot flies to it and logs out there; on 5-3 (no base) — still in place.
 Palladium outside leveling (a regular palladium config) does not change.
 
+A configuration switch before the login (2026-12-10, a fix to shared code): after a ship change the bot loop could tick on
+the last world while the new login was still under way; `ShipSetup` then asked the configuration switch 1 ↔ 2, which needs
+the game session, and the loop stopped with a NullPointerException (`GameSession.userId()` of no session) until the session
+was started again (seen in live play on a palladium starter). Now `Actions.switchConfig` sends nothing without a session and
+`ShipSetup` asks again after its pause. Any account could meet it on a ship change; the only change is that nothing is sent
+instead of the loop stopping.
+
 
 ## Engines: promerium from the hold while there is no Skylab (chosen 2026-11-25)
 

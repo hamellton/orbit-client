@@ -470,6 +470,9 @@ public final class Actions {
     /** Switches configuration 1 ↔ 2 ({@code S|CFG|<n>|<userID>|<sessionID>}, {@code ChangeConfingCommand}). */
     public void switchConfig(int config) {
         Login l = login.get();
+        if (l == null) {
+            return; // not logged in yet (a relogin under way): asked again after the caller's pause
+        }
         LegacyModule m = new LegacyModule();
         m.message = "S|CFG|" + config + "|" + l.userId() + "|" + l.sessionId();
         sender.accept(m);

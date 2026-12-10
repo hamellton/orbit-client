@@ -1602,7 +1602,8 @@ public final class OrbitMain {
                 System::nanoTime);
         orbit.bot.act.Actions actions = new orbit.bot.act.Actions(feed::snapshot, conn::send, () -> {
             var session = conn.session();
-            return new orbit.bot.act.Actions.Login(session.userId(), session.sessionId());
+            // between a ship change's logout and the new login there is no session yet: nothing is sent then
+            return session == null ? null : new orbit.bot.act.Actions.Login(session.userId(), session.sessionId());
         }, orbit.bot.act.Actions.Screen.fromReadyString(profile.readyTypeStr()), random);
         orbit.bot.run.ShipSetup ship = new orbit.bot.run.ShipSetup(feed::snapshot, actions, System::nanoTime, random);
         // after a ship change the session's counters go on (live 2026-11-12: the session count restarted at 1)
@@ -1863,7 +1864,8 @@ public final class OrbitMain {
                 System::nanoTime);
         orbit.bot.act.Actions actions = new orbit.bot.act.Actions(feed::snapshot, conn::send, () -> {
             var session = conn.session();
-            return new orbit.bot.act.Actions.Login(session.userId(), session.sessionId());
+            // between a ship change's logout and the new login there is no session yet: nothing is sent then
+            return session == null ? null : new orbit.bot.act.Actions.Login(session.userId(), session.sessionId());
         }, orbit.bot.act.Actions.Screen.fromReadyString(profile.readyTypeStr()), random);
         Thread.ofPlatform().name("bot-loop").daemon().start(() -> {
             try {
