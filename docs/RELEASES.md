@@ -3,6 +3,25 @@
 The bot's published versions, «major.minor.patch» (docs/UPDATE.md «Version numbers»): what each one brought and how it
 was checked. Machines on a version take a newer one by themselves between their runs.
 
+## 1.0.3 (2026-12-11)
+
+- Connection: a frozen session is left at once — a real move with no position from the server for 12 s means the server
+  holds the ship; a new connection right away, not more often than every 30 s (was about 1.5 min of flying blind, then a
+  new login or the server closing it). All the starters' frozen sessions were on one game server (docs/LEVELING.md «A
+  portal never offered: the packet study»).
+- Checked: all tests, new ones for the freeze rule (an answered move, 12 s unanswered, the 30 s gap, a click on the ship's
+  own spot).
+
+## 1.0.2 (2026-12-10)
+
+- Leveling: the starters buy the 3rd, 4th and 5th dispatch slots (50 000 + 100 000 + 100 000 uridium) once they hold
+  400 000 uridium, one after another by their own slot count, and send R-01 into all five; the dispatch is on in the
+  palladium and Trinity leveling configs too (docs/DISPATCH.md, docs/LEVELING.md «Dispatch»).
+- Docs: Blacklight boxes give no diametrion (the drops counted for them were the retrievers'); the portal freeze study; the
+  second program started by a leftover task.
+- Checked: all tests, new ones for the slot rule (three at 400 000, none below, the 4th and 5th from 350 000 with three
+  slots, none with the setting off).
+
 ## 1.0.1 (2026-12-10)
 
 - Leveling: whether the palladium stage is wanted is read from the account every round, never from a local file: the green

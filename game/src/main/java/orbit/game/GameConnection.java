@@ -283,6 +283,49 @@ public final class GameConnection implements AutoCloseable {
     /** An empty corner of a map can be quiet for long: at most one such reconnect in this time. */
     static final long STALL_GAP_NANOS = 10L * 60 * 1_000_000_000L;
 
+    /**
+     * Whether the server still takes the ship's moves. It answers a real move (one that goes somewhere) with the ship's
+     * position ({@code BeaconCommand}) within about a second: the official client's recordings — at most 2.2 s over ~1 300
+     * moves, the bot's healthy sessions at most 5.8 s. In a frozen session (live 2026-12-10/11, every case on one game
+     * server) the server carries out the first move after the login, then holds the ship still, answers no move, offers
+     * no portal and closes the connection about a minute later; the bot flew on blind meanwhile. A real move with no
+     * position for {@link #FREEZE_NANOS} = frozen: a new connection at once (a moment after one, not more often than
+     * {@link #FREEZE_GAP_NANOS}). Moves to the ship's own spot are not counted (the client sends them, the server does not
+     * answer them: 47 s in a recording).
+     */
+    static final class MoveWatch {
+        static final long FREEZE_NANOS = 12_000_000_000L;
+        static final long FREEZE_GAP_NANOS = 30_000_000_000L;
+        /** A move shorter than this is a click on the ship's own spot. */
+        static final double REAL_MOVE = 100;
+        private long pendingNanos;
+        private long reconnectNanos = Long.MIN_VALUE / 2;
+
+        void sent(orbit.protocol.gen.MoveRequest m, long now) {
+            if (pendingNanos == 0
+                    && Math.hypot(m.targetX - m.positionX, m.targetY - m.positionY) >= REAL_MOVE) {
+                pendingNanos = now;
+            }
+        }
+
+        /** The server told the ship's position, or a new ship (login, jump, repair): nothing waits. */
+        void answered() {
+            pendingNanos = 0;
+        }
+
+        /** Frozen now (and counted as the reconnect for it). */
+        boolean frozen(long now) {
+            if (pendingNanos == 0 || now - pendingNanos < FREEZE_NANOS || now - reconnectNanos < FREEZE_GAP_NANOS) {
+                return false;
+            }
+            reconnectNanos = now;
+            pendingNanos = 0;
+            return true;
+        }
+    }
+
+    private final MoveWatch moveWatch = new MoveWatch();
+
     static boolean worldEvent(Packet p) {
         return p instanceof orbit.protocol.gen.MoveCommand || p instanceof orbit.protocol.gen.ShipCreateCommand
                 || p instanceof orbit.protocol.gen.ShipRemoveCommand || p instanceof orbit.protocol.gen.ShipDestroyedCommand
@@ -305,8 +348,11 @@ public final class GameConnection implements AutoCloseable {
         if (o == null) {
             return;
         }
-        if (p instanceof orbit.protocol.gen.MoveRequest) {
+        if (p instanceof orbit.protocol.gen.MoveRequest m) {
             moveSentNanos = System.nanoTime();
+            synchronized (moveWatch) {
+                moveWatch.sent(m, moveSentNanos);
+            }
         }
         byte[] bytes = PacketCodec.encode(p);
         log.debug("→ {}", p.getClass().getSimpleName());
@@ -592,6 +638,9 @@ public final class GameConnection implements AutoCloseable {
         boolean dead = false;
         UserSettingsCommand userSettings = null;
         int seq = sessionSeq.incrementAndGet();
+        synchronized (moveWatch) {
+            moveWatch.answered(); // a new connection: no move of the old one waits
+        }
         Thread keepAlive = null;
         Thread startupThread = null;
         try {
@@ -630,6 +679,15 @@ public final class GameConnection implements AutoCloseable {
                         worldAliveNanos = System.nanoTime();
                     } else if (shipReady && !dead) {
                         checkStall(); // the server talks (keep-alives, messages) but the world stands still
+                    }
+                    synchronized (moveWatch) {
+                        if (p instanceof orbit.protocol.gen.BeaconCommand || p instanceof ShipInitializationCommand
+                                || p instanceof KillScreenPostCommand || !shipReady || dead) {
+                            moveWatch.answered();
+                        } else if (moveWatch.frozen(System.nanoTime())) {
+                            throw new IOException("the server takes no move of the ship (no position for "
+                                    + MoveWatch.FREEZE_NANOS / 1_000_000_000L + " s after a move) — logging in again");
+                        }
                     }
                     if (p instanceof VersionCommand vc) {
                         ProtocolOutdatedException.check(vc);

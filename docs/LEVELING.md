@@ -731,6 +731,8 @@ The new code is in `orbit.bot.level`, `orbit.app.LevelWatch`, `AuctionWatch`, `S
 `plan.json`. The shared code with the tag `stable-2026-11-25` (295d027) is touched as follows:
 
 **Only additions and settings that are off by default** (accounts not on leveling behave as before):
+`GameConnection.MoveWatch` (2026-12-11: a new connection when the server answers no real move for 12 s — a frozen session,
+section «A portal never offered: the packet study»; a healthy session answers within 2.2–5.8 s, so it never fires there),
 `DispatchCare` buying dispatch slots (2026-12-11: `buySlotsAbove`, 0 by default, set only in the "Leveling" configs; section
 "Dispatch"), `Actions.dispatchBuySlot`,
 `ConfigStore` (a second closed folder), the config window (a lock on it), `Hangars.listJson/hangarJson`, `Shop.byLoot/purchase/refused`
@@ -923,6 +925,17 @@ starters of one faction stood at the portal 2-5 → 4-5 (and 2-8 → 2-7) and we
 - Open: why the server freezes the ship. Next steps proposed: record the official client through the same portal and
   compare; let the bot notice that the server stopped answering its moves (no beacons for a few seconds) and take the
   server's last position instead of flying on blind (this would not lift the freeze itself).
+- Where (2026-12-11): every one of 97 «not offered» cycles of the starters in the logs was on one game server (2-5 44, 2-8
+  24, 2-2 16, 2-3 13; maps on other servers 0), for all five accounts of that faction with their own proxies alike, none
+  for the other starters on the same build — a fault of that game server instance, made visible by the offer check (the
+  blind press before it hid it).
+- A new connection as soon as a freeze shows (2026-12-11, chosen; a fix to shared code): `GameConnection.MoveWatch` — a
+  real move (100 or more away from the ship) with no `BeaconCommand` for 12 s means the server holds the ship; the
+  connection is closed at once and opened again by the usual reconnect («Connection lost: the server takes no move of
+  the ship … — logging in again»), not more often than every 30 s. Measured first: the server answers a real move with
+  the position within 2.2 s in the official client's recordings (~1 300 moves) and within 5.8 s in the bot's healthy
+  sessions; clicks on the ship's own spot get no answer (47 s in a recording) and are not counted. Before, a frozen
+  session lasted about 1.5 min (three steps out of the portal's range, then a new login, or the server closing it).
 
 Local files replaced by the account's own state (2026-12-10): the palladium stage's "passed" (`PalladiumStage.settle`,
 `PalladiumKit.wanted`) and the Nostromo engines' flag (`LevelWatch.enginesDue`) — both leveling only. Shared code:
