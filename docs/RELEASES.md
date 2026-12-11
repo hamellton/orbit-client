@@ -3,6 +3,16 @@
 The bot's published versions, «major.minor.patch» (docs/UPDATE.md «Version numbers»): what each one brought and how it
 was checked. Machines on a version take a newer one by themselves between their runs.
 
+## 1.0.12 (2026-12-11)
+
+- Proxy: map pictures are downloaded by each account's own way (its proxy, or direct only for an account without one);
+  Play by hand passes the game host's name to the proxy instead of looking it up on this computer (docs/PLAN.md §3.2).
+- Switches «Enrich from the hold» and «Bring ore from Skylab» greyed out on the program's own configs (Default, Leveling),
+  with a hint why; before, a click only ended in «Config not saved» (docs/UI.md).
+- Checked: all tests; the greyed switches not rendered and not checked live yet.
+- Rolled out by the self-update: both running machines on 1.0.12 within 5 min of the publish, every account back in the
+  game a few minutes later, no errors.
+
 ## 1.0.11 (2026-12-11)
 
 - Update: an account stopped by hand is not started again by an update that comes while it is still logging out.
