@@ -3,6 +3,15 @@
 The bot's published versions, «major.minor.patch» (docs/UPDATE.md «Version numbers»): what each one brought and how it
 was checked. Machines on a version take a newer one by themselves between their runs.
 
+## 1.0.6 (2026-12-11)
+
+- Stop: a stop by hand waits for the logout as long as the ship is amid a run (gates, Trinity, LoW, an escort); the
+  two-minute limit counts only on an ordinary map, «Close now» still closes at once. Before, «Stop all» amid a Trinity
+  fight closed two accounts' connections after two minutes and the run was lost (docs/GALAXY-GATES.md).
+- Account window: the saved password shown in a locked field («change» unlocks it); a «dosid» row with the site session of
+  the chosen server, pasted from a browser after a captcha and taken at the next login (docs/UI.md).
+- Checked: all tests; the window not rendered and not checked live yet.
+
 ## 1.0.5 (2026-12-11)
 
 - Update: an account still waiting in the login queue counts as running, so a release found right after a restart logs it
