@@ -57,7 +57,11 @@ Contents: 1. what the user sees · 2. how the bot does it (code) · 3. the relea
   each account that runs is logged out the usual way (as its stop file does: the fight finished, out at a portal or a
   base) — but never amid a run: an account in a gate (EBG too), LoW or a Mimesis escort (`GateCatalog.instanced` of its
   map) is asked only once it is back on an ordinary map, between runs; an account started meanwhile is asked too. Once
-  all of them are out the program restarts with them on the new release.
+  all of them are out the program restarts with them on the new release. An account still waiting in the login queue
+  (logins 15–45 s apart after a start) counts as running: it leaves the queue at once and starts again with the others.
+  Until 1.0.5 it did not: a release found a minute after a restart (1.0.3 right after 1.0.2 on 2026-12-11) restarted
+  the program with only the 4 accounts already logged in, and the 7 still queued were left out; the next update (1.0.4)
+  then lost one more that was resting at that moment between its sessions.
 - Nothing else updates anybody: a build, a commit or a push on the development machine reaches no machine until a
   release is published (§5).
 

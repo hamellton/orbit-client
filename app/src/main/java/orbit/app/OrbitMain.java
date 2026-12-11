@@ -702,13 +702,14 @@ public final class OrbitMain {
                 org.slf4j.MDC.setContextMap(logContext);
             }
             try {
+                // a regular update waits while the account is amid a gate, LoW or an escort (docs/UPDATE.md); told before
+                // the login queue, so an account still queued is logged out and started again with the others
+                orbit.app.update.Updater.accountStarted(accountName,
+                        () -> orbit.config.GateCatalog.instanced(feed.snapshot().hero().mapId()));
                 if (startDelayMs > 0) {
                     restUntil(feed, closed, stopFile, java.time.LocalDateTime.now().plusNanos(startDelayMs * 1_000_000),
                             "Login queue");
                 }
-                // a regular update waits while the account is amid a gate, LoW or an escort (docs/UPDATE.md)
-                orbit.app.update.Updater.accountStarted(accountName,
-                        () -> orbit.config.GateCatalog.instanced(feed.snapshot().hero().mapId()));
                 boolean rested = false;
                 int failures = 0; // sessions in a row whose game connection ended by itself
                 boolean waitedForUpdate = false; // the wait for the bot update after a game patch is logged once

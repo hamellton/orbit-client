@@ -3,6 +3,22 @@
 The bot's published versions, «major.minor.patch» (docs/UPDATE.md «Version numbers»): what each one brought and how it
 was checked. Machines on a version take a newer one by themselves between their runs.
 
+## 1.0.5 (2026-12-11)
+
+- Update: an account still waiting in the login queue counts as running, so a release found right after a restart logs it
+  out and starts it again with the others. Before, a restart started only the accounts already logged in (docs/UPDATE.md
+  «A newer release»).
+- Checked: all tests.
+
+## 1.0.4 (2026-12-11, built by the release server after a game patch)
+
+- The commit of 1.0.3 with the game's new protocol, published by the server itself.
+- Rollout of 1.0.3 and 1.0.4 (times UTC): a Windows server with 1 account — 1.0.3 at its check 23:40:27, out in 8 s,
+  restarted 23:40:40; a Linux server with 4 accounts — 1.0.3 at 23:46, all four back. A Windows laptop with 11 accounts
+  waited for 5 of them to finish a Trinity run, restarted on 1.0.2 at 00:34, found 1.0.3 a minute later while 7 accounts
+  were still in the login queue and restarted with the 4 already logged in; at 1.0.4 (05:09) one more was resting between
+  sessions and was left out too. The cause is fixed in 1.0.5; the missing accounts had to be started again by hand.
+
 ## 1.0.3 (2026-12-11)
 
 - Connection: a frozen session is left at once — a real move with no position from the server for 12 s means the server
