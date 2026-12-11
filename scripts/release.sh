@@ -4,7 +4,8 @@
 #   scripts/release.sh publish <commit> <version>   build <commit> as version <version> («major.minor.patch», higher
 #                                                    than the last one) and publish it
 #   scripts/release.sh watch              after a game patch: regenerate the protocol and publish the current
-#                                         release's commit again with it as the next patch version (1.2.0 → 1.2.1)
+#                                         release's commit again with it as the next patch version (1.2.0 → 1.2.1);
+#                                         nothing when the new client build keeps the same protocol hash
 #                                         (run every 10 minutes by a timer)
 #
 # Environment (the machine's own, never in the repository):
@@ -102,6 +103,15 @@ case "${1:-}" in
     fi
     for f in $(comm -13 <(echo "$before") <(echo "$after")); do cp "reference/protocol/$f" "$STATE/protocol/"; done
     log "game patch: new protocol files $(comm -13 <(echo "$before") <(echo "$after") | tr '\n' ' ')"
+    # a new client build with the same packets (the same versionHash) needs no release: every bot would log out and
+    # restart for nothing (2026-12-11: 1.0.4 and 1.0.10 were such, the second restarted an account stopped by hand)
+    meta=$(ls -1 reference/protocol/meta-*.json | sort | tail -1)
+    newhash=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["versionHash"])' "$meta")
+    oldhash=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("protocolHash",""))' "$STATE/manifest.json" 2>/dev/null || true)
+    if [ -n "$newhash" ] && [ "$newhash" = "$oldhash" ]; then
+      log "the same protocol ($newhash) in the new client build: no release"
+      exit 0
+    fi
     last=$(cat "$STATE/version" 2>/dev/null || echo 0.0.0)
     IFS=. read -r ma mi pa <<< "$last"
     build_and_publish "$commit" "$ma.$mi.$((pa + 1))"

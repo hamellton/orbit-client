@@ -3,6 +3,18 @@
 The bot's published versions, «major.minor.patch» (docs/UPDATE.md «Version numbers»): what each one brought and how it
 was checked. Machines on a version take a newer one by themselves between their runs.
 
+## 1.0.11 (2026-12-11)
+
+- Update: an account stopped by hand is not started again by an update that comes while it is still logging out.
+- Release server: after a new client build a release is published only when the protocol hash changed (docs/UPDATE.md).
+- Checked: all tests, a new one for the account stopped by hand.
+
+## 1.0.10 (2026-12-11, published by the release server)
+
+- The commit of 1.0.9 after a new client build with the same protocol (`0d0ffeaa…`): a needless release, every bot logged
+  out and restarted; an account stopped by hand 13 s before it was started again. Both fixed in 1.0.11. 1.0.4 was the
+  same kind: the protocol it carried was already in 1.0.3.
+
 ## 1.0.9 (2026-12-11)
 
 - Status colours: green while the bot works (a fight, a destroyed ship and its repair, a ship change, a login, the login

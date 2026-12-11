@@ -63,6 +63,9 @@ Contents: 1. what the user sees · 2. how the bot does it (code) · 3. the relea
   Until 1.0.5 it did not: a release found a minute after a restart (1.0.3 right after 1.0.2 on 2026-12-11) restarted
   the program with only the 4 accounts already logged in, and the 7 still queued were left out; the next update (1.0.4)
   then lost one more that was resting at that moment between its sessions.
+  An account stopped by hand (Stop, Stop all, Close now) is never started again by an update, even when the update came
+  while it was still logging out (`Updater.stoppedByHand`; until 1.0.11 an account stopped 13 s before an update was
+  found ran again after it).
 - Nothing else updates anybody: a build, a commit or a push on the development machine reaches no machine until a
   release is published (§5).
 
@@ -196,7 +199,10 @@ hand). With the key brought along nothing changes for the bots but the address (
   that order into the served folder; the three newest archives stay; the log in `~/orbit-build/publish-<n>.log`.
 - `release.sh watch` (the timer): checks out the current release's commit, runs `tools/update_protocol.py --skip-build`;
   when the game's `main.swf` changed it keeps the new protocol files in `state/protocol/` and publishes the same commit
-  again as the next patch version (1.2.0 → 1.2.1). No other code rides along with a patch.
+  again as the next patch version (1.2.0 → 1.2.1) — only when the protocol's `versionHash` differs from the published
+  release's: a new client build with the same packets publishes nothing (its files are still kept). Until 2026-12-11 any
+  new client build was published: 1.0.4 and 1.0.10 carried the same protocol as the release before them, and every bot
+  logged out and restarted for nothing. No other code rides along with a patch.
 - Every release gets its entry in `docs/RELEASES.md` (what it brought, how it was checked) in the commit it is built
   from.
 - `scripts/release-server.sh status` shows the published manifest and the timer; `backup` copies the key and state here

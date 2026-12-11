@@ -262,6 +262,7 @@ final class AccountRunner implements ManagedAccount {
 
     /** By hand: a held helper is not taken again by its leader till he starts anew. */
     private void byHand() {
+        orbit.app.update.Updater.stoppedByHand(name); // an update going on does not start it again
         String by = heldBy;
         AccountRunner leader = by == null ? null : find(by);
         if (leader != null) {

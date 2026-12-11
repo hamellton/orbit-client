@@ -65,6 +65,11 @@ public final class Updater {
 
     /** Accounts whose sessions run (their session loop), in start order. */
     private static final Set<String> ACTIVE = ConcurrentHashMap.newKeySet();
+    /**
+     * Accounts stopped by hand (Stop, Stop all, Close now) while still logging out: never started again by an update
+     * (live 2026-12-11: an account stopped 13 s before an update was found ran again after it).
+     */
+    private static final Set<String> BY_HAND = ConcurrentHashMap.newKeySet();
     /** Accounts connected to the game now. */
     private static final Set<String> IN_GAME = ConcurrentHashMap.newKeySet();
     /** Per account: it is amid a run now (a gate, LoW, an escort) — a regular update waits for its end. */
@@ -143,6 +148,7 @@ public final class Updater {
 
     /** @param inRun says whether the account is amid a run (a gate, LoW, an escort) now */
     public static void accountStarted(String account, java.util.function.BooleanSupplier inRun) {
+        BY_HAND.remove(account);
         IN_RUN.put(account, inRun);
         if (ACTIVE.add(account)) {
             synchronized (ORDER) {
@@ -150,6 +156,11 @@ public final class Updater {
                 ORDER.add(account);
             }
         }
+    }
+
+    /** The account was stopped by hand: an update going on leaves it out of the accounts it starts again. */
+    public static void stoppedByHand(String account) {
+        BY_HAND.add(account);
     }
 
     public static void accountEnded(String account) {
@@ -273,11 +284,11 @@ public final class Updater {
         return checkFailed;
     }
 
-    private static List<String> activeInOrder() {
+    static List<String> activeInOrder() {
         synchronized (ORDER) {
             List<String> out = new ArrayList<>();
             for (String a : ORDER) {
-                if (ACTIVE.contains(a)) {
+                if (ACTIVE.contains(a) && !BY_HAND.contains(a)) {
                     out.add(a);
                 }
             }
@@ -363,7 +374,9 @@ public final class Updater {
                 }
                 if (staged != null) {
                     if (need != null ? IN_GAME.isEmpty() : restartWith != null && ACTIVE.isEmpty()) {
-                        apply(need != null ? withPatched(activeInOrder()) : restartWith);
+                        List<String> again = new ArrayList<>(need != null ? withPatched(activeInOrder()) : restartWith);
+                        again.removeIf(BY_HAND::contains); // stopped by hand while the update waited
+                        apply(again);
                     }
                 }
             } catch (Manifest.BadSignature e) {

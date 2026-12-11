@@ -199,4 +199,18 @@ class UpdaterTest {
         org.junit.jupiter.api.Assertions.assertFalse(Updater.failedLately(f, 9, 8, now + Updater.ATTEMPT_BACKOFF.toMillis()),
                 "after the wait: again");
     }
+
+    @Test
+    void anAccountStoppedByHandIsNotStartedAgainByAnUpdate() {
+        Updater.accountStarted("hand-a");
+        Updater.accountStarted("hand-b");
+        Updater.stoppedByHand("hand-a"); // still logging out: active, yet stopped by hand
+        java.util.List<String> again = Updater.activeInOrder();
+        org.junit.jupiter.api.Assertions.assertFalse(again.contains("hand-a"), "stopped by hand: not started again");
+        org.junit.jupiter.api.Assertions.assertTrue(again.contains("hand-b"));
+        Updater.accountStarted("hand-a"); // started by hand again: counts again
+        org.junit.jupiter.api.Assertions.assertTrue(Updater.activeInOrder().contains("hand-a"));
+        Updater.accountEnded("hand-a");
+        Updater.accountEnded("hand-b");
+    }
 }
