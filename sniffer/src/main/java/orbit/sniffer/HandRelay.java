@@ -21,14 +21,15 @@ public final class HandRelay implements AutoCloseable {
     private int socksPort;
 
     /**
-     * @param gameIp    the game cluster's address (its hosts share one); the client's game sockets go there by port
+     * @param gameHost  the game cluster's host (its hosts share one address); the client's game sockets go there by
+     *                  port, the name resolved by the upstream (a proxy resolves it itself)
      * @param gamePorts the ports to listen on (cluster 22: 6001–6007)
      */
-    public HandRelay(String gameIp, List<Integer> gamePorts, Path recordDir, Upstream upstream, PacketTap tap)
+    public HandRelay(String gameHost, List<Integer> gamePorts, Path recordDir, Upstream upstream, PacketTap tap)
             throws IOException {
         java.nio.file.Files.createDirectories(recordDir);
         try {
-            sockets.addAll(new DirectForwarder(gameIp, gamePorts, recordDir, upstream, tap, true).start());
+            sockets.addAll(new DirectForwarder(gameHost, gamePorts, recordDir, upstream, tap, true).start());
             Socks5Server socks = new Socks5Server(0, recordDir, t -> GAME_TARGET.matcher(t).matches(), upstream, tap, true);
             ServerSocket ss = socks.bind();
             sockets.add(ss);

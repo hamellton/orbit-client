@@ -22,7 +22,8 @@ import org.slf4j.LoggerFactory;
  * The game's own minimap pictures ({@code spacemap/graphics/minimaps/minimap-<map>-700.jpg} on the game
  * CDN, 700×436 like the maps' 21000×13100), downloaded once into {@code local/minimaps/} and kept in
  * memory. Loading never blocks painting: the first call starts a download and returns {@code null}.
- * When an account has a proxy, the pictures come through it (the first such account's), not directly.
+ * A picture missing on disk comes through the network way of the account whose map is drawn: its proxy, or directly
+ * for an account without one (its own address anyway); never through no known way (then only what is on disk).
  */
 public final class MinimapBackgrounds {
 
@@ -34,15 +35,24 @@ public final class MinimapBackgrounds {
     private static final Map<Integer, Optional<BufferedImage>> CACHE = new ConcurrentHashMap<>();
     private static final Set<Integer> LOADING = ConcurrentHashMap.newKeySet();
     private static final java.util.List<Runnable> ON_LOADED = new java.util.concurrent.CopyOnWriteArrayList<>();
-    private static volatile java.net.ProxySelector proxy;
+    /** A way of a started account for the windows tied to no account (the config's zones): a proxied one first. */
+    private static volatile java.net.ProxySelector anyProxied;
+    private static volatile java.net.ProxySelector anyDirect;
 
     private MinimapBackgrounds() {
     }
 
-    /** Downloads go through this proxy from now on; the first proxied account sets it. */
-    public static void useProxy(java.net.ProxySelector selector) {
-        if (proxy == null) {
-            proxy = selector;
+    /**
+     * A started account's network way ({@code HttpClient.Builder.NO_PROXY} for one without a proxy), kept for the
+     * pictures of windows tied to no account.
+     */
+    public static void knownWay(java.net.ProxySelector way, boolean proxied) {
+        if (proxied) {
+            if (anyProxied == null) {
+                anyProxied = way;
+            }
+        } else if (anyDirect == null) {
+            anyDirect = way;
         }
     }
 
@@ -52,8 +62,21 @@ public final class MinimapBackgrounds {
         return () -> ON_LOADED.remove(r);
     }
 
-    /** The picture of the map, or {@code null} while it loads or when the game has none. */
+    /**
+     * The picture of the map for a window tied to no account: downloaded through a started account's way (a proxied one
+     * first), from disk only while none has started.
+     */
     public static BufferedImage get(int mapId) {
+        java.net.ProxySelector way = anyProxied;
+        return get(mapId, way != null ? way : anyDirect);
+    }
+
+    /**
+     * The picture of the map, or {@code null} while it loads or when the game has none.
+     *
+     * @param way the network way of the account whose map is drawn ({@code null}: not known yet — disk only)
+     */
+    public static BufferedImage get(int mapId, java.net.ProxySelector way) {
         if (mapId <= 0) {
             return null;
         }
@@ -61,28 +84,33 @@ public final class MinimapBackgrounds {
         if (known != null) {
             return known.orElse(null);
         }
+        if (way == null && !Files.exists(file(mapId))) {
+            return null; // no way to download it yet; asked again on a later paint
+        }
         if (LOADING.add(mapId)) {
             Thread.ofVirtual().name("minimap-" + mapId).start(() -> {
-                CACHE.put(mapId, Optional.ofNullable(load(mapId)));
+                CACHE.put(mapId, Optional.ofNullable(load(mapId, way)));
                 ON_LOADED.forEach(Runnable::run);
             });
         }
         return null;
     }
 
-    private static BufferedImage load(int map) {
-        // the picture the client shows: another map's for some (the escort maps all 430's — 431's is a 404)
+    /** The picture the client shows: another map's for some (the escort maps all 430's — 431's is a 404). */
+    private static Path file(int map) {
+        return DIR.resolve(orbit.world.maps.MapCatalog.bundled().minimapPicture(map) + ".jpg");
+    }
+
+    private static BufferedImage load(int map, java.net.ProxySelector way) {
         int mapId = orbit.world.maps.MapCatalog.bundled().minimapPicture(map);
-        Path file = DIR.resolve(mapId + ".jpg");
+        Path file = file(map);
         try {
             if (!Files.exists(file)) {
-                HttpClient.Builder builder = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10))
-                        .followRedirects(HttpClient.Redirect.NORMAL);
-                java.net.ProxySelector p = proxy;
-                if (p != null) {
-                    builder.proxy(p);
+                if (way == null) {
+                    return null;
                 }
-                HttpClient http = builder.build();
+                HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10))
+                        .followRedirects(HttpClient.Redirect.NORMAL).proxy(way).build();
                 HttpResponse<byte[]> r = http.send(HttpRequest.newBuilder(URI.create(String.format(URL, mapId)))
                         .timeout(Duration.ofSeconds(20)).GET().build(), HttpResponse.BodyHandlers.ofByteArray());
                 String type = r.headers().firstValue("content-type").orElse("");

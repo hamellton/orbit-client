@@ -286,7 +286,8 @@ public final class OrbitMain {
         AuthClient auth = new AuthClient(new HttpSession("", route.httpProxy()), AuthClient.Endpoints.production());
         AccountLogin login = new AccountLogin(auth, vault, loginOf(account), serverOf(account));
         feed.setServer(login.server());
-        feed.setProxy(route::describe, !route.direct());
+        feed.setProxy(route::describe, !route.direct(), route.selector());
+        MinimapBackgrounds.knownWay(route.selector(), !route.direct());
         GameListener listener = new GameListener() {
             @Override
             public void onPacket(Packet p) {
@@ -345,8 +346,8 @@ public final class OrbitMain {
     }
 
     /**
-     * The account's proxy from the vault: its website requests, game sockets and the minimap pictures
-     * all go through it.
+     * The account's proxy from the vault: its website requests, game sockets and its map's pictures all go
+     * through it.
      */
     private static ProxyRoute route(String account, Vault vault) throws AuthException {
         orbit.secrets.Account a = vault.get(loginOf(account));
@@ -363,7 +364,6 @@ public final class OrbitMain {
         try {
             ProxyRoute route = ProxyRoute.of(spec);
             log.info("Account «{}»: {}", account, spec.describe());
-            MinimapBackgrounds.useProxy(route.selector());
             return route;
         } catch (java.io.IOException e) {
             throw new AuthException(AuthException.Reason.UNAVAILABLE, "Proxy did not start: " + e.getMessage(), e);

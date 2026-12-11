@@ -232,7 +232,7 @@ final class MinimapPanel extends JPanel {
 
         ViewSettings.MapBackground ground = ViewSettings.shared().mapBackground();
         java.awt.image.BufferedImage bg = hero.id() == 0 || ground != ViewSettings.MapBackground.PICTURE
-                ? null : MinimapBackgrounds.get(hero.mapId());
+                ? null : MinimapBackgrounds.get(hero.mapId(), feed.way());
         double dpi = Math.max(1, g.getTransform().getScaleX());
         // the map's name as is usual: «3-BL→2-BL» while a jump is under way
         String title = w.jumpingTo() != 0 && w.jumpingTo() != map.id() && hero.id() != 0

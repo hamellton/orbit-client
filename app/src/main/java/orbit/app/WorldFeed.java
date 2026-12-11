@@ -210,10 +210,21 @@ public final class WorldFeed {
     private volatile java.util.function.Supplier<String> proxy = () -> "";
     private volatile boolean proxied;
 
-    /** What the window shows about the account's proxy ({@code SOCKS5 1.2.3.4:1080 · IP 5.6.7.8}). */
-    public void setProxy(java.util.function.Supplier<String> describe, boolean viaProxy) {
+    private volatile java.net.ProxySelector way;
+
+    /**
+     * What the window shows about the account's proxy ({@code SOCKS5 1.2.3.4:1080 · IP 5.6.7.8}) and the account's
+     * network way for what the window itself downloads (the map pictures): its proxy, or none for a direct account.
+     */
+    public void setProxy(java.util.function.Supplier<String> describe, boolean viaProxy, java.net.ProxySelector way) {
         proxy = describe;
         proxied = viaProxy;
+        this.way = way;
+    }
+
+    /** The account's network way ({@code null} before its first start). */
+    public java.net.ProxySelector way() {
+        return way;
     }
 
     /** The network line: through which proxy and from which IP, or directly from which IP. */

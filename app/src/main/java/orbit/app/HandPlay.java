@@ -170,11 +170,12 @@ public final class HandPlay {
             if (!h.route().direct()) {
                 h.route().verify(); // a dead proxy: no client at all, never a direct one
             }
-            String gameIp = InetAddress.getByName(session.gameHost()).getHostAddress();
+            // the host name, not an address looked up here: a proxied account's proxy resolves it (no local DNS query)
+            String gameHost = session.gameHost();
             Upstream up = h.route().direct() ? Upstream.DIRECT
                     : (host, port) -> h.route().connector().open(host, port, 15_000);
             WorldFeed feed = h.feed();
-            relay = new HandRelay(gameIp, ports, dir, up, (upstream, p, nanos) -> {
+            relay = new HandRelay(gameHost, ports, dir, up, (upstream, p, nanos) -> {
                 if (upstream) {
                     feed.onSent(p, nanos);
                 } else {

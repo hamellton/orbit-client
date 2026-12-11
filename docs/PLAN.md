@@ -97,6 +97,18 @@ Fixed decisions:
       *Two accounts at once (2026-11-11):* one through SOCKS5, the other through HTTP, each
       with its own external IP (`proxy-check` of both in one process), both 3 min in the game, no errors; the
       second one's free HTTP proxy dropped the connection after 2.5 min — the bot reconnected through it in 5 s.
+      *Audit of every network call (2026-12-11):* the site (every `HttpSession` is made with the account's
+      `route.httpProxy()`), the game socket and its policy request (`route.connector()`), the proxy check and the
+      official client of «Play by hand» (Chromium with `--proxy-server` to the relay, the relay out by the account's
+      connector) all go through the account's proxy; the selector holds the one relay and no DIRECT, so nothing falls
+      back to a direct connection. Two gaps found and closed: the map pictures used one proxy for the whole program
+      (the first proxied account's; a picture asked before it, or by an account without a proxy started first, went
+      directly) — now each account's map downloads by that account's own way (`WorldFeed.way()`: its proxy, or directly
+      for an account without one), the config's zones window by a started account's way (a proxied one first), and with
+      no way known only what is on disk is shown (the observe/replay modes download nothing); «Play by hand» looked the
+      game host up in the local DNS — now the host name goes to the relay and the proxy resolves it. Not through the
+      account's proxy on purpose: the bot's own updates (the release server) and the client download (its release
+      page) — no game server and no account in them.
 - [~] 3.3 Secret vault: local encryption of passwords/sessions, masking in logs.
       A vault may go without a master password (chosen setting for now): it is then encrypted with a fixed internal
       key, opens without asking (the window, the CLI tools, `ORBIT_MASTER_PASSWORD` not needed) and stays readable to
