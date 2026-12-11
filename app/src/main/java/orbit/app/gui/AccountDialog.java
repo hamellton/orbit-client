@@ -26,8 +26,9 @@ import orbit.secrets.VaultException;
 
 /**
  * Adds or edits an account: the vault name, website login, password, server, proxy (with a check
- * through it) and the config it runs. Secrets go only into the vault; the password field left empty
- * keeps the saved password.
+ * through it) and the config it runs. Secrets go only into the vault. The saved password is shown in a locked field,
+ * «change» unlocks it; the dosid field holds the chosen server's website session (pasted from a browser after a captcha,
+ * empty = forget it and log in by the password).
  */
 final class AccountDialog {
 
@@ -40,7 +41,11 @@ final class AccountDialog {
     private final JDialog dialog;
     private final JTextField name = new JTextField(20);
     private final JTextField login = new JTextField(20);
-    private final JPasswordField password = new JPasswordField(20);
+    private final JTextField password = new JTextField(20);
+    private final JCheckBox changePassword = new JCheckBox(orbit.app.I18n.t("change"));
+    private final JTextField dosid = new JTextField(28);
+    /** The server whose session the dosid field shows now. */
+    private String dosidServer;
     private final JComboBox<String> server = new JComboBox<>(SERVERS);
     private final JPasswordField proxy = new JPasswordField(28);
     private final JCheckBox showProxy = new JCheckBox(orbit.app.I18n.t("show"));
@@ -85,7 +90,13 @@ final class AccountDialog {
             login.setText(a.username());
             server.setSelectedItem(a.home());
             proxy.setText(a.proxy() == null ? "" : a.proxy());
-            password.putClientProperty("JTextField.placeholderText", a.password() != null ? orbit.app.I18n.t("do not change") : orbit.app.I18n.t("not set"));
+            password.setText(a.password() == null ? "" : a.password());
+            password.putClientProperty("JTextField.placeholderText", orbit.app.I18n.t("not set"));
+            password.setEnabled(false);
+            changePassword.addActionListener(e -> password.setEnabled(changePassword.isSelected()));
+            dosidServer = a.home();
+            dosid.setText(nullToEmpty(a.dosidFor(dosidServer)));
+            server.addActionListener(e -> showDosidOf(String.valueOf(server.getSelectedItem())));
             try {
                 AccountSettings.Entry entry = AccountSettings.load(AccountSettings.DEFAULT_FILE).account(editing);
                 String c = entry.config();
@@ -110,6 +121,7 @@ final class AccountDialog {
             name.putClientProperty("JTextField.placeholderText", orbit.app.I18n.t("e.g. main"));
         }
         proxy.putClientProperty("JTextField.placeholderText", orbit.app.I18n.t("empty — direct"));
+        dosid.putClientProperty("JTextField.placeholderText", orbit.app.I18n.t("not saved — login by the password"));
 
         JButton check = new JButton(orbit.app.I18n.t("Check"));
         check.addActionListener(e -> checkProxy(check));
@@ -118,8 +130,19 @@ final class AccountDialog {
         int row = 0;
         row = row(form, row, orbit.app.I18n.t("Name"), name, orbit.app.I18n.t("The name in the bot: tab, log"));
         row = row(form, row, orbit.app.I18n.t("Login"), login, null);
-        row = row(form, row, orbit.app.I18n.t("Password"), password, null);
+        if (editing != null) {
+            JPanel passwordRow = new JPanel(new BorderLayout(6, 0));
+            passwordRow.add(password, BorderLayout.CENTER);
+            passwordRow.add(changePassword, BorderLayout.EAST);
+            row = row(form, row, orbit.app.I18n.t("Password"), passwordRow, null);
+        } else {
+            row = row(form, row, orbit.app.I18n.t("Password"), password, null);
+        }
         row = row(form, row, orbit.app.I18n.t("Server"), server, orbit.app.I18n.t("E.g. int1 (GE1) or ru1"));
+        if (editing != null) {
+            row = row(form, row, "dosid", dosid, orbit.app.I18n.t(
+                    "The site's session of this server (the dosid cookie from a browser logged in to it): pasted after a captcha, the bot logs in with it at its next login without the password"));
+        }
         JPanel proxyRow = new JPanel(new BorderLayout(6, 0));
         proxyRow.add(proxy, BorderLayout.CENTER);
         proxyRow.add(showProxy, BorderLayout.EAST);
@@ -163,7 +186,7 @@ final class AccountDialog {
         row = row(form, row, "", shipsRow, running ? orbit.app.I18n.t("The account is running: the list updates at each bot login")
                 : orbit.app.I18n.t("Site login (no game), as the bot does: the saved login, else the password; through the account's proxy"));
         if (running) {
-            JLabel note = new JLabel(orbit.app.I18n.t("Login, password and proxy — from the next start"));
+            JLabel note = new JLabel(orbit.app.I18n.t("Login, password and proxy — from the next start; dosid — from the next login"));
             note.setForeground(Theme.DIM);
             row = row(form, row, "", note, null);
         }
@@ -216,6 +239,21 @@ final class AccountDialog {
             field.setToolTipText(tip);
         }
         return row + 1;
+    }
+
+    private static String nullToEmpty(String s) {
+        return s == null ? "" : s;
+    }
+
+    /** The server was changed: the field shows that server's session (a typed one for the previous server is dropped). */
+    private void showDosidOf(String srv) {
+        String s = srv == null ? "" : srv.strip().toLowerCase(java.util.Locale.ROOT);
+        if (editing == null || s.equals(dosidServer) || !s.matches("[a-z]{2,3}\\d{1,3}")) {
+            return;
+        }
+        Account a = vault.get(editing);
+        dosidServer = s;
+        dosid.setText(a == null ? "" : nullToEmpty(a.dosidFor(s)));
     }
 
     private String proxyText() {
@@ -285,7 +323,7 @@ final class AccountDialog {
         String user = login.getText().strip();
         String srv = String.valueOf(server.getSelectedItem()).strip().toLowerCase(java.util.Locale.ROOT);
         String proxyValue = proxyText();
-        char[] pw = password.getPassword();
+        char[] pw = password.getText().toCharArray();
         try {
             if (!n.matches("[\\p{L}\\p{N}_.-]{1,64}")) {
                 showError(orbit.app.I18n.t("Name: letters, digits, _ . - (up to 64)"));
@@ -323,7 +361,10 @@ final class AccountDialog {
             }
             String proxyStored = spec.direct() ? null : proxyValue;
             Account old = editing == null ? null : vault.get(editing);
-            String pass = pw.length > 0 ? new String(pw) : old == null ? null : old.password();
+            String pass = old == null || password.isEnabled() ? (pw.length > 0 ? new String(pw) : null) : old.password();
+            if (old != null && password.isEnabled() && pass == null) {
+                pass = old.password(); // «change» ticked and left empty: kept
+            }
             Account a;
             if (old == null || !old.username().equals(user)) {
                 a = new Account(user, pass, srv, null, proxyStored); // another login: its sessions are not ours
@@ -331,6 +372,11 @@ final class AccountDialog {
                 a = new Account(user, pass, old.server(), old.dosid(), proxyStored, old.dosids());
                 if (!a.home().equals(srv)) {
                     a = a.withServer(srv);
+                }
+                String d = dosid.getText().strip();
+                String shown = dosidServer == null ? srv : dosidServer;
+                if (!d.equals(nullToEmpty(old.dosidFor(shown)))) {
+                    a = a.withDosidFor(shown, d.isEmpty() ? null : d);
                 }
             }
             AccountSettings.PalladiumShips pair = chosenShips();

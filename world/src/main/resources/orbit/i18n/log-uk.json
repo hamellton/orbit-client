@@ -834,7 +834,7 @@
  "Cannot rename ": "Не перейменувати ",
  "Cannot save ": "Не вдалося зберегти ",
  "Cannot save config «": "Не вдалося зберегти конфіг «",
- "Captcha on the site: enter the dosid from the browser": "Капча на сайті: вкажіть dosid із браузера",
+ "Captcha on the site: paste the dosid from a browser into the account window": "Капча на сайті: вставте dosid із браузера у вікно акаунта",
  "Cards beside:  ": "Картки збоку:  ",
  "Careful": "Обережно",
  "Cargo": "Трюм",

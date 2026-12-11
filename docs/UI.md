@@ -242,7 +242,14 @@ Go through every point before a commit; what is deliberately not done is recorde
   The window is common to the three looks; rendered off-window in both themes and en/ru/uk (the long choice wraps the list
   to its own line, nothing cut). Not checked live — in §4.
 
+- The account window (2026-12-11): the saved password is shown in plain text in a locked field, «change» unlocks it
+  (left empty it keeps the saved one); a «dosid» row holds the site session of the chosen server (changing the server
+  shows that server's one; emptied = forgotten, the next login uses the password). A running account takes a pasted dosid
+  at its next login: the login reads the same vault the window writes. The captcha message now points to this field.
+  The window is common to the three looks; en/ru/uk added. Not rendered and not checked live — in §4.
+
 ### §4. Open (undecided or not checked live)
+- The account window's password and dosid rows (2026-12-11): built and tested, not rendered off-window, not checked live, not on Windows.
 - The «Collecting» tab's «Invisibility» block (2026-12-09): checked by off-window rendering only; live and on Windows not yet.
 - Classic's tiles' flush edge (2026-12-08, double borders): checked by off-window rendering in both themes and all
   three sizes; live and on Windows (where the screenshot came from) not checked yet.

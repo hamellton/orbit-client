@@ -1004,7 +1004,7 @@
  "Cannot save the config choice: {}": "Не зберегти вибір конфігу: {}",
  "Cannot save {}: {}": "Не вдалося зберегти {}: {}",
  "Cannot write {}: {}": "Не записати {}: {}",
- "Captcha on the site: enter the dosid from the browser": "Капча на сайті: вкажіть dosid із браузера",
+ "Captcha on the site: paste the dosid from a browser into the account window": "Капча на сайті: вставте dosid із браузера у вікно акаунта",
  "Cards beside:  ": "Картки збоку:  ",
  "Careful": "Обережно",
  "Cargo": "Трюм",
@@ -1928,7 +1928,6 @@
  "Login error [": "Помилка входу [",
  "Login failed: odd site answer (HTTP ": "Вхід не вдався: дивна відповідь сайту (HTTP ",
  "Login queue": "Черга входу",
- "Login, password and proxy — from the next start": "Логін, пароль і проксі — з наступного запуску",
  "Login: ": "Логін: ",
  "Logout": "Вихід",
  "Logout did not finish in two minutes — closing the connection": "Вихід із гри не завершився за дві хвилини — закриваю з'єднання",
@@ -3616,7 +3615,6 @@
  "died at the behemoth ": "загинув біля бегемота ",
  "direct — this computer's IP": "напряму — IP цього комп'ютера",
  "direct, no proxy": "напряму, без проксі",
- "do not change": "не змінювати",
  "do not damage NPCs": "не завдавати шкоди NPC",
  "do not damage players": "не завдавати шкоди гравцям",
  "do not die": "не загинути",
@@ -4725,5 +4723,9 @@
  "Where a new cloak comes from when the charges are spent": "Звідки брати нове маскування, коли заряди скінчилися",
  "Invisibility": "Невидимість",
  "When it runs out": "Коли скінчилося",
- "The purchase keeps the uridium reserve of the «Buying» tab. The kill and behemoth modules' own invisibility comes first.": "Покупка дотримується запасу уридію з вкладки «Покупки». Власна невидимість модулів вбивства NPC і бегемота важливіша."
+ "The purchase keeps the uridium reserve of the «Buying» tab. The kill and behemoth modules' own invisibility comes first.": "Покупка дотримується запасу уридію з вкладки «Покупки». Власна невидимість модулів вбивства NPC і бегемота важливіша.",
+ "change": "змінити",
+ "not saved — login by the password": "не збережено — вхід за паролем",
+ "The site's session of this server (the dosid cookie from a browser logged in to it): pasted after a captcha, the bot logs in with it at its next login without the password": "Сесія сайту для цього сервера (cookie dosid із браузера, де виконано вхід): вставте після капчі — бот увійде з нею під час наступного входу без пароля",
+ "Login, password and proxy — from the next start; dosid — from the next login": "Логін, пароль і проксі — з наступного запуску; dosid — з наступного входу"
 }

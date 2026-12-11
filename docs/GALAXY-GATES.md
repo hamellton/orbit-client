@@ -246,7 +246,10 @@ The pet's default mode "Kamikaze" (as in the reference bot) is not adopted — i
   once after the gates. A refused spin — ask for the build window again at once, not skip the gate for 5 min.
 - **Spins:** for the gate nearest to completion, not the first in the list.
 - **Stopping in the gates:** the stage is finished until the home portal shows, the exit — on x-1. The setting
-  `holdBeforePortal` — wait before the stage portal (a safe moment for a restart).
+  `holdBeforePortal` — wait before the stage portal (a safe moment for a restart). The program waits for that logout as
+  long as the ship is on an instanced map (gates, Trinity, LoW, an escort); the two-minute limit of a stop counts only on
+  an ordinary map, and «Close now» still closes at once. Until 2026-12-11 the limit counted in the gates too: «Stop all»
+  pressed amid a Trinity fight closed two accounts' connections two minutes later, the run lost.
 - **The last stage** — by the stage the server sends, and the NPC wave numbers.
 - Kamikaze: the pet showed the old 5 % HP (Kristallin) and exploded for nothing — the pet's HP is forgotten when it is destroyed
   and repaired.

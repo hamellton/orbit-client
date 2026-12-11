@@ -806,7 +806,8 @@ public final class OrbitMain {
                     planRefresh(conn, run.runner(), game);
                     if (closed.get()) {
                         // stopped while logging in: the stop found no module to finish, so finish this one
-                        Thread.ofPlatform().name("stop-" + accountName).start(() -> run.finish(conn));
+                        Thread.ofPlatform().name("stop-" + accountName).start(() -> run.finish(conn,
+                                () -> orbit.config.GateCatalog.instanced(feed.snapshot().hero().mapId())));
                     }
                     run.done().await();
                     conn.close();
@@ -939,7 +940,7 @@ public final class OrbitMain {
             ModuleRun run = current.get();
             GameConnection c = currentConn.get();
             if (run != null && c != null) {
-                run.finish(c);
+                run.finish(c, () -> orbit.config.GateCatalog.instanced(feed.snapshot().hero().mapId()));
             }
         };
         java.util.function.Consumer<String> switchConfig = name -> {
@@ -1566,12 +1567,37 @@ public final class OrbitMain {
                              CountDownLatch done, java.util.concurrent.atomic.AtomicBoolean commanded,
                              orbit.bot.run.ConfigWatch watch, java.util.concurrent.atomic.AtomicBoolean connectionEnded) {
 
-        /** Asks for a graceful stop (portal, logout) and waits for it, at most two minutes; then closes. */
-        void finish(GameConnection conn) {
+        /**
+         * Asks for a graceful stop (portal, logout) and waits for it; then closes. Amid a run (a gate, Trinity, LoW, an
+         * escort: {@code inRun}) the game lets nobody out and the runner plays the stage on to the home portal, so the wait
+         * has no limit there; the two minutes count only on an ordinary map. «Close now» ends it at once by its own way.
+         * Live 2026-12-11: «Stop all» closed two accounts' connections amid a Trinity fight after two minutes.
+         */
+        void finish(GameConnection conn, java.util.function.BooleanSupplier inRun) {
             stopRequested.set(true);
+            long free = System.nanoTime(); // the last moment seen amid a run (or the stop asked)
+            boolean told = false;
             try {
-                if (!done.await(2, java.util.concurrent.TimeUnit.MINUTES)) {
-                    log.warn("Logout did not finish in two minutes — closing the connection");
+                while (!done.await(1, java.util.concurrent.TimeUnit.SECONDS)) {
+                    if (conn.closed()) {
+                        break;
+                    }
+                    boolean running;
+                    try {
+                        running = inRun.getAsBoolean();
+                    } catch (RuntimeException e) {
+                        running = false;
+                    }
+                    if (running) {
+                        if (!told) {
+                            told = true;
+                            log.info("Logout waits for the run's end (a gate or another instanced map)");
+                        }
+                        free = System.nanoTime();
+                    } else if (System.nanoTime() - free > java.util.concurrent.TimeUnit.MINUTES.toNanos(2)) {
+                        log.warn("Logout did not finish in two minutes — closing the connection");
+                        break;
+                    }
                 }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();

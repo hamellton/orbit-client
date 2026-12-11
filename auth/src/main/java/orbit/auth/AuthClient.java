@@ -262,7 +262,7 @@ public final class AuthClient {
             String formBody = form.group(2);
             if (formBody.contains("data-sitekey") || formBody.contains("h-captcha")) {
                 return new AuthException(AuthException.Reason.CAPTCHA_REQUIRED,
-                        "Captcha on the site: enter the dosid from the browser");
+                        "Captcha on the site: paste the dosid from a browser into the account window");
             }
             return new AuthException(AuthException.Reason.INVALID_CREDENTIALS,
                     "Wrong login or password");
