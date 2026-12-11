@@ -1367,6 +1367,8 @@
  "Engines": "Двигуни",
  "Enrich": "Збагачувати",
  "Enrich from the hold per config settings («Enrichment» tab)": "Збагачувати з трюму за налаштуваннями конфігу (вкладка «Збагачення»)",
+ "Chosen by the leveling mode itself; not changed here": "Обирає сам режим прокачки; тут не змінюється",
+ "The program's own config is not changed here: copy it to change this": "Конфіг програми тут не змінюється: скопіюйте його, щоб змінити",
  "Enriched with · left": "Чим збагачено · залишилось",
  "Enrichment": "Збагачення",
  "Enrichment (from the game) and Skylab (from the site) — now": "Збагачення (з гри) і Скайлаб (з сайту) — зараз",

@@ -85,6 +85,12 @@ The account screen's ☰ menu ends with a heading «Config «name»» (not click
 config, so every account on it) and two ticks: «Enrich from the hold» and «Bring ore from Skylab» (were «Enrichment»
 and «Skylab» with nothing saying what they switch). Board keeps its two checkboxes.
 
+On a config of the program (the «Leveling» folder, «Default»: read-only, never written) both switches, the Board
+checkboxes and the Classic/iBot ticks alike, are greyed out with a tooltip: for a leveling config «Chosen by the leveling
+mode itself; not changed here», for another program config «The program's own config is not changed here: copy it to
+change this». Before, they looked clickable and a click ended in «Config not saved». The state shown is still the
+config's own (a leveling config with enrichment on shows the tick set).
+
 ## 2. Checklist for any interface change (a rule, see `CLAUDE.md`)
 
 Go through every point before a commit; what is deliberately not done is recorded here in §4 «Open» with the reason.
@@ -278,6 +284,8 @@ Go through every point before a commit; what is deliberately not done is recorde
 
 ### §4. Open (undecided or not checked live)
 - Status colours and Classic's ☰ heading with «Enrich from the hold» / «Bring ore from Skylab» (2026-12-11): tests only, not rendered, not checked live, not on Windows.
+- The enrichment and Skylab switches greyed out on a program config (2026-12-11): built and tested, not rendered in the
+  looks and themes, not checked live, not on Windows; the greyed look is Swing's own disabled state in every look.
 - The settings window's «Check now» and last-check line (2026-12-11): rendered off-window in both themes in English only; ru/uk, live and Windows not checked.
 - The account window's password and dosid rows (2026-12-11): built and tested, not rendered off-window, not checked live, not on Windows.
 - The «Collecting» tab's «Invisibility» block (2026-12-09): checked by off-window rendering only; live and on Windows not yet.

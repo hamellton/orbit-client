@@ -34,13 +34,20 @@ import orbit.app.WorldFeed;
 final class AccountView extends JPanel {
 
     /** The account's config as saved, {@code null} when none. */
-    private static orbit.config.BotConfig quickConfig(java.util.function.Supplier<String> name) {
+    /** The account's config for the quick switches, and whether it is the program's own (read-only, never written). */
+    private record Quick(orbit.config.BotConfig config, boolean program, boolean leveling) {
+    }
+
+    private static Quick quickConfig(java.util.function.Supplier<String> name) {
         String n = name.get();
         if (n == null) {
             return null;
         }
         try {
-            return orbit.config.ConfigStore.openDefault().load(n);
+            var store = orbit.config.ConfigStore.openDefault();
+            boolean program = store.isDefault(n);
+            return new Quick(store.load(n), program,
+                    program && orbit.config.ConfigStore.LEVELING_FOLDER.equals(store.folderOf(n)));
         } catch (java.io.IOException | RuntimeException e) {
             return null;
         }
@@ -596,11 +603,21 @@ final class AccountView extends JPanel {
                 + orbit.app.I18n.t(" into the current ship's cargo or with a ship change)"));
         java.util.function.Supplier<String> cfgName = tab.config() != null ? tab.config() : () -> null;
         boolean[] quickFilling = {false};
+        String enrichTip = enrichOn.getToolTipText();
+        String skylabTip = skylabOn.getToolTipText();
         Runnable showQuick = () -> {
-            orbit.config.BotConfig cfg = quickConfig(cfgName);
+            Quick q = quickConfig(cfgName);
+            orbit.config.BotConfig cfg = q == null ? null : q.config();
             quickFilling[0] = true;
-            enrichOn.setEnabled(cfg != null);
-            skylabOn.setEnabled(cfg != null);
+            // a program config (the leveling ones, «Default»): its own settings, the leveling mode's choice; not written
+            boolean writable = q != null && !q.program();
+            enrichOn.setEnabled(writable);
+            skylabOn.setEnabled(writable);
+            String locked = q == null || !q.program() ? null
+                    : q.leveling() ? orbit.app.I18n.t("Chosen by the leveling mode itself; not changed here")
+                    : orbit.app.I18n.t("The program's own config is not changed here: copy it to change this");
+            enrichOn.setToolTipText(locked != null ? locked : enrichTip);
+            skylabOn.setToolTipText(locked != null ? locked : skylabTip);
             if (cfg != null) {
                 var e = cfg.moduleSettings("enrich");
                 enrichOn.setSelected(e.path("enabled").asBoolean(false));
