@@ -46,8 +46,7 @@ import orbit.world.WorldSnapshot;
  */
 public final class ManagerWindow {
 
-    private static final Color BAD = new Color(0xff6b5b);
-    private static final Color WAIT = new Color(0xf59e0b);
+    private static final Color BAD = AccountStatus.Colors.BAD;
 
     /** A state's colour as words in the table: as it is on the dark ground, darker on the light one. */
     static Color words(Color c) {
@@ -1346,7 +1345,8 @@ public final class ManagerWindow {
     }
 
     private static AccountStatus status(ManagedAccount a) {
-        return a.phase() == ManagedAccount.Phase.STOPPED ? AccountStatus.OFFLINE : AccountStatus.of(a.feed());
+        return a.phase() == ManagedAccount.Phase.STOPPED ? (a.problem() != null ? AccountStatus.PROBLEM : AccountStatus.OFFLINE)
+                : AccountStatus.of(a.feed());
     }
 
     // ---- refresh ----
@@ -1858,7 +1858,12 @@ public final class ManagerWindow {
             case STOPPING -> orbit.world.I18n.phrase(a.feed().state());
             case RUNNING -> {
                 AccountStatus s = AccountStatus.of(a.feed());
-                yield s == AccountStatus.OFFLINE ? orbit.world.I18n.phrase(a.feed().state()) : s.label;
+                // out of the game: what it waits for in its own words (the login queue, a break, a ship change …)
+                yield switch (s) {
+                    case OFFLINE, STARTING, LINK_LOST, PROBLEM -> orbit.world.I18n.phrase(a.feed().state());
+                    case STUCK -> s.label + " — " + orbit.world.I18n.phrase(a.feed().state());
+                    default -> s.label;
+                };
             }
         };
     }
@@ -1867,10 +1872,7 @@ public final class ManagerWindow {
         return switch (a.phase()) {
             case STOPPED -> a.problem() != null ? BAD : AccountStatus.OFFLINE.color;
             case STOPPING -> AccountStatus.OFFLINE.color; // leaving the game is ordinary: grey, as before (2026-12-05)
-            case RUNNING -> {
-                AccountStatus s = AccountStatus.of(a.feed());
-                yield s == AccountStatus.OFFLINE ? WAIT : s.color;
-            }
+            case RUNNING -> AccountStatus.of(a.feed()).color; // docs/UI.md «Status colours»
         };
     }
 

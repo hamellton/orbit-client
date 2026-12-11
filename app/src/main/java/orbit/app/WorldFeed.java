@@ -477,6 +477,53 @@ public final class WorldFeed {
         this.skylab = info;
     }
 
+    /**
+     * Why the account is out of the game while it runs (the status dot, docs/UI.md «Status colours»): {@code null} none
+     * told — a ship change, a map change or a login under way, «stuck» once that lasts {@link #STUCK_NANOS}.
+     */
+    public enum Away {
+        /** Waiting its turn to log in (the login queue): part of the start. */
+        STARTING,
+        /** Out by plan: a break or rest of the schedule, a module's rest, the wait for the bot update. */
+        PLANNED,
+        /** The login is tried again after a failed one: a connection matter. */
+        RETRY,
+        /** Something to look at (an error in its config). */
+        PROBLEM
+    }
+
+    /** Out of the game this long with no reason told (no connection matter, no plan): the account is stuck. */
+    public static final long STUCK_NANOS = 5 * 60_000_000_000L;
+    private volatile Away away;
+    private volatile long outSince;
+
+    public Away away() {
+        return away;
+    }
+
+    /** Sets why the account is out ({@code null} = none); the «out of the game» clock starts again. */
+    public void setAway(Away a) {
+        away = a;
+        outSince = 0;
+    }
+
+    /**
+     * Out of the game for how long, as seen by the callers each second: {@code inGame} restarts the clock, else it runs
+     * from the first call that found the account out (or the last {@link #setAway}).
+     */
+    public long outNanos(boolean inGame, long now) {
+        if (inGame) {
+            outSince = 0;
+            return 0;
+        }
+        long since = outSince;
+        if (since == 0) {
+            outSince = now;
+            return 0;
+        }
+        return now - since;
+    }
+
     private volatile boolean linkLost;
 
     /** The connection dropped and is being restored (until the ship is in game again). */
@@ -494,6 +541,8 @@ public final class WorldFeed {
 
     /** A new login is about to start: the last one's logout and clock no longer count. */
     public void newSession() {
+        away = null;
+        outSince = 0;
         loggedOut = false;
         endedByItself = false;
         sessionStart = 0;
@@ -517,6 +566,7 @@ public final class WorldFeed {
     public void stopped() {
         loggedOut = true;
         linkLost = false;
+        away = Away.PLANNED; // out of the game by a stop: no longer «logging in», never «stuck»
         endSession();
     }
 

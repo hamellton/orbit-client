@@ -64,6 +64,27 @@ client). Windows draws no shadows around menus and fields — the contrast of bo
 mandatory (`Theme.CONTROL_BORDER`, `Theme.MENU`). On Windows the screen scale and the taskbar reduce the space — limit
 window sizes to the screen (`ManagerWindow.ibotHeight`).
 
+### Status colours (the dot of a tab, the row's state, the header chip; `AccountStatus`, every look)
+
+The colour says whether all is well, not what happens in the game:
+
+| Colour | When |
+|---|---|
+| Green | the bot works: in game, in combat, destroyed and repairing, on the way in (a login, a ship change, a map change, the login queue) |
+| Yellow | the connection only: lost and being restored, a login tried again after a failed one |
+| Grey | out by plan: not started, stopped by hand, logging out by «Stop», a break or rest of the schedule, a module's rest, the wait for the bot update |
+| Red | needs a look: stopped by a problem (failed logins, a captcha, an error), an error in its config, or running but out of the game over 5 minutes with no reason told («Stuck») |
+
+A group's dot: red when one of its accounts is red, else yellow when one is yellow, else green when one runs, else grey.
+The reason comes from where the program waits out of the game (`OrbitMain.restUntil` → `WorldFeed.Away`); «Stuck» is
+`WorldFeed.STUCK_NANOS`. Until 1.0.9 a destroyed ship was red and a ship change or a login yellow or grey.
+
+### Classic: enrichment and Skylab
+
+The account screen's ☰ menu ends with a heading «Config «name»» (not clickable; its tooltip: the switches change this
+config, so every account on it) and two ticks: «Enrich from the hold» and «Bring ore from Skylab» (were «Enrichment»
+and «Skylab» with nothing saying what they switch). Board keeps its two checkboxes.
+
 ## 2. Checklist for any interface change (a rule, see `CLAUDE.md`)
 
 Go through every point before a commit; what is deliberately not done is recorded here in §4 «Open» with the reason.
@@ -256,6 +277,7 @@ Go through every point before a commit; what is deliberately not done is recorde
   machine's Java preferences.
 
 ### §4. Open (undecided or not checked live)
+- Status colours and Classic's ☰ heading with «Enrich from the hold» / «Bring ore from Skylab» (2026-12-11): tests only, not rendered, not checked live, not on Windows.
 - The settings window's «Check now» and last-check line (2026-12-11): rendered off-window in both themes in English only; ru/uk, live and Windows not checked.
 - The account window's password and dosid rows (2026-12-11): built and tested, not rendered off-window, not checked live, not on Windows.
 - The «Collecting» tab's «Invisibility» block (2026-12-09): checked by off-window rendering only; live and on Windows not yet.

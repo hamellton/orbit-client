@@ -4732,5 +4732,11 @@
  "Asks the update server now instead of waiting for the next check (every 5 minutes)": "Запитати сервер оновлень зараз, не чекаючи наступної перевірки (раз на 5 хвилин)",
  "Not checked yet": "Ще не перевірялося",
  "Last check failed": "Остання перевірка не вдалася",
- "Last check": "Остання перевірка"
+ "Last check": "Остання перевірка",
+ "Problem": "Проблема",
+ "Stuck": "Застряг",
+ "No config": "Немає конфігу",
+ "The switches below change this config: every account on it": "Перемикачі нижче змінюють цей конфіг: у всіх акаунтів на ньому",
+ "Enrich from the hold": "Збагачувати з трюму",
+ "Bring ore from Skylab": "Возити руду зі Скайлабу"
 }

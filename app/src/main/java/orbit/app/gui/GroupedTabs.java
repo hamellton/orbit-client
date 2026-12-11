@@ -284,26 +284,30 @@ final class GroupedTabs {
         return p;
     }
 
-    /** One account's state: a stopped one of the manager is not in game. */
+    /** One account's state: a stopped one of the manager is not in game (red when it stopped by a problem). */
     static AccountStatus statusOf(MainWindow.Tab t) {
-        return t.managed() != null && t.managed().phase() == ManagedAccount.Phase.STOPPED ? AccountStatus.OFFLINE
-                : AccountStatus.of(t.feed());
+        if (t.managed() != null && t.managed().phase() == ManagedAccount.Phase.STOPPED) {
+            return t.managed().problem() != null ? AccountStatus.PROBLEM : AccountStatus.OFFLINE;
+        }
+        return AccountStatus.of(t.feed());
     }
 
     /**
-     * A group's light: yellow when one of its accounts has lost the link, else green when at
-     * least one is in the game, else grey.
+     * A group's light (docs/UI.md «Status colours»): red when one of its accounts needs a look, else yellow when one has
+     * lost the link, else green when at least one runs, else grey.
      */
     static AccountStatus together(List<MainWindow.Tab> in) {
         boolean playing = false;
+        boolean link = false;
         for (MainWindow.Tab t : in) {
             AccountStatus s = statusOf(t);
-            if (s == AccountStatus.LINK_LOST) {
-                return AccountStatus.LINK_LOST;
+            if (s.alarm()) {
+                return AccountStatus.PROBLEM;
             }
+            link |= s == AccountStatus.LINK_LOST;
             playing |= s != AccountStatus.OFFLINE;
         }
-        return playing ? AccountStatus.ONLINE : AccountStatus.OFFLINE;
+        return link ? AccountStatus.LINK_LOST : playing ? AccountStatus.ONLINE : AccountStatus.OFFLINE;
     }
 
     /** Each second: the titles and tooltips of the own tabs follow the game. */

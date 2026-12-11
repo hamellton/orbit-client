@@ -520,9 +520,15 @@ public final class DeckView {
         }
     }
 
+    /** A group's light as the rows' (docs/UI.md «Status colours»): red, else yellow, else green, else grey. */
     private static java.awt.Color groupColor(List<AccountRow> in) {
-        if (in.stream().anyMatch(r -> r.problem() != null)) {
-            return new java.awt.Color(0xe0605a);
+        java.awt.Color bad = new java.awt.Color(0xff6b5b);
+        java.awt.Color link = new java.awt.Color(0xf59e0b);
+        if (in.stream().anyMatch(r -> r.problem() != null || bad.equals(r.color()))) {
+            return bad;
+        }
+        if (in.stream().anyMatch(r -> link.equals(r.color()))) {
+            return link;
         }
         if (in.stream().anyMatch(AccountRow::running)) {
             return new java.awt.Color(0x34d399);

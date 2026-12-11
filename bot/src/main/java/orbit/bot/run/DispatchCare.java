@@ -287,7 +287,8 @@ public final class DispatchCare {
         long price = SLOT_PRICES[slots];
         if (h.uridium() < need) {
             tell("slot", "Dispatch: slot " + (slots + 1) + " (" + String.format("%,d", price).replace(',', ' ')
-                    + " uridium) bought from " + String.format("%,d", need).replace(',', ' ') + " uridium");
+                    + " uridium) is bought at " + String.format("%,d", need).replace(',', ' ')
+                    + " uridium; not yet"); // a wait, not a purchase (the old «bought from» read as one)
             return false;
         }
         log.info("Dispatch: buying slot {} for {} uridium (uridium {}, slots {})", slots + 1,

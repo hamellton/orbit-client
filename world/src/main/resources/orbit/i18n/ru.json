@@ -4732,5 +4732,11 @@
  "Asks the update server now instead of waiting for the next check (every 5 minutes)": "Спросить сервер обновлений сейчас, не дожидаясь следующей проверки (раз в 5 минут)",
  "Not checked yet": "Ещё не проверялось",
  "Last check failed": "Последняя проверка не удалась",
- "Last check": "Последняя проверка"
+ "Last check": "Последняя проверка",
+ "Problem": "Проблема",
+ "Stuck": "Застрял",
+ "No config": "Нет конфига",
+ "The switches below change this config: every account on it": "Переключатели ниже меняют этот конфиг: у всех аккаунтов на нём",
+ "Enrich from the hold": "Обогащать из трюма",
+ "Bring ore from Skylab": "Возить руду со Скайлаба"
 }

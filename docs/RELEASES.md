@@ -3,6 +3,18 @@
 The bot's published versions, «major.minor.patch» (docs/UPDATE.md «Version numbers»): what each one brought and how it
 was checked. Machines on a version take a newer one by themselves between their runs.
 
+## 1.0.9 (2026-12-11)
+
+- Status colours: green while the bot works (a fight, a destroyed ship and its repair, a ship change, a login, the login
+  queue), yellow for the connection only, grey when out by plan (stopped, a break, the wait for an update), red when it
+  needs a look (stopped by a problem, an error in its config, or out of the game over 5 minutes with no reason). Before,
+  a destroyed ship was red and a ship change yellow or grey (docs/UI.md «Status colours»).
+- Classic: the ☰ menu's two switches under a heading with the config's name, «Enrich from the hold» and «Bring ore from
+  Skylab» (docs/UI.md).
+- Dispatch: the wait for a slot reads «slot N (P uridium) is bought at X uridium; not yet» (was «… bought from …», which
+  read as a purchase).
+- Checked: all tests, new ones for the colours.
+
 ## 1.0.8 (2026-12-11)
 
 - Dispatch: a refused collect waits a minute and no longer stops the sending for 30 min; a refusal from an earlier session

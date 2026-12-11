@@ -239,6 +239,8 @@ final class AccountView extends JPanel {
     private java.util.function.Supplier<List<javax.swing.JMenuItem>> clientItems;
     private javax.swing.JCheckBox enrichSwitch;
     private javax.swing.JCheckBox skylabSwitch;
+    /** The running config's name for the menu's heading of the two switches ({@code null} none). */
+    private java.util.function.Supplier<String> switchConfig = () -> null;
     private Runnable editConfig;
 
     /**
@@ -266,9 +268,21 @@ final class AccountView extends JPanel {
         }
         m.add(mirrorMenu(orbit.app.I18n.t("More"), more));
         m.addSeparator();
-        for (javax.swing.JCheckBox box : new javax.swing.JCheckBox[] {enrichSwitch, skylabSwitch}) {
+        if (enrichSwitch != null || skylabSwitch != null) {
+            // what the two switches change: the config, so every account on it (docs/UI.md «Classic: enrichment and Skylab»)
+            String cfg = switchConfig.get();
+            javax.swing.JMenuItem head = new javax.swing.JMenuItem(cfg == null ? orbit.app.I18n.t("No config")
+                    : orbit.app.I18n.t("Config «") + cfg + "»");
+            head.setEnabled(false);
+            head.setToolTipText(orbit.app.I18n.t("The switches below change this config: every account on it"));
+            m.add(head);
+        }
+        String[] texts = {orbit.app.I18n.t("Enrich from the hold"), orbit.app.I18n.t("Bring ore from Skylab")};
+        javax.swing.JCheckBox[] boxes = {enrichSwitch, skylabSwitch};
+        for (int i = 0; i < boxes.length; i++) {
+            javax.swing.JCheckBox box = boxes[i];
             if (box != null) {
-                javax.swing.JCheckBoxMenuItem it = new javax.swing.JCheckBoxMenuItem(box.getText(), box.isSelected());
+                javax.swing.JCheckBoxMenuItem it = new javax.swing.JCheckBoxMenuItem(texts[i], box.isSelected());
                 it.setToolTipText(box.getToolTipText());
                 it.setEnabled(box.isEnabled());
                 it.addActionListener(e -> box.doClick(0));
@@ -611,6 +625,7 @@ final class AccountView extends JPanel {
         quick.add(enrichOn);
         quick.add(skylabOn);
         enrichSwitch = enrichOn;
+        switchConfig = cfgName;
         skylabSwitch = skylabOn;
 
         JButton pause = new JButton(orbit.app.I18n.t("Pause"));

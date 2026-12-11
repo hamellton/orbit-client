@@ -1539,8 +1539,33 @@ public final class OrbitMain {
     }
 
     /** The same, over as soon as {@code wake} says so (checked every second), when given. */
+    /** Why a rest is: the status dot's colour while it lasts (docs/UI.md «Status colours»). */
+    private static WorldFeed.Away awayOf(String why) {
+        if (why.equals("Login queue")) {
+            return WorldFeed.Away.STARTING;
+        }
+        if (why.equals("Retrying login")) {
+            return WorldFeed.Away.RETRY;
+        }
+        if (why.startsWith("Error in config")) {
+            return WorldFeed.Away.PROBLEM;
+        }
+        return WorldFeed.Away.PLANNED; // the schedule's breaks and rests, a module's rest, the wait for the bot update
+    }
+
     private static void restUntil(WorldFeed feed, java.util.concurrent.atomic.AtomicBoolean closed, Path stopFile,
                                   java.time.LocalDateTime until, String why, java.util.function.BooleanSupplier wake)
+            throws InterruptedException {
+        feed.setAway(awayOf(why));
+        try {
+            restFor(feed, closed, stopFile, until, why, wake);
+        } finally {
+            feed.setAway(null);
+        }
+    }
+
+    private static void restFor(WorldFeed feed, java.util.concurrent.atomic.AtomicBoolean closed, Path stopFile,
+                                java.time.LocalDateTime until, String why, java.util.function.BooleanSupplier wake)
             throws InterruptedException {
         java.time.LocalDateTime end = until == null ? java.time.LocalDateTime.now().plusMinutes(1) : until;
         String text = why + (wake != null ? ", no longer than" : "") + " until " + end.toLocalTime().withNano(0);

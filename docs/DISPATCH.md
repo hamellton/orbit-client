@@ -43,7 +43,8 @@ Analysis of 2026-11-19 and how it is built here (`orbit.bot.run.DispatchCare`, t
   5th at 250 000, so all three come one after another and 150 000 is left. The count is the server's slot count, nothing is
   kept on disk; after a purchase the next waits for the server's new slot count; a refusal (5 no resources, 11 no more
   slots) stops the dispatch actions for 30 min. Journal: «Dispatch: buying slot N for P uridium (…)», «Dispatch: slot
-  bought», while short «Dispatch: slot N (P uridium) bought from X uridium». On in the leveling configs only (docs/LEVELING.md
+  bought», while short «Dispatch: slot N (P uridium) is bought at X uridium; not yet» (until 1.0.9 «… bought from X
+  uridium», which read as a purchase). On in the leveling configs only (docs/LEVELING.md
   "Dispatch"); no window field (the leveling configs are read-only).
 - Not done: sending gates (`DispatchSendGateRequest`: a built gate is passed in 30 min for 1 GGEM, the reward as for a
   manual run — `docs/PLUS-SHIPS.md`).
