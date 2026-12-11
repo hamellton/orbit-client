@@ -248,7 +248,15 @@ Go through every point before a commit; what is deliberately not done is recorde
   at its next login: the login reads the same vault the window writes. The captcha message now points to this field.
   The window is common to the three looks; en/ru/uk added. Not rendered and not checked live — in §4.
 
+- The settings window's «Updates» block (2026-12-11): a line with the last answer of the update server («Last check: HH:MM»,
+  «Last check failed», «Checking…», «Not checked yet»; empty for a build that cannot update itself) and «Check now» beside
+  «Install now» — asks the server within 5 s instead of waiting for the next check (every 5 minutes ±1). The window is
+  common to the three looks; rendered off-window in both themes (English only: the render's language switch did not
+  take). Not checked live, not on Windows — in §4. A render must not call `I18n.choose`: it saves the language in the
+  machine's Java preferences.
+
 ### §4. Open (undecided or not checked live)
+- The settings window's «Check now» and last-check line (2026-12-11): rendered off-window in both themes in English only; ru/uk, live and Windows not checked.
 - The account window's password and dosid rows (2026-12-11): built and tested, not rendered off-window, not checked live, not on Windows.
 - The «Collecting» tab's «Invisibility» block (2026-12-09): checked by off-window rendering only; live and on Windows not yet.
 - Classic's tiles' flush edge (2026-12-08, double borders): checked by off-window rendering in both themes and all

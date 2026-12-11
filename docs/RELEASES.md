@@ -3,6 +3,13 @@
 The bot's published versions, «major.minor.patch» (docs/UPDATE.md «Version numbers»): what each one brought and how it
 was checked. Machines on a version take a newer one by themselves between their runs.
 
+## 1.0.7 (2026-12-11)
+
+- Update: a newer version is looked for every 5 minutes ±1 at random (was every 30); the manifest is asked for with its
+  last ETag / Last-Modified, so while nothing is published the answer is an empty «not modified» and the signature is not
+  read. The settings window shows when the update server last answered and has «Check now» (docs/UPDATE.md).
+- Checked: all tests; the settings window rendered off-window in both themes.
+
 ## 1.0.6 (2026-12-11)
 
 - Stop: a stop by hand waits for the logout as long as the ship is amid a run (gates, Trinity, LoW, an escort); the

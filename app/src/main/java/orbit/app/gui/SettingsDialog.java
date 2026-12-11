@@ -116,6 +116,14 @@ final class SettingsDialog {
 
         JLabel version = new JLabel();
         JLabel published = new JLabel();
+        JLabel checked = new JLabel();
+        checked.setForeground(Theme.DIM);
+        JButton check = new JButton(orbit.app.I18n.t("Check now"));
+        check.setToolTipText(orbit.app.I18n.t("Asks the update server now instead of waiting for the next check (every 5 minutes)"));
+        check.addActionListener(e -> {
+            Updater.checkNow();
+            check.setEnabled(false);
+        });
         JButton install = new JButton(orbit.app.I18n.t("Install now"));
         install.setToolTipText(orbit.app.I18n.t("The update is installed as soon as the accounts are out of their runs"));
         install.addActionListener(e -> {
@@ -128,8 +136,15 @@ final class SettingsDialog {
         c.gridy++;
         form.add(published, c);
         c.gridy++;
+        form.add(checked, c);
+        c.gridy++;
         c.insets = new Insets(6, 0, 0, 0);
-        form.add(install, c);
+        JPanel updateButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        updateButtons.setOpaque(false);
+        updateButtons.add(check);
+        updateButtons.add(javax.swing.Box.createHorizontalStrut(8));
+        updateButtons.add(install);
+        form.add(updateButtons, c);
         Runnable refresh = () -> {
             Updater.Status s = Updater.status();
             version.setText(orbit.app.I18n.t("This version") + ": " + (!s.shown().isEmpty()
@@ -138,6 +153,15 @@ final class SettingsDialog {
                     : s.patch() && s.available() == 0 ? orbit.app.I18n.t("The game was updated: the new version is not published yet")
                     : orbit.app.I18n.t("Available") + ": " + (s.available() > 0
                             ? orbit.app.I18n.t("version") + " " + s.availableShown() : orbit.app.I18n.t("nothing seen yet")));
+            long at = Updater.checkedAt();
+            String failed = Updater.checkFailed();
+            checked.setText(!s.enabled() ? " "
+                    : Updater.checking() ? orbit.app.I18n.t("Checking…")
+                    : at == 0 ? orbit.app.I18n.t("Not checked yet")
+                    : (failed != null ? orbit.app.I18n.t("Last check failed") : orbit.app.I18n.t("Last check")) + ": "
+                            + java.time.LocalTime.ofInstant(java.time.Instant.ofEpochMilli(at), java.time.ZoneId.systemDefault())
+                                    .withNano(0));
+            check.setEnabled(s.enabled() && !Updater.checking());
             if (install.isEnabled() || !install.getText().equals(orbit.app.I18n.t("Installing…"))) {
                 install.setEnabled(s.enabled() && s.newer());
             }

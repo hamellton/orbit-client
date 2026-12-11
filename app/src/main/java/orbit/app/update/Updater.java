@@ -35,7 +35,7 @@ import org.slf4j.LoggerFactory;
  *   <li>After a game patch (required): the accounts wait offline («Waiting for the bot update»); the manifest is read
  *       every 2 minutes until a release speaking the server's new protocol is published; it is installed once no
  *       account is in the game.</li>
- *   <li>A newer release (only for a build that is a release itself, every 30 minutes): the accounts that run are logged
+ *   <li>A newer release (every 5 minutes ±1, or at once by «Check now»): the accounts that run are logged
  *       out the usual way (as by their stop files) — an account in a gate, LoW or an escort only once it is back on an
  *       ordinary map, never amid a run — and the program restarts with them once all are out.</li>
  * </ul>
@@ -48,7 +48,15 @@ public final class Updater {
     private static final Logger log = LoggerFactory.getLogger("orbit.app.update");
 
     static final Duration REQUIRED_EVERY = Duration.ofMinutes(2);
-    static final Duration RELEASE_EVERY = Duration.ofMinutes(30);
+    /**
+     * A newer release is looked for every 5 minutes, ±1 minute at random so many programs do not ask at the same second.
+     * A check costs two requests of a few hundred bytes, and only one (an empty «not modified» answer) while nothing new is
+     * published: the manifest is asked for with its last ETag / Last-Modified.
+     */
+    static final Duration RELEASE_EVERY = Duration.ofMinutes(5);
+    static final Duration RELEASE_JITTER = Duration.ofMinutes(1);
+    /** How often «the new bot version is not published yet» is repeated in the log after a game patch. */
+    static final Duration NOTICE_EVERY = Duration.ofMinutes(30);
     static final Duration FIRST_CHECK = Duration.ofMinutes(1);
     /** How long an account waits offline for the update before it tries the game again. */
     public static final Duration WAIT_FOR_UPDATE = Duration.ofMinutes(10);
@@ -66,6 +74,11 @@ public final class Updater {
     private static volatile Boolean auto;
     /** «Install now» was pressed: the next check installs what is published, as an automatic update would. */
     private static volatile boolean installNow;
+    /** «Check now» was pressed: the next loop step (within 5 s) asks the update server at once. */
+    private static volatile boolean checkNow;
+    /** When the update server last answered a check (ms), 0 = not yet; {@code checkFailed} = that check's error. */
+    private static volatile long checkedAt;
+    private static volatile String checkFailed;
     /** The newest release seen published, 0 = none seen. */
     private static volatile int available;
     /** The newest version seen published, as people see it, empty = none. */
@@ -83,6 +96,10 @@ public final class Updater {
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20))
             .followRedirects(HttpClient.Redirect.NORMAL).build();
     private Manifest staged;
+    /** The last manifest read and its validators: a «not modified» answer reuses it without the signature request. */
+    private Manifest lastManifest;
+    private String lastEtag;
+    private String lastModified;
     private Path stagedDir;
     /** A newer release: the accounts logged out for it, started again after it. */
     private List<String> restartWith;
@@ -236,6 +253,26 @@ public final class Updater {
         installNow = true;
     }
 
+    /** «Check now»: ask the update server within a few seconds instead of waiting for the next check. */
+    public static void checkNow() {
+        checkNow = true;
+    }
+
+    /** A «Check now» is waiting for its answer. */
+    public static boolean checking() {
+        return checkNow;
+    }
+
+    /** When the update server last answered (ms), 0 = not yet. */
+    public static long checkedAt() {
+        return checkedAt;
+    }
+
+    /** The last check's error, {@code null} when it went through. */
+    public static String checkFailed() {
+        return checkFailed;
+    }
+
     private static List<String> activeInOrder() {
         synchronized (ORDER) {
             List<String> out = new ArrayList<>();
@@ -272,13 +309,14 @@ public final class Updater {
                             stage(m);
                         }
                     } else if (now >= nextNotice) {
-                        nextNotice = now + RELEASE_EVERY.toMillis();
+                        nextNotice = now + NOTICE_EVERY.toMillis();
                         log.info("Bot update: the game was updated, the new bot version is not published yet — checking every {} min",
                                 REQUIRED_EVERY.toMinutes());
                     }
                 }
-                if (need == null && restartWith == null && (now >= nextRelease || installNow)) {
-                    nextRelease = now + RELEASE_EVERY.toMillis();
+                if (need == null && restartWith == null && (now >= nextRelease || installNow || checkNow)) {
+                    nextRelease = now + nextGap();
+                    checkNow = false;
                     Manifest m = fetch();
                     if (m != null) {
                         seen(m);
@@ -306,6 +344,9 @@ public final class Updater {
                             log.info("Bot update: this is the newest version ({})", build.shown());
                         }
                     }
+                }
+                if (checkNow && (need != null || restartWith != null)) {
+                    checkNow = false; // a patch is being looked for every 2 min, or an update is already on its way
                 }
                 if (staged != null && need == null && restartWith != null) {
                     // a regular update: each account out once it is not amid a run; one that started since is out too
@@ -354,10 +395,52 @@ public final class Updater {
         }
     }
 
+    /** The wait to the next check: {@link #RELEASE_EVERY} ± {@link #RELEASE_JITTER} at random. */
+    static long nextGap() {
+        long j = RELEASE_JITTER.toMillis();
+        return RELEASE_EVERY.toMillis() + java.util.concurrent.ThreadLocalRandom.current().nextLong(-j, j + 1);
+    }
+
     private Manifest fetch() throws IOException, GeneralSecurityException {
-        byte[] json = get("manifest.json");
-        byte[] sig = get("manifest.sig");
-        return Manifest.verified(json, sig, build.key());
+        try {
+            Manifest m = fetchManifest();
+            checkedAt = System.currentTimeMillis();
+            checkFailed = null;
+            return m;
+        } catch (IOException | GeneralSecurityException | RuntimeException e) {
+            checkedAt = System.currentTimeMillis();
+            checkFailed = e.getMessage();
+            throw e;
+        }
+    }
+
+    private Manifest fetchManifest() throws IOException, GeneralSecurityException {
+        HttpRequest.Builder r = HttpRequest.newBuilder(URI.create(build.url() + "manifest.json"))
+                .timeout(Duration.ofSeconds(30)).GET();
+        if (lastManifest != null && lastEtag != null) {
+            r.header("If-None-Match", lastEtag);
+        }
+        if (lastManifest != null && lastModified != null) {
+            r.header("If-Modified-Since", lastModified);
+        }
+        HttpResponse<byte[]> res;
+        try {
+            res = http.send(r.build(), HttpResponse.BodyHandlers.ofByteArray());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("interrupted");
+        }
+        if (res.statusCode() == 304 && lastManifest != null) {
+            return lastManifest; // nothing published since the last check
+        }
+        if (res.statusCode() != 200) {
+            throw new IOException("manifest.json: HTTP " + res.statusCode());
+        }
+        Manifest m = Manifest.verified(res.body(), get("manifest.sig"), build.key());
+        lastManifest = m;
+        lastEtag = res.headers().firstValue("ETag").orElse(null);
+        lastModified = res.headers().firstValue("Last-Modified").orElse(null);
+        return m;
     }
 
     private byte[] get(String name) throws IOException {

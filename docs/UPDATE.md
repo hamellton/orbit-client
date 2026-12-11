@@ -53,7 +53,8 @@ Contents: 1. what the user sees · 2. how the bot does it (code) · 3. the relea
   installed as soon as no account of the program is connected to the game. The accounts that were running start again
   after the restart. The release server builds such a release by itself within about 10 minutes of the patch (§3).
 - **A newer release (regular).** Only a build that is itself a published release (release number above 0) looks for
-  newer ones, every 30 minutes (the first check one minute after the start). When one is there it is downloaded and
+  newer ones every 5 minutes ±1 minute at random (the first check one minute after the start; every 30 minutes before
+  1.0.7). When one is there it is downloaded and
   each account that runs is logged out the usual way (as its stop file does: the fight finished, out at a portal or a
   base) — but never amid a run: an account in a gate (EBG too), LoW or a Mimesis escort (`GateCatalog.instanced` of its
   map) is asked only once it is back on an ordinary map, between runs; an account started meanwhile is asked too. Once
@@ -69,7 +70,11 @@ Contents: 1. what the user sees · 2. how the bot does it (code) · 3. the relea
 
 The gear ⚙ on every look's bar opens the settings window (docs/UI.md): language, look, theme and «Updates» — the setting
 «Update the bot by itself» (`local/update.properties`, key `auto`, on by default), this version (its release, or «built
-by hand»), the newest version seen published («Available»), and «Install now».
+by hand»), the newest version seen published («Available»), when the update server last answered, «Check now» and
+«Install now».
+
+- **Check now:** asks the update server at once (within 5 s) instead of waiting for the next check; a version found
+  is installed as any other — by itself with the setting on, else by «Install now».
 
 - **On:** both kinds of update above happen by themselves.
 - **Off:** nothing is installed by itself. After a game patch the accounts stop as before, with the message; the
@@ -182,7 +187,7 @@ hand). With the key brought along nothing changes for the bots but the address (
   (so a builder changed in the commit runs as changed), and copies the state back. The builder's exit code is the
   command's: a refused version or a failed build or test prints the reason (the failing test classes, the log
   `~/orbit-build/publish-<version>.log` on the server) and ends with an error, nothing published or copied back
-  (before 2026-12-08 such a failure still ended as a success). Every machine running a release takes it within 30 minutes,
+  (before 2026-12-08 such a failure still ended as a success). Every machine running a release takes it within about 6 minutes,
   between its runs. Published on purpose only.
 - `release.sh publish <commit> <version>` (on the server): the next sequence number and the given version (refused when
   not higher than the last), a clean checkout of the commit plus the protocol files
@@ -288,6 +293,9 @@ A host name of one's own (DNS) instead of an IP address would make a future move
 
 ## 9. Load
 
-One manifest request (a few hundred bytes) every 30 minutes, every 2 minutes only while waiting after a patch; the
-archive (about 9 MB) once per release. Nothing per frame or per account. On the server: nginx about 24 MB; the watch
+One manifest request every 5 minutes (±1 at random), every 2 minutes only while waiting after a patch. The manifest is
+asked for with its last ETag / Last-Modified: while nothing is published the answer is an empty «not modified» (304),
+and the signature (64 bytes) is read only with a new manifest (268 bytes). For 500 programs that is about 3 requests a
+second and a few GB a month, nothing for nginx; the load that counts is the archive (about 9 MB) once per release,
+which 500 programs fetch within about 6 minutes (4.4 GB, about 120 Mbit/s at the peak). Nothing per frame or per account. On the server: nginx about 24 MB; the watch
 every 10 minutes takes a fraction of a second of CPU when there is no patch; a build (rare) runs at the lowest priority.

@@ -4727,5 +4727,10 @@
  "change": "змінити",
  "not saved — login by the password": "не збережено — вхід за паролем",
  "The site's session of this server (the dosid cookie from a browser logged in to it): pasted after a captcha, the bot logs in with it at its next login without the password": "Сесія сайту для цього сервера (cookie dosid із браузера, де виконано вхід): вставте після капчі — бот увійде з нею під час наступного входу без пароля",
- "Login, password and proxy — from the next start; dosid — from the next login": "Логін, пароль і проксі — з наступного запуску; dosid — з наступного входу"
+ "Login, password and proxy — from the next start; dosid — from the next login": "Логін, пароль і проксі — з наступного запуску; dosid — з наступного входу",
+ "Check now": "Перевірити зараз",
+ "Asks the update server now instead of waiting for the next check (every 5 minutes)": "Запитати сервер оновлень зараз, не чекаючи наступної перевірки (раз на 5 хвилин)",
+ "Not checked yet": "Ще не перевірялося",
+ "Last check failed": "Остання перевірка не вдалася",
+ "Last check": "Остання перевірка"
 }
