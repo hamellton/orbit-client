@@ -59,7 +59,35 @@ class ShipSetupTest {
         return new ShipSetup(() -> world.snapshot(now), actions, () -> now, new Random(1));
     }
 
+    /** Formations and configuration switches in the order they were sent. */
+    private final List<String> sent = new ArrayList<>();
+
+    /** The item bar marks {@code id} as the formation in use. */
+    private void selected(String id) {
+        for (String f : List.of(RING, DRILL)) {
+            MenuItemStatusCommand st = new MenuItemStatusCommand();
+            st.menuItemId = f;
+            st.selected = f.equals(id);
+            st.available = true;
+            world.apply(st, now);
+        }
+    }
+
+    private void config(int n) {
+        orbit.protocol.gen.LegacyModule m = new orbit.protocol.gen.LegacyModule();
+        m.message = "0|S|CFG|" + n;
+        world.apply(m, now);
+    }
+
     private void send(Packet p) {
+        if (p instanceof orbit.protocol.gen.LegacyModule l && l.message.startsWith("S|CFG|")) {
+            int n = l.message.charAt(6) - '0';
+            sent.add("config " + n);
+            config(n); // the server switches at once and leaves the formation as it is (recordings)
+        }
+        if (p instanceof MenuActionRequest m && m.menuItemId.startsWith("drone_formation")) {
+            sent.add(m.menuItemId);
+        }
         if (p instanceof MenuActionRequest m && m.menuItemId.startsWith("drone_formation")) {
             asked.add(m.menuItemId);
             if (answers) {
@@ -168,5 +196,30 @@ class ShipSetupTest {
         groupTimer(0);
         run(ship, new BotConfig.ShipMode(1, DRILL), 2_000);
         assertEquals(List.of(DRILL), asked, "asked right after «ready»");
+    }
+
+    @Test
+    void theFormationChangesBeforeTheConfiguration() {
+        ShipSetup ship = setup();
+        config(1);
+        run(ship, new BotConfig.ShipMode(1, DRILL), 10_000); // the fight: configuration 1, Drill
+        selected(DRILL);
+        sent.clear();
+        run(ship, new BotConfig.ShipMode(2, RING), 10_000); // collecting: configuration 2, Ring
+        assertEquals(List.of(RING, "config 2"), sent, "Ring first, then the configuration");
+        assertEquals(2, world.snapshot(now).hero().config());
+        assertEquals(14, world.snapshot(now).hero().formation());
+    }
+
+    @Test
+    void aFormationThatCannotChangeNowDoesNotHoldTheConfiguration() {
+        ShipSetup ship = setup();
+        config(1);
+        run(ship, new BotConfig.ShipMode(1, DRILL), 10_000);
+        selected(DRILL);
+        sent.clear();
+        groupTimer(2); // the formations cool down
+        run(ship, new BotConfig.ShipMode(2, RING), 3_000);
+        assertEquals(List.of("config 2"), sent, "the configuration at once, the formation when the server allows");
     }
 }

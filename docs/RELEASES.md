@@ -3,6 +3,13 @@
 The bot's published versions, «major.minor.patch» (docs/UPDATE.md «Version numbers»): what each one brought and how it
 was checked. Machines on a version take a newer one by themselves between their runs.
 
+## 1.0.13 (2026-12-11)
+
+- Ship setup: on a change of situation the drone formation changes first and the configuration after it (was the other
+  way, so the formation came 5.5 s after the configuration at best) (docs/PLAN.md «Order of the formation and the
+  configuration»).
+- Checked: all tests, new ones for the order and for a formation on cooldown that does not hold the configuration.
+
 ## 1.0.12 (2026-12-11)
 
 - Proxy: map pictures are downloaded by each account's own way (its proxy, or direct only for an account without one);

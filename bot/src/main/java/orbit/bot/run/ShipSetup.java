@@ -25,6 +25,11 @@ public final class ShipSetup {
      * 2.5 s after it, no answer, the ship kept its formation; the client's configuration cooldown is 5 s).
      */
     static final long FORMATION_AFTER_CONFIG_MS = 5_500;
+    /**
+     * The configuration switch waits this long for the server's answer to a formation just asked for (it comes in
+     * about 0.1 s), then goes on without it.
+     */
+    static final long FORMATION_FIRST_MS = 2_000;
     /** No word from the server after a formation request this long: ask once more. */
     static final long FORMATION_ANSWER_MS = 8_000;
     /**
@@ -134,12 +139,25 @@ public final class ShipSetup {
         }
         WorldSnapshot w = world.get();
         WorldSnapshot.Hero h = w.hero();
+        // the formation first, then the configuration: a formation asked for right after a configuration switch is
+        // ignored by the server for seconds, while a switch asked for by the client leaves the formation as it is
+        // (recordings: every client «S|CFG|n» answered without a DroneFormationChangeCommand)
+        if (formation(mode, w, h, now)) {
+            return;
+        }
         if (h.config() != 0 && h.config() != mode.config() && now - configAt > CONFIG_GAP_MS * 1_000_000) {
             log.info("Configuration {}", mode.config());
             actions.switchConfig(mode.config());
             configAt = now;
-            return;
         }
+    }
+
+    /**
+     * Asks for the mode's formation when it is due; {@code true} while the configuration switch should wait for it:
+     * just asked, or asked less than {@link #FORMATION_FIRST_MS} ago with no answer yet. A formation that cannot be
+     * asked for now (cooling down, unavailable, not on the bar) never holds the configuration back.
+     */
+    private boolean formation(BotConfig.ShipMode mode, WorldSnapshot w, WorldSnapshot.Hero h, long now) {
         String f = mode.formation();
         if (f != null) {
             WorldSnapshot.Item item = w.items().get(f);
@@ -214,7 +232,11 @@ public final class ShipSetup {
                 actions.useItem(f);
                 formationAt = now;
                 asked = f;
+                return true;
             }
+            return asked != null && f.equals(asked) && unanswered == 0
+                    && now - formationAt < FORMATION_FIRST_MS * 1_000_000;
         }
+        return false;
     }
 }

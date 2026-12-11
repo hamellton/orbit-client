@@ -1316,6 +1316,15 @@ are not in the number table (Moth = 9, Ring = 14…): another number for a known
 request is repeated. Before, after a connection drop the login sent the former Ring, the bot wrote «Moth = 14» and for hours
 hit Devolariums on Ring, considering it Moth.
 
+**Order of the formation and the configuration (since 1.0.13):** on a change of situation (a fight over, a flight, a
+repair) the formation changes first and the configuration after it: the request for the formation, its answer from the
+server (about 0.1 s; at most 2 s are waited, `ShipSetup.FORMATION_FIRST_MS`), then the switch 1 ↔ 2. Before, the
+configuration went first and the formation came 5.5 s later at best, because the server ignores a formation change for a
+while after a configuration switch (Cubikon killed with Drill on configuration 1: configuration 2 at once, Ring seconds
+later). The recordings show that a switch asked for by the client leaves the formation as it is (every client «S|CFG|n»
+answered without `DroneFormationChangeCommand`), so the formation set first is kept. A formation that cannot change now
+(its cooldown, not bought, not on the bar) does not hold the configuration back; it follows when the server allows.
+
 **Numbers in settings:** «14 000» with an ordinary space or «14,000» was read as 14 (the field shows a non-breaking space) —
 now spaces and commas between digits do not count.
 
