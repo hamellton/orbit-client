@@ -35,8 +35,14 @@ public final class DispatchCare {
     static final long ACTION_MS = 4_000;
     static final long AFTER_ACTION_MS = 2_000;
     static final long REFUSED_MS = 30 * 60_000;
-    /** The game counts a slot's time down from when the list came: done this close to 0. */
-    static final double DONE_WITHIN_S = 1;
+    /** A refused collect is tried again after this; it never holds the sending (live 2026-12-11: five slots idle 30 min). */
+    static final long COLLECT_RETRY_MS = 60_000;
+    /**
+     * The game counts a slot's time down from when the list came: collected once it is at 0, never before (it was a second
+     * before). A collect refused 19 s after the list showed 0:00 went through 4 s later (live 2026-12-11): the server's own
+     * moment, so such a refusal only makes the collect wait {@link #COLLECT_RETRY_MS}.
+     */
+    static final double DONE_WITHIN_S = 0;
 
     /** A retriever as the client defines it (DispatchRetrieverDefinition, 2026-11-04): number, name, price, hours. */
     public record Kind(int id, String name, long credits, long uridium, int permits, int permitsPlus, double hours) {
@@ -115,6 +121,10 @@ public final class DispatchCare {
     private long askedAt = Long.MIN_VALUE / 2;
     private long actedAt = Long.MIN_VALUE / 2;
     private long refusedUntil = Long.MIN_VALUE / 2;
+    /** A refused collect: the next collect waits till then; the sending goes on. */
+    private long collectAfter = Long.MIN_VALUE / 2;
+    /** The server's message already there when this session's care began is old news (the account's state outlives it). */
+    private boolean primed;
     /** When a slot was last bought ({@code MIN} never): the next waits for the server's new slot count. */
     private long boughtAt = Long.MIN_VALUE / 2;
     private final Map<String, String> told = new LinkedHashMap<>();
@@ -163,6 +173,10 @@ public final class DispatchCare {
         }
         long now = ctx.now();
         WorldSnapshot.Dispatch d = w.gates().dispatch();
+        if (!primed) {
+            primed = true;
+            messageSeen = d.messageNanos(); // a refusal of an earlier session must not hold this one (live 2026-12-11)
+        }
         message(d, now);
         if (ms(now - actedAt) < ACTION_MS) {
             return;
@@ -185,7 +199,7 @@ public final class DispatchCare {
         // finished ones: collected one at a time
         for (WorldSnapshot.Retriever r : d.inProgress()) {
             double left = r.duration() - (now - d.inProgressNanos()) / 1e9;
-            if (r.slotId() > 0 && left <= DONE_WITHIN_S) {
+            if (r.slotId() > 0 && left <= DONE_WITHIN_S && now >= collectAfter) {
                 Kind k = byId(r.id());
                 log.info("Dispatch: collecting {} from slot {}", k != null ? k.name() : "№" + r.id(), r.slotId());
                 ctx.actions().dispatchCollect(r.slotId());
@@ -331,7 +345,11 @@ public final class DispatchCare {
         if (d.message() == orbit.protocol.gen.DispatchMessageCommand.MESSAGETYPE_DISPATCH_SUCCESS_ADD_SLOT) {
             log.info("Dispatch: slot bought");
         }
-        if (why != null) {
+        if (d.message() == orbit.protocol.gen.DispatchMessageCommand.MESSAGETYPE_DISPATCH_ERROR_COLLECT
+                || d.message() == orbit.protocol.gen.DispatchMessageCommand.MESSAGETYPE_DISPATCH_ERROR_NOT_READY) {
+            collectAfter = now + COLLECT_RETRY_MS * 1_000_000; // only the collect waits: the sending goes on
+            log.warn("Dispatch: server refused — {}; collecting again in {} min", why, COLLECT_RETRY_MS / 60_000);
+        } else if (why != null) {
             refusedUntil = now + REFUSED_MS * 1_000_000;
             log.warn("Dispatch: server refused — {}; again in {} min", why, REFUSED_MS / 60_000);
         }

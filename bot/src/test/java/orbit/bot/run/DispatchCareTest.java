@@ -189,16 +189,46 @@ class DispatchCareTest {
         assertTrue(escort.sent.isEmpty(), "nothing on an escort map");
     }
 
+    static void message(Sim sim, int type) {
+        orbit.protocol.gen.DispatchMessageCommand m = new orbit.protocol.gen.DispatchMessageCommand();
+        m.messageType = (short) type;
+        sim.world.apply(m, sim.now);
+    }
+
     @Test
     void theServersRefusalStopsTheSendingAWhile() throws Exception {
         Sim sim = sim("{\"enabled\":true}", 1_000_000, 0);
         DispatchCare d = new DispatchCare(sim.ctx);
-        sim.now = 1_000 * Sim.MS;
-        orbit.protocol.gen.DispatchMessageCommand m = new orbit.protocol.gen.DispatchMessageCommand();
-        m.messageType = (short) orbit.protocol.gen.DispatchMessageCommand.MESSAGETYPE_DISPATCH_ERROR_NO_RESOURCE;
-        sim.world.apply(m, sim.now);
+        run(sim, d, 100, new int[][] {}, new int[] {13}, 0); // the care has begun
+        message(sim, orbit.protocol.gen.DispatchMessageCommand.MESSAGETYPE_DISPATCH_ERROR_NO_RESOURCE);
         run(sim, d, 20_000, new int[][] {}, new int[] {13}, 5);
         assertTrue(sent(sim).isEmpty(), "refused: no send for 30 min");
+    }
+
+    @Test
+    void aRefusalOfAnEarlierSessionHoldsNothing() throws Exception {
+        Sim sim = sim("{\"enabled\":true}", 1_000_000, 0);
+        message(sim, orbit.protocol.gen.DispatchMessageCommand.MESSAGETYPE_DISPATCH_ERROR_NO_RESOURCE);
+        sim.now += 60_000 * Sim.MS;
+        run(sim, new DispatchCare(sim.ctx), 20_000, new int[][] {}, new int[] {13}, 5); // a new session's care
+        assertEquals(13, sent(sim).getFirst(), "the old refusal is not this session's");
+    }
+
+    @Test
+    void aRefusedCollectWaitsAMinuteAndTheSendingGoesOn() throws Exception {
+        Sim sim = sim("{\"enabled\":true}", 1_000_000, 0);
+        DispatchCare d = new DispatchCare(sim.ctx);
+        run(sim, d, 3_000, new int[][] {{13, 2, 0}}, new int[] {13}, 1);
+        long collects = sim.sent.stream().filter(p -> p instanceof DispatchCollectRetrieverRequest).count();
+        assertEquals(1, collects, "collected once");
+        message(sim, orbit.protocol.gen.DispatchMessageCommand.MESSAGETYPE_DISPATCH_ERROR_COLLECT);
+        run(sim, d, 30_000, new int[][] {{13, 2, 0}}, new int[] {13}, 1);
+        assertEquals(1, sim.sent.stream().filter(p -> p instanceof DispatchCollectRetrieverRequest).count(),
+                "the refused collect waits a minute");
+        assertEquals(13, sent(sim).getFirst(), "the free slot is sent into meanwhile");
+        run(sim, d, 40_000, new int[][] {{13, 2, 0}}, new int[] {13}, 0);
+        assertTrue(sim.sent.stream().filter(p -> p instanceof DispatchCollectRetrieverRequest).count() >= 2,
+                "collected again after the minute");
     }
 
     @Test

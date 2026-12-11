@@ -3,6 +3,13 @@
 The bot's published versions, «major.minor.patch» (docs/UPDATE.md «Version numbers»): what each one brought and how it
 was checked. Machines on a version take a newer one by themselves between their runs.
 
+## 1.0.8 (2026-12-11)
+
+- Dispatch: a refused collect waits a minute and no longer stops the sending for 30 min; a refusal from an earlier session
+  is not read again after a login; a slot is collected at 0, not a second before (docs/DISPATCH.md). Before, a starter
+  with five slots left them idle after one refused collect, and every ship change renewed the pause.
+- Checked: all tests, new ones for the old refusal after a login and the refused collect with the sending going on.
+
 ## 1.0.7 (2026-12-11)
 
 - Update: a newer version is looked for every 5 minutes ±1 at random (was every 30); the manifest is asked for with its

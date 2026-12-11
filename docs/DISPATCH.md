@@ -30,7 +30,12 @@ Analysis of 2026-11-19 and how it is built here (`orbit.bot.run.DispatchCare`, t
   2026-11-19 waited for the list of available ones and asked every 2 s — fixed), the slot state goes to the journal on
   change, one action no more often than every 4 s: a finished one (time 0) — collect; a free slot above `freeSlots`
   while fewer than `count` of that kind are in progress — send `retriever`, if credits/uridium and a Permit (if the
-  game counts them) suffice. A server refusal — a 30 min pause. In gates and on an escort — nothing.
+  game counts them) suffice. A server refusal to send — a 30 min pause; a refused collect («could not collect»,
+  «not ready») only makes that collect wait a minute, the sending goes on. A refusal already there when a session's
+  dispatch care begins (the account's state outlives the session) is old and holds nothing. A slot is collected once its
+  time is at 0, never before. Live 2026-12-11: a collect refused 19 s after the list showed 0:00 went through 4 s later,
+  but the 30 min pause it set left five collected slots idle, and two logins (ship changes) read the same old refusal
+  again, each time for another 30 min. In gates and on an escort — nothing.
 - Off by default; retriever R-01 (the chosen default), the Mimesis default config — R-04, as the main config of a reference packet bot.
 - Buying slots (2026-12-11): `buySlotsAbove` (uridium; 0 = never, the default) and `buySlotsUpTo` (5). The next slot is
   bought while the account has fewer slots than `buySlotsUpTo` and holds `buySlotsAbove` less what its slots above the free
