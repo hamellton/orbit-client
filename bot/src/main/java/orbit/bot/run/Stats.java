@@ -133,6 +133,8 @@ public final class Stats {
     public volatile boolean selling;
     /** The way a full hold is handled now (the module's or the config's), for the box picker; null = the config's. */
     public volatile String cargoMode;
+    /** Galaxy Coupons bought in the shop this session: the gate module asks Fiesta's window again at once when it grows. */
+    public volatile int couponsBought;
     /** Lasers on the ship (the most of its two configs), told by the leveling watch from the site; 0 unknown. */
     public volatile int lasers;
     /**

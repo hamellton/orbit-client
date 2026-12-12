@@ -554,6 +554,17 @@ public final class OrbitMain {
             }
 
             @Override
+            public Daily galaxyCoupon() throws java.io.IOException {
+                orbit.auth.Shop.Item i = shop().byLoot(SPECIALS).get(orbit.bot.run.BuyWatch.GALAXY_COUPON);
+                if (i == null) {
+                    return null;
+                }
+                items.put(i.id(), i);
+                special.add(i.id());
+                return new Daily(new Offer(i.id(), i.price(), i.uridium(), i.maxAmount()), i.dailyMax(), i.dailyLeft());
+            }
+
+            @Override
             public String buy(String item, int amount) throws java.io.IOException {
                 orbit.auth.Shop.Item i = items.get(item);
                 if (i == null) {

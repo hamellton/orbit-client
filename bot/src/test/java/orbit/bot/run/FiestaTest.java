@@ -157,4 +157,118 @@ class FiestaTest {
         assertEquals(1, claim.size());
         assertEquals(0, claim.get(0).rewardLevel, "0: all reached");
     }
+
+    /** A shop selling coupons at 3 500 uridium, five a day (invented account). */
+    static class CouponShop implements ShopAccess {
+        final List<Integer> bought = new ArrayList<>();
+        int left = 5;
+        int max = 5;
+        int reads;
+        boolean counts = true;
+
+        @Override
+        public Map<String, Offer> offers() {
+            return Map.of();
+        }
+
+        @Override
+        public synchronized Daily galaxyCoupon() {
+            reads++;
+            return new Daily(new Offer(BuyWatch.GALAXY_COUPON, 3_500, true, 5), max, left);
+        }
+
+        @Override
+        public synchronized String buy(String item, int amount) {
+            assertEquals(BuyWatch.GALAXY_COUPON, item);
+            bought.add(amount);
+            if (counts) {
+                left -= amount;
+            }
+            return "{\"isError\":0,\"result\":\"success\"}";
+        }
+    }
+
+    /** Purchases off (the coupons do not need them), 20 000 uridium kept. */
+    static Sim couponSim(String gate, double uridium, boolean event) throws Exception {
+        Sim sim = new Sim(GateModuleTest.config(gate).withBuy(new orbit.config.BotConfig.Buy(false, List.of(), 0, 20_000)),
+                GateModuleTest.home(), 10_000, 6_000);
+        var si = new orbit.protocol.gen.ShipInitializationCommand();
+        si.userId = 1;
+        si.mapId = GateModuleTest.home();
+        si.x = 10_000;
+        si.y = 6_000;
+        si.uridium = uridium;
+        sim.world.apply(si, sim.now);
+        sim.menu("ammunition_laser_lcb-10", "ammunition_rocket_plt-2026");
+        if (event) {
+            GateModuleTest.portal(sim, 790, 303, 10_300, 6_000);
+        }
+        return sim;
+    }
+
+    static CouponShop couponRun(Sim sim, CouponShop shop, long ms) throws Exception {
+        BuyWatch w = new BuyWatch(sim.ctx);
+        w.setShop(shop);
+        BuyWatchTest.runFor(sim, w, ms);
+        return shop;
+    }
+
+    static final String BUY5 = "{\"gates\":[\"fiesta\"],\"fiestaBuy\":5}";
+
+    @Test
+    void theDaysCouponsAreBoughtOnce() throws Exception {
+        Sim sim = couponSim(BUY5, 100_000, true);
+        CouponShop shop = couponRun(sim, new CouponShop(), 60_000);
+        assertEquals(List.of(5), shop.bought);
+        assertEquals(5, sim.ctx.stats().couponsBought);
+        couponRun(sim, shop, 60_000); // a restart: the shop's own count says the day's are bought
+        assertEquals(List.of(5), shop.bought);
+    }
+
+    @Test
+    void theReserveOfUridiumIsKeptAndTheShopIsNotAskedInVain() throws Exception {
+        assertEquals(List.of(2), couponRun(couponSim(BUY5, 27_500, true), new CouponShop(), 60_000).bought,
+                "7 500 above the reserve: two at 3 500");
+        CouponShop poor = couponRun(couponSim(BUY5, 21_000, true), new CouponShop(), 11 * 60_000);
+        assertEquals(List.of(), poor.bought);
+        assertEquals(1, poor.reads, "the price known: no page read till the uridium pays one");
+    }
+
+    @Test
+    void noCouponsWithoutTheEventTheSettingOrADailyLimit() throws Exception {
+        assertEquals(0, couponRun(couponSim(BUY5, 100_000, false), new CouponShop(), 60_000).reads, "no event seen");
+        assertEquals(0, couponRun(couponSim("{\"gates\":[\"fiesta\"]}", 100_000, true), new CouponShop(), 60_000).reads, "off");
+        assertEquals(0, couponRun(couponSim("{\"gates\":[{\"gate\":\"fiesta\",\"on\":false}],\"fiestaBuy\":5}", 100_000, true),
+                new CouponShop(), 60_000).reads, "Fiesta off in the list");
+        CouponShop open = new CouponShop();
+        open.max = 0;
+        assertEquals(List.of(), couponRun(couponSim(BUY5, 100_000, true), open, 60_000).bought);
+    }
+
+    @Test
+    void theDueCountsWhatIsBoughtToday() {
+        var offer = new ShopAccess.Offer(BuyWatch.GALAXY_COUPON, 3_500, true, 5);
+        assertEquals(3, BuyWatch.couponsDue(3, new ShopAccess.Daily(offer, 5, 5), 0));
+        assertEquals(1, BuyWatch.couponsDue(3, new ShopAccess.Daily(offer, 5, 3), 0), "two bought by hand");
+        assertEquals(0, BuyWatch.couponsDue(3, new ShopAccess.Daily(offer, 5, 1), 0));
+        assertEquals(5, BuyWatch.couponsDue(100, new ShopAccess.Daily(offer, 5, 5), 0), "the shop's limit");
+        assertEquals(0, BuyWatch.couponsDue(5, new ShopAccess.Daily(offer, 5, 5), 5), "the shop's count did not move");
+    }
+
+    @Test
+    void boughtCouponsEndTheSkipForWantOfThem() throws Exception {
+        Sim sim = new Sim(GateModuleTest.config(BUY5), GateModuleTest.home(), 10_000, 6_000);
+        GateModuleTest.info(sim, 0);
+        GateModuleTest.portal(sim, 790, 303, 10_300, 6_000);
+        GateModule m = new GateModule(sim.ctx);
+        GateModuleTest.run(sim, m, 1_000);
+        window(sim, 0, 1, 1, 1);
+        GateModuleTest.run(sim, m, 5_000);
+        sim.sent.clear();
+        GateModuleTest.run(sim, m, 10_000);
+        assertFalse(sim.sent.stream().anyMatch(p -> p instanceof MapAssetActivationRequest), "skipped: no coupons");
+        sim.ctx.stats().couponsBought += 5;
+        GateModuleTest.run(sim, m, 5_000);
+        assertTrue(sim.sent.stream().anyMatch(p -> p instanceof MapAssetActivationRequest), "the window asked again");
+    }
 }

@@ -25,9 +25,16 @@ public final class Shop {
      * @param maxLevel    the highest level the account may buy now ({@code maxLevel}; a P.E.T. gear's grows with the P.E.T.'s
      *                    level), {@code 0} for an offer without levels
      * @param levelPrices the price per level ({@code levelItemShopData.<n>.price}), empty without levels
+     * @param dailyMax    how many the account may buy a day ({@code dailyLimitMax}), {@code 0} for an offer without a limit
+     * @param dailyLeft   how many of them are left today ({@code dailyLimitRemaining})
      */
     public record Item(String id, String category, String code, double price, String currency, int maxAmount, int maxLevel,
-                       Map<Integer, Double> levelPrices) {
+                       Map<Integer, Double> levelPrices, int dailyMax, int dailyLeft) {
+
+        public Item(String id, String category, String code, double price, String currency, int maxAmount, int maxLevel,
+                    Map<Integer, Double> levelPrices) {
+            this(id, category, code, price, currency, maxAmount, maxLevel, levelPrices, 0, 0);
+        }
 
         public Item(String id, String category, String code, double price, String currency, int maxAmount) {
             this(id, category, code, price, currency, maxAmount, 0, Map.of());
@@ -46,7 +53,7 @@ public final class Shop {
             }
             return new Item(id, o.path("category").asText(""), o.path("code").asText(id), o.path("price").asDouble(-1),
                     o.path("currency").asText(""), o.path("maxAmount").asInt(0), prices.isEmpty() ? 0 : o.path("maxLevel").asInt(0),
-                    Map.copyOf(prices));
+                    Map.copyOf(prices), o.path("dailyLimitMax").asInt(0), o.path("dailyLimitRemaining").asInt(0));
         }
 
         public boolean uridium() {

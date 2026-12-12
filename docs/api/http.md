@@ -419,10 +419,11 @@ The class is `orbit.auth.Shop` (`auth/src/main/java/orbit/auth/Shop.java`). The 
   | `maxAmount` | maximum per purchase |
   | `isLevelSetable`, `levelItemShopData.<n>.price`, `maxLevel` | prices by level (pet equipment) |
   | `isPaymentItem` | for real money; skipped |
+  | `dailyLimitMax`, `dailyLimitRemaining` | how many may be bought a day, how many are left (Galaxy Coupons, docs/FIESTA.md §7) |
   | `imageVars.loot_id` | the real loot id (for bundles the item inside); `byLoot` indexes by it, skips `package_*` |
 
   Also present (not read): `name`, `description` (HTML with characteristics), `isBuyable`, `requiresShipInActiveHangar`,
-  `amountsSelectable`, `dailyLimitMax`/`dailyLimitRemaining`, `isOwned`, `salePrice`, `discountPercent`, `isTechFactoryDrone`.
+  `amountsSelectable`, `isOwned`, `salePrice`, `discountPercent`, `isTechFactoryDrone`.
 - Errors: status ≠ 200 → `IOException`; no `Shop.Parameters` or it could not be parsed → the page is saved to
   `local/shop-last-page.html` (permissions 600).
 

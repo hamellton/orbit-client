@@ -19,7 +19,7 @@ import org.slf4j.LoggerFactory;
  * {@link #RETRY_MS} per item (the counter may take a moment to come back from the game). The website
  * requests run on their own thread, so the fight never waits for the shop.
  */
-final class BuyWatch {
+public final class BuyWatch {
 
     private static final Logger log = LoggerFactory.getLogger(BuyWatch.class);
 
@@ -288,6 +288,7 @@ final class BuyWatch {
             // still waited 10 min for their next try): the waits are over, checked now
             log.info("Purchases in the config changed — checking now");
             triedAt.clear();
+            couponsNext = now;
             nextCheck = Math.min(nextCheck, now);
         }
         lastBuy = seen;
@@ -299,7 +300,8 @@ final class BuyWatch {
         // the invisibility's own purchase (CloakSettings): a CL04K-XS when the charges are spent, also with the
         // purchases off — the reserve of uridium still kept
         boolean cloakBuy = CloakSettings.buys(ctx.config().get());
-        if (!b.enabled() && !cloakBuy) {
+        int coupons = couponsADay(ctx.config().get());
+        if (!b.enabled() && !cloakBuy && coupons == 0) {
             return;
         }
         java.util.List<BotConfig.BuyRule> rules = new java.util.ArrayList<>(b.enabled() ? b.items() : java.util.List.of());
@@ -407,7 +409,143 @@ final class BuyWatch {
             }
             return; // one purchase at a time
         }
-        boosters(b, w, now);
+        if (b.enabled() || cloakBuy) {
+            boosters(b, w, now);
+        }
+        if (coupons > 0) {
+            coupons(coupons, b, w, now);
+        }
+    }
+
+    // ---- Fiesta's Galaxy Coupons (docs/FIESTA.md §7) ----
+
+    /** The entry price of the Fiesta gate, sold on the shop's «Specials» tab for uridium, a few a day. */
+    public static final String GALAXY_COUPON = "resource_collectable_galaxy-coupon";
+    /** Nothing more to buy today: the shop is looked at again after this long (or just after the server's midnight). */
+    static final long COUPONS_DONE_MS = 2 * 3_600_000L;
+    /** The event was seen this session (its portal, window or points): the coupons open nothing else. */
+    private boolean fiestaSeen;
+    private volatile long couponsNext = Long.MIN_VALUE / 2;
+    /** The setting as last seen: a change of it is acted on at once. */
+    private int couponsWanted;
+    /** The coupon's last known price: while the uridium does not pay one, the shop's page is not read. */
+    private volatile double couponPrice = -1;
+    /** Bought by this run on {@link #couponDay}: counted too, should the shop's own count not move. */
+    private volatile int couponsToday;
+    private volatile java.time.LocalDate couponDay;
+
+    /** {@code modules.gate.fiestaBuy} of a gate config with Fiesta on its list: the coupons to buy a day, {@code 0} none. */
+    static int couponsADay(BotConfig c) {
+        com.fasterxml.jackson.databind.JsonNode s = c.module() == BotConfig.Module.GALAXY_GATE
+                ? c.modules().get(BotConfig.Module.GALAXY_GATE.key()) : null;
+        int n = s == null ? 0 : s.path("fiestaBuy").asInt(0);
+        if (n <= 0) {
+            return 0;
+        }
+        for (com.fasterxml.jackson.databind.JsonNode e : s.path("gates")) {
+            if (orbit.config.GateCatalog.FIESTA.equals(e.isTextual() ? e.asText() : e.path("gate").asText(""))
+                    && (e.isTextual() || e.path("on").asBoolean(true))) {
+                return n;
+            }
+        }
+        return 0;
+    }
+
+    /**
+     * How many to buy now: {@code aDay} less those bought today (the shop's count, or this run's if higher), within what
+     * the shop still sells today and per purchase.
+     */
+    static int couponsDue(int aDay, ShopAccess.Daily d, int boughtByUs) {
+        int used = Math.max(d.dailyMax() - d.dailyLeft(), boughtByUs);
+        int due = Math.min(Math.min(aDay, d.dailyMax()) - used, d.dailyLeft());
+        return Math.max(0, d.offer().maxAmount() > 0 ? Math.min(due, d.offer().maxAmount()) : due);
+    }
+
+    private void coupons(int aDay, BotConfig.Buy b, WorldSnapshot w, long now) {
+        if (aDay != couponsWanted) {
+            couponsWanted = aDay;
+            couponsNext = now;
+        }
+        WorldSnapshot.Fiesta f = w.gates().fiesta();
+        fiestaSeen |= f.nanos() != 0 || f.pointsNanos() != 0
+                || orbit.config.GateCatalog.FIESTA.equals(gateOf(w.hero().mapId()))
+                || w.portals().values().stream().anyMatch(p -> p.designId() == orbit.config.GateCatalog.FIESTA_PORTAL);
+        if (!fiestaSeen || shop == null || now < couponsNext) {
+            return;
+        }
+        double uridium = uridium(w);
+        if (uridium < 0 || couponPrice > 0 && uridium - couponPrice < b.keepUridium()) {
+            return;
+        }
+        if (busy.compareAndSet(false, true)) {
+            couponsNext = now + RETRY_MS * 1_000_000;
+            ShopAccess s = shop;
+            worker.execute(() -> {
+                if (logContext != null) {
+                    org.slf4j.MDC.setContextMap(logContext);
+                }
+                try {
+                    if (buyCoupons(s, aDay, uridium, b)) {
+                        long wait = Math.min(COUPONS_DONE_MS,
+                                orbit.bot.mod.GateModule.msToServerMidnight(System.currentTimeMillis()) + 60_000);
+                        couponsNext = now + wait * 1_000_000;
+                    }
+                } finally {
+                    busy.set(false);
+                }
+            });
+        }
+    }
+
+    private static String gateOf(int mapId) {
+        orbit.config.GateCatalog.Gate g = orbit.config.GateCatalog.byMap(mapId);
+        return g == null ? null : g.key();
+    }
+
+    /** Reads the offer and buys what is due; {@code true} when nothing more is to be bought for a while. */
+    private boolean buyCoupons(ShopAccess s, int aDay, double uridium, BotConfig.Buy b) {
+        try {
+            java.time.LocalDate day = java.time.LocalDate.now(java.time.ZoneId.of("Europe/Berlin"));
+            if (!day.equals(couponDay)) {
+                couponDay = day;
+                couponsToday = 0;
+            }
+            ShopAccess.Daily d = s.galaxyCoupon();
+            if (d == null || d.offer().price() <= 0 || !d.offer().uridium() || d.dailyMax() <= 0) {
+                // no daily limit named: nothing would tell after a restart how many were bought today
+                log.warn("Galaxy Coupons: the shop does not sell them for uridium with a daily limit — not buying");
+                return true;
+            }
+            double price = d.offer().price();
+            couponPrice = price;
+            int due = couponsDue(aDay, d, couponsToday);
+            if (due == 0) {
+                log.info("Galaxy Coupons: enough bought today (the shop has {} of {} left)", d.dailyLeft(), d.dailyMax());
+                return true;
+            }
+            int amount = (int) Math.min(due, Math.floor((uridium - b.keepUridium()) / price));
+            if (amount <= 0) {
+                log.warn("Galaxy Coupons: not enough uridium (have {}, stock {}, price {})", orbit.world.Num.group(uridium),
+                        orbit.world.Num.group(b.keepUridium()), orbit.world.Num.group(price));
+                return false;
+            }
+            log.info("Buying Galaxy Coupons ×{} for {} uridium (today left in the shop {} of {})", amount,
+                    orbit.world.Num.group(price * amount), d.dailyLeft(), d.dailyMax());
+            String answer = decoded(s.buy(d.offer().item(), amount));
+            if (refused(answer)) {
+                java.util.regex.Matcher m = MESSAGE.matcher(answer);
+                log.warn("Galaxy Coupons: the shop refused ({}) — not bought, will try later",
+                        m.find() ? unescape(m.group(1)) : answer);
+                return false;
+            }
+            couponsToday += amount;
+            ctx.stats().couponsBought += amount;
+            told(answer, -1, uridium);
+            return amount == due;
+        } catch (java.io.IOException | RuntimeException e) {
+            log.warn("Galaxy Coupons: purchase failed — {}", e.getMessage());
+            return false;
+        }
     }
 
     /**

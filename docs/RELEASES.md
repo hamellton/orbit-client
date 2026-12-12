@@ -3,6 +3,13 @@
 The bot's published versions, «major.minor.patch» (docs/UPDATE.md «Version numbers»): what each one brought and how it
 was checked. Machines on a version take a newer one by themselves between their runs.
 
+## 1.0.14 (2026-12-12)
+
+- Fiesta: Galaxy Coupons bought in the shop for uridium, a set number a day within the shop's daily limit (the "Gates" tab,
+  block "Fiesta", «Buy coupons a day»; 0 = none, the default). The price and the day's remainder come from the shop's page,
+  the uridium reserve is kept, only while the event is seen (docs/FIESTA.md §7).
+- Checked: all tests, new ones for the purchase; the settings block rendered in both themes; no live purchase yet.
+
 ## 1.0.13 (2026-12-11)
 
 - Ship setup: on a change of situation the drone formation changes first and the configuration after it (was the other

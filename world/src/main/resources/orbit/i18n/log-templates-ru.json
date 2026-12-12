@@ -9408,5 +9408,67 @@
 ") — ",
 ""
 ]
+},
+{
+"p": [
+"Galaxy Coupons: enough bought today (the shop has ",
+" of ",
+" left)"
+],
+"t": [
+"Galaxy Coupons: на сегодня куплено достаточно (в магазине осталось ",
+" из ",
+")"
+]
+},
+{
+"p": [
+"Galaxy Coupons: not enough uridium (have ",
+", stock ",
+", price ",
+")"
+],
+"t": [
+"Galaxy Coupons: не хватает уридия (есть ",
+", запас ",
+", цена ",
+")"
+]
+},
+{
+"p": [
+"Buying Galaxy Coupons ×",
+" for ",
+" uridium (today left in the shop ",
+" of ",
+")"
+],
+"t": [
+"Покупаю Galaxy Coupons ×",
+" за ",
+" уридия (сегодня в магазине осталось ",
+" из ",
+")"
+]
+},
+{
+"p": [
+"Galaxy Coupons: the shop refused (",
+") — not bought, will try later"
+],
+"t": [
+"Galaxy Coupons: магазин отказал (",
+") — не куплено, попробую позже"
+]
+},
+{
+"p": [
+"Galaxy Coupons: purchase failed — ",
+""
+],
+"t": [
+"Galaxy Coupons: покупка не удалась — ",
+""
+]
 }
 ]

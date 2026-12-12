@@ -143,6 +143,7 @@ final class GateSection implements Section {
     /** Fiesta (docs/FIESTA.md): the level, the coupons kept, the next level after a cleared one, the activity rewards. */
     private final JComboBox<String> fiestaLevel = new JComboBox<>(FIESTA_LEVEL());
     private final JSpinner fiestaReserve = Form.number(0, 100_000, 10);
+    private final JSpinner fiestaBuy = Form.number(0, 100, 1);
     private final JCheckBox fiestaNext = new JCheckBox(orbit.app.I18n.t("After a cleared level — the next one"));
     private final JCheckBox fiestaClaim = new JCheckBox(orbit.app.I18n.t("Claim the activity rewards"));
 
@@ -230,6 +231,7 @@ final class GateSection implements Section {
         trinitySkip.setToolTipText(orbit.app.I18n.t("While a module upgrades — speed up for xiralite; the bot never pays uridium"));
         fiestaLevel.setToolTipText(orbit.app.I18n.t("Level I–V; above the unlocked or affordable one — a lower one is taken; «highest affordable» — the highest the coupons pay"));
         fiestaReserve.setToolTipText(orbit.app.I18n.t("Galaxy Coupons never spent on an entry"));
+        fiestaBuy.setToolTipText(orbit.app.I18n.t("Galaxy Coupons bought in the shop for uridium each day while the event runs, at the shop's price and within its daily limit (5); 0 — none. Never below «Do not spend uridium below» of the «Buying» tab; works without «Enable buying»"));
         fiestaNext.setToolTipText(orbit.app.I18n.t("After clearing a level enter the next one, if unlocked and the coupons pay"));
         fiestaClaim.setToolTipText(orbit.app.I18n.t("While the event runs: ask for the activity points every minute and claim every reward reached"));
 
@@ -375,6 +377,7 @@ final class GateSection implements Section {
                 .section("Fiesta")
                 .row(orbit.app.I18n.t("Level"), fiestaLevel)
                 .row(orbit.app.I18n.t("Keep coupons"), fiestaReserve)
+                .row(orbit.app.I18n.t("Buy coupons a day"), fiestaBuy)
                 .row("", fiestaNext)
                 .row("", fiestaClaim)
                 .note(orbit.app.I18n.t("The birthday event gate: entered for Galaxy Coupons at the portal on x-1; no portal — no event, checked again in 5 min."))
@@ -588,6 +591,7 @@ final class GateSection implements Section {
         trinitySkip.setSelected(m.path("trinitySkip").asBoolean(true));
         fiestaLevel.setSelectedIndex(Math.max(0, Math.min(5, m.path("fiestaLevel").asInt(0))));
         Form.set(fiestaReserve, m.path("fiestaReserve").asInt(0));
+        Form.set(fiestaBuy, Math.max(0, Math.min(100, m.path("fiestaBuy").asInt(0))));
         fiestaNext.setSelected(m.path("fiestaNext").asBoolean(false));
         fiestaClaim.setSelected(m.path("fiestaClaim").asBoolean(true));
         fightModeInGate.setSelected(m.path("fightModeInGate").asBoolean(true));
@@ -712,6 +716,7 @@ final class GateSection implements Section {
         m.put("trinitySkip", trinitySkip.isSelected());
         m.put("fiestaLevel", fiestaLevel.getSelectedIndex());
         m.put("fiestaReserve", Form.intOf(fiestaReserve));
+        m.put("fiestaBuy", Form.intOf(fiestaBuy));
         m.put("fiestaNext", fiestaNext.isSelected());
         m.put("fiestaClaim", fiestaClaim.isSelected());
         m.put("fightModeInGate", fightModeInGate.isSelected());

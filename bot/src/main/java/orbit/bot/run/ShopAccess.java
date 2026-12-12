@@ -18,6 +18,15 @@ public interface ShopAccess {
         return Map.of();
     }
 
+    /** An offer the shop sells only so many of a day: {@code dailyMax} (0 — the shop names no limit), {@code dailyLeft} today. */
+    record Daily(Offer offer, int dailyMax, int dailyLeft) {
+    }
+
+    /** Fiesta's Galaxy Coupon as the shop sells it to this account now; {@code null} when it does not. */
+    default Daily galaxyCoupon() throws IOException {
+        return null;
+    }
+
     /** Buys; returns the shop's answer. {@link IOException} when it refused or failed. */
     String buy(String item, int amount) throws IOException;
 }

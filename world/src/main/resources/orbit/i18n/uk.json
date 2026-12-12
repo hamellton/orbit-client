@@ -4740,5 +4740,7 @@
  "No config": "Немає конфігу",
  "The switches below change this config: every account on it": "Перемикачі нижче змінюють цей конфіг: у всіх акаунтів на ньому",
  "Enrich from the hold": "Збагачувати з трюму",
- "Bring ore from Skylab": "Возити руду зі Скайлабу"
+ "Bring ore from Skylab": "Возити руду зі Скайлабу",
+ "Buy coupons a day": "Купувати купонів на день",
+ "Galaxy Coupons bought in the shop for uridium each day while the event runs, at the shop's price and within its daily limit (5); 0 — none. Never below «Do not spend uridium below» of the «Buying» tab; works without «Enable buying»": "Скільки Galaxy Coupons купувати в магазині за уридій щодня, поки триває подія, — за ціною магазину й у межах його денного ліміту (5); 0 — не купувати. Не витрачає нижче «Не витрачати уридій нижче» на вкладці «Закупівля»; працює і без «Увімкнути закупівлю»"
 }

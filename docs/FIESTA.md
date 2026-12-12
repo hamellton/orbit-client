@@ -236,3 +236,22 @@ with 3 left, entered level I three times: «the next level» goes down while the
 a level I with the coupons left is the rule's own result, not a fault. Open, not decided: a faster kill in the gate (the
 waves' own timer is the floor), the exit at once after «completed», a setting for the lowest level worth a coupon.
 
+## 7. Coupons bought in the shop (built 2026-12-12, no live purchase yet)
+
+- **The offer** (a live read of the shop, nothing bought): tab «Specials», item `resource_collectable_galaxy-coupon`, category
+  `special`, for uridium, **5 at most per purchase and 5 a day** (`dailyLimitMax` / `dailyLimitRemaining`). The price is the
+  account's own: 5 000 each on the page read, 3 500 each (17 500 for five) reported for another account; the bot takes the
+  page's. The coupon bundles `package_event-deal-galaxy-coupon-*` on the same tab are for real money and never touched. The
+  offer carries no event mark, so it may stay in the shop without the event.
+- **The setting** `modules.gate.fiestaBuy` — coupons to buy a day, 0 = none (the default). Config window: tab "Gates", block
+  "Fiesta", «Buy coupons a day». It works without «Enable buying»; the uridium reserve of the "Buying" tab
+  (`buy.keepUridium`) is always kept, fewer are bought when it does not pay for all.
+- **When** (`BuyWatch.coupons`): a gate config with Fiesta on its list, the event seen in this session (portal 303, the window,
+  the points or a Fiesta map). Bought are the day's coupons less those already bought today by the shop's own count — so a
+  restart, another machine or a purchase by hand never leads to a second set. The shop is looked at again after 2 h or just after
+  the server's midnight; after a refusal or a lack of uridium every 10 min, and with the price known the page is not read
+  until the uridium pays one coupon. An offer without a daily limit is not bought: nothing would tell how many were.
+- **After a purchase** the 5-minute skip «not enough Galaxy Coupons» ends at once and the window is asked again.
+- **What five a day give** at the prices of §6 (I 1, II 5, III 10, IV 15, V 23): one run of II or five of I a day; III needs two
+  days' coupons. `fiestaReserve` keeps coupons for a higher level.
+- Open: the purchase itself and the moment the daily limit resets are not seen live.

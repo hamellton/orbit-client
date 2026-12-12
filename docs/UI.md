@@ -334,3 +334,5 @@ Go through every point before a commit; what is deliberately not done is recorde
 - The «Behemoth» tab, «Group»: the new checkboxes «Find the leader among this program's accounts» and «Find the
   leader's map in the friend list and the clan» (2026-12-06, en + ru + uk) — the look in both themes and on Windows not
   checked.
+- The config window's "Gates" tab, block "Fiesta": the new number «Buy coupons a day» (2026-12-12, en + ru + uk; the same
+  window in every look) — a narrow window and Windows not checked.

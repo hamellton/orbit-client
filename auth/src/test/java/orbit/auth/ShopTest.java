@@ -140,4 +140,21 @@ class ShopTest {
         assertTrue(Shop.refused("<html>"));
         assertFalse(Shop.refused("{\"result\":\"success\",\"message\":\"Куплены лазеры…"), "a shortened answer that went through");
     }
+
+    @Test
+    void readsADailyLimitAndLeavesThePaidBundlesOut() throws Exception {
+        String tab = "<script>Shop.Parameters = { itemData : {"
+                + "\"package_event-deal-galaxy-coupon-s\":{\"category\":\"special\",\"price\":null,\"isPaymentItem\":true,"
+                + "\"imageVars\":{\"loot_id\":\"resource_collectable_galaxy-coupon\"}},"
+                + "\"resource_collectable_galaxy-coupon\":{\"category\":\"special\",\"price\":4000,\"currency\":\"real\","
+                + "\"maxAmount\":5,\"isPaymentItem\":false,\"dailyLimitRemaining\":3,\"dailyLimitMax\":5,"
+                + "\"imageVars\":{\"loot_id\":\"resource_collectable_galaxy-coupon\"}}} };</script>";
+        Shop.Item i = Shop.parseByLoot(tab).get("resource_collectable_galaxy-coupon");
+        assertEquals("resource_collectable_galaxy-coupon", i.id());
+        assertEquals(4000, i.price());
+        assertTrue(i.uridium());
+        assertEquals(5, i.dailyMax());
+        assertEquals(3, i.dailyLeft());
+        assertEquals("special", Shop.purchaseForm(i, 5).get("category"));
+    }
 }

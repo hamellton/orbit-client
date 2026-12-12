@@ -27,7 +27,7 @@ import org.slf4j.LoggerFactory;
  * {@code build}, {@code spinAmount}, {@code multiplier}, {@code energyOnly}, {@code keepUridium}, {@code place};
  * {@code boxRadius}; {@code trinityAttribute} (1 Hellfire, 2 Genome), {@code trinityDifficulty} (1–5, 0 = the highest open);
  * {@code fiestaLevel} (1–5, 0 = the highest the coupons pay), {@code fiestaReserve} (coupons kept), {@code fiestaNext}
- * (after a cleared level the next one), {@code fiestaClaim} (the activity rewards claimed).
+ * (after a cleared level the next one), {@code fiestaClaim} (the activity rewards claimed), {@code fiestaBuy} (coupons bought a day, {@code BuyWatch}).
  */
 public final class GateModule implements BotModule {
 
@@ -772,6 +772,10 @@ public final class GateModule implements BotModule {
         }
         if (fiestaListed(settings())) {
             fiestaRewards(settings(), w, ctx.now());
+            if (ctx.stats().couponsBought != fiestaBought) {
+                fiestaBought = ctx.stats().couponsBought;
+                skipUntil.remove(GateCatalog.FIESTA);
+            }
         }
         if (eternalMode()) {
             ebgOutside(w);
@@ -1524,6 +1528,8 @@ public final class GateModule implements BotModule {
     private boolean fiestaSeen;
     /** The last level cleared (for {@code fiestaNext}), the highest wave seen in this run and the run's map. */
     private int fiestaCleared;
+    /** {@code Stats.couponsBought} as last seen: more of them — a skip for want of coupons is over. */
+    private int fiestaBought;
     private int fiestaWave;
     private int fiestaMap;
 
