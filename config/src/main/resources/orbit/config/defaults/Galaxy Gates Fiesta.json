@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "[Default] Fiesta: the birthday event gate — its window at portal 303 on x-1, from level I and after each cleared level the next one while the coupons pay; 18 waves, everyone killed, no boxes; the activity rewards claimed; no event — checked again in 5 min; fight Drill, travel and run Wheel, MCB-50 and RSB, damage and HP boosters",
+  "description": "[Default] Fiesta: the birthday event gate — its window at portal 303 on x-1, from level I and after each cleared level the next one while the coupons pay; 18 waves, everyone killed, no boxes; the activity rewards claimed; 5 Galaxy Coupons a day bought for uridium; no event — checked again in 5 min; fight Drill, travel and run Wheel, MCB-50 and RSB, damage and HP boosters",
   "module": "GALAXY_GATE",
   "general": {
     "workingMap": 308,
@@ -4411,7 +4411,8 @@
       "fiestaLevel": 1,
       "fiestaReserve": 0,
       "fiestaNext": true,
-      "fiestaClaim": true
+      "fiestaClaim": true,
+      "fiestaBuy": 5
     }
   },
   "buy": {

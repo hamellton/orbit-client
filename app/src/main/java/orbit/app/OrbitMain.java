@@ -395,11 +395,8 @@ public final class OrbitMain {
             List<orbit.auth.Hangars.Hangar> list = new orbit.auth.Hangars(auth.http(), session.host()).list();
             List<orbit.config.AccountSettings.Ship> ships = list.stream()
                     .map(h -> new orbit.config.AccountSettings.Ship(h.id(), h.ship(), h.design())).toList();
-            synchronized (OrbitMain.class) {
-                var file = orbit.config.AccountSettings.DEFAULT_FILE;
-                var all = orbit.config.AccountSettings.load(file);
-                all.with(account, all.account(account).withHangars(ships)).save(file);
-            }
+            orbit.config.AccountSettings.update(orbit.config.AccountSettings.DEFAULT_FILE,
+                    all -> all.with(account, all.account(account).withHangars(ships)));
             return ships;
         } catch (AuthException e) {
             throw new java.io.IOException(e.getMessage());
@@ -958,10 +955,8 @@ public final class OrbitMain {
             chosen.set(name);
             playing.set(name);
             try {
-                var file = orbit.config.AccountSettings.DEFAULT_FILE;
-                var all = orbit.config.AccountSettings.load(file);
-                all.with(accountName, all.account(accountName).withConfig(name))
-                        .save(file);
+                orbit.config.AccountSettings.update(orbit.config.AccountSettings.DEFAULT_FILE,
+                        all -> all.with(accountName, all.account(accountName).withConfig(name)));
             } catch (java.io.IOException e) {
                 log.warn("Cannot save the config choice: {}", e.getMessage());
             }
@@ -1363,27 +1358,25 @@ public final class OrbitMain {
     private static synchronized void rememberHangars(String accountName, List<orbit.auth.Hangars.Hangar> list,
                                                      orbit.config.BotConfig cfg) {
         try {
-            var file = orbit.config.AccountSettings.DEFAULT_FILE;
-            var all = orbit.config.AccountSettings.load(file);
-            var entry = all.account(accountName); // main@ru5 without its own entry: main's, kept as its own from now
-            List<orbit.config.AccountSettings.Ship> ships = list.stream()
-                    .map(h -> new orbit.config.AccountSettings.Ship(h.id(), h.ship(), h.design())).toList();
-            var next = entry.withHangars(ships);
-            if (entry.palladium() == null || !entry.palladium().usable()) {
-                var s = cfg.modules().get(orbit.config.BotConfig.Module.PALLADIUM.key());
-                int c = s == null ? 0 : s.path("collectHangar").asInt(0);
-                int sell = s == null ? 0 : s.path("sellHangar").asInt(0);
-                var pair = new orbit.config.AccountSettings.PalladiumShips(c, sell);
-                java.util.Set<Integer> ids = new java.util.HashSet<>();
-                ships.forEach(x -> ids.add(x.id()));
-                if (pair.usable() && ids.contains(c) && ids.contains(sell)) {
-                    next = next.withPalladium(pair);
-                    log.info("Palladium hangars moved from the config to the account settings");
+            orbit.config.AccountSettings.update(orbit.config.AccountSettings.DEFAULT_FILE, all -> {
+                var entry = all.account(accountName); // main@ru5 without its own entry: main's, kept as its own from now
+                List<orbit.config.AccountSettings.Ship> ships = list.stream()
+                        .map(h -> new orbit.config.AccountSettings.Ship(h.id(), h.ship(), h.design())).toList();
+                var next = entry.withHangars(ships);
+                if (entry.palladium() == null || !entry.palladium().usable()) {
+                    var s = cfg.modules().get(orbit.config.BotConfig.Module.PALLADIUM.key());
+                    int c = s == null ? 0 : s.path("collectHangar").asInt(0);
+                    int sell = s == null ? 0 : s.path("sellHangar").asInt(0);
+                    var pair = new orbit.config.AccountSettings.PalladiumShips(c, sell);
+                    java.util.Set<Integer> ids = new java.util.HashSet<>();
+                    ships.forEach(x -> ids.add(x.id()));
+                    if (pair.usable() && ids.contains(c) && ids.contains(sell)) {
+                        next = next.withPalladium(pair);
+                        log.info("Palladium hangars moved from the config to the account settings");
+                    }
                 }
-            }
-            if (!next.equals(all.accounts().get(accountName))) {
-                all.with(accountName, next).save(file);
-            }
+                return all.with(accountName, next);
+            });
         } catch (java.io.IOException | RuntimeException e) {
             log.warn("Ship list cannot be saved: {}", e.getMessage());
         }

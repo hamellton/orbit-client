@@ -262,23 +262,87 @@ public record AccountSettings(Map<String, Entry> accounts) {
         return new AccountSettings(m);
     }
 
+    /**
+     * The program's accounts share the file: read by many at once, replaced by one while nobody in the program reads it.
+     * Windows refuses to replace a file someone has open — an account's config was not set back after its Trinity run
+     * because another one was reading, and the next restart started it on the Trinity config.
+     */
+    private static final java.util.concurrent.locks.ReentrantReadWriteLock LOCK =
+            new java.util.concurrent.locks.ReentrantReadWriteLock();
+    /** Held by another program (an antivirus, an indexer): tried again this many times, this far apart. */
+    static final int REPLACE_TRIES = 20;
+    static final long REPLACE_GAP_MS = 50;
+
     public static AccountSettings load(Path file) throws IOException {
-        if (!Files.exists(file)) {
-            return new AccountSettings(null);
+        LOCK.readLock().lock();
+        try {
+            if (!Files.exists(file)) {
+                return new AccountSettings(null);
+            }
+            return Json.MAPPER.readValue(file.toFile(), AccountSettings.class);
+        } finally {
+            LOCK.readLock().unlock();
         }
-        return Json.MAPPER.readValue(file.toFile(), AccountSettings.class);
     }
 
     public void save(Path file) throws IOException {
-        if (file.getParent() != null) {
-            Files.createDirectories(file.getParent());
-        }
-        Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
-        Json.MAPPER.writeValue(tmp.toFile(), this);
+        LOCK.writeLock().lock();
         try {
-            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-        } catch (AtomicMoveNotSupportedException e) {
-            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+            if (file.getParent() != null) {
+                Files.createDirectories(file.getParent());
+            }
+            Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+            Json.MAPPER.writeValue(tmp.toFile(), this);
+            replace(() -> {
+                try {
+                    Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                } catch (AtomicMoveNotSupportedException e) {
+                    Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+                }
+            });
+        } finally {
+            LOCK.writeLock().unlock();
+        }
+    }
+
+    /**
+     * Reads the file, changes it and writes it back as one step: no other account's change made in between is lost.
+     * Nothing is written when {@code change} returns what it was given.
+     */
+    public static void update(Path file, java.util.function.UnaryOperator<AccountSettings> change) throws IOException {
+        LOCK.writeLock().lock();
+        try {
+            AccountSettings was = load(file);
+            AccountSettings next = change.apply(was);
+            if (!next.equals(was)) {
+                next.save(file);
+            }
+        } finally {
+            LOCK.writeLock().unlock();
+        }
+    }
+
+    /** One try to put the new file in the old one's place. */
+    interface Replace {
+        void run() throws IOException;
+    }
+
+    static void replace(Replace move) throws IOException {
+        for (int i = 1; ; i++) {
+            try {
+                move.run();
+                return;
+            } catch (java.nio.file.FileSystemException e) {
+                if (i >= REPLACE_TRIES) {
+                    throw e;
+                }
+                try {
+                    Thread.sleep(REPLACE_GAP_MS);
+                } catch (InterruptedException stop) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
+            }
         }
     }
 }

@@ -2040,11 +2040,11 @@
 {
 "p": [
 "Trinity: cannot return the account config to the settings (",
-")"
+") — trying again"
 ],
 "t": [
 "Trinity: конфіг акаунта в налаштування не повернути (",
-")"
+") — пробую знову"
 ]
 },
 {

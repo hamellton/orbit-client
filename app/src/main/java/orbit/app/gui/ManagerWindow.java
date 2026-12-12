@@ -1073,8 +1073,7 @@ public final class ManagerWindow {
         try {
             vault.remove(n);
             vault.save();
-            var file = AccountSettings.DEFAULT_FILE;
-            AccountSettings.load(file).with(n, null).save(file);
+            AccountSettings.update(AccountSettings.DEFAULT_FILE, all -> all.with(n, null));
             orbit.app.IpHistory.shared().remove(n);
         } catch (VaultException | java.io.IOException e) {
             JOptionPane.showMessageDialog(frame, orbit.app.I18n.t("Failed: ") + orbit.app.I18n.phrase(e.getMessage()), orbit.app.I18n.t("Accounts"), JOptionPane.ERROR_MESSAGE);

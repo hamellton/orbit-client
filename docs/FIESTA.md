@@ -243,7 +243,8 @@ waves' own timer is the floor), the exit at once after «completed», a setting 
   account's own: 5 000 each on the page read, 3 500 each (17 500 for five) reported for another account; the bot takes the
   page's. The coupon bundles `package_event-deal-galaxy-coupon-*` on the same tab are for real money and never touched. The
   offer carries no event mark, so it may stay in the shop without the event.
-- **The setting** `modules.gate.fiestaBuy` — coupons to buy a day, 0 = none (the default). Config window: tab "Gates", block
+- **The setting** `modules.gate.fiestaBuy` — coupons to buy a day, 0 = none (a config without the
+  setting); the default config "Galaxy Gates Fiesta" buys 5 (chosen 2026-12-12). Config window: tab "Gates", block
   "Fiesta", «Buy coupons a day». It works without «Enable buying»; the uridium reserve of the "Buying" tab
   (`buy.keepUridium`) is always kept, fewer are bought when it does not pay for all.
 - **When** (`BuyWatch.coupons`): a gate config with Fiesta on its list, the event seen in this session (portal 303, the window,

@@ -140,10 +140,8 @@ public final class PalladiumStage {
     /** The collect and sell hangars in the account's settings: the palladium module and every login read them there. */
     static void writePair(String account, int collect, int sell) {
         try {
-            var file = orbit.config.AccountSettings.DEFAULT_FILE;
-            var all = orbit.config.AccountSettings.load(file);
-            var entry = all.account(account);
-            all.with(account, entry.withPalladium(new orbit.config.AccountSettings.PalladiumShips(collect, sell))).save(file);
+            orbit.config.AccountSettings.update(orbit.config.AccountSettings.DEFAULT_FILE, all -> all.with(account,
+                    all.account(account).withPalladium(new orbit.config.AccountSettings.PalladiumShips(collect, sell))));
         } catch (IOException | RuntimeException e) {
             LOG.warn("palladium: cannot save the hangar pair to account settings ({})", e.getMessage());
         }

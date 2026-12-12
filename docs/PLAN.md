@@ -1316,6 +1316,15 @@ are not in the number table (Moth = 9, Ring = 14…): another number for a known
 request is repeated. Before, after a connection drop the login sent the former Ring, the bot wrote «Moth = 14» and for hours
 hit Devolariums on Ring, considering it Moth.
 
+**The accounts' settings file (since 1.0.15):** `local/accounts.json` is shared by every account of the program. Seen live on
+Windows: after the daily Trinity run the account's own config was not written back (the file was open for reading
+elsewhere, and Windows does not replace an open file); the running account went on rightly, the next restart took the
+Trinity config from the file and the ship stood idle with the day's free entry used. Now `AccountSettings` reads under a
+shared lock and replaces the file under an exclusive one, `AccountSettings.update` reads, changes and writes as one step
+(two accounts changing it at once lost one change before), a file held by another program is tried again 20 times 50 ms
+apart, and `TrinityDaily.setBack` tries again every tick till the config is back — unless another one was chosen by hand
+meanwhile. Use `update` for every new change of the file, not `load` + `save`.
+
 **Order of the formation and the configuration (since 1.0.13):** on a change of situation (a fight over, a flight, a
 repair) the formation changes first and the configuration after it: the request for the formation, its answer from the
 server (about 0.1 s; at most 2 s are waited, `ShipSetup.FORMATION_FIRST_MS`), then the switch 1 ↔ 2. Before, the

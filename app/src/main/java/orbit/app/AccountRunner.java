@@ -338,9 +338,8 @@ final class AccountRunner implements ManagedAccount {
             return;
         }
         try {
-            var file = AccountSettings.DEFAULT_FILE;
-            var all = AccountSettings.load(file);
-            all.with(name, all.account(name).withConfig(config)).save(file);
+            AccountSettings.update(AccountSettings.DEFAULT_FILE,
+                    all -> all.with(name, all.account(name).withConfig(config)));
         } catch (IOException e) {
             MDC.put("account", name);
             log.warn("Cannot save the config choice: {}", e.getMessage());

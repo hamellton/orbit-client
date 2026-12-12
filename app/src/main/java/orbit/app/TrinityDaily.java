@@ -150,6 +150,7 @@ public final class TrinityDaily {
         }
 
         void tick(String today, long stepMs) {
+            setBack(AccountSettings.DEFAULT_FILE);
             WorldSnapshot w = feed.snapshot();
             boolean inGate = GateCatalog.byMap(w.hero().mapId()) != null;
             if (!state.ready() && READY.getOrDefault(account, false)) {
@@ -313,12 +314,36 @@ public final class TrinityDaily {
             }
             switchTo.accept(was.before());
             chosen.set(was.beforeChosen()); // null: the plan (schedule) leads again
+            toSetBack = was;
+            setBack(AccountSettings.DEFAULT_FILE);
+        }
+
+        /** The run whose config is not yet set back in the account settings ({@code null} none): tried again every tick. */
+        State toSetBack;
+        private boolean setBackTold;
+
+        /**
+         * The account's saved config as it was before the run. The live switch back saved the config played before, the
+         * one saved then may be another; a config chosen by hand since is kept.
+         */
+        void setBack(java.nio.file.Path file) {
+            State was = toSetBack;
+            if (was == null) {
+                return;
+            }
             try {
-                var file = AccountSettings.DEFAULT_FILE;
-                var all = AccountSettings.load(file);
-                all.with(account, all.account(account).withConfig(was.beforeAccount())).save(file);
+                AccountSettings.update(file, all -> {
+                    String saved = all.account(account).config();
+                    return was.config().equals(saved) || was.before().equals(saved)
+                            ? all.with(account, all.account(account).withConfig(was.beforeAccount())) : all;
+                });
+                toSetBack = null;
+                setBackTold = false;
             } catch (IOException | RuntimeException e) {
-                LOG.warn("Trinity: cannot return the account config to the settings ({})", e.getMessage());
+                if (!setBackTold) {
+                    setBackTold = true;
+                    LOG.warn("Trinity: cannot return the account config to the settings ({}) — trying again", e.getMessage());
+                }
             }
         }
 

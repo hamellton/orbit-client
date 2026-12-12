@@ -41,4 +41,30 @@ class TrinityDailyTest {
         assertFalse(TrinityDaily.Watch.anyFree(new WorldSnapshot.Trinity(0, List.of(), 0, "", 3, false, 1)),
                 "keys alone do not count: they are not spent");
     }
+
+    @Test
+    void theSavedConfigIsSetBackOnceTheFileCanBeWritten(@TempDir Path dir) throws Exception {
+        Path f = dir.resolve("accounts.json");
+        var trinity = new orbit.config.AccountSettings(null).with("invented",
+                new orbit.config.AccountSettings.Entry("Galaxy Gates Trinity", null));
+        var w = new TrinityDaily.Watch("invented", null, null, null, null);
+        w.toSetBack = new TrinityDaily.State("2026-11-29", true, "Cubikon", "Cubikon", "Cubikon", "Galaxy Gates Trinity", false);
+        java.nio.file.Files.writeString(f, "{ not json"); // cannot be changed now
+        w.setBack(f);
+        assertTrue(w.toSetBack != null, "kept for the next try");
+        trinity.save(f);
+        w.setBack(f);
+        assertEquals("Cubikon", orbit.config.AccountSettings.load(f).account("invented").config());
+        assertTrue(w.toSetBack == null);
+    }
+
+    @Test
+    void aConfigChosenByHandSinceIsKept(@TempDir Path dir) throws Exception {
+        Path f = dir.resolve("accounts.json");
+        new orbit.config.AccountSettings(null).with("invented", new orbit.config.AccountSettings.Entry("Palladium", null)).save(f);
+        var w = new TrinityDaily.Watch("invented", null, null, null, null);
+        w.toSetBack = new TrinityDaily.State("2026-11-29", true, "Cubikon", null, "Cubikon", "Galaxy Gates Trinity", false);
+        w.setBack(f);
+        assertEquals("Palladium", orbit.config.AccountSettings.load(f).account("invented").config());
+    }
 }
